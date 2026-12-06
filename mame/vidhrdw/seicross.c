@@ -6,9 +6,9 @@
 
 #include "driver.h"
 
-UINT8 *seicross_row_scroll;
+UINT8* seicross_row_scroll;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -24,14 +24,12 @@ static tilemap *bg_tilemap;
  *       -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( seicross )
+PALETTE_INIT(seicross)
 {
 	int i;
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
@@ -48,23 +46,21 @@ PALETTE_INIT( seicross )
 		bit1 = (color_prom[i] >> 7) & 0x01;
 		b = 0x4f * bit0 + 0xa8 * bit1;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 }
 
-WRITE8_HANDLER( seicross_videoram_w )
+WRITE8_HANDLER(seicross_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( seicross_colorram_w )
+WRITE8_HANDLER(seicross_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		/* bit 5 of the address is not used for color memory. There is just */
 		/* 512k of memory; every two consecutive rows share the same memory */
 		/* region. */
@@ -87,12 +83,12 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-VIDEO_START( seicross )
+VIDEO_START(seicross)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	tilemap_set_scroll_cols(bg_tilemap, 32);
@@ -100,56 +96,54 @@ VIDEO_START( seicross )
 	return 0;
 }
 
-static void seicross_draw_sprites( mame_bitmap *bitmap )
+static void seicross_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = spriteram_size - 4;offs >= 0;offs -= 4)
-	{
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
 		int x = spriteram[offs + 3];
-		drawgfx(bitmap,Machine->gfx[1],
+		drawgfx(bitmap, Machine->gfx[1],
+			(spriteram[offs] & 0x3f) + ((spriteram[offs + 1] & 0x10) << 2) + 128,
+			spriteram[offs + 1] & 0x0f,
+			spriteram[offs] & 0x40, spriteram[offs] & 0x80,
+			x, 240 - spriteram[offs + 2],
+			&Machine->visible_area, TRANSPARENCY_PEN, 0);
+		if (x > 0xf0)
+			drawgfx(bitmap, Machine->gfx[1],
 				(spriteram[offs] & 0x3f) + ((spriteram[offs + 1] & 0x10) << 2) + 128,
 				spriteram[offs + 1] & 0x0f,
-				spriteram[offs] & 0x40,spriteram[offs] & 0x80,
-				x,240-spriteram[offs + 2],
-				&Machine->visible_area,TRANSPARENCY_PEN,0);
-		if(x>0xf0)
-			drawgfx(bitmap,Machine->gfx[1],
-					(spriteram[offs] & 0x3f) + ((spriteram[offs + 1] & 0x10) << 2) + 128,
-					spriteram[offs + 1] & 0x0f,
-					spriteram[offs] & 0x40,spriteram[offs] & 0x80,
-					x-256,240-spriteram[offs + 2],
-					&Machine->visible_area,TRANSPARENCY_PEN,0);
+				spriteram[offs] & 0x40, spriteram[offs] & 0x80,
+				x - 256, 240 - spriteram[offs + 2],
+				&Machine->visible_area, TRANSPARENCY_PEN, 0);
 	}
 
-	for (offs = spriteram_2_size - 4;offs >= 0;offs -= 4)
-	{
+	for (offs = spriteram_2_size - 4; offs >= 0; offs -= 4) {
 		int x = spriteram_2[offs + 3];
-		drawgfx(bitmap,Machine->gfx[1],
+		drawgfx(bitmap, Machine->gfx[1],
+			(spriteram_2[offs] & 0x3f) + ((spriteram_2[offs + 1] & 0x10) << 2),
+			spriteram_2[offs + 1] & 0x0f,
+			spriteram_2[offs] & 0x40, spriteram_2[offs] & 0x80,
+			x, 240 - spriteram_2[offs + 2],
+			&Machine->visible_area, TRANSPARENCY_PEN, 0);
+		if (x > 0xf0)
+			drawgfx(bitmap, Machine->gfx[1],
 				(spriteram_2[offs] & 0x3f) + ((spriteram_2[offs + 1] & 0x10) << 2),
 				spriteram_2[offs + 1] & 0x0f,
-				spriteram_2[offs] & 0x40,spriteram_2[offs] & 0x80,
-				x,240-spriteram_2[offs + 2],
-				&Machine->visible_area,TRANSPARENCY_PEN,0);
-		if(x>0xf0)
-			drawgfx(bitmap,Machine->gfx[1],
-					(spriteram_2[offs] & 0x3f) + ((spriteram_2[offs + 1] & 0x10) << 2),
-					spriteram_2[offs + 1] & 0x0f,
-					spriteram_2[offs] & 0x40,spriteram_2[offs] & 0x80,
-					x-256,240-spriteram_2[offs + 2],
-					&Machine->visible_area,TRANSPARENCY_PEN,0);
+				spriteram_2[offs] & 0x40, spriteram_2[offs] & 0x80,
+				x - 256, 240 - spriteram_2[offs + 2],
+				&Machine->visible_area, TRANSPARENCY_PEN, 0);
 	}
 }
 
-VIDEO_UPDATE( seicross )
+VIDEO_UPDATE(seicross)
 {
 	int col;
 
-	for (col = 0; col < 32; col++)
-	{
+	for (col = 0; col < 32; col++) {
 		tilemap_set_scrolly(bg_tilemap, col, seicross_row_scroll[col]);
 	}
 
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	seicross_draw_sprites(bitmap);
 }
+

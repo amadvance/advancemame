@@ -33,9 +33,9 @@
 static UINT32 screen; /* for PS4 games when DUAL_SCREEN=0 */
 
 /* defined in drivers/psikyo4.c */
-extern UINT32 *psikyo4_vidregs;
+extern UINT32* psikyo4_vidregs;
 
-static void psikyo4_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect, UINT32 scr )
+static void psikyo4_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect, UINT32 scr)
 {
 	/*
 	 * - Sprite Format 0x0000 - 0x2bff -**
@@ -58,17 +58,16 @@ static void psikyo4_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect,
 	 * **- End Sprite Format -
 	 */
 
-	const gfx_element *gfx = Machine->gfx[0];
-	UINT32 *source = spriteram32;
-	UINT16 *list = (UINT16 *)spriteram32 + 0x2c00/2 + 0x04/2; /* 0x2c00/0x2c02 what are these for, pointers? one for each screen */
-	UINT16 listlen=(0xc00/2 - 0x04/2), listcntr=0;
+	const gfx_element* gfx = Machine->gfx[0];
+	UINT32* source = spriteram32;
+	UINT16* list = (UINT16*)spriteram32 + 0x2c00 / 2 + 0x04 / 2; /* 0x2c00/0x2c02 what are these for, pointers? one for each screen */
+	UINT16 listlen = (0xc00 / 2 - 0x04 / 2), listcntr = 0;
 	int flipscreen1, flipscreen2;
 
-	flipscreen1 = (((psikyo4_vidregs[1]>>30)&2) == 2) ? 1 : 0;
-	flipscreen2 = (((psikyo4_vidregs[1]>>22)&2) == 2) ? 1 : 0;
+	flipscreen1 = (((psikyo4_vidregs[1] >> 30) & 2) == 2) ? 1 : 0;
+	flipscreen2 = (((psikyo4_vidregs[1] >> 22) & 2) == 2) ? 1 : 0;
 
-	while( listcntr < listlen )
-	{
+	while (listcntr < listlen) {
 		UINT16 listdat, sprnum, thisscreen;
 
 		listdat = list[BYTE_XOR_BE(listcntr)];
@@ -78,50 +77,54 @@ static void psikyo4_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect,
 		if ((listdat & 0x2000) == scr) thisscreen = 1;
 
 		/* start drawing */
-		if (!(listdat & 0x8000) && thisscreen) /* draw only selected screen */
-		{
-			int loopnum=0, i, j;
+		if (!(listdat & 0x8000) && thisscreen) { /* draw only selected screen */
+			int loopnum = 0, i, j;
 			UINT32 xpos, ypos, tnum, wide, high, colr, flipx, flipy;
 			int xstart, ystart, xend, yend, xinc, yinc;
 
-			ypos = (source[sprnum+0] & 0x03ff0000) >> 16;
-			xpos = (source[sprnum+0] & 0x000003ff) >> 00;
+			ypos = (source[sprnum + 0] & 0x03ff0000) >> 16;
+			xpos = (source[sprnum + 0] & 0x000003ff) >> 00;
 
-			high = ((source[sprnum+0] & 0xf0000000) >> (12+16)) + 1;
-			wide = ((source[sprnum+0] & 0x0000f000) >> 12) + 1;
+			high = ((source[sprnum + 0] & 0xf0000000) >> (12 + 16)) + 1;
+			wide = ((source[sprnum + 0] & 0x0000f000) >> 12) + 1;
 
-			tnum = (source[sprnum+1] & 0x0007ffff) >> 00;
+			tnum = (source[sprnum + 1] & 0x0007ffff) >> 00;
 
-			colr = (source[sprnum+1] & 0x3f000000) >> 24;
-   			if(scr) colr += 0x40; /* Use second copy of palette which is dimmed appropriately */
+			colr = (source[sprnum + 1] & 0x3f000000) >> 24;
+			if (scr) colr += 0x40; /* Use second copy of palette which is dimmed appropriately */
 
-			flipx = (source[sprnum+1] & 0x40000000);
-			flipy = (source[sprnum+1] & 0x80000000); /* Guess */
+			flipx = (source[sprnum + 1] & 0x40000000);
+			flipy = (source[sprnum + 1] & 0x80000000); /* Guess */
 
-			if(ypos & 0x200) ypos -= 0x400;
-			if(xpos & 0x200) xpos -= 0x400;
+			if (ypos & 0x200) ypos -= 0x400;
+			if (xpos & 0x200) xpos -= 0x400;
 
-			if((!scr && flipscreen1) || (scr && flipscreen2))
-			{
-				ypos = Machine->visible_area.max_y+1 - ypos - high*16; /* Screen Height depends on game */
-				xpos = 40*8 - xpos - wide*16;
+			if ((!scr && flipscreen1) || (scr && flipscreen2)) {
+				ypos = Machine->visible_area.max_y + 1 - ypos - high * 16; /* Screen Height depends on game */
+				xpos = 40 * 8 - xpos - wide * 16;
 				flipx = !flipx;
 				flipy = !flipy;
 			}
 
 #if DUAL_SCREEN /* if we are displaying both screens simultaneously */
-			if(scr) xpos += 40*8;
+			if (scr) xpos += 40 * 8;
 #endif
 
-			if (flipx)	{ xstart = wide-1;  xend = -1;    xinc = -1; }
-			else		{ xstart = 0;       xend = wide;  xinc = +1; }
+			if (flipx) {
+				xstart = wide - 1; xend = -1; xinc = -1;
+			} else {
+				xstart = 0; xend = wide; xinc = +1;
+			}
 
-			if (flipy)	{ ystart = high-1;  yend = -1;     yinc = -1; }
-			else		{ ystart = 0;       yend = high;   yinc = +1; }
+			if (flipy) {
+				ystart = high - 1; yend = -1; yinc = -1;
+			} else {
+				ystart = 0; yend = high; yinc = +1;
+			}
 
 			for (j = ystart; j != yend; j += yinc) {
 				for (i = xstart; i != xend; i += xinc) {
-					drawgfx(bitmap,gfx,tnum+loopnum,colr,flipx,flipy,xpos+16*i,ypos+16*j,cliprect,TRANSPARENCY_PEN,0);
+					drawgfx(bitmap, gfx, tnum + loopnum, colr, flipx, flipy, xpos + 16 * i, ypos + 16 * j, cliprect, TRANSPARENCY_PEN, 0);
 					loopnum++;
 				}
 			}
@@ -132,22 +135,22 @@ static void psikyo4_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect,
 	}
 }
 
-VIDEO_UPDATE( psikyo4 )
+VIDEO_UPDATE(psikyo4)
 {
 #if DUAL_SCREEN
 	{
 		rectangle clip;
 
 		clip.min_x = 0;
-		clip.max_x = 40*8-1;
+		clip.max_x = 40 * 8 - 1;
 		clip.min_y = Machine->visible_area.min_y;
 		clip.max_y = Machine->visible_area.max_y;
 
 		fillbitmap(bitmap, Machine->pens[0x1000], &clip);
 		psikyo4_drawsprites(bitmap, &clip, 0x0000);
 
-		clip.min_x = 40*8;
-		clip.max_x = 80*8-1;
+		clip.min_x = 40 * 8;
+		clip.max_x = 80 * 8 - 1;
 		clip.min_y = Machine->visible_area.min_y;
 		clip.max_y = Machine->visible_area.max_y;
 
@@ -159,17 +162,17 @@ VIDEO_UPDATE( psikyo4 )
 		if (readinputport(9) & 1) screen = 0x0000; /* change screens from false dip, is this ok? */
 		else if (readinputport(9) & 2) screen = 0x2000;
 
-		fillbitmap(bitmap, Machine->pens[(screen==0x0000)?0x1000:0x1001], cliprect);
+		fillbitmap(bitmap, Machine->pens[(screen == 0x0000) ? 0x1000 : 0x1001], cliprect);
 		psikyo4_drawsprites(bitmap, cliprect, screen);
 	}
 #endif
 
-
 }
 
-VIDEO_START( psikyo4 )
+VIDEO_START(psikyo4)
 {
-	Machine->gfx[0]->color_granularity=32; /* 256 colour sprites with palette selectable on 32 colour boundaries */
+	Machine->gfx[0]->color_granularity = 32; /* 256 colour sprites with palette selectable on 32 colour boundaries */
 	screen = 0;
 	return 0;
 }
+

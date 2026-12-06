@@ -8,7 +8,7 @@
 
 static int gfxbank;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -29,17 +29,14 @@ static tilemap *bg_tilemap;
  *       -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( champbas )
+PALETTE_INIT(champbas)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -57,7 +54,7 @@ PALETTE_INIT( champbas )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
@@ -68,41 +65,37 @@ PALETTE_INIT( champbas )
 
 	/* character lookup table */
 	/* sprites use the same color lookup table as characters */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = (*(color_prom++) & 0x0f);
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = (*(color_prom++) & 0x0f);
 }
 
-WRITE8_HANDLER( champbas_videoram_w )
+WRITE8_HANDLER(champbas_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( champbas_colorram_w )
+WRITE8_HANDLER(champbas_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( champbas_gfxbank_w )
+WRITE8_HANDLER(champbas_gfxbank_w)
 {
-	if (gfxbank != (data & 0x01))
-	{
+	if (gfxbank != (data & 0x01)) {
 		gfxbank = data & 0x01;
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 }
 
-WRITE8_HANDLER( champbas_flipscreen_w )
+WRITE8_HANDLER(champbas_flipscreen_w)
 {
-	if (flip_screen != data)
-	{
+	if (flip_screen != data) {
 		flip_screen_set(data);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
@@ -116,23 +109,22 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(gfxbank, code, color, 0);
 }
 
-VIDEO_START( champbas )
+VIDEO_START(champbas)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
 }
 
-static void champbas_draw_sprites( mame_bitmap *bitmap )
+static void champbas_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = spriteram_size - 2; offs >= 0; offs -= 2)
-	{
+	for (offs = spriteram_size - 2; offs >= 0; offs -= 2) {
 		int code = spriteram[offs] >> 2;
 		int color = spriteram[offs + 1];
 		int flipx = spriteram[offs] & 0x01;
@@ -150,8 +142,9 @@ static void champbas_draw_sprites( mame_bitmap *bitmap )
 	}
 }
 
-VIDEO_UPDATE( champbas )
+VIDEO_UPDATE(champbas)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	champbas_draw_sprites(bitmap);
 }
+

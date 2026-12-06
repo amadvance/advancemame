@@ -16,24 +16,24 @@
 #define BMPAD 8
 #define BMW_l2 9
 #define FP_PRECISION 20
-#define FP_HALF ((1<<(FP_PRECISION-1))-1)
+#define FP_HALF ((1 << (FP_PRECISION - 1)) - 1)
 
 extern int equites_id, equites_flip;
 
-static tilemap *charmap0, *charmap1, *activecharmap, *inactivecharmap;
-static UINT16 *defcharram, *charram0, *charram1, *activecharram, *inactivecharram;
-static unsigned char *dirtybuf;
+static tilemap* charmap0, * charmap1, * activecharmap, * inactivecharmap;
+static UINT16* defcharram, * charram0, * charram1, * activecharram, * inactivecharram;
+static unsigned char* dirtybuf;
 static int maskwidth, maskheight, maskcolor;
 static int scrollx, scrolly;
 static int bgcolor[4];
 static rectangle halfclip;
-static struct PRESTEP_TYPE { unsigned sy, fdx; } *prestep;
+static struct PRESTEP_TYPE { unsigned sy, fdx; }* prestep;
 
-UINT16 *splndrbt_scrollx, *splndrbt_scrolly;
+UINT16* splndrbt_scrollx, * splndrbt_scrolly;
 
 static void video_init_common(void)
 {
-	pen_t *colortable;
+	pen_t* colortable;
 	int i;
 
 	colortable = Machine->remapped_colortable;
@@ -43,21 +43,20 @@ static void video_init_common(void)
 	maskheight = Machine->visible_area.max_y - Machine->visible_area.min_y + 1;
 	maskcolor = get_black_pen();
 	scrollx = scrolly = 0;
-	for (i=0; i<4; i++) bgcolor[i] = 0;
+	for (i = 0; i < 4; i++) bgcolor[i] = 0;
 
 	/* set uniques */
-	switch (equites_id)
-	{
-		case 0x8401:
-			maskwidth = 16;
+	switch (equites_id) {
+	case 0x8401 :
+		maskwidth = 16;
 		break;
-		case 0x8510:
-			scrollx = 128;
-			scrolly = 8;
+	case 0x8510 :
+		scrollx = 128;
+		scrolly = 8;
 		break;
-		case 0x8511:
-			scrollx = 128;
-			scrolly = 8;
+	case 0x8511 :
+		scrollx = 128;
+		scrolly = 8;
 		break;
 	}
 }
@@ -65,18 +64,17 @@ static void video_init_common(void)
 /**
  * Equites Hardware
  */
-PALETTE_INIT( equites )
+PALETTE_INIT(equites)
 {
-	UINT8 *clut_ptr;
+	UINT8* clut_ptr;
 	int i, r, g, b;
 
-	for (i=0; i<256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		r = color_prom[i] & 0xf;
 		r = (r << 4) + r;
-		g = color_prom[i+0x100] & 0xf;
+		g = color_prom[i + 0x100] & 0xf;
 		g = (g << 4) + g;
-		b = color_prom[i+0x200] & 0xf;
+		b = color_prom[i + 0x200] & 0xf;
 		b = (b << 4) + b;
 
 		palette_set_color(i, r, g, b);
@@ -84,8 +82,8 @@ PALETTE_INIT( equites )
 	}
 
 	clut_ptr = memory_region(REGION_USER1) + 0x80;
-	for (i=0; i<128; i++)
-		colortable[i+0x100] = clut_ptr[i];
+	for (i = 0; i < 128; i++)
+		colortable[i + 0x100] = clut_ptr[i];
 }
 
 static void equites_charinfo(int offset)
@@ -94,14 +92,14 @@ static void equites_charinfo(int offset)
 
 	offset <<= 1;
 	tile = videoram16[offset];
-	color = videoram16[offset+1];
+	color = videoram16[offset + 1];
 	tile &= 0xff;
 	color &= 0x1f;
 
 	SET_TILE_INFO(0, tile, color, 0);
 }
 
-VIDEO_START( equites )
+VIDEO_START(equites)
 {
 	charmap0 = tilemap_create(equites_charinfo, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 	tilemap_set_transparent_pen(charmap0, 0);
@@ -110,24 +108,23 @@ VIDEO_START( equites )
 
 	video_init_common();
 
-	return (0);
+	return 0;
 }
 
 /**
  * Splendor Blast Hardware
  */
-PALETTE_INIT( splndrbt )
+PALETTE_INIT(splndrbt)
 {
-	UINT8 *prom_ptr;
+	UINT8* prom_ptr;
 	int i, r, g, b;
 
-	for (i=0; i<0x100; i++)
-	{
+	for (i = 0; i < 0x100; i++) {
 		r = color_prom[i] & 0xf;
 		r = (r << 4) + r;
-		g = color_prom[i+0x100] & 0xf;
+		g = color_prom[i + 0x100] & 0xf;
 		g = (g << 4) + g;
-		b = color_prom[i+0x200] & 0xf;
+		b = color_prom[i + 0x200] & 0xf;
 		b = (b << 4) + b;
 
 		palette_set_color(i, r, g, b);
@@ -136,11 +133,13 @@ PALETTE_INIT( splndrbt )
 	}
 	prom_ptr = memory_region(REGION_USER1);
 	colortable += 0x100;
-	for (i=0; i<0x80; i++) { colortable[i] = prom_ptr[i]+0x10; colortable[i+0x80] = prom_ptr[i]; }
+	for (i = 0; i < 0x80; i++) {
+		colortable[i] = prom_ptr[i] + 0x10; colortable[i + 0x80] = prom_ptr[i];
+	}
 
 	prom_ptr += 0x100;
 	colortable += 0x100;
-	for (i=0; i<0x400; i++) colortable[i] = prom_ptr[i];
+	for (i = 0; i < 0x400; i++) colortable[i] = prom_ptr[i];
 }
 
 static void splndrbt_char0info(int offset)
@@ -149,7 +148,7 @@ static void splndrbt_char0info(int offset)
 
 	offset <<= 1;
 	tile = charram0[offset];
-	color = charram0[offset+1];
+	color = charram0[offset + 1];
 	tile &= 0xff;
 	color &= 0x3f;
 
@@ -162,7 +161,7 @@ static void splndrbt_char1info(int offset)
 
 	offset <<= 1;
 	tile = charram1[offset];
-	color = charram1[offset+1];
+	color = charram1[offset + 1];
 	tile &= 0xff;
 	color &= 0x3f;
 	tile += 0x100;
@@ -182,8 +181,8 @@ static void splndrbt_video_reset(void)
 }
 
 static void splndrbt_prestep(
-	struct PRESTEP_TYPE *ps,
-	const rectangle *dst_clip,
+	struct PRESTEP_TYPE* ps,
+	const rectangle* dst_clip,
 	int src_w, int src_h,
 	int dst_startw, int dst_endw)
 {
@@ -197,8 +196,7 @@ static void splndrbt_prestep(
 	DC = dst_startw * dst_vish;
 	D1 = 0;
 
-	for (i=0; i<=dst_vish; i++)
-	{
+	for (i = 0; i <= dst_vish; i++) {
 		D0 = DA / (DB * i + DC);
 		D1 += D0;
 		ps[i].fdx = (unsigned)D0;
@@ -209,27 +207,26 @@ static void splndrbt_prestep(
 	D1 /= 1 << FP_PRECISION;
 	Dsum = 0.5;
 
-	for (i=0; i<=dst_vish; i++)
-	{
+	for (i = 0; i <= dst_vish; i++) {
 		ps[i].sy = (unsigned)Dsum;
 		Dsum += (DA * D0) / ((DB * i + DC) * D1);
 	}
 }
 
-VIDEO_START( splndrbt )
+VIDEO_START(splndrbt)
 {
-#define BMW (1<<BMW_l2)
+#define BMW (1 << BMW_l2)
 
-	unsigned char *buf8ptr;
+	unsigned char* buf8ptr;
 	int i;
 
-	if (Machine->color_depth > 16) return(-1);
+	if (Machine->color_depth > 16) return -1;
 
 	halfclip = Machine->visible_area;
 	i = halfclip.max_y - halfclip.min_y + 1;
 	halfclip.max_y = halfclip.min_y + (i >> 1) - 1;
 
-	if ((tmpbitmap = auto_bitmap_alloc(BMW, BMW)) == NULL) return(-1);
+	if ((tmpbitmap = auto_bitmap_alloc(BMW, BMW)) == NULL) return -1;
 
 	charmap0 = tilemap_create(splndrbt_char0info, tilemap_scan_cols, TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
 	tilemap_set_transparent_pen(charmap0, 0);
@@ -256,10 +253,10 @@ VIDEO_START( splndrbt )
 	video_init_common();
 	splndrbt_video_reset();
 
-	return (0);
+	return 0;
 }
 
-MACHINE_RESET( splndrbt )
+MACHINE_RESET(splndrbt)
 {
 	splndrbt_video_reset();
 }
@@ -269,16 +266,16 @@ MACHINE_RESET( splndrbt )
  */
 static void equites_update_clut(void)
 {
-	pen_t *colortable;
+	pen_t* colortable;
 	int i, c;
 
 	colortable = Machine->remapped_colortable;
 	c = *bgcolor;
 
-	for (i=0x80; i<0x100; i+=0x08) colortable[i] = c;
+	for (i = 0x80; i < 0x100; i += 0x08) colortable[i] = c;
 }
 
-static void equites_draw_scroll(mame_bitmap *bitmap)
+static void equites_draw_scroll(mame_bitmap* bitmap)
 {
 #define TILE_BANKBASE 1
 
@@ -289,72 +286,67 @@ static void equites_draw_scroll(mame_bitmap *bitmap)
 	dispy = scrolly & 0x0f;
 	offsy = scrolly & 0xf0;
 	dispx = (scrollx + flipadjx) & 0x0f;
-	offsx = (scrollx + flipadjx)>>4 & 0xf;
-	if (dispy > 7)
-	{
+	offsx = (scrollx + flipadjx) >> 4 & 0xf;
+	if (dispy > 7) {
 		offsy += 0x10;
 		dispy -= 0x10;
 	}
-	if (dispx > 7)
-	{
+	if (dispx > 7) {
 		offsx++;
 		dispx -= 0x10;
 	}
 
-	for (i=0; i<255; i++)
-	{
+	for (i = 0; i < 255; i++) {
 		skipx = i & 0x0f;
 		skipy = i & 0xf0;
 		encode = spriteram16_2[((offsy + skipy) & 0xf0) + ((offsx + skipx) & 0x0f)];
-		bank = (encode>>8 & 0x01) + TILE_BANKBASE;
+		bank = (encode >> 8 & 0x01) + TILE_BANKBASE;
 		tile = encode & 0xff;
 		fxy = encode & 0x0800;
-		color = encode>>12 & 0x0f;
+		color = encode >> 12 & 0x0f;
 		fx = (encode & 0x0400) | fxy;
 		fy = (encode & 0x0200) | fxy;
-		x = (skipx<<4) - dispx + BMPAD;
+		x = (skipx << 4) - dispx + BMPAD;
 		y = skipy - dispy + BMPAD;
 
-		drawgfx( bitmap,
-			 Machine->gfx[bank],
-			 tile, color,
-			 fx, fy,
-			 x, y,
-			 0, TRANSPARENCY_NONE, 0);
+		drawgfx(bitmap,
+			Machine->gfx[bank],
+			tile, color,
+			fx, fy,
+			x, y,
+			0, TRANSPARENCY_NONE, 0);
 	}
 
 #undef TILE_BANKBASE
 }
 
-static void equites_draw_sprites_block(mame_bitmap *bitmap, int start, int end)
+static void equites_draw_sprites_block(mame_bitmap* bitmap, int start, int end)
 {
 #define SPRITE_BANKBASE 3
 #define SHIFTX -4
 #define SHIFTY 1
 
-	gfx_element *gfx;
-	UINT16 *sptr;
+	gfx_element* gfx;
+	UINT16* sptr;
 	int offset;
 	int encode, bank, tile, color, fy, fx, absx, absy, sx, sy, flipadjx;
 
 	flipadjx = (equites_flip) ? 8 : 0;
 
-	for (offset=end-2; offset>=start; offset-=2)
-	{
+	for (offset = end - 2; offset >= start; offset -= 2) {
 		sptr = spriteram16 + offset;
 		encode = *(sptr + 1);
 		/* Disabled entries retain their tile and position in sprite RAM. */
-		if (!(encode & 0x0800))
-		{
-			bank = (encode>>8 & 0x01) + SPRITE_BANKBASE;
+		if (!(encode & 0x0800)) {
+			bank = (encode >> 8 & 0x01) + SPRITE_BANKBASE;
 			gfx = Machine->gfx[bank];
 			tile = encode & 0xff;
 			encode = ~encode & 0xf600;
 			fx = encode & 0x400;
 			fy = encode & 0x200;
-			color = encode>>12 & 0x0f;
+			color = encode >> 12 & 0x0f;
 			encode = *sptr;
-			sx = encode>>8 & 0xff;
+			sx = encode >> 8 & 0xff;
 			sy = encode & 0xff;
 			absx = (sx + flipadjx + SHIFTX) & 0xff;
 			absy = (sy + SHIFTY) & 0xff;
@@ -376,24 +368,24 @@ static void equites_draw_sprites_block(mame_bitmap *bitmap, int start, int end)
 #undef SPRITE_BANKBASE
 }
 
-static void equites_draw_sprites(mame_bitmap *bitmap)
+static void equites_draw_sprites(mame_bitmap* bitmap)
 {
 	/*
 	 * Only these three RAM blocks feed the sprite hardware. Within each block,
 	 * lower addresses have priority, including the car and helicopter shadows.
 	 */
-	equites_draw_sprites_block(bitmap, 0x000/2, 0x060/2);
-	equites_draw_sprites_block(bitmap, 0x0e0/2, 0x100/2);
-	equites_draw_sprites_block(bitmap, 0x1a4/2, 0x200/2);
+	equites_draw_sprites_block(bitmap, 0x000 / 2, 0x060 / 2);
+	equites_draw_sprites_block(bitmap, 0x0e0 / 2, 0x100 / 2);
+	equites_draw_sprites_block(bitmap, 0x1a4 / 2, 0x200 / 2);
 }
 
-VIDEO_UPDATE( equites )
+VIDEO_UPDATE(equites)
 {
 	equites_update_clut();
 	equites_draw_scroll(bitmap);
 	equites_draw_sprites(bitmap);
 	plot_box(bitmap, cliprect->min_x, cliprect->min_y, maskwidth, maskheight, maskcolor);
-	plot_box(bitmap, cliprect->max_x-maskwidth+1, cliprect->min_y, maskwidth, maskheight, maskcolor);
+	plot_box(bitmap, cliprect->max_x - maskwidth + 1, cliprect->min_y, maskwidth, maskheight, maskcolor);
 	tilemap_draw(bitmap, cliprect, charmap0, 0, 0);
 }
 
@@ -402,71 +394,71 @@ VIDEO_UPDATE( equites )
  */
 static void splndrbt_update_clut(void)
 {
-	pen_t *colortable;
+	pen_t* colortable;
 	int c;
 
 	colortable = Machine->remapped_colortable;
 	c = *bgcolor;
 
-	switch(equites_id)
-	{
-		case 0x8511:
-			colortable[0x114] = c;
+	switch (equites_id) {
+	case 0x8511 :
+		colortable[0x114] = c;
 		break;
 	}
 }
 
-static void splndrbt_draw_scroll(mame_bitmap *bitmap)
+static void splndrbt_draw_scroll(mame_bitmap* bitmap)
 {
 #define TILE_BANKBASE 1
 
 	int data, bank, tile, color, fx, fy, x, y, i;
 
-	for (i=0; i<0x400; i++)
-	if (dirtybuf[i])
-	{
-		dirtybuf[i] = 0;
+	for (i = 0; i < 0x400; i++)
+		if (dirtybuf[i]) {
+			dirtybuf[i] = 0;
 
-		x = (i & 0x1f) << 4;
-		y = (i & ~0x1f) >> 1;
-		if (!(data = spriteram16_2[i])) { plot_box(bitmap, x, y, 16, 16, *bgcolor); continue; }
-		tile = data & 0xff;
-		data >>= 8;
-		bank = TILE_BANKBASE;
-		color = data>>3 & 0x1f;
-		bank += data & 1;
-		fx = data & 4;
-		fy = data & 2;
+			x = (i & 0x1f) << 4;
+			y = (i & ~0x1f) >> 1;
+			if (!(data = spriteram16_2[i])) {
+				plot_box(bitmap, x, y, 16, 16, *bgcolor); continue;
+			}
+			tile = data & 0xff;
+			data >>= 8;
+			bank = TILE_BANKBASE;
+			color = data >> 3 & 0x1f;
+			bank += data & 1;
+			fx = data & 4;
+			fy = data & 2;
 
-		drawgfx(bitmap,
-			Machine->gfx[bank],
-			tile, color,
-			fx, fy,
-			x, y,
-			0, TRANSPARENCY_NONE, 0);
-	}
+			drawgfx(bitmap,
+				Machine->gfx[bank],
+				tile, color,
+				fx, fy,
+				x, y,
+				0, TRANSPARENCY_NONE, 0);
+		}
 
 #undef TILE_BANKBASE
 }
 
 static void splndrbt_slantcopy(
-	mame_bitmap *src_bitmap,
-	mame_bitmap *dst_bitmap,
-	const rectangle *dst_clip,
+	mame_bitmap* src_bitmap,
+	mame_bitmap* dst_bitmap,
+	const rectangle* dst_clip,
 	int src_x, int src_y,
 	unsigned src_w, unsigned src_h,
 	unsigned dst_startw, unsigned dst_endw,
-	struct PRESTEP_TYPE *ps)
+	struct PRESTEP_TYPE* ps)
 {
-#define WARP ((1<<BMW_l2)-1)
+#define WARP ((1 << BMW_l2) - 1)
 
-	UINT16 *src_base, *src_ptr, *dst_ptr;
+	UINT16* src_base, * src_ptr, * dst_ptr;
 	int src_pitch, dst_pitch, dst_wdiff, dst_visw, dst_vish;
 	int dst_curline, dst_xend, src_fsx, src_fdx, eax, ebx, ecx, edx;
 
 	src_base = (UINT16*)src_bitmap->base;
 	src_pitch = src_bitmap->rowpixels;
-	ebx = ((src_x + (src_w>>1)) & WARP) << FP_PRECISION;
+	ebx = ((src_x + (src_w >> 1)) & WARP) << FP_PRECISION;
 
 	eax = dst_clip->min_x;
 	edx = dst_clip->min_y;
@@ -478,8 +470,7 @@ static void splndrbt_slantcopy(
 	dst_wdiff = dst_endw - dst_startw;
 	dst_curline = 0;
 
-	do
-	{
+	do{
 		dst_xend = dst_startw + (dst_wdiff * dst_curline) / dst_vish;
 		eax = (src_y + ps[dst_curline].sy) & WARP;
 		src_fdx = ps[dst_curline].fdx;
@@ -489,8 +480,7 @@ static void splndrbt_slantcopy(
 		dst_xend >>= 1;
 		ecx = 0;
 
-		do
-		{
+		do{
 			eax = ebx - src_fsx;
 			edx = ebx + src_fsx;
 			src_fsx += src_fdx;
@@ -502,55 +492,52 @@ static void splndrbt_slantcopy(
 			edx = *(src_ptr + edx);
 			*(dst_ptr - ecx - 1) = eax;
 			*(dst_ptr + ecx) = edx;
-		}
-		while(++ecx < dst_xend);
+		}while (++ecx < dst_xend);
 
 		dst_ptr += dst_pitch;
-	}
-	while(++dst_curline <= dst_vish);
+	}while (++dst_curline <= dst_vish);
 
 #undef WARP
 }
 
-static void splndrbt_draw_sprites(mame_bitmap *bitmap, const rectangle *clip)
+static void splndrbt_draw_sprites(mame_bitmap* bitmap, const rectangle* clip)
 {
 #define SPRITE_BANKBASE 3
 #define FP_ONE 0x10000
 #define SHIFTX 0
 #define SHIFTY 0
 
-	gfx_element *gfx;
-	UINT16 *data_ptr;
+	gfx_element* gfx;
+	UINT16* data_ptr;
 	int data, sprite, fx, fy, absx, absy, sx, sy, adjy, scalex, scaley, color, i;
 
 	gfx = Machine->gfx[SPRITE_BANKBASE];
 	data_ptr = spriteram16 + 1;
 
-	for (i=0; i<0x7e; i+=2)
-	{
+	for (i = 0; i < 0x7e; i += 2) {
 		data = data_ptr[i];
 		if (!data) continue;
 
 		fx = data & 0x2000;
 		fy = data & 0x1000;
 		sprite = data & 0x7f;
-		scaley = (data>>8 & 0x0f) + 1;
+		scaley = (data >> 8 & 0x0f) + 1;
 		adjy = 0x10 - scaley;
 		scaley = (scaley << 12) + (scaley << 8) - 1;
 		if (scaley > FP_ONE) scaley = FP_ONE;
 
-		data = data_ptr[i+1];
+		data = data_ptr[i + 1];
 		sx = data & 0xff;
 		absx = (sx + SHIFTX) & 0xff;
 		if (absx >= 252) absx -= 256;
 
-		color = data>>8 & 0x1f;
+		color = data >> 8 & 0x1f;
 
-		data = data_ptr[i+0x80];
+		data = data_ptr[i + 0x80];
 		sy = data & 0xff;
 		absy = (-sy + adjy + SHIFTY) & 0xff;
 
-		data = data_ptr[i+0x81];
+		data = data_ptr[i + 0x81];
 		scalex = (data & 0x0f) + 1;
 		scalex <<= 12;
 
@@ -569,7 +556,7 @@ static void splndrbt_draw_sprites(mame_bitmap *bitmap, const rectangle *clip)
 #undef SPRITE_BANKBASE
 }
 
-VIDEO_UPDATE( splndrbt )
+VIDEO_UPDATE(splndrbt)
 {
 	splndrbt_update_clut();
 	fillbitmap(bitmap, *bgcolor, &halfclip);
@@ -590,15 +577,15 @@ VIDEO_UPDATE( splndrbt )
  */
 READ16_HANDLER(equites_spriteram_r)
 {
-	if (*spriteram16 == 0x5555) return (0);
-	return (spriteram16[offset]);
+	if (*spriteram16 == 0x5555) return 0;
+	return spriteram16[offset];
 }
 
 WRITE16_HANDLER(equites_charram_w)
 {
 	COMBINE_DATA(videoram16 + offset);
 
-	tilemap_mark_tile_dirty(charmap0, offset>>1);
+	tilemap_mark_tile_dirty(charmap0, offset >> 1);
 }
 
 WRITE16_HANDLER(equites_bgcolor_w)
@@ -607,19 +594,17 @@ WRITE16_HANDLER(equites_bgcolor_w)
 
 	data >>= 8;
 
-	switch (equites_id)
-	{
-		case 0x8400:
-			if (!data) bgcolor[0] = 0;
-			else if (data==0x0e) bgcolor[0] = bgcolor[2];
-			else
-			{
-				bgcolor[2] = bgcolor[1];
-				bgcolor[1] = bgcolor[0] = data;
-			}
+	switch (equites_id) {
+	case 0x8400 :
+		if (!data) bgcolor[0] = 0;
+		else if (data == 0x0e) bgcolor[0] = bgcolor[2];
+		else {
+			bgcolor[2] = bgcolor[1];
+			bgcolor[1] = bgcolor[0] = data;
+		}
 		break;
-		default:
-			*bgcolor = data;
+	default :
+		*bgcolor = data;
 	}
 }
 
@@ -657,8 +642,7 @@ WRITE16_HANDLER(splndrbt_charram_w)
 	COMBINE_DATA(videoram16 + offset);
 	COMBINE_DATA(defcharram + offset);
 
-	if (data==0x20 && !(offset&1))
-	{
+	if (data == 0x20 && !(offset & 1)) {
 		activecharram[offset] = inactivecharram[offset] = 0x20;
 		activecharram[oddoffs] = inactivecharram[oddoffs] = 0x08;
 		offset >>= 1;
@@ -666,26 +650,24 @@ WRITE16_HANDLER(splndrbt_charram_w)
 		tilemap_mark_tile_dirty(activecharmap, oddoffs);
 		tilemap_mark_tile_dirty(inactivecharmap, offset);
 		tilemap_mark_tile_dirty(inactivecharmap, oddoffs);
-	}
-	else
-	{
+	} else {
 		COMBINE_DATA(activecharram + offset);
-		tilemap_mark_tile_dirty(activecharmap, offset>>1);
+		tilemap_mark_tile_dirty(activecharmap, offset >> 1);
 	}
 }
 
 READ16_HANDLER(splndrbt_bankedchar_r)
 {
-	if (defcharram[offset|1]==0x3f) return(0);
-	return(defcharram[offset]);
+	if (defcharram[offset | 1] == 0x3f) return 0;
+	return defcharram[offset];
 }
 
 WRITE16_HANDLER(splndrbt_bankedchar_w)
 {
 	COMBINE_DATA(defcharram + offset);
 	COMBINE_DATA(activecharram + offset);
-	inactivecharram[offset&~1] = 0x20;
-	inactivecharram[offset|1] = 0x08;
+	inactivecharram[offset & ~1] = 0x20;
+	inactivecharram[offset | 1] = 0x08;
 	offset >>= 1;
 	tilemap_mark_tile_dirty(activecharmap, offset);
 	tilemap_mark_tile_dirty(inactivecharmap, offset);
@@ -701,8 +683,7 @@ WRITE16_HANDLER(splndrbt_bgcolor_w)
 {
 	data >>= 8;
 
-	if (ACCESSING_MSB && *bgcolor != data)
-	{
+	if (ACCESSING_MSB && *bgcolor != data) {
 		*bgcolor = data;
 		memset(dirtybuf, 1, 0x400);
 	}

@@ -3,11 +3,10 @@
 #ifndef __STIC_H
 #define __STIC_H
 
-READ16_HANDLER( stic_r );
-WRITE16_HANDLER( stic_w );
+READ16_HANDLER(stic_r);
+WRITE16_HANDLER(stic_w);
 
-struct intv_sprite_type
-{
+struct intv_sprite_type {
 	int visible;
 	int xpos;
 	int ypos;
@@ -24,7 +23,7 @@ struct intv_sprite_type
 	int color;
 	int doubleyres;
 
-    int dirty;
+	int dirty;
 };
 
 extern struct intv_sprite_type intv_sprite[];
@@ -41,3 +40,4 @@ extern int intv_left_edge_inhibit;
 extern int intv_top_edge_inhibit;
 
 #endif
+

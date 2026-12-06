@@ -12,22 +12,22 @@
 #define CPU_CLOCK 8000000
 #define TIMER_CLOCK (CPU_CLOCK / 4)
 #define UART_CLOCK 768000
-#define LD_COMMAND(a,b) ((((a) & 255) << 8) | ((b) & 255))
+#define LD_COMMAND(a, b) ((((a) & 255) << 8) | ((b) & 255))
 
 enum { PARK, PAUSE, STILL, PLAY, FORWARD, REVERSE, SEARCH };
 
 static UINT8 uart[8], divisor[2], rx_data, rx_ready, tx_busy;
 static char command[64], reply[32];
 static int command_length, reply_pos;
-static mame_timer *tx_timer, *rx_timer;
+static mame_timer* tx_timer, * rx_timer;
 static int mode, picture, field, target, stop_picture, seek_fields;
 static int video_enabled, audio_mask, speed, speed_fraction, reply_on_stop;
-static UINT8 *eeprom;
+static UINT8* eeprom;
 static UINT8 panel[16];
 static UINT8 peripheral[256];
 static UINT16 timer_control[2], timer_count[2];
 static int timer_pending, timer_in_service;
-static mame_timer *board_timer[2];
+static mame_timer* board_timer[2];
 
 static double serial_byte_time(void)
 {
@@ -39,8 +39,7 @@ static void receive_byte(int param)
 {
 	if (!reply[reply_pos])
 		return;
-	if (rx_ready)
-	{
+	if (rx_ready) {
 		timer_adjust(rx_timer, serial_byte_time(), 0, 0);
 		return;
 	}
@@ -49,7 +48,7 @@ static void receive_byte(int param)
 	timer_adjust(rx_timer, serial_byte_time(), 0, 0);
 }
 
-static void send_reply(const char *text)
+static void send_reply(const char* text)
 {
 	strcpy(reply, text);
 	reply_pos = 0;
@@ -64,16 +63,15 @@ static void move_to(int track)
 
 static int execute_command(int code, int value)
 {
-	switch (code)
-	{
-	case LD_COMMAND('S','A'):
-	case LD_COMMAND('P','A'):
+	switch (code) {
+	case LD_COMMAND('S', 'A') :
+	case LD_COMMAND('P', 'A') :
 		mode = PAUSE;
 		break;
-	case LD_COMMAND('S','T'):
+	case LD_COMMAND('S', 'T') :
 		mode = STILL;
 		break;
-	case LD_COMMAND('S','E'):
+	case LD_COMMAND('S', 'E') :
 	{
 		int distance;
 		if (value < 0) return 0;
@@ -88,45 +86,44 @@ static int execute_command(int code, int value)
 		mode = SEARCH;
 		return 2;
 	}
-	case LD_COMMAND('P','L'):
-	case LD_COMMAND('M','F'):
-	case LD_COMMAND('M','R'):
-		mode = code == LD_COMMAND('P','L') ? PLAY :
-			code == LD_COMMAND('M','F') ? FORWARD : REVERSE;
+	case LD_COMMAND('P', 'L') :
+	case LD_COMMAND('M', 'F') :
+	case LD_COMMAND('M', 'R') :
+		mode = code == LD_COMMAND('P', 'L') ? PLAY :
+			code == LD_COMMAND('M', 'F') ? FORWARD : REVERSE;
 		speed_fraction = 0;
-		if (value >= 0)
-		{
+		if (value >= 0) {
 			stop_picture = value + 1;
 			reply_on_stop = 1;
 			return 2;
 		}
 		break;
-	case LD_COMMAND('S','F'):
-	case LD_COMMAND('S','R'):
-		move_to(laserdisc_raw_track() + (code == LD_COMMAND('S','F') ? 1 : -1));
+	case LD_COMMAND('S', 'F') :
+	case LD_COMMAND('S', 'R') :
+		move_to(laserdisc_raw_track() + (code == LD_COMMAND('S', 'F') ? 1 : -1));
 		mode = STILL;
 		stop_picture = -1;
 		break;
-	case LD_COMMAND('S','P'):
+	case LD_COMMAND('S', 'P') :
 		speed = value < 1 ? 1 : value > 255 ? 255 : value;
 		break;
-	case LD_COMMAND('S','M'):
+	case LD_COMMAND('S', 'M') :
 		stop_picture = value + 1;
 		break;
-	case LD_COMMAND('A','D'):
+	case LD_COMMAND('A', 'D') :
 		audio_mask = value & 3;
 		break;
-	case LD_COMMAND('V','D'):
+	case LD_COMMAND('V', 'D') :
 		video_enabled = value == 1;
 		break;
-	case LD_COMMAND('F','R'):
-	case LD_COMMAND('D','S'):
-	case LD_COMMAND('K','L'):
-	case LD_COMMAND('C','M'):
-	case LD_COMMAND('R','C'):
-	case LD_COMMAND('C','L'):
+	case LD_COMMAND('F', 'R') :
+	case LD_COMMAND('D', 'S') :
+	case LD_COMMAND('K', 'L') :
+	case LD_COMMAND('C', 'M') :
+	case LD_COMMAND('R', 'C') :
+	case LD_COMMAND('C', 'L') :
 		break;
-	default:
+	default :
 		logerror("LD-V4200: unsupported command %c%c\n", code >> 8, code & 255);
 		return 0;
 	}
@@ -140,8 +137,7 @@ static void transmit_byte(int data)
 	tx_busy = 0;
 	if (data == ' ' || data == '\n')
 		return;
-	if (data != '\r')
-	{
+	if (data != '\r') {
 		if (command_length < sizeof(command))
 			command[command_length++] = data >= 'a' && data <= 'z' ? data - 'a' + 'A' : data;
 		return;
@@ -150,18 +146,15 @@ static void transmit_byte(int data)
 		return;
 
 	logerror("LD-V4200 command: %.*s\n", command_length, command);
-	for (i = 0; i < command_length && result; )
-	{
+	for (i = 0; i < command_length && result; ) {
 		int value = -1;
 		int status;
-		if (command[i] >= '0' && command[i] <= '9')
-		{
+		if (command[i] >= '0' && command[i] <= '9') {
 			value = 0;
 			while (i < command_length && command[i] >= '0' && command[i] <= '9' && value < 1000000)
 				value = value * 10 + command[i++] - '0';
 		}
-		if (i + 1 >= command_length)
-		{
+		if (i + 1 >= command_length) {
 			result = 0;
 			break;
 		}
@@ -174,43 +167,39 @@ static void transmit_byte(int data)
 		send_reply(result ? "R\r" : "E04\r");
 }
 
-static READ8_HANDLER( uart_r )
+static READ8_HANDLER(uart_r)
 {
 	if ((uart[3] & 0x80) && offset < 2)
 		return divisor[offset];
 
-	switch (offset)
-	{
-	case 0: rx_ready = 0; return rx_data;
-	case 2: return 1;
-	case 5: return (tx_busy ? 0 : 0x60) | rx_ready;
-	case 6: return 0xb0;
-	default: return uart[offset];
+	switch (offset) {
+	case 0 : rx_ready = 0; return rx_data;
+	case 2 : return 1;
+	case 5 : return (tx_busy ? 0 : 0x60) | rx_ready;
+	case 6 : return 0xb0;
+	default : return uart[offset];
 	}
 }
 
-static WRITE8_HANDLER( uart_w )
+static WRITE8_HANDLER(uart_w)
 {
 	if ((uart[3] & 0x80) && offset < 2)
 		divisor[offset] = data;
-	else if (offset == 0)
-	{
+	else if (offset == 0) {
 		tx_busy = 1;
 		timer_adjust(tx_timer, serial_byte_time(), data, 0);
-	}
-	else
+	} else
 		uart[offset] = data;
 }
 
 static int playing(void) { return mode == PLAY || mode == FORWARD || mode == REVERSE; }
 
-static INTERRUPT_GEN( timetrv_field )
+static INTERRUPT_GEN(timetrv_field)
 {
 	int delta = 0;
 	UINT32 code;
 
-	if (mode == SEARCH && !--seek_fields)
-	{
+	if (mode == SEARCH && !--seek_fields) {
 		move_to(target);
 		mode = STILL;
 		send_reply("R\r");
@@ -219,8 +208,7 @@ static INTERRUPT_GEN( timetrv_field )
 	laserdisc_raw_field_stereo(field, video_enabled && (mode == STILL || playing()),
 		playing() ? audio_mask : 0);
 	code = laserdisc_raw_code(0);
-	if ((code & 0xf80000) == 0xf80000)
-	{
+	if ((code & 0xf80000) == 0xf80000) {
 		int shift;
 		picture = 0;
 		for (shift = 16; shift >= 0; shift -= 4)
@@ -233,8 +221,7 @@ static INTERRUPT_GEN( timetrv_field )
 
 	if (mode == PLAY)
 		delta = 1;
-	else
-	{
+	else {
 		speed_fraction += speed;
 		delta = speed_fraction / 60;
 		speed_fraction %= 60;
@@ -243,15 +230,13 @@ static INTERRUPT_GEN( timetrv_field )
 
 	/* Stop at the marked picture even when multispeed playback skips tracks. */
 	if (stop_picture >= 0 && ((mode != REVERSE && picture + delta >= stop_picture) ||
-		(mode == REVERSE && picture + delta <= stop_picture)))
-	{
+		(mode == REVERSE && picture + delta <= stop_picture))) {
 		move_to(stop_picture - 1);
 		stop_picture = -1;
 		mode = STILL;
 		if (reply_on_stop) send_reply("R\r");
 		reply_on_stop = 0;
-	}
-	else
+	} else
 		move_to(laserdisc_raw_track() + delta);
 }
 
@@ -285,12 +270,10 @@ static void timer_schedule(int which)
 	UINT16 control = timer_control[which];
 	int limit = peripheral_word((control & 0x1000 ? 0x54 : 0x52) + which * 8);
 
-	if (control & 0x8000)
-	{
+	if (control & 0x8000) {
 		if (!limit) limit = 0x10000;
 		timer_adjust(board_timer[which], TIME_IN_SEC((double)(limit > timer_count[which] ? limit - timer_count[which] : 1) / TIMER_CLOCK), which, 0);
-	}
-	else
+	} else
 		timer_adjust(board_timer[which], TIME_NEVER, which, 0);
 }
 
@@ -299,8 +282,7 @@ static void timer_elapsed(int which)
 	UINT16 control = timer_control[which] | 0x20;
 
 	timer_count[which] = 0;
-	if (control & 0x2000)
-	{
+	if (control & 0x2000) {
 		timer_pending |= 1 << which;
 		timer_irq();
 	}
@@ -309,8 +291,7 @@ static void timer_elapsed(int which)
 
 	if ((control & 2) && !(control & 0x1000))
 		control |= 0x1000;
-	else
-	{
+	else {
 		control &= ~0x1000;
 		if (!(control & 1)) control &= ~0x8000;
 	}
@@ -318,31 +299,30 @@ static void timer_elapsed(int which)
 	timer_schedule(which);
 }
 
-static READ8_HANDLER( peripheral_r )
+static READ8_HANDLER(peripheral_r)
 {
 	int reg = offset & ~1;
 	int which = (reg & 8) != 0;
 	UINT16 value;
 
-	switch (reg)
-	{
-	case 0x2c: value = timer_in_service; break;
-	case 0x2e: value = timer_pending != 0; break;
-	case 0x30: value = timer_pending; break;
-	case 0x50:
-	case 0x58:
+	switch (reg) {
+	case 0x2c : value = timer_in_service; break;
+	case 0x2e : value = timer_pending != 0; break;
+	case 0x30 : value = timer_pending; break;
+	case 0x50 :
+	case 0x58 :
 		value = timer_count[which];
 		if (timer_control[which] & 0x8000)
 			value += timer_timeelapsed(board_timer[which]) * TIMER_CLOCK;
 		break;
-	case 0x56:
-	case 0x5e: value = timer_control[which]; break;
-	default: return peripheral[offset];
+	case 0x56 :
+	case 0x5e : value = timer_control[which]; break;
+	default : return peripheral[offset];
 	}
 	return value >> (8 * (offset & 1));
 }
 
-static WRITE8_HANDLER( peripheral_w )
+static WRITE8_HANDLER(peripheral_w)
 {
 	int reg = offset & ~1;
 	int which = (reg & 8) != 0;
@@ -352,21 +332,20 @@ static WRITE8_HANDLER( peripheral_w )
 		return;
 
 	value = peripheral_word(reg);
-	switch (reg)
-	{
-	case 0x22: timer_in_service = 0; timer_irq(); break;
-	case 0x2a:
-	case 0x32: timer_irq(); break;
-	case 0x2c: timer_in_service = value & 1; timer_irq(); break;
-	case 0x30: timer_pending = value & 3; timer_irq(); break;
-	case 0x50:
-	case 0x58: timer_count[which] = value; timer_schedule(which); break;
-	case 0x52:
-	case 0x54:
-	case 0x5a:
-	case 0x5c: timer_schedule(which); break;
-	case 0x56:
-	case 0x5e:
+	switch (reg) {
+	case 0x22 : timer_in_service = 0; timer_irq(); break;
+	case 0x2a :
+	case 0x32 : timer_irq(); break;
+	case 0x2c : timer_in_service = value & 1; timer_irq(); break;
+	case 0x30 : timer_pending = value & 3; timer_irq(); break;
+	case 0x50 :
+	case 0x58 : timer_count[which] = value; timer_schedule(which); break;
+	case 0x52 :
+	case 0x54 :
+	case 0x5a :
+	case 0x5c : timer_schedule(which); break;
+	case 0x56 :
+	case 0x5e :
 		if (timer_control[which] & 0x8000)
 			timer_count[which] += timer_timeelapsed(board_timer[which]) * TIMER_CLOCK;
 		if (!(value & 0x4000))
@@ -378,7 +357,7 @@ static WRITE8_HANDLER( peripheral_w )
 	}
 }
 
-static WRITE8_HANDLER( lamps_w )
+static WRITE8_HANDLER(lamps_w)
 {
 	set_led_status(0, data & 0x10);
 	set_led_status(1, data & 8);
@@ -394,18 +373,30 @@ static const ppi8255_interface ppi =
 	{ 0 }, { 0 }, { lamps_w }
 };
 
-static READ8_HANDLER( panel_r ) { return panel[offset]; }
-static WRITE8_HANDLER( panel_w ) { panel[offset] = data; }
-static READ8_HANDLER( panel_high_r ) { return panel[offset + 8]; }
-static WRITE8_HANDLER( panel_high_w ) { panel[offset + 8] = data; }
+static READ8_HANDLER(panel_r)
+{
+	return panel[offset];
+}
+static WRITE8_HANDLER(panel_w)
+{
+	panel[offset] = data;
+}
+static READ8_HANDLER(panel_high_r)
+{
+	return panel[offset + 8];
+}
+static WRITE8_HANDLER(panel_high_w)
+{
+	panel[offset + 8] = data;
+}
 
-static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(main_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x00000, 0x0ffff) AM_RAM
 	AM_RANGE(0x10000, 0x107ff) AM_RAM AM_BASE(&eeprom)
 	AM_RANGE(0xc0000, 0xfffff) AM_ROM
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( main_io, ADDRESS_SPACE_IO, 8 )
+static ADDRESS_MAP_START(main_io, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0100, 0x01ff) AM_READWRITE(peripheral_r, peripheral_w)
 	AM_RANGE(0x1000, 0x1003) AM_READWRITE(ppi8255_0_r, ppi8255_0_w)
 	AM_RANGE(0x1080, 0x1083) AM_READWRITE(ppi8255_1_r, ppi8255_1_w)
@@ -415,18 +406,17 @@ static ADDRESS_MAP_START( main_io, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xff00, 0xffff) AM_RAM
 ADDRESS_MAP_END
 
-static NVRAM_HANDLER( timetrv )
+static NVRAM_HANDLER(timetrv)
 {
 	if (read_or_write)
 		mame_fwrite(file, eeprom, 0x800);
-	else
-	{
+	else {
 		memset(eeprom, 0xff, 0x800);
 		if (file) mame_fread(file, eeprom, 0x800);
 	}
 }
 
-static MACHINE_START( timetrv )
+static MACHINE_START(timetrv)
 {
 	board_timer[0] = timer_alloc(timer_elapsed);
 	board_timer[1] = timer_alloc(timer_elapsed);
@@ -436,7 +426,7 @@ static MACHINE_START( timetrv )
 	return ldv1000_init();
 }
 
-static MACHINE_RESET( timetrv )
+static MACHINE_RESET(timetrv)
 {
 	ppi8255_init(&ppi);
 	memset(panel, 0x20, sizeof(panel));
@@ -464,89 +454,89 @@ static MACHINE_RESET( timetrv )
 	move_to(0);
 }
 
-static VIDEO_UPDATE( timetrv )
+static VIDEO_UPDATE(timetrv)
 {
 	ldv1000_video(bitmap, cliprect);
 }
 
-INPUT_PORTS_START( timetrv )
+INPUT_PORTS_START(timetrv)
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BILL1 )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BILL1)
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x8f, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME("Attack")
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("Reversal Cube")
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SERVICE )
+	PORT_BIT(0x8f, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Attack")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Reversal Cube")
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SERVICE)
 
 	PORT_START_TAG("DSW1")
-	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Coinage ) )  PORT_DIPLOCATION("SW1:1,2")
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
-	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
-	PORT_DIPNAME( 0x0c, 0x04, DEF_STR( Lives ) )  PORT_DIPLOCATION("SW1:3,4")
-	PORT_DIPSETTING(    0x00, "2" )
-	PORT_DIPSETTING(    0x04, "3" )
-	PORT_DIPSETTING(    0x08, "4" )
-	PORT_DIPSETTING(    0x0c, "5" )
-	PORT_BIT( 0xf0, 0x00, IPT_UNUSED )
+	PORT_DIPNAME(0x03, 0x02, DEF_STR(Coinage))  PORT_DIPLOCATION("SW1:1,2")
+	PORT_DIPSETTING(0x00, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x01, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x02, DEF_STR(3C_1C))
+	PORT_DIPSETTING(0x03, DEF_STR(4C_1C))
+	PORT_DIPNAME(0x0c, 0x04, DEF_STR(Lives))  PORT_DIPLOCATION("SW1:3,4")
+	PORT_DIPSETTING(0x00, "2")
+	PORT_DIPSETTING(0x04, "3")
+	PORT_DIPSETTING(0x08, "4")
+	PORT_DIPSETTING(0x0c, "5")
+	PORT_BIT(0xf0, 0x00, IPT_UNUSED)
 
 	PORT_START_TAG("DSW2")
-	PORT_DIPNAME( 0x01, 0x00, "Max Reversal Cubes" ) PORT_DIPLOCATION("SW2:1")
-	PORT_DIPSETTING(    0x00, "6" )
-	PORT_DIPSETTING(    0x01, "36" )
-	PORT_DIPNAME( 0x0e, 0x04, "Reversal Cube Cost" ) PORT_DIPLOCATION("SW2:2,3,4")
-	PORT_DIPSETTING(    0x00, "1 Coin / 1 Cube" )
-	PORT_DIPSETTING(    0x02, "2 Coins / 1 Cube" )
-	PORT_DIPSETTING(    0x04, "1 Coins / 2 Cubes" )
-	PORT_DIPSETTING(    0x0a, "2 Coins / 3 Cubes" )
-	PORT_DIPSETTING(    0x08, "1 Coin / 3 Cubes" )
-	PORT_DIPSETTING(    0x0e, "1/2 Coins / 1/3 Cubes" )
-	PORT_DIPSETTING(    0x0c, DEF_STR( Unknown ) )
-	PORT_DIPSETTING(    0x06, DEF_STR( Unknown ) )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Level_Select ) ) PORT_DIPLOCATION("SW2:5")
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-	PORT_DIPNAME( 0x60, 0x00, "Devil Behavior" ) PORT_DIPLOCATION("SW2:6,7")
-	PORT_DIPSETTING(    0x00, "Devil Can Take Lives" )
-	PORT_DIPSETTING(    0x20, "Devil Never Takes Lives" )
-	PORT_DIPSETTING(    0x40, "Devil Not In Game" )
-	PORT_DIPSETTING(    0x60, DEF_STR( Unknown ) )
-	PORT_BIT( 0x80, 0x80, IPT_UNUSED )
+	PORT_DIPNAME(0x01, 0x00, "Max Reversal Cubes") PORT_DIPLOCATION("SW2:1")
+	PORT_DIPSETTING(0x00, "6")
+	PORT_DIPSETTING(0x01, "36")
+	PORT_DIPNAME(0x0e, 0x04, "Reversal Cube Cost") PORT_DIPLOCATION("SW2:2,3,4")
+	PORT_DIPSETTING(0x00, "1 Coin / 1 Cube")
+	PORT_DIPSETTING(0x02, "2 Coins / 1 Cube")
+	PORT_DIPSETTING(0x04, "1 Coins / 2 Cubes")
+	PORT_DIPSETTING(0x0a, "2 Coins / 3 Cubes")
+	PORT_DIPSETTING(0x08, "1 Coin / 3 Cubes")
+	PORT_DIPSETTING(0x0e, "1/2 Coins / 1/3 Cubes")
+	PORT_DIPSETTING(0x0c, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x06, DEF_STR(Unknown))
+	PORT_DIPNAME(0x10, 0x00, DEF_STR(Level_Select)) PORT_DIPLOCATION("SW2:5")
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x10, DEF_STR(On))
+	PORT_DIPNAME(0x60, 0x00, "Devil Behavior") PORT_DIPLOCATION("SW2:6,7")
+	PORT_DIPSETTING(0x00, "Devil Can Take Lives")
+	PORT_DIPSETTING(0x20, "Devil Never Takes Lives")
+	PORT_DIPSETTING(0x40, "Devil Not In Game")
+	PORT_DIPSETTING(0x60, DEF_STR(Unknown))
+	PORT_BIT(0x80, 0x80, IPT_UNUSED)
 
 	PORT_START_TAG("DSW3")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Free_Play ) ) PORT_DIPLOCATION("SW3:1")
-	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Demo_Sounds ) ) PORT_DIPLOCATION("SW3:2")
-	PORT_DIPSETTING(    0x02, DEF_STR( On ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Difficulty ) ) PORT_DIPLOCATION("SW3:4,3")
-	PORT_DIPSETTING(    0x0c, DEF_STR( Medium ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( Easy ) )
-	PORT_DIPSETTING(    0x04, "Difficult" )
-	PORT_DIPSETTING(    0x00, "Very Difficult" )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0xe0, 0x60, "Bill Multiplier" ) PORT_DIPLOCATION("SW3:6,7,8")
-	PORT_DIPSETTING(    0x00, "1" )
-	PORT_DIPSETTING(    0x20, "2" )
-	PORT_DIPSETTING(    0x60, "4" )
-	PORT_DIPSETTING(    0xe0, "8" )
-	PORT_DIPSETTING(    0x40, "10" )
-	PORT_DIPSETTING(    0x80, DEF_STR( Unknown ) )
-	PORT_DIPSETTING(    0xa0, DEF_STR( Unknown ) )
-	PORT_DIPSETTING(    0xc0, DEF_STR( Unknown ) )
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Free_Play)) PORT_DIPLOCATION("SW3:1")
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x02, 0x02, DEF_STR(Demo_Sounds)) PORT_DIPLOCATION("SW3:2")
+	PORT_DIPSETTING(0x02, DEF_STR(On))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPNAME(0x0c, 0x0c, DEF_STR(Difficulty)) PORT_DIPLOCATION("SW3:4,3")
+	PORT_DIPSETTING(0x0c, DEF_STR(Medium))
+	PORT_DIPSETTING(0x08, DEF_STR(Easy))
+	PORT_DIPSETTING(0x04, "Difficult")
+	PORT_DIPSETTING(0x00, "Very Difficult")
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_DIPNAME(0xe0, 0x60, "Bill Multiplier") PORT_DIPLOCATION("SW3:6,7,8")
+	PORT_DIPSETTING(0x00, "1")
+	PORT_DIPSETTING(0x20, "2")
+	PORT_DIPSETTING(0x60, "4")
+	PORT_DIPSETTING(0xe0, "8")
+	PORT_DIPSETTING(0x40, "10")
+	PORT_DIPSETTING(0x80, DEF_STR(Unknown))
+	PORT_DIPSETTING(0xa0, DEF_STR(Unknown))
+	PORT_DIPSETTING(0xc0, DEF_STR(Unknown))
 INPUT_PORTS_END
 
-static MACHINE_DRIVER_START( timetrv )
+static MACHINE_DRIVER_START(timetrv)
 	MDRV_CPU_ADD(I188, CPU_CLOCK)
 	MDRV_CPU_PROGRAM_MAP(main_map, 0)
 	MDRV_CPU_IO_MAP(main_io, 0)
@@ -569,12 +559,13 @@ static MACHINE_DRIVER_START( timetrv )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
 MACHINE_DRIVER_END
 
-ROM_START( timetrv )
-	ROM_REGION( 0x100000, REGION_CPU1, 0 )
-	ROM_LOAD( "tt061891.bin",   0xc0000, 0x40000, CRC(a3d44219) SHA1(7c5003b6d3df1e472db45abd725e7d3d43f0dfb4) )
+ROM_START(timetrv)
+	ROM_REGION(0x100000, REGION_CPU1, 0)
+	ROM_LOAD("tt061891.bin", 0xc0000, 0x40000, CRC(a3d44219) SHA1(7c5003b6d3df1e472db45abd725e7d3d43f0dfb4))
 
-	DISK_REGION( REGION_DISKS )
-	DISK_IMAGE_READONLY( "timetrv", 0, SHA1(8abb5e6aa58ab49477ef89f507264d35454f99d3) )
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE_READONLY("timetrv", 0, SHA1(8abb5e6aa58ab49477ef89f507264d35454f99d3))
 ROM_END
 
-GAME( 1991, timetrv, 0, timetrv, timetrv, 0, ORIENTATION_FLIP_Y, "Virtual Image Productions (Sega license)", "Time Traveler", 0 )
+GAME(1991, timetrv, 0, timetrv, timetrv, 0, ORIENTATION_FLIP_Y, "Virtual Image Productions (Sega license)", "Time Traveler", 0)
+

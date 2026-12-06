@@ -10,36 +10,34 @@
 #include "vidhrdw/avgdvg.h"
 #include "asteroid.h"
 
-
-INTERRUPT_GEN( asteroid_interrupt )
+INTERRUPT_GEN(asteroid_interrupt)
 {
 	/* Turn off interrupts if self-test is enabled */
 	if (!(readinputport(0) & 0x80))
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-INTERRUPT_GEN( asterock_interrupt )
+INTERRUPT_GEN(asterock_interrupt)
 {
 	/* Turn off interrupts if self-test is enabled */
 	if ((readinputport(0) & 0x80))
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-INTERRUPT_GEN( llander_interrupt )
+INTERRUPT_GEN(llander_interrupt)
 {
 	/* Turn off interrupts if self-test is enabled */
 	if (readinputport(0) & 0x02)
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-
-READ8_HANDLER( asteroid_IN0_r )
+READ8_HANDLER(asteroid_IN0_r)
 {
 
 	int res;
 	int bitmask;
 
-	res=readinputport(0);
+	res = readinputport(0);
 
 	bitmask = (1 << offset);
 
@@ -56,12 +54,11 @@ READ8_HANDLER( asteroid_IN0_r )
 	return res;
 }
 
-
-READ8_HANDLER( asteroib_IN0_r )
+READ8_HANDLER(asteroib_IN0_r)
 {
 	int res;
 
-	res=readinputport(0);
+	res = readinputport(0);
 
 	if (!avgdvg_done())
 		res |= 0x80;
@@ -69,12 +66,12 @@ READ8_HANDLER( asteroib_IN0_r )
 	return res;
 }
 
-READ8_HANDLER( asterock_IN0_r )
+READ8_HANDLER(asterock_IN0_r)
 {
 	int res;
 	int bitmask;
 
-	res=readinputport(0);
+	res = readinputport(0);
 
 	bitmask = (1 << offset);
 
@@ -95,23 +92,22 @@ READ8_HANDLER( asterock_IN0_r )
  * These 7 memory locations are used to read the player's controls.
  * Typically, only the high bit is used. This is handled by one input port.
  */
-READ8_HANDLER( asteroid_IN1_r )
+READ8_HANDLER(asteroid_IN1_r)
 {
 	int res;
 	int bitmask;
 
-	res=readinputport(1);
+	res = readinputport(1);
 	bitmask = (1 << offset);
 
 	if (res & bitmask)
 		res = 0x80;
 	else
-	 	res = ~0x80;
-	return (res);
+		res = ~0x80;
+	return res;
 }
 
-
-READ8_HANDLER( asteroid_DSW1_r )
+READ8_HANDLER(asteroid_DSW1_r)
 {
 	int res;
 	int res1;
@@ -122,14 +118,13 @@ READ8_HANDLER( asteroid_DSW1_r )
 	return res;
 }
 
-
-WRITE8_HANDLER( asteroid_bank_switch_w )
+WRITE8_HANDLER(asteroid_bank_switch_w)
 {
 	static int asteroid_bank = 0;
 	int asteroid_newbank, cocktail;
-	unsigned char *RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 
-	cocktail=readinputport(3) & 0x1;
+	cocktail = readinputport(3) & 0x1;
 	asteroid_newbank = (data >> 2) & 1;
 	if (asteroid_bank != asteroid_newbank) {
 		/* Perform bankswitching on page 2 and page 3 */
@@ -141,33 +136,32 @@ WRITE8_HANDLER( asteroid_bank_switch_w )
 			temp = RAM[0x200 + i];
 			RAM[0x200 + i] = RAM[0x300 + i];
 			RAM[0x300 + i] = temp;
-		}    
-        if (cocktail) {
-            avg_set_flip_x(asteroid_bank);
-            avg_set_flip_y(asteroid_bank);
-        }
-    }
-    if (!cocktail) {
-        avg_set_flip_x(0);
-        avg_set_flip_y(0);       
-	    set_led_status (2, 0); 
-    }
-	set_led_status (0, ~data & 0x02);
-	set_led_status (1, ~data & 0x01);
-    if (cocktail) {
-	    set_led_status (2, asteroid_bank); /* RAMSEL signal reflected in LED2 */
-    }
+		}
+		if (cocktail) {
+			avg_set_flip_x(asteroid_bank);
+			avg_set_flip_y(asteroid_bank);
+		}
+	}
+	if (!cocktail) {
+		avg_set_flip_x(0);
+		avg_set_flip_y(0);
+		set_led_status(2, 0);
+	}
+	set_led_status(0, ~data & 0x02);
+	set_led_status(1, ~data & 0x01);
+	if (cocktail) {
+		set_led_status(2, asteroid_bank); /* RAMSEL signal reflected in LED2 */
+	}
 
 }
 
-
-WRITE8_HANDLER( astdelux_bank_switch_w )
+WRITE8_HANDLER(astdelux_bank_switch_w)
 {
 	static int astdelux_bank = 0;
 	int astdelux_newbank, cocktail;
-	unsigned char *RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 
-	cocktail=readinputport(4) & 0x1;
+	cocktail = readinputport(4) & 0x1;
 	astdelux_newbank = (data >> 7) & 1;
 	if (astdelux_bank != astdelux_newbank) {
 		/* Perform bankswitching on page 2 and page 3 */
@@ -179,40 +173,37 @@ WRITE8_HANDLER( astdelux_bank_switch_w )
 			temp = RAM[0x200 + i];
 			RAM[0x200 + i] = RAM[0x300 + i];
 			RAM[0x300 + i] = temp;
-		}    
-        if (cocktail) {
-            avg_set_flip_x(astdelux_bank);
-            avg_set_flip_y(astdelux_bank);
-        }
+		}
+		if (cocktail) {
+			avg_set_flip_x(astdelux_bank);
+			avg_set_flip_y(astdelux_bank);
+		}
 	}
-    if (!cocktail) {
-        avg_set_flip_x(0);
-        avg_set_flip_y(0);       
-	    set_led_status (2, 0); 
-    }
-    if (cocktail) {
-	    set_led_status (2, astdelux_bank); /* RAMSEL signal reflected in LED2 */
-    }
+	if (!cocktail) {
+		avg_set_flip_x(0);
+		avg_set_flip_y(0);
+		set_led_status(2, 0);
+	}
+	if (cocktail) {
+		set_led_status(2, astdelux_bank); /* RAMSEL signal reflected in LED2 */
+	}
 
 }
 
-
-WRITE8_HANDLER( astdelux_led_w )
+WRITE8_HANDLER(astdelux_led_w)
 {
-	set_led_status(offset,(data&0x80)?0:1);
+	set_led_status(offset, (data & 0x80) ? 0 : 1);
 }
 
-
-MACHINE_RESET( asteroid )
+MACHINE_RESET(asteroid)
 {
-	asteroid_bank_switch_w (0,0);
+	asteroid_bank_switch_w(0, 0);
 }
-
 
 /**
  * This is Lunar Lander's Inputport 0.
  */
-READ8_HANDLER( llander_IN0_r )
+READ8_HANDLER(llander_IN0_r)
 {
 	int res;
 
@@ -225,3 +216,4 @@ READ8_HANDLER( llander_IN0_r )
 
 	return res;
 }
+

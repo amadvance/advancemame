@@ -8,10 +8,7 @@
 #include "machine/atarigen.h"
 #include "foodf.h"
 
-
 static UINT8 playfield_flip;
-
-
 
 static void get_playfield_tile_info(int tile_index)
 {
@@ -21,12 +18,10 @@ static void get_playfield_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, playfield_flip ? (TILE_FLIPX | TILE_FLIPY) : 0);
 }
 
-
-
-VIDEO_START( foodf )
+VIDEO_START(foodf)
 {
 	/* initialize the playfield */
-	atarigen_playfield_tilemap = tilemap_create(get_playfield_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8,8, 32,32);
+	atarigen_playfield_tilemap = tilemap_create(get_playfield_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8, 8, 32, 32);
 	if (!atarigen_playfield_tilemap)
 		return 1;
 
@@ -36,20 +31,15 @@ VIDEO_START( foodf )
 	return 0;
 }
 
-
-
 void foodf_set_flip(int flip)
 {
-	if (flip != playfield_flip)
-	{
+	if (flip != playfield_flip) {
 		playfield_flip = flip;
 		tilemap_mark_all_tiles_dirty(atarigen_playfield_tilemap);
 	}
 }
 
-
-
-WRITE16_HANDLER( foodf_paletteram_w )
+WRITE16_HANDLER(foodf_paletteram_w)
 {
 	int newword, r, g, b, bit0, bit1, bit2;
 
@@ -76,20 +66,17 @@ WRITE16_HANDLER( foodf_paletteram_w )
 	palette_set_color(offset, r, g, b);
 }
 
-
-
-VIDEO_UPDATE( foodf )
+VIDEO_UPDATE(foodf)
 {
 	int offs;
 
 	/* draw the playfield */
-	tilemap_draw(bitmap, cliprect, atarigen_playfield_tilemap, 0,0);
+	tilemap_draw(bitmap, cliprect, atarigen_playfield_tilemap, 0, 0);
 
 	/* walk the motion object list. */
-	for (offs = 0; offs < spriteram_size / 4; offs += 2)
-	{
+	for (offs = 0; offs < spriteram_size / 4; offs += 2) {
 		int data1 = spriteram16[offs];
-		int data2 = spriteram16[offs+1];
+		int data2 = spriteram16[offs + 1];
 
 		int pict = data1 & 0xff;
 		int color = (data1 >> 8) & 0x1f;
@@ -99,10 +86,11 @@ VIDEO_UPDATE( foodf )
 		int vflip = (data1 >> 14) & 1;
 
 		drawgfx(bitmap, Machine->gfx[1], pict, color, hflip, vflip,
-				xpos, ypos, cliprect, TRANSPARENCY_PEN, 0);
+			xpos, ypos, cliprect, TRANSPARENCY_PEN, 0);
 
 		/* draw again with wraparound (needed to get the end of level animation right) */
 		drawgfx(bitmap, Machine->gfx[1], pict, color, hflip, vflip,
-				xpos - 256, ypos, cliprect, TRANSPARENCY_PEN, 0);
+			xpos - 256, ypos, cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
+

@@ -5,10 +5,9 @@
 #include "gstriker.h"
 
 /* imports from driver file */
-extern UINT16 *gs_videoram3;
-extern UINT16 *gs_mixer_regs;
-extern UINT16 *gstriker_lineram;
-
+extern UINT16* gs_videoram3;
+extern UINT16* gs_mixer_regs;
+extern UINT16* gstriker_lineram;
 
 /*
  *     VS920A - (Very) Simple tilemap chip
@@ -36,18 +35,18 @@ static void VS920A_get_tile_info(int tile_index)
 	data = VS920A_cur_chip->vram[tile_index];
 
 	tileno = data & 0xFFF;
-	pal =   (data >> 12) & 0xF;
+	pal = (data >> 12) & 0xF;
 
 	SET_TILE_INFO(VS920A_cur_chip->gfx_region, tileno, VS920A_cur_chip->pal_base + pal, 0);
 }
 
-WRITE16_HANDLER( VS920A_0_vram_w )
+WRITE16_HANDLER(VS920A_0_vram_w)
 {
 	COMBINE_DATA(&VS920A[0].vram[offset]);
 	tilemap_mark_tile_dirty(VS920A[0].tmap, offset);
 }
 
-WRITE16_HANDLER( VS920A_1_vram_w )
+WRITE16_HANDLER(VS920A_1_vram_w)
 {
 	COMBINE_DATA(&VS920A[1].vram[offset]);
 	tilemap_mark_tile_dirty(VS920A[1].tmap, offset);
@@ -60,9 +59,8 @@ static void VS920A_init(int numchips)
 	if (numchips > MAX_VS920A)
 		numchips = MAX_VS920A;
 
-	for (i=0;i<numchips;i++)
-	{
-		VS920A[i].tmap = tilemap_create(VS920A_get_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,32);
+	for (i = 0; i < numchips; i++) {
+		VS920A[i].tmap = tilemap_create(VS920A_get_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 		tilemap_set_transparent_pen(VS920A[i].tmap, 0);
 	}
@@ -89,8 +87,6 @@ static void VS920A_draw(int numchip, mame_bitmap* screen, const rectangle* clipr
 
 	tilemap_draw(screen, cliprect, VS920A_cur_chip->tmap, 0, priority);
 }
-
-
 
 /*
  *     Fujitsu MB60553 - Tilemap chip
@@ -131,7 +127,7 @@ static void VS920A_draw(int numchip, mame_bitmap* screen, const rectangle* clipr
 
 tMB60553 MB60553[MAX_MB60553];
 
-static tMB60553 *MB60553_cur_chip;
+static tMB60553* MB60553_cur_chip;
 
 static void MB60553_get_tile_info(int tile_index)
 {
@@ -151,43 +147,42 @@ static void MB60553_reg_written(int numchip, int num_reg)
 {
 	tMB60553* cur = &MB60553[numchip];
 
-	switch (num_reg)
-	{
-	case 0:
-		tilemap_set_scrollx(cur->tmap, 0, cur->regs[0]>>4);
+	switch (num_reg) {
+	case 0 :
+		tilemap_set_scrollx(cur->tmap, 0, cur->regs[0] >> 4);
 		break;
 
-	case 1:
-		tilemap_set_scrolly(cur->tmap, 0, cur->regs[1]>>4);
+	case 1 :
+		tilemap_set_scrolly(cur->tmap, 0, cur->regs[1] >> 4);
 		break;
 
-	case 2:
-		printf("MB60553_reg chip %d, reg 2 %04x\n",numchip, cur->regs[2]);
+	case 2 :
+		printf("MB60553_reg chip %d, reg 2 %04x\n", numchip, cur->regs[2]);
 		break;
 
-	case 3:
-		printf("MB60553_reg chip %d, reg 3 %04x\n",numchip, cur->regs[3]);
+	case 3 :
+		printf("MB60553_reg chip %d, reg 3 %04x\n", numchip, cur->regs[3]);
 		break;
 
-	case 4:
+	case 4 :
 		cur->bank[0] = (cur->regs[4] >> 8) & 0x1F;
 		cur->bank[1] = (cur->regs[4] >> 0) & 0x1F;
 		tilemap_mark_all_tiles_dirty(cur->tmap);
 		break;
 
-	case 5:
+	case 5 :
 		cur->bank[2] = (cur->regs[5] >> 8) & 0x1F;
 		cur->bank[3] = (cur->regs[5] >> 0) & 0x1F;
 		tilemap_mark_all_tiles_dirty(cur->tmap);
 		break;
 
-	case 6:
+	case 6 :
 		cur->bank[4] = (cur->regs[6] >> 8) & 0x1F;
 		cur->bank[5] = (cur->regs[6] >> 0) & 0x1F;
 		tilemap_mark_all_tiles_dirty(cur->tmap);
 		break;
 
-	case 7:
+	case 7 :
 		cur->bank[6] = (cur->regs[7] >> 8) & 0x1F;
 		cur->bank[7] = (cur->regs[7] >> 0) & 0x1F;
 		tilemap_mark_all_tiles_dirty(cur->tmap);
@@ -198,10 +193,10 @@ static void MB60553_reg_written(int numchip, int num_reg)
 /**
  * twc94 has the tilemap made of 2 pages .. it needs this
  */
-UINT32 twc94_scan( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
+UINT32 twc94_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
-	return (row*64) + (col&63) + ((col&64)<<6);
+	return (row * 64) + (col & 63) + ((col & 64) << 6);
 }
 
 void MB60553_init(int numchips)
@@ -211,9 +206,8 @@ void MB60553_init(int numchips)
 	if (numchips > MAX_MB60553)
 		numchips = MAX_MB60553;
 
-	for (i=0;i<numchips;i++)
-	{
-		MB60553[i].tmap = tilemap_create(MB60553_get_tile_info,twc94_scan,TILEMAP_TRANSPARENT, 16,16,128,64);
+	for (i = 0; i < numchips; i++) {
+		MB60553[i].tmap = tilemap_create(MB60553_get_tile_info, twc94_scan, TILEMAP_TRANSPARENT, 16, 16, 128, 64);
 
 		tilemap_set_transparent_pen(MB60553[i].tmap, 0);
 	}
@@ -238,41 +232,35 @@ void MB60553_draw(int numchip, mame_bitmap* screen, const rectangle* cliprect, i
 	rectangle clip;
 	MB60553_cur_chip = &MB60553[numchip];
 
-
-
-
 	clip.min_x = Machine->visible_area.min_x;
 	clip.max_x = Machine->visible_area.max_x;
 	clip.min_y = Machine->visible_area.min_y;
 	clip.max_y = Machine->visible_area.max_y;
 
-	for (line = 0; line < 224;line++)
-	{
+	for (line = 0; line < 224; line++) {
 
-	 	UINT32 startx,starty;
+		UINT32 startx, starty;
 
-		UINT32 incxx,incyy;
+		UINT32 incxx, incyy;
 
 		startx = MB60553_cur_chip->regs[0];
 		starty = MB60553_cur_chip->regs[1];
 
-		startx += (24<<4); /* maybe not.. */
+		startx += (24 << 4); /* maybe not.. */
 
-		startx -=  gstriker_lineram[(line)*8+7]/2;
+		startx -= gstriker_lineram[(line) * 8 + 7] / 2;
 
-		incxx = gstriker_lineram[(line)*8+0]<<4;
-		incyy = gstriker_lineram[(line)*8+3]<<4;
+		incxx = gstriker_lineram[(line) * 8 + 0] << 4;
+		incyy = gstriker_lineram[(line) * 8 + 3] << 4;
 
 		clip.min_y = clip.max_y = line;
 
-		tilemap_draw_roz(screen,&clip,MB60553_cur_chip->tmap,startx<<12,starty<<12,
-				incxx,0,0,incyy,
-				1,
-				0,priority);
+		tilemap_draw_roz(screen, &clip, MB60553_cur_chip->tmap, startx << 12, starty << 12,
+			incxx, 0, 0, incyy,
+			1,
+			0, priority);
 
 	}
-
-
 
 }
 
@@ -280,7 +268,6 @@ tilemap* MB60553_get_tilemap(int numchip)
 {
 	return MB60553[numchip].tmap;
 }
-
 
 WRITE16_HANDLER(MB60553_0_regs_w)
 {
@@ -315,8 +302,6 @@ WRITE16_HANDLER(MB60553_1_vram_w)
 
 	tilemap_mark_tile_dirty(MB60553[1].tmap, offset);
 }
-
-
 
 /*
  *     Fujitsu CG10103 sprite generator
@@ -405,30 +390,26 @@ static void CG10103_draw_sprite(mame_bitmap* screen, const rectangle* cliprect, 
 	ystep *= yfact;
 
 	/* Handle flipping */
-	if (flipy)
-	{
-		ypos += (ynum-1) * ystep;
+	if (flipy) {
+		ypos += (ynum - 1) * ystep;
 		ystep = -ystep;
 	}
 
-	if (flipx)
-	{
-		xpos += (xnum-1) * xstep;
+	if (flipx) {
+		xpos += (xnum - 1) * xstep;
 		xstep = -xstep;
 	}
 
 	/* @@@ Add here optional connection to the VS9210 for extra level of tile number indirection */
 
 	/* Draw the block */
-	for (y=0;y<ynum;y++)
-	{
+	for (y = 0; y < ynum; y++) {
 		int xp = xpos;
 
-		for (x=0;x<xnum;x++)
-		{
+		for (x = 0; x < xnum; x++) {
 			/* Hack to handle horizontal wrapping */
-			drawgfxzoom(screen, Machine->gfx[CG10103_cur_chip->gfx_region], tile, color+CG10103_cur_chip->pal_base, flipx, flipy, xp>>16, ypos>>16, cliprect, TRANSPARENCY_PEN, 0x0, xfact, yfact);
-			drawgfxzoom(screen, Machine->gfx[CG10103_cur_chip->gfx_region], tile, color+CG10103_cur_chip->pal_base, flipx, flipy, (xp>>16) - 0x200, ypos>>16, cliprect, TRANSPARENCY_PEN, 0x0, xfact, yfact);
+			drawgfxzoom(screen, Machine->gfx[CG10103_cur_chip->gfx_region], tile, color + CG10103_cur_chip->pal_base, flipx, flipy, xp >> 16, ypos >> 16, cliprect, TRANSPARENCY_PEN, 0x0, xfact, yfact);
+			drawgfxzoom(screen, Machine->gfx[CG10103_cur_chip->gfx_region], tile, color + CG10103_cur_chip->pal_base, flipx, flipy, (xp >> 16) - 0x200, ypos >> 16, cliprect, TRANSPARENCY_PEN, 0x0, xfact, yfact);
 			xp += xstep;
 			tile++;
 		}
@@ -436,7 +417,6 @@ static void CG10103_draw_sprite(mame_bitmap* screen, const rectangle* cliprect, 
 		ypos += ystep;
 	}
 }
-
 
 static void CG10103_draw(int numchip, mame_bitmap* screen, const rectangle* cliprect, int priority)
 {
@@ -448,8 +428,7 @@ static void CG10103_draw(int numchip, mame_bitmap* screen, const rectangle* clip
 	splist = CG10103_cur_chip->vram;
 
 	/* Parse the sorting list */
-	for (i=0;i<0x400;i++)
-	{
+	for (i = 0; i < 0x400; i++) {
 		UINT16 cmd = *splist++;
 
 		/* End of list */
@@ -457,13 +436,12 @@ static void CG10103_draw(int numchip, mame_bitmap* screen, const rectangle* clip
 			break;
 
 		/* Normal sprite here */
-		if (cmd & 0x100)
-		{
+		if (cmd & 0x100) {
 			/* Extract sprite index */
 			int num = cmd & 0xFF;
 
 			/* Draw the sprite */
-			CG10103_draw_sprite(screen, cliprect, CG10103_cur_chip->vram + 0x400 + num*4, priority);
+			CG10103_draw_sprite(screen, cliprect, CG10103_cur_chip->vram + 0x400 + num * 4, priority);
 		}
 	}
 }
@@ -475,8 +453,7 @@ void CG10103_init(int numchips)
 	if (numchips > MAX_CG10103)
 		numchips = MAX_CG10103;
 
-	for (i=0;i<numchips;i++)
-	{
+	for (i = 0; i < numchips; i++) {
 		/*
 		 * No initalization required, as for now. I'll keep the init function in case we later
 		 *  need something
@@ -494,32 +471,27 @@ void CG10103_set_gfx_region(int numchip, int gfx_region)
 	CG10103[numchip].gfx_region = gfx_region;
 }
 
-
-
-
-WRITE16_HANDLER( gsx_videoram3_w )
+WRITE16_HANDLER(gsx_videoram3_w)
 {
 	/* This memory appears to be empty in gstriker */
 	gs_videoram3[offset] = data;
 }
 
-
 VIDEO_UPDATE(gstriker)
 {
-	fillbitmap(bitmap,get_black_pen(),cliprect);
+	fillbitmap(bitmap, get_black_pen(), cliprect);
 
 	/*
 	 * Sandwitched screen/sprite0/score/sprite1. Surely wrong, probably
 	 *  needs sprite orthogonality
 	 */
-	MB60553_draw(0, bitmap,cliprect, 0);
+	MB60553_draw(0, bitmap, cliprect, 0);
 
 	CG10103_draw(0, bitmap, cliprect, 0);
 
 	VS920A_draw(0, bitmap, cliprect, 0);
 
 	CG10103_draw(0, bitmap, cliprect, 1);
-
 
 }
 
@@ -531,7 +503,7 @@ VIDEO_START(gstriker)
 	VS920A_init(1);
 	VS920A_set_gfx_region(0, 0);
 	VS920A_set_pal_base(0, 0x30);
-	tilemap_set_transparent_pen(VS920A_get_tilemap(0),  0xf);
+	tilemap_set_transparent_pen(VS920A_get_tilemap(0), 0xf);
 
 	/* Initalize the chip for the screen plane */
 	MB60553_init(1);
@@ -555,7 +527,7 @@ VIDEO_START(twrldc94)
 	VS920A_init(1);
 	VS920A_set_gfx_region(0, 0);
 	VS920A_set_pal_base(0, 0x40);
-	tilemap_set_transparent_pen(VS920A_get_tilemap(0),  0xf);
+	tilemap_set_transparent_pen(VS920A_get_tilemap(0), 0xf);
 
 	/* Initalize the chip for the screen plane */
 	MB60553_init(1);

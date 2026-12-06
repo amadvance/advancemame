@@ -6,36 +6,33 @@
 
 #include "driver.h"
 
-extern unsigned char *nyny_videoram ;
-extern unsigned char *nyny_colourram ;
+extern unsigned char* nyny_videoram;
+extern unsigned char* nyny_colourram;
 
-static mame_bitmap *tmpbitmap1;
-static mame_bitmap *tmpbitmap2;
-
+static mame_bitmap* tmpbitmap1;
+static mame_bitmap* tmpbitmap2;
 
 /**
  * Used by nyny and spiders
  */
-PALETTE_INIT( nyny )
+PALETTE_INIT(nyny)
 {
 	int i;
 
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		palette_set_color(i,((i >> 0) & 1) * 0xff,((i >> 1) & 1) * 0xff,((i >> 2) & 1) * 0xff);
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		palette_set_color(i, ((i >> 0) & 1) * 0xff, ((i >> 1) & 1) * 0xff, ((i >> 2) & 1) * 0xff);
 	}
 }
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( nyny )
+VIDEO_START(nyny)
 {
-	if ((tmpbitmap1 = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((tmpbitmap1 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
-	if ((tmpbitmap2 = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((tmpbitmap2 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
 	nyny_videoram = auto_malloc(0x4000);
@@ -47,104 +44,101 @@ VIDEO_START( nyny )
 /**
  * Stop the video hardware emulation.
  */
-WRITE8_HANDLER( nyny_flipscreen_w )
+WRITE8_HANDLER(nyny_flipscreen_w)
 {
 	flip_screen_set(data);
 }
 
-READ8_HANDLER( nyny_videoram0_r )
+READ8_HANDLER(nyny_videoram0_r)
 {
-	return( nyny_videoram[offset] ) ;
+	return nyny_videoram[offset];
 }
 
-READ8_HANDLER( nyny_videoram1_r )
+READ8_HANDLER(nyny_videoram1_r)
 {
-	return( nyny_videoram[offset+0x2000] ) ;
+	return nyny_videoram[offset + 0x2000];
 }
 
-READ8_HANDLER( nyny_colourram0_r )
+READ8_HANDLER(nyny_colourram0_r)
 {
-	return( nyny_colourram[offset] ) ;
+	return nyny_colourram[offset];
 }
 
-READ8_HANDLER( nyny_colourram1_r )
+READ8_HANDLER(nyny_colourram1_r)
 {
-	return( nyny_colourram[offset+0x2000] ) ;
+	return nyny_colourram[offset + 0x2000];
 }
 
-WRITE8_HANDLER( nyny_colourram0_w )
+WRITE8_HANDLER(nyny_colourram0_w)
 {
-	int x,y,z,d,v,c;
+	int x, y, z, d, v, c;
 	nyny_colourram[offset] = data;
-	v = nyny_videoram[offset] ;
+	v = nyny_videoram[offset];
 
-	x = offset & 0x1f ;
-	y = offset >> 5 ;
+	x = offset & 0x1f;
+	y = offset >> 5;
 
-	d = data & 7 ;
-	for ( z=0; z<8; z++ )
-	{
-		c = v & 1 ;
-	  	plot_pixel( tmpbitmap1, x*8+z, y, Machine->pens[c*d]);
-		v >>= 1 ;
+	d = data & 7;
+	for ( z = 0; z < 8; z++ ) {
+		c = v & 1;
+		plot_pixel(tmpbitmap1, x * 8 + z, y, Machine->pens[c * d]);
+		v >>= 1;
 	}
 }
 
-WRITE8_HANDLER( nyny_videoram0_w )
+WRITE8_HANDLER(nyny_videoram0_w)
 {
-	int x,y,z,c,d;
+	int x, y, z, c, d;
 	nyny_videoram[offset] = data;
-	d = nyny_colourram[offset] & 7 ;
+	d = nyny_colourram[offset] & 7;
 
-	x = offset & 0x1f ;
-	y = offset >> 5 ;
+	x = offset & 0x1f;
+	y = offset >> 5;
 
-	for ( z=0; z<8; z++ )
-	{
-		c = data & 1 ;
-  		plot_pixel( tmpbitmap1, x*8+z, y, Machine->pens[c*d]);
-		data >>= 1 ;
+	for ( z = 0; z < 8; z++ ) {
+		c = data & 1;
+		plot_pixel(tmpbitmap1, x * 8 + z, y, Machine->pens[c * d]);
+		data >>= 1;
 	}
 }
 
-WRITE8_HANDLER( nyny_colourram1_w )
+WRITE8_HANDLER(nyny_colourram1_w)
 {
-	int x,y,z,d,v,c;
-	nyny_colourram[offset+0x2000] = data;
-	v = nyny_videoram[offset+0x2000] ;
+	int x, y, z, d, v, c;
+	nyny_colourram[offset + 0x2000] = data;
+	v = nyny_videoram[offset + 0x2000];
 
-	x = offset & 0x1f ;
-	y = offset >> 5 ;
+	x = offset & 0x1f;
+	y = offset >> 5;
 
-	d = data & 7 ;
-	for ( z=0; z<8; z++ )
-	{
-		c = v & 1 ;
-	  	plot_pixel( tmpbitmap2, x*8+z, y, Machine->pens[c*d]);
-		v >>= 1 ;
+	d = data & 7;
+	for ( z = 0; z < 8; z++ ) {
+		c = v & 1;
+		plot_pixel(tmpbitmap2, x * 8 + z, y, Machine->pens[c * d]);
+		v >>= 1;
 	}
 
 }
 
-WRITE8_HANDLER( nyny_videoram1_w )
+WRITE8_HANDLER(nyny_videoram1_w)
 {
-	int x,y,z,c,d;
-	nyny_videoram[offset+0x2000] = data;
-	d = nyny_colourram[offset+0x2000] & 7 ;
+	int x, y, z, c, d;
+	nyny_videoram[offset + 0x2000] = data;
+	d = nyny_colourram[offset + 0x2000] & 7;
 
-	x = offset & 0x1f ;
-	y = offset >> 5 ;
+	x = offset & 0x1f;
+	y = offset >> 5;
 
-	for ( z=0; z<8; z++ )
-	{
-		c = data & 1 ;
-	  	plot_pixel( tmpbitmap2, x*8+z, y, Machine->pens[c*d]);
-		data >>= 1 ;
+	for ( z = 0; z < 8; z++ ) {
+		c = data & 1;
+		plot_pixel(tmpbitmap2, x * 8 + z, y, Machine->pens[c * d]);
+		data >>= 1;
 	}
 }
 
-VIDEO_UPDATE( nyny )
+VIDEO_UPDATE(nyny)
 {
-	copybitmap(bitmap,tmpbitmap2,flip_screen,flip_screen,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
-	copybitmap(bitmap,tmpbitmap1,flip_screen,flip_screen,0,0,&Machine->visible_area,TRANSPARENCY_COLOR,0);
+	copybitmap(bitmap, tmpbitmap2, flip_screen, flip_screen, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
+	copybitmap(bitmap, tmpbitmap1, flip_screen, flip_screen, 0, 0, &Machine->visible_area, TRANSPARENCY_COLOR, 0);
 }
+

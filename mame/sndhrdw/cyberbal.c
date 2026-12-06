@@ -10,16 +10,12 @@
 #include "includes/cyberbal.h"
 #include <math.h>
 
-
-static UINT8 *bank_base;
+static UINT8* bank_base;
 static UINT8 fast_68k_int, io_68k_int;
 static UINT8 sound_data_from_68k, sound_data_from_6502;
 static UINT8 sound_data_from_68k_ready, sound_data_from_6502_ready;
 
-
 static void update_sound_68k_interrupts(void);
-
-
 
 void cyberbal_sound_reset(void)
 {
@@ -31,9 +27,7 @@ void cyberbal_sound_reset(void)
 	sound_data_from_68k_ready = sound_data_from_6502_ready = 0;
 }
 
-
-
-READ8_HANDLER( cyberbal_special_port3_r )
+READ8_HANDLER(cyberbal_special_port3_r)
 {
 	int temp = readinputport(3);
 	if (!(readinputport(0) & 0x8000)) temp ^= 0x80;
@@ -42,8 +36,7 @@ READ8_HANDLER( cyberbal_special_port3_r )
 	return temp;
 }
 
-
-READ8_HANDLER( cyberbal_sound_6502_stat_r )
+READ8_HANDLER(cyberbal_sound_6502_stat_r)
 {
 	int temp = 0xff;
 	if (sound_data_from_6502_ready) temp ^= 0x80;
@@ -51,8 +44,7 @@ READ8_HANDLER( cyberbal_sound_6502_stat_r )
 	return temp;
 }
 
-
-WRITE8_HANDLER( cyberbal_sound_bank_select_w )
+WRITE8_HANDLER(cyberbal_sound_bank_select_w)
 {
 	memory_set_bankptr(8, &bank_base[0x1000 * ((data >> 6) & 3)]);
 	coin_counter_w(1, (data >> 5) & 1);
@@ -62,27 +54,22 @@ WRITE8_HANDLER( cyberbal_sound_bank_select_w )
 
 }
 
-
-READ8_HANDLER( cyberbal_sound_68k_6502_r )
+READ8_HANDLER(cyberbal_sound_68k_6502_r)
 {
 	sound_data_from_68k_ready = 0;
 	return sound_data_from_68k;
 }
 
-
-WRITE8_HANDLER( cyberbal_sound_68k_6502_w )
+WRITE8_HANDLER(cyberbal_sound_68k_6502_w)
 {
 	sound_data_from_6502 = data;
 	sound_data_from_6502_ready = 1;
 
-	if (!io_68k_int)
-	{
+	if (!io_68k_int) {
 		io_68k_int = 1;
 		update_sound_68k_interrupts();
 	}
 }
-
-
 
 static void update_sound_68k_interrupts(void)
 {
@@ -99,28 +86,23 @@ static void update_sound_68k_interrupts(void)
 		cpunum_set_input_line(3, 7, CLEAR_LINE);
 }
 
-
-INTERRUPT_GEN( cyberbal_sound_68k_irq_gen )
+INTERRUPT_GEN(cyberbal_sound_68k_irq_gen)
 {
-	if (!fast_68k_int)
-	{
+	if (!fast_68k_int) {
 		fast_68k_int = 1;
 		update_sound_68k_interrupts();
 	}
 }
 
-
-WRITE16_HANDLER( cyberbal_io_68k_irq_ack_w )
+WRITE16_HANDLER(cyberbal_io_68k_irq_ack_w)
 {
-	if (io_68k_int)
-	{
+	if (io_68k_int) {
 		io_68k_int = 0;
 		update_sound_68k_interrupts();
 	}
 }
 
-
-READ16_HANDLER( cyberbal_sound_68k_r )
+READ16_HANDLER(cyberbal_sound_68k_r)
 {
 	int temp = (sound_data_from_6502 << 8) | 0xff;
 
@@ -131,24 +113,21 @@ READ16_HANDLER( cyberbal_sound_68k_r )
 	return temp;
 }
 
-
-WRITE16_HANDLER( cyberbal_sound_68k_w )
+WRITE16_HANDLER(cyberbal_sound_68k_w)
 {
-	if (ACCESSING_MSB)
-	{
+	if (ACCESSING_MSB) {
 		sound_data_from_68k = (data >> 8) & 0xff;
 		sound_data_from_68k_ready = 1;
 	}
 }
 
-
-WRITE16_HANDLER( cyberbal_sound_68k_dac_w )
+WRITE16_HANDLER(cyberbal_sound_68k_dac_w)
 {
 	DAC_data_16_w((offset >> 3) & 1, (((data >> 3) & 0x800) | ((data >> 2) & 0x7ff)) << 4);
 
-	if (fast_68k_int)
-	{
+	if (fast_68k_int) {
 		fast_68k_int = 0;
 		update_sound_68k_interrupts();
 	}
 }
+

@@ -78,7 +78,6 @@ adv_error file_init(void)
 	if (FL.current_dir_buffer[0] && FL.current_dir_buffer[strlen(FL.current_dir_buffer) - 1] == '/')
 		FL.current_dir_buffer[strlen(FL.current_dir_buffer) - 1] = 0;
 
-
 	/* root */
 	snprintf(FL.data_dir_buffer, sizeof(FL.data_dir_buffer), "%s", ADV_DATADIR);
 

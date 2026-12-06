@@ -10,15 +10,15 @@
 #include "machine/eeprom.h"
 #include "cpu/sh2/sh2.h"
 
-extern UINT32 *stv_workram_h;
-extern UINT32 *stv_workram_l;
-extern UINT32 *stv_backupram;
+extern UINT32* stv_workram_h;
+extern UINT32* stv_workram_l;
+extern UINT32* stv_backupram;
 extern int stv_enable_slave_sh2;
 
-extern int minit_boost,sinit_boost;
+extern int minit_boost, sinit_boost;
 extern double minit_boost_timeslice, sinit_boost_timeslice;
 
-DRIVER_INIT ( stv );
+DRIVER_INIT(stv);
 
 /**
  * IC-13 rom shifter routine,on 2000000-21fffff the game maps the rom bytes on the
@@ -28,47 +28,41 @@ DRIVER_INIT ( stv );
  */
 static void ic13_shifter(void)
 {
-	UINT32 *rom = (UINT32 *)memory_region(REGION_USER1);
+	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
 	UINT32 i;
-	UINT32 *tmp = (UINT32*)malloc(0x80000*2);
+	UINT32* tmp = (UINT32*)malloc(0x80000 * 2);
 
-	for(i=(0);i<(0x100000-1);i+=8)
-	{
-		tmp[((i)/4)+0] = rom[(i/2)/4]; /*0.0 -> 2.1 -> 4.2*/
-		tmp[((i)/4)+1] = rom[(i/2)/4]; /*1.0 -> 3.1 -> 5.2*/
+	for (i = (0); i < (0x100000 - 1); i += 8) {
+		tmp[((i) / 4) + 0] = rom[(i / 2) / 4]; /*0.0 -> 2.1 -> 4.2*/
+		tmp[((i) / 4) + 1] = rom[(i / 2) / 4]; /*1.0 -> 3.1 -> 5.2*/
 	}
 
-	for(i=(0);i<(0x100000-1);i+=8)
-	{
-		tmp[(i/4)+0] = ((tmp[(i/4)+0] & 0xff000000) >> 8) | ((tmp[(i/4)+0] & 0x00ff0000) >> 16);
-		tmp[(i/4)+1] = ((tmp[(i/4)+1] & 0x0000ff00) << 8) | ((tmp[(i/4)+1] & 0x000000ff) >> 0);
+	for (i = (0); i < (0x100000 - 1); i += 8) {
+		tmp[(i / 4) + 0] = ((tmp[(i / 4) + 0] & 0xff000000) >> 8) | ((tmp[(i / 4) + 0] & 0x00ff0000) >> 16);
+		tmp[(i / 4) + 1] = ((tmp[(i / 4) + 1] & 0x0000ff00) << 8) | ((tmp[(i / 4) + 1] & 0x000000ff) >> 0);
 	}
 
-	for(i=(0);i<(0x100000-1);i+=4)
-	{
-		rom[i/4] = tmp[(i)/4];
+	for (i = (0); i < (0x100000 - 1); i += 4) {
+		rom[i / 4] = tmp[(i) / 4];
 	}
 
-	for(i=(0x300000);i<(0x400000-1);i+=8)
-	{
-		tmp[((i-0x300000)/4)+0] = rom[(i/2)/4]; /*0.0 -> 2.1 -> 4.2*/
-		tmp[((i-0x300000)/4)+1] = rom[(i/2)/4]; /*1.0 -> 3.1 -> 5.2*/
+	for (i = (0x300000); i < (0x400000 - 1); i += 8) {
+		tmp[((i - 0x300000) / 4) + 0] = rom[(i / 2) / 4]; /*0.0 -> 2.1 -> 4.2*/
+		tmp[((i - 0x300000) / 4) + 1] = rom[(i / 2) / 4]; /*1.0 -> 3.1 -> 5.2*/
 	}
 
-	for(i=(0);i<(0x100000-1);i+=8)
-	{
-		tmp[(i/4)+0] = ((tmp[(i/4)+0] & 0xff000000) >> 8) | ((tmp[(i/4)+0] & 0x00ff0000) >> 16);
-		tmp[(i/4)+1] = ((tmp[(i/4)+1] & 0x0000ff00) << 8) | ((tmp[(i/4)+1] & 0x000000ff) >> 0);
+	for (i = (0); i < (0x100000 - 1); i += 8) {
+		tmp[(i / 4) + 0] = ((tmp[(i / 4) + 0] & 0xff000000) >> 8) | ((tmp[(i / 4) + 0] & 0x00ff0000) >> 16);
+		tmp[(i / 4) + 1] = ((tmp[(i / 4) + 1] & 0x0000ff00) << 8) | ((tmp[(i / 4) + 1] & 0x000000ff) >> 0);
 	}
 
-	for(i=(0x100000);i<(0x200000-1);i+=4)
-	{
-		rom[i/4] = tmp[(i-0x100000)/4];
+	for (i = (0x100000); i < (0x200000 - 1); i += 4) {
+		rom[i / 4] = tmp[(i - 0x100000) / 4];
 	}
 	free(tmp);
 }
 
-DRIVER_INIT ( ic13 )
+DRIVER_INIT(ic13)
 {
 	ic13_shifter();
 	init_stv();
@@ -116,42 +110,40 @@ DRIVER_INIT ( ic13 )
  */
 
 static UINT8 shienryu_default_eeprom[128] = {
-	0x53,0x45,0x47,0x41,0x3b,0xe2,0x5e,0x09,
-	0x5e,0x09,0x00,0x00,0x00,0x00,0x00,0x02,
-	0x01,0x00,0x01,0x01,0x00,0x00,0x00,0x00,
-	0x00,0x08,0x18,0xfd,0x18,0x01,0x00,0x00,
-	0x00,0x00,0x00,0x00,0x00,0x00,0xff,0xff,
-	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-	0xff,0xff,0xff,0xff,0x5e,0x09,0x00,0x00,
-	0x00,0x00,0x00,0x02,0x01,0x00,0x01,0x01,
-	0x00,0x00,0x00,0x00,0x00,0x08,0x18,0xfd,
-	0x18,0x01,0x00,0x00,0x00,0x00,0x00,0x00,
-	0x00,0x00,0xff,0xff,0xff,0xff,0xff,0xff,
-	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff,
-	0xff,0xff,0xff,0xff,0xff,0xff,0xff,0xff
+	0x53, 0x45, 0x47, 0x41, 0x3b, 0xe2, 0x5e, 0x09,
+	0x5e, 0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02,
+	0x01, 0x00, 0x01, 0x01, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x08, 0x18, 0xfd, 0x18, 0x01, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0x5e, 0x09, 0x00, 0x00,
+	0x00, 0x00, 0x00, 0x02, 0x01, 0x00, 0x01, 0x01,
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x18, 0xfd,
+	0x18, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+	0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
+	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
 };
 
-static UINT8 *stv_default_eeprom;
+static UINT8* stv_default_eeprom;
 static int stv_default_eeprom_length;
 
-NVRAM_HANDLER( stv )
+NVRAM_HANDLER(stv)
 {
 	if (read_or_write)
 		EEPROM_save(file);
-	else
-	{
+	else {
 		EEPROM_init(&eeprom_interface_93C46);
 
 		if (file) EEPROM_load(file);
-		else
-		{
+		else {
 			if (memory_region_length(REGION_USER4) == 0x80)
 				EEPROM_set_data(memory_region(REGION_USER4), 0x80);
 			else if (stv_default_eeprom)
-				EEPROM_set_data(stv_default_eeprom,stv_default_eeprom_length);
+				EEPROM_set_data(stv_default_eeprom, stv_default_eeprom_length);
 		}
 	}
 }
@@ -173,64 +165,62 @@ NVRAM_HANDLER( stv )
  *
  *    (loops for 375868 instructions)
  */
-READ32_HANDLER( stv_speedup_r )
+READ32_HANDLER(stv_speedup_r)
 {
-	if (activecpu_get_pc()==0x60154b4) cpu_spinuntil_int(); /* bios menus.. */
+	if (activecpu_get_pc() == 0x60154b4) cpu_spinuntil_int(); /* bios menus.. */
 
-	return stv_workram_h[0x0335d0/4];
+	return stv_workram_h[0x0335d0 / 4];
 }
 
-READ32_HANDLER( stv_speedup2_r )
+READ32_HANDLER(stv_speedup2_r)
 {
-	if (activecpu_get_pc()==0x6013af0) cpu_spinuntil_int(); /* for use in japan */
+	if (activecpu_get_pc() == 0x6013af0) cpu_spinuntil_int(); /* for use in japan */
 
-	return stv_workram_h[0x0335bc/4];
+	return stv_workram_h[0x0335bc / 4];
 }
 
 void install_stvbios_speedups(void)
 {
 /* idle skip bios? .. not 100% sure this is safe .. we'll see */
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60335d0, 0x60335d3, 0, 0, stv_speedup_r );
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60335bc, 0x60335bf, 0, 0, stv_speedup2_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60335d0, 0x60335d3, 0, 0, stv_speedup_r);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60335bc, 0x60335bf, 0, 0, stv_speedup2_r);
 }
 
-static READ32_HANDLER( shienryu_slave_speedup_r )
+static READ32_HANDLER(shienryu_slave_speedup_r)
 {
- if (activecpu_get_pc()==0x06004410)
-  cpu_spinuntil_time(TIME_IN_USEC(20)); /* is this safe... we can't skip till vbl because its not a vbl wait loop */
+	if (activecpu_get_pc() == 0x06004410)
+		cpu_spinuntil_time(TIME_IN_USEC(20)); /* is this safe... we can't skip till vbl because its not a vbl wait loop */
 
- return stv_workram_h[0x0ae8e4/4];
+	return stv_workram_h[0x0ae8e4 / 4];
 }
 
-
-static READ32_HANDLER( shienryu_speedup_r )
+static READ32_HANDLER(shienryu_speedup_r)
 {
-	if (activecpu_get_pc()==0x060041C8) cpu_spinuntil_int(); /* after you enable the sound cpu ... */
-	return stv_workram_h[0x0ae8e0/4];
+	if (activecpu_get_pc() == 0x060041C8) cpu_spinuntil_int(); /* after you enable the sound cpu ... */
+	return stv_workram_h[0x0ae8e0 / 4];
 }
-
 
 DRIVER_INIT(shienryu)
 {
 	stv_default_eeprom = shienryu_default_eeprom;
 	stv_default_eeprom_length = sizeof(shienryu_default_eeprom);
 
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ae8e0, 0x60ae8e3, 0, 0, shienryu_speedup_r ); /* after you enable sound cpu */
-	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x60ae8e4, 0x60ae8e7, 0, 0, shienryu_slave_speedup_r ); /* after you enable sound cpu */
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ae8e0, 0x60ae8e3, 0, 0, shienryu_speedup_r); /* after you enable sound cpu */
+	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x60ae8e4, 0x60ae8e7, 0, 0, shienryu_slave_speedup_r); /* after you enable sound cpu */
 
 	init_stv();
 }
 
-static READ32_HANDLER( prikura_speedup_r )
+static READ32_HANDLER(prikura_speedup_r)
 {
-	if (activecpu_get_pc()==0x6018642) cpu_spinuntil_int(); /* after you enable the sound cpu ... */
-	return stv_workram_h[0x0b9228/4];
+	if (activecpu_get_pc() == 0x6018642) cpu_spinuntil_int(); /* after you enable the sound cpu ... */
+	return stv_workram_h[0x0b9228 / 4];
 }
 
-static void prikura_slave_speedup( UINT32 data )
+static void prikura_slave_speedup(UINT32 data)
 {
-	if ( activecpu_get_pc() == 0x06018c70 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x06018c70)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
@@ -243,8 +233,8 @@ DRIVER_INIT(prikura)
  *
  *    (loops for 263473 instructions)
  */
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60b9228, 0x60b922b, 0, 0, prikura_speedup_r );
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)prikura_slave_speedup );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60b9228, 0x60b922b, 0, 0, prikura_speedup_r);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)prikura_slave_speedup);
 
 	init_stv();
 
@@ -253,20 +243,19 @@ DRIVER_INIT(prikura)
 
 }
 
-
-static READ32_HANDLER( hanagumi_speedup_r )
+static READ32_HANDLER(hanagumi_speedup_r)
 {
-	if (activecpu_get_pc()==0x06010162) cpu_spinuntil_int(); /* title logos */
+	if (activecpu_get_pc() == 0x06010162) cpu_spinuntil_int(); /* title logos */
 
-	return stv_workram_h[0x94188/4];
+	return stv_workram_h[0x94188 / 4];
 }
 
-static READ32_HANDLER( hanagumi_slave_off )
+static READ32_HANDLER(hanagumi_slave_off)
 {
 	/* just turn the slave off, i don't think the game needs it */
 	cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
 
-	return stv_workram_h[0x015438/4];
+	return stv_workram_h[0x015438 / 4];
 }
 
 DRIVER_INIT(hanagumi)
@@ -288,14 +277,11 @@ DRIVER_INIT(hanagumi)
  *
  * (loops for 288688 instructions)
  */
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x6094188, 0x609418b, 0, 0, hanagumi_speedup_r );
-   	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x6015438, 0x601543b, 0, 0, hanagumi_slave_off );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x6094188, 0x609418b, 0, 0, hanagumi_speedup_r);
+	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x6015438, 0x601543b, 0, 0, hanagumi_slave_off);
 
-  	init_stv();
+	init_stv();
 }
-
-
-
 
 /* these idle loops might change if the interrupts change / are fixed because i don't really think these are vblank waits... */
 
@@ -311,25 +297,24 @@ DRIVER_INIT(hanagumi)
  *
  *    this is still very slow .. but i don't think it can be sped up further
  */
-static READ32_HANDLER( puyosun_speedup_r )
+static READ32_HANDLER(puyosun_speedup_r)
 {
-	if (activecpu_get_pc()==0x6021CF2) cpu_spinuntil_time(TIME_IN_USEC(400)); /* spinuntilint breaks controls again .. urgh */
+	if (activecpu_get_pc() == 0x6021CF2) cpu_spinuntil_time(TIME_IN_USEC(400)); /* spinuntilint breaks controls again .. urgh */
 
-
-	return stv_workram_h[0x0ffc10/4];
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
-static void puyosun_slave_speedup( UINT32 data )
+static void puyosun_slave_speedup(UINT32 data)
 {
-	if ( activecpu_get_pc() == 0x6023700 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x6023700)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
 DRIVER_INIT(puyosun)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, puyosun_speedup_r ); /* idle loop of main cpu */
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)puyosun_slave_speedup );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, puyosun_speedup_r); /* idle loop of main cpu */
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)puyosun_slave_speedup);
 
 	init_ic13();
 
@@ -354,16 +339,16 @@ DRIVER_INIT(puyosune)
  * 060461A4: BT      $060461A0
  *    (loops for 232602 instructions)
  */
-static READ32_HANDLER( mausuke_speedup_r )
+static READ32_HANDLER(mausuke_speedup_r)
 {
-	if (activecpu_get_pc()==0x060461A2) cpu_spinuntil_time(TIME_IN_USEC(20)); /* spinuntilint breaks controls again .. urgh */
+	if (activecpu_get_pc() == 0x060461A2) cpu_spinuntil_time(TIME_IN_USEC(20)); /* spinuntilint breaks controls again .. urgh */
 
-	return stv_workram_h[0x0ffc10/4];
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
 DRIVER_INIT(mausuke)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, mausuke_speedup_r ); /* idle loop of main cpu */
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, mausuke_speedup_r); /* idle loop of main cpu */
 
 	init_ic13();
 
@@ -371,63 +356,58 @@ DRIVER_INIT(mausuke)
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(50);
 }
 
-static READ32_HANDLER( cottonbm_speedup_r )
+static READ32_HANDLER(cottonbm_speedup_r)
 {
-	if (activecpu_get_pc()==0x06030EE4) cpu_spinuntil_time(TIME_IN_USEC(20)); /* spinuntilint breaks lots of things */
+	if (activecpu_get_pc() == 0x06030EE4) cpu_spinuntil_time(TIME_IN_USEC(20)); /* spinuntilint breaks lots of things */
 
-	return stv_workram_h[0x0ffc10/4];
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
-static void cottonbm_slave_speedup( UINT32 data )
+static void cottonbm_slave_speedup(UINT32 data)
 {
 	if (activecpu_get_pc() == 0x6032b54)
-		if ( (data & 0x00800000) == 0 )
-		{
+		if ((data & 0x00800000) == 0) {
 			if (
-		   (stv_workram_h[0x0ffc44/4] != 0x260fbe34) &&
-		   (stv_workram_h[0x0ffc48/4] != 0x260fbe34) &&
-		   (stv_workram_h[0x0ffc44/4] != 0x260fbe2c) &&
-		   (stv_workram_h[0x0ffc48/4] != 0x260fbe2c)
-			)
-			{
-				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
+				(stv_workram_h[0x0ffc44 / 4] != 0x260fbe34) &&
+				(stv_workram_h[0x0ffc48 / 4] != 0x260fbe34) &&
+				(stv_workram_h[0x0ffc44 / 4] != 0x260fbe2c) &&
+				(stv_workram_h[0x0ffc48 / 4] != 0x260fbe2c)
+			) {
+				logerror("cpu1 skip %08x %08x\n", stv_workram_h[0x0ffc44 / 4], stv_workram_h[0x0ffc48 / 4]);
 
 				cpunum_spinuntil_trigger(1, 1000);
 			}
 		}
 }
 
-
 DRIVER_INIT(cottonbm)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, cottonbm_speedup_r ); /* idle loop of main cpu */
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)cottonbm_slave_speedup );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, cottonbm_speedup_r); /* idle loop of main cpu */
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)cottonbm_slave_speedup);
 
 	init_stv();
 
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(10);
 }
 
-static READ32_HANDLER( cotton2_speedup_r )
+static READ32_HANDLER(cotton2_speedup_r)
 {
-	if (activecpu_get_pc()==0x06031c7c) cpu_spinuntil_time(TIME_IN_USEC(20)); /* spinuntilint breaks lots of things */
+	if (activecpu_get_pc() == 0x06031c7c) cpu_spinuntil_time(TIME_IN_USEC(20)); /* spinuntilint breaks lots of things */
 
-	return stv_workram_h[0x0ffc10/4];
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
-static void cotton2_slave_speedup( UINT32 data )
+static void cotton2_slave_speedup(UINT32 data)
 {
 	if (activecpu_get_pc() == 0x60338ec)
-		if ( (data & 0x00800000) == 0 )
-		{
+		if ((data & 0x00800000) == 0) {
 			if (
-			(stv_workram_h[0x0ffc44/4] != 0x260fd264) &&
-			(stv_workram_h[0x0ffc48/4] != 0x260fd264) &&
-			(stv_workram_h[0x0ffc44/4] != 0x260fd25c) &&
-			(stv_workram_h[0x0ffc48/4] != 0x260fd25c)
-			)
-			{
-				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
+				(stv_workram_h[0x0ffc44 / 4] != 0x260fd264) &&
+				(stv_workram_h[0x0ffc48 / 4] != 0x260fd264) &&
+				(stv_workram_h[0x0ffc44 / 4] != 0x260fd25c) &&
+				(stv_workram_h[0x0ffc48 / 4] != 0x260fd25c)
+			) {
+				logerror("cpu1 skip %08x %08x\n", stv_workram_h[0x0ffc44 / 4], stv_workram_h[0x0ffc48 / 4]);
 
 				cpunum_spinuntil_trigger(1, 1000);
 			}
@@ -436,21 +416,20 @@ static void cotton2_slave_speedup( UINT32 data )
 
 DRIVER_INIT(cotton2)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, cotton2_speedup_r ); /* idle loop of main cpu */
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)cotton2_slave_speedup );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, cotton2_speedup_r); /* idle loop of main cpu */
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)cotton2_slave_speedup);
 
 	init_stv();
 
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(50);
 }
 
-static READ32_HANDLER( dnmtdeka_speedup_r )
+static READ32_HANDLER(dnmtdeka_speedup_r)
 {
-	if (activecpu_get_pc()==0x6027c93) cpu_spinuntil_time(TIME_IN_USEC(20));
+	if (activecpu_get_pc() == 0x6027c93) cpu_spinuntil_time(TIME_IN_USEC(20));
 
-	return stv_workram_h[0x0985a0/4];
+	return stv_workram_h[0x0985a0 / 4];
 }
-
 
 DRIVER_INIT(dnmtdeka)
 {
@@ -459,79 +438,75 @@ DRIVER_INIT(dnmtdeka)
 	init_ic13();
 }
 
-
-static READ32_HANDLER( fhboxers_speedup_r )
+static READ32_HANDLER(fhboxers_speedup_r)
 {
-	if (activecpu_get_pc()==0x060041c4) cpu_spinuntil_time(TIME_IN_USEC(20));
+	if (activecpu_get_pc() == 0x060041c4) cpu_spinuntil_time(TIME_IN_USEC(20));
 
-	return stv_workram_h[0x00420c/4];
+	return stv_workram_h[0x00420c / 4];
 }
 
-static READ32_HANDLER( fhboxers_speedup2_r )
+static READ32_HANDLER(fhboxers_speedup2_r)
 {
-	if (activecpu_get_pc()==0x0600bb0c) cpu_spinuntil_time(TIME_IN_USEC(20));
+	if (activecpu_get_pc() == 0x0600bb0c) cpu_spinuntil_time(TIME_IN_USEC(20));
 
-
-	return stv_workram_h[0x090740/4];
+	return stv_workram_h[0x090740 / 4];
 }
 
-static READ32_HANDLER( fhboxers_speedup3_r )
+static READ32_HANDLER(fhboxers_speedup3_r)
 {
-	if (activecpu_get_pc()==0x0600b320 )
+	if (activecpu_get_pc() == 0x0600b320)
 		cpu_spinuntil_int();
 
-	return stv_workram_h[0x90bb4/4];
+	return stv_workram_h[0x90bb4 / 4];
 }
 
 DRIVER_INIT(fhboxers)
 {
-   	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x600420c, 0x600420f, 0, 0, fhboxers_speedup_r ); /* idle loop of main cpu */
-   	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x6090740, 0x6090743, 0, 0, fhboxers_speedup2_r ); /* idle loop of second cpu */
-  	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06090bb4, 0x06090bb7, 0, 0, fhboxers_speedup3_r ); /* idle loop of main cpu */
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x600420c, 0x600420f, 0, 0, fhboxers_speedup_r); /* idle loop of main cpu */
+	memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x6090740, 0x6090743, 0, 0, fhboxers_speedup2_r); /* idle loop of second cpu */
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06090bb4, 0x06090bb7, 0, 0, fhboxers_speedup3_r); /* idle loop of main cpu */
 
 	init_ic13();
 }
 
-
-static READ32_HANDLER( groovef_hack1_r )
+static READ32_HANDLER(groovef_hack1_r)
 {
-	if(activecpu_get_pc() == 0x6005e7e) stv_workram_h[0x0fffcc/4] = 0x00000000;
-	return stv_workram_h[0x0fffcc/4];
+	if (activecpu_get_pc() == 0x6005e7e) stv_workram_h[0x0fffcc / 4] = 0x00000000;
+	return stv_workram_h[0x0fffcc / 4];
 }
 
-static READ32_HANDLER( groovef_hack2_r )
+static READ32_HANDLER(groovef_hack2_r)
 {
-	if(activecpu_get_pc() == 0x6005e88) stv_workram_h[0x0ca6cc/4] = 0x00000000;
-	return stv_workram_h[0x0ca6cc/4];
+	if (activecpu_get_pc() == 0x6005e88) stv_workram_h[0x0ca6cc / 4] = 0x00000000;
+	return stv_workram_h[0x0ca6cc / 4];
 }
 
-static READ32_HANDLER( groovef_speedup_r )
+static READ32_HANDLER(groovef_speedup_r)
 {
-	if (activecpu_get_pc()==0x060a4972)
-	{
+	if (activecpu_get_pc() == 0x060a4972) {
 		cpu_spinuntil_int(); /* title logos */
 
 	}
 
-	return stv_workram_h[0x0c64ec/4];
+	return stv_workram_h[0x0c64ec / 4];
 }
 
-static void groovef_slave_speedup( UINT32 data )
+static void groovef_slave_speedup(UINT32 data)
 {
-	if ( activecpu_get_pc() == 0x060060c4 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x060060c4)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
-DRIVER_INIT( groovef )
+DRIVER_INIT(groovef)
 {
 	/* prevent game from hanging on startup -- todo: remove these hacks */
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ca6cc, 0x60ca6cf, 0, 0, groovef_hack2_r );
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60fffcc, 0x60fffcf, 0, 0, groovef_hack1_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ca6cc, 0x60ca6cf, 0, 0, groovef_hack2_r);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60fffcc, 0x60fffcf, 0, 0, groovef_hack1_r);
 
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60c64ec, 0x60c64ef, 0, 0, groovef_speedup_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60c64ec, 0x60c64ef, 0, 0, groovef_speedup_r);
 /* memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x60060dc, 0x60060df, 0, 0, groovef_second_cpu_off_r ); // not a good idea, needs it for ai. */
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)groovef_slave_speedup );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)groovef_slave_speedup);
 
 	init_stv();
 
@@ -564,34 +539,34 @@ DRIVER_INIT( groovef )
  * When the interrupt is correctly triggered, I don't have these loops anymore,
  * and Hanafuda works without hack now (unless the sound ram one)
  */
-static READ32_HANDLER( danchih_hack_r )
+static READ32_HANDLER(danchih_hack_r)
 {
-	logerror( "DMASt_SCU1: Read at PC=%08x, value = %08x\n", activecpu_get_pc(), stv_workram_h[0x0ffcbc/4] );
-	if (activecpu_get_pc()==0x06028b2a) return 0x0e0c0000;
+	logerror("DMASt_SCU1: Read at PC=%08x, value = %08x\n", activecpu_get_pc(), stv_workram_h[0x0ffcbc / 4]);
+	if (activecpu_get_pc() == 0x06028b2a) return 0x0e0c0000;
 
-	return stv_workram_h[0x0ffcbc/4];
+	return stv_workram_h[0x0ffcbc / 4];
 }
 
-static READ32_HANDLER( danchih_speedup_r )
+static READ32_HANDLER(danchih_speedup_r)
 {
-	if (activecpu_get_pc()==0x06028c90) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x0ffc10/4];
+	if (activecpu_get_pc() == 0x06028c90) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
-static void danchih_slave_speedup( UINT32 data )
+static void danchih_slave_speedup(UINT32 data)
 {
-	if ( activecpu_get_pc() == 0x0602ae28 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x0602ae28)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
-DRIVER_INIT( danchih )
+DRIVER_INIT(danchih)
 {
 	/* prevent game from hanging on title screen -- todo: remove these hacks */
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffcbc, 0x60ffcbf, 0, 0, danchih_hack_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffcbc, 0x60ffcbf, 0, 0, danchih_hack_r);
 
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, danchih_speedup_r );
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)danchih_slave_speedup );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, danchih_speedup_r);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)danchih_slave_speedup);
 
 	init_stv();
 
@@ -617,28 +592,28 @@ DRIVER_INIT( danchih )
  *
  * TODO: understand where it gets 0x02020000,it must be 0x0000000
  */
-static READ32_HANDLER( astrass_hack_r )
+static READ32_HANDLER(astrass_hack_r)
 {
-	if(activecpu_get_pc()==0x60011bc) return 0x00000000;
+	if (activecpu_get_pc() == 0x60011bc) return 0x00000000;
 
-	return stv_workram_h[0x000770/4];
+	return stv_workram_h[0x000770 / 4];
 }
 
-static READ32_HANDLER( astrass_speedup_r )
+static READ32_HANDLER(astrass_speedup_r)
 {
-	if(activecpu_get_pc() == 0x0605b9dc )
+	if (activecpu_get_pc() == 0x0605b9dc)
 		cpu_spinuntil_time(TIME_IN_USEC(20));
 
-	return stv_workram_h[0x8e4d8/4];
+	return stv_workram_h[0x8e4d8 / 4];
 }
 
 static void install_stv_5881(UINT32 game_key);
 
-DRIVER_INIT( astrass )
+DRIVER_INIT(astrass)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x6000770, 0x6000773, 0, 0, astrass_hack_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x6000770, 0x6000773, 0, 0, astrass_hack_r);
 
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x0608e4d8, 0x0608e4db, 0, 0, astrass_speedup_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x0608e4d8, 0x0608e4db, 0, 0, astrass_speedup_r);
 	init_stv();
 	install_stv_5881(0x052e2901);
 }
@@ -649,19 +624,19 @@ DRIVER_INIT( astrass )
 static READ32_HANDLER(thunt_speedup_r)
 {
 	if (activecpu_get_pc() == 0x0602A026) cpu_spinuntil_int();
-	return stv_workram_h[0x00031424/4];
+	return stv_workram_h[0x00031424 / 4];
 }
 
 static READ32_HANDLER(thunt_speedup2_r)
 {
 	if (activecpu_get_pc() == 0x06013EEC) cpu_spinuntil_int();
-	return stv_workram_h[0x00075958/4];
+	return stv_workram_h[0x00075958 / 4];
 }
 
 static void thunt_slave_speedup(UINT32 data)
 {
 	if (activecpu_get_pc() == 0x0602AAFA)
-		if ( (data & 0x00800000) == 0 )
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
@@ -672,7 +647,7 @@ DRIVER_INIT(thunt)
  * 0602A026: TST     R0,R0
  * 0602A028: BF      $0602A024
  */
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06031424, 0x06031427, 0, 0, thunt_speedup_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06031424, 0x06031427, 0, 0, thunt_speedup_r);
 
 /*
  * 06013EE8: MOV.L   @($10,PC),R0
@@ -683,7 +658,7 @@ DRIVER_INIT(thunt)
  * 06013EF2: RTS
  * 06013EF4: MOV     #$01,R0
  */
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06075958, 0x0607595b, 0, 0, thunt_speedup2_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06075958, 0x0607595b, 0, 0, thunt_speedup2_r);
 
 /*
  * 0602AAF8: MOV.B   @R11,R2
@@ -694,7 +669,7 @@ DRIVER_INIT(thunt)
  * 0602AB28: BRA     $0602AAF8
  */
 
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf *)thunt_slave_speedup);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)thunt_slave_speedup);
 
 	init_ic13();
 
@@ -704,28 +679,27 @@ DRIVER_INIT(thunt)
 static READ32_HANDLER(sandor_speedup_r)
 {
 	if (activecpu_get_pc() == 0x0602a0fa) cpu_spinuntil_int();
-	return stv_workram_h[0x000314f8/4];
+	return stv_workram_h[0x000314f8 / 4];
 }
 
 static READ32_HANDLER(sandor_speedup2_r)
 {
 	if (activecpu_get_pc() == 0x06013fc0) cpu_spinuntil_int();
-	return stv_workram_h[0x00075a2c/4];
+	return stv_workram_h[0x00075a2c / 4];
 }
-
 
 static void sandor_slave_speedup(UINT32 data)
 {
 	if (activecpu_get_pc() == 0x0602abce)
-		if ( (data & 0x00800000) == 0 )
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
 DRIVER_INIT(sandor)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060314f8, 0x060314fb, 0, 0, sandor_speedup_r );
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06075a2c, 0x06075a2f, 0, 0, sandor_speedup2_r );
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf *)sandor_slave_speedup);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060314f8, 0x060314fb, 0, 0, sandor_speedup_r);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06075a2c, 0x06075a2f, 0, 0, sandor_speedup2_r);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)sandor_slave_speedup);
 	init_ic13();
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(1);
 
@@ -733,23 +707,21 @@ DRIVER_INIT(sandor)
 
 static READ32_HANDLER(grdforce_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x06041E34 ) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x000ffc10/4];
+	if (activecpu_get_pc() == 0x06041E34) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x000ffc10 / 4];
 }
 
-static void grdforce_slave_speedup( UINT32 data )
+static void grdforce_slave_speedup(UINT32 data)
 {
 	if (activecpu_get_pc() == 0x06043aa4)
-		if ( (data & 0x00800000) == 0 )
-		{
+		if ((data & 0x00800000) == 0) {
 			if (
-			(stv_workram_h[0x0ffc44/4] != 0x260fd258) &&
-			(stv_workram_h[0x0ffc48/4] != 0x260fd258) &&
-			(stv_workram_h[0x0ffc44/4] != 0x260fd25c) &&
-			(stv_workram_h[0x0ffc48/4] != 0x260fd25c)
-			)
-			{
-				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
+				(stv_workram_h[0x0ffc44 / 4] != 0x260fd258) &&
+				(stv_workram_h[0x0ffc48 / 4] != 0x260fd258) &&
+				(stv_workram_h[0x0ffc44 / 4] != 0x260fd25c) &&
+				(stv_workram_h[0x0ffc48 / 4] != 0x260fd25c)
+			) {
+				logerror("cpu1 skip %08x %08x\n", stv_workram_h[0x0ffc44 / 4], stv_workram_h[0x0ffc48 / 4]);
 
 				cpunum_spinuntil_trigger(1, 1000);
 			}
@@ -768,22 +740,21 @@ DRIVER_INIT(grdforce)
  * 06041E34: CMP/PZ  R0
  * 06041E36: BT      $06041E2C
  */
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, grdforce_speedup_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, grdforce_speedup_r);
 
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf *)grdforce_slave_speedup);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)grdforce_slave_speedup);
 
 	init_stv();
 
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(50);
 }
 
-static void batmanfr_slave_speedup( UINT32 data )
+static void batmanfr_slave_speedup(UINT32 data)
 {
-	if (activecpu_get_pc() == 0x060125be )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x060125be)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
-
 
 WRITE32_HANDLER(stv_rax_w);
 
@@ -791,7 +762,7 @@ DRIVER_INIT(batmanfr)
 {
 	memory_install_write32_handler(0, ADDRESS_SPACE_PROGRAM, 0x04800000, 0x04800003, 0, 0, stv_rax_w);
 	memory_install_write32_handler(1, ADDRESS_SPACE_PROGRAM, 0x04800000, 0x04800003, 0, 0, stv_rax_w);
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)batmanfr_slave_speedup );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)batmanfr_slave_speedup);
 
 	init_stv();
 
@@ -799,13 +770,12 @@ DRIVER_INIT(batmanfr)
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(50);
 }
 
-static void colmns97_slave_speedup( UINT32 data )
+static void colmns97_slave_speedup(UINT32 data)
 {
-	if (activecpu_get_pc() == 0x060298a4 )
-		if ( (data & 0x00800000) == 0 )
-			if ( (stv_workram_h[0x0ffc48/4] != 0x260ef3fc) )
-			{
-				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
+	if (activecpu_get_pc() == 0x060298a4)
+		if ((data & 0x00800000) == 0)
+			if ((stv_workram_h[0x0ffc48 / 4] != 0x260ef3fc)) {
+				logerror("cpu1 skip %08x %08x\n", stv_workram_h[0x0ffc44 / 4], stv_workram_h[0x0ffc48 / 4]);
 				cpunum_spinuntil_trigger(1, 1000);
 			}
 
@@ -813,7 +783,7 @@ static void colmns97_slave_speedup( UINT32 data )
 
 DRIVER_INIT(colmns97)
 {
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)colmns97_slave_speedup );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)colmns97_slave_speedup);
 
 	init_ic13();
 
@@ -823,22 +793,22 @@ DRIVER_INIT(colmns97)
 
 static READ32_HANDLER(winterht_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x06098aec ) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x000ffc10/4];
+	if (activecpu_get_pc() == 0x06098aec) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x000ffc10 / 4];
 }
 
-static void winterht_slave_speedup( UINT32 data )
+static void winterht_slave_speedup(UINT32 data)
 {
-	if (activecpu_get_pc() == 0x0609ae50 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x0609ae50)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
 DRIVER_INIT(winterht)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, winterht_speedup_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, winterht_speedup_r);
 
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)winterht_slave_speedup );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)winterht_slave_speedup);
 
 	init_ic13();
 
@@ -847,46 +817,45 @@ DRIVER_INIT(winterht)
 
 static READ32_HANDLER(seabass_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x0602cbfc ) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x000ffc10/4];
+	if (activecpu_get_pc() == 0x0602cbfc) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x000ffc10 / 4];
 }
 
-static void seabass_slave_speedup( UINT32 data )
+static void seabass_slave_speedup(UINT32 data)
 {
-	if (activecpu_get_pc() == 0x060321f0 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x060321f0)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
-
 DRIVER_INIT(seabass)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, seabass_speedup_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, seabass_speedup_r);
 
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)seabass_slave_speedup );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)seabass_slave_speedup);
 
 	init_ic13();
 
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(5);
 }
 
-static void vfremix_slave_speedup( UINT32 data )
+static void vfremix_slave_speedup(UINT32 data)
 {
-	if (activecpu_get_pc() == 0x0604C334 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x0604C334)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
 static READ32_HANDLER(vfremix_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x0602c30e ) cpu_spinuntil_int();
-	return stv_workram_h[0x00074f98/4];
+	if (activecpu_get_pc() == 0x0602c30e) cpu_spinuntil_int();
+	return stv_workram_h[0x00074f98 / 4];
 }
 
 DRIVER_INIT(vfremix)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06074f98, 0x06074f9b, 0, 0, vfremix_speedup_r );
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)vfremix_slave_speedup );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06074f98, 0x06074f9b, 0, 0, vfremix_speedup_r);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)vfremix_slave_speedup);
 
 	init_ic13();
 
@@ -895,23 +864,22 @@ DRIVER_INIT(vfremix)
 
 static READ32_HANDLER(diehard_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x06027c9a ) cpu_spinuntil_int();
-	return stv_workram_h[0x000986ac/4];
+	if (activecpu_get_pc() == 0x06027c9a) cpu_spinuntil_int();
+	return stv_workram_h[0x000986ac / 4];
 }
 
 static READ32_HANDLER(diehard_slave_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x060051f4 )
-		if (stv_workram_h[0x000e0be0/4] == 0)
+	if (activecpu_get_pc() == 0x060051f4)
+		if (stv_workram_h[0x000e0be0 / 4] == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 
-	return stv_workram_h[0x000986ac/4];
+	return stv_workram_h[0x000986ac / 4];
 }
 
 DRIVER_INIT(diehard)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060986ac, 0x060986af, 0, 0, diehard_speedup_r );
-
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060986ac, 0x060986af, 0, 0, diehard_speedup_r);
 
 	init_ic13();
 
@@ -920,21 +888,21 @@ DRIVER_INIT(diehard)
 
 static READ32_HANDLER(sss_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x0602639a ) cpu_spinuntil_int();
-	return stv_workram_h[0x000ffc10/4];
+	if (activecpu_get_pc() == 0x0602639a) cpu_spinuntil_int();
+	return stv_workram_h[0x000ffc10 / 4];
 }
 
-static void sss_slave_speedup( UINT32 data )
+static void sss_slave_speedup(UINT32 data)
 {
-	if (activecpu_get_pc() == 0x06028cd8 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x06028cd8)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
 DRIVER_INIT(sss)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, sss_speedup_r );
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)sss_slave_speedup );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, sss_speedup_r);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)sss_slave_speedup);
 
 	init_ic13();
 
@@ -943,25 +911,24 @@ DRIVER_INIT(sss)
 
 static READ32_HANDLER(othellos_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x0602bcc0 ) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x000ffc10/4];
+	if (activecpu_get_pc() == 0x0602bcc0) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x000ffc10 / 4];
 }
 
-static void othellos_slave_speedup( UINT32 data )
+static void othellos_slave_speedup(UINT32 data)
 {
-	if (activecpu_get_pc() == 0x0602d930 )
-		if ( (data & 0x00800000) == 0 )
-			if ( (stv_workram_h[0x0ffc48/4] != 0x260fd25c ) )
-			{
-				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
+	if (activecpu_get_pc() == 0x0602d930)
+		if ((data & 0x00800000) == 0)
+			if ((stv_workram_h[0x0ffc48 / 4] != 0x260fd25c)) {
+				logerror("cpu1 skip %08x %08x\n", stv_workram_h[0x0ffc44 / 4], stv_workram_h[0x0ffc48 / 4]);
 				cpunum_spinuntil_trigger(1, 1000);
 			}
 }
 
 DRIVER_INIT(othellos)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, othellos_speedup_r );
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)othellos_slave_speedup );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060ffc10, 0x060ffc13, 0, 0, othellos_speedup_r);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)othellos_slave_speedup);
 
 	init_stv();
 
@@ -969,16 +936,16 @@ DRIVER_INIT(othellos)
 
 }
 
-static void sassisu_slave_speedup( UINT32 data )
+static void sassisu_slave_speedup(UINT32 data)
 {
-	if ( activecpu_get_pc() == 0x060710C0 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x060710C0)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
 DRIVER_INIT(sasissu)
 {
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)sassisu_slave_speedup );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)sassisu_slave_speedup);
 
 	init_ic13();
 
@@ -987,7 +954,7 @@ DRIVER_INIT(sasissu)
 
 static READ32_HANDLER(gaxeduel_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x06012ee6 ) cpu_spinuntil_int();
+	if (activecpu_get_pc() == 0x06012ee6) cpu_spinuntil_int();
 	return stv_workram_l[0x000f4068 / 4];
 }
 
@@ -999,7 +966,7 @@ DRIVER_INIT(gaxeduel)
 
 static READ32_HANDLER(suikoenb_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x06013f7c ) cpu_spinuntil_int();
+	if (activecpu_get_pc() == 0x06013f7c) cpu_spinuntil_int();
 	return stv_workram_h[0x000705d0 / 4];
 }
 
@@ -1009,47 +976,45 @@ DRIVER_INIT(suikoenb)
 	init_ic13();
 }
 
-static void sokyugrt_slave_speedup( UINT32 data )
+static void sokyugrt_slave_speedup(UINT32 data)
 {
-	logerror( "SlaveSH2: Idle loop skip, data = %08X\n", data );
+	logerror("SlaveSH2: Idle loop skip, data = %08X\n", data);
 	if (stv_enable_slave_sh2)
-		if ( activecpu_get_pc() == 0x0605eec2 )
-			if ( (data & 0x00800000) == 0 )
+		if (activecpu_get_pc() == 0x0605eec2)
+			if ((data & 0x00800000) == 0)
 				cpunum_spinuntil_trigger(1, 1000);
 }
 
 static READ32_HANDLER(sokyugrt_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x0605d9dc ) cpu_spinuntil_int();
+	if (activecpu_get_pc() == 0x0605d9dc) cpu_spinuntil_int();
 	return stv_workram_h[0x000788cc / 4];
 }
 
 DRIVER_INIT(sokyugrt)
 {
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)sokyugrt_slave_speedup );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)sokyugrt_slave_speedup);
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060788cc, 0x060788cf, 0, 0, sokyugrt_speedup_r);
 	init_ic13();
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(50);
 
 }
 
-static READ32_HANDLER( znpwfv_speedup_r )
+static READ32_HANDLER(znpwfv_speedup_r)
 {
-	if (activecpu_get_pc()==0x6012ec4) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x0ffc10/4];
+	if (activecpu_get_pc() == 0x6012ec4) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
-static void znpwfv_slave_speedup( UINT32 data )
+static void znpwfv_slave_speedup(UINT32 data)
 {
-	if ( activecpu_get_pc() == 0x060175a8 )
-		if ( (data & 0x00800000) == 0 )
-		{
+	if (activecpu_get_pc() == 0x060175a8)
+		if ((data & 0x00800000) == 0) {
 			if (
-			(stv_workram_h[0x0ffc44/4] != 0x260f359c) &&
-			(stv_workram_h[0x0ffc48/4] != 0x260f359c)
-			)
-			{
-				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
+				(stv_workram_h[0x0ffc44 / 4] != 0x260f359c) &&
+				(stv_workram_h[0x0ffc48 / 4] != 0x260f359c)
+			) {
+				logerror("cpu1 skip %08x %08x\n", stv_workram_h[0x0ffc44 / 4], stv_workram_h[0x0ffc48 / 4]);
 
 				cpunum_spinuntil_trigger(1, 1000);
 			}
@@ -1058,90 +1023,88 @@ static void znpwfv_slave_speedup( UINT32 data )
 
 DRIVER_INIT(znpwfv)
 {
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)znpwfv_slave_speedup );
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, znpwfv_speedup_r );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)znpwfv_slave_speedup);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, znpwfv_speedup_r);
 
 	init_ic13();
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(2);
 }
 
-static READ32_HANDLER( twcup98_speedup_r )
+static READ32_HANDLER(twcup98_speedup_r)
 {
-	if (activecpu_get_pc()==0x605ede0) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x0ffc10/4];
+	if (activecpu_get_pc() == 0x605ede0) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
-static void twcup98_slave_speedup( UINT32 data )
+static void twcup98_slave_speedup(UINT32 data)
 {
-	if ( activecpu_get_pc() == 0x06062bcc )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x06062bcc)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
 DRIVER_INIT(twcup98)
 {
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)twcup98_slave_speedup );
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, twcup98_speedup_r );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)twcup98_slave_speedup);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, twcup98_speedup_r);
 
 	init_ic13();
 
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(5);
 }
 
-static READ32_HANDLER( smleague_speedup_r )
+static READ32_HANDLER(smleague_speedup_r)
 {
-	if (activecpu_get_pc()==0x6063bf6) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x0ffc10/4];
+	if (activecpu_get_pc() == 0x6063bf6) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
-static void smleague_slave_speedup( UINT32 data )
+static void smleague_slave_speedup(UINT32 data)
 {
-	if ( activecpu_get_pc() == 0x06062bcc )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x06062bcc)
+		if ((data & 0x00800000) == 0)
 			cpunum_spinuntil_trigger(1, 1000);
 }
 
 DRIVER_INIT(smleague)
 {
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)smleague_slave_speedup );
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, smleague_speedup_r );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)smleague_slave_speedup);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, smleague_speedup_r);
 
 	init_ic13();
 
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(50);
 }
 
-static READ32_HANDLER( finlarch_speedup_r )
+static READ32_HANDLER(finlarch_speedup_r)
 {
-	if (activecpu_get_pc()==0x6064d62) cpu_spinuntil_int();
-	return stv_workram_h[0x0ffc10/4];
+	if (activecpu_get_pc() == 0x6064d62) cpu_spinuntil_int();
+	return stv_workram_h[0x0ffc10 / 4];
 }
-
 
 DRIVER_INIT(finlarch)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, finlarch_speedup_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, finlarch_speedup_r);
 
 	init_ic13();
 
 }
 
-static READ32_HANDLER( maruchan_speedup_r )
+static READ32_HANDLER(maruchan_speedup_r)
 {
-	if (activecpu_get_pc()==0x06012a54) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x0ffc10/4];
+	if (activecpu_get_pc() == 0x06012a54) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
-static void maruchan_slave_speedup( UINT32 data )
+static void maruchan_slave_speedup(UINT32 data)
 {
-	if ( activecpu_get_pc() == 0x0601ba48 )
-		if ( (data & 0x00800000) == 0 )
+	if (activecpu_get_pc() == 0x0601ba48)
+		if ((data & 0x00800000) == 0)
 			if (
-			(stv_workram_h[0x0ffc48/4] != 0x260ef3c8) &&
-			(stv_workram_h[0x0ffc48/4] != 0x260ef3c4)
-			)
-			{
-				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
+				(stv_workram_h[0x0ffc48 / 4] != 0x260ef3c8) &&
+				(stv_workram_h[0x0ffc48 / 4] != 0x260ef3c4)
+			) {
+				logerror("cpu1 skip %08x %08x\n", stv_workram_h[0x0ffc44 / 4], stv_workram_h[0x0ffc48 / 4]);
 
 				cpunum_spinuntil_trigger(1, 1000);
 			}
@@ -1150,64 +1113,62 @@ static void maruchan_slave_speedup( UINT32 data )
 
 DRIVER_INIT(maruchan)
 {
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)maruchan_slave_speedup );
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, maruchan_speedup_r );
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)maruchan_slave_speedup);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, maruchan_speedup_r);
 
 	init_ic13();
 
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(50);
 }
 
-static READ32_HANDLER( pblbeach_speedup_r )
+static READ32_HANDLER(pblbeach_speedup_r)
 {
-	if (activecpu_get_pc()==0x0605eb7a)
-		if (stv_workram_h[0x006c398/4] != 0)
+	if (activecpu_get_pc() == 0x0605eb7a)
+		if (stv_workram_h[0x006c398 / 4] != 0)
 			cpu_spinuntil_int();
-	return stv_workram_h[0x006c398/4];
+	return stv_workram_h[0x006c398 / 4];
 }
 
 DRIVER_INIT(pblbeach)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x0606c398, 0x0606c39b, 0, 0, pblbeach_speedup_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x0606c398, 0x0606c39b, 0, 0, pblbeach_speedup_r);
 
 	init_ic13();
 }
 
-static READ32_HANDLER( shanhigw_speedup_r )
+static READ32_HANDLER(shanhigw_speedup_r)
 {
-	if (activecpu_get_pc()==0x06020c5e)
-			cpu_spinuntil_int();
-	return stv_workram_h[0x95cd8/4];
+	if (activecpu_get_pc() == 0x06020c5e)
+		cpu_spinuntil_int();
+	return stv_workram_h[0x95cd8 / 4];
 }
 
 DRIVER_INIT(shanhigw)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06095cd8, 0x06095cdb, 0, 0, shanhigw_speedup_r );
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x06095cd8, 0x06095cdb, 0, 0, shanhigw_speedup_r);
 
 	init_stv();
 }
 
-static READ32_HANDLER( elandore_speedup_r )
+static READ32_HANDLER(elandore_speedup_r)
 {
-	if (activecpu_get_pc()==0x0604eac2) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x0ffc10/4];
+	if (activecpu_get_pc() == 0x0604eac2) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x0ffc10 / 4];
 }
-
 
 static void elandore_slave_speedup(UINT32 data)
 {
 	if (activecpu_get_pc() == 0x0605340c)
-		if ( (data & 0x00800000) == 0 )
-			if ( (stv_workram_h[0x0ffc48/4] != 0x260ee018) )
-			{
-				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
+		if ((data & 0x00800000) == 0)
+			if ((stv_workram_h[0x0ffc48 / 4] != 0x260ee018)) {
+				logerror("cpu1 skip %08x %08x\n", stv_workram_h[0x0ffc44 / 4], stv_workram_h[0x0ffc48 / 4]);
 
 				cpunum_spinuntil_trigger(1, 1000);
 			}
 }
 
-extern READ32_HANDLER( stv_5881_r );
-extern WRITE32_HANDLER( stv_5881_w );
+extern READ32_HANDLER(stv_5881_r);
+extern WRITE32_HANDLER(stv_5881_w);
 extern void stv_5881_set_key(UINT32 game_key);
 
 static void install_stv_5881(UINT32 game_key)
@@ -1228,27 +1189,26 @@ DRIVER_INIT(ffreveng)
 
 DRIVER_INIT(elandore)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, elandore_speedup_r );
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf *)elandore_slave_speedup);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, elandore_speedup_r);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)elandore_slave_speedup);
 	init_stv();
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(0);
 
 	install_stv_5881(0x05226d41);
 }
 
-static READ32_HANDLER( rsgun_speedup_r )
+static READ32_HANDLER(rsgun_speedup_r)
 {
-	if (activecpu_get_pc()==0x06034d06) cpu_spinuntil_time(TIME_IN_USEC(20));
-	return stv_workram_h[0x0ffc10/4];
+	if (activecpu_get_pc() == 0x06034d06) cpu_spinuntil_time(TIME_IN_USEC(20));
+	return stv_workram_h[0x0ffc10 / 4];
 }
 
 static void rsgun_slave_speedup(UINT32 data)
 {
 	if (activecpu_get_pc() == 0x06036154)
-		if ( (data & 0x00800000) == 0 )
-			if ((stv_workram_h[0x0ffc48/4] != 0x260efc50))
-			{
-				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
+		if ((data & 0x00800000) == 0)
+			if ((stv_workram_h[0x0ffc48 / 4] != 0x260efc50)) {
+				logerror("cpu1 skip %08x %08x\n", stv_workram_h[0x0ffc44 / 4], stv_workram_h[0x0ffc48 / 4]);
 
 				cpunum_spinuntil_trigger(1, 1000);
 			}
@@ -1256,11 +1216,12 @@ static void rsgun_slave_speedup(UINT32 data)
 
 DRIVER_INIT(rsgun)
 {
-	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, rsgun_speedup_r );
-	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf *)rsgun_slave_speedup);
+	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x60ffc10, 0x60ffc13, 0, 0, rsgun_speedup_r);
+	cpunum_set_info_fct(1, CPUINFO_PTR_SH2_FTCSR_READ_CALLBACK, (genf*)rsgun_slave_speedup);
 
 	init_stv();
 
 	minit_boost_timeslice = sinit_boost_timeslice = TIME_IN_USEC(20);
 
 }
+

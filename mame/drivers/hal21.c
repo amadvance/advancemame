@@ -58,11 +58,11 @@
 #include "sound/ay8910.h"
 #include "sound/3812intf.h"
 
-static UINT8 *hal21_vreg, *hal21_sndfifo;
-static UINT8 *textram;
-static UINT8 *aso_scroll_sync;
+static UINT8* hal21_vreg, * hal21_sndfifo;
+static UINT8* textram;
+static UINT8* aso_scroll_sync;
 
-static WRITE8_HANDLER( aso_scroll_sync_w )
+static WRITE8_HANDLER(aso_scroll_sync_w)
 {
 	if (data == 0x7f && (program_read_byte(0xdcd2) & 1)) data++;
 	aso_scroll_sync[offset] = data;
@@ -72,42 +72,37 @@ static void hal21_sound_scheduler(int mode, int data)
 {
 	static int busy, hold, ffcount, ffhead, fftail;
 
-	switch (mode)
-	{
-		case 0: /* init */
-			fftail = ffhead = ffcount = hold = busy = 0;
+	switch (mode) {
+	case 0 : /* init */
+		fftail = ffhead = ffcount = hold = busy = 0;
 		return;
 
-		case 1: /* cut-through or capture */
-			if (data & ~0x1f) busy = 1; else
-			if (data && busy)
-			{
-				if (ffcount < 16)
-				{
-					ffcount++;
-					hal21_sndfifo[ffhead] = data;
-					ffhead = (ffhead + 1) & 15;
-				}
-				return;
+	case 1 : /* cut-through or capture */
+		if (data & ~0x1f) busy = 1; else if (data && busy) {
+			if (ffcount < 16) {
+				ffcount++;
+				hal21_sndfifo[ffhead] = data;
+				ffhead = (ffhead + 1) & 15;
 			}
+			return;
+		}
 		break;
 
-		case 2: /* acknowledge */
-			if (busy) { busy = 0; hold = 4; }
+	case 2 : /* acknowledge */
+		if (busy) {
+			busy = 0; hold = 4;
+		}
 		return;
 
-		case 3: /* release */
-			if (!busy)
-			{
-				if (hold) hold--; else
-				if (ffcount)
-				{
-					ffcount--;
-					data = hal21_sndfifo[fftail];
-					fftail = (fftail + 1) & 15;
-					break;
-				}
+	case 3 : /* release */
+		if (!busy) {
+			if (hold) hold--; else if (ffcount) {
+				ffcount--;
+				data = hal21_sndfifo[fftail];
+				fftail = (fftail + 1) & 15;
+				break;
 			}
+		}
 		return;
 	}
 
@@ -116,17 +111,40 @@ static void hal21_sound_scheduler(int mode, int data)
 	cpunum_set_input_line(2, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-static WRITE8_HANDLER( hal21_vreg0_w ){ hal21_vreg[0] = data; }
-static WRITE8_HANDLER( hal21_vreg1_w ){ hal21_vreg[1] = data; }
-static WRITE8_HANDLER( hal21_vreg2_w ){ hal21_vreg[2] = data; }
-static WRITE8_HANDLER( hal21_vreg3_w ){ hal21_vreg[3] = data; }
-static WRITE8_HANDLER( hal21_vreg4_w ){ hal21_vreg[4] = data; }
-static WRITE8_HANDLER( hal21_vreg5_w ){ hal21_vreg[5] = data; }
-static WRITE8_HANDLER( hal21_vreg6_w ){ hal21_vreg[6] = data; }
-static WRITE8_HANDLER( hal21_vreg7_w ){ hal21_vreg[7] = data; }
+static WRITE8_HANDLER(hal21_vreg0_w)
+{
+	hal21_vreg[0] = data;
+}
+static WRITE8_HANDLER(hal21_vreg1_w)
+{
+	hal21_vreg[1] = data;
+}
+static WRITE8_HANDLER(hal21_vreg2_w)
+{
+	hal21_vreg[2] = data;
+}
+static WRITE8_HANDLER(hal21_vreg3_w)
+{
+	hal21_vreg[3] = data;
+}
+static WRITE8_HANDLER(hal21_vreg4_w)
+{
+	hal21_vreg[4] = data;
+}
+static WRITE8_HANDLER(hal21_vreg5_w)
+{
+	hal21_vreg[5] = data;
+}
+static WRITE8_HANDLER(hal21_vreg6_w)
+{
+	hal21_vreg[6] = data;
+}
+static WRITE8_HANDLER(hal21_vreg7_w)
+{
+	hal21_vreg[7] = data;
+}
 
-
-PALETTE_INIT( aso )
+PALETTE_INIT(aso)
 {
 	int i;
 	int num_colors = 1024;
@@ -136,75 +154,73 @@ PALETTE_INIT( aso )
 	 * I'm not sure how, I'm currently using them as least significant bit but
 	 * that's most likely wrong.
 	 */
-	for( i=0; i<num_colors; i++ )
-	{
-		int bit0=0,bit1,bit2,bit3,r,g,b;
+	for ( i = 0; i < num_colors; i++ ) {
+		int bit0 = 0, bit1, bit2, bit3, r, g, b;
 
-		bit0 = (color_prom[i + 2*num_colors] >> 2) & 0x01;
+		bit0 = (color_prom[i + 2 * num_colors] >> 2) & 0x01;
 		bit1 = (color_prom[i] >> 1) & 0x01;
 		bit2 = (color_prom[i] >> 2) & 0x01;
 		bit3 = (color_prom[i] >> 3) & 0x01;
 		r = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		bit0 = (color_prom[i + 2*num_colors] >> 1) & 0x01;
+		bit0 = (color_prom[i + 2 * num_colors] >> 1) & 0x01;
 		bit1 = (color_prom[i + num_colors] >> 2) & 0x01;
 		bit2 = (color_prom[i + num_colors] >> 3) & 0x01;
 		bit3 = (color_prom[i] >> 0) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		bit0 = (color_prom[i + 2*num_colors] >> 0) & 0x01;
-		bit1 = (color_prom[i + 2*num_colors] >> 3) & 0x01;
+		bit0 = (color_prom[i + 2 * num_colors] >> 0) & 0x01;
+		bit1 = (color_prom[i + 2 * num_colors] >> 3) & 0x01;
 		bit2 = (color_prom[i + num_colors] >> 0) & 0x01;
 		bit3 = (color_prom[i + num_colors] >> 1) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
 	/* prepare shadow draw table */
-	for (i=0; i<=5; i++) gfx_drawmode_table[i] = DRAWMODE_SOURCE;
+	for (i = 0; i <= 5; i++) gfx_drawmode_table[i] = DRAWMODE_SOURCE;
 
 	gfx_drawmode_table[6] = DRAWMODE_SHADOW;
 	gfx_drawmode_table[7] = DRAWMODE_NONE;
 }
 
-VIDEO_START( aso )
+VIDEO_START(aso)
 {
 	snk_blink_parity = 0;
 
 	return 0;
 }
 
-
-static void hal21_draw_background( mame_bitmap *bitmap, int scrollx, int scrolly, int attrs,
-								const gfx_element *gfx )
+static void hal21_draw_background(mame_bitmap* bitmap, int scrollx, int scrolly, int attrs,
+	const gfx_element* gfx)
 {
-	static int color[2] = {8, 8};
-	rectangle *cliprect;
+	static int color[2] = { 8, 8 };
+	rectangle* cliprect;
 	int bankbase, c, x, y, offsx, offsy, dx, dy, sx, sy, offs, tile_number;
 
 	cliprect = &Machine->visible_area;
-	bankbase = attrs<<3 & 0x100;
+	bankbase = attrs << 3 & 0x100;
 	c = attrs & 0x0f;
-	if (c > 11) { fillbitmap(bitmap,Machine->pens[(c<<4)+8], cliprect); return; }
-	if (c<8 || color[0]<14 || bankbase)
-	{
+	if (c > 11) {
+		fillbitmap(bitmap, Machine->pens[(c << 4) + 8], cliprect); return;
+	}
+	if (c < 8 || color[0] < 14 || bankbase) {
 		c ^= 0x08;
 		color[0] = c;
 		color[1] = (c & 0x08) ? c : 8;
 	}
 
-	offsx = ((scrollx>>3) + 0) & 0x3f;
+	offsx = ((scrollx >> 3) + 0) & 0x3f;
 	dx = -(scrollx & 7) + 0;
-	offsy = ((scrolly>>3) + 0) & 0x3f;
+	offsy = ((scrolly >> 3) + 0) & 0x3f;
 	dy = -(scrolly & 7) + 0;
 
-	for (x=2; x<35; x++)
-		for (y=0; y<28; y++)
-		{
-			offs = (((offsx+x)&0x3f)<<6) + ((offsy+y)&0x3f);
-			sx = (x<<3) + dx;
-			sy = (y<<3) + dy;
+	for (x = 2; x < 35; x++)
+		for (y = 0; y < 28; y++) {
+			offs = (((offsx + x) & 0x3f) << 6) + ((offsy + y) & 0x3f);
+			sx = (x << 3) + dx;
+			sy = (y << 3) + dy;
 			tile_number = bankbase + videoram[offs];
 			c = (tile_number & ~0x3f) ? color[0] : color[1];
 
@@ -216,60 +232,58 @@ static void hal21_draw_background( mame_bitmap *bitmap, int scrollx, int scrolly
 		}
 }
 
-static void hal21_draw_sprites( mame_bitmap *bitmap, int scrollx, int scrolly,
-								const gfx_element *gfx )
+static void hal21_draw_sprites(mame_bitmap* bitmap, int scrollx, int scrolly,
+	const gfx_element* gfx)
 {
-	rectangle *cliprect;
-	UINT8 *sprptr, *endptr;
+	rectangle* cliprect;
+	UINT8* sprptr, * endptr;
 	int attrs, tile, x, y, color, fy;
 
 	cliprect = &Machine->visible_area;
 	sprptr = spriteram;
 	endptr = spriteram + 0x100;
 
-	for (; sprptr<endptr; sprptr+=4)
-	{
+	for (; sprptr < endptr; sprptr += 4) {
 		if (*(UINT32*)sprptr == 0 || *(UINT32*)sprptr == -1) continue;
 
 		attrs = sprptr[3];
-		tile  = sprptr[1] + (attrs<<2 & 0x100);
+		tile = sprptr[1] + (attrs << 2 & 0x100);
 		color = attrs & 0x0f;
-		fy    = attrs & 0x20;
-		y     = (sprptr[0] + (attrs<<4 & 0x100) - scrolly) & 0x1ff;
-		x     = (0x100 - (sprptr[2] + (attrs<<1 & 0x100) - scrollx)) & 0x1ff;
-		if (y > 512-16) y -= 512;
-		if (x > 512-16) x -= 512;
+		fy = attrs & 0x20;
+		y = (sprptr[0] + (attrs << 4 & 0x100) - scrolly) & 0x1ff;
+		x = (0x100 - (sprptr[2] + (attrs << 1 & 0x100) - scrollx)) & 0x1ff;
+		if (y > 512 - 16) y -= 512;
+		if (x > 512 - 16) x -= 512;
 
 		drawgfx(bitmap, gfx,
-				tile, color,
-				0, fy,
-				x, y,
-				cliprect, TRANSPARENCY_PEN, 7);
+			tile, color,
+			0, fy,
+			x, y,
+			cliprect, TRANSPARENCY_PEN, 7);
 	}
 }
 
-static void aso_draw_background( mame_bitmap *bitmap, int scrollx, int scrolly, int attrs,
-								const gfx_element *gfx )
+static void aso_draw_background(mame_bitmap* bitmap, int scrollx, int scrolly, int attrs,
+	const gfx_element* gfx)
 {
-	rectangle *cliprect;
+	rectangle* cliprect;
 	int bankbase, c, x, y, offsx, offsy, dx, dy, sx, sy, offs, tile_number;
 
 	cliprect = &Machine->visible_area;
-	bankbase = attrs<<4 & 0x300;
+	bankbase = attrs << 4 & 0x300;
 	c = attrs & 0x0f;
 	if (c == 7) c = 15;
 
-	offsx = ((scrollx>>3) + 0) & 0x3f;
+	offsx = ((scrollx >> 3) + 0) & 0x3f;
 	dx = -(scrollx & 7) + 0;
-	offsy = ((scrolly>>3) + 0) & 0x3f;
+	offsy = ((scrolly >> 3) + 0) & 0x3f;
 	dy = -(scrolly & 7) + 0;
 
-	for (x=2; x<35; x++)
-		for (y=0; y<28; y++)
-		{
-			offs = (((offsx+x)&0x3f)<<6) + ((offsy+y)&0x3f);
-			sx = (x<<3) + dx;
-			sy = (y<<3) + dy;
+	for (x = 2; x < 35; x++)
+		for (y = 0; y < 28; y++) {
+			offs = (((offsx + x) & 0x3f) << 6) + ((offsy + y) & 0x3f);
+			sx = (x << 3) + dx;
+			sy = (y << 3) + dy;
 			tile_number = bankbase + videoram[offs];
 
 			drawgfx(bitmap, gfx,
@@ -280,261 +294,257 @@ static void aso_draw_background( mame_bitmap *bitmap, int scrollx, int scrolly, 
 		}
 }
 
-static void aso_draw_sprites( mame_bitmap *bitmap, int scrollx, int scrolly,
-								const gfx_element *gfx )
+static void aso_draw_sprites(mame_bitmap* bitmap, int scrollx, int scrolly,
+	const gfx_element* gfx)
 {
-	rectangle *cliprect;
-	UINT8 *sprptr, *endptr;
+	rectangle* cliprect;
+	UINT8* sprptr, * endptr;
 	int attrs, tile, x, y, color;
 
 	cliprect = &Machine->visible_area;
 	sprptr = spriteram;
 	endptr = spriteram + 0x100;
 
-	for (; sprptr<endptr; sprptr+=4)
-	{
+	for (; sprptr < endptr; sprptr += 4) {
 		if (*(UINT32*)sprptr == 0 || *(UINT32*)sprptr == -1) continue;
 
 		attrs = sprptr[3]; /* YBBX.CCCC */
-		tile  = sprptr[1] + (attrs<<2 & 0x100) + (~attrs<<4 & 0x200);
+		tile = sprptr[1] + (attrs << 2 & 0x100) + (~attrs << 4 & 0x200);
 		color = attrs & 0x0f;
-		y     = (sprptr[0] + (attrs<<4 & 0x100) - scrolly) & 0x1ff;
-		x     = (0x100 - (sprptr[2] + (attrs<<1 & 0x100) - scrollx)) & 0x1ff;
-		if (y > 512-16) y -= 512;
-		if (x > 512-16) x -= 512;
+		y = (sprptr[0] + (attrs << 4 & 0x100) - scrolly) & 0x1ff;
+		x = (0x100 - (sprptr[2] + (attrs << 1 & 0x100) - scrollx)) & 0x1ff;
+		if (y > 512 - 16) y -= 512;
+		if (x > 512 - 16) x -= 512;
 
 		drawgfx(bitmap, gfx,
-				tile, color,
-				0, 0,
-				x, y,
-				cliprect, TRANSPARENCY_PEN_TABLE, 7);
+			tile, color,
+			0, 0,
+			x, y,
+			cliprect, TRANSPARENCY_PEN_TABLE, 7);
 	}
 }
 
-VIDEO_UPDATE( aso )
+VIDEO_UPDATE(aso)
 {
 	int attr, msbs, spsy, spsx, bgsy, bgsx, bank, i;
 
 	attr = (int)hal21_vreg[0];
 	msbs = (int)hal21_vreg[1];
-	spsy = (int)hal21_vreg[2] + (msbs<<5 & 0x100) + 9;
-	spsx = (int)hal21_vreg[3] + (msbs<<8 & 0x100) + 30;
-	bgsy = (int)hal21_vreg[4] + (msbs<<4 & 0x100) - 8;
+	spsy = (int)hal21_vreg[2] + (msbs << 5 & 0x100) + 9;
+	spsx = (int)hal21_vreg[3] + (msbs << 8 & 0x100) + 30;
+	bgsy = (int)hal21_vreg[4] + (msbs << 4 & 0x100) - 8;
 	bgsx = (int)hal21_vreg[5] - 16;
 
-	if (snk_gamegroup)
-	{
-		hal21_draw_background(bitmap, bgsx+(msbs<<7 & 0x100), bgsy, attr, Machine->gfx[1]);
+	if (snk_gamegroup) {
+		hal21_draw_background(bitmap, bgsx + (msbs << 7 & 0x100), bgsy, attr, Machine->gfx[1]);
 
 		attr = snk_blink_parity;
 		snk_blink_parity ^= 0xdf;
-		for (i=6; i<0x80; i+=8) { palette_set_color(i, attr, attr, attr); }
+		for (i = 6; i < 0x80; i += 8) {
+			palette_set_color(i, attr, attr, attr);
+		}
 
 		hal21_draw_sprites(bitmap, spsx, spsy, Machine->gfx[2]);
-	}
-	else
-	{
-		aso_draw_background(bitmap, bgsx+(~msbs<<7 & 0x100), bgsy, attr, Machine->gfx[1]);
+	} else {
+		aso_draw_background(bitmap, bgsx + (~msbs << 7 & 0x100), bgsy, attr, Machine->gfx[1]);
 		aso_draw_sprites(bitmap, spsx, spsy, Machine->gfx[2]);
 	}
 
-	bank = msbs>>6 & 1;
+	bank = msbs >> 6 & 1;
 	tnk3_draw_text(bitmap, bank, &textram[0]);
 	tnk3_draw_status(bitmap, bank, &textram[0x400]);
 }
 
-
-INPUT_PORTS_START( hal21 )
+INPUT_PORTS_START(hal21)
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW,  IPT_SERVICE1 )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW,  IPT_START1 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_START2 )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* sound CPU status */
-	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN )
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_COIN2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* sound CPU status */
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START_TAG("IN1") /* P1 controls */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 )
-	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2)
+	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START_TAG("IN2") /* P2 controls */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_COCKTAIL
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_COCKTAIL
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_COCKTAIL
-	PORT_BIT( 0xc0, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_COCKTAIL
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_COCKTAIL
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_COCKTAIL
+	PORT_BIT(0xc0, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START_TAG("DSW1")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, DEF_STR( Unused ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Lives ) )
-	PORT_DIPSETTING(    0x04, "3" )
-	PORT_DIPSETTING(    0x00, "5" )
-	PORT_DIPNAME( 0x38, 0x38, DEF_STR( Coinage ) )
-	PORT_DIPSETTING(    0x20, DEF_STR( 3C_1C ) )
-	PORT_DIPSETTING(    0x18, DEF_STR( 2C_1C ) )
-	PORT_DIPSETTING(    0x38, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(    0x30, DEF_STR( 1C_2C ) )
-	PORT_DIPSETTING(    0x28, DEF_STR( 1C_3C ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
-	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Bonus_Life ) )
-	PORT_DIPSETTING(    0xc0, "20000 60000" )
-	PORT_DIPSETTING(    0x80, "40000 90000" )
-	PORT_DIPSETTING(    0x40, "50000 120000" )
-	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Unused))
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x02, 0x02, DEF_STR(Unused))
+	PORT_DIPSETTING(0x02, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x04, 0x04, DEF_STR(Lives))
+	PORT_DIPSETTING(0x04, "3")
+	PORT_DIPSETTING(0x00, "5")
+	PORT_DIPNAME(0x38, 0x38, DEF_STR(Coinage))
+	PORT_DIPSETTING(0x20, DEF_STR(3C_1C))
+	PORT_DIPSETTING(0x18, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x38, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x30, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0x28, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x00, DEF_STR(Free_Play))
+	PORT_DIPNAME(0xc0, 0xc0, DEF_STR(Bonus_Life))
+	PORT_DIPSETTING(0xc0, "20000 60000")
+	PORT_DIPSETTING(0x80, "40000 90000")
+	PORT_DIPSETTING(0x40, "50000 120000")
+	PORT_DIPSETTING(0x00, DEF_STR(None))
 
 	PORT_START_TAG("DSW2")
-	PORT_DIPNAME( 0x01, 0x01, "Bonus Type" )
-	PORT_DIPSETTING(    0x01, "Every Bonus Set" )
-	PORT_DIPSETTING(    0x00, "Second Bonus Set" )
-	PORT_DIPNAME( 0x06, 0x06, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(    0x06, DEF_STR( Easy ) )
-	PORT_DIPSETTING(    0x04, "2" )
-	PORT_DIPSETTING(    0x02, "3" )
-	PORT_DIPSETTING(    0x00, "4" )
-	PORT_DIPNAME( 0x18, 0x18, "Special" )
-	PORT_DIPSETTING(    0x18, DEF_STR( Normal ) )
-	PORT_DIPSETTING(    0x10, DEF_STR( Demo_Sounds) )
-	PORT_DIPSETTING(    0x08, "Infinite Lives" )
-	PORT_DIPSETTING(    0x00, "Freeze" )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Flip_Screen ) ) /* 0x20 -> fe65 */
-	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
-	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )
-	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME(0x01, 0x01, "Bonus Type")
+	PORT_DIPSETTING(0x01, "Every Bonus Set")
+	PORT_DIPSETTING(0x00, "Second Bonus Set")
+	PORT_DIPNAME(0x06, 0x06, DEF_STR(Difficulty))
+	PORT_DIPSETTING(0x06, DEF_STR(Easy))
+	PORT_DIPSETTING(0x04, "2")
+	PORT_DIPSETTING(0x02, "3")
+	PORT_DIPSETTING(0x00, "4")
+	PORT_DIPNAME(0x18, 0x18, "Special")
+	PORT_DIPSETTING(0x18, DEF_STR(Normal))
+	PORT_DIPSETTING(0x10, DEF_STR(Demo_Sounds))
+	PORT_DIPSETTING(0x08, "Infinite Lives")
+	PORT_DIPSETTING(0x00, "Freeze")
+	PORT_DIPNAME(0x20, 0x20, DEF_STR(Flip_Screen)) /* 0x20 -> fe65 */
+	PORT_DIPSETTING(0x20, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unused))
+	PORT_DIPSETTING(0x40, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unused))
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
 INPUT_PORTS_END
 
-INPUT_PORTS_START( aso )
+INPUT_PORTS_START(aso)
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_COIN2 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_SERVICE1 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW,  IPT_COIN1 )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW,  IPT_START1 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_START2 )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN ) /* sound CPU status */
-	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_UNKNOWN) /* sound CPU status */
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON3)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON2)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START_TAG("IN2")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(2)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START_TAG("DSW0")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Allow_Continue ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( No ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Yes ) )
-	PORT_DIPNAME( 0x02, 0x00, DEF_STR( Cabinet ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( Cocktail ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Lives ) )
-	PORT_DIPSETTING(    0x04, "3" )
-	PORT_DIPSETTING(    0x00, "5" )
-	PORT_DIPNAME( 0x38, 0x38, DEF_STR( Coinage ) )
-	PORT_DIPSETTING(    0x20, DEF_STR( 4C_1C) )
-	PORT_DIPSETTING(    0x28, DEF_STR( 3C_1C) )
-	PORT_DIPSETTING(    0x30, DEF_STR( 2C_1C) )
-	PORT_DIPSETTING(    0x38, DEF_STR( 1C_1C) )
-	PORT_DIPSETTING(    0x18, DEF_STR( 1C_2C) )
-	PORT_DIPSETTING(    0x10, DEF_STR( 1C_3C) )
-	PORT_DIPSETTING(    0x08, DEF_STR( 1C_4C) )
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_6C) )
-	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Bonus_Life ) )
-	PORT_DIPSETTING(    0xc0, "50k 100k" )
-	PORT_DIPSETTING(    0x80, "60k 120k" )
-	PORT_DIPSETTING(    0x40, "100k 200k" )
-	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Allow_Continue))
+	PORT_DIPSETTING(0x01, DEF_STR(No))
+	PORT_DIPSETTING(0x00, DEF_STR(Yes))
+	PORT_DIPNAME(0x02, 0x00, DEF_STR(Cabinet))
+	PORT_DIPSETTING(0x00, DEF_STR(Upright))
+	PORT_DIPSETTING(0x02, DEF_STR(Cocktail))
+	PORT_DIPNAME(0x04, 0x04, DEF_STR(Lives))
+	PORT_DIPSETTING(0x04, "3")
+	PORT_DIPSETTING(0x00, "5")
+	PORT_DIPNAME(0x38, 0x38, DEF_STR(Coinage))
+	PORT_DIPSETTING(0x20, DEF_STR(4C_1C))
+	PORT_DIPSETTING(0x28, DEF_STR(3C_1C))
+	PORT_DIPSETTING(0x30, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x38, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x18, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0x10, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x08, DEF_STR(1C_4C))
+	PORT_DIPSETTING(0x00, DEF_STR(1C_6C))
+	PORT_DIPNAME(0xc0, 0xc0, DEF_STR(Bonus_Life))
+	PORT_DIPSETTING(0xc0, "50k 100k")
+	PORT_DIPSETTING(0x80, "60k 120k")
+	PORT_DIPSETTING(0x40, "100k 200k")
+	PORT_DIPSETTING(0x00, DEF_STR(None))
 
 	PORT_START_TAG("DSW1")
-	PORT_DIPNAME( 0x01, 0x01, "Bonus Occurrence" )
-	PORT_DIPSETTING(    0x01, "1st & every 2nd" )
-	PORT_DIPSETTING(    0x00, "1st & 2nd only" )
-	PORT_DIPNAME( 0x06, 0x06, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(    0x06, DEF_STR( Easy ) )
-	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( Hard ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x08, 0x00, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x10, "Effect of some kind (Cheat)")
-	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Flip_Screen ) )
-	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0xc0, 0xc0, "Start Area" )
-	PORT_DIPSETTING(    0xc0, "1" )
-	PORT_DIPSETTING(    0x80, "2" )
-	PORT_DIPSETTING(    0x40, "3" )
-	PORT_DIPSETTING(    0x00, "4" )
+	PORT_DIPNAME(0x01, 0x01, "Bonus Occurrence")
+	PORT_DIPSETTING(0x01, "1st & every 2nd")
+	PORT_DIPSETTING(0x00, "1st & 2nd only")
+	PORT_DIPNAME(0x06, 0x06, DEF_STR(Difficulty))
+	PORT_DIPSETTING(0x06, DEF_STR(Easy))
+	PORT_DIPSETTING(0x04, DEF_STR(Normal))
+	PORT_DIPSETTING(0x02, DEF_STR(Hard))
+	PORT_DIPSETTING(0x00, DEF_STR(Hardest))
+	PORT_DIPNAME(0x08, 0x00, DEF_STR(Demo_Sounds))
+	PORT_DIPSETTING(0x08, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x10, 0x10, "Effect of some kind (Cheat)")
+	PORT_DIPSETTING(0x10, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x20, DEF_STR(Flip_Screen))
+	PORT_DIPSETTING(0x20, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0xc0, 0xc0, "Start Area")
+	PORT_DIPSETTING(0xc0, "1")
+	PORT_DIPSETTING(0x80, "2")
+	PORT_DIPSETTING(0x40, "3")
+	PORT_DIPSETTING(0x00, "4")
 INPUT_PORTS_END
 
-
 static const gfx_layout char256 = {
-	8,8,
+	8, 8,
 	0x100,
 	4,
 	{ 0, 1, 2, 3 },
-	{ 4, 0, 12, 8, 20, 16, 28, 24},
-	{ 0*32, 1*32, 2*32, 3*32, 4*32, 5*32, 6*32, 7*32 },
+	{ 4, 0, 12, 8, 20, 16, 28, 24 },
+	{ 0 * 32, 1 * 32, 2 * 32, 3 * 32, 4 * 32, 5 * 32, 6 * 32, 7 * 32 },
 	256
 };
 
 static const gfx_layout char1024 = {
-	8,8,
+	8, 8,
 	0x400,
 	4,
 	{ 0, 1, 2, 3 },
-	{ 4, 0, 12, 8, 20, 16, 28, 24},
-	{ 0*32, 1*32, 2*32, 3*32, 4*32, 5*32, 6*32, 7*32 },
+	{ 4, 0, 12, 8, 20, 16, 28, 24 },
+	{ 0 * 32, 1 * 32, 2 * 32, 3 * 32, 4 * 32, 5 * 32, 6 * 32, 7 * 32 },
 	256
 };
 
 static const gfx_layout sprite1024 = {
-	16,16,
+	16, 16,
 	0x400,
 	3,
-	{ 2*1024*256,1*1024*256,0*1024*256 },
+	{ 2 * 1024 * 256, 1 * 1024 * 256, 0 * 1024 * 256 },
 	{
-		7,6,5,4,3,2,1,0,
-		15,14,13,12,11,10,9,8
+		7, 6, 5, 4, 3, 2, 1, 0,
+		15, 14, 13, 12, 11, 10, 9, 8
 	},
 	{
-		0*16, 1*16, 2*16, 3*16, 4*16, 5*16, 6*16, 7*16,
-		8*16, 9*16, 10*16, 11*16, 12*16, 13*16, 14*16, 15*16
+		0 * 16, 1 * 16, 2 * 16, 3 * 16, 4 * 16, 5 * 16, 6 * 16, 7 * 16,
+		8 * 16, 9 * 16, 10 * 16, 11 * 16, 12 * 16, 13 * 16, 14 * 16, 15 * 16
 	},
 	256
 };
@@ -542,51 +552,63 @@ static const gfx_layout sprite1024 = {
 static const gfx_decode aso_gfxdecodeinfo[] =
 {
 	/* colors 512-1023 are currently unused, I think they are a second bank */
-	{ REGION_GFX1, 0, &char256,    128*3,  8 }, /* colors 384..511 */
-	{ REGION_GFX2, 0, &char1024,   128*1, 16 }, /* colors 128..383 */
-	{ REGION_GFX3, 0, &sprite1024, 128*0, 16 }, /* colors   0..127 */
+	{ REGION_GFX1, 0, &char256, 128 * 3, 8 }, /* colors 384..511 */
+	{ REGION_GFX2, 0, &char1024, 128 * 1, 16 }, /* colors 128..383 */
+	{ REGION_GFX3, 0, &sprite1024, 128 * 0, 16 }, /* colors   0..127 */
 	{ -1 }
 };
 
-static READ8_HANDLER( CPUC_ready_r ) { snk_sound_busy_bit = 0; return 0; }
+static READ8_HANDLER(CPUC_ready_r)
+{
+	snk_sound_busy_bit = 0; return 0;
+}
 
-static READ8_HANDLER( hal21_input_port_0_r ) { return input_port_0_r(0) | snk_sound_busy_bit; }
+static READ8_HANDLER(hal21_input_port_0_r)
+{
+	return input_port_0_r(0) | snk_sound_busy_bit;
+}
 
-static WRITE8_HANDLER( hal21_soundcommand_w ) { hal21_sound_scheduler(1, data); }
-static WRITE8_HANDLER( hal21_soundack_w ) { hal21_sound_scheduler(2, data); }
+static WRITE8_HANDLER(hal21_soundcommand_w)
+{
+	hal21_sound_scheduler(1, data);
+}
+static WRITE8_HANDLER(hal21_soundack_w)
+{
+	hal21_sound_scheduler(2, data);
+}
 
-static READ8_HANDLER( hal21_soundcommand_r )
+static READ8_HANDLER(hal21_soundcommand_r)
 {
 	int data = soundlatch_r(0);
 	soundlatch_clear_w(0, 0);
 	return data;
 }
 
-static WRITE8_HANDLER( aso_soundcommand_w )
+static WRITE8_HANDLER(aso_soundcommand_w)
 {
 	snk_sound_busy_bit = 0x20;
 	soundlatch_w(0, data);
-	cpunum_set_input_line( 2, 0, HOLD_LINE );
+	cpunum_set_input_line(2, 0, HOLD_LINE);
 }
 
-static INTERRUPT_GEN( hal21_sound_interrupt )
+static INTERRUPT_GEN(hal21_sound_interrupt)
 {
 	hal21_sound_scheduler(3, 0);
 }
 
-static ADDRESS_MAP_START( aso_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(aso_sound_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0xbfff) AM_ROM
 	AM_RANGE(0xc000, 0xc7ff) AM_RAM
 	AM_RANGE(0xd000, 0xd000) AM_READ(hal21_soundcommand_r)
 	AM_RANGE(0xe000, 0xe000) AM_READ(CPUC_ready_r)
 	AM_RANGE(0xf000, 0xf000) AM_READWRITE(YM3526_status_port_0_r, YM3526_control_port_0_w) /* YM3526 #1 control port? */
-	AM_RANGE(0xf001, 0xf001) AM_WRITE(YM3526_write_port_0_w)   /* YM3526 #1 write port?  */
+	AM_RANGE(0xf001, 0xf001) AM_WRITE(YM3526_write_port_0_w) /* YM3526 #1 write port?  */
 	AM_RANGE(0xf002, 0xf002) AM_READNOP /* unknown read */
 	AM_RANGE(0xf004, 0xf004) AM_READNOP /* unknown read */
 	AM_RANGE(0xf006, 0xf006) AM_READNOP /* unknown read */
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( hal21_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(hal21_sound_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x3fff) AM_ROM
 	AM_RANGE(0x8000, 0x87ff) AM_RAM
 	AM_RANGE(0xa000, 0xa000) AM_READ(hal21_soundcommand_r)
@@ -598,12 +620,12 @@ static ADDRESS_MAP_START( hal21_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe009, 0xe009) AM_WRITE(AY8910_write_port_1_w)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( hal21_sound_portmap, ADDRESS_SPACE_IO, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-	AM_RANGE(0x0000, 0x0000) AM_NOP				/* external sound ROM detection? */
+static ADDRESS_MAP_START(hal21_sound_portmap, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
+	AM_RANGE(0x0000, 0x0000) AM_NOP /* external sound ROM detection? */
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( aso_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(aso_cpuA_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0xbfff) AM_ROM
 	AM_RANGE(0xc000, 0xc000) AM_READ(hal21_input_port_0_r) /* coin, start */
 	AM_RANGE(0xc100, 0xc100) AM_READ(input_port_1_r) /* P1 */
@@ -627,7 +649,7 @@ static ADDRESS_MAP_START( aso_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf800, 0xffff) AM_RAM AM_SHARE(1) AM_BASE(&textram)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( aso_cpuB_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(aso_cpuB_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0xbfff) AM_ROM
 	AM_RANGE(0xc000, 0xc000) AM_READWRITE(snk_cpuA_nmi_trigger_r, snk_cpuB_nmi_ack_w)
 	AM_RANGE(0xc800, 0xd7ff) AM_RAM AM_SHARE(2)
@@ -636,7 +658,7 @@ static ADDRESS_MAP_START( aso_cpuB_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf800, 0xffff) AM_RAM AM_SHARE(1)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( hal21_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(hal21_cpuA_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0xc000, 0xc000) AM_READ(hal21_input_port_0_r) /* coin, start */
 	AM_RANGE(0xc100, 0xc100) AM_READ(input_port_1_r) /* P1 */
@@ -656,7 +678,7 @@ static ADDRESS_MAP_START( hal21_cpuA_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf800, 0xffff) AM_RAM AM_BASE(&textram)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( hal21_cpuB_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(hal21_cpuB_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x9fff) AM_ROM
 	AM_RANGE(0xa000, 0xa000) AM_WRITE(snk_cpuB_nmi_ack_w)
 	AM_RANGE(0xc000, 0xcfff) AM_RAM AM_SHARE(2)
@@ -664,41 +686,41 @@ static ADDRESS_MAP_START( hal21_cpuB_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xefff) AM_RAM AM_SHARE(1)
 ADDRESS_MAP_END
 
-DRIVER_INIT( aso )
+DRIVER_INIT(aso)
 {
 	hal21_vreg = auto_malloc(16);
 	snk_gamegroup = 0;
 }
 
-DRIVER_INIT( hal21 )
+DRIVER_INIT(hal21)
 {
 	hal21_vreg = auto_malloc(24);
 	hal21_sndfifo = hal21_vreg + 8;
 	snk_gamegroup = 1;
 }
 
-MACHINE_RESET( aso )
+MACHINE_RESET(aso)
 {
 	memset(hal21_vreg, 0, 8);
 	hal21_sound_scheduler(0, 0);
 	snk_sound_busy_bit = 0;
 }
 
-static MACHINE_DRIVER_START( aso )
+static MACHINE_DRIVER_START(aso)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 4000000)
-	MDRV_CPU_PROGRAM_MAP(aso_cpuA_map,0)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
+	MDRV_CPU_PROGRAM_MAP(aso_cpuA_map, 0)
+	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_CPU_ADD(Z80, 4000000)
-	MDRV_CPU_PROGRAM_MAP(aso_cpuB_map,0)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
+	MDRV_CPU_PROGRAM_MAP(aso_cpuB_map, 0)
+	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_CPU_ADD(Z80, 4000000)
 	/* audio CPU */
-	MDRV_CPU_PROGRAM_MAP(aso_sound_map,0)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
+	MDRV_CPU_PROGRAM_MAP(aso_sound_map, 0)
+	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -706,8 +728,8 @@ static MACHINE_DRIVER_START( aso )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_SHADOWS)
-	MDRV_SCREEN_SIZE(36*8, 28*8)
-	MDRV_VISIBLE_AREA(0*8, 36*8-1, 1*8, 28*8-1)
+	MDRV_SCREEN_SIZE(36 * 8, 28 * 8)
+	MDRV_VISIBLE_AREA(0 * 8, 36 * 8 - 1, 1 * 8, 28 * 8 - 1)
 	MDRV_GFXDECODE(aso_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(1024)
 
@@ -724,23 +746,23 @@ static MACHINE_DRIVER_START( aso )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START( hal21 )
+static MACHINE_DRIVER_START(hal21)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 4000000)
-	MDRV_CPU_PROGRAM_MAP(hal21_cpuA_map,0)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
+	MDRV_CPU_PROGRAM_MAP(hal21_cpuA_map, 0)
+	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_CPU_ADD(Z80, 4000000)
-	MDRV_CPU_PROGRAM_MAP(hal21_cpuB_map,0)
-	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
+	MDRV_CPU_PROGRAM_MAP(hal21_cpuB_map, 0)
+	MDRV_CPU_VBLANK_INT(irq0_line_hold, 1)
 
 	MDRV_CPU_ADD(Z80, 4000000)
 	/* audio CPU */
-	MDRV_CPU_PROGRAM_MAP(hal21_sound_map,0)
-	MDRV_CPU_IO_MAP(hal21_sound_portmap,0)
-	MDRV_CPU_VBLANK_INT(hal21_sound_interrupt,1)
-	MDRV_CPU_PERIODIC_INT(irq0_line_hold,TIME_IN_HZ(220)) /* music tempo, hand tuned */
+	MDRV_CPU_PROGRAM_MAP(hal21_sound_map, 0)
+	MDRV_CPU_IO_MAP(hal21_sound_portmap, 0)
+	MDRV_CPU_VBLANK_INT(hal21_sound_interrupt, 1)
+	MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(220)) /* music tempo, hand tuned */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -748,8 +770,8 @@ static MACHINE_DRIVER_START( hal21 )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_HAS_HIGHLIGHTS)
-	MDRV_SCREEN_SIZE(36*8, 28*8)
-	MDRV_VISIBLE_AREA(0*8, 36*8-1, 1*8, 28*8-1)
+	MDRV_SCREEN_SIZE(36 * 8, 28 * 8)
+	MDRV_VISIBLE_AREA(0 * 8, 36 * 8 - 1, 1 * 8, 28 * 8 - 1)
 	MDRV_GFXDECODE(aso_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(1024)
 
@@ -769,158 +791,158 @@ static MACHINE_DRIVER_START( hal21 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.40)
 MACHINE_DRIVER_END
 
-ROM_START( hal21 )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )   /* 64k for CPUA code */
-	ROM_LOAD( "p1.1a",    0x0000, 0x2000, CRC(9d193830) SHA1(8e4e9c8bc774d7c7c0b68a5fa5cabdc6b5cfa41b) )
-	ROM_LOAD( "p2.2a",    0x2000, 0x2000, CRC(c1f00350) SHA1(8709455a980931565ccca60162a04c6c3133099b) )
-	ROM_LOAD( "p3.3a",    0x4000, 0x2000, CRC(881d22a6) SHA1(4b2a65dc18620f7f77532f791212fccfe1f0b245) )
-	ROM_LOAD( "p4.4a",    0x6000, 0x2000, CRC(ce692534) SHA1(e1d8e6948578ec9d0b6dc2aff17ad23b8ce46d6a) )
+ROM_START(hal21)
+	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for CPUA code */
+	ROM_LOAD("p1.1a", 0x0000, 0x2000, CRC(9d193830) SHA1(8e4e9c8bc774d7c7c0b68a5fa5cabdc6b5cfa41b))
+	ROM_LOAD("p2.2a", 0x2000, 0x2000, CRC(c1f00350) SHA1(8709455a980931565ccca60162a04c6c3133099b))
+	ROM_LOAD("p3.3a", 0x4000, 0x2000, CRC(881d22a6) SHA1(4b2a65dc18620f7f77532f791212fccfe1f0b245))
+	ROM_LOAD("p4.4a", 0x6000, 0x2000, CRC(ce692534) SHA1(e1d8e6948578ec9d0b6dc2aff17ad23b8ce46d6a))
 
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )   /* 64k for CPUB code */
-	ROM_LOAD( "p5.1c",    0x0000, 0x2000, CRC(3ce0684a) SHA1(5e76770a3252d5565a8f11a79ac3a9a6c31a43e2) )
-	ROM_LOAD( "p6.2c",    0x2000, 0x2000, CRC(878ef798) SHA1(0aae152947c9c6733b77dd1ac14f2f6d6bfabeaa) )
-	ROM_LOAD( "p7.3c",    0x4000, 0x2000, CRC(72ebbe95) SHA1(b1f7dc535e7670647500391d21dfa971d5e342a2) )
-	ROM_LOAD( "p8.4c",    0x6000, 0x2000, CRC(17e22ad3) SHA1(0e10a3c0f2e2ec284f4e0f1055397a8ccd1ff0f7) )
-	ROM_LOAD( "p9.6c",    0x8000, 0x2000, CRC(b146f891) SHA1(0b2db3e14b0401a7914002c6f7c26933a1cba162) )
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* 64k for CPUB code */
+	ROM_LOAD("p5.1c", 0x0000, 0x2000, CRC(3ce0684a) SHA1(5e76770a3252d5565a8f11a79ac3a9a6c31a43e2))
+	ROM_LOAD("p6.2c", 0x2000, 0x2000, CRC(878ef798) SHA1(0aae152947c9c6733b77dd1ac14f2f6d6bfabeaa))
+	ROM_LOAD("p7.3c", 0x4000, 0x2000, CRC(72ebbe95) SHA1(b1f7dc535e7670647500391d21dfa971d5e342a2))
+	ROM_LOAD("p8.4c", 0x6000, 0x2000, CRC(17e22ad3) SHA1(0e10a3c0f2e2ec284f4e0f1055397a8ccd1ff0f7))
+	ROM_LOAD("p9.6c", 0x8000, 0x2000, CRC(b146f891) SHA1(0b2db3e14b0401a7914002c6f7c26933a1cba162))
 
-	ROM_REGION( 0x10000, REGION_CPU3, 0 )   /* 64k for sound code */
-	ROM_LOAD( "p10.3j",   0x0000, 0x4000, CRC(916f7ba0) SHA1(7b8bcd59d768c4cd226de96895d3b9755bb3ba79) )
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* 64k for sound code */
+	ROM_LOAD("p10.3j", 0x0000, 0x4000, CRC(916f7ba0) SHA1(7b8bcd59d768c4cd226de96895d3b9755bb3ba79))
 
-	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "p12.2d", 0x0000, 0x2000, CRC(9839a7cd) SHA1(d3f9d964263a64aa3648faf5eb2e4fa532ae7852) ) /* char */
+	ROM_REGION(0x2000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("p12.2d", 0x0000, 0x2000, CRC(9839a7cd) SHA1(d3f9d964263a64aa3648faf5eb2e4fa532ae7852)) /* char */
 
-	ROM_REGION( 0x8000, REGION_GFX2, ROMREGION_DISPOSE ) /* background tiles */
-	ROM_LOAD( "p11.2b", 0x0000, 0x4000, CRC(24abc57e) SHA1(1d7557a62adc059fb3fe20a09be18c2f40441581) )
+	ROM_REGION(0x8000, REGION_GFX2, ROMREGION_DISPOSE) /* background tiles */
+	ROM_LOAD("p11.2b", 0x0000, 0x4000, CRC(24abc57e) SHA1(1d7557a62adc059fb3fe20a09be18c2f40441581))
 
-	ROM_REGION( 0x18000, REGION_GFX3, ROMREGION_DISPOSE ) /* 16x16 sprites */
-	ROM_LOAD( "p13.3j", 0x00000, 0x4000, CRC(052b4f4f) SHA1(032eb5771d33defce86e222f3e7aa22bc37db6db) )
-	ROM_RELOAD(               0x04000, 0x4000 )
-	ROM_LOAD( "p14.3k", 0x08000, 0x4000, CRC(da0cb670) SHA1(1083bdd3488dfaa5094a2ef52cfc4206f35c9612) )
-	ROM_RELOAD(               0x0c000, 0x4000 )
-	ROM_LOAD( "p15.3l", 0x10000, 0x4000, CRC(5c5ea945) SHA1(f9ce206cab4fad1f6478d731d4b096ec33e7b99f) )
-	ROM_RELOAD(               0x14000, 0x4000 )
+	ROM_REGION(0x18000, REGION_GFX3, ROMREGION_DISPOSE) /* 16x16 sprites */
+	ROM_LOAD("p13.3j", 0x00000, 0x4000, CRC(052b4f4f) SHA1(032eb5771d33defce86e222f3e7aa22bc37db6db))
+	ROM_RELOAD(0x04000, 0x4000)
+	ROM_LOAD("p14.3k", 0x08000, 0x4000, CRC(da0cb670) SHA1(1083bdd3488dfaa5094a2ef52cfc4206f35c9612))
+	ROM_RELOAD(0x0c000, 0x4000)
+	ROM_LOAD("p15.3l", 0x10000, 0x4000, CRC(5c5ea945) SHA1(f9ce206cab4fad1f6478d731d4b096ec33e7b99f))
+	ROM_RELOAD(0x14000, 0x4000)
 
-	ROM_REGION( 0x0c00, REGION_PROMS, 0 )
-	ROM_LOAD( "3.7k",  0x000, 0x400, CRC(605afff8) SHA1(94e80ebd574b1580dac4a2aebd57e3e767890c0d) )
-	ROM_LOAD( "2.8k",  0x400, 0x400, CRC(c5d84225) SHA1(cc2cd32f81ed7c1bcdd68e91d00f8081cb706ce7) )
-	ROM_LOAD( "1.9k",  0x800, 0x400, CRC(195768fc) SHA1(c88bc9552d57d52fb4b030d118f48fedccf563f4) )
+	ROM_REGION(0x0c00, REGION_PROMS, 0)
+	ROM_LOAD("3.7k", 0x000, 0x400, CRC(605afff8) SHA1(94e80ebd574b1580dac4a2aebd57e3e767890c0d))
+	ROM_LOAD("2.8k", 0x400, 0x400, CRC(c5d84225) SHA1(cc2cd32f81ed7c1bcdd68e91d00f8081cb706ce7))
+	ROM_LOAD("1.9k", 0x800, 0x400, CRC(195768fc) SHA1(c88bc9552d57d52fb4b030d118f48fedccf563f4))
 ROM_END
 
-ROM_START( hal21j )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )   /* 64k for CPUA code */
-	ROM_LOAD( "p1.1a",    0x0000, 0x2000, CRC(9d193830) SHA1(8e4e9c8bc774d7c7c0b68a5fa5cabdc6b5cfa41b) )
-	ROM_LOAD( "p2.2a",    0x2000, 0x2000, CRC(c1f00350) SHA1(8709455a980931565ccca60162a04c6c3133099b) )
-	ROM_LOAD( "p3.3a",    0x4000, 0x2000, CRC(881d22a6) SHA1(4b2a65dc18620f7f77532f791212fccfe1f0b245) )
-	ROM_LOAD( "p4.4a",    0x6000, 0x2000, CRC(ce692534) SHA1(e1d8e6948578ec9d0b6dc2aff17ad23b8ce46d6a) )
+ROM_START(hal21j)
+	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for CPUA code */
+	ROM_LOAD("p1.1a", 0x0000, 0x2000, CRC(9d193830) SHA1(8e4e9c8bc774d7c7c0b68a5fa5cabdc6b5cfa41b))
+	ROM_LOAD("p2.2a", 0x2000, 0x2000, CRC(c1f00350) SHA1(8709455a980931565ccca60162a04c6c3133099b))
+	ROM_LOAD("p3.3a", 0x4000, 0x2000, CRC(881d22a6) SHA1(4b2a65dc18620f7f77532f791212fccfe1f0b245))
+	ROM_LOAD("p4.4a", 0x6000, 0x2000, CRC(ce692534) SHA1(e1d8e6948578ec9d0b6dc2aff17ad23b8ce46d6a))
 
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )   /* 64k for CPUB code */
-	ROM_LOAD( "p5.1c",    0x0000, 0x2000, CRC(3ce0684a) SHA1(5e76770a3252d5565a8f11a79ac3a9a6c31a43e2) )
-	ROM_LOAD( "p6.2c",    0x2000, 0x2000, CRC(878ef798) SHA1(0aae152947c9c6733b77dd1ac14f2f6d6bfabeaa) )
-	ROM_LOAD( "p7.3c",    0x4000, 0x2000, CRC(72ebbe95) SHA1(b1f7dc535e7670647500391d21dfa971d5e342a2) )
-	ROM_LOAD( "p8.4c",    0x6000, 0x2000, CRC(17e22ad3) SHA1(0e10a3c0f2e2ec284f4e0f1055397a8ccd1ff0f7) )
-	ROM_LOAD( "p9.6c",    0x8000, 0x2000, CRC(b146f891) SHA1(0b2db3e14b0401a7914002c6f7c26933a1cba162) )
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* 64k for CPUB code */
+	ROM_LOAD("p5.1c", 0x0000, 0x2000, CRC(3ce0684a) SHA1(5e76770a3252d5565a8f11a79ac3a9a6c31a43e2))
+	ROM_LOAD("p6.2c", 0x2000, 0x2000, CRC(878ef798) SHA1(0aae152947c9c6733b77dd1ac14f2f6d6bfabeaa))
+	ROM_LOAD("p7.3c", 0x4000, 0x2000, CRC(72ebbe95) SHA1(b1f7dc535e7670647500391d21dfa971d5e342a2))
+	ROM_LOAD("p8.4c", 0x6000, 0x2000, CRC(17e22ad3) SHA1(0e10a3c0f2e2ec284f4e0f1055397a8ccd1ff0f7))
+	ROM_LOAD("p9.6c", 0x8000, 0x2000, CRC(b146f891) SHA1(0b2db3e14b0401a7914002c6f7c26933a1cba162))
 
-	ROM_REGION( 0x10000, REGION_CPU3, 0 )   /* 64k for sound code */
-	ROM_LOAD( "p10.3j",   0x0000, 0x4000, CRC(a182b3f0) SHA1(b76eff97a58a96467e9f3a74125a0a770e7678f8) )
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* 64k for sound code */
+	ROM_LOAD("p10.3j", 0x0000, 0x4000, CRC(a182b3f0) SHA1(b76eff97a58a96467e9f3a74125a0a770e7678f8))
 
-	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "p12.2d", 0x0000, 0x2000, CRC(9839a7cd) SHA1(d3f9d964263a64aa3648faf5eb2e4fa532ae7852) ) /* char */
+	ROM_REGION(0x2000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("p12.2d", 0x0000, 0x2000, CRC(9839a7cd) SHA1(d3f9d964263a64aa3648faf5eb2e4fa532ae7852)) /* char */
 
-	ROM_REGION( 0x8000, REGION_GFX2, ROMREGION_DISPOSE ) /* background tiles */
-	ROM_LOAD( "p11.2b", 0x0000, 0x4000, CRC(24abc57e) SHA1(1d7557a62adc059fb3fe20a09be18c2f40441581) )
+	ROM_REGION(0x8000, REGION_GFX2, ROMREGION_DISPOSE) /* background tiles */
+	ROM_LOAD("p11.2b", 0x0000, 0x4000, CRC(24abc57e) SHA1(1d7557a62adc059fb3fe20a09be18c2f40441581))
 
-	ROM_REGION( 0x18000, REGION_GFX3, ROMREGION_DISPOSE ) /* 16x16 sprites */
-	ROM_LOAD( "p13.3j", 0x00000, 0x4000, CRC(052b4f4f) SHA1(032eb5771d33defce86e222f3e7aa22bc37db6db) )
-	ROM_RELOAD(               0x04000, 0x4000 )
-	ROM_LOAD( "p14.3k", 0x08000, 0x4000, CRC(da0cb670) SHA1(1083bdd3488dfaa5094a2ef52cfc4206f35c9612) )
-	ROM_RELOAD(               0x0c000, 0x4000 )
-	ROM_LOAD( "p15.3l", 0x10000, 0x4000, CRC(5c5ea945) SHA1(f9ce206cab4fad1f6478d731d4b096ec33e7b99f) )
-	ROM_RELOAD(               0x14000, 0x4000 )
+	ROM_REGION(0x18000, REGION_GFX3, ROMREGION_DISPOSE) /* 16x16 sprites */
+	ROM_LOAD("p13.3j", 0x00000, 0x4000, CRC(052b4f4f) SHA1(032eb5771d33defce86e222f3e7aa22bc37db6db))
+	ROM_RELOAD(0x04000, 0x4000)
+	ROM_LOAD("p14.3k", 0x08000, 0x4000, CRC(da0cb670) SHA1(1083bdd3488dfaa5094a2ef52cfc4206f35c9612))
+	ROM_RELOAD(0x0c000, 0x4000)
+	ROM_LOAD("p15.3l", 0x10000, 0x4000, CRC(5c5ea945) SHA1(f9ce206cab4fad1f6478d731d4b096ec33e7b99f))
+	ROM_RELOAD(0x14000, 0x4000)
 
-	ROM_REGION( 0x0c00, REGION_PROMS, 0 )
-	ROM_LOAD( "3.7k",  0x000, 0x400, CRC(605afff8) SHA1(94e80ebd574b1580dac4a2aebd57e3e767890c0d) )
-	ROM_LOAD( "2.8k",  0x400, 0x400, CRC(c5d84225) SHA1(cc2cd32f81ed7c1bcdd68e91d00f8081cb706ce7) )
-	ROM_LOAD( "1.9k",  0x800, 0x400, CRC(195768fc) SHA1(c88bc9552d57d52fb4b030d118f48fedccf563f4) )
+	ROM_REGION(0x0c00, REGION_PROMS, 0)
+	ROM_LOAD("3.7k", 0x000, 0x400, CRC(605afff8) SHA1(94e80ebd574b1580dac4a2aebd57e3e767890c0d))
+	ROM_LOAD("2.8k", 0x400, 0x400, CRC(c5d84225) SHA1(cc2cd32f81ed7c1bcdd68e91d00f8081cb706ce7))
+	ROM_LOAD("1.9k", 0x800, 0x400, CRC(195768fc) SHA1(c88bc9552d57d52fb4b030d118f48fedccf563f4))
 ROM_END
 
-ROM_START( aso )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )   /* 64k for cpuA code */
-	ROM_LOAD( "p1.8d",    0x0000, 0x4000, CRC(84981f3c) SHA1(5b6af7cf47f5f664df7ddc3615b4da0dea257a05) )
-	ROM_LOAD( "p2.7d",    0x4000, 0x4000, CRC(cfe912a6) SHA1(60138a7dcff8a65a33209619fcb58be313a77511) )
-	ROM_LOAD( "p3.5d",    0x8000, 0x4000, CRC(39a666d2) SHA1(b5426520eb600d44bc5566d742d7b88194076494) )
+ROM_START(aso)
+	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for cpuA code */
+	ROM_LOAD("p1.8d", 0x0000, 0x4000, CRC(84981f3c) SHA1(5b6af7cf47f5f664df7ddc3615b4da0dea257a05))
+	ROM_LOAD("p2.7d", 0x4000, 0x4000, CRC(cfe912a6) SHA1(60138a7dcff8a65a33209619fcb58be313a77511))
+	ROM_LOAD("p3.5d", 0x8000, 0x4000, CRC(39a666d2) SHA1(b5426520eb600d44bc5566d742d7b88194076494))
 
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )   /* 64k for cpuB code */
-	ROM_LOAD( "p4.3d",    0x0000, 0x4000, CRC(a4122355) SHA1(bca2b7f5abec502bde12ce591ee7af1329ce8ce5) )
-	ROM_LOAD( "p5.2d",    0x4000, 0x4000, CRC(9879e506) SHA1(0bce5fcb9d05ce77cd8e9ad1cac04ef617928db0) )
-	ROM_LOAD( "p6.1d",    0x8000, 0x4000, CRC(c0bfdf1f) SHA1(65b15ce9c2e78df79cb603c58639421d29701633) )
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* 64k for cpuB code */
+	ROM_LOAD("p4.3d", 0x0000, 0x4000, CRC(a4122355) SHA1(bca2b7f5abec502bde12ce591ee7af1329ce8ce5))
+	ROM_LOAD("p5.2d", 0x4000, 0x4000, CRC(9879e506) SHA1(0bce5fcb9d05ce77cd8e9ad1cac04ef617928db0))
+	ROM_LOAD("p6.1d", 0x8000, 0x4000, CRC(c0bfdf1f) SHA1(65b15ce9c2e78df79cb603c58639421d29701633))
 
-	ROM_REGION( 0x10000, REGION_CPU3, 0 )   /* 64k for sound code */
-	ROM_LOAD( "p7.4f",    0x0000, 0x4000, CRC(dbc19736) SHA1(fe365d70ead8243374979d2162c395fed9870405) )  /* YM3526 */
-	ROM_LOAD( "p8.3f",    0x4000, 0x4000, CRC(537726a9) SHA1(ddf66946be71d2e6ab2cc53150e3b36d45dde2eb) )
-	ROM_LOAD( "p9.2f",    0x8000, 0x4000, CRC(aef5a4f4) SHA1(e908e79e27ff892fe75d1ba5cb0bc9dc6b7b4268) )
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* 64k for sound code */
+	ROM_LOAD("p7.4f", 0x0000, 0x4000, CRC(dbc19736) SHA1(fe365d70ead8243374979d2162c395fed9870405)) /* YM3526 */
+	ROM_LOAD("p8.3f", 0x4000, 0x4000, CRC(537726a9) SHA1(ddf66946be71d2e6ab2cc53150e3b36d45dde2eb))
+	ROM_LOAD("p9.2f", 0x8000, 0x4000, CRC(aef5a4f4) SHA1(e908e79e27ff892fe75d1ba5cb0bc9dc6b7b4268))
 
-	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE ) /* characters */
-	ROM_LOAD( "p14.1h",   0x0000, 0x2000, CRC(8baa2253) SHA1(e6e4a5aa005e89744c4e2a19a080cf322edc6b52) )
+	ROM_REGION(0x2000, REGION_GFX1, ROMREGION_DISPOSE) /* characters */
+	ROM_LOAD("p14.1h", 0x0000, 0x2000, CRC(8baa2253) SHA1(e6e4a5aa005e89744c4e2a19a080cf322edc6b52))
 
-	ROM_REGION( 0x8000, REGION_GFX2, ROMREGION_DISPOSE ) /* background tiles */
-	ROM_LOAD( "p10.14h",   0x0000, 0x8000, CRC(00dff996) SHA1(4f6ce4c0f2da0d2a711bcbf9aa998b4e31d0d9bf) )
+	ROM_REGION(0x8000, REGION_GFX2, ROMREGION_DISPOSE) /* background tiles */
+	ROM_LOAD("p10.14h", 0x0000, 0x8000, CRC(00dff996) SHA1(4f6ce4c0f2da0d2a711bcbf9aa998b4e31d0d9bf))
 
-	ROM_REGION( 0x18000, REGION_GFX3, ROMREGION_DISPOSE ) /* 16x16 sprites */
-	ROM_LOAD( "p11.11h",   0x00000, 0x8000, CRC(7feac86c) SHA1(13b81f006ec587583416c1e7432da4c3f0375924) )
-	ROM_LOAD( "p12.9h",   0x08000, 0x8000, CRC(6895990b) SHA1(e84554cae9a768021c3dc7183bc3d28e2dd768ee) )
-	ROM_LOAD( "p13.8h",   0x10000, 0x8000, CRC(87a81ce1) SHA1(28c1069e6c08ecd579f99620c1cb6df01ad1aa74) )
+	ROM_REGION(0x18000, REGION_GFX3, ROMREGION_DISPOSE) /* 16x16 sprites */
+	ROM_LOAD("p11.11h", 0x00000, 0x8000, CRC(7feac86c) SHA1(13b81f006ec587583416c1e7432da4c3f0375924))
+	ROM_LOAD("p12.9h", 0x08000, 0x8000, CRC(6895990b) SHA1(e84554cae9a768021c3dc7183bc3d28e2dd768ee))
+	ROM_LOAD("p13.8h", 0x10000, 0x8000, CRC(87a81ce1) SHA1(28c1069e6c08ecd579f99620c1cb6df01ad1aa74))
 
-	ROM_REGION( 0x0c00, REGION_PROMS, 0 )
-	ROM_LOAD( "mb7122h.12f",  0x000, 0x00400, CRC(5b0a0059) SHA1(f61e17c8959f1cd6cc12b38f2fb7c6190ebd0e0c) )
-	ROM_LOAD( "mb7122h.13f",  0x400, 0x00400, CRC(37e28dd8) SHA1(681726e490872a574dd0295823a44d64ef3a7b45) )
-	ROM_LOAD( "mb7122h.14f",  0x800, 0x00400, CRC(c3fd1dd3) SHA1(c48030cc458f0bebea0ffccf3d3c43260da6a7fb) )
+	ROM_REGION(0x0c00, REGION_PROMS, 0)
+	ROM_LOAD("mb7122h.12f", 0x000, 0x00400, CRC(5b0a0059) SHA1(f61e17c8959f1cd6cc12b38f2fb7c6190ebd0e0c))
+	ROM_LOAD("mb7122h.13f", 0x400, 0x00400, CRC(37e28dd8) SHA1(681726e490872a574dd0295823a44d64ef3a7b45))
+	ROM_LOAD("mb7122h.14f", 0x800, 0x00400, CRC(c3fd1dd3) SHA1(c48030cc458f0bebea0ffccf3d3c43260da6a7fb))
 
-	ROM_REGION( 0x0600, REGION_PLDS, ROMREGION_DISPOSE )
-	ROM_LOAD( "pal16l8a-1.bin", 0x0000, 0x0104, CRC(4e3f9e0d) SHA1(de448d50c0d1cdef159a8c4028846142210eba0b) ) /* at 9f or 1a */
-	ROM_LOAD( "pal16l8a-2.bin", 0x0200, 0x0104, CRC(2a681f9e) SHA1(b26eb631d3e4fa6850a109a9a63d377cf86923bc) ) /* at 9f or 1a */
-	ROM_LOAD( "pal16r6a.15b",   0x0400, 0x0104, CRC(59c03681) SHA1(d21090b35596c28d44862782386e84dfc1feff0c) )
+	ROM_REGION(0x0600, REGION_PLDS, ROMREGION_DISPOSE)
+	ROM_LOAD("pal16l8a-1.bin", 0x0000, 0x0104, CRC(4e3f9e0d) SHA1(de448d50c0d1cdef159a8c4028846142210eba0b)) /* at 9f or 1a */
+	ROM_LOAD("pal16l8a-2.bin", 0x0200, 0x0104, CRC(2a681f9e) SHA1(b26eb631d3e4fa6850a109a9a63d377cf86923bc)) /* at 9f or 1a */
+	ROM_LOAD("pal16r6a.15b", 0x0400, 0x0104, CRC(59c03681) SHA1(d21090b35596c28d44862782386e84dfc1feff0c))
 ROM_END
 
-ROM_START( alphamis )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )   /* 64k for cpuA code */
-	ROM_LOAD( "p1.8d",      0x0000, 0x4000, CRC(69af874b) SHA1(11a13574614e7e3b9e33c2b2827571946a805376) )
-	ROM_LOAD( "p2.7d",      0x4000, 0x4000, CRC(7707bfe3) SHA1(fb1f4ef862f6762d2479e537fc67a819d11ace76) )
-	ROM_LOAD( "p3.5d",      0x8000, 0x4000, CRC(b970d642) SHA1(d3a8045f05f001e5e2fae8ef7900cf87ab17fc74) )
+ROM_START(alphamis)
+	ROM_REGION(0x10000, REGION_CPU1, 0) /* 64k for cpuA code */
+	ROM_LOAD("p1.8d", 0x0000, 0x4000, CRC(69af874b) SHA1(11a13574614e7e3b9e33c2b2827571946a805376))
+	ROM_LOAD("p2.7d", 0x4000, 0x4000, CRC(7707bfe3) SHA1(fb1f4ef862f6762d2479e537fc67a819d11ace76))
+	ROM_LOAD("p3.5d", 0x8000, 0x4000, CRC(b970d642) SHA1(d3a8045f05f001e5e2fae8ef7900cf87ab17fc74))
 
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* 64k for cpuB code */
+	ROM_LOAD("p4.3d", 0x0000, 0x4000, CRC(91a89d3c) SHA1(46ef8718c81aac2f09dd1884538750edf9662760))
+	ROM_LOAD("p5.2d", 0x4000, 0x4000, CRC(9879e506) SHA1(0bce5fcb9d05ce77cd8e9ad1cac04ef617928db0))
+	ROM_LOAD("p6.1d", 0x8000, 0x4000, CRC(c0bfdf1f) SHA1(65b15ce9c2e78df79cb603c58639421d29701633))
 
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )   /* 64k for cpuB code */
-	ROM_LOAD( "p4.3d",      0x0000, 0x4000, CRC(91a89d3c) SHA1(46ef8718c81aac2f09dd1884538750edf9662760) )
-	ROM_LOAD( "p5.2d",      0x4000, 0x4000, CRC(9879e506) SHA1(0bce5fcb9d05ce77cd8e9ad1cac04ef617928db0) )
-	ROM_LOAD( "p6.1d",      0x8000, 0x4000, CRC(c0bfdf1f) SHA1(65b15ce9c2e78df79cb603c58639421d29701633) )
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* 64k for sound code */
+	ROM_LOAD("p7.4f", 0x0000, 0x4000, CRC(dbc19736) SHA1(fe365d70ead8243374979d2162c395fed9870405)) /* YM3526 */
+	ROM_LOAD("p8.3f", 0x4000, 0x4000, CRC(537726a9) SHA1(ddf66946be71d2e6ab2cc53150e3b36d45dde2eb))
+	ROM_LOAD("p9.2f", 0x8000, 0x4000, CRC(aef5a4f4) SHA1(e908e79e27ff892fe75d1ba5cb0bc9dc6b7b4268))
 
-	ROM_REGION( 0x10000, REGION_CPU3, 0 )   /* 64k for sound code */
-	ROM_LOAD( "p7.4f",      0x0000, 0x4000, CRC(dbc19736) SHA1(fe365d70ead8243374979d2162c395fed9870405) )  /* YM3526 */
-	ROM_LOAD( "p8.3f",      0x4000, 0x4000, CRC(537726a9) SHA1(ddf66946be71d2e6ab2cc53150e3b36d45dde2eb) )
-	ROM_LOAD( "p9.2f",      0x8000, 0x4000, CRC(aef5a4f4) SHA1(e908e79e27ff892fe75d1ba5cb0bc9dc6b7b4268) )
+	ROM_REGION(0x2000, REGION_GFX1, ROMREGION_DISPOSE) /* characters */
+	ROM_LOAD("p14.1h", 0x0000, 0x2000, CRC(acbe29b2) SHA1(e304c6d30888fa7549d25e6329ba94d5088bd8b7))
 
-	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE ) /* characters */
-	ROM_LOAD( "p14.1h",   0x0000, 0x2000, CRC(acbe29b2) SHA1(e304c6d30888fa7549d25e6329ba94d5088bd8b7) )
+	ROM_REGION(0x8000, REGION_GFX2, ROMREGION_DISPOSE) /* background tiles */
+	ROM_LOAD("p10.14h", 0x0000, 0x8000, CRC(00dff996) SHA1(4f6ce4c0f2da0d2a711bcbf9aa998b4e31d0d9bf))
 
-	ROM_REGION( 0x8000, REGION_GFX2, ROMREGION_DISPOSE ) /* background tiles */
-	ROM_LOAD( "p10.14h",   0x0000, 0x8000, CRC(00dff996) SHA1(4f6ce4c0f2da0d2a711bcbf9aa998b4e31d0d9bf) )
+	ROM_REGION(0x18000, REGION_GFX3, ROMREGION_DISPOSE) /* 16x16 sprites */
+	ROM_LOAD("p11.11h", 0x00000, 0x8000, CRC(7feac86c) SHA1(13b81f006ec587583416c1e7432da4c3f0375924))
+	ROM_LOAD("p12.9h", 0x08000, 0x8000, CRC(6895990b) SHA1(e84554cae9a768021c3dc7183bc3d28e2dd768ee))
+	ROM_LOAD("p13.8h", 0x10000, 0x8000, CRC(87a81ce1) SHA1(28c1069e6c08ecd579f99620c1cb6df01ad1aa74))
 
-	ROM_REGION( 0x18000, REGION_GFX3, ROMREGION_DISPOSE ) /* 16x16 sprites */
-	ROM_LOAD( "p11.11h",   0x00000, 0x8000, CRC(7feac86c) SHA1(13b81f006ec587583416c1e7432da4c3f0375924) )
-	ROM_LOAD( "p12.9h",   0x08000, 0x8000, CRC(6895990b) SHA1(e84554cae9a768021c3dc7183bc3d28e2dd768ee) )
-	ROM_LOAD( "p13.8h",   0x10000, 0x8000, CRC(87a81ce1) SHA1(28c1069e6c08ecd579f99620c1cb6df01ad1aa74) )
+	ROM_REGION(0x0c00, REGION_PROMS, 0)
+	ROM_LOAD("mb7122h.12f", 0x000, 0x00400, CRC(5b0a0059) SHA1(f61e17c8959f1cd6cc12b38f2fb7c6190ebd0e0c))
+	ROM_LOAD("mb7122h.13f", 0x400, 0x00400, CRC(37e28dd8) SHA1(681726e490872a574dd0295823a44d64ef3a7b45))
+	ROM_LOAD("mb7122h.14f", 0x800, 0x00400, CRC(c3fd1dd3) SHA1(c48030cc458f0bebea0ffccf3d3c43260da6a7fb))
 
-	ROM_REGION( 0x0c00, REGION_PROMS, 0 )
-	ROM_LOAD( "mb7122h.12f",  0x000, 0x00400, CRC(5b0a0059) SHA1(f61e17c8959f1cd6cc12b38f2fb7c6190ebd0e0c) )
-	ROM_LOAD( "mb7122h.13f",  0x400, 0x00400, CRC(37e28dd8) SHA1(681726e490872a574dd0295823a44d64ef3a7b45) )
-	ROM_LOAD( "mb7122h.14f",  0x800, 0x00400, CRC(c3fd1dd3) SHA1(c48030cc458f0bebea0ffccf3d3c43260da6a7fb) )
-
-	ROM_REGION( 0x0600, REGION_PLDS, ROMREGION_DISPOSE )
-	ROM_LOAD( "pal16l8a-1.bin", 0x0000, 0x0104, CRC(4e3f9e0d) SHA1(de448d50c0d1cdef159a8c4028846142210eba0b) ) /* at 9f or 1a */
-	ROM_LOAD( "pal16l8a-2.bin", 0x0200, 0x0104, CRC(2a681f9e) SHA1(b26eb631d3e4fa6850a109a9a63d377cf86923bc) ) /* at 9f or 1a */
-	ROM_LOAD( "pal16r6a.15b",   0x0400, 0x0104, CRC(59c03681) SHA1(d21090b35596c28d44862782386e84dfc1feff0c) )
+	ROM_REGION(0x0600, REGION_PLDS, ROMREGION_DISPOSE)
+	ROM_LOAD("pal16l8a-1.bin", 0x0000, 0x0104, CRC(4e3f9e0d) SHA1(de448d50c0d1cdef159a8c4028846142210eba0b)) /* at 9f or 1a */
+	ROM_LOAD("pal16l8a-2.bin", 0x0200, 0x0104, CRC(2a681f9e) SHA1(b26eb631d3e4fa6850a109a9a63d377cf86923bc)) /* at 9f or 1a */
+	ROM_LOAD("pal16r6a.15b", 0x0400, 0x0104, CRC(59c03681) SHA1(d21090b35596c28d44862782386e84dfc1feff0c))
 ROM_END
 
-GAME( 1985, aso,      0,     aso,   aso,   aso,   ROT270, "SNK", "ASO - Armored Scrum Object", GAME_NO_COCKTAIL )
-GAME( 1985, alphamis, aso,   aso,   aso,   aso,   ROT270, "SNK", "Alpha Mission", GAME_NO_COCKTAIL )
-GAME( 1985, hal21,    0,     hal21, hal21, hal21, ROT270, "SNK", "HAL21", GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL )
-GAME( 1985, hal21j,   hal21, hal21, hal21, hal21, ROT270, "SNK", "HAL21 (Japan)", GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL )
+GAME(1985, aso, 0, aso, aso, aso, ROT270, "SNK", "ASO - Armored Scrum Object", GAME_NO_COCKTAIL)
+GAME(1985, alphamis, aso, aso, aso, aso, ROT270, "SNK", "Alpha Mission", GAME_NO_COCKTAIL)
+GAME(1985, hal21, 0, hal21, hal21, hal21, ROT270, "SNK", "HAL21", GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL)
+GAME(1985, hal21j, hal21, hal21, hal21, hal21, ROT270, "SNK", "HAL21 (Japan)", GAME_IMPERFECT_COLORS | GAME_NO_COCKTAIL)
+

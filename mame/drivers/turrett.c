@@ -21,9 +21,9 @@
 #define SOUND_CHANNELS 32
 #define CPU_CLOCK 25000000
 
-static UINT16 *ram_bank[2];
-static UINT16 *video_ram[2];
-static mame_timer *dma_timer;
+static UINT16* ram_bank[2];
+static UINT16* video_ram[2];
+static mame_timer* dma_timer;
 
 static UINT32 inputs_active;
 static UINT16 last_pixel;
@@ -48,14 +48,13 @@ static UINT8 adc;
 static UINT32 ipt_prev;
 
 /* sound */
-static struct
-{
+static struct {
 	UINT32 address;
 	UINT32 volume;
 	int playing;
 } channels[SOUND_CHANNELS];
 static INT32 volume_table[0x50];
-static sound_stream *sound_channel;
+static sound_stream* sound_channel;
 
 INLINE int clamp_5bit(int val)
 {
@@ -66,9 +65,9 @@ INLINE int clamp_5bit(int val)
 	return val;
 }
 
-VIDEO_UPDATE( turrett )
+VIDEO_UPDATE(turrett)
 {
-	const UINT16 *vram = video_ram[(~video_ctrl) & 1];
+	const UINT16* vram = video_ram[(~video_ctrl) & 1];
 	int fade_b = video_fade & 0x1f;
 	int fade_g = (video_fade >> 5) & 0x1f;
 	int fade_r = (video_fade >> 10) & 0x1f;
@@ -81,8 +80,8 @@ VIDEO_UPDATE( turrett )
 	}
 
 	for (y = cliprect->min_y; y <= cliprect->max_y; ++y) {
-		const UINT16 *src = &vram[y * X_VISIBLE + cliprect->min_x];
-		UINT16 *dest = (UINT16 *)bitmap->line[y] + cliprect->min_x;
+		const UINT16* src = &vram[y * X_VISIBLE + cliprect->min_x];
+		UINT16* dest = (UINT16*)bitmap->line[y] + cliprect->min_x;
 
 		if (video_fade != 0) {
 			for (x = cliprect->min_x; x <= cliprect->max_x; ++x) {
@@ -139,7 +138,7 @@ static UINT32 write_video_ram(UINT16 data)
 			hotspot_y |= 0x8000;
 
 		if (x_pos >= 0 && x_pos < X_VISIBLE && y_pos >= 0 && y_pos < Y_VISIBLE) {
-			UINT16 *vramptr = &video_ram[video_ctrl & 1][y_pos * X_VISIBLE + x_pos];
+			UINT16* vramptr = &video_ram[video_ctrl & 1][y_pos * X_VISIBLE + x_pos];
 
 			/* blending enabled? */
 			if (data & 0x8000) {
@@ -182,7 +181,7 @@ static UINT32 write_video_ram(UINT16 data)
 /**
  * In this core the mem_mask has the accessed lanes cleared
  */
-static READ32_HANDLER( video_r )
+static READ32_HANDLER(video_r)
 {
 	mem_mask = ~mem_mask;
 
@@ -193,12 +192,12 @@ static READ32_HANDLER( video_r )
 	return 0;
 }
 
-static WRITE32_HANDLER( video_w )
+static WRITE32_HANDLER(video_w)
 {
 	mem_mask = ~mem_mask;
 
 	switch (offset) {
-	case 0:
+	case 0 :
 		if (mem_mask == 0xffff0000) {
 			data >>= 16;
 
@@ -216,11 +215,11 @@ static WRITE32_HANDLER( video_w )
 			video_ctrl = data & 3;
 		}
 		break;
-	case 1:
+	case 1 :
 		x_mod = data & 0xffff;
 		scale = 0x800 - (data >> 16);
 		break;
-	case 2:
+	case 2 :
 		y_pos = data & 0xffff;
 		x_pos = data >> 16;
 
@@ -230,7 +229,7 @@ static WRITE32_HANDLER( video_w )
 		skip_y = 0;
 		dx = 0;
 		break;
-	case 3:
+	case 3 :
 		if (mem_mask == 0xffff0000) {
 			video_fade = data >> 16;
 		} else if (mem_mask == 0x0000ffff) {
@@ -248,7 +247,7 @@ static void dma_complete(int param)
 	dma_idle = 1;
 }
 
-static WRITE32_HANDLER( dma_w )
+static WRITE32_HANDLER(dma_w)
 {
 	int bank = (~offset >> 1) & 1;
 
@@ -261,7 +260,7 @@ static WRITE32_HANDLER( dma_w )
 		if (data & 0x10000000) {
 			/* IDE to DRAM */
 			UINT32 addr = dma_addr[bank];
-			UINT16 *ram = ram_bank[bank];
+			UINT16* ram = ram_bank[bank];
 
 			while (words--) {
 				ram[addr & DIMM_BANK_MASK] = ide_bus_0_r(0, 0);
@@ -283,7 +282,7 @@ static WRITE32_HANDLER( dma_w )
 		} else if (data & 0x80000000) {
 			/* RAM to video RAM */
 			UINT32 addr = dma_addr[bank];
-			UINT16 *ram = ram_bank[bank];
+			UINT16* ram = ram_bank[bank];
 
 			while (words--) {
 				UINT16 val = ram[addr++ & DIMM_BANK_MASK];
@@ -371,7 +370,7 @@ static UINT32 update_inputs(void)
 	return val;
 }
 
-static READ32_HANDLER( int_r )
+static READ32_HANDLER(int_r)
 {
 	return update_inputs() << 24;
 }
@@ -395,7 +394,7 @@ static void poll_inputs(void)
 	}
 }
 
-static INTERRUPT_GEN( vblank )
+static INTERRUPT_GEN(vblank)
 {
 	if (frame)
 		inputs_active |= 0x01000000;
@@ -407,7 +406,7 @@ static INTERRUPT_GEN( vblank )
 	cpunum_set_input_line(0, R3000_IRQ1, ASSERT_LINE);
 }
 
-static INTERRUPT_GEN( adc_interrupt )
+static INTERRUPT_GEN(adc_interrupt)
 {
 	if (adc)
 		inputs_active |= 0x00000001;
@@ -432,7 +431,7 @@ static int sbrc3_r(void)
 /**
  * The game addresses the disk 63 sectors below the standard LBA mapping
  */
-static READ32_HANDLER( ide_r )
+static READ32_HANDLER(ide_r)
 {
 	mem_mask = ~mem_mask;
 	int half = (mem_mask & 0xffff0000) ? 0 : 1;
@@ -442,7 +441,7 @@ static READ32_HANDLER( ide_r )
 	return half ? val : val << 16;
 }
 
-static WRITE32_HANDLER( ide_w )
+static WRITE32_HANDLER(ide_w)
 {
 	mem_mask = ~mem_mask;
 	int half = (mem_mask & 0xffff0000) ? 0 : 1;
@@ -460,14 +459,14 @@ static struct ide_interface ide_intf =
 	ide_interrupt
 };
 
-static READ32_HANDLER( sound_r )
+static READ32_HANDLER(sound_r)
 {
 	stream_update(sound_channel, 0);
 
 	return channels[offset & 0x3f].playing ? 0x80000000 : 0;
 }
 
-static WRITE32_HANDLER( sound_w )
+static WRITE32_HANDLER(sound_w)
 {
 	int ch = offset & 0x3f;
 
@@ -492,7 +491,7 @@ static INT16 sound_ram_read(UINT32 word_addr)
 	return ram_bank[byte_addr >> 27][(byte_addr >> 1) & DIMM_BANK_MASK];
 }
 
-static void turrett_sound_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
+static void turrett_sound_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
 	int ch, s;
 
@@ -535,7 +534,7 @@ static void turrett_sound_update(void *param, stream_sample_t **inputs, stream_s
 	}
 }
 
-static void *turrett_sh_start(int clock, const struct CustomSound_interface *config)
+static void* turrett_sh_start(int clock, const struct CustomSound_interface* config)
 {
 	int i;
 
@@ -555,7 +554,7 @@ static struct CustomSound_interface turrett_sound_interface =
 	turrett_sh_start
 };
 
-static MACHINE_START( turrett )
+static MACHINE_START(turrett)
 {
 	int i;
 
@@ -599,7 +598,7 @@ static MACHINE_START( turrett )
 	return 0;
 }
 
-static MACHINE_RESET( turrett )
+static MACHINE_RESET(turrett)
 {
 	dma_idle = 1;
 	frame = 0;
@@ -610,14 +609,14 @@ static MACHINE_RESET( turrett )
 	ide_controller_reset(0);
 }
 
-static VIDEO_START( turrett )
+static VIDEO_START(turrett)
 {
 	return 0;
 }
 
-static DRIVER_INIT( turrett )
+static DRIVER_INIT(turrett)
 {
-	UINT32 *rom = (UINT32 *)memory_region(REGION_USER1);
+	UINT32* rom = (UINT32*)memory_region(REGION_USER1);
 
 	/*
 	 * Replace the inspection screen's endless branch at 0x9fc00794 with
@@ -627,7 +626,7 @@ static DRIVER_INIT( turrett )
 	rom[0x794 / 4] = 0x10002668;
 }
 
-static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 32 )
+static ADDRESS_MAP_START(cpu_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x0007ffff) AM_RAM
 	AM_RANGE(0x02000010, 0x02000013) AM_RAM
 	AM_RANGE(0x02000040, 0x02000043) AM_RAM
@@ -642,53 +641,53 @@ static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x1fc00000, 0x1fdfffff) AM_ROM AM_REGION(REGION_USER1, 0)
 ADDRESS_MAP_END
 
-INPUT_PORTS_START( turrett )
+INPUT_PORTS_START(turrett)
 	PORT_START
-	PORT_BIT( 0x3f, 0x20, IPT_AD_STICK_Y ) PORT_MINMAX(0x00,0x3f) PORT_SENSITIVITY(60) PORT_KEYDELTA(2)
+	PORT_BIT(0x3f, 0x20, IPT_AD_STICK_Y) PORT_MINMAX(0x00, 0x3f) PORT_SENSITIVITY(60) PORT_KEYDELTA(2)
 
 	PORT_START
-	PORT_BIT( 0x3f, 0x20, IPT_AD_STICK_X ) PORT_MINMAX(0x00,0x3f) PORT_SENSITIVITY(60) PORT_KEYDELTA(2)
+	PORT_BIT(0x3f, 0x20, IPT_AD_STICK_X) PORT_MINMAX(0x00, 0x3f) PORT_SENSITIVITY(60) PORT_KEYDELTA(2)
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BILL1 )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BILL1)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_BUTTON1 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_BUTTON2 )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON1)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON2)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_NAME("Floor mat")
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON4 ) PORT_NAME("Door Lock") PORT_TOGGLE
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("Floor mat")
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON4) PORT_NAME("Door Lock") PORT_TOGGLE
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_BUTTON5 ) PORT_NAME("Seat Belt") PORT_TOGGLE
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON6 ) PORT_NAME("Home")
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_BUTTON7 ) PORT_NAME("Emergency Stop") PORT_TOGGLE
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_BUTTON5) PORT_NAME("Seat Belt") PORT_TOGGLE
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON6) PORT_NAME("Home")
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_NAME("Emergency Stop") PORT_TOGGLE
 INPUT_PORTS_END
 
 static struct r3000_config config =
 {
-	0,		/* 1 if we have an FPU, 0 otherwise */
-	4096,	/* code cache size */
-	4096,	/* data cache size */
+	0, /* 1 if we have an FPU, 0 otherwise */
+	4096, /* code cache size */
+	4096, /* data cache size */
 	sbrc2_r,
 	sbrc3_r
 };
 
-static MACHINE_DRIVER_START( turrett )
+static MACHINE_DRIVER_START(turrett)
 	MDRV_CPU_ADD(R3000BE, CPU_CLOCK)
 	MDRV_CPU_CONFIG(config)
 	MDRV_CPU_PROGRAM_MAP(cpu_map, 0)
@@ -714,15 +713,16 @@ static MACHINE_DRIVER_START( turrett )
 	MDRV_SOUND_ROUTE(1, "left", 1.0)
 MACHINE_DRIVER_END
 
-ROM_START( turrett )
-	ROM_REGION32_BE( 0x200000, REGION_USER1, 0 )
-	ROM_LOAD32_BYTE( "turret.u13", 0x000000, 0x080000, CRC(85287007) SHA1(990b954905c66340d3e88918b2f8cc7f1b9c7cf4) )
-	ROM_LOAD32_BYTE( "turret.u12", 0x000001, 0x080000, CRC(a2a498fc) SHA1(47f2c9c9f2496b49fd923acb400166e963095e1d) )
-	ROM_LOAD32_BYTE( "turret.u8",  0x000002, 0x080000, CRC(ddff4898) SHA1(a8f859a0dcab8ec83fbfe255d58b3e644933b923) )
-	ROM_LOAD32_BYTE( "turret.u7",  0x000003, 0x080000, CRC(fa8b5a5a) SHA1(658e9eeadc9c70185973470565d562c76f4fcdd7) )
+ROM_START(turrett)
+	ROM_REGION32_BE(0x200000, REGION_USER1, 0)
+	ROM_LOAD32_BYTE("turret.u13", 0x000000, 0x080000, CRC(85287007) SHA1(990b954905c66340d3e88918b2f8cc7f1b9c7cf4))
+	ROM_LOAD32_BYTE("turret.u12", 0x000001, 0x080000, CRC(a2a498fc) SHA1(47f2c9c9f2496b49fd923acb400166e963095e1d))
+	ROM_LOAD32_BYTE("turret.u8", 0x000002, 0x080000, CRC(ddff4898) SHA1(a8f859a0dcab8ec83fbfe255d58b3e644933b923))
+	ROM_LOAD32_BYTE("turret.u7", 0x000003, 0x080000, CRC(fa8b5a5a) SHA1(658e9eeadc9c70185973470565d562c76f4fcdd7))
 
-	DISK_REGION( REGION_DISKS )
-	DISK_IMAGE( "turrett", 0, BAD_DUMP SHA1(b0c98c5876870dd8b3e37a38fe35846c9e011df4) )
+	DISK_REGION(REGION_DISKS)
+	DISK_IMAGE("turrett", 0, BAD_DUMP SHA1(b0c98c5876870dd8b3e37a38fe35846c9e011df4))
 ROM_END
 
-GAME( 2001, turrett, 0, turrett, turrett, turrett, ROT0, "Dell Electronics (Namco license)", "Turret Tower - The Enemy Has Arrived", 0 )
+GAME(2001, turrett, 0, turrett, turrett, turrett, ROT0, "Dell Electronics (Namco license)", "Turret Tower - The Enemy Has Arrived", 0)
+

@@ -37,9 +37,11 @@
 
 #include "mousedrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Mouse driver "sdl".
@@ -51,9 +53,11 @@ void mouseb_sdl_event_move(double x, double y);
 void mouseb_sdl_event_press(unsigned code);
 void mouseb_sdl_event_release(unsigned code);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

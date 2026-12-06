@@ -11,3 +11,4 @@ UINT8 ymz774_read(offs_t offset);
 void ymz774_write(offs_t offset, UINT8 data);
 void ymz774_reset(void);
 #endif
+

@@ -10,40 +10,38 @@
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 
-#define GUNX( a ) ( ( readinputport( a ) * 287 ) / 0xff )
-#define GUNY( a ) ( ( readinputport( a ) * 223 ) / 0xff )
+#define GUNX(a) ((readinputport(a) * 287) / 0xff)
+#define GUNY(a) ((readinputport(a) * 223) / 0xff)
 
 static int sprite_colorbase;
 static int layer_colorbase[4];
-static void lethalen_sprite_callback(int *code, int *color, int *priority_mask)
+static void lethalen_sprite_callback(int* code, int* color, int* priority_mask)
 {
 	int pri = (*color & 0xfff0);
 	*color = *color & 0x000f;
-	*color+=0x400/64; /* colourbase? */
+	*color += 0x400 / 64; /* colourbase? */
 
 	/* this isn't ideal.. shouldn't need to hardcode it? not 100% sure about it anyway */
-	if (pri==0x10) *priority_mask = 0xf0; /* guys on first level */
-	else if (pri==0x90) *priority_mask = 0xf0; /* car doors */
-	else if (pri==0x20) *priority_mask = 0xf0|0xcc; /* people behind glass on 1st level */
-	else if (pri==0xa0) *priority_mask = 0xf0|0xcc; /* glass on 1st/2nd level */
-	else if (pri==0x40) *priority_mask = 0; /* blood splats? */
-	else if (pri==0x00) *priority_mask = 0; /* gunshots etc */
-	else if (pri==0x30) *priority_mask = 0xf0|0xcc|0xaa; /* mask sprites (always in a bad colour, used to do special effects i think */
-	else
-	{
+	if (pri == 0x10) *priority_mask = 0xf0; /* guys on first level */
+	else if (pri == 0x90) *priority_mask = 0xf0; /* car doors */
+	else if (pri == 0x20) *priority_mask = 0xf0 | 0xcc; /* people behind glass on 1st level */
+	else if (pri == 0xa0) *priority_mask = 0xf0 | 0xcc; /* glass on 1st/2nd level */
+	else if (pri == 0x40) *priority_mask = 0; /* blood splats? */
+	else if (pri == 0x00) *priority_mask = 0; /* gunshots etc */
+	else if (pri == 0x30) *priority_mask = 0xf0 | 0xcc | 0xaa; /* mask sprites (always in a bad colour, used to do special effects i think */
+	else {
 		*priority_mask = 0;
 	}
 
 	*code = (*code & 0x3fff);
 }
 
-static void lethalen_tile_callback(int layer, int *code, int *color)
+static void lethalen_tile_callback(int layer, int* code, int* color)
 {
 	/* where are the flip bits? lethal enforcers needs them on reload and p2 start screen */
 	/* they don't seem to be anywhere in the ram we're looking at... */
 
-
-	*color = layer_colorbase[layer] + ((*color & 0x3c)<<2);
+	*color = layer_colorbase[layer] + ((*color & 0x3c) << 2);
 }
 
 VIDEO_START(lethalen)
@@ -54,12 +52,12 @@ VIDEO_START(lethalen)
 
 	K056832_vh_start(REGION_GFX1, K056832_BPP_8LE, 1, NULL, lethalen_tile_callback, 0);
 
-	if (K053245_vh_start(0, REGION_GFX3,NORMAL_PLANE_ORDER, lethalen_sprite_callback))
+	if (K053245_vh_start(0, REGION_GFX3, NORMAL_PLANE_ORDER, lethalen_sprite_callback))
 		return 1;
 
 	/* the default drawmode table is no good for 6bpp, create a new one */
 	gfx_drawmode_table[0] = DRAWMODE_NONE;
-	for (i = 1;i < 64;i++)
+	for (i = 1; i < 64; i++)
 		gfx_drawmode_table[i] = DRAWMODE_SOURCE;
 
 	gfx_drawmode_table[63] = DRAWMODE_SHADOW;
@@ -68,17 +66,14 @@ VIDEO_START(lethalen)
 	K056832_SetExtLinescroll();
 
 	/* the US and Japanese cabinets apparently use different mirror setups */
-	if (!strcmp(Machine->gamedrv->name, "lethalen"))
-	{
- 		K056832_set_LayerOffset(0, 188, 0);
+	if (!strcmp(Machine->gamedrv->name, "lethalen")) {
+		K056832_set_LayerOffset(0, 188, 0);
 		K056832_set_LayerOffset(1, 190, 0);
 		K056832_set_LayerOffset(2, 192, 0);
 		K056832_set_LayerOffset(3, 194, 0);
 		K053245_set_SpriteOffset(0, 95, 0);
-	}
-	else
-	{ /* fixme */
- 		K056832_set_LayerOffset(0, 64, 0);
+	} else { /* fixme */
+		K056832_set_LayerOffset(0, 64, 0);
 		K056832_set_LayerOffset(1, 64, 0);
 		K056832_set_LayerOffset(2, 64, 0);
 		K056832_set_LayerOffset(3, 64, 0);
@@ -95,29 +90,28 @@ VIDEO_START(lethalen)
 
 WRITE8_HANDLER(le_palette_control)
 {
-	switch (offset)
-	{
-		case 0:	/* 40c8 - PCU1 from schematics */
-			layer_colorbase[0] = ((data & 0x7)-1) * 0x40;
-			layer_colorbase[1] = (((data>>4) & 0x7)-1) * 0x40;
-			K056832_mark_plane_dirty(0);
-			K056832_mark_plane_dirty(1);
-			break;
+	switch (offset) {
+	case 0 : /* 40c8 - PCU1 from schematics */
+		layer_colorbase[0] = ((data & 0x7) - 1) * 0x40;
+		layer_colorbase[1] = (((data >> 4) & 0x7) - 1) * 0x40;
+		K056832_mark_plane_dirty(0);
+		K056832_mark_plane_dirty(1);
+		break;
 
-		case 4: /* 40cc - PCU2 from schematics */
-			layer_colorbase[2] = ((data & 0x7)-1) * 0x40;
-			layer_colorbase[3] = (((data>>4) & 0x7)-1) * 0x40;
-			K056832_mark_plane_dirty(2);
-			K056832_mark_plane_dirty(3);
-			break;
+	case 4 : /* 40cc - PCU2 from schematics */
+		layer_colorbase[2] = ((data & 0x7) - 1) * 0x40;
+		layer_colorbase[3] = (((data >> 4) & 0x7) - 1) * 0x40;
+		K056832_mark_plane_dirty(2);
+		K056832_mark_plane_dirty(3);
+		break;
 
-		case 8:	/* 40d0 - PCU3 from schematics */
-			sprite_colorbase = ((data & 0x7)-1) * 0x40;
-			break;
+	case 8 : /* 40d0 - PCU3 from schematics */
+		sprite_colorbase = ((data & 0x7) - 1) * 0x40;
+		break;
 	}
 }
 
-extern UINT16 *K056832_videoram;
+extern UINT16* K056832_videoram;
 
 VIDEO_UPDATE(lethalen)
 {
@@ -133,7 +127,8 @@ VIDEO_UPDATE(lethalen)
 	/* force "A" layer over top of everything */
 	K056832_tilemap_draw(bitmap, cliprect, 0, 0, 0);
 
-	draw_crosshair(bitmap, GUNX(2)+216, 240-GUNY(3), cliprect, 0);
-	draw_crosshair(bitmap, GUNX(4)+216, 240-GUNY(5), cliprect, 1);
+	draw_crosshair(bitmap, GUNX(2) + 216, 240 - GUNY(3), cliprect, 0);
+	draw_crosshair(bitmap, GUNX(4) + 216, 240 - GUNY(5), cliprect, 1);
 
 }
+

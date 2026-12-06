@@ -6,6 +6,6 @@
 
 #include "rampart.h"
 
+VIDEO_START(arcadecl);
+VIDEO_UPDATE(arcadecl);
 
-VIDEO_START( arcadecl );
-VIDEO_UPDATE( arcadecl );

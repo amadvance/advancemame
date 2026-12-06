@@ -12,8 +12,7 @@
 
 static const int defgain = 48;
 
-typedef struct
-{
+typedef struct {
 	UINT8 start_nibbles[6];
 	UINT8 raw_frequency[4];
 	UINT32 start_address;
@@ -28,15 +27,15 @@ typedef struct
 } fl_sound_channel;
 
 static fl_sound_channel channel_list[MAX_VOICES];
-static fl_sound_channel *last_channel;
+static fl_sound_channel* last_channel;
 
-static const UINT8 *sample_rom;
-static const UINT8 *volume_rom;
-static sound_stream *stream;
+static const UINT8* sample_rom;
+static const UINT8* volume_rom;
+static sound_stream* stream;
 
-static INT16 *mixer_table;
-static INT16 *mixer_lookup;
-static short *mixer_buffer;
+static INT16* mixer_table;
+static INT16* mixer_lookup;
+static short* mixer_buffer;
 
 static int make_mixer_table(int voices, int gain)
 {
@@ -49,8 +48,7 @@ static int make_mixer_table(int voices, int gain)
 
 	mixer_lookup = mixer_table + (128 * voices);
 
-	for (i = 0; i < count; i++)
-	{
+	for (i = 0; i < count; i++) {
 		int val = i * gain * 16 / voices;
 		if (val > 32767)
 			val = 32767;
@@ -61,18 +59,17 @@ static int make_mixer_table(int voices, int gain)
 	return 0;
 }
 
-static void flower_sound_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
+static void flower_sound_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
-	stream_sample_t *buffer = outputs[0];
-	short *mix;
+	stream_sample_t* buffer = outputs[0];
+	short* mix;
 	UINT8 raw_sample;
-	fl_sound_channel *voice;
+	fl_sound_channel* voice;
 	int i;
 
 	memset(mixer_buffer, 0, samples * sizeof(short));
 
-	for (voice = channel_list; voice < last_channel; voice++)
-	{
+	for (voice = channel_list; voice < last_channel; voice++) {
 		int ch_volume = voice->volume;
 		int ch_frequency = voice->frequency;
 
@@ -81,22 +78,16 @@ static void flower_sound_update(void *param, stream_sample_t **inputs, stream_sa
 
 		mix = mixer_buffer;
 
-		for (i = 0; i < samples; i++)
-		{
-			if (voice->repeat)
-			{
+		for (i = 0; i < samples; i++) {
+			if (voice->repeat) {
 				raw_sample = sample_rom[((voice->start_address >> 7) & 0x7e00) | ((voice->position >> 7) & 0x1ff)];
-				if ((voice->position >> 7) & 0x20000)
-				{
+				if ((voice->position >> 7) & 0x20000) {
 					voice->enable = 0;
 					break;
 				}
-			}
-			else
-			{
+			} else {
 				raw_sample = sample_rom[((voice->start_address + voice->position) >> 7) & 0x7fff];
-				if (raw_sample == 0xff)
-				{
+				if (raw_sample == 0xff) {
 					voice->enable = 0;
 					break;
 				}
@@ -113,9 +104,9 @@ static void flower_sound_update(void *param, stream_sample_t **inputs, stream_sa
 		*buffer++ = mixer_lookup[*mix++];
 }
 
-void *flower_sh_start(int clock, const struct CustomSound_interface *config)
+void* flower_sh_start(int clock, const struct CustomSound_interface* config)
 {
-	fl_sound_channel *voice;
+	fl_sound_channel* voice;
 
 	sample_rom = memory_region(REGION_SOUND1);
 	volume_rom = memory_region(REGION_SOUND2);
@@ -131,21 +122,19 @@ void *flower_sh_start(int clock, const struct CustomSound_interface *config)
 
 	last_channel = channel_list + MAX_VOICES;
 
-	for (voice = channel_list; voice < last_channel; voice++)
-	{
+	for (voice = channel_list; voice < last_channel; voice++) {
 		memset(voice, 0, sizeof(*voice));
 		voice->channel_number = voice - channel_list;
 	}
 
-	return (void *)1;
+	return (void*)1;
 }
 
 void flower_sound_reset(void)
 {
-	fl_sound_channel *voice;
+	fl_sound_channel* voice;
 
-	for (voice = channel_list; voice < last_channel; voice++)
-	{
+	for (voice = channel_list; voice < last_channel; voice++) {
 		voice->start_address = 0;
 		voice->position = 0;
 		voice->volume = 0;
@@ -154,71 +143,70 @@ void flower_sound_reset(void)
 	}
 }
 
-WRITE8_HANDLER( flower_sound1_w )
+WRITE8_HANDLER(flower_sound1_w)
 {
 	UINT8 ch = (offset >> 3) & 0x7;
-	fl_sound_channel *voice = &channel_list[ch];
+	fl_sound_channel* voice = &channel_list[ch];
 
 	stream_update(stream, 0);
 
-	switch (offset & 7)
-	{
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-			voice->raw_frequency[offset & 3] = data & 0xf;
-			voice->frequency = (voice->raw_frequency[2] << 12) |
-			                   (voice->raw_frequency[3] << 8) |
-			                   (voice->raw_frequency[0] << 4) |
-			                   (voice->raw_frequency[1] << 0);
-			break;
+	switch (offset & 7) {
+	case 0 :
+	case 1 :
+	case 2 :
+	case 3 :
+		voice->raw_frequency[offset & 3] = data & 0xf;
+		voice->frequency = (voice->raw_frequency[2] << 12) |
+			(voice->raw_frequency[3] << 8) |
+			(voice->raw_frequency[0] << 4) |
+			(voice->raw_frequency[1] << 0);
+		break;
 
-		case 4:
-			voice->repeat = (data >> 4) & 1;
-			break;
+	case 4 :
+		voice->repeat = (data >> 4) & 1;
+		break;
 
-		case 5:
-			/* unk_w */
-			break;
+	case 5 :
+		/* unk_w */
+		break;
 
-		case 7:
-			voice->volume = data >> 4;
-			break;
+	case 7 :
+		voice->volume = data >> 4;
+		break;
 	}
 }
 
-WRITE8_HANDLER( flower_sound2_w )
+WRITE8_HANDLER(flower_sound2_w)
 {
 	UINT8 ch = (offset >> 3) & 0x7;
-	fl_sound_channel *voice = &channel_list[ch];
+	fl_sound_channel* voice = &channel_list[ch];
 
 	stream_update(stream, 0);
 
-	switch (offset & 7)
+	switch (offset & 7) {
+	case 0 :
+	case 1 :
+	case 2 :
+	case 3 :
+	case 4 :
+	case 5 :
+		voice->start_nibbles[offset & 7] = data & 0xf;
+		if ((offset & 7) == 4)
+			voice->effect = data >> 4;
+		break;
+
+	case 7 :
 	{
-		case 0:
-		case 1:
-		case 2:
-		case 3:
-		case 4:
-		case 5:
-			voice->start_nibbles[offset & 7] = data & 0xf;
-			if ((offset & 7) == 4)
-				voice->effect = data >> 4;
-			break;
+		int i;
 
-		case 7:
-		{
-			int i;
-
-			voice->enable = 1;
-			voice->volume_bank = (data & 3) << 4;
-			voice->start_address = 0;
-			voice->position = 0;
-			for (i = 5; i >= 0; i--)
-				voice->start_address = (voice->start_address << 4) | voice->start_nibbles[i];
-			break;
-		}
+		voice->enable = 1;
+		voice->volume_bank = (data & 3) << 4;
+		voice->start_address = 0;
+		voice->position = 0;
+		for (i = 5; i >= 0; i--)
+			voice->start_address = (voice->start_address << 4) | voice->start_nibbles[i];
+		break;
+	}
 	}
 }
+

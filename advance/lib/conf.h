@@ -35,9 +35,11 @@
 #ifndef __CONF_H
 #define __CONF_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "extra.h"
 
@@ -205,7 +207,6 @@ typedef void conf_error_callback (void* context, enum conf_callback_error error,
 
 adv_error conf_save(adv_conf* context, adv_bool force, adv_bool quiet, conf_error_callback* error, void* error_context);
 
-
 #define ADV_CONF_CONV_AUTOREG_NO 0 /**< Conversion without autoregistration. */
 #define ADV_CONF_CONV_AUTOREG_MULTI 1 /**< Conversion with autoregistration in multi mode. */
 #define ADV_CONF_CONV_AUTOREG_SINGLE 2 /**< Conversion with autoregistration in single mode. */
@@ -311,9 +312,11 @@ adv_error conf_autoreg_remove(adv_conf* context, const char* section, const char
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

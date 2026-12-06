@@ -9,13 +9,13 @@
 
 #define MAX_LAMPS 512
 
-
 void Lamps_init(int number);
 
-int  Lamps_GetNumberLamps(void);
+int Lamps_GetNumberLamps(void);
 
-void Lamps_SetBrightness(int start_id, int count, UINT8 *bright );
+void Lamps_SetBrightness(int start_id, int count, UINT8* bright);
 
-int  Lamps_GetBrightness(int id);
+int Lamps_GetBrightness(int id);
 
 #endif
+

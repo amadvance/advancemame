@@ -9,17 +9,11 @@
 #include "driver.h"
 #include "includes/amiga.h"
 
+#define LOG_COPPER 0
+#define GUESS_COPPER_OFFSET 0
+#define LOG_SPRITE_DMA 0
 
-
-#define LOG_COPPER			0
-#define GUESS_COPPER_OFFSET	0
-#define LOG_SPRITE_DMA		0
-
-
-
-#define COPPER_CYCLES_TO_PIXELS(x)		(4 * (x))
-
-
+#define COPPER_CYCLES_TO_PIXELS(x) (4 * (x))
 
 /* sprite states */
 static UINT8 sprite_comparitor_enable_mask;
@@ -44,8 +38,6 @@ static UINT16 copper_pending_data;
 #if GUESS_COPPER_OFFSET
 static int wait_offset = 3;
 #endif
-
-
 
 /* expand an 8-bit bit pattern into 16 bits, every other bit */
 static const UINT16 expand_byte[256] =
@@ -88,9 +80,7 @@ static const UINT16 expand_byte[256] =
 /* separate 6 in-order bitplanes into 2 x 3-bit bitplanes in two nibbles */
 static UINT8 separate_bitplanes[2][64];
 
-
-
-PALETTE_INIT( amiga )
+PALETTE_INIT(amiga)
 {
 	int i;
 
@@ -98,15 +88,12 @@ PALETTE_INIT( amiga )
 		palette_set_color(i, pal4bit(i >> 8), pal4bit(i >> 4), pal4bit(i));
 }
 
-
-
-VIDEO_START( amiga )
+VIDEO_START(amiga)
 {
 	int j;
 
 	/* generate tables that produce the correct playfield color for dual playfield mode */
-	for (j = 0; j < 64; j++)
-	{
+	for (j = 0; j < 64; j++) {
 		int pf1pix = ((j >> 0) & 1) | ((j >> 1) & 2) | ((j >> 2) & 4);
 		int pf2pix = ((j >> 1) & 1) | ((j >> 2) & 2) | ((j >> 3) & 4);
 
@@ -117,14 +104,10 @@ VIDEO_START( amiga )
 	return video_start_generic_bitmapped();
 }
 
-
-
 UINT32 amiga_gethvpos(void)
 {
 	return (last_scanline << 8) | (cpu_gethorzbeampos() >> 1);
 }
-
-
 
 void copper_setpc(UINT32 pc)
 {
@@ -135,7 +118,6 @@ void copper_setpc(UINT32 pc)
 	copper_waiting = FALSE;
 }
 
-
 static int copper_execute_next(int xpos)
 {
 	int word0, word1;
@@ -145,8 +127,7 @@ static int copper_execute_next(int xpos)
 		return 511;
 
 	/* flush any pending writes */
-	if (copper_pending_offset)
-	{
+	if (copper_pending_offset) {
 		if (LOG_COPPER)
 			logerror("%02X.%02X: Write to %s = %04x\n", last_scanline, xpos / 2, amiga_custom_names[copper_pending_offset & 0xff], copper_pending_data);
 
@@ -155,14 +136,12 @@ static int copper_execute_next(int xpos)
 	}
 
 	/* if we're waiting, check for a breakthrough */
-	if (copper_waiting)
-	{
+	if (copper_waiting) {
 		int curpos = (last_scanline << 8) | (xpos >> 1);
 
 		/* if we're past the wait time, stop it and hold up 2 cycles */
 		if ((curpos & copper_waitmask) >= (copper_waitval & copper_waitmask) &&
-			(!copper_waitblit || !(CUSTOM_REG(REG_DMACON) & DMACON_BBUSY)))
-		{
+			(!copper_waitblit || !(CUSTOM_REG(REG_DMACON) & DMACON_BBUSY))) {
 			copper_waiting = FALSE;
 #if GUESS_COPPER_OFFSET
 			return xpos + COPPER_CYCLES_TO_PIXELS(1 + wait_offset);
@@ -194,48 +173,39 @@ static int copper_execute_next(int xpos)
 		logerror("%02X.%02X: Copper inst @ %06x = %04x %04x\n", last_scanline, xpos / 2, copper_pc, word0, word1);
 
 	/* handle a move */
-	if ((word0 & 1) == 0)
-	{
+	if ((word0 & 1) == 0) {
 		int min = (CUSTOM_REG(REG_COPCON) & 2) ? 0x20 : 0x40;
 
 		/* do the write if we're allowed */
 		word0 = (word0 >> 1) & 0xff;
-		if (word0 >= min)
-		{
+		if (word0 >= min) {
 			/* write it at the *end* of this instruction's cycles */
 			/* needed for Arcadia's Fast Break */
 			copper_pending_offset = word0;
 			copper_pending_data = word1;
 		}
-
 		/* illegal writes suspend until next frame */
-		else
-		{
+		else {
 			copper_waitval = 0xffff;
 			copper_waitmask = 0xffff;
 			copper_waitblit = FALSE;
 			copper_waiting = TRUE;
 			return 511;
 		}
-	}
-	else
-	{
+	} else {
 		/* extract common wait/skip values */
 		copper_waitval = word0 & 0xfffe;
 		copper_waitmask = word1 | 0x8001;
 		copper_waitblit = (~word1 >> 15) & 1;
 
 		/* handle a wait */
-		if ((word1 & 1) == 0)
-		{
+		if ((word1 & 1) == 0) {
 			if (LOG_COPPER)
 				logerror("  Waiting for %04x & %04x (currently %04x)\n", copper_waitval, copper_waitmask, (last_scanline << 8) | (xpos >> 1));
 			copper_waiting = TRUE;
 		}
-
 		/* handle a skip */
-		else
-		{
+		else {
 			int curpos = (last_scanline << 8) | (xpos >> 1);
 
 			if (LOG_COPPER)
@@ -243,8 +213,7 @@ static int copper_execute_next(int xpos)
 
 			/* if we're past the wait time, stop it and hold up 2 cycles */
 			if ((curpos & copper_waitmask) >= (copper_waitval & copper_waitmask) &&
-				(!copper_waitblit || !(CUSTOM_REG(REG_DMACON) & DMACON_BBUSY)))
-			{
+				(!copper_waitblit || !(CUSTOM_REG(REG_DMACON) & DMACON_BBUSY))) {
 				if (LOG_COPPER)
 					logerror("  Skipped\n");
 
@@ -259,27 +228,20 @@ static int copper_execute_next(int xpos)
 	return xpos;
 }
 
-
-
 void amiga_sprite_dma_reset(int which)
 {
 	sprite_dma_reload_mask |= 1 << which;
 	sprite_dma_live_mask |= 1 << which;
 }
 
-
 void amiga_sprite_enable_comparitor(int which, int enable)
 {
-	if (enable)
-	{
+	if (enable) {
 		sprite_comparitor_enable_mask |= 1 << which;
 		sprite_dma_live_mask &= ~(1 << which);
-	}
-	else
+	} else
 		sprite_comparitor_enable_mask &= ~(1 << which);
 }
-
-
 
 static void update_sprite_dma(int scanline)
 {
@@ -292,14 +254,12 @@ static void update_sprite_dma(int scanline)
 		maxdma = 8;
 
 	/* loop over sprite channels */
-	for (num = 0; num < maxdma; num++)
-	{
+	for (num = 0; num < maxdma; num++) {
 		int bitmask = 1 << num;
 		int vstart, vstop;
 
 		/* if we are == VSTOP, fetch new control words */
-		if (dmaenable && (sprite_dma_live_mask & bitmask) && (sprite_dma_reload_mask & bitmask))
-		{
+		if (dmaenable && (sprite_dma_live_mask & bitmask) && (sprite_dma_reload_mask & bitmask)) {
 			/* disable the sprite */
 			sprite_comparitor_enable_mask &= ~bitmask;
 			sprite_dma_reload_mask &= ~bitmask;
@@ -316,25 +276,22 @@ static void update_sprite_dma(int scanline)
 		vstop = (CUSTOM_REG(REG_SPR0CTL + 4 * num) >> 8) | ((CUSTOM_REG(REG_SPR0CTL + 4 * num) << 7) & 0x100);
 
 		/* if we hit vstart, enable the comparitor */
-		if (scanline == vstart)
-		{
+		if (scanline == vstart) {
 			sprite_comparitor_enable_mask |= 1 << num;
 			if (LOG_SPRITE_DMA) logerror("%3d:sprite %d comparitor enable\n", scanline, num);
 		}
 
 		/* if we hit vstop, disable the comparitor and trigger a reload for the next scanline */
-		if (scanline == vstop)
-		{
+		if (scanline == vstop) {
 			sprite_comparitor_enable_mask &= ~bitmask;
 			sprite_dma_reload_mask |= 1 << num;
-			CUSTOM_REG(REG_SPR0DATA + 4 * num) = 0;		/* just a guess */
+			CUSTOM_REG(REG_SPR0DATA + 4 * num) = 0; /* just a guess */
 			CUSTOM_REG(REG_SPR0DATB + 4 * num) = 0;
 			if (LOG_SPRITE_DMA) logerror("%3d:sprite %d comparitor disable, prepare for reload\n", scanline, num);
 		}
 
 		/* fetch data if this sprite is enabled */
-		if (dmaenable && (sprite_dma_live_mask & bitmask) && (sprite_comparitor_enable_mask & bitmask))
-		{
+		if (dmaenable && (sprite_dma_live_mask & bitmask) && (sprite_comparitor_enable_mask & bitmask)) {
 			CUSTOM_REG(REG_SPR0DATA + 4 * num) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * num) + 0);
 			CUSTOM_REG(REG_SPR0DATB + 4 * num) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_SPR0PTH + 2 * num) + 2);
 			CUSTOM_REG_LONG(REG_SPR0PTH + 2 * num) += 4;
@@ -343,14 +300,11 @@ static void update_sprite_dma(int scanline)
 	}
 }
 
-
-
 INLINE UINT32 interleave_sprite_data(UINT16 lobits, UINT16 hibits)
 {
 	return (expand_byte[lobits & 0xff] << 0) | (expand_byte[lobits >> 8] << 16) |
-		   (expand_byte[hibits & 0xff] << 1) | (expand_byte[hibits >> 8] << 17);
+		(expand_byte[hibits & 0xff] << 1) | (expand_byte[hibits >> 8] << 17);
 }
-
 
 static int get_sprite_pixel(int x)
 {
@@ -359,22 +313,18 @@ static int get_sprite_pixel(int x)
 
 	/* loop over sprite channels */
 	for (num = 0; num < 8; num++)
-		if (sprite_comparitor_enable_mask & (1 << num))
-		{
+		if (sprite_comparitor_enable_mask & (1 << num)) {
 			/* if we're not currently clocking, check against hstart */
-			if (sprite_remain[num] == 0)
-			{
+			if (sprite_remain[num] == 0) {
 				int hstart = ((CUSTOM_REG(REG_SPR0POS + 4 * num) & 0xff) << 1) | (CUSTOM_REG(REG_SPR0CTL + 4 * num) & 1);
-				if (hstart == x)
-				{
+				if (hstart == x) {
 					sprite_remain[num] = 16;
 					sprite_shiftreg[num] = interleave_sprite_data(CUSTOM_REG(REG_SPR0DATA + 4 * num), CUSTOM_REG(REG_SPR0DATB + 4 * num));
 				}
 			}
 
 			/* clock the next pixel if we're doing it */
-			if (sprite_remain[num] != 0)
-			{
+			if (sprite_remain[num] != 0) {
 				sprite_remain[num]--;
 				pixels |= (sprite_shiftreg[num] & 0xc0000000) >> (16 + 2 * (7 - num));
 				sprite_shiftreg[num] <<= 2;
@@ -382,8 +332,7 @@ static int get_sprite_pixel(int x)
 		}
 
 	/* if we have pixels, determine the actual color and get out */
-	if (pixels)
-	{
+	if (pixels) {
 		static const UINT16 ormask[16] =
 		{
 			0x0000, 0x000c, 0x00c0, 0x00cc, 0x0c00, 0x0c0c, 0x0cc0, 0x0ccc,
@@ -410,8 +359,7 @@ static int get_sprite_pixel(int x)
 
 		/* now determine the actual color */
 		for (pair = 0; pixels; pair++, pixels >>= 4)
-			if (pixels & 0x0f)
-			{
+			if (pixels & 0x0f) {
 				/*
 				 * final result is:
 				 *  topmost sprite color in bits 0-5
@@ -436,13 +384,10 @@ static int get_sprite_pixel(int x)
 	return 0;
 }
 
-
-
 INLINE UINT8 assemble_odd_bitplanes(int planes, int obitoffs)
 {
 	UINT8 pix = (CUSTOM_REG(REG_BPL1DAT) >> obitoffs) & 1;
-	if (planes >= 3)
-	{
+	if (planes >= 3) {
 		pix |= ((CUSTOM_REG(REG_BPL3DAT) >> obitoffs) & 1) << 2;
 		if (planes >= 5)
 			pix |= ((CUSTOM_REG(REG_BPL5DAT) >> obitoffs) & 1) << 4;
@@ -450,15 +395,12 @@ INLINE UINT8 assemble_odd_bitplanes(int planes, int obitoffs)
 	return pix;
 }
 
-
 INLINE UINT8 assemble_even_bitplanes(int planes, int ebitoffs)
 {
 	UINT8 pix = 0;
-	if (planes >= 2)
-	{
+	if (planes >= 2) {
 		pix |= ((CUSTOM_REG(REG_BPL2DAT) >> ebitoffs) & 1) << 1;
-		if (planes >= 4)
-		{
+		if (planes >= 4) {
 			pix |= ((CUSTOM_REG(REG_BPL4DAT) >> ebitoffs) & 1) << 3;
 			if (planes >= 6)
 				pix |= ((CUSTOM_REG(REG_BPL6DAT) >> ebitoffs) & 1) << 5;
@@ -467,32 +409,27 @@ INLINE UINT8 assemble_even_bitplanes(int planes, int ebitoffs)
 	return pix;
 }
 
-
-
 INLINE int update_ham(int newpix)
 {
-	switch (newpix >> 4)
-	{
-		case 0:
-			ham_color = CUSTOM_REG(REG_COLOR00 + (newpix & 0xf));
-			break;
+	switch (newpix >> 4) {
+	case 0 :
+		ham_color = CUSTOM_REG(REG_COLOR00 + (newpix & 0xf));
+		break;
 
-		case 1:
-			ham_color = (ham_color & 0xff0) | ((newpix & 0xf) << 0);
-			break;
+	case 1 :
+		ham_color = (ham_color & 0xff0) | ((newpix & 0xf) << 0);
+		break;
 
-		case 2:
-			ham_color = (ham_color & 0x0ff) | ((newpix & 0xf) << 8);
-			break;
+	case 2 :
+		ham_color = (ham_color & 0x0ff) | ((newpix & 0xf) << 8);
+		break;
 
-		case 3:
-			ham_color = (ham_color & 0xf0f) | ((newpix & 0xf) << 4);
-			break;
+	case 3 :
+		ham_color = (ham_color & 0xf0f) | ((newpix & 0xf) << 4);
+		break;
 	}
 	return ham_color;
 }
-
-
 
 void amiga_render_scanline(int scanline)
 {
@@ -504,7 +441,7 @@ void amiga_render_scanline(int scanline)
 	int planes = 0;
 
 	int x;
-	UINT16 *dst;
+	UINT16* dst;
 	int ebitoffs = 0, obitoffs = 0;
 	int ecolmask = 0, ocolmask = 0;
 	int edelay = 0, odelay = 0;
@@ -514,8 +451,7 @@ void amiga_render_scanline(int scanline)
 	last_scanline = scanline;
 
 	/* on the first scanline, reset the COPPER and HAM color */
-	if (scanline == 0)
-	{
+	if (scanline == 0) {
 		copper_setpc(CUSTOM_REG_LONG(REG_COP1LCH));
 		ham_color = CUSTOM_REG(REG_COLOR00);
 	}
@@ -524,20 +460,18 @@ void amiga_render_scanline(int scanline)
 	update_sprite_dma(scanline);
 
 	/* start of a new line, signal we're not done with it and fill up vars */
-	dst = (UINT16 *)tmpbitmap->line[scanline];
+	dst = (UINT16*)tmpbitmap->line[scanline];
 
 	/* all sprites off at the start of the line */
 	memset(sprite_remain, 0, sizeof(sprite_remain));
 
 	/* loop over the line */
 	next_copper_x = 0;
-	for (x = 0; x < 0xe4*2; x++)
-	{
+	for (x = 0; x < 0xe4 * 2; x++) {
 		int sprpix;
 
 		/* time to execute the copper? */
-		if (x == next_copper_x)
-		{
+		if (x == next_copper_x) {
 			next_copper_x = copper_execute_next(x);
 
 			/* compute update-related register values */
@@ -548,11 +482,11 @@ void amiga_render_scanline(int scanline)
 			lace = CUSTOM_REG(REG_BPLCON0) & BPLCON0_LACE;
 
 			/* compute the pixel fetch parameters */
-			ddf_start_pixel = ( CUSTOM_REG(REG_DDFSTRT) & 0xfc ) * 2 + (hires ? 9 : 17);
-			ddf_stop_pixel = ( CUSTOM_REG(REG_DDFSTOP) & 0xfc ) * 2 + (hires ? (9 + 15) : (17 + 15));
+			ddf_start_pixel = (CUSTOM_REG(REG_DDFSTRT) & 0xfc) * 2 + (hires ? 9 : 17);
+			ddf_stop_pixel = (CUSTOM_REG(REG_DDFSTOP) & 0xfc) * 2 + (hires ? (9 + 15) : (17 + 15));
 
 			/* Fetch groups span an extra slot when the endpoints have different phases. */
-			if ( ( CUSTOM_REG(REG_DDFSTRT) ^ CUSTOM_REG(REG_DDFSTOP) ) & 0x04 )
+			if ((CUSTOM_REG(REG_DDFSTRT) ^ CUSTOM_REG(REG_DDFSTOP)) & 0x04)
 				ddf_stop_pixel += 8;
 
 			/* compute the horizontal start/stop */
@@ -573,26 +507,21 @@ void amiga_render_scanline(int scanline)
 		}
 
 		/* clear the target pixels to the background color as a starting point */
-		dst[x*2+0] =
-		dst[x*2+1] = CUSTOM_REG(REG_COLOR00);
+		dst[x * 2 + 0] =
+			dst[x * 2 + 1] = CUSTOM_REG(REG_COLOR00);
 
 		/* if we hit the first fetch pixel, reset the counters and latch the delays */
-		if (x == ddf_start_pixel)
-		{
+		if (x == ddf_start_pixel) {
 			odelay = CUSTOM_REG(REG_BPLCON1) & 0xf;
-			edelay = ( CUSTOM_REG(REG_BPLCON1) >> 4 ) & 0x0f;
+			edelay = (CUSTOM_REG(REG_BPLCON1) >> 4) & 0x0f;
 
-			if ( hires )
-			{
-				obitoffs = 15 + ( odelay << 1 );
-				ebitoffs = 15 + ( edelay << 1 );
-			}
-			else
-			{
-				if ( CUSTOM_REG(REG_DDFSTRT) & 0x04 )
-				{
-					odelay = ( odelay + 8 ) & 0x0f;
-					edelay = ( edelay + 8 ) & 0x0f;
+			if (hires) {
+				obitoffs = 15 + (odelay << 1);
+				ebitoffs = 15 + (edelay << 1);
+			} else {
+				if (CUSTOM_REG(REG_DDFSTRT) & 0x04) {
+					odelay = (odelay + 8) & 0x0f;
+					edelay = (edelay + 8) & 0x0f;
 				}
 
 				obitoffs = 15 + odelay;
@@ -609,17 +538,14 @@ void amiga_render_scanline(int scanline)
 		/* to render, we must have bitplane DMA enabled, at least 1 plane, and be within the */
 		/* vertical display window */
 		if ((CUSTOM_REG(REG_DMACON) & (DMACON_BPLEN | DMACON_DMAEN)) == (DMACON_BPLEN | DMACON_DMAEN) &&
-			planes > 0 && scanline >= vstart && scanline < vstop)
-		{
+			planes > 0 && scanline >= vstart && scanline < vstop) {
 			int pfpix0 = 0, pfpix1 = 0, collide;
 
 			/* fetch the odd bits if we are within the fetching region */
-			if (x >= ddf_start_pixel && x <= ddf_stop_pixel + odelay)
-			{
+			if (x >= ddf_start_pixel && x <= ddf_stop_pixel + odelay) {
 				/* if we need to fetch more data, do it now */
 				if (obitoffs == 15)
-					for (p = 0; p < planes; p += 2)
-					{
+					for (p = 0; p < planes; p += 2) {
 						CUSTOM_REG(REG_BPL1DAT + p) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + p * 2));
 						CUSTOM_REG_LONG(REG_BPL1PTH + p * 2) += 2;
 					}
@@ -629,14 +555,11 @@ void amiga_render_scanline(int scanline)
 				obitoffs--;
 
 				/* for high res, assemble a second set of bits */
-				if (hires)
-				{
-					if (obitoffs < 0)
-					{
+				if (hires) {
+					if (obitoffs < 0) {
 						obitoffs = 15;
 
-						for (p = 0; p < planes; p += 2)
-						{
+						for (p = 0; p < planes; p += 2) {
 							CUSTOM_REG(REG_BPL1DAT + p) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + p * 2));
 							CUSTOM_REG_LONG(REG_BPL1PTH + p * 2) += 2;
 						}
@@ -644,8 +567,7 @@ void amiga_render_scanline(int scanline)
 
 					pfpix1 |= assemble_odd_bitplanes(planes, obitoffs);
 					obitoffs--;
-				}
-				else
+				} else
 					pfpix1 |= pfpix0 & 0x15;
 
 				/* reset bit offsets if needed */
@@ -654,12 +576,10 @@ void amiga_render_scanline(int scanline)
 			}
 
 			/* fetch the even bits if we are within the fetching region */
-			if (x >= ddf_start_pixel && x <= ddf_stop_pixel + edelay)
-			{
+			if (x >= ddf_start_pixel && x <= ddf_stop_pixel + edelay) {
 				/* if we need to fetch more data, do it now */
 				if (ebitoffs == 15)
-					for (p = 1; p < planes; p += 2)
-					{
+					for (p = 1; p < planes; p += 2) {
 						CUSTOM_REG(REG_BPL1DAT + p) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + p * 2));
 						CUSTOM_REG_LONG(REG_BPL1PTH + p * 2) += 2;
 					}
@@ -669,14 +589,11 @@ void amiga_render_scanline(int scanline)
 				ebitoffs--;
 
 				/* for high res, assemble a second set of bits */
-				if (hires)
-				{
-					if (ebitoffs < 0)
-					{
+				if (hires) {
+					if (ebitoffs < 0) {
 						ebitoffs = 15;
 
-						for (p = 1; p < planes; p += 2)
-						{
+						for (p = 1; p < planes; p += 2) {
 							CUSTOM_REG(REG_BPL1DAT + p) = amiga_chip_ram_r(CUSTOM_REG_LONG(REG_BPL1PTH + p * 2));
 							CUSTOM_REG_LONG(REG_BPL1PTH + p * 2) += 2;
 						}
@@ -684,8 +601,7 @@ void amiga_render_scanline(int scanline)
 
 					pfpix1 |= assemble_even_bitplanes(planes, ebitoffs);
 					ebitoffs--;
-				}
-				else
+				} else
 					pfpix1 |= pfpix0 & 0x2a;
 
 				/* reset bit offsets if needed */
@@ -712,38 +628,30 @@ void amiga_render_scanline(int scanline)
 				CUSTOM_REG(REG_CLXDAT) |= 0x001;
 
 			/* if we are within the display region, render */
-			if (x >= hstart && x < hstop)
-			{
+			if (x >= hstart && x < hstop) {
 				/* hold-and-modify mode -- assume low-res (hi-res not supported by the hardware) */
-				if (ham)
-				{
+				if (ham) {
 					/* update the HAM color */
 					pfpix0 = update_ham(pfpix0);
 
 					/* sprite has priority */
-					if (sprpix && pf1pri > (sprpix >> 10))
-					{
-						dst[x*2+0] =
-						dst[x*2+1] = CUSTOM_REG(REG_COLOR00 + (sprpix & 0x1f));
+					if (sprpix && pf1pri > (sprpix >> 10)) {
+						dst[x * 2 + 0] =
+							dst[x * 2 + 1] = CUSTOM_REG(REG_COLOR00 + (sprpix & 0x1f));
 					}
-
 					/* playfield has priority */
-					else
-					{
-						dst[x*2+0] =
-						dst[x*2+1] = pfpix0;
+					else {
+						dst[x * 2 + 0] =
+							dst[x * 2 + 1] = pfpix0;
 					}
 				}
-
 				/* dual playfield mode */
-				else if (dualpf)
-				{
+				else if (dualpf) {
 					int pix;
 
 					/* mask out the sprite if it doesn't have priority */
 					pix = sprpix & 0x1f;
-					if (pix)
-					{
+					if (pix) {
 						if ((pfpix0 & 0x15) && pf1pri <= (sprpix >> 10))
 							pix = 0;
 						if ((pfpix0 & 0x2a) && pf2pri <= (sprpix >> 10))
@@ -752,14 +660,13 @@ void amiga_render_scanline(int scanline)
 
 					/* write out the left pixel */
 					if (pix)
-						dst[x*2+0] = CUSTOM_REG(REG_COLOR00 + pix);
+						dst[x * 2 + 0] = CUSTOM_REG(REG_COLOR00 + pix);
 					else
-						dst[x*2+0] = CUSTOM_REG(REG_COLOR00 + separate_bitplanes[(CUSTOM_REG(REG_BPLCON2) >> 6) & 1][pfpix0]);
+						dst[x * 2 + 0] = CUSTOM_REG(REG_COLOR00 + separate_bitplanes[(CUSTOM_REG(REG_BPLCON2) >> 6) & 1][pfpix0]);
 
 					/* mask out the sprite if it doesn't have priority */
 					pix = sprpix & 0x1f;
-					if (pix)
-					{
+					if (pix) {
 						if ((pfpix1 & 0x15) && pf1pri <= (sprpix >> 10))
 							pix = 0;
 						if ((pfpix1 & 0x2a) && pf2pri <= (sprpix >> 10))
@@ -768,26 +675,21 @@ void amiga_render_scanline(int scanline)
 
 					/* write out the right pixel */
 					if (pix)
-						dst[x*2+1] = CUSTOM_REG(REG_COLOR00 + pix);
+						dst[x * 2 + 1] = CUSTOM_REG(REG_COLOR00 + pix);
 					else
-						dst[x*2+1] = CUSTOM_REG(REG_COLOR00 + separate_bitplanes[(CUSTOM_REG(REG_BPLCON2) >> 6) & 1][pfpix1]);
+						dst[x * 2 + 1] = CUSTOM_REG(REG_COLOR00 + separate_bitplanes[(CUSTOM_REG(REG_BPLCON2) >> 6) & 1][pfpix1]);
 				}
-
 				/* single playfield mode */
-				else
-				{
+				else {
 					/* sprite has priority */
-					if (sprpix && pf1pri > (sprpix >> 10))
-					{
-						dst[x*2+0] =
-						dst[x*2+1] = CUSTOM_REG(REG_COLOR00 + (sprpix & 0x1f));
+					if (sprpix && pf1pri > (sprpix >> 10)) {
+						dst[x * 2 + 0] =
+							dst[x * 2 + 1] = CUSTOM_REG(REG_COLOR00 + (sprpix & 0x1f));
 					}
-
 					/* playfield has priority */
-					else
-					{
-						dst[x*2+0] = CUSTOM_REG(REG_COLOR00 + pfpix0);
-						dst[x*2+1] = CUSTOM_REG(REG_COLOR00 + pfpix1);
+					else {
+						dst[x * 2 + 0] = CUSTOM_REG(REG_COLOR00 + pfpix0);
+						dst[x * 2 + 1] = CUSTOM_REG(REG_COLOR00 + pfpix1);
 					}
 				}
 			}
@@ -795,8 +697,7 @@ void amiga_render_scanline(int scanline)
 	}
 
 	/* end of the line: time to add the modulos */
-	if (scanline >= vstart && scanline < vstop)
-	{
+	if (scanline >= vstart && scanline < vstop) {
 		int p;
 
 		/* update odd planes */
@@ -809,8 +710,7 @@ void amiga_render_scanline(int scanline)
 	}
 
 #if GUESS_COPPER_OFFSET
-	if (cpu_getcurrentframe() % 64 == 0 && scanline == 0)
-	{
+	if (cpu_getcurrentframe() % 64 == 0 && scanline == 0) {
 		if (code_pressed(KEYCODE_Q))
 			ui_popup("%d", wait_offset -= 1);
 		if (code_pressed(KEYCODE_W))
@@ -818,3 +718,4 @@ void amiga_render_scanline(int scanline)
 	}
 #endif
 }
+

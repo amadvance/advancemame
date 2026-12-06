@@ -37,9 +37,11 @@
 
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct slang_video_mode_struct {
 	unsigned font_size_x; /** Fake font width. */
@@ -52,9 +54,11 @@ typedef struct slang_video_mode_struct {
  */
 extern adv_video_driver video_slang_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

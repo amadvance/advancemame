@@ -3,15 +3,15 @@
 #include "driver.h"
 
 #define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-UINT8 *c1943_scrollx;
-UINT8 *c1943_scrolly;
-UINT8 *c1943_bgscrollx;
+UINT8* c1943_scrollx;
+UINT8* c1943_scrolly;
+UINT8* c1943_bgscrollx;
 
 static int chon, objon, sc1on, sc2on;
 
-static tilemap *bg2_tilemap, *bg_tilemap, *fg_tilemap;
+static tilemap* bg2_tilemap, * bg_tilemap, * fg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -25,12 +25,11 @@ static tilemap *bg2_tilemap, *bg_tilemap, *fg_tilemap;
  *       -- 1  kohm resistor  -- RED/GREEN/BLUE
  * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
  */
-PALETTE_INIT( 1943 )
+PALETTE_INIT(1943)
 {
 	int i;
 
-	for (i = 0; i < Machine->drv->total_colors; i++)
-	{
+	for (i = 0; i < Machine->drv->total_colors; i++) {
 		int bit0, bit1, bit2, bit3, r, g, b;
 
 		bit0 = (color_prom[i] >> 0) & 0x01;
@@ -47,40 +46,38 @@ PALETTE_INIT( 1943 )
 
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		bit0 = (color_prom[i + 2*Machine->drv->total_colors] >> 0) & 0x01;
-		bit1 = (color_prom[i + 2*Machine->drv->total_colors] >> 1) & 0x01;
-		bit2 = (color_prom[i + 2*Machine->drv->total_colors] >> 2) & 0x01;
-		bit3 = (color_prom[i + 2*Machine->drv->total_colors] >> 3) & 0x01;
+		bit0 = (color_prom[i + 2 * Machine->drv->total_colors] >> 0) & 0x01;
+		bit1 = (color_prom[i + 2 * Machine->drv->total_colors] >> 1) & 0x01;
+		bit2 = (color_prom[i + 2 * Machine->drv->total_colors] >> 2) & 0x01;
+		bit3 = (color_prom[i + 2 * Machine->drv->total_colors] >> 3) & 0x01;
 
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
 		palette_set_color(i, r, g, b);
 	}
 
-	color_prom += 3*Machine->drv->total_colors;
+	color_prom += 3 * Machine->drv->total_colors;
 	/* color_prom now points to the beginning of the lookup table */
 
 	/* characters use colors 64-79 */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = *(color_prom++) + 64;
-	color_prom += 128;	/* skip the bottom half of the PROM - not used */
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = *(color_prom++) + 64;
+	color_prom += 128; /* skip the bottom half of the PROM - not used */
 
 	/* foreground tiles use colors 0-63 */
-	for (i = 0;i < TOTAL_COLORS(1);i++)
-	{
+	for (i = 0; i < TOTAL_COLORS(1); i++) {
 		/* color 0 MUST map to pen 0 in order for transparency to work */
 		if (i % Machine->gfx[1]->color_granularity == 0)
-			COLOR(1,i) = 0;
+			COLOR(1, i) = 0;
 		else
-			COLOR(1,i) = color_prom[0] + 16 * (color_prom[256] & 0x03);
+			COLOR(1, i) = color_prom[0] + 16 * (color_prom[256] & 0x03);
 		color_prom++;
 	}
 	color_prom += TOTAL_COLORS(1);
 
 	/* background tiles use colors 0-63 */
-	for (i = 0;i < TOTAL_COLORS(2);i++)
-	{
-		COLOR(2,i) = color_prom[0] + 16 * (color_prom[256] & 0x03);
+	for (i = 0; i < TOTAL_COLORS(2); i++) {
+		COLOR(2, i) = color_prom[0] + 16 * (color_prom[256] & 0x03);
 		color_prom++;
 	}
 	color_prom += TOTAL_COLORS(2);
@@ -88,36 +85,33 @@ PALETTE_INIT( 1943 )
 	/* sprites use colors 128-255 */
 	/* bit 3 of BMPROM.07 selects priority over the background, but we handle */
 	/* it differently for speed reasons */
-	for (i = 0;i < TOTAL_COLORS(3);i++)
-	{
-		COLOR(3,i) = color_prom[0] + 16 * (color_prom[256] & 0x07) + 128;
+	for (i = 0; i < TOTAL_COLORS(3); i++) {
+		COLOR(3, i) = color_prom[0] + 16 * (color_prom[256] & 0x07) + 128;
 		color_prom++;
 	}
 	color_prom += TOTAL_COLORS(3);
 }
 
-WRITE8_HANDLER( c1943_videoram_w )
+WRITE8_HANDLER(c1943_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( c1943_colorram_w )
+WRITE8_HANDLER(c1943_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( c1943_c804_w )
+WRITE8_HANDLER(c1943_c804_w)
 {
 	int bankaddress;
-	UINT8 *RAM = memory_region(REGION_CPU1);
+	UINT8* RAM = memory_region(REGION_CPU1);
 
 	/* bits 0 and 1 are coin counters */
 	coin_counter_w(0, data & 0x01);
@@ -136,7 +130,7 @@ WRITE8_HANDLER( c1943_c804_w )
 	chon = data & 0x80;
 }
 
-WRITE8_HANDLER( c1943_d806_w )
+WRITE8_HANDLER(c1943_d806_w)
 {
 	/* bit 4 enables bg 1 */
 	sc1on = data & 0x10;
@@ -150,7 +144,7 @@ WRITE8_HANDLER( c1943_d806_w )
 
 static void c1943_get_bg2_tile_info(int tile_index)
 {
-	UINT8 *tilerom = memory_region(REGION_GFX5) + 0x8000;
+	UINT8* tilerom = memory_region(REGION_GFX5) + 0x8000;
 
 	int offs = tile_index * 2;
 	int attr = tilerom[offs + 1];
@@ -163,7 +157,7 @@ static void c1943_get_bg2_tile_info(int tile_index)
 
 static void c1943_get_bg_tile_info(int tile_index)
 {
-	UINT8 *tilerom = memory_region(REGION_GFX5);
+	UINT8* tilerom = memory_region(REGION_GFX5);
 
 	int offs = tile_index * 2;
 	int attr = tilerom[offs + 1];
@@ -183,24 +177,24 @@ static void c1943_get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( 1943 )
+VIDEO_START(1943)
 {
 	bg2_tilemap = tilemap_create(c1943_get_bg2_tile_info, tilemap_scan_cols,
-		TILEMAP_OPAQUE, 32, 32, 2048, 8);
+			TILEMAP_OPAQUE, 32, 32, 2048, 8);
 
-	if ( !bg2_tilemap )
+	if (!bg2_tilemap)
 		return 1;
 
 	bg_tilemap = tilemap_create(c1943_get_bg_tile_info, tilemap_scan_cols,
-		TILEMAP_TRANSPARENT, 32, 32, 2048, 8);
+			TILEMAP_TRANSPARENT, 32, 32, 2048, 8);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(c1943_get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(bg_tilemap, 0);
@@ -209,37 +203,30 @@ VIDEO_START( 1943 )
 	return 0;
 }
 
-static void c1943_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int priority )
+static void c1943_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
 	int offs;
 
-	for (offs = spriteram_size - 32; offs >= 0; offs -= 32)
-	{
+	for (offs = spriteram_size - 32; offs >= 0; offs -= 32) {
 		int attr = spriteram[offs + 1];
 		int code = spriteram[offs] + ((attr & 0xe0) << 3);
 		int color = attr & 0x0f;
 		int sx = spriteram[offs + 3] - ((attr & 0x10) << 4);
 		int sy = spriteram[offs + 2];
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 240 - sx;
 			sy = 240 - sy;
 		}
 
 		/* the priority is actually selected by bit 3 of BMPROM.07 */
-		if (priority)
-		{
-			if (color != 0x0a && color != 0x0b)
-			{
+		if (priority) {
+			if (color != 0x0a && color != 0x0b) {
 				drawgfx(bitmap, Machine->gfx[3], code, color, flip_screen, flip_screen,
 					sx, sy, cliprect, TRANSPARENCY_PEN, 0);
 			}
-		}
-		else
-		{
-			if (color == 0x0a || color == 0x0b)
-			{
+		} else {
+			if (color == 0x0a || color == 0x0b) {
 				drawgfx(bitmap, Machine->gfx[3], code, color, flip_screen, flip_screen,
 					sx, sy, cliprect, TRANSPARENCY_PEN, 0);
 			}
@@ -247,7 +234,7 @@ static void c1943_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, 
 	}
 }
 
-VIDEO_UPDATE( 1943 )
+VIDEO_UPDATE(1943)
 {
 	tilemap_set_scrollx(bg2_tilemap, 0, c1943_bgscrollx[0] + 256 * c1943_bgscrollx[1]);
 	tilemap_set_scrollx(bg_tilemap, 0, c1943_scrollx[0] + 256 * c1943_scrollx[1]);
@@ -261,5 +248,6 @@ VIDEO_UPDATE( 1943 )
 	if (objon) c1943_draw_sprites(bitmap, cliprect, 0);
 	if (sc1on) tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	if (objon) c1943_draw_sprites(bitmap, cliprect, 1);
-	if (chon)  tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
+	if (chon) tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
+

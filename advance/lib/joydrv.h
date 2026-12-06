@@ -42,9 +42,11 @@
 #include "conf.h"
 #include "joy.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Driver */
@@ -196,9 +198,11 @@ int joystickb_poll(void);
  */
 const char* joystickb_name(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

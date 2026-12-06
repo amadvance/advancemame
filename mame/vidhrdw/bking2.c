@@ -8,7 +8,6 @@
 
 extern UINT8* bking2_playfield_ram;
 
-
 static int pc3259_output[4];
 static int pc3259_mask;
 
@@ -32,7 +31,6 @@ static mame_bitmap* helper1;
 
 static tilemap* bg_tilemap;
 
-
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -47,17 +45,14 @@ static tilemap* bg_tilemap;
  *       -- 390 ohm resistor  -- RED
  * bit 0 -- 220 ohm resistor  -- RED
  */
-PALETTE_INIT( bking2 )
+PALETTE_INIT(bking2)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -75,65 +70,60 @@ PALETTE_INIT( bking2 )
 		bit2 = 0;
 		b = 0x92 * bit0 + 0x46 * bit1 + 0x27 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	/* color PROM A7-A8 is the palette select */
 
 	/* character colors. Image bits go to A0-A2 of the color PROM */
-	for (i = 0; i < TOTAL_COLORS(0); i++)
-	{
-		COLOR(0,i) = ((i << 4) & 0x180) | (i & 0x07);
+	for (i = 0; i < TOTAL_COLORS(0); i++) {
+		COLOR(0, i) = ((i << 4) & 0x180) | (i & 0x07);
 	}
 
 	/* crow colors. Image bits go to A5-A6. */
-	for (i = 0; i < TOTAL_COLORS(1); i++)
-	{
-		COLOR(1,i) = ((i << 5) & 0x180) | ((i & 0x03) << 5);
+	for (i = 0; i < TOTAL_COLORS(1); i++) {
+		COLOR(1, i) = ((i << 5) & 0x180) | ((i & 0x03) << 5);
 	}
 
 	/* ball colors. Ball 1 image bit goes to A3. Ball 2 to A4. */
-	for (i = 0; i < TOTAL_COLORS(2); i++)
-	{
-		COLOR(2,i) = ((i << 6) & 0x180) | ((i & 0x01) << 3);
-		COLOR(3,i) = ((i << 6) & 0x180) | ((i & 0x01) << 4);
+	for (i = 0; i < TOTAL_COLORS(2); i++) {
+		COLOR(2, i) = ((i << 6) & 0x180) | ((i & 0x01) << 3);
+		COLOR(3, i) = ((i << 6) & 0x180) | ((i & 0x01) << 4);
 	}
 }
 
-
-WRITE8_HANDLER( bking2_xld1_w )
+WRITE8_HANDLER(bking2_xld1_w)
 {
 	xld1 = -data;
 }
 
-WRITE8_HANDLER( bking2_yld1_w )
+WRITE8_HANDLER(bking2_yld1_w)
 {
 	yld1 = -data;
 }
 
-WRITE8_HANDLER( bking2_xld2_w )
+WRITE8_HANDLER(bking2_xld2_w)
 {
 	xld2 = -data;
 }
 
-WRITE8_HANDLER( bking2_yld2_w )
+WRITE8_HANDLER(bking2_yld2_w)
 {
 	yld2 = -data;
 }
 
-WRITE8_HANDLER( bking2_xld3_w )
+WRITE8_HANDLER(bking2_xld3_w)
 {
 	xld3 = -data;
 }
 
-WRITE8_HANDLER( bking2_yld3_w )
+WRITE8_HANDLER(bking2_yld3_w)
 {
 	yld3 = -data;
 }
 
-
-WRITE8_HANDLER( bking2_cont1_w )
+WRITE8_HANDLER(bking2_cont1_w)
 {
 	/* D0 = COIN LOCK */
 	/* D1 = BALL 5 (Controller selection) */
@@ -152,7 +142,7 @@ WRITE8_HANDLER( bking2_cont1_w )
 	crow_pic = (data >> 4) & 0x0f;
 }
 
-WRITE8_HANDLER( bking2_cont2_w )
+WRITE8_HANDLER(bking2_cont2_w)
 {
 	/* D0-D2 = BALL10 - BALL12 (Selects player 1 ball picture) */
 	/* D3-D5 = BALL20 - BALL22 (Selects player 2 ball picture) */
@@ -165,7 +155,7 @@ WRITE8_HANDLER( bking2_cont2_w )
 	hit = data >> 6;
 }
 
-WRITE8_HANDLER( bking2_cont3_w )
+WRITE8_HANDLER(bking2_cont3_w)
 {
 	/* D0 = CROW INV (inverts Crow picture and coordinates) */
 	/* D1-D2 = COLOR 0 - COLOR 1 (switches 4 color palettes, global across all graphics) */
@@ -173,8 +163,7 @@ WRITE8_HANDLER( bking2_cont3_w )
 
 	crow_flip = ~data & 0x01;
 
-	if (palette_bank != ((data >> 1) & 0x03))
-	{
+	if (palette_bank != ((data >> 1) & 0x03)) {
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 
@@ -183,14 +172,12 @@ WRITE8_HANDLER( bking2_cont3_w )
 	sound_global_enable(~data & 0x08);
 }
 
-
-WRITE8_HANDLER( bking2_msk_w )
+WRITE8_HANDLER(bking2_msk_w)
 {
 	pc3259_mask++;
 }
 
-
-WRITE8_HANDLER( bking2_hitclr_w )
+WRITE8_HANDLER(bking2_hitclr_w)
 {
 	pc3259_mask = 0;
 
@@ -200,39 +187,34 @@ WRITE8_HANDLER( bking2_hitclr_w )
 	pc3259_output[3] = 0;
 }
 
-
-WRITE8_HANDLER( bking2_playfield_w )
+WRITE8_HANDLER(bking2_playfield_w)
 {
-	if (bking2_playfield_ram[offset] != data)
-	{
+	if (bking2_playfield_ram[offset] != data) {
 		tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 	}
 
 	bking2_playfield_ram[offset] = data;
 }
 
-
-READ8_HANDLER( bking2_input_port_5_r )
+READ8_HANDLER(bking2_input_port_5_r)
 {
 	return readinputport(controller ? 7 : 5);
 }
 
-READ8_HANDLER( bking2_input_port_6_r )
+READ8_HANDLER(bking2_input_port_6_r)
 {
 	return readinputport(controller ? 8 : 6);
 }
 
-READ8_HANDLER( bking2_pos_r )
+READ8_HANDLER(bking2_pos_r)
 {
 	return pc3259_output[offset / 8] << 4;
 }
-
 
 static UINT32 get_memory_offset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return num_cols * row + col;
 }
-
 
 static void get_tile_info(int tile_index)
 {
@@ -247,27 +229,22 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code0 + 256 * code1, palette_bank, flags);
 }
 
-
-VIDEO_START( bking2 )
+VIDEO_START(bking2)
 {
-	if ((bg_tilemap = tilemap_create(get_tile_info, get_memory_offset, 0, 8, 8, 32, 32)) == NULL)
-	{
+	if ((bg_tilemap = tilemap_create(get_tile_info, get_memory_offset, 0, 8, 8, 32, 32)) == NULL) {
 		return 1;
 	}
-	if ((helper0 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == NULL)
-	{
+	if ((helper0 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == NULL) {
 		return 1;
 	}
-	if ((helper1 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == NULL)
-	{
+	if ((helper1 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == NULL) {
 		return 1;
 	}
 
 	return 0;
 }
 
-
-VIDEO_UPDATE( bking2 )
+VIDEO_UPDATE(bking2)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 
@@ -297,8 +274,7 @@ VIDEO_UPDATE( bking2 )
 		cliprect, TRANSPARENCY_PEN, 0);
 }
 
-
-VIDEO_EOF( bking2 )
+VIDEO_EOF(bking2)
 {
 	static rectangle rect = { 0, 7, 0, 15 };
 
@@ -307,8 +283,7 @@ VIDEO_EOF( bking2 )
 
 	UINT32 latch = 0;
 
-	if (pc3259_mask == 6)	/* player 1 */
-	{
+	if (pc3259_mask == 6) { /* player 1 */
 		xld = xld1;
 		yld = yld1;
 
@@ -322,8 +297,7 @@ VIDEO_EOF( bking2 )
 		latch = 0x0C00;
 	}
 
-	if (pc3259_mask == 3)	/* player 2 */
-	{
+	if (pc3259_mask == 3) { /* player 2 */
 		xld = xld2;
 		yld = yld2;
 
@@ -345,22 +319,18 @@ VIDEO_EOF( bking2 )
 	tilemap_set_scrollx(bg_tilemap, 0, 0);
 	tilemap_set_scrolly(bg_tilemap, 0, 0);
 
-	if (latch != 0)
-	{
+	if (latch != 0) {
 		const UINT8* MASK = memory_region(REGION_USER1) + 8 * hit;
 
 		int x;
 		int y;
 
-		for (y = rect.min_y; y <= rect.max_y; y++)
-		{
+		for (y = rect.min_y; y <= rect.max_y; y++) {
 			const UINT16* p0 = helper0->line[y];
 			const UINT16* p1 = helper1->line[y];
 
-			for (x = rect.min_x; x <= rect.max_x; x++)
-			{
-				if (MASK[p0[x] & 7] && p1[x])
-				{
+			for (x = rect.min_x; x <= rect.max_x; x++) {
+				if (MASK[p0[x] & 7] && p1[x]) {
 					int col = (xld + x) / 8 + 1;
 					int row = (yld + y) / 8 + 0;
 
@@ -378,3 +348,4 @@ VIDEO_EOF( bking2 )
 		}
 	}
 }
+

@@ -7,39 +7,32 @@
 #include "driver.h"
 #include "arabian.h"
 
-
 /* Constants */
-#define BITMAP_WIDTH		256
-#define BITMAP_HEIGHT		256
-
+#define BITMAP_WIDTH 256
+#define BITMAP_HEIGHT 256
 
 /* Local variables */
-static UINT8 *main_bitmap;
-static UINT8 *converted_gfx;
-
+static UINT8* main_bitmap;
+static UINT8* converted_gfx;
 
 /* Globals */
 UINT8 arabian_video_control;
 UINT8 arabian_flip_screen;
 
-
-
-PALETTE_INIT( arabian )
+PALETTE_INIT(arabian)
 {
 	int i;
 
 	/* there are effectively 6 bits of color: 2 red, 2 green, 2 blue */
-	for (i = 0; i < 64; i++)
-	{
+	for (i = 0; i < 64; i++) {
 		palette_set_color(i,
-			((i >> 5) & 1) * (153*192/255) + ((i >> 4) & 1) * (102*192/255) + ((i & 0x30) ? 63 : 0),
-			((i >> 3) & 1) * (156*192/255) + ((i >> 2) & 1) * (99*192/255) + ((i & 0x0c) ? 63 : 0),
+			((i >> 5) & 1) * (153 * 192 / 255) + ((i >> 4) & 1) * (102 * 192 / 255) + ((i & 0x30) ? 63 : 0),
+			((i >> 3) & 1) * (156 * 192 / 255) + ((i >> 2) & 1) * (99 * 192 / 255) + ((i & 0x0c) ? 63 : 0),
 			((i >> 1) & 1) * 192 + ((i >> 0) & 1) * 63);
 	}
 
 	/* there are 13 color table bits */
-	for (i = 0; i < (1 << 13); i++)
-	{
+	for (i = 0; i < (1 << 13); i++) {
 		int ena = (i >> 12) & 1;
 		int enb = (i >> 11) & 1;
 		int abhf = (~i >> 10) & 1;
@@ -139,16 +132,14 @@ PALETTE_INIT( arabian )
 		int bbase = ((!abhf) & az) ? 0 : ab;
 
 		*colortable++ = (rhi << 5) | (rlo << 4) |
-						(ghi << 3) | (glo << 2) |
-						(bhi << 1) | bbase;
+			(ghi << 3) | (glo << 2) |
+			(bhi << 1) | bbase;
 	}
 }
 
-
-
-VIDEO_START( arabian )
+VIDEO_START(arabian)
 {
-	UINT8 *gfxbase = memory_region(REGION_GFX1);
+	UINT8* gfxbase = memory_region(REGION_GFX1);
 	int offs;
 
 	/* allocate a common bitmap to use for both planes */
@@ -177,8 +168,7 @@ VIDEO_START( arabian )
 	 *   DDDD CCCC        BBBB AAAA
 	 */
 
-	for (offs = 0; offs < 0x4000; offs++)
-	{
+	for (offs = 0; offs < 0x4000; offs++) {
 		int v1 = gfxbase[offs + 0x0000];
 		int v2 = gfxbase[offs + 0x4000];
 		int p1, p2, p3, p4;
@@ -203,29 +193,25 @@ VIDEO_START( arabian )
 	return 0;
 }
 
-
-
 static void blit_area(UINT8 plane, UINT16 src, UINT8 x, UINT8 y, UINT8 sx, UINT8 sy)
 {
-	UINT8 *srcdata = &converted_gfx[src * 4];
-	int i,j;
+	UINT8* srcdata = &converted_gfx[src * 4];
+	int i, j;
 
 	/* loop over X, then Y */
 	for (i = 0; i <= sx; i++, x += 4)
-		for (j = 0; j <= sy; j++)
-		{
+		for (j = 0; j <= sy; j++) {
 			UINT8 p1 = *srcdata++;
 			UINT8 p2 = *srcdata++;
 			UINT8 p3 = *srcdata++;
 			UINT8 p4 = *srcdata++;
-			UINT8 *base;
+			UINT8* base;
 
 			/* get a pointer to the bitmap */
 			base = &main_bitmap[((y + j) & 0xff) * BITMAP_WIDTH + (x & 0xff)];
 
 			/* bit 0 means write to upper plane (upper 4 bits of our bitmap) */
-			if (plane & 0x01)
-			{
+			if (plane & 0x01) {
 				if (p4 != 8) base[0] = (base[0] & ~0xf0) | (p4 << 4);
 				if (p3 != 8) base[1] = (base[1] & ~0xf0) | (p3 << 4);
 				if (p2 != 8) base[2] = (base[2] & ~0xf0) | (p2 << 4);
@@ -233,8 +219,7 @@ static void blit_area(UINT8 plane, UINT16 src, UINT8 x, UINT8 y, UINT8 sx, UINT8
 			}
 
 			/* bit 2 means write to lower plane (lower 4 bits of our bitmap) */
-			if (plane & 0x04)
-			{
+			if (plane & 0x04) {
 				if (p4 != 8) base[0] = (base[0] & ~0x0f) | p4;
 				if (p3 != 8) base[1] = (base[1] & ~0x0f) | p3;
 				if (p2 != 8) base[2] = (base[2] & ~0x0f) | p2;
@@ -243,35 +228,30 @@ static void blit_area(UINT8 plane, UINT16 src, UINT8 x, UINT8 y, UINT8 sx, UINT8
 		}
 }
 
-
-
-WRITE8_HANDLER( arabian_blitter_w )
+WRITE8_HANDLER(arabian_blitter_w)
 {
 	/* write the data */
 	offset &= 7;
 	spriteram[offset] = data;
 
 	/* watch for a write to offset 6 -- that triggers the blit */
-	if ((offset & 0x07) == 6)
-	{
+	if ((offset & 0x07) == 6) {
 		/* extract the data */
 		int plane = spriteram[offset - 6];
-		int src   = spriteram[offset - 5] | (spriteram[offset - 4] << 8);
-		int x     = spriteram[offset - 2] << 2;
-		int y     = spriteram[offset - 3];
-		int sx    = spriteram[offset - 0];
-		int sy    = spriteram[offset - 1];
+		int src = spriteram[offset - 5] | (spriteram[offset - 4] << 8);
+		int x = spriteram[offset - 2] << 2;
+		int y = spriteram[offset - 3];
+		int sx = spriteram[offset - 0];
+		int sy = spriteram[offset - 1];
 
 		/* blit it */
 		blit_area(plane, src, x, y, sx, sy);
 	}
 }
 
-
-
-WRITE8_HANDLER( arabian_videoram_w )
+WRITE8_HANDLER(arabian_videoram_w)
 {
-	UINT8 *base;
+	UINT8* base;
 	UINT8 x, y;
 
 	/* determine X/Y and mark the area dirty */
@@ -295,8 +275,7 @@ WRITE8_HANDLER( arabian_videoram_w )
 	 */
 
 	/* enable writes to AZ/AR */
-	if (spriteram[0] & 0x08)
-	{
+	if (spriteram[0] & 0x08) {
 		base[0] = (base[0] & ~0x03) | ((data & 0x10) >> 3) | ((data & 0x01) >> 0);
 		base[1] = (base[1] & ~0x03) | ((data & 0x20) >> 4) | ((data & 0x02) >> 1);
 		base[2] = (base[2] & ~0x03) | ((data & 0x40) >> 5) | ((data & 0x04) >> 2);
@@ -304,8 +283,7 @@ WRITE8_HANDLER( arabian_videoram_w )
 	}
 
 	/* enable writes to AG/AB */
-	if (spriteram[0] & 0x04)
-	{
+	if (spriteram[0] & 0x04) {
 		base[0] = (base[0] & ~0x0c) | ((data & 0x10) >> 1) | ((data & 0x01) << 2);
 		base[1] = (base[1] & ~0x0c) | ((data & 0x20) >> 2) | ((data & 0x02) << 1);
 		base[2] = (base[2] & ~0x0c) | ((data & 0x40) >> 3) | ((data & 0x04) << 0);
@@ -313,8 +291,7 @@ WRITE8_HANDLER( arabian_videoram_w )
 	}
 
 	/* enable writes to BZ/BR */
-	if (spriteram[0] & 0x02)
-	{
+	if (spriteram[0] & 0x02) {
 		base[0] = (base[0] & ~0x30) | ((data & 0x10) << 1) | ((data & 0x01) << 4);
 		base[1] = (base[1] & ~0x30) | ((data & 0x20) << 0) | ((data & 0x02) << 3);
 		base[2] = (base[2] & ~0x30) | ((data & 0x40) >> 1) | ((data & 0x04) << 2);
@@ -322,8 +299,7 @@ WRITE8_HANDLER( arabian_videoram_w )
 	}
 
 	/* enable writes to BG/BB */
-	if (spriteram[0] & 0x01)
-	{
+	if (spriteram[0] & 0x01) {
 		base[0] = (base[0] & ~0xc0) | ((data & 0x10) << 3) | ((data & 0x01) << 6);
 		base[1] = (base[1] & ~0xc0) | ((data & 0x20) << 2) | ((data & 0x02) << 5);
 		base[2] = (base[2] & ~0xc0) | ((data & 0x40) << 1) | ((data & 0x04) << 4);
@@ -331,23 +307,19 @@ WRITE8_HANDLER( arabian_videoram_w )
 	}
 }
 
-
-
-VIDEO_UPDATE( arabian )
+VIDEO_UPDATE(arabian)
 {
-	pen_t *colortable = &Machine->remapped_colortable[(arabian_video_control >> 3) << 8];
+	pen_t* colortable = &Machine->remapped_colortable[(arabian_video_control >> 3) << 8];
 	int y;
 
 	/* render the screen from the bitmap */
-	for (y = 0; y < BITMAP_HEIGHT; y++)
-	{
+	for (y = 0; y < BITMAP_HEIGHT; y++) {
 		/* non-flipped case */
 		if (!arabian_flip_screen)
 			draw_scanline8(bitmap, 0, y, BITMAP_WIDTH, &main_bitmap[y * BITMAP_WIDTH], colortable, -1);
 
 		/* flipped case */
-		else
-		{
+		else {
 			UINT8 scanline[BITMAP_WIDTH];
 			int x;
 			for (x = 0; x < BITMAP_WIDTH; x++)
@@ -356,3 +328,4 @@ VIDEO_UPDATE( arabian )
 		}
 	}
 }
+

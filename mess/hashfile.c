@@ -9,55 +9,44 @@
 #include <inttypes.h>
 #include <xml.h>
 
-
-struct _hash_file
-{
-	mame_file *file;
+struct _hash_file {
+	mame_file* file;
 	memory_pool pool;
 	unsigned int functions[IO_COUNT];
 
-	struct hash_info **preloaded_hashes;
+	struct hash_info** preloaded_hashes;
 	int preloaded_hash_count;
 
-	void (*error_proc)(const char *message);
+	void (*error_proc)(const char* message);
 };
 
-
-
-enum hash_parse_position
-{
+enum hash_parse_position {
 	POS_ROOT,
 	POS_MAIN,
 	POS_HASH
 };
 
-
-
-struct hash_parse_state
-{
+struct hash_parse_state {
 	XML_Parser parser;
-	hash_file *hashfile;
+	hash_file* hashfile;
 	int done;
-	
-	int (*selector_proc)(hash_file *hashfile, void *param, const char *name, const char *hash);
-	void (*use_proc)(hash_file *hashfile, void *param, struct hash_info *hi);
-	void (*error_proc)(const char *message);
-	void *param;
+
+	int (*selector_proc)(hash_file* hashfile, void* param, const char* name, const char* hash);
+	void (*use_proc)(hash_file* hashfile, void* param, struct hash_info* hi);
+	void (*error_proc)(const char* message);
+	void* param;
 
 	enum hash_parse_position pos;
-	char **text_dest;
-	struct hash_info *hi;
+	char** text_dest;
+	struct hash_info* hi;
 };
 
-
-
-static void parse_error(struct hash_parse_state *state, const char *fmt, ...)
+static void parse_error(struct hash_parse_state* state, const char* fmt, ...)
 {
 	char buf[256];
 	va_list va;
 
-	if (state->error_proc)
-	{
+	if (state->error_proc) {
 		va_start(va, fmt);
 		vsnprintf(buf, sizeof(buf) / sizeof(buf[0]), fmt, va);
 		va_end(va);
@@ -65,9 +54,7 @@ static void parse_error(struct hash_parse_state *state, const char *fmt, ...)
 	}
 }
 
-
-
-static void unknown_tag(struct hash_parse_state *state, const char *tagname)
+static void unknown_tag(struct hash_parse_state* state, const char* tagname)
 {
 	parse_error(state, "[%" PRIu64 ":%" PRIu64 "]: Unknown tag: %s\n",
 		xml_get_current_line_number(state->parser),
@@ -75,9 +62,7 @@ static void unknown_tag(struct hash_parse_state *state, const char *tagname)
 		tagname);
 }
 
-
-
-static void unknown_attribute(struct hash_parse_state *state, const char *attrname)
+static void unknown_attribute(struct hash_parse_state* state, const char* attrname)
 {
 	parse_error(state, "[%" PRIu64 ":%" PRIu64 "]: Unknown attribute: %s\n",
 		xml_get_current_line_number(state->parser),
@@ -85,10 +70,8 @@ static void unknown_attribute(struct hash_parse_state *state, const char *attrna
 		attrname);
 }
 
-
-
-static void unknown_attribute_value(struct hash_parse_state *state,
-	const char *attrname, const char *attrvalue)
+static void unknown_attribute_value(struct hash_parse_state* state,
+	const char* attrname, const char* attrvalue)
 {
 	parse_error(state, "[%" PRIu64 ":%" PRIu64 "]: Unknown attribute value: %s\n",
 		xml_get_current_line_number(state->parser),
@@ -96,79 +79,60 @@ static void unknown_attribute_value(struct hash_parse_state *state,
 		attrvalue);
 }
 
-
-
-static void start_handler(void *data, const char *tagname, const char **attributes)
+static void start_handler(void* data, const char* tagname, const char** attributes)
 {
-	struct hash_parse_state *state = (struct hash_parse_state *) data;
-	const char *name;
-	struct hash_info *hi;
-	char **text_dest;
+	struct hash_parse_state* state = (struct hash_parse_state*)data;
+	const char* name;
+	struct hash_info* hi;
+	char** text_dest;
 	char hash_string[HASH_BUF_SIZE];
 	unsigned int functions, all_functions;
 	iodevice_t device;
 	int i;
 
-	switch(state->pos++) {
-	case POS_ROOT:
-		if (!strcmp(tagname, "hashfile"))
-		{
-		}
-		else
-		{
+	switch (state->pos++) {
+	case POS_ROOT :
+		if (!strcmp(tagname, "hashfile")) {
+		} else {
 			unknown_tag(state, tagname);
 		}
 		break;
 
-	case POS_MAIN:
-		if (!strcmp(tagname, "hash"))
-		{
+	case POS_MAIN :
+		if (!strcmp(tagname, "hash")) {
 			/* we are now examining a hash tag */
 			name = NULL;
 			memset(hash_string, 0, sizeof(hash_string));
 			all_functions = 0;
 			device = IO_COUNT;
 
-			while(attributes[0])
-			{
+			while (attributes[0]) {
 				functions = 0;
-				if (!strcmp(attributes[0], "name"))
-				{
+				if (!strcmp(attributes[0], "name")) {
 					/* name attribute */
 					name = attributes[1];
-				}
-				else if (!strcmp(attributes[0], "crc32"))
-				{
+				} else if (!strcmp(attributes[0], "crc32")) {
 					/* crc32 attribute */
 					functions = HASH_CRC;
-				}
-				else if (!strcmp(attributes[0], "md5"))
-				{
+				} else if (!strcmp(attributes[0], "md5")) {
 					/* md5 attribute */
 					functions = HASH_MD5;
-				}
-				else if (!strcmp(attributes[0], "sha1"))
-				{
+				} else if (!strcmp(attributes[0], "sha1")) {
 					/* sha1 attribute */
 					functions = HASH_SHA1;
-				}
-				else if (!strcmp(attributes[0], "type"))
-				{
+				} else if (!strcmp(attributes[0], "type")) {
 					/* type attribute */
 					i = device_typeid(attributes[1]);
 					if (i < 0)
 						unknown_attribute_value(state, attributes[0], attributes[1]);
 					else
-						device = (iodevice_t) i;
-				}
-				else
-				{
+						device = (iodevice_t)i;
+				} else {
 					/* unknown attribute */
 					unknown_attribute(state, attributes[0]);
 				}
 
-				if (functions)
-				{
+				if (functions) {
 					hash_data_insert_printable_checksum(hash_string, functions, attributes[1]);
 					all_functions |= functions;
 				}
@@ -176,17 +140,14 @@ static void start_handler(void *data, const char *tagname, const char **attribut
 				attributes += 2;
 			}
 
-			if (device == IO_COUNT)
-			{
+			if (device == IO_COUNT) {
 				for (i = 0; i < IO_COUNT; i++)
 					state->hashfile->functions[i] |= all_functions;
-			}
-			else
+			} else
 				state->hashfile->functions[device] |= all_functions;
 
 			/* do we use this hash? */
-			if (!state->selector_proc || state->selector_proc(state->hashfile, state->param, name, hash_string))
-			{
+			if (!state->selector_proc || state->selector_proc(state->hashfile, state->param, name, hash_string)) {
 				hi = pool_malloc(&state->hashfile->pool, sizeof(struct hash_info));
 				if (!hi)
 					return;
@@ -199,24 +160,22 @@ static void start_handler(void *data, const char *tagname, const char **attribut
 				strcpy(hi->hash, hash_string);
 				state->hi = hi;
 			}
-		}
-		else
-		{
+		} else {
 			unknown_tag(state, tagname);
 		}
 		break;
 
-	case POS_HASH:
+	case POS_HASH :
 		text_dest = NULL;
 
 		if (!strcmp(tagname, "year"))
-			text_dest = (char **) &state->hi->year;
+			text_dest = (char**)&state->hi->year;
 		else if (!strcmp(tagname, "manufacturer"))
-			text_dest = (char **) &state->hi->manufacturer;
+			text_dest = (char**)&state->hi->manufacturer;
 		else if (!strcmp(tagname, "status"))
-			text_dest = (char **) &state->hi->playable;
+			text_dest = (char**)&state->hi->playable;
 		else if (!strcmp(tagname, "extrainfo"))
-			text_dest = (char **) &state->hi->extrainfo;
+			text_dest = (char**)&state->hi->extrainfo;
 		else
 			unknown_tag(state, tagname);
 
@@ -226,21 +185,18 @@ static void start_handler(void *data, const char *tagname, const char **attribut
 	}
 }
 
-
-
-static void end_handler(void *data, const char *name)
+static void end_handler(void* data, const char* name)
 {
-	struct hash_parse_state *state = (struct hash_parse_state *) data;
+	struct hash_parse_state* state = (struct hash_parse_state*)data;
 	state->text_dest = NULL;
 
-	switch(--state->pos) {
-	case POS_ROOT:
-	case POS_HASH:
+	switch (--state->pos) {
+	case POS_ROOT :
+	case POS_HASH :
 		break;
 
-	case POS_MAIN:
-		if (state->hi)
-		{
+	case POS_MAIN :
+		if (state->hi) {
 			if (state->use_proc)
 				state->use_proc(state->hashfile, state->param, state->hi);
 			state->hi = NULL;
@@ -249,16 +205,13 @@ static void end_handler(void *data, const char *name)
 	}
 }
 
-
-
-static void data_handler(void *data, const XML_Char *s, int len)
+static void data_handler(void* data, const XML_Char* s, int len)
 {
-	struct hash_parse_state *state = (struct hash_parse_state *) data;
+	struct hash_parse_state* state = (struct hash_parse_state*)data;
 	int text_len;
-	char *text;
+	char* text;
 
-	if (state->text_dest)
-	{
+	if (state->text_dest) {
 		text = *state->text_dest;
 
 		text_len = text ? strlen(text) : 0;
@@ -272,13 +225,11 @@ static void data_handler(void *data, const XML_Char *s, int len)
 	}
 }
 
-
-
-static void hashfile_parse(hash_file *hashfile,
-	int (*selector_proc)(hash_file *hashfile, void *param, const char *name, const char *hash),
-	void (*use_proc)(hash_file *hashfile, void *param, struct hash_info *hi),
-	void (*error_proc)(const char *message),
-	void *param)
+static void hashfile_parse(hash_file* hashfile,
+	int (*selector_proc)(hash_file* hashfile, void* param, const char* name, const char* hash),
+	void (*use_proc)(hash_file* hashfile, void* param, struct hash_info* hi),
+	void (*error_proc)(const char* message),
+	void* param)
 {
 	struct hash_parse_state state;
 	char buf[1024];
@@ -301,12 +252,10 @@ static void hashfile_parse(hash_file *hashfile,
 	XML_SetElementHandler(state.parser, start_handler, end_handler);
 	XML_SetCharacterDataHandler(state.parser, data_handler);
 
-	while(!state.done)
-	{
+	while (!state.done) {
 		len = mame_fread(hashfile->file, buf, sizeof(buf));
-		state.done = mame_feof(hashfile->file);	
-		if (XML_Parse(state.parser, buf, len, state.done) == XML_STATUS_ERROR)
-		{
+		state.done = mame_feof(hashfile->file);
+		if (XML_Parse(state.parser, buf, len, state.done) == XML_STATUS_ERROR) {
 			parse_error(&state, "[%" PRIu64 ":%" PRIu64 "]: %s\n",
 				xml_get_current_line_number(state.parser),
 				xml_get_current_column_number(state.parser),
@@ -320,14 +269,12 @@ done:
 		XML_ParserFree(state.parser);
 }
 
-
-
-static void preload_use_proc(hash_file *hashfile, void *param, struct hash_info *hi)
+static void preload_use_proc(hash_file* hashfile, void* param, struct hash_info* hi)
 {
-	struct hash_info **new_preloaded_hashes;
+	struct hash_info** new_preloaded_hashes;
 
 	new_preloaded_hashes = pool_realloc(&hashfile->pool, hashfile->preloaded_hashes,
-		(hashfile->preloaded_hash_count + 1) * sizeof(struct hash_info *));
+			(hashfile->preloaded_hash_count + 1) * sizeof(struct hash_info*));
 	if (!new_preloaded_hashes)
 		return;
 
@@ -335,13 +282,11 @@ static void preload_use_proc(hash_file *hashfile, void *param, struct hash_info 
 	hashfile->preloaded_hashes[hashfile->preloaded_hash_count++] = hi;
 }
 
-
-
-hash_file *hashfile_open(const char *sysname, int is_preload,
-	void (*error_proc)(const char *message))
+hash_file* hashfile_open(const char* sysname, int is_preload,
+	void (*error_proc)(const char* message))
 {
-	hash_file *hashfile;
-	
+	hash_file* hashfile;
+
 	hashfile = malloc(sizeof(struct _hash_file));
 	if (!hashfile)
 		goto error;
@@ -365,9 +310,7 @@ error:
 	return NULL;
 }
 
-
-
-void hashfile_close(hash_file *hashfile)
+void hashfile_close(hash_file* hashfile)
 {
 	pool_exit(&hashfile->pool);
 	if (hashfile->file)
@@ -375,34 +318,25 @@ void hashfile_close(hash_file *hashfile)
 	free(hashfile);
 }
 
-
-
-struct hashlookup_params
-{
-	const char *hash;
-	struct hash_info *hi;
+struct hashlookup_params {
+	const char* hash;
+	struct hash_info* hi;
 };
 
-
-
-static int singular_selector_proc(hash_file *hashfile, void *param, const char *name, const char *hash)
+static int singular_selector_proc(hash_file* hashfile, void* param, const char* name, const char* hash)
 {
-	struct hashlookup_params *hlparams = (struct hashlookup_params *) param;
+	struct hashlookup_params* hlparams = (struct hashlookup_params*)param;
 	return hash_data_is_equal(hash, hlparams->hash,
-		hash_data_used_functions(hash)) == 1;
+			hash_data_used_functions(hash)) == 1;
 }
 
-
-
-static void singular_use_proc(hash_file *hashfile, void *param, struct hash_info *hi)
+static void singular_use_proc(hash_file* hashfile, void* param, struct hash_info* hi)
 {
-	struct hashlookup_params *hlparams = (struct hashlookup_params *) param;
+	struct hashlookup_params* hlparams = (struct hashlookup_params*)param;
 	hlparams->hi = hi;
 }
 
-
-
-const struct hash_info *hashfile_lookup(hash_file *hashfile, const char *hash)
+const struct hash_info* hashfile_lookup(hash_file* hashfile, const char* hash)
 {
 	struct hashlookup_params param;
 	int i;
@@ -410,32 +344,27 @@ const struct hash_info *hashfile_lookup(hash_file *hashfile, const char *hash)
 	param.hash = hash;
 	param.hi = NULL;
 
-	for (i = 0; i < hashfile->preloaded_hash_count; i++)
-	{
+	for (i = 0; i < hashfile->preloaded_hash_count; i++) {
 		if (singular_selector_proc(hashfile, &param, NULL, hashfile->preloaded_hashes[i]->hash))
 			return hashfile->preloaded_hashes[i];
 	}
 
 	hashfile_parse(hashfile, singular_selector_proc, singular_use_proc,
-		hashfile->error_proc, (void *) &param);
+		hashfile->error_proc, (void*)&param);
 	return param.hi;
 }
 
-
-
-unsigned int hashfile_functions_used(hash_file *hashfile, iodevice_t devtype)
+unsigned int hashfile_functions_used(hash_file* hashfile, iodevice_t devtype)
 {
 	assert(devtype >= 0);
 	assert(devtype < IO_COUNT);
 	return hashfile->functions[devtype];
 }
 
-
-
-int hashfile_verify(const char *sysname, void (*my_error_proc)(const char *message))
+int hashfile_verify(const char* sysname, void (*my_error_proc)(const char* message))
 {
-	hash_file *hashfile;
-	
+	hash_file* hashfile;
+
 	hashfile = hashfile_open(sysname, FALSE, my_error_proc);
 	if (!hashfile)
 		return -1;

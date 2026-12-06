@@ -11,9 +11,8 @@
 #include "dribling.h"
 #include <math.h>
 
-struct dribling_sound_state
-{
-	sound_stream *stream;
+struct dribling_sound_state {
+	sound_stream* stream;
 	UINT8 data, control, pitch;
 	UINT16 noise;
 	double rate, tone_phase, noise_phase, whistle_mod;
@@ -22,9 +21,9 @@ struct dribling_sound_state
 	double crowd_alpha, output_alpha, dc_decay;
 };
 
-static struct dribling_sound_state *sound_state;
+static struct dribling_sound_state* sound_state;
 
-static double oscillator(double *phase, double step)
+static double oscillator(double* phase, double step)
 {
 	*phase += step;
 	if (*phase >= 1.0)
@@ -32,24 +31,22 @@ static double oscillator(double *phase, double step)
 	return *phase < 0.5 ? 1.0 : -1.0;
 }
 
-static void dribling_sound_update(void *param, stream_sample_t **inputs,
-	stream_sample_t **outputs, int samples)
+static void dribling_sound_update(void* param, stream_sample_t** inputs,
+	stream_sample_t** outputs, int samples)
 {
-	struct dribling_sound_state *s = param;
-	stream_sample_t *out = outputs[0];
+	struct dribling_sound_state* s = param;
+	stream_sample_t* out = outputs[0];
 	int sample, i;
 	double tone_frequency = 20000.0 / (256 - s->pitch);
 	double crowd = ((s->data & 1) ? 256.0 / 420.0 : 0) +
 		((s->data & 2) ? 256.0 / 300.0 : 0) + ((s->data & 4) ? 1.0 : 0);
 
-	for (sample = 0; sample < samples; sample++)
-	{
+	for (sample = 0; sample < samples; sample++) {
 		double mix, tone = 0;
 		double frequency;
 
 		s->noise_phase += (1.0 / (1.2 * 1000 * 100e-9)) / s->rate;
-		while (s->noise_phase >= 1.0)
-		{
+		while (s->noise_phase >= 1.0) {
 			int bit = ((s->noise >> 14) ^ s->noise ^ 1) & 1;
 			s->noise = (s->noise << 1) | bit;
 			s->noise_phase -= 1.0;
@@ -89,7 +86,7 @@ static void dribling_sound_update(void *param, stream_sample_t **inputs,
 
 void dribling_sound_data_w(UINT8 data)
 {
-	struct dribling_sound_state *s = sound_state;
+	struct dribling_sound_state* s = sound_state;
 	int rising, falling;
 	if (data == s->data) return;
 	stream_update(s->stream, 0);
@@ -111,9 +108,8 @@ void dribling_sound_pitch_w(UINT8 data)
 
 void dribling_sound_control_w(UINT8 data)
 {
-	struct dribling_sound_state *s = sound_state;
-	if (!((data ^ s->control) & 0x50))
-	{
+	struct dribling_sound_state* s = sound_state;
+	if (!((data ^ s->control) & 0x50)) {
 		s->control = data;
 		return;
 	}
@@ -122,10 +118,10 @@ void dribling_sound_control_w(UINT8 data)
 	s->control = data;
 }
 
-static void dribling_sound_reset(void *token)
+static void dribling_sound_reset(void* token)
 {
-	struct dribling_sound_state *s = token;
-	sound_stream *stream = s->stream;
+	struct dribling_sound_state* s = token;
+	sound_stream* stream = s->stream;
 	static const double times[6] = { 0.1176, 0.1176, 0.11, 0.15, 0.484, 0.16 };
 	int i;
 	memset(s, 0, sizeof(*s));
@@ -138,7 +134,7 @@ static void dribling_sound_reset(void *token)
 	s->dc_decay = exp(-2 * 3.141592653589793 * 7 / s->rate);
 }
 
-static void *dribling_sound_start(int clock, const struct CustomSound_interface *config)
+static void* dribling_sound_start(int clock, const struct CustomSound_interface* config)
 {
 	sound_state = auto_malloc(sizeof(*sound_state));
 	memset(sound_state, 0, sizeof(*sound_state));
@@ -151,3 +147,4 @@ const struct CustomSound_interface dribling_sound_interface =
 {
 	dribling_sound_start, NULL, dribling_sound_reset, NULL
 };
+

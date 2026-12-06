@@ -60,84 +60,72 @@
 #include "driver.h"
 #include "profiler.h"
 
-
-UINT16 *shangha3_ram;
+UINT16* shangha3_ram;
 size_t shangha3_ram_size;
 
 int shangha3_do_shadows;
 
 static UINT16 gfxlist_addr;
-static mame_bitmap *rawbitmap;
+static mame_bitmap* rawbitmap;
 
-
-
-VIDEO_START( shangha3 )
+VIDEO_START(shangha3)
 {
-	if ((rawbitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((rawbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
-	if (shangha3_do_shadows)
-	{
+	if (shangha3_do_shadows) {
 		int i;
 
 		/* Prepare the shadow table */
 		/* We draw in a raw bitmap so we don't have to remap pens through Machine->pens */
-		for (i = 0;i < 14;i++)
+		for (i = 0; i < 14; i++)
 			gfx_drawmode_table[i] = DRAWMODE_SOURCE;
 		gfx_drawmode_table[14] = DRAWMODE_SHADOW;
-		for (i = 0;i < 128;i++)
-			palette_shadow_table[Machine->pens[i]] = Machine->pens[i+128];
+		for (i = 0; i < 128; i++)
+			palette_shadow_table[Machine->pens[i]] = Machine->pens[i + 128];
 	}
 
 	return 0;
 }
 
-
-
-WRITE16_HANDLER( shangha3_flipscreen_w )
+WRITE16_HANDLER(shangha3_flipscreen_w)
 {
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		/* bit 7 flips screen, the rest seems to always be set to 0x7e */
 		flip_screen_set(data & 0x80);
 
-		if ((data & 0x7f) != 0x7e) ui_popup("flipscreen_w %02x",data);
+		if ((data & 0x7f) != 0x7e) ui_popup("flipscreen_w %02x", data);
 	}
 }
 
-WRITE16_HANDLER( shangha3_gfxlist_addr_w )
+WRITE16_HANDLER(shangha3_gfxlist_addr_w)
 {
 	COMBINE_DATA(&gfxlist_addr);
 }
 
-
-WRITE16_HANDLER( shangha3_blitter_go_w )
+WRITE16_HANDLER(shangha3_blitter_go_w)
 {
 	int offs;
 
-
 	profiler_mark(PROFILER_VIDEO);
 
-	for (offs = gfxlist_addr << 3;offs < shangha3_ram_size/2;offs += 16)
-	{
-		int sx,sy,x,y,code,color,flipx,flipy,sizex,sizey,zoomx,zoomy;
+	for (offs = gfxlist_addr << 3; offs < shangha3_ram_size / 2; offs += 16) {
+		int sx, sy, x, y, code, color, flipx, flipy, sizex, sizey, zoomx, zoomy;
 
-
-		code = shangha3_ram[offs+1];
-		color = shangha3_ram[offs+5] & 0x7f;
-		flipx = shangha3_ram[offs+4] & 0x01;
-		flipy = shangha3_ram[offs+4] & 0x02;
-		sx = (shangha3_ram[offs+2] & 0x1ff0) >> 4;
+		code = shangha3_ram[offs + 1];
+		color = shangha3_ram[offs + 5] & 0x7f;
+		flipx = shangha3_ram[offs + 4] & 0x01;
+		flipy = shangha3_ram[offs + 4] & 0x02;
+		sx = (shangha3_ram[offs + 2] & 0x1ff0) >> 4;
 		if (sx >= 0x180) sx -= 0x200;
-		sy = (shangha3_ram[offs+3] & 0x1ff0) >> 4;
+		sy = (shangha3_ram[offs + 3] & 0x1ff0) >> 4;
 		if (sy >= 0x100) sy -= 0x200;
-		sizex = shangha3_ram[offs+6];
-		sizey = shangha3_ram[offs+7];
-		zoomx = shangha3_ram[offs+10];
-		zoomy = shangha3_ram[offs+13];
+		sizex = shangha3_ram[offs + 6];
+		sizey = shangha3_ram[offs + 7];
+		zoomx = shangha3_ram[offs + 10];
+		zoomy = shangha3_ram[offs + 13];
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 383 - sx - sizex;
 			sy = 255 - sy - sizey;
 			flipx = !flipx;
@@ -145,9 +133,8 @@ WRITE16_HANDLER( shangha3_blitter_go_w )
 		}
 
 		if ((sizex || sizey)
-				/* avoid garbage on startup */
-&& sizex < 512 && sizey < 256 && zoomx < 0x1f0 && zoomy < 0x1f0)
-		{
+		        /* avoid garbage on startup */
+			&& sizex < 512 && sizey < 256 && zoomx < 0x1f0 && zoomy < 0x1f0) {
 			rectangle myclip;
 
 			myclip.min_x = sx;
@@ -155,103 +142,90 @@ WRITE16_HANDLER( shangha3_blitter_go_w )
 			myclip.min_y = sy;
 			myclip.max_y = sy + sizey;
 
-			if (shangha3_ram[offs+4] & 0x08)	/* tilemap */
-			{
-				int srcx,srcy,dispx,dispy,w,h,condensed;
+			if (shangha3_ram[offs + 4] & 0x08) { /* tilemap */
+				int srcx, srcy, dispx, dispy, w, h, condensed;
 
-				condensed = shangha3_ram[offs+4] & 0x04;
+				condensed = shangha3_ram[offs + 4] & 0x04;
 
-				srcx = shangha3_ram[offs+8]/16;
-				srcy = shangha3_ram[offs+9]/16;
+				srcx = shangha3_ram[offs + 8] / 16;
+				srcy = shangha3_ram[offs + 9] / 16;
 				dispx = srcx & 0x0f;
 				dispy = srcy & 0x0f;
 
-				h = (sizey+15)/16+1;
-				w = (sizex+15)/16+1;
+				h = (sizey + 15) / 16 + 1;
+				w = (sizex + 15) / 16 + 1;
 
-				if (condensed)
-				{
+				if (condensed) {
 					h *= 2;
 					w *= 2;
 					srcx /= 8;
 					srcy /= 8;
-				}
-				else
-				{
+				} else {
 					srcx /= 16;
 					srcy /= 16;
 				}
 
-				for (y = 0;y < h;y++)
-				{
-					for (x = 0;x < w;x++)
-					{
-						int dx,dy,tile;
+				for (y = 0; y < h; y++) {
+					for (x = 0; x < w; x++) {
+						int dx, dy, tile;
 
-						if (condensed)
-						{
-							int addr = ((y+srcy) & 0x1f) +
-										0x20 * ((x+srcx) & 0xff);
+						if (condensed) {
+							int addr = ((y + srcy) & 0x1f) +
+								0x20 * ((x + srcx) & 0xff);
 							tile = shangha3_ram[addr];
-							dx = 8*x*(0x200-zoomx)/0x100 - dispx;
-							dy = 8*y*(0x200-zoomy)/0x100 - dispy;
-						}
-						else
-						{
-							int addr = ((y+srcy) & 0x0f) +
-										0x10 * ((x+srcx) & 0xff) +
-										0x100 * ((y+srcy) & 0x10);
+							dx = 8 * x * (0x200 - zoomx) / 0x100 - dispx;
+							dy = 8 * y * (0x200 - zoomy) / 0x100 - dispy;
+						} else {
+							int addr = ((y + srcy) & 0x0f) +
+								0x10 * ((x + srcx) & 0xff) +
+								0x100 * ((y + srcy) & 0x10);
 							tile = shangha3_ram[addr];
-							dx = 16*x*(0x200-zoomx)/0x100 - dispx;
-							dy = 16*y*(0x200-zoomy)/0x100 - dispy;
+							dx = 16 * x * (0x200 - zoomx) / 0x100 - dispx;
+							dy = 16 * y * (0x200 - zoomy) / 0x100 - dispy;
 						}
 
-						if (flipx) dx = sx + sizex-15 - dx;
+						if (flipx) dx = sx + sizex - 15 - dx;
 						else dx = sx + dx;
-						if (flipy) dy = sy + sizey-15 - dy;
+						if (flipy) dy = sy + sizey - 15 - dy;
 						else dy = sy + dy;
 
-						drawgfx(rawbitmap,Machine->gfx[0],
-								(tile & 0x0fff) | (code & 0xf000),
-								(tile >> 12) | (color & 0x70),
-								flipx,flipy,
-								dx,dy,
-								&myclip,TRANSPARENCY_PEN,15);
+						drawgfx(rawbitmap, Machine->gfx[0],
+							(tile & 0x0fff) | (code & 0xf000),
+							(tile >> 12) | (color & 0x70),
+							flipx, flipy,
+							dx, dy,
+							&myclip, TRANSPARENCY_PEN, 15);
 					}
 				}
-			}
-			else	/* sprite */
-			{
+			} else { /* sprite */
 				int w;
 
-if (zoomx <= 1 && zoomy <= 1)
-	drawgfxzoom(rawbitmap,Machine->gfx[0],
-			code,
-			color,
-			flipx,flipy,
-			sx,sy,
-			&myclip,shangha3_do_shadows ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,15,
-			0x1000000,0x1000000);
-else
-{
-				w = (sizex+15)/16;
+				if (zoomx <= 1 && zoomy <= 1)
+					drawgfxzoom(rawbitmap, Machine->gfx[0],
+						code,
+						color,
+						flipx, flipy,
+						sx, sy,
+						&myclip, shangha3_do_shadows ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 15,
+						0x1000000, 0x1000000);
+				else {
+					w = (sizex + 15) / 16;
 
-				for (x = 0;x < w;x++)
-				{
-					drawgfxzoom(rawbitmap,Machine->gfx[0],
+					for (x = 0; x < w; x++) {
+						drawgfxzoom(rawbitmap, Machine->gfx[0],
 							code,
 							color,
-							flipx,flipy,
-							sx + 16*x,sy,
-							&myclip,shangha3_do_shadows ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,15,
-							(0x200-zoomx)*0x100,(0x200-zoomy)*0x100);
+							flipx, flipy,
+							sx + 16 * x, sy,
+							&myclip, shangha3_do_shadows ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 15,
+							(0x200 - zoomx) * 0x100, (0x200 - zoomy) * 0x100);
 
-					if ((code & 0x000f) == 0x0f)
-						code = (code + 0x100) & 0xfff0;
-					else
-						code++;
+						if ((code & 0x000f) == 0x0f)
+							code = (code + 0x100) & 0xfff0;
+						else
+							code++;
+					}
 				}
-}
 			}
 		}
 	}
@@ -259,8 +233,8 @@ else
 	profiler_mark(PROFILER_END);
 }
 
-
-VIDEO_UPDATE( shangha3 )
+VIDEO_UPDATE(shangha3)
 {
-	copybitmap(bitmap,rawbitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
+	copybitmap(bitmap, rawbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
+

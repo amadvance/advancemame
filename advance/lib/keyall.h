@@ -35,9 +35,11 @@
 #ifndef __KEYALL_H
 #define __KEYALL_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "conf.h"
 #include "keydrv.h"
@@ -69,9 +71,11 @@ void keyb_report_driver_all(char* s, unsigned size);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

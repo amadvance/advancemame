@@ -8,3 +8,4 @@ void pgm2_aic_irq(int line, int state);
 READ32_HANDLER(pgm2_aic_r);
 WRITE32_HANDLER(pgm2_aic_w);
 #endif
+

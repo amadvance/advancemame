@@ -10,26 +10,24 @@
 
 size_t gsword_spritexy_size;
 
-UINT8 *gsword_scrolly_ram;
-UINT8 *gsword_spritexy_ram;
-UINT8 *gsword_spritetile_ram;
-UINT8 *gsword_spriteattrib_ram;
+UINT8* gsword_scrolly_ram;
+UINT8* gsword_spritexy_ram;
+UINT8* gsword_spritetile_ram;
+UINT8* gsword_spriteattrib_ram;
 
 static int charbank, charpalbank, flipscreen;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
-PALETTE_INIT( josvolly )
+PALETTE_INIT(josvolly)
 {
 	int i;
 
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,bit3,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, bit3, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[0] >> 0) & 0x01;
@@ -44,46 +42,45 @@ PALETTE_INIT( josvolly )
 		bit3 = (color_prom[Machine->drv->total_colors] >> 3) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 		/* blue component */
-		bit0 = (color_prom[2*Machine->drv->total_colors] >> 0) & 0x01;
-		bit1 = (color_prom[2*Machine->drv->total_colors] >> 1) & 0x01;
-		bit2 = (color_prom[2*Machine->drv->total_colors] >> 2) & 0x01;
-		bit3 = (color_prom[2*Machine->drv->total_colors] >> 3) & 0x01;
+		bit0 = (color_prom[2 * Machine->drv->total_colors] >> 0) & 0x01;
+		bit1 = (color_prom[2 * Machine->drv->total_colors] >> 1) & 0x01;
+		bit2 = (color_prom[2 * Machine->drv->total_colors] >> 2) & 0x01;
+		bit3 = (color_prom[2 * Machine->drv->total_colors] >> 3) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
-	color_prom += 2*Machine->drv->total_colors;
+	color_prom += 2 * Machine->drv->total_colors;
 	/* color_prom now points to the beginning of the sprite lookup table */
 
 	/* characters */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = i;
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = i;
 
 	/* sprites */
-	for (i = 0;i < TOTAL_COLORS(1);i++)
-		COLOR(1,i) = 0x80 + (BITSWAP8( color_prom[i], 7,6,5,4, 0,1,2,3) & 0xf);
+	for (i = 0; i < TOTAL_COLORS(1); i++)
+		COLOR(1, i) = 0x80 + (BITSWAP8(color_prom[i], 7, 6, 5, 4, 0, 1, 2, 3) & 0xf);
 }
 
-PALETTE_INIT( gsword )
+PALETTE_INIT(gsword)
 {
 	int i;
 
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-	for (i = 0;i < 256;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < 256; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
-		bit0 = (color_prom[256+i] >> 0) & 1;
-		bit1 = (color_prom[256+i] >> 1) & 1;
-		bit2 = (color_prom[256+i] >> 2) & 1;
+		bit0 = (color_prom[256 + i] >> 0) & 1;
+		bit1 = (color_prom[256 + i] >> 1) & 1;
+		bit2 = (color_prom[256 + i] >> 2) & 1;
 		r = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 		/* green component */
-		bit0 = (color_prom[256+i] >> 3) & 1;
+		bit0 = (color_prom[256 + i] >> 3) & 1;
 		bit1 = (color_prom[i] >> 0) & 1;
 		bit2 = (color_prom[i] >> 1) & 1;
 		g = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
@@ -93,60 +90,55 @@ PALETTE_INIT( gsword )
 		bit2 = (color_prom[i] >> 3) & 1;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
-	color_prom += 2*256;
+	color_prom += 2 * 256;
 	/* color_prom now points to the beginning of the sprite lookup table */
 
 	/* characters */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = i;
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = i;
 
 	/* sprites */
-	for (i = 0;i < TOTAL_COLORS(1);i++)
-		COLOR(1,i) = 0x80 + (BITSWAP8( color_prom[i], 7,6,5,4, 0,1,2,3) & 0xf);
+	for (i = 0; i < TOTAL_COLORS(1); i++)
+		COLOR(1, i) = 0x80 + (BITSWAP8(color_prom[i], 7, 6, 5, 4, 0, 1, 2, 3) & 0xf);
 }
 
-WRITE8_HANDLER( gsword_videoram_w )
+WRITE8_HANDLER(gsword_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( gsword_charbank_w )
+WRITE8_HANDLER(gsword_charbank_w)
 {
-	if (charbank != data)
-	{
+	if (charbank != data) {
 		charbank = data;
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 }
 
-WRITE8_HANDLER( gsword_videoctrl_w )
+WRITE8_HANDLER(gsword_videoctrl_w)
 {
-	if (data & 0x8f)
-	{
-		ui_popup("videoctrl %02x",data);
+	if (data & 0x8f) {
+		ui_popup("videoctrl %02x", data);
 	}
 
 	/* bits 5-6 are char palette bank */
 
-	if (charpalbank != ((data & 0x60) >> 5))
-	{
+	if (charpalbank != ((data & 0x60) >> 5)) {
 		charpalbank = (data & 0x60) >> 5;
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 
 	/* bit 4 is flip screen */
 
-	if (flipscreen != (data & 0x10))
-	{
+	if (flipscreen != (data & 0x10)) {
 		flipscreen = data & 0x10;
-	    tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
+		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 
 	/* bit 0 could be used but unknown */
@@ -154,7 +146,7 @@ WRITE8_HANDLER( gsword_videoctrl_w )
 	/* other bits unused */
 }
 
-WRITE8_HANDLER( gsword_scroll_w )
+WRITE8_HANDLER(gsword_scroll_w)
 {
 	tilemap_set_scrolly(bg_tilemap, 0, data);
 }
@@ -168,61 +160,58 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-VIDEO_START( gsword )
+VIDEO_START(gsword)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 64);
+			TILEMAP_OPAQUE, 8, 8, 32, 64);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
 }
 
-void gsword_draw_sprites(mame_bitmap *bitmap)
+void gsword_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = 0; offs < gsword_spritexy_size - 1; offs+=2)
-	{
-		int sx,sy,flipx,flipy,spritebank,tile;
+	for (offs = 0; offs < gsword_spritexy_size - 1; offs += 2) {
+		int sx, sy, flipx, flipy, spritebank, tile;
 
-		if (gsword_spritexy_ram[offs]!=0xf1)
-		{
+		if (gsword_spritexy_ram[offs] != 0xf1) {
 			spritebank = 0;
 			tile = gsword_spritetile_ram[offs];
-			sy = 241-gsword_spritexy_ram[offs];
-			sx = gsword_spritexy_ram[offs+1]-56;
+			sy = 241 - gsword_spritexy_ram[offs];
+			sx = gsword_spritexy_ram[offs + 1] - 56;
 			flipx = gsword_spriteattrib_ram[offs] & 0x02;
 			flipy = gsword_spriteattrib_ram[offs] & 0x01;
 
 			/* Adjust sprites that should be far far right! */
-			if (sx<0) sx+=256;
+			if (sx < 0) sx += 256;
 
 			/* Adjuste for 32x32 tiles(#128-256) */
-			if (tile > 127)
-			{
+			if (tile > 127) {
 				spritebank = 1;
 				tile -= 128;
-				sy-=16;
+				sy -= 16;
 			}
-			if (flipscreen)
-			{
+			if (flipscreen) {
 				flipx = !flipx;
 				flipy = !flipy;
 			}
-			drawgfx(bitmap,Machine->gfx[1+spritebank],
-					tile,
-					gsword_spritetile_ram[offs+1] & 0x3f,
-					flipx,flipy,
-					sx,sy,
-					&Machine->visible_area,TRANSPARENCY_COLOR, 0x8f);
+			drawgfx(bitmap, Machine->gfx[1 + spritebank],
+				tile,
+				gsword_spritetile_ram[offs + 1] & 0x3f,
+				flipx, flipy,
+				sx, sy,
+				&Machine->visible_area, TRANSPARENCY_COLOR, 0x8f);
 		}
 	}
 }
 
-VIDEO_UPDATE( gsword )
+VIDEO_UPDATE(gsword)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	gsword_draw_sprites(bitmap);
 }
+

@@ -2,10 +2,10 @@
 // copyright-holders:Ernesto Corvi, Juergen Buchmueller, Alex Pasadyn, Aaron Giles, Nicola Salmoria
 #include "driver.h"
 
-UINT16 *polepos_view16_memory;
-UINT16 *polepos_road16_memory;
-UINT16 *polepos_sprite16_memory;
-UINT16 *polepos_alpha16_memory;
+UINT16* polepos_view16_memory;
+UINT16* polepos_road16_memory;
+UINT16* polepos_sprite16_memory;
+UINT16* polepos_alpha16_memory;
 
 /*
  * modified vertical position built from three nibbles (12 bit)
@@ -18,7 +18,7 @@ static UINT16 polepos_vertical_position_modifier[256];
 
 static UINT16 road16_vscroll;
 
-static tilemap *bg_tilemap,*tx_tilemap;
+static tilemap* bg_tilemap, * tx_tilemap;
 static int polepos_chacl;
 
 int polepos_gear_bit;
@@ -35,7 +35,7 @@ int polepos_gear_bit;
  *       -- 1  kohm resistor  -- RED/GREEN/BLUE
  * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
  */
-PALETTE_INIT( polepos )
+PALETTE_INIT(polepos)
 {
 	int i, j;
 
@@ -58,9 +58,8 @@ PALETTE_INIT( polepos )
 	 * below the pixel or not. That would be tricky to emulate, and it's
 	 * not needed because of course the two banks are the same.
 	 */
-	for (i = 0; i < 128; i++)
-	{
-		int bit0,bit1,bit2,bit3,r,g,b;
+	for (i = 0; i < 128; i++) {
+		int bit0, bit1, bit2, bit3, r, g, b;
 
 		/* Sheet 15B: 136014-0137 red component */
 		bit0 = (color_prom[0x000 + i] >> 0) & 1;
@@ -83,7 +82,7 @@ PALETTE_INIT( polepos )
 		bit3 = (color_prom[0x200 + i] >> 3) & 1;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
 	/*
@@ -91,8 +90,7 @@ PALETTE_INIT( polepos )
 	 * Sheet 15B: top left, 136014-140
 	 * Inputs: SHFT0, SHFT1 and CHA8* ... CHA13*
 	 */
-	for (i = 0; i < 64*4; i++)
-	{
+	for (i = 0; i < 64 * 4; i++) {
 		int color = color_prom[0x300 + i];
 		colortable[0x0000 + i] = (color != 15) ? (0x020 + color) : 0x2f;
 		colortable[0x0100 + i] = (color != 15) ? (0x060 + color) : 0x2f;
@@ -104,8 +102,7 @@ PALETTE_INIT( polepos )
 	 * Inputs: SHFT2, SHFT3 and CHA8 ... CHA13
 	 * The background is only in the top half of the screen
 	 */
-	for (i = 0; i < 64*4; i++)
-	{
+	for (i = 0; i < 64 * 4; i++) {
 		int color = color_prom[0x400 + i];
 		colortable[0x0200 + i] = 0x000 + color;
 	}
@@ -115,8 +112,7 @@ PALETTE_INIT( polepos )
 	 * Sheet 14B: right, 136014-146
 	 * Inputs: CUSTOM0 ... CUSTOM3 and DATA0 ... DATA5
 	 */
-	for (i = 0; i < 64*16; i++)
-	{
+	for (i = 0; i < 64 * 16; i++) {
 		int color = color_prom[0xc00 + i];
 		colortable[0x0300 + i] = (color != 15) ? (0x010 + color) : 0x1f;
 		colortable[0x0700 + i] = (color != 15) ? (0x050 + color) : 0x1f;
@@ -128,21 +124,17 @@ PALETTE_INIT( polepos )
 	 * Inputs: R1 ... R6 and CHA0 ... CHA3
 	 * The road is only in the bottom half of the screen
 	 */
-	for (i = 0; i < 64*16; i++)
-	{
+	for (i = 0; i < 64 * 16; i++) {
 		int color = color_prom[0x800 + i];
 		colortable[0x0b00 + i] = 0x040 + color;
 	}
 
 	/* 136014-142, 136014-143, 136014-144 Vertical position modifiers */
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		j = color_prom[0x500 + i] + (color_prom[0x600 + i] << 4) + (color_prom[0x700 + i] << 8);
 		polepos_vertical_position_modifier[i] = j;
 	}
 }
-
-
 
 static void bg_get_tile_info(int tile_index)
 {
@@ -150,10 +142,10 @@ static void bg_get_tile_info(int tile_index)
 	int code = (word & 0xff) | ((word & 0x4000) >> 6);
 	int color = (word & 0x3f00) >> 8;
 	SET_TILE_INFO(
-			1,
-			code,
-			color,
-			0);
+		1,
+		code,
+		color,
+		0);
 }
 
 static void tx_get_tile_info(int tile_index)
@@ -167,31 +159,28 @@ static void tx_get_tile_info(int tile_index)
 	 * the display (therefore using only the bottom 8 bits of tilemap RAM)
 	 * in case the Z8002 is not working.
 	 */
-	if (polepos_chacl == 0)
-	{
+	if (polepos_chacl == 0) {
 		code &= 0xff;
 		color = 0;
 	}
 
 	/* 128V input to the palette PROM */
-	if (tile_index >= 32*16) color |= 0x40;
+	if (tile_index >= 32 * 16) color |= 0x40;
 
 	SET_TILE_INFO(
-			0,
-			code,
-			color,
-			0);
+		0,
+		code,
+		color,
+		0);
 }
-
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( polepos )
+VIDEO_START(polepos)
 {
-	bg_tilemap = tilemap_create(bg_get_tile_info,tilemap_scan_cols,TILEMAP_OPAQUE,8,8,64,16);
-	tx_tilemap = tilemap_create(tx_get_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT_COLOR,8,8,32,32);
+	bg_tilemap = tilemap_create(bg_get_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8, 8, 64, 16);
+	tx_tilemap = tilemap_create(tx_get_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT_COLOR, 8, 8, 32, 32);
 
 	if (!bg_tilemap || !tx_tilemap)
 		return 1;
@@ -201,151 +190,138 @@ VIDEO_START( polepos )
 	return 0;
 }
 
-
-READ16_HANDLER( polepos_sprite16_r )
+READ16_HANDLER(polepos_sprite16_r)
 {
 	return polepos_sprite16_memory[offset];
 }
 
-WRITE16_HANDLER( polepos_sprite16_w )
+WRITE16_HANDLER(polepos_sprite16_w)
 {
 	COMBINE_DATA(&polepos_sprite16_memory[offset]);
 }
 
-READ8_HANDLER( polepos_sprite_r )
+READ8_HANDLER(polepos_sprite_r)
 {
 	return polepos_sprite16_memory[offset] & 0xff;
 }
 
-WRITE8_HANDLER( polepos_sprite_w )
+WRITE8_HANDLER(polepos_sprite_w)
 {
 	polepos_sprite16_memory[offset] = (polepos_sprite16_memory[offset] & 0xff00) | data;
 }
 
-
-READ16_HANDLER( polepos_road16_r )
+READ16_HANDLER(polepos_road16_r)
 {
 	return polepos_road16_memory[offset];
 }
 
-WRITE16_HANDLER( polepos_road16_w )
+WRITE16_HANDLER(polepos_road16_w)
 {
 	COMBINE_DATA(&polepos_road16_memory[offset]);
 }
 
-READ8_HANDLER( polepos_road_r )
+READ8_HANDLER(polepos_road_r)
 {
 	return polepos_road16_memory[offset] & 0xff;
 }
 
-WRITE8_HANDLER( polepos_road_w )
+WRITE8_HANDLER(polepos_road_w)
 {
 	polepos_road16_memory[offset] = (polepos_road16_memory[offset] & 0xff00) | data;
 }
 
-WRITE16_HANDLER( polepos_road16_vscroll_w )
+WRITE16_HANDLER(polepos_road16_vscroll_w)
 {
 	COMBINE_DATA(&road16_vscroll);
 }
 
-
-READ16_HANDLER( polepos_view16_r )
+READ16_HANDLER(polepos_view16_r)
 {
 	return polepos_view16_memory[offset];
 }
 
-WRITE16_HANDLER( polepos_view16_w )
+WRITE16_HANDLER(polepos_view16_w)
 {
 	UINT16 oldword = polepos_view16_memory[offset];
 	COMBINE_DATA(&polepos_view16_memory[offset]);
-	if (oldword != polepos_view16_memory[offset])
-	{
+	if (oldword != polepos_view16_memory[offset]) {
 		if (offset < 0x400)
-			tilemap_mark_tile_dirty(bg_tilemap,offset);
+			tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-READ8_HANDLER( polepos_view_r )
+READ8_HANDLER(polepos_view_r)
 {
 	return polepos_view16_memory[offset] & 0xff;
 }
 
-WRITE8_HANDLER( polepos_view_w )
+WRITE8_HANDLER(polepos_view_w)
 {
 	UINT16 oldword = polepos_view16_memory[offset];
 	polepos_view16_memory[offset] = (polepos_view16_memory[offset] & 0xff00) | data;
-	if (oldword != polepos_view16_memory[offset])
-	{
+	if (oldword != polepos_view16_memory[offset]) {
 		if (offset < 0x400)
-			tilemap_mark_tile_dirty(bg_tilemap,offset);
+			tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE16_HANDLER( polepos_view16_hscroll_w )
+WRITE16_HANDLER(polepos_view16_hscroll_w)
 {
 	static UINT16 scroll;
 
 	COMBINE_DATA(&scroll);
-	tilemap_set_scrollx(bg_tilemap,0,scroll);
+	tilemap_set_scrollx(bg_tilemap, 0, scroll);
 }
 
-WRITE8_HANDLER( polepos_chacl_w )
+WRITE8_HANDLER(polepos_chacl_w)
 {
-	if (polepos_chacl != (data & 1))
-	{
+	if (polepos_chacl != (data & 1)) {
 		polepos_chacl = data & 1;
 		tilemap_mark_all_tiles_dirty(tx_tilemap);
 	}
 }
 
-
-READ16_HANDLER( polepos_alpha16_r )
+READ16_HANDLER(polepos_alpha16_r)
 {
 	return polepos_alpha16_memory[offset];
 }
 
-WRITE16_HANDLER( polepos_alpha16_w )
+WRITE16_HANDLER(polepos_alpha16_w)
 {
 	UINT16 oldword = polepos_alpha16_memory[offset];
 	COMBINE_DATA(&polepos_alpha16_memory[offset]);
-	if (oldword != polepos_alpha16_memory[offset])
-	{
-		tilemap_mark_tile_dirty(tx_tilemap,offset);
+	if (oldword != polepos_alpha16_memory[offset]) {
+		tilemap_mark_tile_dirty(tx_tilemap, offset);
 	}
 }
 
-READ8_HANDLER( polepos_alpha_r )
+READ8_HANDLER(polepos_alpha_r)
 {
 	return polepos_alpha16_memory[offset] & 0xff;
 }
 
-WRITE8_HANDLER( polepos_alpha_w )
+WRITE8_HANDLER(polepos_alpha_w)
 {
 	UINT16 oldword = polepos_alpha16_memory[offset];
 	polepos_alpha16_memory[offset] = (polepos_alpha16_memory[offset] & 0xff00) | data;
-	if (oldword != polepos_alpha16_memory[offset])
-	{
-		tilemap_mark_tile_dirty(tx_tilemap,offset);
+	if (oldword != polepos_alpha16_memory[offset]) {
+		tilemap_mark_tile_dirty(tx_tilemap, offset);
 	}
 }
 
-
-
-static void draw_road(mame_bitmap *bitmap)
+static void draw_road(mame_bitmap* bitmap)
 {
-	const UINT8 *road_control = memory_region(REGION_GFX5);
-	const UINT8 *road_bits1 = memory_region(REGION_GFX5) + 0x2000;
-	const UINT8 *road_bits2 = memory_region(REGION_GFX5) + 0x4000;
+	const UINT8* road_control = memory_region(REGION_GFX5);
+	const UINT8* road_bits1 = memory_region(REGION_GFX5) + 0x2000;
+	const UINT8* road_bits2 = memory_region(REGION_GFX5) + 0x4000;
 	int x, y, i;
 
-
 	/* loop over the lower half of the screen */
-	for (y = 128; y < 256; y++)
-	{
+	for (y = 128; y < 256; y++) {
 		int xoffs, yoffs, xscroll, roadpal;
 		UINT8 scanline[256 + 8];
-		UINT8 *dest = scanline;
-		pen_t *colortable;
+		UINT8* dest = scanline;
+		pen_t* colortable;
 
 		/* first add the vertical position modifier and the vertical scroll */
 		yoffs = ((polepos_vertical_position_modifier[y] + road16_vscroll) >> 3) & 0x1ff;
@@ -365,20 +341,16 @@ static void draw_road(mame_bitmap *bitmap)
 		xoffs &= ~7;
 
 		/* loop over 8-pixel chunks */
-		for (x = 0; x < 256 / 8 + 1; x++, xoffs += 8)
-		{
+		for (x = 0; x < 256 / 8 + 1; x++, xoffs += 8) {
 			/* if the 0x200 bit of the xoffset is set, a special pin on the custom */
 			/* chip is set and the /CE and /OE for the road chips is disabled */
-			if (xoffs & 0x200)
-			{
+			if (xoffs & 0x200) {
 				/* in this case, it looks like we just fill with 0 */
 				for (i = 0; i < 8; i++)
 					*dest++ = 0;
 			}
-
 			/* otherwise, we clock in the bits and compute the road value */
-			else
-			{
+			else {
 				/* the road ROM offset comes from the current scanline and the X offset */
 				int romoffs = ((y & 0x07f) << 6) + ((xoffs & 0x1f8) >> 3);
 
@@ -392,9 +364,8 @@ static void draw_road(mame_bitmap *bitmap)
 				int carin = control >> 7;
 
 				/* draw this 8-pixel chunk */
-				for (i = 8; i > 0; i--)
-				{
-					int bits = BIT(bits1,i) + (BIT(bits2,i) << 1);
+				for (i = 8; i > 0; i--) {
+					int bits = BIT(bits1, i) + (BIT(bits2, i) << 1);
 					if (!carin && bits) bits++;
 					*dest++ = roadval & 0x3f;
 					roadval += bits;
@@ -407,66 +378,60 @@ static void draw_road(mame_bitmap *bitmap)
 	}
 }
 
-static void zoom_sprite( mame_bitmap *bitmap,int big,
-		unsigned int code,unsigned int color,int flipx,int sx,int sy,
-		int sizex,int sizey)
+static void zoom_sprite(mame_bitmap* bitmap, int big,
+	unsigned int code, unsigned int color, int flipx, int sx, int sy,
+	int sizex, int sizey)
 {
-	const gfx_element *gfx = Machine->gfx[big ? 3 : 2];
-	UINT8 *gfxdata = gfx->gfxdata + (code % gfx->total_elements) * gfx->char_modulo;
-	UINT8 *scaling_rom = memory_region(REGION_GFX6);
-	pen_t *colortable = gfx->colortable + color * gfx->color_granularity;
-	int x,y;
+	const gfx_element* gfx = Machine->gfx[big ? 3 : 2];
+	UINT8* gfxdata = gfx->gfxdata + (code % gfx->total_elements) * gfx->char_modulo;
+	UINT8* scaling_rom = memory_region(REGION_GFX6);
+	pen_t* colortable = gfx->colortable + color * gfx->color_granularity;
+	int x, y;
 
 	if (flipx) flipx = big ? 0x1f : 0x0f;
 
-	for (y = 0;y <= sizey;y++)
-	{
+	for (y = 0; y <= sizey; y++) {
 		int yy = (sy + y) & 0x1ff;
 
 		/* the following should be a reasonable reproduction of how the real hardware works */
-		if (yy >= 0x10 && yy < 0xf0)
-		{
+		if (yy >= 0x10 && yy < 0xf0) {
 			int dy = scaling_rom[(y << 6) + sizey] & 0x1f;
 			int xx = sx & 0x3ff;
 			int siz = 0;
 			int offs = 0;
-			UINT8 *src;
+			UINT8* src;
 
 			if (!big) dy >>= 1;
 			src = gfxdata + dy * gfx->line_modulo;
 
-			for (x = (big ? 0x40 : 0x20);x > 0;x--)
-			{
-				if (xx < 0x100)
-				{
-					int pen = colortable[src[offs/2 ^ flipx]];
+			for (x = (big ? 0x40 : 0x20); x > 0; x--) {
+				if (xx < 0x100) {
+					int pen = colortable[src[offs / 2 ^ flipx]];
 
 					if (pen != 0x1f)
-						plot_pixel(bitmap,xx,yy,pen);
+						plot_pixel(bitmap, xx, yy, pen);
 				}
 				offs++;
 
-				siz = siz+1+sizex;
-				if (siz & 0x40)
-				{
+				siz = siz + 1 + sizex;
+				if (siz & 0x40) {
 					siz &= 0x3f;
-					xx = (xx+1) & 0x3ff;
+					xx = (xx + 1) & 0x3ff;
 				}
 			}
 		}
 	}
 }
 
-static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	UINT16 *posmem = &polepos_sprite16_memory[0x380];
-	UINT16 *sizmem = &polepos_sprite16_memory[0x780];
+	UINT16* posmem = &polepos_sprite16_memory[0x380];
+	UINT16* sizmem = &polepos_sprite16_memory[0x780];
 	int i;
 
-	for (i = 0; i < 64; i++, posmem += 2, sizmem += 2)
-	{
+	for (i = 0; i < 64; i++, posmem += 2, sizmem += 2) {
 		int sx = (posmem[1] & 0x3ff) - 0x40 + 4;
-		int sy = 512 - (posmem[0] & 0x1ff) + 1;	/* sprites are buffered and delayed by one scanline */
+		int sy = 512 - (posmem[0] & 0x1ff) + 1; /* sprites are buffered and delayed by one scanline */
 		int sizex = (sizmem[1] & 0x3f00) >> 8;
 		int sizey = (sizmem[0] & 0x3f00) >> 8;
 		int code = sizmem[0] & 0x7f;
@@ -477,28 +442,27 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		if (sy >= 128) color |= 0x40;
 
 		zoom_sprite(bitmap, (sizmem[0] & 0x8000) ? 1 : 0,
-				 code,
-				 color,
-				 flipx,
-				 sx, sy,
-				 sizex,sizey);
+			code,
+			color,
+			flipx,
+			sx, sy,
+			sizex, sizey);
 	}
 }
 
-
-VIDEO_UPDATE( polepos )
+VIDEO_UPDATE(polepos)
 {
 	rectangle clip = *cliprect;
 	clip.max_y = 127;
-	tilemap_draw(bitmap,&clip,bg_tilemap,0,0);
+	tilemap_draw(bitmap, &clip, bg_tilemap, 0, 0);
 	draw_road(bitmap);
-	draw_sprites(bitmap,cliprect);
-	tilemap_draw(bitmap,cliprect,tx_tilemap,0,0);
+	draw_sprites(bitmap, cliprect);
+	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
 /* following code should be enabled only in a debug build */
 /* original arcade doesn't work in this way */
 #ifdef MAME_DEBUG
 	{
-		int in = readinputport( 0 );
+		int in = readinputport(0);
 		static int lastin;
 
 		if ((in ^ lastin) & polepos_gear_bit)
@@ -508,3 +472,4 @@ VIDEO_UPDATE( polepos )
 	}
 #endif
 }
+

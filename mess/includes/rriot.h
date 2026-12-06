@@ -77,7 +77,6 @@
  * extract the positions from the dump
  */
 
-
 /*
  * mos 6532
  * chip also contains 128 bytes ram (own chip select line)
@@ -85,8 +84,8 @@
  * separate irq output
  * some significant differences, so unique component
  */
- 
-#define MAX_RRIOTS   4
+
+#define MAX_RRIOTS 4
 
 typedef struct {
 	int baseclock;
@@ -98,40 +97,41 @@ typedef struct {
 } RRIOT_CONFIG;
 
 /* This has to be called from a driver at startup */
-void rriot_init(int nr, RRIOT_CONFIG *riot);
-	
+void rriot_init(int nr, RRIOT_CONFIG* riot);
+
 int rriot_r(int chip, int offs);
 void rriot_w(int chip, int offs, int data);
 
 void rriot_reset(int nr);
 
- READ8_HANDLER  ( rriot_0_r );
-WRITE8_HANDLER ( rriot_0_w );
- READ8_HANDLER  ( rriot_1_r );
-WRITE8_HANDLER ( rriot_1_w );
- READ8_HANDLER  ( rriot_2_r );
-WRITE8_HANDLER ( rriot_2_w );
- READ8_HANDLER  ( rriot_3_r );
-WRITE8_HANDLER ( rriot_3_w );
+READ8_HANDLER(rriot_0_r);
+WRITE8_HANDLER(rriot_0_w);
+READ8_HANDLER(rriot_1_r);
+WRITE8_HANDLER(rriot_1_w);
+READ8_HANDLER(rriot_2_r);
+WRITE8_HANDLER(rriot_2_w);
+READ8_HANDLER(rriot_3_r);
+WRITE8_HANDLER(rriot_3_w);
 
- READ8_HANDLER( rriot_0_a_r );
- READ8_HANDLER( rriot_1_a_r );
- READ8_HANDLER( rriot_2_a_r );
- READ8_HANDLER( rriot_3_a_r );
+READ8_HANDLER(rriot_0_a_r);
+READ8_HANDLER(rriot_1_a_r);
+READ8_HANDLER(rriot_2_a_r);
+READ8_HANDLER(rriot_3_a_r);
 
-WRITE8_HANDLER( rriot_0_a_w );
-WRITE8_HANDLER( rriot_1_a_w );
-WRITE8_HANDLER( rriot_2_a_w );
-WRITE8_HANDLER( rriot_3_a_w );
+WRITE8_HANDLER(rriot_0_a_w);
+WRITE8_HANDLER(rriot_1_a_w);
+WRITE8_HANDLER(rriot_2_a_w);
+WRITE8_HANDLER(rriot_3_a_w);
 
- READ8_HANDLER( rriot_0_b_r );
- READ8_HANDLER( rriot_1_b_r );
- READ8_HANDLER( rriot_2_b_r );
- READ8_HANDLER( rriot_3_b_r );
+READ8_HANDLER(rriot_0_b_r);
+READ8_HANDLER(rriot_1_b_r);
+READ8_HANDLER(rriot_2_b_r);
+READ8_HANDLER(rriot_3_b_r);
 
-WRITE8_HANDLER( rriot_0_b_w );
-WRITE8_HANDLER( rriot_1_b_w );
-WRITE8_HANDLER( rriot_2_b_w );
-WRITE8_HANDLER( rriot_3_b_w );
+WRITE8_HANDLER(rriot_0_b_w);
+WRITE8_HANDLER(rriot_1_b_w);
+WRITE8_HANDLER(rriot_2_b_w);
+WRITE8_HANDLER(rriot_3_b_w);
 
 #endif
+

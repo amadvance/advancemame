@@ -27,26 +27,23 @@ void print_game_ramoptions(FILE* out, const game_driver* game);
 /**
  * Print a free format string
  */
-static const char *normalize_string(const char* s)
+static const char* normalize_string(const char* s)
 {
 	static char buffer[1024];
-	char *d = &buffer[0];
+	char* d = &buffer[0];
 
-	if (s)
-	{
-		while (*s)
-		{
-			switch (*s)
-			{
-				case '\"' : d += sprintf(d, "&quot;"); break;
-				case '&'  : d += sprintf(d, "&amp;"); break;
-				case '<'  : d += sprintf(d, "&lt;"); break;
-				case '>'  : d += sprintf(d, "&gt;"); break;
-				default:
-					if (*s>=' ' && *s<='~')
-						*d++ = *s;
-					else
-						d += sprintf(d, "&#%d;", (unsigned)(unsigned char)*s);
+	if (s) {
+		while (*s) {
+			switch (*s) {
+			case '\"' : d += sprintf(d, "&quot;"); break;
+			case '&'  : d += sprintf(d, "&amp;"); break;
+			case '<'  : d += sprintf(d, "&lt;"); break;
+			case '>'  : d += sprintf(d, "&gt;"); break;
+			default :
+				if (*s >= ' ' && *s <= '~')
+					*d++ = *s;
+				else
+					d += sprintf(d, "&#%d;", (unsigned)(unsigned char)*s);
 			}
 			++s;
 		}
@@ -55,23 +52,20 @@ static const char *normalize_string(const char* s)
 	return buffer;
 }
 
-static void print_free_string(FILE *out, const char* s)
+static void print_free_string(FILE* out, const char* s)
 {
-	if (s)
-	{
-		while (*s)
-		{
-			switch (*s)
-			{
-				case '\"' : fprintf(out, "&quot;"); break;
-				case '&'  : fprintf(out, "&amp;"); break;
-				case '<'  : fprintf(out, "&lt;"); break;
-				case '>'  : fprintf(out, "&gt;"); break;
-				default:
-					if (*s>=' ' && *s<='~')
-						fprintf(out, "%c", *s);
-					else
-						fprintf(out, "&#%d;", (unsigned)(unsigned char)*s);
+	if (s) {
+		while (*s) {
+			switch (*s) {
+			case '\"' : fprintf(out, "&quot;"); break;
+			case '&'  : fprintf(out, "&amp;"); break;
+			case '<'  : fprintf(out, "&lt;"); break;
+			case '>'  : fprintf(out, "&gt;"); break;
+			default :
+				if (*s >= ' ' && *s <= '~')
+					fprintf(out, "%c", *s);
+				else
+					fprintf(out, "&#%d;", (unsigned)(unsigned char)*s);
 			}
 			++s;
 		}
@@ -86,10 +80,8 @@ static void print_game_switch(FILE* out, const game_driver* game)
 
 	input = input_port_allocate(game->construct_ipt, NULL);
 
-	while (input->type != IPT_END)
-	{
-		if (input->type==IPT_DIPSWITCH_NAME)
-		{
+	while (input->type != IPT_END) {
+		if (input->type == IPT_DIPSWITCH_NAME) {
 			int def = input->default_value;
 
 			fprintf(out, "\t\t<dipswitch");
@@ -99,8 +91,7 @@ static void print_game_switch(FILE* out, const game_driver* game)
 
 			fprintf(out, ">\n");
 
-			while (input->type==IPT_DIPSWITCH_SETTING)
-			{
+			while (input->type == IPT_DIPSWITCH_SETTING) {
 				fprintf(out, "\t\t\t<dipvalue");
 				fprintf(out, " name=\"%s\"", normalize_string(input->name));
 				if (def == input->default_value)
@@ -112,8 +103,7 @@ static void print_game_switch(FILE* out, const game_driver* game)
 			}
 
 			fprintf(out, "\t\t</dipswitch>\n");
-		}
-		else
+		} else
 			++input;
 	}
 
@@ -134,183 +124,177 @@ static void print_game_input(FILE* out, const game_driver* game)
 
 	input = input_port_allocate(game->construct_ipt, NULL);
 
-	while (input->type != IPT_END)
-	{
-		if (nplayer < input->player+1)
-			nplayer = input->player+1;
+	while (input->type != IPT_END) {
+		if (nplayer < input->player + 1)
+			nplayer = input->player + 1;
 
-		switch (input->type)
-		{
-			case IPT_JOYSTICK_LEFT:
-			case IPT_JOYSTICK_RIGHT:
+		switch (input->type) {
+		case IPT_JOYSTICK_LEFT :
+		case IPT_JOYSTICK_RIGHT :
 
-				/* if control not defined, start it off as horizontal 2-way */
-				if (!control)
-					control = "joy2way";
-				else if (strcmp(control,"joy2way") == 0)
-					;
-				/* if already defined as vertical, make it 4 or 8 way */
-				else if (strcmp(control,"vjoy2way") == 0)
-				{
-					if (input->four_way)
-						control = "joy4way";
-					else
-						control = "joy8way";
-				}
-				break;
+			/* if control not defined, start it off as horizontal 2-way */
+			if (!control)
+				control = "joy2way";
+			else if (strcmp(control, "joy2way") == 0)
+				;
+			/* if already defined as vertical, make it 4 or 8 way */
+			else if (strcmp(control, "vjoy2way") == 0) {
+				if (input->four_way)
+					control = "joy4way";
+				else
+					control = "joy8way";
+			}
+			break;
 
-			case IPT_JOYSTICK_UP:
-			case IPT_JOYSTICK_DOWN:
+		case IPT_JOYSTICK_UP :
+		case IPT_JOYSTICK_DOWN :
 
-				/* if control not defined, start it off as vertical 2-way */
-				if (!control)
-					control= "vjoy2way";
-				else if (strcmp(control,"vjoy2way") == 0)
-					;
-				/* if already defined as horiz, make it 4 or 8way */
-				else if (strcmp(control,"joy2way")==0)
-				{
-					if (input->four_way)
-						control = "joy4way";
-					else
-						control = "joy8way";
-				}
-				break;
+			/* if control not defined, start it off as vertical 2-way */
+			if (!control)
+				control = "vjoy2way";
+			else if (strcmp(control, "vjoy2way") == 0)
+				;
+			/* if already defined as horiz, make it 4 or 8way */
+			else if (strcmp(control, "joy2way") == 0) {
+				if (input->four_way)
+					control = "joy4way";
+				else
+					control = "joy8way";
+			}
+			break;
 
-			case IPT_JOYSTICKRIGHT_UP:
-			case IPT_JOYSTICKRIGHT_DOWN:
-			case IPT_JOYSTICKLEFT_UP:
-			case IPT_JOYSTICKLEFT_DOWN:
+		case IPT_JOYSTICKRIGHT_UP :
+		case IPT_JOYSTICKRIGHT_DOWN :
+		case IPT_JOYSTICKLEFT_UP :
+		case IPT_JOYSTICKLEFT_DOWN :
 
-				/* if control not defined, start it off as vertical 2way */
-				if (!control)
-					control= "vdoublejoy2way";
-				else if (strcmp(control,"vdoublejoy2way") == 0)
-					;
-				/* if already defined as horiz, make it 4 or 8 way */
-				else if (strcmp(control,"doublejoy2way") == 0)
-				{
-					if (input->four_way)
-						control = "doublejoy4way";
-					else
-						control = "doublejoy8way";
-				}
-				break;
+			/* if control not defined, start it off as vertical 2way */
+			if (!control)
+				control = "vdoublejoy2way";
+			else if (strcmp(control, "vdoublejoy2way") == 0)
+				;
+			/* if already defined as horiz, make it 4 or 8 way */
+			else if (strcmp(control, "doublejoy2way") == 0) {
+				if (input->four_way)
+					control = "doublejoy4way";
+				else
+					control = "doublejoy8way";
+			}
+			break;
 
-			case IPT_JOYSTICKRIGHT_LEFT:
-			case IPT_JOYSTICKRIGHT_RIGHT:
-			case IPT_JOYSTICKLEFT_LEFT:
-			case IPT_JOYSTICKLEFT_RIGHT:
+		case IPT_JOYSTICKRIGHT_LEFT :
+		case IPT_JOYSTICKRIGHT_RIGHT :
+		case IPT_JOYSTICKLEFT_LEFT :
+		case IPT_JOYSTICKLEFT_RIGHT :
 
-				/* if control not defined, start it off as horiz 2-way */
-				if (!control)
-					control="doublejoy2way";
-				else if (strcmp(control,"doublejoy2way") == 0)
-					;
-				/* if already defined as vertical, make it 4 or 8 way */
-				else if (strcmp(control,"vdoublejoy2way") == 0)
-				{
-					if (input->four_way)
-						control = "doublejoy4way";
-					else
-						control = "doublejoy8way";
-				}
-				break;
+			/* if control not defined, start it off as horiz 2-way */
+			if (!control)
+				control = "doublejoy2way";
+			else if (strcmp(control, "doublejoy2way") == 0)
+				;
+			/* if already defined as vertical, make it 4 or 8 way */
+			else if (strcmp(control, "vdoublejoy2way") == 0) {
+				if (input->four_way)
+					control = "doublejoy4way";
+				else
+					control = "doublejoy8way";
+			}
+			break;
 
-			case IPT_BUTTON1:
-				if (nbutton<1) nbutton = 1;
-				break;
-			case IPT_BUTTON2:
-				if (nbutton<2) nbutton = 2;
-				break;
-			case IPT_BUTTON3:
-				if (nbutton<3) nbutton = 3;
-				break;
-			case IPT_BUTTON4:
-				if (nbutton<4) nbutton = 4;
-				break;
-			case IPT_BUTTON5:
-				if (nbutton<5) nbutton = 5;
-				break;
-			case IPT_BUTTON6:
-				if (nbutton<6) nbutton = 6;
-				break;
-			case IPT_BUTTON7:
-				if (nbutton<7) nbutton = 7;
-				break;
-			case IPT_BUTTON8:
-				if (nbutton<8) nbutton = 8;
-				break;
-			case IPT_BUTTON9:
-				if (nbutton<9) nbutton = 9;
-				break;
-			case IPT_BUTTON10:
-				if (nbutton<10) nbutton = 10;
-				break;
-			case IPT_PADDLE:
-				control = "paddle";
-				break;
-			case IPT_DIAL:
-				control = "dial";
-				break;
-			case IPT_TRACKBALL_X:
-			case IPT_TRACKBALL_Y:
-				control = "trackball";
-				break;
-			case IPT_AD_STICK_X:
-			case IPT_AD_STICK_Y:
-				control = "stick";
-				break;
-			case IPT_LIGHTGUN_X:
-			case IPT_LIGHTGUN_Y:
-				control = "lightgun";
-				break;
-			case IPT_COIN1:
-				if (ncoin < 1) ncoin = 1;
-				break;
-			case IPT_COIN2:
-				if (ncoin < 2) ncoin = 2;
-				break;
-			case IPT_COIN3:
-				if (ncoin < 3) ncoin = 3;
-				break;
-			case IPT_COIN4:
-				if (ncoin < 4) ncoin = 4;
-				break;
-			case IPT_COIN5:
-				if (ncoin < 5) ncoin = 5;
-				break;
-			case IPT_COIN6:
-				if (ncoin < 6) ncoin = 6;
-				break;
-			case IPT_COIN7:
-				if (ncoin < 7) ncoin = 7;
-				break;
-			case IPT_COIN8:
-				if (ncoin < 8) ncoin = 8;
-				break;
-			case IPT_SERVICE :
-				service = "yes";
-				break;
-			case IPT_TILT :
-				tilt = "yes";
-				break;
+		case IPT_BUTTON1 :
+			if (nbutton < 1) nbutton = 1;
+			break;
+		case IPT_BUTTON2 :
+			if (nbutton < 2) nbutton = 2;
+			break;
+		case IPT_BUTTON3 :
+			if (nbutton < 3) nbutton = 3;
+			break;
+		case IPT_BUTTON4 :
+			if (nbutton < 4) nbutton = 4;
+			break;
+		case IPT_BUTTON5 :
+			if (nbutton < 5) nbutton = 5;
+			break;
+		case IPT_BUTTON6 :
+			if (nbutton < 6) nbutton = 6;
+			break;
+		case IPT_BUTTON7 :
+			if (nbutton < 7) nbutton = 7;
+			break;
+		case IPT_BUTTON8 :
+			if (nbutton < 8) nbutton = 8;
+			break;
+		case IPT_BUTTON9 :
+			if (nbutton < 9) nbutton = 9;
+			break;
+		case IPT_BUTTON10 :
+			if (nbutton < 10) nbutton = 10;
+			break;
+		case IPT_PADDLE :
+			control = "paddle";
+			break;
+		case IPT_DIAL :
+			control = "dial";
+			break;
+		case IPT_TRACKBALL_X :
+		case IPT_TRACKBALL_Y :
+			control = "trackball";
+			break;
+		case IPT_AD_STICK_X :
+		case IPT_AD_STICK_Y :
+			control = "stick";
+			break;
+		case IPT_LIGHTGUN_X :
+		case IPT_LIGHTGUN_Y :
+			control = "lightgun";
+			break;
+		case IPT_COIN1 :
+			if (ncoin < 1) ncoin = 1;
+			break;
+		case IPT_COIN2 :
+			if (ncoin < 2) ncoin = 2;
+			break;
+		case IPT_COIN3 :
+			if (ncoin < 3) ncoin = 3;
+			break;
+		case IPT_COIN4 :
+			if (ncoin < 4) ncoin = 4;
+			break;
+		case IPT_COIN5 :
+			if (ncoin < 5) ncoin = 5;
+			break;
+		case IPT_COIN6 :
+			if (ncoin < 6) ncoin = 6;
+			break;
+		case IPT_COIN7 :
+			if (ncoin < 7) ncoin = 7;
+			break;
+		case IPT_COIN8 :
+			if (ncoin < 8) ncoin = 8;
+			break;
+		case IPT_SERVICE :
+			service = "yes";
+			break;
+		case IPT_TILT :
+			tilt = "yes";
+			break;
 		}
 		++input;
 	}
 
 	fprintf(out, "\t\t<input");
-	fprintf(out, " players=\"%d\"", nplayer );
+	fprintf(out, " players=\"%d\"", nplayer);
 	if (control)
-		fprintf(out, " control=\"%s\"", normalize_string(control) );
+		fprintf(out, " control=\"%s\"", normalize_string(control));
 	if (nbutton)
-		fprintf(out, " buttons=\"%d\"", nbutton );
+		fprintf(out, " buttons=\"%d\"", nbutton);
 	if (ncoin)
-		fprintf(out, " coins=\"%d\"", ncoin );
+		fprintf(out, " coins=\"%d\"", ncoin);
 	if (service)
-		fprintf(out, " service=\"%s\"", normalize_string(service) );
+		fprintf(out, " service=\"%s\"", normalize_string(service));
 	if (tilt)
-		fprintf(out, " tilt=\"%s\"", normalize_string(tilt) );
+		fprintf(out, " tilt=\"%s\"", normalize_string(tilt));
 	fprintf(out, "/>\n");
 
 	end_resource_tracking();
@@ -318,18 +302,16 @@ static void print_game_input(FILE* out, const game_driver* game)
 
 static void print_game_bios(FILE* out, const game_driver* game)
 {
-	const bios_entry *thisbios;
-	const char *default_bios = NULL;
-	const rom_entry *romp;
+	const bios_entry* thisbios;
+	const char* default_bios = NULL;
+	const rom_entry* romp;
 
-	if(!game->bios)
+	if (!game->bios)
 		return;
 
 	/* Look for ROM_BIOS_DEFAULT in game's rom entries */
-	for (romp = game->rom; romp && !ROMENTRY_ISEND(romp); romp++)
-	{
-		if (ROMENTRY_ISBIOS_DEFAULT(romp))
-		{
+	for (romp = game->rom; romp && !ROMENTRY_ISEND(romp); romp++) {
+		if (ROMENTRY_ISBIOS_DEFAULT(romp)) {
 			default_bios = ROM_GETDEFAULTBIOS(romp);
 			break;
 		}
@@ -338,8 +320,7 @@ static void print_game_bios(FILE* out, const game_driver* game)
 	thisbios = game->bios;
 
 	/* Match against bios short names */
-	while(!BIOSENTRY_ISEND(thisbios))
-	{
+	while (!BIOSENTRY_ISEND(thisbios)) {
 		fprintf(out, "\t\t<biosset");
 
 		if (thisbios->_name)
@@ -357,9 +338,9 @@ static void print_game_bios(FILE* out, const game_driver* game)
 
 static void print_game_rom(FILE* out, int bare, const game_driver* game)
 {
-	const rom_entry *region, *rom, *chunk;
-	const rom_entry *pregion, *prom, *fprom=NULL;
-	const game_driver *clone_of;
+	const rom_entry* region, * rom, * chunk;
+	const rom_entry* pregion, * prom, * fprom = NULL;
+	const game_driver* clone_of;
 	unsigned rom_bare_size = 0;
 	int pass;
 
@@ -369,165 +350,150 @@ static void print_game_rom(FILE* out, int bare, const game_driver* game)
 	clone_of = driver_get_clone(game);
 	/* The DTD requires all ROMs before disks, independent of region order. */
 	for (pass = 0; pass < 2; ++pass)
-	for (region = rom_first_region(game); region; region = rom_next_region(region))
-		if ((ROMREGION_ISDISKDATA(region) != 0) == pass)
-		for (rom = rom_first_file(region); rom; rom = rom_next_file(rom))
-		{
-			int offset, length, in_parent, is_disk, is_bios, found_bios, i;
-			char name[100], bios_name[100];
+		for (region = rom_first_region(game); region; region = rom_next_region(region))
+			if ((ROMREGION_ISDISKDATA(region) != 0) == pass)
+				for (rom = rom_first_file(region); rom; rom = rom_next_file(rom)) {
+					int offset, length, in_parent, is_disk, is_bios, found_bios, i;
+					char name[100], bios_name[100];
 
-			if (rom_archive_bios(region, rom))
-				continue;
+					if (rom_archive_bios(region, rom))
+						continue;
 
-			strcpy(name,ROM_GETNAME(rom));
-			offset = ROM_GETOFFSET(rom);
-			is_disk = ROMREGION_ISDISKDATA(region);
-			is_bios = ROM_GETBIOSFLAGS(rom);
+					strcpy(name, ROM_GETNAME(rom));
+					offset = ROM_GETOFFSET(rom);
+					is_disk = ROMREGION_ISDISKDATA(region);
+					is_bios = ROM_GETBIOSFLAGS(rom);
 
-			in_parent = 0;
-			length = 0;
-			for (chunk = rom_first_chunk(rom); chunk; chunk = rom_next_chunk(chunk))
-				length += ROM_GETLENGTH(chunk);
+					in_parent = 0;
+					length = 0;
+					for (chunk = rom_first_chunk(rom); chunk; chunk = rom_next_chunk(chunk))
+						length += ROM_GETLENGTH(chunk);
 
-			if (!ROM_NOGOODDUMP(rom) && clone_of)
-			{
-				fprom=NULL;
-				for (pregion = rom_first_region(clone_of); pregion; pregion = rom_next_region(pregion))
-					for (prom = rom_first_file(pregion); prom; prom = rom_next_file(prom))
-						if (!rom_archive_bios(pregion, prom) && hash_data_is_equal(ROM_GETHASHDATA(rom), ROM_GETHASHDATA(prom), 0))
-						{
-							if (!fprom || !strcmp(ROM_GETNAME(prom), name))
-								fprom=prom;
-							in_parent = 1;
+					if (!ROM_NOGOODDUMP(rom) && clone_of) {
+						fprom = NULL;
+						for (pregion = rom_first_region(clone_of); pregion; pregion = rom_next_region(pregion))
+							for (prom = rom_first_file(pregion); prom; prom = rom_next_file(prom))
+								if (!rom_archive_bios(pregion, prom) && hash_data_is_equal(ROM_GETHASHDATA(rom), ROM_GETHASHDATA(prom), 0)) {
+									if (!fprom || !strcmp(ROM_GETNAME(prom), name))
+										fprom = prom;
+									in_parent = 1;
+								}
+					}
+
+					if (bare && in_parent) {
+						continue;
+					}
+
+					found_bios = 0;
+					if (!is_disk && is_bios && game->bios) {
+						const bios_entry* thisbios = game->bios;
+
+						/* Match against bios short names */
+						while (!found_bios && !BIOSENTRY_ISEND(thisbios)) {
+							if ((is_bios - 1) == thisbios->value) { /* Note '-1' */
+								strcpy(bios_name, thisbios->_name);
+								found_bios = 1;
+							}
+
+							thisbios++;
 						}
-			}
-
-			if (bare && in_parent) {
-				continue;
-			}
-
-			found_bios = 0;
-			if(!is_disk && is_bios && game->bios)
-			{
-				const bios_entry *thisbios = game->bios;
-
-				/* Match against bios short names */
-				while(!found_bios && !BIOSENTRY_ISEND(thisbios) )
-				{
-					if((is_bios-1) == thisbios->value) /* Note '-1' */
-					{
-						strcpy(bios_name,thisbios->_name);
-						found_bios = 1;
 					}
 
-					thisbios++;
-				}
-			}
+					if (bare) {
+						/* the frontend tells if a game is missing only from the files it must find, */
+						/* so the not dumped and optional files are left out, and the disks keep */
+						/* their name because they are searched as separate .chd files */
+						if (ROM_NOGOODDUMP(rom) || ROM_ISOPTIONAL(rom))
+							continue;
+						if (is_disk)
+							fprintf(out, "\t\t<disk name=\"%s\"/>\n", normalize_string(name));
+						else
+							rom_bare_size += length;
+						continue;
+					}
 
+					if (!is_disk)
+						fprintf(out, "\t\t<rom");
+					else
+						fprintf(out, "\t\t<disk");
 
-			if (bare) {
-				/* the frontend tells if a game is missing only from the files it must find, */
-				/* so the not dumped and optional files are left out, and the disks keep */
-				/* their name because they are searched as separate .chd files */
-				if (ROM_NOGOODDUMP(rom) || ROM_ISOPTIONAL(rom))
-					continue;
-				if (is_disk)
-					fprintf(out, "\t\t<disk name=\"%s\"/>\n", normalize_string(name));
-				else
-					rom_bare_size += length;
-				continue;
-			}
+					if (*name)
+						fprintf(out, " name=\"%s\"", normalize_string(name));
+					if (in_parent)
+						fprintf(out, " merge=\"%s\"", normalize_string(ROM_GETNAME(fprom)));
+					if (!is_disk && found_bios)
+						fprintf(out, " bios=\"%s\"", normalize_string(bios_name));
+					if (!is_disk) {
+						fprintf(out, " size=\"%d\"", length);
+					}
 
-			if (!is_disk)
-				fprintf(out, "\t\t<rom");
-			else
-				fprintf(out, "\t\t<disk");
+					/* dump checksum information only if there is a known dump */
+					if (!hash_data_has_info(ROM_GETHASHDATA(rom), HASH_INFO_NO_DUMP)) {
+						for (i = 0; i < HASH_NUM_FUNCTIONS; i++) {
+							int func = 1 << i;
+							const char* func_name = hash_function_name(func);
+							char checksum[1000];
 
-			if (*name)
-				fprintf(out, " name=\"%s\"", normalize_string(name));
-			if (in_parent)
-				fprintf(out, " merge=\"%s\"", normalize_string(ROM_GETNAME(fprom)));
-			if (!is_disk && found_bios)
-				fprintf(out, " bios=\"%s\"", normalize_string(bios_name));
-			if (!is_disk)
-			{
-				fprintf(out, " size=\"%d\"", length);
-			}
+							if (hash_data_extract_printable_checksum(ROM_GETHASHDATA(rom), func, checksum)) {
+								fprintf(out, " %s=\"%s\"", func_name, checksum);
+							}
+						}
+					}
 
-			/* dump checksum information only if there is a known dump */
-			if (!hash_data_has_info(ROM_GETHASHDATA(rom), HASH_INFO_NO_DUMP))
-			{
-				for (i=0;i<HASH_NUM_FUNCTIONS;i++)
-				{
-					int func = 1<<i;
-					const char* func_name = hash_function_name(func);
-					char checksum[1000];
+					switch (ROMREGION_GETTYPE(region)) {
+					case REGION_CPU1 : fprintf(out, " region=\"cpu1\""); break;
+					case REGION_CPU2 : fprintf(out, " region=\"cpu2\""); break;
+					case REGION_CPU3 : fprintf(out, " region=\"cpu3\""); break;
+					case REGION_CPU4 : fprintf(out, " region=\"cpu4\""); break;
+					case REGION_CPU5 : fprintf(out, " region=\"cpu5\""); break;
+					case REGION_CPU6 : fprintf(out, " region=\"cpu6\""); break;
+					case REGION_CPU7 : fprintf(out, " region=\"cpu7\""); break;
+					case REGION_CPU8 : fprintf(out, " region=\"cpu8\""); break;
+					case REGION_GFX1 : fprintf(out, " region=\"gfx1\""); break;
+					case REGION_GFX2 : fprintf(out, " region=\"gfx2\""); break;
+					case REGION_GFX3 : fprintf(out, " region=\"gfx3\""); break;
+					case REGION_GFX4 : fprintf(out, " region=\"gfx4\""); break;
+					case REGION_GFX5 : fprintf(out, " region=\"gfx5\""); break;
+					case REGION_GFX6 : fprintf(out, " region=\"gfx6\""); break;
+					case REGION_GFX7 : fprintf(out, " region=\"gfx7\""); break;
+					case REGION_GFX8 : fprintf(out, " region=\"gfx8\""); break;
+					case REGION_PROMS : fprintf(out, " region=\"proms\""); break;
+					case REGION_SOUND1 : fprintf(out, " region=\"sound1\""); break;
+					case REGION_SOUND2 : fprintf(out, " region=\"sound2\""); break;
+					case REGION_SOUND3 : fprintf(out, " region=\"sound3\""); break;
+					case REGION_SOUND4 : fprintf(out, " region=\"sound4\""); break;
+					case REGION_SOUND5 : fprintf(out, " region=\"sound5\""); break;
+					case REGION_SOUND6 : fprintf(out, " region=\"sound6\""); break;
+					case REGION_SOUND7 : fprintf(out, " region=\"sound7\""); break;
+					case REGION_SOUND8 : fprintf(out, " region=\"sound8\""); break;
+					case REGION_USER1 : fprintf(out, " region=\"user1\""); break;
+					case REGION_USER2 : fprintf(out, " region=\"user2\""); break;
+					case REGION_USER3 : fprintf(out, " region=\"user3\""); break;
+					case REGION_USER4 : fprintf(out, " region=\"user4\""); break;
+					case REGION_USER5 : fprintf(out, " region=\"user5\""); break;
+					case REGION_USER6 : fprintf(out, " region=\"user6\""); break;
+					case REGION_USER7 : fprintf(out, " region=\"user7\""); break;
+					case REGION_USER8 : fprintf(out, " region=\"user8\""); break;
+					case REGION_DISKS : fprintf(out, " region=\"disks\""); break;
+					default : fprintf(out, " region=\"0x%x\"", ROMREGION_GETTYPE(region));
+					}
 
-					if (hash_data_extract_printable_checksum(ROM_GETHASHDATA(rom), func, checksum))
-					{
-						fprintf(out, " %s=\"%s\"", func_name, checksum);
+					if (hash_data_has_info(ROM_GETHASHDATA(rom), HASH_INFO_NO_DUMP))
+						fprintf(out, " status=\"nodump\"");
+					if (hash_data_has_info(ROM_GETHASHDATA(rom), HASH_INFO_BAD_DUMP))
+						fprintf(out, " status=\"baddump\"");
+
+					if (!is_disk) {
+						if (ROMREGION_GETFLAGS(region) & ROMREGION_DISPOSE)
+							fprintf(out, " dispose=\"yes\"");
+
+						fprintf(out, " offset=\"%x\"", offset);
+						fprintf(out, "/>\n");
+					} else {
+						fprintf(out, " index=\"%x\"", DISK_GETINDEX(rom));
+						fprintf(out, "/>\n");
 					}
 				}
-			}
-
-			switch (ROMREGION_GETTYPE(region))
-			{
-				case REGION_CPU1: fprintf(out, " region=\"cpu1\""); break;
-				case REGION_CPU2: fprintf(out, " region=\"cpu2\""); break;
-				case REGION_CPU3: fprintf(out, " region=\"cpu3\""); break;
-				case REGION_CPU4: fprintf(out, " region=\"cpu4\""); break;
-				case REGION_CPU5: fprintf(out, " region=\"cpu5\""); break;
-				case REGION_CPU6: fprintf(out, " region=\"cpu6\""); break;
-				case REGION_CPU7: fprintf(out, " region=\"cpu7\""); break;
-				case REGION_CPU8: fprintf(out, " region=\"cpu8\""); break;
-				case REGION_GFX1: fprintf(out, " region=\"gfx1\""); break;
-				case REGION_GFX2: fprintf(out, " region=\"gfx2\""); break;
-				case REGION_GFX3: fprintf(out, " region=\"gfx3\""); break;
-				case REGION_GFX4: fprintf(out, " region=\"gfx4\""); break;
-				case REGION_GFX5: fprintf(out, " region=\"gfx5\""); break;
-				case REGION_GFX6: fprintf(out, " region=\"gfx6\""); break;
-				case REGION_GFX7: fprintf(out, " region=\"gfx7\""); break;
-				case REGION_GFX8: fprintf(out, " region=\"gfx8\""); break;
-				case REGION_PROMS: fprintf(out, " region=\"proms\""); break;
-				case REGION_SOUND1: fprintf(out, " region=\"sound1\""); break;
-				case REGION_SOUND2: fprintf(out, " region=\"sound2\""); break;
-				case REGION_SOUND3: fprintf(out, " region=\"sound3\""); break;
-				case REGION_SOUND4: fprintf(out, " region=\"sound4\""); break;
-				case REGION_SOUND5: fprintf(out, " region=\"sound5\""); break;
-				case REGION_SOUND6: fprintf(out, " region=\"sound6\""); break;
-				case REGION_SOUND7: fprintf(out, " region=\"sound7\""); break;
-				case REGION_SOUND8: fprintf(out, " region=\"sound8\""); break;
-				case REGION_USER1: fprintf(out, " region=\"user1\""); break;
-				case REGION_USER2: fprintf(out, " region=\"user2\""); break;
-				case REGION_USER3: fprintf(out, " region=\"user3\""); break;
-				case REGION_USER4: fprintf(out, " region=\"user4\""); break;
-				case REGION_USER5: fprintf(out, " region=\"user5\""); break;
-				case REGION_USER6: fprintf(out, " region=\"user6\""); break;
-				case REGION_USER7: fprintf(out, " region=\"user7\""); break;
-				case REGION_USER8: fprintf(out, " region=\"user8\""); break;
-				case REGION_DISKS: fprintf(out, " region=\"disks\""); break;
-				default: fprintf(out, " region=\"0x%x\"", ROMREGION_GETTYPE(region));
-		}
-
-		if (hash_data_has_info(ROM_GETHASHDATA(rom), HASH_INFO_NO_DUMP))
-			fprintf(out, " status=\"nodump\"");
-		if (hash_data_has_info(ROM_GETHASHDATA(rom), HASH_INFO_BAD_DUMP))
-			fprintf(out, " status=\"baddump\"");
-
-		if (!is_disk)
-		{
-			if (ROMREGION_GETFLAGS(region) & ROMREGION_DISPOSE)
-				fprintf(out, " dispose=\"yes\"");
-
-			fprintf(out, " offset=\"%x\"", offset);
-			fprintf(out, "/>\n");
-		}
-		else
-		{
-			fprintf(out, " index=\"%x\"", DISK_GETINDEX(rom));
-			fprintf(out, "/>\n");
-		}
-	}
 
 	if (bare && rom_bare_size) {
 		fprintf(out, "\t\t<rom size=\"%u\"/>\n", rom_bare_size);
@@ -542,17 +508,15 @@ static void print_game_sampleof(FILE* out, const game_driver* game)
 
 	expand_machine_driver(game->drv, &drv);
 
-	for( i = 0; drv.sound[i].sound_type && i < MAX_SOUND; i++ )
-	{
-		const char **samplenames = NULL;
-		if( drv.sound[i].sound_type == SOUND_SAMPLES )
-			samplenames = ((struct Samplesinterface *)drv.sound[i].config)->samplenames;
+	for ( i = 0; drv.sound[i].sound_type && i < MAX_SOUND; i++ ) {
+		const char** samplenames = NULL;
+		if (drv.sound[i].sound_type == SOUND_SAMPLES)
+			samplenames = ((struct Samplesinterface*)drv.sound[i].config)->samplenames;
 		if (samplenames != 0 && samplenames[0] != 0) {
 			int k = 0;
-			if (samplenames[k][0]=='*')
-			{
+			if (samplenames[k][0] == '*') {
 				/* output sampleof only if different from game name */
-				if (strcmp(samplenames[k] + 1, game->name)!=0)
+				if (strcmp(samplenames[k] + 1, game->name) != 0)
 					fprintf(out, " sampleof=\"%s\"", normalize_string(samplenames[k] + 1));
 				++k;
 			}
@@ -569,15 +533,13 @@ static void print_game_sample(FILE* out, const game_driver* game)
 
 	expand_machine_driver(game->drv, &drv);
 
-	for( i = 0; drv.sound[i].sound_type && i < MAX_SOUND; i++ )
-	{
-		const char **samplenames = NULL;
-		if( drv.sound[i].sound_type == SOUND_SAMPLES )
-			samplenames = ((struct Samplesinterface *)drv.sound[i].config)->samplenames;
+	for ( i = 0; drv.sound[i].sound_type && i < MAX_SOUND; i++ ) {
+		const char** samplenames = NULL;
+		if (drv.sound[i].sound_type == SOUND_SAMPLES)
+			samplenames = ((struct Samplesinterface*)drv.sound[i].config)->samplenames;
 		if (samplenames != 0 && samplenames[0] != 0) {
 			int k = 0;
-			if (samplenames[k][0]=='*')
-			{
+			if (samplenames[k][0] == '*') {
 				++k;
 			}
 			while (samplenames[k] != 0) {
@@ -585,9 +547,9 @@ static void print_game_sample(FILE* out, const game_driver* game)
 				if (*samplenames[k]) {
 					/* check if sample is duplicate */
 					int l = 0;
-					while (l<k && strcmp(samplenames[k],samplenames[l])!=0)
+					while (l < k && strcmp(samplenames[k], samplenames[l]) != 0)
 						++l;
-					if (l==k)
+					if (l == k)
 						fprintf(out, "\t\t<sample name=\"%s\"/>\n", normalize_string(samplenames[k]));
 				}
 				++k;
@@ -608,10 +570,8 @@ static void print_game_micro(FILE* out, const game_driver* game)
 	cpu = driver.cpu;
 	sound = driver.sound;
 
-	for(j=0;j<MAX_CPU;++j)
-	{
-		if (cpu[j].cpu_type!=0)
-		{
+	for (j = 0; j < MAX_CPU; ++j) {
+		if (cpu[j].cpu_type != 0) {
 			fprintf(out, "\t\t<chip");
 			fprintf(out, " type=\"cpu\"");
 
@@ -622,18 +582,16 @@ static void print_game_micro(FILE* out, const game_driver* game)
 		}
 	}
 
-	for(j=0;j<MAX_SOUND;++j) if (sound[j].sound_type)
-	{
-		if (sound[j].sound_type)
-		{
-			fprintf(out, "\t\t<chip");
-			fprintf(out, " type=\"audio\"");
-			fprintf(out, " name=\"%s\"", normalize_string(sndtype_name(sound[j].sound_type)));
-			if (sound[j].clock)
-				fprintf(out, " clock=\"%d\"", sound[j].clock);
-			fprintf(out, "/>\n");
+	for (j = 0; j < MAX_SOUND; ++j) if (sound[j].sound_type) {
+			if (sound[j].sound_type) {
+				fprintf(out, "\t\t<chip");
+				fprintf(out, " type=\"audio\"");
+				fprintf(out, " name=\"%s\"", normalize_string(sndtype_name(sound[j].sound_type)));
+				if (sound[j].clock)
+					fprintf(out, " clock=\"%d\"", sound[j].clock);
+				fprintf(out, "/>\n");
+			}
 		}
-	}
 }
 
 static void print_game_video(FILE* out, const game_driver* game)
@@ -650,19 +608,15 @@ static void print_game_video(FILE* out, const game_driver* game)
 	expand_machine_driver(game->drv, &driver);
 
 	fprintf(out, "\t\t<video");
-	if (driver.video_attributes & VIDEO_TYPE_VECTOR)
-	{
+	if (driver.video_attributes & VIDEO_TYPE_VECTOR) {
 		fprintf(out, " screen=\"vector\"");
 		showxy = 0;
-	}
-	else
-	{
+	} else {
 		fprintf(out, " screen=\"raster\"");
 		showxy = 1;
 	}
 
-	if (game->flags & ORIENTATION_SWAP_XY)
-	{
+	if (game->flags & ORIENTATION_SWAP_XY) {
 		ax = driver.aspect_y;
 		ay = driver.aspect_x;
 		if (ax == 0 && ay == 0) {
@@ -672,9 +626,7 @@ static void print_game_video(FILE* out, const game_driver* game)
 		dx = driver.default_visible_area.max_y - driver.default_visible_area.min_y + 1;
 		dy = driver.default_visible_area.max_x - driver.default_visible_area.min_x + 1;
 		orientation = 1;
-	}
-	else
-	{
+	} else {
 		ax = driver.aspect_x;
 		ay = driver.aspect_y;
 		if (ax == 0 && ay == 0) {
@@ -686,9 +638,8 @@ static void print_game_video(FILE* out, const game_driver* game)
 		orientation = 0;
 	}
 
-	fprintf(out, " orientation=\"%s\"", orientation ? "vertical" : "horizontal" );
-	if (showxy)
-	{
+	fprintf(out, " orientation=\"%s\"", orientation ? "vertical" : "horizontal");
+	if (showxy) {
 		fprintf(out, " width=\"%d\"", dx);
 		fprintf(out, " height=\"%d\"", dy);
 	}
@@ -715,8 +666,7 @@ static void print_game_sound(FILE* out, const game_driver* game)
 	sound = driver.sound;
 
 	i = 0;
-	while (i < MAX_SOUND && !has_sound)
-	{
+	while (i < MAX_SOUND && !has_sound) {
 		if (sound[i].sound_type)
 			has_sound = 1;
 		++i;
@@ -725,15 +675,13 @@ static void print_game_sound(FILE* out, const game_driver* game)
 	fprintf(out, "\t\t<sound");
 
 	/* sound channel */
-	if (has_sound)
-	{
+	if (has_sound) {
 		int speakers;
 		for (speakers = 0; speakers < MAX_SPEAKER; speakers++)
 			if (driver.speaker[speakers].tag == NULL)
 				break;
 		fprintf(out, " channels=\"%d\"", speakers);
-	}
-	else
+	} else
 		fprintf(out, " channels=\"0\"");
 
 	fprintf(out, "/>\n");
@@ -802,21 +750,19 @@ static void print_game_driver(FILE* out, const game_driver* game)
 	fprintf(out, "/>\n");
 }
 
-static void print_game_archive_refs(FILE *out, const game_driver *game)
+static void print_game_archive_refs(FILE* out, const game_driver* game)
 {
-	const rom_entry *entry, *prior;
+	const rom_entry* entry, * prior;
 	char error[256];
 	if (rom_validate_archive_bios(game, error, sizeof(error)))
 		fatalerror("%s", error);
 	for (entry = game->rom; entry && !ROMENTRY_ISEND(entry); ++entry)
-		if (ROMENTRY_ISBIOS_LOAD(entry) && ROM_GETARCHIVEBIOS(entry))
-		{
-			const char *name = ROM_GETARCHIVEBIOS(entry);
+		if (ROMENTRY_ISBIOS_LOAD(entry) && ROM_GETARCHIVEBIOS(entry)) {
+			const char* name = ROM_GETARCHIVEBIOS(entry);
 			for (prior = game->rom; prior != entry; ++prior)
 				if (ROMENTRY_ISBIOS_LOAD(prior) && ROM_GETARCHIVEBIOS(prior) && !strcmp(ROM_GETARCHIVEBIOS(prior), name))
 					break;
-			if (prior == entry)
-			{
+			if (prior == entry) {
 				fprintf(out, "\t\t<device_ref tag=\":%s\"", normalize_string(name));
 				fprintf(out, " name=\"%s\"/>\n", normalize_string(name));
 			}
@@ -828,8 +774,8 @@ static void print_game_archive_refs(FILE *out, const game_driver *game)
  */
 static void print_game_info(FILE* out, int bare, const game_driver* game)
 {
-	const char *start;
-	const game_driver *clone_of;
+	const char* start;
+	const game_driver* clone_of;
 
 	/* No action if not a game */
 	if (game->flags & GAME_RESOURCE_FLAGS)
@@ -837,7 +783,7 @@ static void print_game_info(FILE* out, int bare, const game_driver* game)
 
 	fprintf(out, "\t<" XML_TOP);
 
-	fprintf(out, " name=\"%s\"", normalize_string(game->name) );
+	fprintf(out, " name=\"%s\"", normalize_string(game->name));
 
 	start = strrchr(game->source_file, '/');
 	if (!start)
@@ -863,8 +809,8 @@ static void print_game_info(FILE* out, int bare, const game_driver* game)
 		fprintf(out, "\t\t<description>%s</description>\n", normalize_string(game->description));
 
 	/* print the year only if is a number */
-	if (game->year && strspn(game->year,"0123456789")==strlen(game->year))
-		fprintf(out, "\t\t<year>%s</year>\n", normalize_string(game->year) );
+	if (game->year && strspn(game->year, "0123456789") == strlen(game->year))
+		fprintf(out, "\t\t<year>%s</year>\n", normalize_string(game->year));
 
 	if (game->manufacturer)
 		fprintf(out, "\t\t<manufacturer>%s</manufacturer>\n", normalize_string(game->manufacturer));
@@ -899,15 +845,14 @@ static void print_game_info(FILE* out, int bare, const game_driver* game)
  */
 static void print_resource_info(FILE* out, int bare, const game_driver* game)
 {
-	const char *start;
+	const char* start;
 	char error[256];
 
- 	/* No action if not a resource */
+	/* No action if not a resource */
 	if ((game->flags & GAME_RESOURCE_FLAGS) == 0)
- 		return;
+		return;
 	if (rom_validate_archive_bios(game, error, sizeof(error)))
 		fatalerror("%s", error);
-
 
 	/* The runnable entry is an hint for frontend authors */
 	/* to easily know which game can be started. */
@@ -920,7 +865,7 @@ static void print_resource_info(FILE* out, int bare, const game_driver* game)
 	if (game->flags & GAME_IS_DEVICE)
 		fprintf(out, " isdevice=\"yes\"");
 
-	fprintf(out, " name=\"%s\"", normalize_string(game->name) );
+	fprintf(out, " name=\"%s\"", normalize_string(game->name));
 
 	start = strrchr(game->source_file, '/');
 	if (!start)
@@ -936,8 +881,8 @@ static void print_resource_info(FILE* out, int bare, const game_driver* game)
 		fprintf(out, "\t\t<description>%s</description>\n", normalize_string(game->description));
 
 	/* print the year only if it's a number */
-	if (game->year && strspn(game->year,"0123456789")==strlen(game->year))
-		fprintf(out, "\t\t<year>%s</year>\n", normalize_string(game->year) );
+	if (game->year && strspn(game->year, "0123456789") == strlen(game->year))
+		fprintf(out, "\t\t<year>%s</year>\n", normalize_string(game->year));
 
 	if (game->manufacturer)
 		fprintf(out, "\t\t<manufacturer>%s</manufacturer>\n", normalize_string(game->manufacturer));
@@ -954,23 +899,20 @@ static void print_mame_data(FILE* out, int bare, const game_driver* const games[
 	int j;
 
 	/* print games */
-	for(j=0;games[j];++j)
+	for (j = 0; games[j]; ++j)
 		print_game_info(out, bare, games[j]);
 
 	/* print resources */
- 	for (j=0;games[j];++j)
- 		print_resource_info(out, bare, games[j]);
+	for (j = 0; games[j]; ++j)
+		print_resource_info(out, bare, games[j]);
 
-	if (games != drivers)
-	{
+	if (games != drivers) {
 		int d;
 		for (d = 0; drivers[d]; ++d)
-			if (drivers[d]->flags & GAME_IS_DEVICE)
-			{
+			if (drivers[d]->flags & GAME_IS_DEVICE) {
 				int n, present = 0, referenced = 0;
-				for (n = 0; games[n]; ++n)
-				{
-					const rom_entry *entry;
+				for (n = 0; games[n]; ++n) {
+					const rom_entry* entry;
 					if (games[n] == drivers[d])
 						present = 1;
 					for (entry = games[n]->rom; entry && !ROMENTRY_ISEND(entry); ++entry)
@@ -1074,7 +1016,7 @@ void print_mame_xml(FILE* out, int bare, const game_driver* const games[])
 		"\t\t\t<!ATTLIST driver cocktail (good|imperfect|preliminary) #IMPLIED>\n"
 		"\t\t\t<!ATTLIST driver protection (good|imperfect|preliminary) #IMPLIED>\n"
 		"\t\t\t<!ATTLIST driver savestate (supported|unsupported) #REQUIRED>\n"
- 		"\t\t\t<!ATTLIST driver palettesize CDATA #REQUIRED>\n"
+		"\t\t\t<!ATTLIST driver palettesize CDATA #REQUIRED>\n"
 #ifdef MESS
 		"\t\t<!ELEMENT device (instance*, extension*)>\n"
 		"\t\t\t<!ATTLIST device type CDATA #REQUIRED>\n"

@@ -24,21 +24,17 @@
 #define PC_FDC_CONFIGURATION_CONTROL_REGISTER 8
 
 /* main interface */
-struct pc_fdc_interface
-{
+struct pc_fdc_interface {
 	NEC765_VERSION nec765_type;
 	void (*pc_fdc_interrupt)(int);
-	void (*pc_fdc_dma_drq)(int,int);
-	mess_image *(*get_image)(int floppy_index);
+	void (*pc_fdc_dma_drq)(int, int);
+	mess_image*(*get_image)(int floppy_index);
 };
 
-
-void pc_fdc_init(const struct pc_fdc_interface *iface);
+void pc_fdc_init(const struct pc_fdc_interface* iface);
 void pc_fdc_set_tc_state(int state);
-int	pc_fdc_dack_r(void);
+int pc_fdc_dack_r(void);
 void pc_fdc_dack_w(int);
-
-
 
 READ8_HANDLER(pc_fdc_r);
 WRITE8_HANDLER(pc_fdc_w);
@@ -48,5 +44,4 @@ READ64_HANDLER(pc64be_fdc_r);
 WRITE64_HANDLER(pc64be_fdc_w);
 
 #endif /* PC_FDC_H */
-
 

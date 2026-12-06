@@ -4,7 +4,6 @@
  * (c) K.Wilkins 2000
  */
 
-
 struct mw_dss_adsr_context {
 	double phase;
 };
@@ -49,14 +48,14 @@ struct mw_dss_note_context {
 };
 
 struct mw_dss_op_amp_osc_context {
-	const double *r1;
-	const double *r2;
-	const double *r3;
-	const double *r4;
-	const double *r5;
-	const double *r6;
-	const double *r7;
-	const double *r8;
+	const double* r1;
+	const double* r2;
+	const double* r3;
+	const double* r4;
+	const double* r5;
+	const double* r6;
+	const double* r7;
+	const double* r8;
 	int type;
 	UINT8 flip_flop;
 	UINT8 flip_flop_xor;
@@ -128,19 +127,19 @@ struct mw_dss_inverter_osc_context {
 	double tf_b;
 };
 
-#define mw_DSS_COUNTER__ENABLE          (*(node->input[0]))
-#define mw_DSS_COUNTER__RESET           (*(node->input[1]))
-#define mw_DSS_COUNTER__CLOCK           (*(node->input[2]))
-#define mw_DSS_COUNTER__MAX             (*(node->input[3]))
-#define mw_DSS_COUNTER__DIR             (*(node->input[4]))
-#define mw_DSS_COUNTER__INIT            (*(node->input[5]))
-#define mw_DSS_COUNTER__CLOCK_TYPE      (*(node->input[6]))
+#define mw_DSS_COUNTER__ENABLE (*(node->input[0]))
+#define mw_DSS_COUNTER__RESET (*(node->input[1]))
+#define mw_DSS_COUNTER__CLOCK (*(node->input[2]))
+#define mw_DSS_COUNTER__MAX (*(node->input[3]))
+#define mw_DSS_COUNTER__DIR (*(node->input[4]))
+#define mw_DSS_COUNTER__INIT (*(node->input[5]))
+#define mw_DSS_COUNTER__CLOCK_TYPE (*(node->input[6]))
 
 static const int mw_disc_7492_count[6] = { 0x00, 0x01, 0x02, 0x04, 0x05, 0x06 };
 
-void mw_dss_counter_step(node_description *node)
+void mw_dss_counter_step(node_description* node)
 {
-	struct mw_dss_counter_context *context = node->context;
+	struct mw_dss_counter_context* context = node->context;
 	double cycles;
 	int clock = 0, last_count, inc = 0;
 	int max = mw_DSS_COUNTER__MAX;
@@ -167,8 +166,8 @@ void mw_dss_counter_step(node_description *node)
 		last_count = context->count;
 
 		switch (context->clock_type) {
-		case MW_DISC_CLK_ON_F_EDGE:
-		case MW_DISC_CLK_ON_R_EDGE:
+		case MW_DISC_CLK_ON_F_EDGE :
+		case MW_DISC_CLK_ON_R_EDGE :
 
 			clock = (clock != 0);
 			if (context->last != clock) {
@@ -180,7 +179,7 @@ void mw_dss_counter_step(node_description *node)
 			}
 			break;
 
-		case MW_DISC_CLK_BY_COUNT:
+		case MW_DISC_CLK_BY_COUNT :
 
 			inc = clock;
 			break;
@@ -197,11 +196,11 @@ void mw_dss_counter_step(node_description *node)
 		if (context->count != last_count) {
 
 			switch (context->out_type) {
-			case MW_DISC_OUT_IS_ENERGY:
+			case MW_DISC_OUT_IS_ENERGY :
 				if (xTime != 0)
 					node->output = (context->count > last_count) ? (last_count + xTime) : (last_count - xTime);
 				break;
-			case MW_DISC_OUT_HAS_XTIME:
+			case MW_DISC_OUT_HAS_XTIME :
 				node->output += xTime;
 				break;
 			}
@@ -210,9 +209,9 @@ void mw_dss_counter_step(node_description *node)
 		node->output = context->count;
 }
 
-void mw_dss_counter_reset(node_description *node)
+void mw_dss_counter_reset(node_description* node)
 {
-	struct mw_dss_counter_context *context = node->context;
+	struct mw_dss_counter_context* context = node->context;
 
 	context->clock_type = (int)mw_DSS_COUNTER__CLOCK_TYPE;
 	if (context->clock_type == MW_DISC_COUNTER_IS_7492) {
@@ -229,14 +228,14 @@ void mw_dss_counter_reset(node_description *node)
 	node->output = mw_DSS_COUNTER__INIT;
 }
 
-#define mw_DSS_LFSR_NOISE__ENABLE       (*(node->input[0]))
-#define mw_DSS_LFSR_NOISE__RESET        (*(node->input[1]))
-#define mw_DSS_LFSR_NOISE__CLOCK        (*(node->input[2]))
-#define mw_DSS_LFSR_NOISE__AMP          (*(node->input[3]))
+#define mw_DSS_LFSR_NOISE__ENABLE (*(node->input[0]))
+#define mw_DSS_LFSR_NOISE__RESET (*(node->input[1]))
+#define mw_DSS_LFSR_NOISE__CLOCK (*(node->input[2]))
+#define mw_DSS_LFSR_NOISE__AMP (*(node->input[3]))
 #define mw_DSS_LFSR_NOISE__FEED (*(node->input[4]))
 #define mw_DSS_LFSR_NOISE__BIAS (*(node->input[5]))
 
-int     mw_dss_lfsr_function(int myfunc, int in0, int in1, int bitmask)
+int mw_dss_lfsr_function(int myfunc, int in0, int in1, int bitmask)
 {
 	int retval;
 
@@ -244,52 +243,52 @@ int     mw_dss_lfsr_function(int myfunc, int in0, int in1, int bitmask)
 	in1 &= bitmask;
 
 	switch (myfunc) {
-	case MW_DISC_LFSR_XOR:
+	case MW_DISC_LFSR_XOR :
 		retval = in0 ^ in1;
 		break;
-	case MW_DISC_LFSR_OR:
+	case MW_DISC_LFSR_OR :
 		retval = in0 | in1;
 		break;
-	case MW_DISC_LFSR_AND:
+	case MW_DISC_LFSR_AND :
 		retval = in0 & in1;
 		break;
-	case MW_DISC_LFSR_XNOR:
+	case MW_DISC_LFSR_XNOR :
 		retval = in0 ^ in1;
 		retval = retval ^ bitmask;
 		break;
-	case MW_DISC_LFSR_NOR:
+	case MW_DISC_LFSR_NOR :
 		retval = in0 | in1;
 		retval = retval ^ bitmask;
 		break;
-	case MW_DISC_LFSR_NAND:
+	case MW_DISC_LFSR_NAND :
 		retval = in0 & in1;
 		retval = retval ^ bitmask;
 		break;
-	case MW_DISC_LFSR_IN0:
+	case MW_DISC_LFSR_IN0 :
 		retval = in0;
 		break;
-	case MW_DISC_LFSR_IN1:
+	case MW_DISC_LFSR_IN1 :
 		retval = in1;
 		break;
-	case MW_DISC_LFSR_NOT_IN0:
+	case MW_DISC_LFSR_NOT_IN0 :
 		retval = in0 ^ bitmask;
 		break;
-	case MW_DISC_LFSR_NOT_IN1:
+	case MW_DISC_LFSR_NOT_IN1 :
 		retval = in1 ^ bitmask;
 		break;
-	case MW_DISC_LFSR_REPLACE:
+	case MW_DISC_LFSR_REPLACE :
 		retval = in0 & ~in1;
 		retval = retval | in1;
 		break;
-	case MW_DISC_LFSR_XOR_INV_IN0:
+	case MW_DISC_LFSR_XOR_INV_IN0 :
 		retval = in0 ^ bitmask;
 		retval = retval ^ in1;
 		break;
-	case MW_DISC_LFSR_XOR_INV_IN1:
+	case MW_DISC_LFSR_XOR_INV_IN1 :
 		retval = in1 ^ bitmask;
 		retval = retval ^ in0;
 		break;
-	default:
+	default :
 		discrete_log("mw_dss_lfsr_function - Invalid function type passed");
 		retval = 0;
 		break;
@@ -297,12 +296,12 @@ int     mw_dss_lfsr_function(int myfunc, int in0, int in1, int bitmask)
 	return retval;
 }
 
-void mw_dss_lfsr_reset(node_description *node);
+void mw_dss_lfsr_reset(node_description* node);
 
-void mw_dss_lfsr_step(node_description *node)
+void mw_dss_lfsr_step(node_description* node)
 {
-	const mw_discrete_lfsr_desc *lfsr_desc = node->custom;
-	struct mw_dss_lfsr_context *context = node->context;
+	const mw_discrete_lfsr_desc* lfsr_desc = node->custom;
+	struct mw_dss_lfsr_context* context = node->context;
 	double cycles;
 	int clock, inc = 0;
 	int fb0, fb1, fbresult;
@@ -320,8 +319,8 @@ void mw_dss_lfsr_step(node_description *node)
 	}
 
 	switch (lfsr_desc->clock_type) {
-	case MW_DISC_CLK_ON_F_EDGE:
-	case MW_DISC_CLK_ON_R_EDGE:
+	case MW_DISC_CLK_ON_F_EDGE :
+	case MW_DISC_CLK_ON_R_EDGE :
 
 		clock = (mw_DSS_LFSR_NOISE__CLOCK != 0);
 		if (context->last != clock) {
@@ -333,7 +332,7 @@ void mw_dss_lfsr_step(node_description *node)
 		}
 		break;
 
-	case MW_DISC_CLK_BY_COUNT:
+	case MW_DISC_CLK_BY_COUNT :
 
 		inc = (int)mw_DSS_LFSR_NOISE__CLOCK;
 		break;
@@ -343,7 +342,7 @@ void mw_dss_lfsr_step(node_description *node)
 
 		fbresult = ((context->lfsr_reg) >> (lfsr_desc->bitlength)) & 0x01;
 
-		fbresult = mw_dss_lfsr_function(lfsr_desc->feedback_function1, fbresult, ((mw_DSS_LFSR_NOISE__FEED)?0x01:0x00), 0x01);
+		fbresult = mw_dss_lfsr_function(lfsr_desc->feedback_function1, fbresult, ((mw_DSS_LFSR_NOISE__FEED) ? 0x01 : 0x00), 0x01);
 
 		fbresult = fbresult * lfsr_desc->feedback_function2_mask;
 
@@ -362,9 +361,9 @@ void mw_dss_lfsr_step(node_description *node)
 		else
 			node->output = ((context->lfsr_reg) >> (lfsr_desc->output_bit)) & 0x01;
 
-		if (context->invert_output) node->output = (node->output)?0.0:1.0;
+		if (context->invert_output) node->output = (node->output) ? 0.0 : 1.0;
 
-		node->output = (node->output)?(mw_DSS_LFSR_NOISE__AMP) / 2:-(mw_DSS_LFSR_NOISE__AMP) / 2;
+		node->output = (node->output) ? (mw_DSS_LFSR_NOISE__AMP) / 2 : -(mw_DSS_LFSR_NOISE__AMP) / 2;
 
 		node->output = node->output + mw_DSS_LFSR_NOISE__BIAS;
 	}
@@ -374,10 +373,10 @@ void mw_dss_lfsr_step(node_description *node)
 	}
 }
 
-void mw_dss_lfsr_reset(node_description *node)
+void mw_dss_lfsr_reset(node_description* node)
 {
-	const mw_discrete_lfsr_desc *lfsr_desc = node->custom;
-	struct mw_dss_lfsr_context *context = node->context;
+	const mw_discrete_lfsr_desc* lfsr_desc = node->custom;
+	struct mw_dss_lfsr_context* context = node->context;
 	int fb0, fb1, fbresult;
 
 	context->reset_on_high = (lfsr_desc->flags & MW_DISC_LFSR_FLAG_RESET_TYPE_H) ? 1 : 0;
@@ -400,21 +399,21 @@ void mw_dss_lfsr_reset(node_description *node)
 
 	node->output = ((context->lfsr_reg) >> (lfsr_desc->output_bit)) & 0x01;
 
-	if (lfsr_desc->flags & MW_DISC_LFSR_FLAG_OUT_INVERT) node->output = (node->output)?0.0:1.0;
+	if (lfsr_desc->flags & MW_DISC_LFSR_FLAG_OUT_INVERT) node->output = (node->output) ? 0.0 : 1.0;
 
-	node->output = (node->output)?(mw_DSS_LFSR_NOISE__AMP) / 2:-(mw_DSS_LFSR_NOISE__AMP) / 2;
+	node->output = (node->output) ? (mw_DSS_LFSR_NOISE__AMP) / 2 : -(mw_DSS_LFSR_NOISE__AMP) / 2;
 
 	node->output = node->output + mw_DSS_LFSR_NOISE__BIAS;
 }
 
-#define mw_DSS_NOISE__ENABLE    (*(node->input[0]))
-#define mw_DSS_NOISE__FREQ              (*(node->input[1]))
-#define mw_DSS_NOISE__AMP               (*(node->input[2]))
-#define mw_DSS_NOISE__BIAS              (*(node->input[3]))
+#define mw_DSS_NOISE__ENABLE (*(node->input[0]))
+#define mw_DSS_NOISE__FREQ (*(node->input[1]))
+#define mw_DSS_NOISE__AMP (*(node->input[2]))
+#define mw_DSS_NOISE__BIAS (*(node->input[3]))
 
-void mw_dss_noise_step(node_description *node)
+void mw_dss_noise_step(node_description* node)
 {
-	struct mw_dss_noise_context *context = node->context;
+	struct mw_dss_noise_context* context = node->context;
 
 	if (mw_DSS_NOISE__ENABLE) {
 
@@ -439,24 +438,24 @@ void mw_dss_noise_step(node_description *node)
 	context->phase += ((2.0 * M_PI * mw_DSS_NOISE__FREQ) / discrete_current_context->sample_rate);
 }
 
-void mw_dss_noise_reset(node_description *node)
+void mw_dss_noise_reset(node_description* node)
 {
-	struct mw_dss_noise_context *context = node->context;
+	struct mw_dss_noise_context* context = node->context;
 
 	context->phase = 0;
 	mw_dss_noise_step(node);
 }
 
-#define DSS_NOTE__ENABLE               (*(node->input[0]))
-#define DSS_NOTE__CLOCK                (*(node->input[1]))
-#define DSS_NOTE__DATA                 (*(node->input[2]))
-#define DSS_NOTE__MAX1                 (*(node->input[3]))
-#define DSS_NOTE__MAX2                 (*(node->input[4]))
-#define DSS_NOTE__CLOCK_TYPE   (*(node->input[5]))
+#define DSS_NOTE__ENABLE (*(node->input[0]))
+#define DSS_NOTE__CLOCK (*(node->input[1]))
+#define DSS_NOTE__DATA (*(node->input[2]))
+#define DSS_NOTE__MAX1 (*(node->input[3]))
+#define DSS_NOTE__MAX2 (*(node->input[4]))
+#define DSS_NOTE__CLOCK_TYPE (*(node->input[5]))
 
-void mw_dss_note_step(node_description *node)
+void mw_dss_note_step(node_description* node)
 {
-	struct mw_dss_note_context *context = node->context;
+	struct mw_dss_note_context* context = node->context;
 
 	double cycles;
 	int clock = 0, last_count2, inc = 0;
@@ -478,8 +477,8 @@ void mw_dss_note_step(node_description *node)
 		last_count2 = context->count2;
 
 		switch (context->clock_type) {
-		case MW_DISC_CLK_ON_F_EDGE:
-		case MW_DISC_CLK_ON_R_EDGE:
+		case MW_DISC_CLK_ON_F_EDGE :
+		case MW_DISC_CLK_ON_R_EDGE :
 
 			clock = (clock != 0);
 			if (context->last != clock) {
@@ -491,7 +490,7 @@ void mw_dss_note_step(node_description *node)
 			}
 			break;
 
-		case MW_DISC_CLK_BY_COUNT:
+		case MW_DISC_CLK_BY_COUNT :
 
 			inc = clock;
 			break;
@@ -513,11 +512,11 @@ void mw_dss_note_step(node_description *node)
 		if (context->count2 != last_count2) {
 
 			switch (context->out_type) {
-			case MW_DISC_OUT_IS_ENERGY:
+			case MW_DISC_OUT_IS_ENERGY :
 				if (xTime != 0)
 					node->output = (context->count2 > last_count2) ? (last_count2 + xTime) : (last_count2 - xTime);
 				break;
-			case MW_DISC_OUT_HAS_XTIME:
+			case MW_DISC_OUT_HAS_XTIME :
 				node->output += xTime;
 				break;
 			}
@@ -526,9 +525,9 @@ void mw_dss_note_step(node_description *node)
 		node->output = 0;
 }
 
-void mw_dss_note_reset(node_description *node)
+void mw_dss_note_reset(node_description* node)
 {
-	struct mw_dss_note_context *context = node->context;
+	struct mw_dss_note_context* context = node->context;
 
 	context->clock_type = (int)DSS_NOTE__CLOCK_TYPE & MW_DISC_CLK_MASK;
 	context->out_type = (int)DSS_NOTE__CLOCK_TYPE & MW_DISC_OUT_MASK;
@@ -543,16 +542,16 @@ void mw_dss_note_reset(node_description *node)
 	node->output = 0;
 }
 
-#define mw_DSS_OP_AMP_OSC__ENABLE       (*(node->input[0]))
-#define mw_DSS_OP_AMP_OSC__VMOD1        (*(node->input[1]))
-#define mw_DSS_OP_AMP_OSC__VMOD2        (*(node->input[2]))
+#define mw_DSS_OP_AMP_OSC__ENABLE (*(node->input[0]))
+#define mw_DSS_OP_AMP_OSC__VMOD1 (*(node->input[1]))
+#define mw_DSS_OP_AMP_OSC__VMOD2 (*(node->input[2]))
 
-#define mw_DSS_OP_AMP_OSC_NORTON_VP_IN          context->v_out_high
+#define mw_DSS_OP_AMP_OSC_NORTON_VP_IN context->v_out_high
 
-void mw_dss_op_amp_osc_step(node_description *node)
+void mw_dss_op_amp_osc_step(node_description* node)
 {
-	const mw_discrete_op_amp_osc_info *info = (const mw_discrete_op_amp_osc_info *)node->custom;
-	struct mw_dss_op_amp_osc_context   *context = (struct mw_dss_op_amp_osc_context *)node->context;
+	const mw_discrete_op_amp_osc_info* info = (const mw_discrete_op_amp_osc_info*)node->custom;
+	struct mw_dss_op_amp_osc_context* context = (struct mw_dss_op_amp_osc_context*)node->context;
 
 	double i = 0;
 	double v = 0;
@@ -573,14 +572,14 @@ void mw_dss_op_amp_osc_step(node_description *node)
 	v_cap = context->v_cap;
 
 	switch (context->type) {
-	case MW_DISC_OP_AMP_OSCILLATOR_VCO_1:
+	case MW_DISC_OP_AMP_OSCILLATOR_VCO_1 :
 
 		i = mw_DSS_OP_AMP_OSC__VMOD1 * context->temp1;
 		charge[0] = (mw_DSS_OP_AMP_OSC__VMOD1 - i) / info->r1;
 		charge[1] = (i - (mw_DSS_OP_AMP_OSC__VMOD1 * context->temp2)) / context->temp3;
 		break;
 
-	case MW_DISC_OP_AMP_OSCILLATOR_1 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_OP_AMP_OSCILLATOR_1 | MW_DISC_OP_AMP_IS_NORTON :
 	{
 
 		double i1, i2;
@@ -602,7 +601,7 @@ void mw_dss_op_amp_osc_step(node_description *node)
 		break;
 	}
 
-	case MW_DISC_OP_AMP_OSCILLATOR_VCO_1 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_OP_AMP_OSCILLATOR_VCO_1 | MW_DISC_OP_AMP_IS_NORTON :
 
 		if (info->r7 == 0) {
 
@@ -624,7 +623,7 @@ void mw_dss_op_amp_osc_step(node_description *node)
 		enable = 1;
 		break;
 
-	case MW_DISC_OP_AMP_OSCILLATOR_VCO_2 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_OP_AMP_OSCILLATOR_VCO_2 | MW_DISC_OP_AMP_IS_NORTON :
 
 		i = mw_DSS_OP_AMP_OSC__VMOD1 / info->r1;
 		charge[0] = i - context->temp1;
@@ -636,7 +635,7 @@ void mw_dss_op_amp_osc_step(node_description *node)
 		}
 		break;
 
-	case MW_DISC_OP_AMP_OSCILLATOR_VCO_3 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_OP_AMP_OSCILLATOR_VCO_3 | MW_DISC_OP_AMP_IS_NORTON :
 
 		charge[0] = context->i_fixed;
 
@@ -746,43 +745,43 @@ void mw_dss_op_amp_osc_step(node_description *node)
 	x_time = dt / discrete_current_context->sample_time;
 
 	switch (context->output_type) {
-	case MW_DISC_OP_AMP_OSCILLATOR_OUT_CAP:
+	case MW_DISC_OP_AMP_OSCILLATOR_OUT_CAP :
 		node->output = v_cap;
 		break;
-	case MW_DISC_OP_AMP_OSCILLATOR_OUT_ENERGY:
+	case MW_DISC_OP_AMP_OSCILLATOR_OUT_ENERGY :
 		if (x_time == 0) x_time = 1.0;
 		node->output = context->v_out_high * (flip_flop ? x_time : (1.0 - x_time));
 		break;
-	case MW_DISC_OP_AMP_OSCILLATOR_OUT_SQW:
+	case MW_DISC_OP_AMP_OSCILLATOR_OUT_SQW :
 		if (count_f + count_r >= 2)
 
 			node->output = context->flip_flop ? 0 : context->v_out_high;
 		else
 			node->output = flip_flop * context->v_out_high;
 		break;
-	case MW_DISC_OP_AMP_OSCILLATOR_OUT_COUNT_F_X:
+	case MW_DISC_OP_AMP_OSCILLATOR_OUT_COUNT_F_X :
 		node->output = count_f ? count_f + x_time : count_f;
 		break;
-	case MW_DISC_OP_AMP_OSCILLATOR_OUT_COUNT_R_X:
+	case MW_DISC_OP_AMP_OSCILLATOR_OUT_COUNT_R_X :
 		node->output = count_r ? count_r + x_time : count_r;
 		break;
-	case MW_DISC_OP_AMP_OSCILLATOR_OUT_LOGIC_X:
+	case MW_DISC_OP_AMP_OSCILLATOR_OUT_LOGIC_X :
 		node->output = context->flip_flop + x_time;
 		break;
 	}
 	context->flip_flop = flip_flop;
 }
 
-#define DIODE_DROP      0.7
+#define DIODE_DROP 0.7
 
-void mw_dss_op_amp_osc_reset(node_description *node)
+void mw_dss_op_amp_osc_reset(node_description* node)
 {
-	const mw_discrete_op_amp_osc_info *info = (const mw_discrete_op_amp_osc_info *)node->custom;
-	struct mw_dss_op_amp_osc_context *context = (struct mw_dss_op_amp_osc_context *)node->context;
-	const double *r_info_ptr;
-	const double **r_context_ptr;
+	const mw_discrete_op_amp_osc_info* info = (const mw_discrete_op_amp_osc_info*)node->custom;
+	struct mw_dss_op_amp_osc_context* context = (struct mw_dss_op_amp_osc_context*)node->context;
+	const double* r_info_ptr;
+	const double** r_context_ptr;
 	int loop;
-	node_description *r_node;
+	node_description* r_node;
 
 	double i1 = 0;
 	double i2 = 0;
@@ -810,7 +809,7 @@ void mw_dss_op_amp_osc_reset(node_description *node)
 	context->has_enable = 0;
 
 	switch (context->type) {
-	case MW_DISC_OP_AMP_OSCILLATOR_VCO_1:
+	case MW_DISC_OP_AMP_OSCILLATOR_VCO_1 :
 
 		context->flip_flop_xor = 0;
 
@@ -827,7 +826,7 @@ void mw_dss_op_amp_osc_reset(node_description *node)
 		context->temp3 = 1.0 / (1.0 / info->r1 + 1.0 / info->r6);
 		break;
 
-	case MW_DISC_OP_AMP_OSCILLATOR_1 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_OP_AMP_OSCILLATOR_1 | MW_DISC_OP_AMP_IS_NORTON :
 
 		context->flip_flop_xor = 0;
 
@@ -839,7 +838,7 @@ void mw_dss_op_amp_osc_reset(node_description *node)
 		}
 		break;
 
-	case MW_DISC_OP_AMP_OSCILLATOR_2 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_OP_AMP_OSCILLATOR_2 | MW_DISC_OP_AMP_IS_NORTON :
 		context->is_linear_charge = 0;
 
 		if (info->r1 != 0) {
@@ -876,7 +875,7 @@ void mw_dss_op_amp_osc_reset(node_description *node)
 		context->flip_flop = 1;
 		break;
 
-	case MW_DISC_OP_AMP_OSCILLATOR_VCO_1 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_OP_AMP_OSCILLATOR_VCO_1 | MW_DISC_OP_AMP_IS_NORTON :
 
 		context->flip_flop_xor = 1;
 
@@ -898,7 +897,7 @@ void mw_dss_op_amp_osc_reset(node_description *node)
 		context->threshold_high = (i1 - i2) * info->r3 + MW_OP_AMP_NORTON_VBE;
 		break;
 
-	case MW_DISC_OP_AMP_OSCILLATOR_VCO_2 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_OP_AMP_OSCILLATOR_VCO_2 | MW_DISC_OP_AMP_IS_NORTON :
 
 		context->flip_flop_xor = 0;
 
@@ -914,7 +913,7 @@ void mw_dss_op_amp_osc_reset(node_description *node)
 		context->threshold_high = (i1 + i2) * info->r3 + MW_OP_AMP_NORTON_VBE;
 		break;
 
-	case MW_DISC_OP_AMP_OSCILLATOR_VCO_3 | MW_DISC_OP_AMP_IS_NORTON:
+	case MW_DISC_OP_AMP_OSCILLATOR_VCO_3 | MW_DISC_OP_AMP_IS_NORTON :
 
 		context->flip_flop_xor = 0;
 
@@ -942,19 +941,19 @@ void mw_dss_op_amp_osc_reset(node_description *node)
 	mw_dss_op_amp_osc_step(node);
 }
 
-#define mw_DSS_SAWTOOTHWAVE__ENABLE     (*(node->input[0]))
-#define mw_DSS_SAWTOOTHWAVE__FREQ               (*(node->input[1]))
-#define mw_DSS_SAWTOOTHWAVE__AMP                (*(node->input[2]))
-#define mw_DSS_SAWTOOTHWAVE__BIAS               (*(node->input[3]))
-#define mw_DSS_SAWTOOTHWAVE__GRAD               (*(node->input[4]))
-#define mw_DSS_SAWTOOTHWAVE__PHASE              (*(node->input[5]))
+#define mw_DSS_SAWTOOTHWAVE__ENABLE (*(node->input[0]))
+#define mw_DSS_SAWTOOTHWAVE__FREQ (*(node->input[1]))
+#define mw_DSS_SAWTOOTHWAVE__AMP (*(node->input[2]))
+#define mw_DSS_SAWTOOTHWAVE__BIAS (*(node->input[3]))
+#define mw_DSS_SAWTOOTHWAVE__GRAD (*(node->input[4]))
+#define mw_DSS_SAWTOOTHWAVE__PHASE (*(node->input[5]))
 
-void mw_dss_sawtoothwave_step(node_description *node)
+void mw_dss_sawtoothwave_step(node_description* node)
 {
-	struct mw_dss_sawtoothwave_context *context = node->context;
+	struct mw_dss_sawtoothwave_context* context = node->context;
 
 	if (mw_DSS_SAWTOOTHWAVE__ENABLE) {
-		node->output = (context->type == 0)?context->phase * (mw_DSS_SAWTOOTHWAVE__AMP / (2.0 * M_PI)):mw_DSS_SAWTOOTHWAVE__AMP - (context->phase * (mw_DSS_SAWTOOTHWAVE__AMP / (2.0 * M_PI)));
+		node->output = (context->type == 0) ? context->phase * (mw_DSS_SAWTOOTHWAVE__AMP / (2.0 * M_PI)) : mw_DSS_SAWTOOTHWAVE__AMP - (context->phase * (mw_DSS_SAWTOOTHWAVE__AMP / (2.0 * M_PI)));
 		node->output -= mw_DSS_SAWTOOTHWAVE__AMP / 2.0;
 
 		node->output = node->output + mw_DSS_SAWTOOTHWAVE__BIAS;
@@ -965,28 +964,28 @@ void mw_dss_sawtoothwave_step(node_description *node)
 	context->phase = fmod((context->phase + ((2.0 * M_PI * mw_DSS_SAWTOOTHWAVE__FREQ) / discrete_current_context->sample_rate)), 2.0 * M_PI);
 }
 
-void mw_dss_sawtoothwave_reset(node_description *node)
+void mw_dss_sawtoothwave_reset(node_description* node)
 {
-	struct mw_dss_sawtoothwave_context *context = node->context;
+	struct mw_dss_sawtoothwave_context* context = node->context;
 	double start;
 
 	start = (mw_DSS_SAWTOOTHWAVE__PHASE / 360.0) * (2.0 * M_PI);
 
 	context->phase = fmod(start, 2.0 * M_PI);
 
-	context->type = (mw_DSS_SAWTOOTHWAVE__GRAD)?1:0;
+	context->type = (mw_DSS_SAWTOOTHWAVE__GRAD) ? 1 : 0;
 
 	mw_dss_sawtoothwave_step(node);
 }
 
-#define mw_DSS_SCHMITT_OSC__ENABLE      (int)(*(node->input[0]))
+#define mw_DSS_SCHMITT_OSC__ENABLE (int)(*(node->input[0]))
 #define mw_DSS_SCHMITT_OSC__VIN (*(node->input[1]))
 #define mw_DSS_SCHMITT_OSC__AMP (*(node->input[2]))
 
-void mw_dss_schmitt_osc_step(node_description *node)
+void mw_dss_schmitt_osc_step(node_description* node)
 {
-	const mw_discrete_schmitt_osc_desc *info = node->custom;
-	struct mw_dss_schmitt_osc_context *context = node->context;
+	const mw_discrete_schmitt_osc_desc* info = node->custom;
+	struct mw_dss_schmitt_osc_context* context = node->context;
 
 	double supply, vCap, new_vCap, t, exponent;
 
@@ -1025,26 +1024,26 @@ void mw_dss_schmitt_osc_step(node_description *node)
 	context->vCap = new_vCap;
 
 	switch (context->enable_type) {
-	case MW_DISC_SCHMITT_OSC_ENAB_IS_AND:
+	case MW_DISC_SCHMITT_OSC_ENAB_IS_AND :
 		node->output = mw_DSS_SCHMITT_OSC__ENABLE && context->state;
 		break;
-	case MW_DISC_SCHMITT_OSC_ENAB_IS_NAND:
+	case MW_DISC_SCHMITT_OSC_ENAB_IS_NAND :
 		node->output = !(mw_DSS_SCHMITT_OSC__ENABLE && context->state);
 		break;
-	case MW_DISC_SCHMITT_OSC_ENAB_IS_OR:
+	case MW_DISC_SCHMITT_OSC_ENAB_IS_OR :
 		node->output = mw_DSS_SCHMITT_OSC__ENABLE || context->state;
 		break;
-	case MW_DISC_SCHMITT_OSC_ENAB_IS_NOR:
+	case MW_DISC_SCHMITT_OSC_ENAB_IS_NOR :
 		node->output = !(mw_DSS_SCHMITT_OSC__ENABLE || context->state);
 		break;
 	}
 	node->output *= mw_DSS_SCHMITT_OSC__AMP;
 }
 
-void mw_dss_schmitt_osc_reset(node_description *node)
+void mw_dss_schmitt_osc_reset(node_description* node)
 {
-	const mw_discrete_schmitt_osc_desc *info = node->custom;
-	struct mw_dss_schmitt_osc_context *context = node->context;
+	const mw_discrete_schmitt_osc_desc* info = node->custom;
+	struct mw_dss_schmitt_osc_context* context = node->context;
 	double rSource;
 
 	context->enable_type = info->options & MW_DISC_SCHMITT_OSC_ENAB_MASK;
@@ -1065,14 +1064,14 @@ void mw_dss_schmitt_osc_reset(node_description *node)
 }
 
 #define mw_DSS_SINEWAVE__ENABLE (*(node->input[0]))
-#define mw_DSS_SINEWAVE__FREQ           (*(node->input[1]))
-#define mw_DSS_SINEWAVE__AMPL           (*(node->input[2]))
-#define mw_DSS_SINEWAVE__BIAS           (*(node->input[3]))
-#define mw_DSS_SINEWAVE__PHASE          (*(node->input[4]))
+#define mw_DSS_SINEWAVE__FREQ (*(node->input[1]))
+#define mw_DSS_SINEWAVE__AMPL (*(node->input[2]))
+#define mw_DSS_SINEWAVE__BIAS (*(node->input[3]))
+#define mw_DSS_SINEWAVE__PHASE (*(node->input[4]))
 
-void mw_dss_sinewave_step(node_description *node)
+void mw_dss_sinewave_step(node_description* node)
 {
-	struct mw_dss_sinewave_context *context = node->context;
+	struct mw_dss_sinewave_context* context = node->context;
 
 	if (mw_DSS_SINEWAVE__ENABLE) {
 		node->output = (mw_DSS_SINEWAVE__AMPL / 2.0) * sin(context->phase);
@@ -1085,9 +1084,9 @@ void mw_dss_sinewave_step(node_description *node)
 	context->phase = fmod((context->phase + ((2.0 * M_PI * mw_DSS_SINEWAVE__FREQ) / discrete_current_context->sample_rate)), 2.0 * M_PI);
 }
 
-void mw_dss_sinewave_reset(node_description *node)
+void mw_dss_sinewave_reset(node_description* node)
 {
-	struct mw_dss_sinewave_context *context = node->context;
+	struct mw_dss_sinewave_context* context = node->context;
 	double start;
 
 	start = (mw_DSS_SINEWAVE__PHASE / 360.0) * (2.0 * M_PI);
@@ -1097,16 +1096,16 @@ void mw_dss_sinewave_reset(node_description *node)
 	mw_dss_sinewave_step(node);
 }
 
-#define mw_DSS_SQUAREWAVE__ENABLE       (*(node->input[0]))
+#define mw_DSS_SQUAREWAVE__ENABLE (*(node->input[0]))
 #define mw_DSS_SQUAREWAVE__FREQ (*(node->input[1]))
-#define mw_DSS_SQUAREWAVE__AMP          (*(node->input[2]))
+#define mw_DSS_SQUAREWAVE__AMP (*(node->input[2]))
 #define mw_DSS_SQUAREWAVE__DUTY (*(node->input[3]))
 #define mw_DSS_SQUAREWAVE__BIAS (*(node->input[4]))
-#define mw_DSS_SQUAREWAVE__PHASE        (*(node->input[5]))
+#define mw_DSS_SQUAREWAVE__PHASE (*(node->input[5]))
 
-void mw_dss_squarewave_step(node_description *node)
+void mw_dss_squarewave_step(node_description* node)
 {
-	struct mw_dss_squarewave_context *context = node->context;
+	struct mw_dss_squarewave_context* context = node->context;
 
 	context->trigger = ((100 - mw_DSS_SQUAREWAVE__DUTY) / 100) * (2.0 * M_PI);
 
@@ -1124,9 +1123,9 @@ void mw_dss_squarewave_step(node_description *node)
 	context->phase = fmod((context->phase + ((2.0 * M_PI * mw_DSS_SQUAREWAVE__FREQ) / discrete_current_context->sample_rate)), 2.0 * M_PI);
 }
 
-void mw_dss_squarewave_reset(node_description *node)
+void mw_dss_squarewave_reset(node_description* node)
 {
-	struct mw_dss_squarewave_context *context = node->context;
+	struct mw_dss_squarewave_context* context = node->context;
 	double start;
 
 	start = (mw_DSS_SQUAREWAVE__PHASE / 360.0) * (2.0 * M_PI);
@@ -1136,16 +1135,16 @@ void mw_dss_squarewave_reset(node_description *node)
 	mw_dss_squarewave_step(node);
 }
 
-#define mw_DSS_SQUAREWFIX__ENABLE       (*(node->input[0]))
+#define mw_DSS_SQUAREWFIX__ENABLE (*(node->input[0]))
 #define mw_DSS_SQUAREWFIX__FREQ (*(node->input[1]))
-#define mw_DSS_SQUAREWFIX__AMP          (*(node->input[2]))
+#define mw_DSS_SQUAREWFIX__AMP (*(node->input[2]))
 #define mw_DSS_SQUAREWFIX__DUTY (*(node->input[3]))
 #define mw_DSS_SQUAREWFIX__BIAS (*(node->input[4]))
-#define mw_DSS_SQUAREWFIX__PHASE        (*(node->input[5]))
+#define mw_DSS_SQUAREWFIX__PHASE (*(node->input[5]))
 
-void mw_dss_squarewfix_step(node_description *node)
+void mw_dss_squarewfix_step(node_description* node)
 {
-	struct mw_dss_squarewfix_context *context = node->context;
+	struct mw_dss_squarewfix_context* context = node->context;
 
 	context->tLeft -= context->sampleStep;
 
@@ -1166,9 +1165,9 @@ void mw_dss_squarewfix_step(node_description *node)
 	}
 }
 
-void mw_dss_squarewfix_reset(node_description *node)
+void mw_dss_squarewfix_reset(node_description* node)
 {
-	struct mw_dss_squarewfix_context *context = node->context;
+	struct mw_dss_squarewfix_context* context = node->context;
 
 	context->sampleStep = 1.0 / discrete_current_context->sample_rate;
 	context->flip_flop = 1;
@@ -1191,16 +1190,16 @@ void mw_dss_squarewfix_reset(node_description *node)
 	mw_dss_squarewfix_step(node);
 }
 
-#define mw_DSS_SQUAREWAVE2__ENABLE      (*(node->input[0]))
+#define mw_DSS_SQUAREWAVE2__ENABLE (*(node->input[0]))
 #define mw_DSS_SQUAREWAVE2__AMP (*(node->input[1]))
-#define mw_DSS_SQUAREWAVE2__T_OFF       (*(node->input[2]))
-#define mw_DSS_SQUAREWAVE2__T_ON        (*(node->input[3]))
-#define mw_DSS_SQUAREWAVE2__BIAS        (*(node->input[4]))
-#define mw_DSS_SQUAREWAVE2__SHIFT       (*(node->input[5]))
+#define mw_DSS_SQUAREWAVE2__T_OFF (*(node->input[2]))
+#define mw_DSS_SQUAREWAVE2__T_ON (*(node->input[3]))
+#define mw_DSS_SQUAREWAVE2__BIAS (*(node->input[4]))
+#define mw_DSS_SQUAREWAVE2__SHIFT (*(node->input[5]))
 
-void mw_dss_squarewave2_step(node_description *node)
+void mw_dss_squarewave2_step(node_description* node)
 {
-	struct mw_dss_squarewave_context *context = node->context;
+	struct mw_dss_squarewave_context* context = node->context;
 	double newphase;
 
 	if (mw_DSS_SQUAREWAVE2__ENABLE) {
@@ -1222,9 +1221,9 @@ void mw_dss_squarewave2_step(node_description *node)
 	}
 }
 
-void mw_dss_squarewave2_reset(node_description *node)
+void mw_dss_squarewave2_reset(node_description* node)
 {
-	struct mw_dss_squarewave_context *context = node->context;
+	struct mw_dss_squarewave_context* context = node->context;
 	double start;
 
 	if ((mw_DSS_SQUAREWAVE2__T_OFF + mw_DSS_SQUAREWAVE2__T_ON) != 0.0)
@@ -1237,17 +1236,17 @@ void mw_dss_squarewave2_reset(node_description *node)
 	mw_dss_squarewave2_step(node);
 }
 
-#define mw_DSS_INVERTER_OSC__ENABLE     (*(node->input[0]))
-#define mw_DSS_INVERTER_OSC__MOD                (*(node->input[1]))
-#define mw_DSS_INVERTER_OSC__RC         (*(node->input[2]))
-#define mw_DSS_INVERTER_OSC__RP         (*(node->input[3]))
-#define mw_DSS_INVERTER_OSC__C                  (*(node->input[4]))
-#define mw_DSS_INVERTER_OSC__R2         (*(node->input[5]))
+#define mw_DSS_INVERTER_OSC__ENABLE (*(node->input[0]))
+#define mw_DSS_INVERTER_OSC__MOD (*(node->input[1]))
+#define mw_DSS_INVERTER_OSC__RC (*(node->input[2]))
+#define mw_DSS_INVERTER_OSC__RP (*(node->input[3]))
+#define mw_DSS_INVERTER_OSC__C (*(node->input[4]))
+#define mw_DSS_INVERTER_OSC__R2 (*(node->input[5]))
 
-static double mw_dss_inverter_tf(node_description *node, double x)
+static double mw_dss_inverter_tf(node_description* node, double x)
 {
-	const mw_discrete_inverter_osc_desc *info = node->custom;
-	struct mw_dss_inverter_osc_context *context = node->context;
+	const mw_discrete_inverter_osc_desc* info = node->custom;
+	struct mw_dss_inverter_osc_context* context = node->context;
 
 	x = x / info->vB;
 	if (x > 0)
@@ -1256,45 +1255,45 @@ static double mw_dss_inverter_tf(node_description *node, double x)
 		return info->vB;
 }
 
-void mw_dss_inverter_osc_step(node_description *node)
+void mw_dss_inverter_osc_step(node_description* node)
 {
-	struct mw_dss_inverter_osc_context *context = node->context;
-	const mw_discrete_inverter_osc_desc *info = node->custom;
+	struct mw_dss_inverter_osc_context* context = node->context;
+	const mw_discrete_inverter_osc_desc* info = node->custom;
 	double diff, vG1, vG2, vG3, vI;
 	double vMix, rMix;
 
 	vI = context->vCap + context->vG2_old;
 	switch (info->options & MW_DISC_OSC_INVERTER_TYPE_MASK) {
-	case MW_DISC_OSC_INVERTER_IS_TYPE1:
-	case MW_DISC_OSC_INVERTER_IS_TYPE3:
+	case MW_DISC_OSC_INVERTER_IS_TYPE1 :
+	case MW_DISC_OSC_INVERTER_IS_TYPE3 :
 		vG1 = mw_dss_inverter_tf(node, vI);
 		vG2 = mw_dss_inverter_tf(node, vG1);
 		vG3 = mw_dss_inverter_tf(node, vG2);
 		break;
-	case MW_DISC_OSC_INVERTER_IS_TYPE2:
+	case MW_DISC_OSC_INVERTER_IS_TYPE2 :
 		vG1 = 0;
 		vG3 = mw_dss_inverter_tf(node, vI);
 		vG2 = mw_dss_inverter_tf(node, vG3);
 		break;
-	case MW_DISC_OSC_INVERTER_IS_TYPE4:
+	case MW_DISC_OSC_INVERTER_IS_TYPE4 :
 		vI = MIN(mw_DSS_INVERTER_OSC__ENABLE, vI + 0.7);
 		vG1 = 0;
 		vG3 = mw_dss_inverter_tf(node, vI);
 		vG2 = mw_dss_inverter_tf(node, vG3);
 		break;
-	case MW_DISC_OSC_INVERTER_IS_TYPE5:
+	case MW_DISC_OSC_INVERTER_IS_TYPE5 :
 		vI = MAX(mw_DSS_INVERTER_OSC__ENABLE, vI - 0.7);
 		vG1 = 0;
 		vG3 = mw_dss_inverter_tf(node, vI);
 		vG2 = mw_dss_inverter_tf(node, vG3);
 		break;
-	default:
+	default :
 		fatalerror("MW_DISCRETE_INVERTER_OSC - Wrong type on NODE_%02d", node->node - NODE_00);
 	}
 	switch (info->options & MW_DISC_OSC_INVERTER_TYPE_MASK) {
-	case MW_DISC_OSC_INVERTER_IS_TYPE1:
-	case MW_DISC_OSC_INVERTER_IS_TYPE2:
-	case MW_DISC_OSC_INVERTER_IS_TYPE3:
+	case MW_DISC_OSC_INVERTER_IS_TYPE1 :
+	case MW_DISC_OSC_INVERTER_IS_TYPE2 :
+	case MW_DISC_OSC_INVERTER_IS_TYPE3 :
 		if ((info->clamp >= 0.0) && ((vI < -info->clamp) || (vI > info->vB + info->clamp))) {
 			vI = MAX(vI, (-info->clamp));
 			vI = MIN(vI, info->vB + info->clamp);
@@ -1307,7 +1306,7 @@ void mw_dss_inverter_osc_step(node_description *node)
 			diff = diff - diff * exp(context->w * discrete_current_context->sample_time);
 		}
 		break;
-	case MW_DISC_OSC_INVERTER_IS_TYPE4:
+	case MW_DISC_OSC_INVERTER_IS_TYPE4 :
 		if ((info->clamp >= 0.0) && ((vI < -info->clamp) || (vI > info->vB + info->clamp))) {
 			vI = MAX(vI, (-info->clamp));
 			vI = MIN(vI, info->vB + info->clamp);
@@ -1323,7 +1322,7 @@ void mw_dss_inverter_osc_step(node_description *node)
 		diff = vMix - context->vCap;
 		diff = diff - diff * exp(-discrete_current_context->sample_time / (context->C * rMix));
 		break;
-	case MW_DISC_OSC_INVERTER_IS_TYPE5:
+	case MW_DISC_OSC_INVERTER_IS_TYPE5 :
 		if ((info->clamp >= 0.0) && ((vI < -info->clamp) || (vI > info->vB + info->clamp))) {
 			vI = MAX(vI, (-info->clamp));
 			vI = MIN(vI, info->vB + info->clamp);
@@ -1339,7 +1338,7 @@ void mw_dss_inverter_osc_step(node_description *node)
 		diff = vMix - context->vCap;
 		diff = diff - diff * exp(-discrete_current_context->sample_time / (context->C * rMix));
 		break;
-	default:
+	default :
 		fatalerror("MW_DISCRETE_INVERTER_OSC - Wrong type on NODE_%02d", node->node - NODE_00);
 	}
 	context->vCap += diff;
@@ -1352,10 +1351,10 @@ void mw_dss_inverter_osc_step(node_description *node)
 		node->output = (node->output > info->vInFall);
 }
 
-void mw_dss_inverter_osc_reset(node_description *node)
+void mw_dss_inverter_osc_reset(node_description* node)
 {
-	struct mw_dss_inverter_osc_context *context = node->context;
-	const mw_discrete_inverter_osc_desc *info = node->custom;
+	struct mw_dss_inverter_osc_context* context = node->context;
+	const mw_discrete_inverter_osc_desc* info = node->custom;
 
 	context->w = -1.0 / (mw_DSS_INVERTER_OSC__RC * mw_DSS_INVERTER_OSC__C);
 	context->wc = -1.0 / ((mw_DSS_INVERTER_OSC__RC * mw_DSS_INVERTER_OSC__RP) / (mw_DSS_INVERTER_OSC__RP + mw_DSS_INVERTER_OSC__RC) * mw_DSS_INVERTER_OSC__C);
@@ -1371,15 +1370,15 @@ void mw_dss_inverter_osc_reset(node_description *node)
 	context->tf_a = exp(context->tf_a);
 }
 
-#define mw_DSS_TRIANGLEWAVE__ENABLE     (*(node->input[0]))
-#define mw_DSS_TRIANGLEWAVE__FREQ               (*(node->input[1]))
-#define mw_DSS_TRIANGLEWAVE__AMP                (*(node->input[2]))
-#define mw_DSS_TRIANGLEWAVE__BIAS               (*(node->input[3]))
-#define mw_DSS_TRIANGLEWAVE__PHASE              (*(node->input[4]))
+#define mw_DSS_TRIANGLEWAVE__ENABLE (*(node->input[0]))
+#define mw_DSS_TRIANGLEWAVE__FREQ (*(node->input[1]))
+#define mw_DSS_TRIANGLEWAVE__AMP (*(node->input[2]))
+#define mw_DSS_TRIANGLEWAVE__BIAS (*(node->input[3]))
+#define mw_DSS_TRIANGLEWAVE__PHASE (*(node->input[4]))
 
-void mw_dss_trianglewave_step(node_description *node)
+void mw_dss_trianglewave_step(node_description* node)
 {
-	struct mw_dss_trianglewave_context *context = node->context;
+	struct mw_dss_trianglewave_context* context = node->context;
 
 	if (mw_DSS_TRIANGLEWAVE__ENABLE) {
 		node->output = context->phase < M_PI ? (mw_DSS_TRIANGLEWAVE__AMP * (context->phase / (M_PI / 2.0) - 1.0)) / 2.0 :
@@ -1393,9 +1392,9 @@ void mw_dss_trianglewave_step(node_description *node)
 	context->phase = fmod((context->phase + ((2.0 * M_PI * mw_DSS_TRIANGLEWAVE__FREQ) / discrete_current_context->sample_rate)), 2.0 * M_PI);
 }
 
-void mw_dss_trianglewave_reset(node_description *node)
+void mw_dss_trianglewave_reset(node_description* node)
 {
-	struct mw_dss_trianglewave_context *context = node->context;
+	struct mw_dss_trianglewave_context* context = node->context;
 	double start;
 
 	start = (mw_DSS_TRIANGLEWAVE__PHASE / 360.0) * (2.0 * M_PI);
@@ -1405,9 +1404,9 @@ void mw_dss_trianglewave_reset(node_description *node)
 	mw_dss_trianglewave_step(node);
 }
 
-#define mw_DSS_ADSR__ENABLE     (*(node->input[0]))
+#define mw_DSS_ADSR__ENABLE (*(node->input[0]))
 
-void mw_dss_adsrenv_step(node_description *node)
+void mw_dss_adsrenv_step(node_description* node)
 {
 
 	if (mw_DSS_ADSR__ENABLE) {
@@ -1417,7 +1416,8 @@ void mw_dss_adsrenv_step(node_description *node)
 	}
 }
 
-void mw_dss_adsrenv_reset(node_description *node)
+void mw_dss_adsrenv_reset(node_description* node)
 {
 	mw_dss_adsrenv_step(node);
 }
+

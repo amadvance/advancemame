@@ -10,6 +10,7 @@
 
 #include "cpuintrf.h"
 
-offs_t am29000_disassemble(char *buffer, offs_t pc, UINT32 op);
+offs_t am29000_disassemble(char* buffer, offs_t pc, UINT32 op);
 
 #endif /* __AM29DASM_H__ */
+

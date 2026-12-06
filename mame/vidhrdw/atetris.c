@@ -7,9 +7,7 @@
 #include "driver.h"
 #include "atetris.h"
 
-
-static tilemap *bg_tilemap;
-
+static tilemap* bg_tilemap;
 
 static void get_tile_info(int tile_index)
 {
@@ -19,27 +17,22 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-
-
-WRITE8_HANDLER( atetris_videoram_w )
+WRITE8_HANDLER(atetris_videoram_w)
 {
 	videoram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 }
 
-
-
-VIDEO_START( atetris )
+VIDEO_START(atetris)
 {
-	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8,8, 64,32);
+	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 64, 32);
 	if (!bg_tilemap)
 		return 1;
 	return 0;
 }
 
-
-
-VIDEO_UPDATE( atetris )
+VIDEO_UPDATE(atetris)
 {
-	tilemap_draw(bitmap, cliprect, bg_tilemap, 0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }
+

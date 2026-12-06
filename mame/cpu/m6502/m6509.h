@@ -17,7 +17,7 @@ enum {
 	M6509_PC_BANK, M6509_IND_BANK
 };
 
-#define M6509_IRQ_LINE					M6502_IRQ_LINE
+#define M6509_IRQ_LINE M6502_IRQ_LINE
 /*
  * use cpunum_set_input_line(cpu, M6509_SET_OVERFLOW, level)
  * to change level of the so input line
@@ -25,8 +25,7 @@ enum {
  */
 #define M6509_SET_OVERFLOW 3
 
-void m6509_get_info(UINT32 state, union cpuinfo *info);
+void m6509_get_info(UINT32 state, union cpuinfo* info);
 
 #endif /* _M6509_H */
-
 

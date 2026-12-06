@@ -42,26 +42,26 @@ struct script_exp* script_exp_alloc(void)
 void script_exp_free(struct script_exp* exp)
 {
 	switch (script_exp_type_get(exp->type)) {
-	case SCRIPT_EXP_TYPE_2EE:
+	case SCRIPT_EXP_TYPE_2EE :
 		script_exp_free(exp->data.op2ee.arg0);
 		script_exp_free(exp->data.op2ee.arg1);
 		break;
-	case SCRIPT_EXP_TYPE_1E:
+	case SCRIPT_EXP_TYPE_1E :
 		script_exp_free(exp->data.op1e.arg0);
 		break;
-	case SCRIPT_EXP_TYPE_1V:
+	case SCRIPT_EXP_TYPE_1V :
 		break;
-	case SCRIPT_EXP_TYPE_1S:
+	case SCRIPT_EXP_TYPE_1S :
 		break;
-	case SCRIPT_EXP_TYPE_1T:
+	case SCRIPT_EXP_TYPE_1T :
 		free(exp->data.op1t.arg0);
 		break;
-	case SCRIPT_EXP_TYPE_1F:
+	case SCRIPT_EXP_TYPE_1F :
 		break;
-	case SCRIPT_EXP_TYPE_2FE:
+	case SCRIPT_EXP_TYPE_2FE :
 		script_exp_free(exp->data.op2fe.arg1);
 		break;
-	case SCRIPT_EXP_TYPE_3FEE:
+	case SCRIPT_EXP_TYPE_3FEE :
 		script_exp_free(exp->data.op3fee.arg1);
 		script_exp_free(exp->data.op3fee.arg2);
 		break;
@@ -113,38 +113,38 @@ struct script_exp* script_exp_make_op1t(int type, const char* arg0)
 	i = begin;
 	while (i != end) {
 		switch (i[0]) {
-		case '\\':
+		case '\\' :
 			if (i + 1 < end) {
 				switch (i[1]) {
-				case 'a':
+				case 'a' :
 					*d++ = '\a';
 					i += 2;
 					break;
-				case 'b':
+				case 'b' :
 					*d++ = '\b';
 					i += 2;
 					break;
-				case 'f':
+				case 'f' :
 					*d++ = '\f';
 					i += 2;
 					break;
-				case 'n':
+				case 'n' :
 					*d++ = '\n';
 					i += 2;
 					break;
-				case 'r':
+				case 'r' :
 					*d++ = '\r';
 					i += 2;
 					break;
-				case 't':
+				case 't' :
 					*d++ = '\t';
 					i += 2;
 					break;
-				case 'v':
+				case 'v' :
 					*d++ = '\v';
 					i += 2;
 					break;
-				default:
+				default :
 					*d++ = i[0];
 					*d++ = i[1];
 					i += 2;
@@ -155,7 +155,7 @@ struct script_exp* script_exp_make_op1t(int type, const char* arg0)
 				i += 1;
 			}
 			break;
-		default:
+		default :
 			*d++ = i[0];
 			i += 1;
 			break;
@@ -242,9 +242,9 @@ struct script_value* script_value_alloc(int type)
 void script_value_free(struct script_value* p)
 {
 	switch (p->type) {
-	case SCRIPT_VALUE_NUM:
+	case SCRIPT_VALUE_NUM :
 		break;
-	case SCRIPT_VALUE_TEXT:
+	case SCRIPT_VALUE_TEXT :
 		free(p->value.text);
 		break;
 	}
@@ -300,53 +300,53 @@ static struct script_value* script_value_add(struct script_value* a, struct scri
 struct script_value* script_evaluate(const struct script_exp* exp)
 {
 	switch (exp->type) {
-	case SCRIPT_EXP_VALUE:
+	case SCRIPT_EXP_VALUE :
 		return script_value_alloc_num(exp->data.op1v.arg0);
-	case SCRIPT_EXP_VARIABLE:
+	case SCRIPT_EXP_VARIABLE :
 		return exp->data.op1s.eval(exp->data.op1s.argextra);
-	case SCRIPT_EXP_TEXT:
+	case SCRIPT_EXP_TEXT :
 		return script_value_alloc_text(exp->data.op1t.arg0);
-	case SCRIPT_EXP_F0:
+	case SCRIPT_EXP_F0 :
 		return exp->data.op1f.eval(exp->data.op1f.argextra);
-	case SCRIPT_EXP_F1:
+	case SCRIPT_EXP_F1 :
 		return exp->data.op2fe.eval(script_evaluate(exp->data.op2fe.arg1), exp->data.op2fe.argextra);
-	case SCRIPT_EXP_F2:
+	case SCRIPT_EXP_F2 :
 		return exp->data.op3fee.eval(script_evaluate(exp->data.op3fee.arg1), script_evaluate(exp->data.op3fee.arg2), exp->data.op3fee.argextra);
-	case SCRIPT_EXP_EXPRESSION:
+	case SCRIPT_EXP_EXPRESSION :
 		return script_evaluate(exp->data.op1e.arg0);
-	case SCRIPT_EXP_NOT:
+	case SCRIPT_EXP_NOT :
 		return script_value_alloc_num(~script_value_free_num(script_evaluate(exp->data.op1e.arg0)));
-	case SCRIPT_EXP_LNOT:
+	case SCRIPT_EXP_LNOT :
 		return script_value_alloc_num(!script_value_free_num(script_evaluate(exp->data.op1e.arg0)));
-	case SCRIPT_EXP_ADD:
+	case SCRIPT_EXP_ADD :
 		return script_value_add(script_evaluate(exp->data.op2ee.arg0), script_evaluate(exp->data.op2ee.arg1));
-	case SCRIPT_EXP_SUB:
+	case SCRIPT_EXP_SUB :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) - script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_AND:
+	case SCRIPT_EXP_AND :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) & script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_OR:
+	case SCRIPT_EXP_OR :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) | script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_XOR:
+	case SCRIPT_EXP_XOR :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) ^ script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_L:
+	case SCRIPT_EXP_L :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) < script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_G:
+	case SCRIPT_EXP_G :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) > script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_E:
+	case SCRIPT_EXP_E :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) == script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_LE:
+	case SCRIPT_EXP_LE :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) <= script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_GE:
+	case SCRIPT_EXP_GE :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) >= script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_SL:
+	case SCRIPT_EXP_SL :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) << script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_SR:
+	case SCRIPT_EXP_SR :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) >> script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_LOR:
+	case SCRIPT_EXP_LOR :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) || script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	case SCRIPT_EXP_LAND:
+	case SCRIPT_EXP_LAND :
 		return script_value_alloc_num(script_value_free_num(script_evaluate(exp->data.op2ee.arg0)) && script_value_free_num(script_evaluate(exp->data.op2ee.arg1)));
-	default:
+	default :
 		assert(0);
 	}
 
@@ -366,20 +366,20 @@ void script_free(struct script_cmd* script)
 	while (script) {
 		struct script_cmd* next;
 		switch (script_cmd_type_get(script->type)) {
-		case SCRIPT_CMD_TYPE_1C:
+		case SCRIPT_CMD_TYPE_1C :
 			script_free(script->data.op1c.arg0);
 			break;
-		case SCRIPT_CMD_TYPE_1E:
+		case SCRIPT_CMD_TYPE_1E :
 			script_exp_free(script->data.op1e.arg0);
 			break;
-		case SCRIPT_CMD_TYPE_1ED:
+		case SCRIPT_CMD_TYPE_1ED :
 			script_exp_free(script->data.op1ed.arg0);
 			break;
-		case SCRIPT_CMD_TYPE_2EC:
+		case SCRIPT_CMD_TYPE_2EC :
 			script_exp_free(script->data.op2ec.arg0);
 			script_free(script->data.op2ec.arg1);
 			break;
-		case SCRIPT_CMD_TYPE_2ECD:
+		case SCRIPT_CMD_TYPE_2ECD :
 			script_exp_free(script->data.op2ecd.arg0);
 			script_free(script->data.op2ecd.arg1);
 			break;
@@ -649,31 +649,31 @@ static void script_run_step(struct script_state* state)
 {
 	struct script_cmd* cursor = script_run_cursor_get(state);
 	switch (cursor->type) {
-	case SCRIPT_CMD_EVALUATE:
+	case SCRIPT_CMD_EVALUATE :
 		script_run_exp(state);
 		break;
-	case SCRIPT_CMD_WAIT:
+	case SCRIPT_CMD_WAIT :
 		script_run_wait(state);
 		break;
-	case SCRIPT_CMD_DELAY:
+	case SCRIPT_CMD_DELAY :
 		script_run_delay(state);
 		break;
-	case SCRIPT_CMD_LOOP:
+	case SCRIPT_CMD_LOOP :
 		script_run_loop(state);
 		break;
-	case SCRIPT_CMD_INNER:
+	case SCRIPT_CMD_INNER :
 		script_run_inner(state);
 		break;
-	case SCRIPT_CMD_WHILE:
+	case SCRIPT_CMD_WHILE :
 		script_run_while(state);
 		break;
-	case SCRIPT_CMD_IF:
+	case SCRIPT_CMD_IF :
 		script_run_if(state);
 		break;
-	case SCRIPT_CMD_REPEAT:
+	case SCRIPT_CMD_REPEAT :
 		script_run_repeat(state);
 		break;
-	default:
+	default :
 		assert(0);
 	}
 }

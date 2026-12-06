@@ -48,14 +48,14 @@
 
 #define DMA_BANK_WORDS 0x2000
 
-static UINT16 *g_ram;
-static UINT16 *cha_ram;
-static UINT8 *power_ram;
-static UINT16 *dma_ram;
+static UINT16* g_ram;
+static UINT16* cha_ram;
+static UINT8* power_ram;
+static UINT16* dma_ram;
 static UINT8 dma_cpu_bank;
 static UINT8 dma_busy;
 static UINT16 dsp_hold_signal;
-static mame_timer *dma_done_timer;
+static mame_timer* dma_done_timer;
 
 static UINT32 msm_pos[2];
 static UINT8 msm_reset[2];
@@ -63,19 +63,18 @@ static UINT8 msm_nibble[2];
 static UINT8 msm2_vck;
 static UINT8 msm2_vck2;
 
-VIDEO_START( mlanding )
+VIDEO_START(mlanding)
 {
 	return 0;
 }
 
-VIDEO_UPDATE( mlanding )
+VIDEO_UPDATE(mlanding)
 {
 	int x, y;
 
-	for (y = cliprect->min_y; y <= cliprect->max_y; ++y)
-	{
-		const UINT16 *src = &g_ram[(112 + y) * 512 + cliprect->min_x];
-		UINT16 *dst = (UINT16 *)bitmap->line[y] + cliprect->min_x;
+	for (y = cliprect->min_y; y <= cliprect->max_y; ++y) {
+		const UINT16* src = &g_ram[(112 + y) * 512 + cliprect->min_x];
+		UINT16* dst = (UINT16*)bitmap->line[y] + cliprect->min_x;
 
 		for (x = cliprect->min_x; x <= cliprect->max_x; ++x)
 			*dst++ = Machine->pens[*src++ & 0x3fff];
@@ -86,11 +85,10 @@ VIDEO_UPDATE( mlanding )
 static UINT32 exec_dma(void)
 {
 	UINT32 pixcnt = 0;
-	const UINT16 *bank = &dma_ram[(dma_cpu_bank ^ 1) * DMA_BANK_WORDS];
+	const UINT16* bank = &dma_ram[(dma_cpu_bank ^ 1) * DMA_BANK_WORDS];
 	UINT32 offs;
 
-	for (offs = 0; offs < DMA_BANK_WORDS; offs += 4)
-	{
+	for (offs = 0; offs < DMA_BANK_WORDS; offs += 4) {
 		const UINT16 attr = bank[offs];
 		UINT16 code;
 		UINT16 xword, yword;
@@ -113,19 +111,15 @@ static UINT32 exec_dma(void)
 
 		colour = bank[offs + 3] & 0xff;
 
-		if ((attr & 0x2000) == 0)
-		{
+		if ((attr & 0x2000) == 0) {
 			/* normal draw mode */
 			UINT8 basepix = colour << 4;
 
-			for (j = 0; j < sx; ++j)
-			{
-				for (k = 0; k < sy; ++k)
-				{
+			for (j = 0; j < sx; ++j) {
+				for (k = 0; k < sy; ++k) {
 					/* draw an 8x8 tile */
-					for (y1 = 0; y1 < 8; ++y1)
-					{
-						const UINT16 *src = &cha_ram[(code * 2 * 8) + y1 * 2];
+					for (y1 = 0; y1 < 8; ++y1) {
+						const UINT16* src = &cha_ram[(code * 2 * 8) + y1 * 2];
 						UINT32 addr = (y + k * 8 + y1) * 512 + (j * 8 + x);
 
 						UINT8 p2 = src[0] & 0xff;
@@ -133,14 +127,12 @@ static UINT32 exec_dma(void)
 						UINT8 p4 = src[1] & 0xff;
 						UINT8 p3 = src[1] >> 8;
 
-						for (x1 = 0; x1 < 8; ++x1)
-						{
+						for (x1 = 0; x1 < 8; ++x1) {
 							UINT16 pix = (((p4 >> x1) & 1) << 3) | (((p3 >> x1) & 1) << 2) | (((p2 >> x1) & 1) << 1) | ((p1 >> x1) & 1);
 
 							/* bit 15 selects opaque mode */
-							if ((attr & 0x8000) != 0 || pix)
-							{
-								UINT16 *dst = &g_ram[addr & 0x3ffff];
+							if ((attr & 0x8000) != 0 || pix) {
+								UINT16* dst = &g_ram[addr & 0x3ffff];
 								*dst = (*dst & 0xff00) | (basepix | pix);
 							}
 
@@ -151,31 +143,23 @@ static UINT32 exec_dma(void)
 					++code;
 				}
 			}
-		}
-		else
-		{
+		} else {
 			/* set pixel or palette data */
-			for (y1 = 0; y1 < sy * 8U; ++y1)
-			{
+			for (y1 = 0; y1 < sy * 8U; ++y1) {
 				UINT32 addr = (y + y1) * 512 + x;
 
-				if ((attr & 0x4000) == 0)
-				{
+				if ((attr & 0x4000) == 0) {
 					/* clear pixel data */
-					for (x1 = 0; x1 < sx * 8U; ++x1)
-					{
-						UINT16 *dst = &g_ram[addr & 0x3ffff];
+					for (x1 = 0; x1 < sx * 8U; ++x1) {
+						UINT16* dst = &g_ram[addr & 0x3ffff];
 						*dst = (*dst & 0xff00) | colour;
 						++addr;
 						++pixcnt;
 					}
-				}
-				else
-				{
+				} else {
 					/* clear palette data */
-					for (x1 = 0; x1 < sx * 8U; ++x1)
-					{
-						UINT16 *dst = &g_ram[addr & 0x3ffff];
+					for (x1 = 0; x1 < sx * 8U; ++x1) {
+						UINT16* dst = &g_ram[addr & 0x3ffff];
 						*dst = (*dst & 0x00ff) | (colour << 8);
 						++addr;
 						++pixcnt;
@@ -193,7 +177,7 @@ static void dma_complete(int param)
 	dma_busy = 0;
 }
 
-static WRITE16_HANDLER( dma_start_w )
+static WRITE16_HANDLER(dma_start_w)
 {
 	UINT32 pixels;
 
@@ -202,21 +186,20 @@ static WRITE16_HANDLER( dma_start_w )
 
 	pixels = exec_dma();
 
-	if (pixels)
-	{
+	if (pixels) {
 		dma_busy = 1;
 
 		timer_adjust(dma_done_timer, TIME_IN_HZ(16000000) * pixels, 0, 0);
 	}
 }
 
-static WRITE16_HANDLER( dma_stop_w )
+static WRITE16_HANDLER(dma_stop_w)
 {
 	dma_busy = 0;
 	timer_adjust(dma_done_timer, TIME_NEVER, 0, 0);
 }
 
-static READ16_HANDLER( input_r )
+static READ16_HANDLER(input_r)
 {
 	UINT8 dswa = readinputportbytag("DSWA");
 	UINT8 dswb = readinputportbytag("DSWB") & 0x7f;
@@ -224,20 +207,19 @@ static READ16_HANDLER( input_r )
 	return (dma_busy << 15) | (dswb << 8) | dswa;
 }
 
-static READ16_HANDLER( in0_r )
+static READ16_HANDLER(in0_r)
 {
 	return readinputportbytag("IN0");
 }
 
-static READ16_HANDLER( in1_r )
+static READ16_HANDLER(in1_r)
 {
 	return readinputportbytag("IN1");
 }
 
-static WRITE16_HANDLER( output_w )
+static WRITE16_HANDLER(output_w)
 {
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 0x10) ? CLEAR_LINE : ASSERT_LINE);
 		cpunum_set_input_line(3, INPUT_LINE_RESET, (data & 0x40) ? CLEAR_LINE : ASSERT_LINE);
 		coin_counter_w(0, data & 4);
@@ -245,22 +227,22 @@ static WRITE16_HANDLER( output_w )
 	}
 }
 
-static READ16_HANDLER( analog1_msb_r )
+static READ16_HANDLER(analog1_msb_r)
 {
 	return (readinputportbytag("THROTTLE") >> 4) & 0xff;
 }
 
-static READ16_HANDLER( analog2_msb_r )
+static READ16_HANDLER(analog2_msb_r)
 {
 	return (readinputportbytag("STICK_X") >> 4) & 0xff;
 }
 
-static READ16_HANDLER( analog3_msb_r )
+static READ16_HANDLER(analog3_msb_r)
 {
 	return (readinputportbytag("STICK_Y") >> 4) & 0xff;
 }
 
-static READ16_HANDLER( analog1_lsb_r )
+static READ16_HANDLER(analog1_lsb_r)
 {
 	UINT16 throttle = readinputportbytag("THROTTLE");
 	UINT16 x = readinputportbytag("STICK_X");
@@ -272,12 +254,12 @@ static READ16_HANDLER( analog1_lsb_r )
 		| ((throttle & 0xe00) != 0x600 ? 0x40 : 0);
 }
 
-static READ16_HANDLER( analog2_lsb_r )
+static READ16_HANDLER(analog2_lsb_r)
 {
 	return readinputportbytag("STICK_X") & 0x0f;
 }
 
-static READ16_HANDLER( analog3_lsb_r )
+static READ16_HANDLER(analog3_lsb_r)
 {
 	UINT16 x = readinputportbytag("STICK_X");
 	UINT16 y = readinputportbytag("STICK_Y");
@@ -289,22 +271,22 @@ static READ16_HANDLER( analog3_lsb_r )
 		| ((y & 0xe00) != 0x800 ? 0x40 : 0);
 }
 
-static READ16_HANDLER( dsp_hold_signal_r )
+static READ16_HANDLER(dsp_hold_signal_r)
 {
 	return dsp_hold_signal;
 }
 
-static WRITE16_HANDLER( dsp_hold_ack_w )
+static WRITE16_HANDLER(dsp_hold_ack_w)
 {
 }
 
-static WRITE16_HANDLER( dsp_control_w )
+static WRITE16_HANDLER(dsp_control_w)
 {
 	if (ACCESSING_LSB)
 		cpunum_set_input_line(4, INPUT_LINE_RESET, (data & 0x2) ? CLEAR_LINE : ASSERT_LINE);
 }
 
-static WRITE8_HANDLER( sound_bankswitch_w )
+static WRITE8_HANDLER(sound_bankswitch_w)
 {
 }
 
@@ -330,30 +312,23 @@ static void msm5205_1_vck(int chip)
 	msm5205_update(0);
 }
 
-static WRITE8_HANDLER( z80ctc_to0 )
+static WRITE8_HANDLER(z80ctc_to0)
 {
-	if (msm2_vck2 && !data)
-	{
+	if (msm2_vck2 && !data) {
 		/* the CTC output is divided by 2 */
-		if (msm2_vck)
-		{
+		if (msm2_vck) {
 			MSM5205_vclk_w(1, 1);
-		}
-		else
-		{
+		} else {
 			/* update on falling edge of /VCK */
 			msm5205_update(1);
 
 			/* handle looping */
-			if (msm_pos[1] == 0x2000)
-			{
+			if (msm_pos[1] == 0x2000) {
 				msm_pos[1] = 0;
 				MSM5205_reset_w(1, 1);
 				MSM5205_vclk_w(1, 0);
 				MSM5205_reset_w(1, 0);
-			}
-			else
-			{
+			} else {
 				MSM5205_vclk_w(1, 0);
 			}
 		}
@@ -363,13 +338,13 @@ static WRITE8_HANDLER( z80ctc_to0 )
 	msm2_vck2 = data;
 }
 
-static WRITE8_HANDLER( msm5205_1_start_w )
+static WRITE8_HANDLER(msm5205_1_start_w)
 {
 	msm_reset[0] = 0;
 	MSM5205_reset_w(0, 0);
 }
 
-static WRITE8_HANDLER( msm5205_1_stop_w )
+static WRITE8_HANDLER(msm5205_1_stop_w)
 {
 	msm_reset[0] = 1;
 	msm_nibble[0] = 0;
@@ -377,25 +352,25 @@ static WRITE8_HANDLER( msm5205_1_stop_w )
 	MSM5205_reset_w(0, 1);
 }
 
-static WRITE8_HANDLER( msm5205_1_addr_lo_w )
+static WRITE8_HANDLER(msm5205_1_addr_lo_w)
 {
 	msm_pos[0] &= ~0x0ff00;
 	msm_pos[0] |= data << 8;
 }
 
-static WRITE8_HANDLER( msm5205_1_addr_hi_w )
+static WRITE8_HANDLER(msm5205_1_addr_hi_w)
 {
 	msm_pos[0] &= ~0x70000;
 	msm_pos[0] |= (data & 7) << 16;
 }
 
-static WRITE8_HANDLER( msm5205_2_start_w )
+static WRITE8_HANDLER(msm5205_2_start_w)
 {
 	msm_reset[1] = 0;
 	MSM5205_reset_w(1, 0);
 }
 
-static WRITE8_HANDLER( msm5205_2_stop_w )
+static WRITE8_HANDLER(msm5205_2_stop_w)
 {
 	msm_reset[1] = 1;
 	msm_nibble[1] = 0;
@@ -407,18 +382,18 @@ static void irq_handler(int irq)
 	cpunum_set_input_line(1, 0, irq ? ASSERT_LINE : CLEAR_LINE);
 }
 
-static READ16_HANDLER( power_ram_r )
+static READ16_HANDLER(power_ram_r)
 {
 	return power_ram[offset];
 }
 
-static WRITE16_HANDLER( power_ram_w )
+static WRITE16_HANDLER(power_ram_w)
 {
 	if (ACCESSING_LSB)
 		power_ram[offset] = data & 0xff;
 }
 
-static READ8_HANDLER( motor_r )
+static READ8_HANDLER(motor_r)
 {
 	return 0x10;
 }
@@ -433,7 +408,7 @@ static const z80ctc_interface ctc_intf =
 	0
 };
 
-static MACHINE_START( mlanding )
+static MACHINE_START(mlanding)
 {
 	/* allocate two DMA RAM banks */
 	dma_ram = auto_malloc(DMA_BANK_WORDS * 2 * sizeof(UINT16));
@@ -452,11 +427,11 @@ static MACHINE_START( mlanding )
 	state_save_register_global(msm2_vck);
 	state_save_register_global(msm2_vck2);
 
-	z80ctc_init(0, (z80ctc_interface *)&ctc_intf);
+	z80ctc_init(0, (z80ctc_interface*)&ctc_intf);
 	return 0;
 }
 
-static MACHINE_RESET( mlanding )
+static MACHINE_RESET(mlanding)
 {
 	cpunum_set_input_line(2, INPUT_LINE_RESET, ASSERT_LINE);
 	cpunum_set_input_line(3, INPUT_LINE_RESET, ASSERT_LINE);
@@ -482,7 +457,7 @@ static MACHINE_RESET( mlanding )
 	msm2_vck2 = 0;
 }
 
-static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(main_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x05ffff) AM_ROM
 	AM_RANGE(0x080000, 0x08ffff) AM_RAM
 	AM_RANGE(0x100000, 0x17ffff) AM_RAM AM_BASE(&g_ram)
@@ -508,7 +483,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x2d0002, 0x2d0003) AM_READWRITE(taitosound_comm16_lsb_r, taitosound_comm16_lsb_w)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( audio_map_prog, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(audio_map_prog, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0x8fff) AM_RAM
 	AM_RANGE(0x9000, 0x9000) AM_WRITE(YM2151_register_port_0_w)
@@ -527,12 +502,12 @@ static ADDRESS_MAP_START( audio_map_prog, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfa00, 0xfa00) AM_WRITENOP
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( audio_map_io, ADDRESS_SPACE_IO, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
+static ADDRESS_MAP_START(audio_map_io, ADDRESS_SPACE_IO, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(8))
 	AM_RANGE(0x00, 0x00) AM_READWRITE(z80ctc_0_r, z80ctc_0_w)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(sub_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x01ffff) AM_ROM
 	AM_RANGE(0x040000, 0x043fff) AM_RAM
 	AM_RANGE(0x050000, 0x0507ff) AM_RAM AM_SHARE(2)
@@ -543,7 +518,7 @@ static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200800, 0x203fff) AM_RAM AM_SHARE(3)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( mecha_map_prog, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(mecha_map_prog, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0x87ff) AM_RAM
 	AM_RANGE(0x8800, 0x8fff) AM_RAM AM_BASE(&power_ram)
@@ -551,95 +526,95 @@ static ADDRESS_MAP_START( mecha_map_prog, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9800, 0x9805) AM_READ(motor_r)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( dsp_map_prog, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(dsp_map_prog, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x0000, 0x03ff) AM_RAM AM_SHARE(2)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( dsp_map_data, ADDRESS_SPACE_DATA, 16 )
+static ADDRESS_MAP_START(dsp_map_data, ADDRESS_SPACE_DATA, 16)
 	AM_RANGE(0x0400, 0x1fff) AM_RAM AM_SHARE(3)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( dsp_map_io_read, ADDRESS_SPACE_IO, 16 )
+static ADDRESS_MAP_START(dsp_map_io_read, ADDRESS_SPACE_IO, 16)
 	AM_RANGE(TMS32025_HOLD, TMS32025_HOLD) AM_READ(dsp_hold_signal_r)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( dsp_map_io_write, ADDRESS_SPACE_IO, 16 )
+static ADDRESS_MAP_START(dsp_map_io_write, ADDRESS_SPACE_IO, 16)
 	AM_RANGE(TMS32025_HOLDA, TMS32025_HOLDA) AM_WRITE(dsp_hold_ack_w)
 ADDRESS_MAP_END
 
-INPUT_PORTS_START( mlanding )
+INPUT_PORTS_START(mlanding)
 	PORT_START_TAG("DSWA")
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Cabinet ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( Standard ) )
-	PORT_DIPSETTING(    0x00, "Deluxe" )
-	PORT_DIPNAME( 0x02, 0x02, "Coin Mode" )
-	PORT_DIPSETTING(    0x02, "Mode A (Japan)" )
-	PORT_DIPSETTING(    0x00, "Mode B (World)" )
-	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
-	PORT_DIPSETTING(    0x10, DEF_STR( 3C_1C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
-	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
-	PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
-	PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
-	PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
-	PORT_DIPSETTING(    0x00, DEF_STR( 2C_3C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
-	PORT_DIPSETTING(    0x20, DEF_STR( 1C_2C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
-	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Coin_B ) )
-	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
-	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_1C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
-	PORT_DIPSETTING(    0x00, DEF_STR( 2C_3C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
-	PORT_DIPSETTING(    0x80, DEF_STR( 1C_2C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
-	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_2C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
-	PORT_DIPSETTING(    0x80, DEF_STR( 1C_3C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
-	PORT_DIPSETTING(    0x40, DEF_STR( 1C_4C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_6C ) ) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Cabinet))
+	PORT_DIPSETTING(0x01, DEF_STR(Standard))
+	PORT_DIPSETTING(0x00, "Deluxe")
+	PORT_DIPNAME(0x02, 0x02, "Coin Mode")
+	PORT_DIPSETTING(0x02, "Mode A (Japan)")
+	PORT_DIPSETTING(0x00, "Mode B (World)")
+	PORT_SERVICE(0x04, IP_ACTIVE_LOW)
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Demo_Sounds))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x08, DEF_STR(On))
+	PORT_DIPNAME(0x30, 0x30, DEF_STR(Coin_A))
+	PORT_DIPSETTING(0x00, DEF_STR(4C_1C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
+	PORT_DIPSETTING(0x10, DEF_STR(3C_1C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
+	PORT_DIPSETTING(0x10, DEF_STR(2C_1C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
+	PORT_DIPSETTING(0x20, DEF_STR(2C_1C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
+	PORT_DIPSETTING(0x30, DEF_STR(1C_1C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
+	PORT_DIPSETTING(0x30, DEF_STR(1C_1C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
+	PORT_DIPSETTING(0x00, DEF_STR(2C_3C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
+	PORT_DIPSETTING(0x20, DEF_STR(1C_2C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
+	PORT_DIPNAME(0xc0, 0xc0, DEF_STR(Coin_B))
+	PORT_DIPSETTING(0x40, DEF_STR(2C_1C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
+	PORT_DIPSETTING(0xc0, DEF_STR(1C_1C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
+	PORT_DIPSETTING(0x00, DEF_STR(2C_3C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
+	PORT_DIPSETTING(0x80, DEF_STR(1C_2C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x02)
+	PORT_DIPSETTING(0xc0, DEF_STR(1C_2C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
+	PORT_DIPSETTING(0x80, DEF_STR(1C_3C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
+	PORT_DIPSETTING(0x40, DEF_STR(1C_4C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
+	PORT_DIPSETTING(0x00, DEF_STR(1C_6C)) PORT_CONDITION("DSWA", 0x02, PORTCOND_EQUALS, 0x00)
 
 	PORT_START_TAG("DSWB")
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( Easy ) )
-	PORT_DIPSETTING(    0x03, DEF_STR( Medium ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( Hard ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
-	PORT_DIPNAME( 0x04, 0x04, DEF_STR( Allow_Continue ) )
-	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x10, 0x10, "Test Mode 2" )
-	PORT_DIPSETTING(    0x10, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
-	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Language ) )
-	PORT_DIPSETTING(    0x40, DEF_STR( Japanese ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( English ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )
-	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME(0x03, 0x03, DEF_STR(Difficulty))
+	PORT_DIPSETTING(0x02, DEF_STR(Easy))
+	PORT_DIPSETTING(0x03, DEF_STR(Medium))
+	PORT_DIPSETTING(0x01, DEF_STR(Hard))
+	PORT_DIPSETTING(0x00, DEF_STR(Hardest))
+	PORT_DIPNAME(0x04, 0x04, DEF_STR(Allow_Continue))
+	PORT_DIPSETTING(0x04, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x08, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x10, 0x10, "Test Mode 2")
+	PORT_DIPSETTING(0x10, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x20, DEF_STR(Unused))
+	PORT_DIPSETTING(0x20, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x40, 0x00, DEF_STR(Language))
+	PORT_DIPSETTING(0x40, DEF_STR(Japanese))
+	PORT_DIPSETTING(0x00, DEF_STR(English))
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unused))
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
 
 	PORT_START_TAG("IN0")
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_TILT )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 ) PORT_NAME("Door") PORT_TOGGLE
-	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_TILT)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_SERVICE2) PORT_NAME("Door") PORT_TOGGLE
+	PORT_BIT(0xf0, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START_TAG("IN1")
-	PORT_DIPNAME( 0x01, 0x01, "Coin A Enable" )
-	PORT_DIPSETTING(    0x01, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x02, 0x02, "Coin B Enable" )
-	PORT_DIPSETTING(    0x02, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0xf0, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_DIPNAME(0x01, 0x01, "Coin A Enable")
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x02, 0x02, "Coin B Enable")
+	PORT_DIPSETTING(0x02, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_COIN2)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_COIN1)
+	PORT_BIT(0xf0, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	/*
 	 * the input scaler needs a representable positive magnitude for the negative
@@ -647,22 +622,22 @@ INPUT_PORTS_START( mlanding )
 	 */
 
 	PORT_START_TAG("STICK_X")
-	PORT_BIT( 0x0fff, 0x0000, IPT_AD_STICK_X ) PORT_MINMAX(0x0801,0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_NAME("Yoke X")
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_X) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_NAME("Yoke X")
 
 	PORT_START_TAG("STICK_Y")
-	PORT_BIT( 0x0fff, 0x0000, IPT_AD_STICK_Y ) PORT_MINMAX(0x0801,0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_NAME("Yoke Y")
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Y) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_NAME("Yoke Y")
 
 	PORT_START_TAG("THROTTLE")
-	PORT_BIT( 0x0fff, 0x0000, IPT_AD_STICK_Z ) PORT_MINMAX(0x0801,0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_CENTERDELTA(0) PORT_CODE_DEC(KEYCODE_Z) PORT_CODE_INC(KEYCODE_A) PORT_NAME("Throttle Lever")
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Z) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_CENTERDELTA(0) PORT_CODE_DEC(KEYCODE_Z) PORT_CODE_INC(KEYCODE_A) PORT_NAME("Throttle Lever")
 INPUT_PORTS_END
 
-INPUT_PORTS_START( mlandingj )
+INPUT_PORTS_START(mlandingj)
 	PORT_INCLUDE(mlanding)
 
 	PORT_MODIFY("DSWB")
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Language ) )
-	PORT_DIPSETTING(    0x40, DEF_STR( Japanese ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( English ) )
+	PORT_DIPNAME(0x40, 0x40, DEF_STR(Language))
+	PORT_DIPSETTING(0x40, DEF_STR(Japanese))
+	PORT_DIPSETTING(0x00, DEF_STR(English))
 INPUT_PORTS_END
 
 static struct YM2151interface ym2151_interface =
@@ -673,17 +648,17 @@ static struct YM2151interface ym2151_interface =
 
 static const struct MSM5205interface msm5205_1_interface =
 {
-	msm5205_1_vck,	/* VCK function */
-	MSM5205_S48_4B	/* 8 kHz, 4-bit */
+	msm5205_1_vck, /* VCK function */
+	MSM5205_S48_4B /* 8 kHz, 4-bit */
 };
 
 static const struct MSM5205interface msm5205_2_interface =
 {
 	0,
-	MSM5205_SEX_4B	/* slave mode, 4-bit */
+	MSM5205_SEX_4B /* slave mode, 4-bit */
 };
 
-static MACHINE_DRIVER_START( mlanding )
+static MACHINE_DRIVER_START(mlanding)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68000, 16000000 / 2)
@@ -739,65 +714,66 @@ static MACHINE_DRIVER_START( mlanding )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.10)
 MACHINE_DRIVER_END
 
-ROM_START( mlanding )
-	ROM_REGION( 0x60000, REGION_CPU1, 0 )
-	ROM_LOAD16_BYTE( "b09_29.ic44", 0x00000, 0x10000, CRC(ab3f38f3) SHA1(4357112ca11a8e7bfe08ba99ac3bddac046c230a) )
-	ROM_LOAD16_BYTE( "b09_28.ic27", 0x00001, 0x10000, CRC(21e7a8f6) SHA1(860d3861d4375866cd27d426d546ddb2894a6629) )
-	ROM_LOAD16_BYTE( "b09_27.ic45", 0x20000, 0x10000, CRC(b02f1805) SHA1(b8050f955c7070dc9b962db329b5b0ee8b2acb70) )
-	ROM_LOAD16_BYTE( "b09_26.ic28", 0x20001, 0x10000, CRC(d57ff428) SHA1(8ff1ab666b06fb873f1ba9b25edf4cd49b9861a1) )
-	ROM_LOAD16_BYTE( "b09_25.ic46", 0x40000, 0x10000, CRC(ff59f049) SHA1(aba490a28aba03728415f34d321fd599c31a5fde) )
-	ROM_LOAD16_BYTE( "b09_24.ic29", 0x40001, 0x10000, CRC(9bc3e1b0) SHA1(6d86804327df11a513a0f06dceb57b83b34ac007) )
+ROM_START(mlanding)
+	ROM_REGION(0x60000, REGION_CPU1, 0)
+	ROM_LOAD16_BYTE("b09_29.ic44", 0x00000, 0x10000, CRC(ab3f38f3) SHA1(4357112ca11a8e7bfe08ba99ac3bddac046c230a))
+	ROM_LOAD16_BYTE("b09_28.ic27", 0x00001, 0x10000, CRC(21e7a8f6) SHA1(860d3861d4375866cd27d426d546ddb2894a6629))
+	ROM_LOAD16_BYTE("b09_27.ic45", 0x20000, 0x10000, CRC(b02f1805) SHA1(b8050f955c7070dc9b962db329b5b0ee8b2acb70))
+	ROM_LOAD16_BYTE("b09_26.ic28", 0x20001, 0x10000, CRC(d57ff428) SHA1(8ff1ab666b06fb873f1ba9b25edf4cd49b9861a1))
+	ROM_LOAD16_BYTE("b09_25.ic46", 0x40000, 0x10000, CRC(ff59f049) SHA1(aba490a28aba03728415f34d321fd599c31a5fde))
+	ROM_LOAD16_BYTE("b09_24.ic29", 0x40001, 0x10000, CRC(9bc3e1b0) SHA1(6d86804327df11a513a0f06dceb57b83b34ac007))
 
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )
-	ROM_LOAD( "b09_35.ic80", 0x00000, 0x08000, CRC(b85915c5) SHA1(656e97035ae304f84e90758d0dd6f0616c40f1db) )
+	ROM_REGION(0x10000, REGION_CPU2, 0)
+	ROM_LOAD("b09_35.ic80", 0x00000, 0x08000, CRC(b85915c5) SHA1(656e97035ae304f84e90758d0dd6f0616c40f1db))
 
-	ROM_REGION( 0x20000, REGION_CPU3, 0 )
-	ROM_LOAD16_BYTE( "b09_23.ic56", 0x00000, 0x10000, CRC(81b2c871) SHA1(a085bc528c63834079469db6ae263a5b9b984a7c) )
-	ROM_LOAD16_BYTE( "b09_22.ic39", 0x00001, 0x10000, CRC(36923b42) SHA1(c31d7c45a563cfc4533379f69f32889c79562534) )
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_BYTE("b09_23.ic56", 0x00000, 0x10000, CRC(81b2c871) SHA1(a085bc528c63834079469db6ae263a5b9b984a7c))
+	ROM_LOAD16_BYTE("b09_22.ic39", 0x00001, 0x10000, CRC(36923b42) SHA1(c31d7c45a563cfc4533379f69f32889c79562534))
 
-	ROM_REGION( 0x10000, REGION_CPU4, 0 )
-	ROM_LOAD( "b09_37.epr", 0x00000, 0x08000, CRC(4bdf15ed) SHA1(b960208e63cede116925e064279a6cf107aef81c) )
+	ROM_REGION(0x10000, REGION_CPU4, 0)
+	ROM_LOAD("b09_37.epr", 0x00000, 0x08000, CRC(4bdf15ed) SHA1(b960208e63cede116925e064279a6cf107aef81c))
 
-	ROM_REGION( 0x80000, REGION_SOUND1, 0 )
-	ROM_LOAD( "b09_34.ic62", 0x00000, 0x10000, CRC(0899666f) SHA1(032e3ddd4caa48f82592570616e16c084de91f3e) )
-	ROM_LOAD( "b09_33.ic63", 0x10000, 0x10000, CRC(f5cac954) SHA1(71abdc545e0196ad4d357af22dd6312d10a1323f) )
-	ROM_LOAD( "b09_32.ic64", 0x20000, 0x10000, CRC(4721dc59) SHA1(faad75d577344e9ba495059040a2cf0647567426) )
-	ROM_LOAD( "b09_31.ic65", 0x30000, 0x10000, CRC(9c4a82bf) SHA1(daeac620c636013a36595ce9f37e84e807f88977) )
-	ROM_LOAD( "b09_30.ic66", 0x40000, 0x10000, CRC(214a30e2) SHA1(3dcc3a89ed52e4dbf232d2a92a3e64975b46c2dd) )
+	ROM_REGION(0x80000, REGION_SOUND1, 0)
+	ROM_LOAD("b09_34.ic62", 0x00000, 0x10000, CRC(0899666f) SHA1(032e3ddd4caa48f82592570616e16c084de91f3e))
+	ROM_LOAD("b09_33.ic63", 0x10000, 0x10000, CRC(f5cac954) SHA1(71abdc545e0196ad4d357af22dd6312d10a1323f))
+	ROM_LOAD("b09_32.ic64", 0x20000, 0x10000, CRC(4721dc59) SHA1(faad75d577344e9ba495059040a2cf0647567426))
+	ROM_LOAD("b09_31.ic65", 0x30000, 0x10000, CRC(9c4a82bf) SHA1(daeac620c636013a36595ce9f37e84e807f88977))
+	ROM_LOAD("b09_30.ic66", 0x40000, 0x10000, CRC(214a30e2) SHA1(3dcc3a89ed52e4dbf232d2a92a3e64975b46c2dd))
 
-	ROM_REGION( 0x2000, REGION_SOUND2, 0 )
-	ROM_LOAD( "b09_36.ic111", 0x00000, 0x02000, CRC(51fd3a77) SHA1(1fcbadf1877e25848a1d1017322751560a4823c0) )
+	ROM_REGION(0x2000, REGION_SOUND2, 0)
+	ROM_LOAD("b09_36.ic111", 0x00000, 0x02000, CRC(51fd3a77) SHA1(1fcbadf1877e25848a1d1017322751560a4823c0))
 ROM_END
 
-ROM_START( mlandingj )
-	ROM_REGION( 0x60000, REGION_CPU1, 0 )
-	ROM_LOAD16_BYTE( "b09_29-2.ic44", 0x00000, 0x10000, CRC(c78d55cd) SHA1(0126524310048a55f4c0c361a1673cc259e461ba) )
-	ROM_LOAD16_BYTE( "b09_28-3.ic27", 0x00001, 0x10000, CRC(7098c18d) SHA1(ee5b386fed9df5edfd19cb967fd01e9e7fd9ad08) )
-	ROM_LOAD16_BYTE( "b09_27.ic45",   0x20000, 0x10000, CRC(b02f1805) SHA1(b8050f955c7070dc9b962db329b5b0ee8b2acb70) )
-	ROM_LOAD16_BYTE( "b09_26.ic28",   0x20001, 0x10000, CRC(d57ff428) SHA1(8ff1ab666b06fb873f1ba9b25edf4cd49b9861a1) )
-	ROM_LOAD16_BYTE( "b09_25.ic46",   0x40000, 0x10000, CRC(ff59f049) SHA1(aba490a28aba03728415f34d321fd599c31a5fde) )
-	ROM_LOAD16_BYTE( "b09_24.ic29",   0x40001, 0x10000, CRC(9bc3e1b0) SHA1(6d86804327df11a513a0f06dceb57b83b34ac007) )
+ROM_START(mlandingj)
+	ROM_REGION(0x60000, REGION_CPU1, 0)
+	ROM_LOAD16_BYTE("b09_29-2.ic44", 0x00000, 0x10000, CRC(c78d55cd) SHA1(0126524310048a55f4c0c361a1673cc259e461ba))
+	ROM_LOAD16_BYTE("b09_28-3.ic27", 0x00001, 0x10000, CRC(7098c18d) SHA1(ee5b386fed9df5edfd19cb967fd01e9e7fd9ad08))
+	ROM_LOAD16_BYTE("b09_27.ic45", 0x20000, 0x10000, CRC(b02f1805) SHA1(b8050f955c7070dc9b962db329b5b0ee8b2acb70))
+	ROM_LOAD16_BYTE("b09_26.ic28", 0x20001, 0x10000, CRC(d57ff428) SHA1(8ff1ab666b06fb873f1ba9b25edf4cd49b9861a1))
+	ROM_LOAD16_BYTE("b09_25.ic46", 0x40000, 0x10000, CRC(ff59f049) SHA1(aba490a28aba03728415f34d321fd599c31a5fde))
+	ROM_LOAD16_BYTE("b09_24.ic29", 0x40001, 0x10000, CRC(9bc3e1b0) SHA1(6d86804327df11a513a0f06dceb57b83b34ac007))
 
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )
-	ROM_LOAD( "b09_35.ic80", 0x00000, 0x08000, CRC(b85915c5) SHA1(656e97035ae304f84e90758d0dd6f0616c40f1db) )
+	ROM_REGION(0x10000, REGION_CPU2, 0)
+	ROM_LOAD("b09_35.ic80", 0x00000, 0x08000, CRC(b85915c5) SHA1(656e97035ae304f84e90758d0dd6f0616c40f1db))
 
-	ROM_REGION( 0x20000, REGION_CPU3, 0 )
-	ROM_LOAD16_BYTE( "b09_23.ic56", 0x00000, 0x10000, CRC(81b2c871) SHA1(a085bc528c63834079469db6ae263a5b9b984a7c) )
-	ROM_LOAD16_BYTE( "b09_22.ic39", 0x00001, 0x10000, CRC(36923b42) SHA1(c31d7c45a563cfc4533379f69f32889c79562534) )
+	ROM_REGION(0x20000, REGION_CPU3, 0)
+	ROM_LOAD16_BYTE("b09_23.ic56", 0x00000, 0x10000, CRC(81b2c871) SHA1(a085bc528c63834079469db6ae263a5b9b984a7c))
+	ROM_LOAD16_BYTE("b09_22.ic39", 0x00001, 0x10000, CRC(36923b42) SHA1(c31d7c45a563cfc4533379f69f32889c79562534))
 
-	ROM_REGION( 0x10000, REGION_CPU4, 0 )
-	ROM_LOAD( "b09_37.epr", 0x00000, 0x08000, CRC(4bdf15ed) SHA1(b960208e63cede116925e064279a6cf107aef81c) )
+	ROM_REGION(0x10000, REGION_CPU4, 0)
+	ROM_LOAD("b09_37.epr", 0x00000, 0x08000, CRC(4bdf15ed) SHA1(b960208e63cede116925e064279a6cf107aef81c))
 
-	ROM_REGION( 0x80000, REGION_SOUND1, 0 )
-	ROM_LOAD( "b09_34.ic62", 0x00000, 0x10000, CRC(0899666f) SHA1(032e3ddd4caa48f82592570616e16c084de91f3e) )
-	ROM_LOAD( "b09_33.ic63", 0x10000, 0x10000, CRC(f5cac954) SHA1(71abdc545e0196ad4d357af22dd6312d10a1323f) )
-	ROM_LOAD( "b09_32.ic64", 0x20000, 0x10000, CRC(4721dc59) SHA1(faad75d577344e9ba495059040a2cf0647567426) )
-	ROM_LOAD( "b09_31.ic65", 0x30000, 0x10000, CRC(9c4a82bf) SHA1(daeac620c636013a36595ce9f37e84e807f88977) )
-	ROM_LOAD( "b09_30.ic66", 0x40000, 0x10000, CRC(214a30e2) SHA1(3dcc3a89ed52e4dbf232d2a92a3e64975b46c2dd) )
+	ROM_REGION(0x80000, REGION_SOUND1, 0)
+	ROM_LOAD("b09_34.ic62", 0x00000, 0x10000, CRC(0899666f) SHA1(032e3ddd4caa48f82592570616e16c084de91f3e))
+	ROM_LOAD("b09_33.ic63", 0x10000, 0x10000, CRC(f5cac954) SHA1(71abdc545e0196ad4d357af22dd6312d10a1323f))
+	ROM_LOAD("b09_32.ic64", 0x20000, 0x10000, CRC(4721dc59) SHA1(faad75d577344e9ba495059040a2cf0647567426))
+	ROM_LOAD("b09_31.ic65", 0x30000, 0x10000, CRC(9c4a82bf) SHA1(daeac620c636013a36595ce9f37e84e807f88977))
+	ROM_LOAD("b09_30.ic66", 0x40000, 0x10000, CRC(214a30e2) SHA1(3dcc3a89ed52e4dbf232d2a92a3e64975b46c2dd))
 
-	ROM_REGION( 0x2000, REGION_SOUND2, 0 )
-	ROM_LOAD( "b09_36.ic111", 0x00000, 0x02000, CRC(51fd3a77) SHA1(1fcbadf1877e25848a1d1017322751560a4823c0) )
+	ROM_REGION(0x2000, REGION_SOUND2, 0)
+	ROM_LOAD("b09_36.ic111", 0x00000, 0x02000, CRC(51fd3a77) SHA1(1fcbadf1877e25848a1d1017322751560a4823c0))
 ROM_END
 
-GAME( 1987, mlanding,  0,        mlanding, mlanding,  0, ROT0, "Taito America Corporation", "Midnight Landing (Germany)", 0 )
-GAME( 1987, mlandingj, mlanding, mlanding, mlandingj, 0, ROT0, "Taito Corporation", "Midnight Landing (Japan, rev 3)", 0 )
+GAME(1987, mlanding, 0, mlanding, mlanding, 0, ROT0, "Taito America Corporation", "Midnight Landing (Germany)", 0)
+GAME(1987, mlandingj, mlanding, mlanding, mlandingj, 0, ROT0, "Taito Corporation", "Midnight Landing (Japan, rev 3)", 0)
+

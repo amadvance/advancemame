@@ -101,11 +101,9 @@
 #include "sound/pokey.h"
 #include "jedi.h"
 
-
 /* constants */
-#define MAIN_CPU_OSC		10000000
-#define SOUND_CPU_OSC		12096000
-
+#define MAIN_CPU_OSC 10000000
+#define SOUND_CPU_OSC 12096000
 
 /* local variables */
 static UINT8 control_num;
@@ -116,8 +114,7 @@ static UINT8 speech_write_buffer;
 static UINT8 speech_strobe_state;
 static UINT8 nvram_enabled;
 
-static mame_timer *interrupt_timer;
-
+static mame_timer* interrupt_timer;
 
 static void generate_interrupt(int scanline)
 {
@@ -132,20 +129,17 @@ static void generate_interrupt(int scanline)
 	timer_adjust(interrupt_timer, cpu_getscanlinetime(scanline), scanline, 0);
 }
 
-
-static WRITE8_HANDLER( main_irq_ack_w )
+static WRITE8_HANDLER(main_irq_ack_w)
 {
 	cpunum_set_input_line(0, M6502_IRQ_LINE, CLEAR_LINE);
 }
 
-
-static WRITE8_HANDLER( sound_irq_ack_w )
+static WRITE8_HANDLER(sound_irq_ack_w)
 {
 	cpunum_set_input_line(1, M6502_IRQ_LINE, CLEAR_LINE);
 }
 
-
-static MACHINE_START( jedi )
+static MACHINE_START(jedi)
 {
 	/* set a timer to run the interrupts */
 	interrupt_timer = timer_alloc(generate_interrupt);
@@ -165,8 +159,7 @@ static MACHINE_START( jedi )
 	return 0;
 }
 
-
-static MACHINE_RESET( jedi )
+static MACHINE_RESET(jedi)
 {
 	/* init globals */
 	control_num = 0;
@@ -178,103 +171,83 @@ static MACHINE_RESET( jedi )
 	nvram_enabled = 0;
 }
 
-
-
-static WRITE8_HANDLER( rom_banksel_w )
+static WRITE8_HANDLER(rom_banksel_w)
 {
 	if (data & 0x01) memory_set_bank(1, 0);
 	if (data & 0x02) memory_set_bank(1, 1);
 	if (data & 0x04) memory_set_bank(1, 2);
 }
 
-
-
-static WRITE8_HANDLER( sound_reset_w )
+static WRITE8_HANDLER(sound_reset_w)
 {
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data & 1) ? CLEAR_LINE : ASSERT_LINE);
 }
 
-
 static void delayed_sound_latch_w(int data)
 {
-    sound_latch = data;
-    sound_comm_stat |= 0x80;
+	sound_latch = data;
+	sound_comm_stat |= 0x80;
 }
 
-
-static WRITE8_HANDLER( sound_latch_w )
+static WRITE8_HANDLER(sound_latch_w)
 {
 	timer_set(TIME_NOW, data, delayed_sound_latch_w);
 }
 
-
-static READ8_HANDLER( sound_latch_r )
+static READ8_HANDLER(sound_latch_r)
 {
-    sound_comm_stat &= ~0x80;
-    return sound_latch;
+	sound_comm_stat &= ~0x80;
+	return sound_latch;
 }
 
-
-
-static READ8_HANDLER( sound_ack_latch_r )
+static READ8_HANDLER(sound_ack_latch_r)
 {
-    sound_comm_stat &= ~0x40;
-    return sound_ack_latch;
+	sound_comm_stat &= ~0x40;
+	return sound_ack_latch;
 }
 
-
-static WRITE8_HANDLER( sound_ack_latch_w )
+static WRITE8_HANDLER(sound_ack_latch_w)
 {
-    sound_ack_latch = data;
-    sound_comm_stat |= 0x40;
+	sound_ack_latch = data;
+	sound_comm_stat |= 0x40;
 }
 
-
-
-static READ8_HANDLER( a2d_data_r )
+static READ8_HANDLER(a2d_data_r)
 {
-	switch (control_num)
-	{
-		case 0:		return readinputport(2);
-		case 2:		return readinputport(3);
-		default:	return 0;
+	switch (control_num) {
+	case 0 :         return readinputport(2);
+	case 2 :         return readinputport(3);
+	default :        return 0;
 	}
-    return 0;
+	return 0;
 }
 
-
-static READ8_HANDLER( special_port1_r )
+static READ8_HANDLER(special_port1_r)
 {
 	return readinputport(1) ^ ((sound_comm_stat >> 1) & 0x60);
 }
 
-
-static WRITE8_HANDLER( a2d_select_w )
+static WRITE8_HANDLER(a2d_select_w)
 {
-    control_num = offset;
+	control_num = offset;
 }
 
-
-static READ8_HANDLER( soundstat_r )
+static READ8_HANDLER(soundstat_r)
 {
-    return sound_comm_stat;
+	return sound_comm_stat;
 }
 
-
-static WRITE8_HANDLER( jedi_coin_counter_w )
+static WRITE8_HANDLER(jedi_coin_counter_w)
 {
 	coin_counter_w(offset, data >> 7);
 }
 
-
-
-static WRITE8_HANDLER( speech_data_w )
+static WRITE8_HANDLER(speech_data_w)
 {
 	speech_write_buffer = data;
 }
 
-
-static WRITE8_HANDLER( speech_strobe_w )
+static WRITE8_HANDLER(speech_strobe_w)
 {
 	int state = (~offset >> 8) & 1;
 
@@ -283,29 +256,23 @@ static WRITE8_HANDLER( speech_strobe_w )
 	speech_strobe_state = state;
 }
 
-
-static READ8_HANDLER( speech_ready_r )
+static READ8_HANDLER(speech_ready_r)
 {
-    return (!tms5220_ready_r()) << 7;
+	return (!tms5220_ready_r()) << 7;
 }
 
-
-
-static WRITE8_HANDLER( nvram_data_w )
+static WRITE8_HANDLER(nvram_data_w)
 {
 	if (nvram_enabled)
 		generic_nvram[offset] = data;
 }
 
-
-static WRITE8_HANDLER( nvram_enable_w )
+static WRITE8_HANDLER(nvram_enable_w)
 {
 	nvram_enabled = ~offset & 1;
 }
 
-
-
-static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(main_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x07ff) AM_RAM
 	AM_RANGE(0x0800, 0x08ff) AM_READWRITE(MRA8_RAM, nvram_data_w) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0x0c00, 0x0c00) AM_READ(input_port_0_r)
@@ -314,11 +281,11 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1800, 0x1800) AM_READ(a2d_data_r)
 	AM_RANGE(0x1c00, 0x1c01) AM_WRITE(nvram_enable_w)
 	AM_RANGE(0x1c80, 0x1c82) AM_WRITE(a2d_select_w)
-	AM_RANGE(0x1d00, 0x1d00) AM_WRITE(MWA8_NOP)	/* NVRAM store */
+	AM_RANGE(0x1d00, 0x1d00) AM_WRITE(MWA8_NOP) /* NVRAM store */
 	AM_RANGE(0x1d80, 0x1d80) AM_WRITE(watchdog_reset_w)
 	AM_RANGE(0x1e00, 0x1e00) AM_WRITE(main_irq_ack_w)
 	AM_RANGE(0x1e80, 0x1e81) AM_WRITE(jedi_coin_counter_w)
-	AM_RANGE(0x1e82, 0x1e83) AM_WRITE(MWA8_NOP)	/* LED control; not used */
+	AM_RANGE(0x1e82, 0x1e83) AM_WRITE(MWA8_NOP) /* LED control; not used */
 	AM_RANGE(0x1e84, 0x1e84) AM_WRITE(jedi_alpha_banksel_w)
 	AM_RANGE(0x1e86, 0x1e86) AM_WRITE(sound_reset_w)
 	AM_RANGE(0x1e87, 0x1e87) AM_WRITE(jedi_video_off_w)
@@ -335,9 +302,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-
-
-static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(sound_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x07ff) AM_RAM
 	AM_RANGE(0x0800, 0x080f) AM_READWRITE(pokey1_r, pokey1_w)
 	AM_RANGE(0x0810, 0x081f) AM_READWRITE(pokey2_r, pokey2_w)
@@ -353,90 +318,81 @@ static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
+INPUT_PORTS_START(jedi)
+	PORT_START /* 0C00 */
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON3)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON1)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_SERVICE(0x10, IP_ACTIVE_LOW)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN1)
 
+	PORT_START /* 0C01 */
+	PORT_BIT(0x03, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_TILT)
+	PORT_BIT(0x18, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x60, IP_ACTIVE_HIGH, IPT_SPECIAL) /* sound comm */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_VBLANK)
 
-INPUT_PORTS_START( jedi )
-	PORT_START	/* 0C00 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_BUTTON3 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_BUTTON2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW,  IPT_BUTTON1 )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_SERVICE( 0x10, IP_ACTIVE_LOW )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_SERVICE1 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_COIN2 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_COIN1 )
+	PORT_START /* analog Y */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_Y) PORT_MINMAX(0, 255) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
 
-	PORT_START	/* 0C01 */
-	PORT_BIT( 0x03, IP_ACTIVE_LOW,  IPT_UNUSED )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_TILT )
-	PORT_BIT( 0x18, IP_ACTIVE_LOW,  IPT_UNUSED )
-	PORT_BIT( 0x60, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* sound comm */
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK )
-
-	PORT_START	/* analog Y */
-	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_Y ) PORT_MINMAX(0,255) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
-
-	PORT_START	/* analog X */
-	PORT_BIT( 0xff, 0x80, IPT_AD_STICK_X ) PORT_MINMAX(0,255) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
+	PORT_START /* analog X */
+	PORT_BIT(0xff, 0x80, IPT_AD_STICK_X) PORT_MINMAX(0, 255) PORT_SENSITIVITY(100) PORT_KEYDELTA(10)
 INPUT_PORTS_END
-
-
 
 static const gfx_layout charlayout =
 {
-	8,8,
-	RGN_FRAC(1,1),
+	8, 8,
+	RGN_FRAC(1, 1),
 	2,
 	{ 0, 1 },
 	{ 0, 2, 4, 6, 8, 10, 12, 14 },
-	{ 0*16, 1*16, 2*16, 3*16, 4*16, 5*16, 6*16, 7*16 },
-	16*8
+	{ 0 * 16, 1 * 16, 2 * 16, 3 * 16, 4 * 16, 5 * 16, 6 * 16, 7 * 16 },
+	16 * 8
 };
-
 
 static const gfx_layout pflayout =
 {
-	8,8,
-	RGN_FRAC(1,2),
+	8, 8,
+	RGN_FRAC(1, 2),
 	4,
-	{ 0, 4, RGN_FRAC(1,2), RGN_FRAC(1,2)+4 },
-	{ 0, 1, 2, 3, 8+0, 8+1, 8+2, 8+3 },
-	{ 0*16, 1*16, 2*16, 3*16, 4*16, 5*16, 6*16, 7*16 },
-	16*8
+	{ 0, 4, RGN_FRAC(1, 2), RGN_FRAC(1, 2) + 4 },
+	{ 0, 1, 2, 3, 8 + 0, 8 + 1, 8 + 2, 8 + 3 },
+	{ 0 * 16, 1 * 16, 2 * 16, 3 * 16, 4 * 16, 5 * 16, 6 * 16, 7 * 16 },
+	16 * 8
 };
-
 
 static const gfx_layout spritelayout =
 {
-	8,16,
-	RGN_FRAC(1,2),
+	8, 16,
+	RGN_FRAC(1, 2),
 	4,
-	{ 0, 4, RGN_FRAC(1,2), RGN_FRAC(1,2)+4 },
-	{ 0, 1, 2, 3, 8+0, 8+1, 8+2, 8+3},
-	{ 0*16, 1*16, 2*16, 3*16, 4*16, 5*16, 6*16, 7*16,
-			8*16, 9*16, 10*16, 11*16, 12*16, 13*16, 14*16, 15*16 },
-	32*8
+	{ 0, 4, RGN_FRAC(1, 2), RGN_FRAC(1, 2) + 4 },
+	{ 0, 1, 2, 3, 8 + 0, 8 + 1, 8 + 2, 8 + 3 },
+	{ 0 * 16, 1 * 16, 2 * 16, 3 * 16, 4 * 16, 5 * 16, 6 * 16, 7 * 16,
+	  8 * 16, 9 * 16, 10 * 16, 11 * 16, 12 * 16, 13 * 16, 14 * 16, 15 * 16 },
+	32 * 8
 };
-
 
 static const gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &charlayout,	  0, 1 },
-	{ REGION_GFX2, 0, &pflayout,	  0, 1 },
-	{ REGION_GFX3, 0, &spritelayout,  0, 1 },
+	{ REGION_GFX1, 0, &charlayout, 0, 1 },
+	{ REGION_GFX2, 0, &pflayout, 0, 1 },
+	{ REGION_GFX3, 0, &spritelayout, 0, 1 },
 	{ -1 }
 };
 
-
-
-static MACHINE_DRIVER_START( jedi )
+static MACHINE_DRIVER_START(jedi)
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M6502,MAIN_CPU_OSC/2/2)		/* 2.5MHz */
-	MDRV_CPU_PROGRAM_MAP(main_map,0)
+	MDRV_CPU_ADD(M6502, MAIN_CPU_OSC / 2 / 2) /* 2.5MHz */
+	MDRV_CPU_PROGRAM_MAP(main_map, 0)
 
-	MDRV_CPU_ADD(M6502,SOUND_CPU_OSC/2/4)		/* 1.5MHz */
-	MDRV_CPU_PROGRAM_MAP(sound_map,0)
+	MDRV_CPU_ADD(M6502, SOUND_CPU_OSC / 2 / 4) /* 1.5MHz */
+	MDRV_CPU_PROGRAM_MAP(sound_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -448,10 +404,10 @@ static MACHINE_DRIVER_START( jedi )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(37*8, 30*8)
-	MDRV_VISIBLE_AREA(0*8, 37*8-1, 0*8, 30*8-1)
+	MDRV_SCREEN_SIZE(37 * 8, 30 * 8)
+	MDRV_VISIBLE_AREA(0 * 8, 37 * 8 - 1, 0 * 8, 30 * 8 - 1)
 	MDRV_GFXDECODE(gfxdecodeinfo)
-	MDRV_PALETTE_LENGTH(1024+1)
+	MDRV_PALETTE_LENGTH(1024 + 1)
 
 	MDRV_VIDEO_START(jedi)
 	MDRV_VIDEO_UPDATE(jedi)
@@ -459,57 +415,54 @@ static MACHINE_DRIVER_START( jedi )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
 
-	MDRV_SOUND_ADD(POKEY, SOUND_CPU_OSC/2/4)
+	MDRV_SOUND_ADD(POKEY, SOUND_CPU_OSC / 2 / 4)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.30)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.30)
 
-	MDRV_SOUND_ADD(POKEY, SOUND_CPU_OSC/2/4)
+	MDRV_SOUND_ADD(POKEY, SOUND_CPU_OSC / 2 / 4)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.30)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.30)
 
-	MDRV_SOUND_ADD(POKEY, SOUND_CPU_OSC/2/4)
+	MDRV_SOUND_ADD(POKEY, SOUND_CPU_OSC / 2 / 4)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 0.30)
 
-	MDRV_SOUND_ADD(POKEY, SOUND_CPU_OSC/2/4)
+	MDRV_SOUND_ADD(POKEY, SOUND_CPU_OSC / 2 / 4)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.30)
 
-	MDRV_SOUND_ADD(TMS5220, SOUND_CPU_OSC/2/9)
+	MDRV_SOUND_ADD(TMS5220, SOUND_CPU_OSC / 2 / 9)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "left", 1.0)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 1.0)
 MACHINE_DRIVER_END
 
+ROM_START(jedi)
+	ROM_REGION(0x1C000, REGION_CPU1, 0) /* 64k for code + 48k for banked ROMs */
+	ROM_LOAD("136030-221.14f", 0x08000, 0x4000, CRC(414d05e3) SHA1(e5f5f8d85433467a13d6ca9e3889e07a62b00e52))
+	ROM_LOAD("136030-222.13f", 0x0c000, 0x4000, CRC(7b3f21be) SHA1(8fe62401f9b78c7a3e62b544c4b705b1bfa9b8f3))
+	ROM_LOAD("136030-123.13d", 0x10000, 0x4000, CRC(877f554a) SHA1(8b51109cabd84741b024052f892b3172fbe83223)) /* Page 0 */
+	ROM_LOAD("136030-124.13b", 0x14000, 0x4000, CRC(e72d41db) SHA1(1b3fcdc435f1e470e8d5b7241856e398a4c3910e)) /* Page 1 */
+	ROM_LOAD("136030-122.13a", 0x18000, 0x4000, CRC(cce7ced5) SHA1(bff031a637aefca713355dbf251dcb5c2cea0885)) /* Page 2 */
 
+	ROM_REGION(0x10000, REGION_CPU2, 0) /* space for the sound ROMs */
+	ROM_LOAD("136030-133.01c", 0x8000, 0x4000, CRC(6c601c69) SHA1(618b77800bbbb4db34a53ca974a71bdaf89b5930))
+	ROM_LOAD("136030-134.01a", 0xC000, 0x4000, CRC(5e36c564) SHA1(4b0afceb9a1d912f1d5c1f26928d244d5b14ea4a))
 
-ROM_START( jedi )
-	ROM_REGION( 0x1C000, REGION_CPU1, 0 )	/* 64k for code + 48k for banked ROMs */
-	ROM_LOAD( "136030-221.14f",  0x08000, 0x4000, CRC(414d05e3) SHA1(e5f5f8d85433467a13d6ca9e3889e07a62b00e52) )
-	ROM_LOAD( "136030-222.13f",  0x0c000, 0x4000, CRC(7b3f21be) SHA1(8fe62401f9b78c7a3e62b544c4b705b1bfa9b8f3) )
-	ROM_LOAD( "136030-123.13d",  0x10000, 0x4000, CRC(877f554a) SHA1(8b51109cabd84741b024052f892b3172fbe83223) ) /* Page 0 */
-	ROM_LOAD( "136030-124.13b",  0x14000, 0x4000, CRC(e72d41db) SHA1(1b3fcdc435f1e470e8d5b7241856e398a4c3910e) ) /* Page 1 */
-	ROM_LOAD( "136030-122.13a",  0x18000, 0x4000, CRC(cce7ced5) SHA1(bff031a637aefca713355dbf251dcb5c2cea0885) ) /* Page 2 */
+	ROM_REGION(0x02000, REGION_GFX1, ROMREGION_DISPOSE)
+	ROM_LOAD("136030-215.11t", 0x00000, 0x2000, CRC(3e49491f) SHA1(ade5e846069c2fa6edf667469d13ce5a6a45c06d)) /* Alphanumeric */
 
-	ROM_REGION( 0x10000, REGION_CPU2, 0 )	/* space for the sound ROMs */
-	ROM_LOAD( "136030-133.01c",  0x8000, 0x4000, CRC(6c601c69) SHA1(618b77800bbbb4db34a53ca974a71bdaf89b5930) )
-	ROM_LOAD( "136030-134.01a",  0xC000, 0x4000, CRC(5e36c564) SHA1(4b0afceb9a1d912f1d5c1f26928d244d5b14ea4a) )
+	ROM_REGION(0x10000, REGION_GFX2, ROMREGION_DISPOSE)
+	ROM_LOAD("136030-126.06r", 0x00000, 0x8000, CRC(9c55ece8) SHA1(b8faa23314bb0d199ef46199bfabd9cb17510dd3)) /* Playfield */
+	ROM_LOAD("136030-127.06n", 0x08000, 0x8000, CRC(4b09dcc5) SHA1(d46b5f4fb69c4b8d823dd9c4d92f8713badfa44a))
 
-	ROM_REGION( 0x02000, REGION_GFX1, ROMREGION_DISPOSE )
-	ROM_LOAD( "136030-215.11t",  0x00000, 0x2000, CRC(3e49491f) SHA1(ade5e846069c2fa6edf667469d13ce5a6a45c06d) ) /* Alphanumeric */
+	ROM_REGION(0x20000, REGION_GFX3, ROMREGION_DISPOSE)
+	ROM_LOAD("136030-130.01h", 0x00000, 0x8000, CRC(2646a793) SHA1(dcb5fd50eafbb27565bce099a884be83a9d82285)) /* Sprites */
+	ROM_LOAD("136030-131.01f", 0x08000, 0x8000, CRC(60107350) SHA1(ded03a46996d3f2349df7f59fd435a7ad6ed465e))
+	ROM_LOAD("136030-128.01m", 0x10000, 0x8000, CRC(24663184) SHA1(5eba142ed926671ee131430944e59f21a55a5c57))
+	ROM_LOAD("136030-129.01k", 0x18000, 0x8000, CRC(ac86b98c) SHA1(9f86c8801a7293fa46e9432f1651dd85bf00f4b9))
 
-	ROM_REGION( 0x10000, REGION_GFX2, ROMREGION_DISPOSE )
-	ROM_LOAD( "136030-126.06r",  0x00000, 0x8000, CRC(9c55ece8) SHA1(b8faa23314bb0d199ef46199bfabd9cb17510dd3) ) /* Playfield */
-	ROM_LOAD( "136030-127.06n",  0x08000, 0x8000, CRC(4b09dcc5) SHA1(d46b5f4fb69c4b8d823dd9c4d92f8713badfa44a) )
-
-	ROM_REGION( 0x20000, REGION_GFX3, ROMREGION_DISPOSE )
-	ROM_LOAD( "136030-130.01h",  0x00000, 0x8000, CRC(2646a793) SHA1(dcb5fd50eafbb27565bce099a884be83a9d82285) ) /* Sprites */
-	ROM_LOAD( "136030-131.01f",  0x08000, 0x8000, CRC(60107350) SHA1(ded03a46996d3f2349df7f59fd435a7ad6ed465e) )
-	ROM_LOAD( "136030-128.01m",  0x10000, 0x8000, CRC(24663184) SHA1(5eba142ed926671ee131430944e59f21a55a5c57) )
-	ROM_LOAD( "136030-129.01k",  0x18000, 0x8000, CRC(ac86b98c) SHA1(9f86c8801a7293fa46e9432f1651dd85bf00f4b9) )
-
-	ROM_REGION( 0x0800, REGION_PROMS, 0 )	/* background smoothing */
-	ROM_LOAD( "136030-117.bin",   0x0000, 0x0400, CRC(9831bd55) SHA1(12945ef2d1582914125b9ee591567034d71d6573) )
-	ROM_LOAD( "136030-118.bin",   0x0400, 0x0400, CRC(261fbfe7) SHA1(efc65a74a3718563a07b718e34d8a7aa23339a69) )
+	ROM_REGION(0x0800, REGION_PROMS, 0) /* background smoothing */
+	ROM_LOAD("136030-117.bin", 0x0000, 0x0400, CRC(9831bd55) SHA1(12945ef2d1582914125b9ee591567034d71d6573))
+	ROM_LOAD("136030-118.bin", 0x0400, 0x0400, CRC(261fbfe7) SHA1(efc65a74a3718563a07b718e34d8a7aa23339a69))
 ROM_END
 
+GAME(1984, jedi, 0, jedi, jedi, 0, ROT0, "Atari", "Return of the Jedi", GAME_SUPPORTS_SAVE)
 
-
-GAME( 1984, jedi, 0, jedi, jedi, 0, ROT0, "Atari", "Return of the Jedi", GAME_SUPPORTS_SAVE )

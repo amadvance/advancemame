@@ -6,15 +6,15 @@
 
 #include "driver.h"
 
-UINT8 *battlane_spriteram;
-UINT8 *battlane_tileram;
+UINT8* battlane_spriteram;
+UINT8* battlane_tileram;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 static int battlane_video_ctrl;
 extern int battlane_cpu_control;
 
-static mame_bitmap *screen_bitmap;
+static mame_bitmap* screen_bitmap;
 
 /**
  * Video control register
@@ -23,7 +23,7 @@ static mame_bitmap *screen_bitmap;
  *     0x0e    = Bitmap plane (bank?) select  (0-7)
  *     0x01    = Scroll MSB
  */
-WRITE8_HANDLER( battlane_palette_w )
+WRITE8_HANDLER(battlane_palette_w)
 {
 	int r, g, b;
 	int bit0, bit1, bit2;
@@ -52,52 +52,47 @@ WRITE8_HANDLER( battlane_palette_w )
 	palette_set_color(offset, r, g, b);
 }
 
-WRITE8_HANDLER( battlane_scrollx_w )
+WRITE8_HANDLER(battlane_scrollx_w)
 {
 	tilemap_set_scrollx(bg_tilemap, 0, ((battlane_video_ctrl & 0x01) << 8) + data);
 }
 
-WRITE8_HANDLER( battlane_scrolly_w )
+WRITE8_HANDLER(battlane_scrolly_w)
 {
 	tilemap_set_scrolly(bg_tilemap, 0, ((battlane_cpu_control & 0x01) << 8) + data);
 }
 
-WRITE8_HANDLER( battlane_tileram_w )
+WRITE8_HANDLER(battlane_tileram_w)
 {
-	if (battlane_tileram[offset] != data)
-	{
-	    battlane_tileram[offset] = data;
+	if (battlane_tileram[offset] != data) {
+		battlane_tileram[offset] = data;
 	}
 }
 
-WRITE8_HANDLER( battlane_spriteram_w )
+WRITE8_HANDLER(battlane_spriteram_w)
 {
-    battlane_spriteram[offset] = data;
+	battlane_spriteram[offset] = data;
 }
 
-WRITE8_HANDLER( battlane_bitmap_w )
+WRITE8_HANDLER(battlane_bitmap_w)
 {
 	int i, orval;
 
-    orval = (~battlane_video_ctrl >> 1) & 0x07;
+	orval = (~battlane_video_ctrl >> 1) & 0x07;
 
 	if (!orval)
 		orval = 7;
 
-	for (i = 0; i < 8; i++)
-	{
-		if (data & 1 << i)
-		{
-			((UINT8 *)screen_bitmap->line[offset % 0x100])[(offset / 0x100) * 8 + i] |= orval;
-		}
-		else
-		{
-			((UINT8 *)screen_bitmap->line[offset % 0x100])[(offset / 0x100) * 8 + i] &= ~orval;
+	for (i = 0; i < 8; i++) {
+		if (data & 1 << i) {
+			((UINT8*)screen_bitmap->line[offset % 0x100])[(offset / 0x100) * 8 + i] |= orval;
+		} else {
+			((UINT8*)screen_bitmap->line[offset % 0x100])[(offset / 0x100) * 8 + i] &= ~orval;
 		}
 	}
 }
 
-WRITE8_HANDLER( battlane_video_ctrl_w )
+WRITE8_HANDLER(battlane_video_ctrl_w)
 {
 	battlane_video_ctrl = data;
 }
@@ -112,7 +107,7 @@ static void get_tile_info_bg(int tile_index)
 	SET_TILE_INFO(gfxn, code, color, 0);
 }
 
-static UINT32 battlane_tilemap_scan_rows_2x2( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
+static UINT32 battlane_tilemap_scan_rows_2x2(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/*
 	 *     Tilemap Memory Organization
@@ -139,10 +134,10 @@ static UINT32 battlane_tilemap_scan_rows_2x2( UINT32 col, UINT32 row, UINT32 num
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( battlane )
+VIDEO_START(battlane)
 {
 	bg_tilemap = tilemap_create(get_tile_info_bg, battlane_tilemap_scan_rows_2x2,
-		TILEMAP_OPAQUE, 16, 16, 32, 32);
+			TILEMAP_OPAQUE, 16, 16, 32, 32);
 
 	if (!bg_tilemap)
 		return 1;
@@ -155,12 +150,11 @@ VIDEO_START( battlane )
 	return 0;
 }
 
-static void battlane_draw_sprites( mame_bitmap *bitmap )
+static void battlane_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs, attr, code, color, sx, sy, flipx, flipy, dy;
 
-	for (offs = 0; offs < 0x100; offs += 4)
-	{
+	for (offs = 0; offs < 0x100; offs += 4) {
 		/*
 		 * 0x80 = Bank 2
 		 * 0x40 =
@@ -178,8 +172,7 @@ static void battlane_draw_sprites( mame_bitmap *bitmap )
 		code += 256 * ((attr >> 6) & 0x02);
 		code += 256 * ((attr >> 5) & 0x01);
 
-		if (attr & 0x01)
-		{
+		if (attr & 0x01) {
 			color = (attr >> 3) & 0x01;
 
 			sx = battlane_spriteram[offs + 2];
@@ -188,15 +181,14 @@ static void battlane_draw_sprites( mame_bitmap *bitmap )
 			flipx = attr & 0x04;
 			flipy = attr & 0x02;
 
-			if (!flip_screen)
-            {
+			if (!flip_screen) {
 				sx = 240 - sx;
 				sy = 240 - sy;
 				flipx = !flipx;
 				flipy = !flipy;
 			}
 
-			drawgfx(bitmap,Machine->gfx[0],
+			drawgfx(bitmap, Machine->gfx[0],
 				code,
 				color,
 				flipx, flipy,
@@ -204,11 +196,10 @@ static void battlane_draw_sprites( mame_bitmap *bitmap )
 				&Machine->visible_area,
 				TRANSPARENCY_PEN, 0);
 
-			if (attr & 0x10)  /* Double Y direction */
-			{
+			if (attr & 0x10) { /* Double Y direction */
 				dy = flipy ? 16 : -16;
 
-				drawgfx(bitmap,Machine->gfx[0],
+				drawgfx(bitmap, Machine->gfx[0],
 					code + 1,
 					color,
 					flipx, flipy,
@@ -220,24 +211,18 @@ static void battlane_draw_sprites( mame_bitmap *bitmap )
 	}
 }
 
-static void battlane_draw_fg_bitmap( mame_bitmap *bitmap )
+static void battlane_draw_fg_bitmap(mame_bitmap* bitmap)
 {
 	int x, y, data;
 
-	for (y = 0; y < 32 * 8; y++)
-	{
-		for (x = 0; x < 32 * 8; x++)
-		{
-			data = ((UINT8 *)screen_bitmap->line[y])[x];
+	for (y = 0; y < 32 * 8; y++) {
+		for (x = 0; x < 32 * 8; x++) {
+			data = ((UINT8*)screen_bitmap->line[y])[x];
 
-			if (data)
-			{
-				if (flip_screen)
-				{
+			if (data) {
+				if (flip_screen) {
 					plot_pixel(bitmap, 255 - x, 255 - y, Machine->pens[data]);
-				}
-				else
-				{
+				} else {
 					plot_pixel(bitmap, x, y, Machine->pens[data]);
 				}
 			}
@@ -245,7 +230,7 @@ static void battlane_draw_fg_bitmap( mame_bitmap *bitmap )
 	}
 }
 
-VIDEO_UPDATE( battlane )
+VIDEO_UPDATE(battlane)
 {
 	tilemap_mark_all_tiles_dirty(bg_tilemap); /* HACK */
 
@@ -253,3 +238,4 @@ VIDEO_UPDATE( battlane )
 	battlane_draw_sprites(bitmap);
 	battlane_draw_fg_bitmap(bitmap);
 }
+

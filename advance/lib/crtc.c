@@ -31,6 +31,7 @@
 #include "portable.h"
 
 #include "crtc.h"
+#include "extra.h"
 
 #include "video.h"
 #include "error.h"
@@ -332,7 +333,6 @@ static adv_error crtc_find_nearest_vtotal(unsigned* req_vtotal, double* req_vclo
 	return 0;
 }
 
-
 /**
  * Find the nearest vtotal available without changing the vclock
  */
@@ -625,12 +625,6 @@ double crtc_vclock_get(const adv_crtc* crtc)
 	return vclock;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1
-
 /**
  * Compare two CRTC.
  * Only the effective CRTC values are compared. The name, and the other
@@ -639,21 +633,21 @@ double crtc_vclock_get(const adv_crtc* crtc)
  */
 int crtc_compare(const adv_crtc* a, const adv_crtc* b)
 {
-	COMPARE(a->vde, b->vde);
-	COMPARE(a->hde, b->hde);
-	COMPARE(crtc_is_doublescan(a), crtc_is_doublescan(b));
-	COMPARE(crtc_is_interlace(a), crtc_is_interlace(b));
-	COMPARE(crtc_is_singlescan(a), crtc_is_singlescan(b));
-	COMPARE(crtc_is_nhsync(a), crtc_is_nhsync(b));
-	COMPARE(crtc_is_phsync(a), crtc_is_phsync(b));
-	COMPARE(crtc_is_nvsync(a), crtc_is_nvsync(b));
-	COMPARE(crtc_is_pvsync(a), crtc_is_pvsync(b));
-	COMPARE(a->vt, b->vt);
-	COMPARE(a->ht, b->ht);
-	COMPARE(a->hrs, b->hrs);
-	COMPARE(a->hre, b->hre);
-	COMPARE(a->vrs, b->vrs);
-	COMPARE(a->vre, b->vre);
+	ADV_COMPARE_RETURN(a->vde, b->vde);
+	ADV_COMPARE_RETURN(a->hde, b->hde);
+	ADV_COMPARE_RETURN(crtc_is_doublescan(a), crtc_is_doublescan(b));
+	ADV_COMPARE_RETURN(crtc_is_interlace(a), crtc_is_interlace(b));
+	ADV_COMPARE_RETURN(crtc_is_singlescan(a), crtc_is_singlescan(b));
+	ADV_COMPARE_RETURN(crtc_is_nhsync(a), crtc_is_nhsync(b));
+	ADV_COMPARE_RETURN(crtc_is_phsync(a), crtc_is_phsync(b));
+	ADV_COMPARE_RETURN(crtc_is_nvsync(a), crtc_is_nvsync(b));
+	ADV_COMPARE_RETURN(crtc_is_pvsync(a), crtc_is_pvsync(b));
+	ADV_COMPARE_RETURN(a->vt, b->vt);
+	ADV_COMPARE_RETURN(a->ht, b->ht);
+	ADV_COMPARE_RETURN(a->hrs, b->hrs);
+	ADV_COMPARE_RETURN(a->hre, b->hre);
+	ADV_COMPARE_RETURN(a->vrs, b->vrs);
+	ADV_COMPARE_RETURN(a->vre, b->vre);
 
 	return 0;
 }
@@ -741,7 +735,7 @@ adv_bool crtc_is_fake(const adv_crtc* crtc)
 adv_bool crtc_is_valid(const adv_crtc* crtc)
 {
 	return crtc->pixelclock > 0
-	       && crtc->hde <= crtc->hrs && crtc->hrs < crtc->hre && crtc->hre <= crtc->ht
-	       && crtc->vde <= crtc->vrs && crtc->vrs < crtc->vre && crtc->vre <= crtc->vt;
+		&& crtc->hde <= crtc->hrs && crtc->hrs < crtc->hre && crtc->hre <= crtc->ht
+		&& crtc->vde <= crtc->vrs && crtc->vrs < crtc->vre && crtc->vre <= crtc->vt;
 }
 

@@ -6,15 +6,14 @@
 
 #include "driver.h"
 
-UINT8 *superqix_videoram;
-UINT8 *superqix_bitmapram,*superqix_bitmapram2;
+UINT8* superqix_videoram;
+UINT8* superqix_bitmapram, * superqix_bitmapram2;
 int pbillian_show_power;
 
 static int gfxbank;
-static mame_bitmap *fg_bitmap[2];
+static mame_bitmap* fg_bitmap[2];
 static int show_bitmap;
-static tilemap *bg_tilemap;
-
+static tilemap* bg_tilemap;
 
 static void pb_get_bg_tile_info(int tile_index)
 {
@@ -36,14 +35,12 @@ static void sqix_get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(bank, code, color, TILE_SPLIT((attr & 0x08) >> 3));
 }
 
-
-
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( pbillian )
+VIDEO_START(pbillian)
 {
-	bg_tilemap = tilemap_create(pb_get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8,32,32);
+	bg_tilemap = tilemap_create(pb_get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
 	if (!bg_tilemap)
 		return 1;
@@ -51,7 +48,7 @@ VIDEO_START( pbillian )
 	return 0;
 }
 
-VIDEO_START( superqix )
+VIDEO_START(superqix)
 {
 	fg_bitmap[0] = auto_bitmap_alloc(256, 256);
 	fg_bitmap[1] = auto_bitmap_alloc(256, 256);
@@ -60,55 +57,50 @@ VIDEO_START( superqix )
 	if (!fg_bitmap[0] || !fg_bitmap[1] || !bg_tilemap)
 		return 1;
 
-	tilemap_set_transmask(bg_tilemap,0,0xffff,0x0000); /* split type 0 is totally transparent in front half */
-	tilemap_set_transmask(bg_tilemap,1,0x0001,0xfffe); /* split type 1 has pen 0 transparent in front half */
+	tilemap_set_transmask(bg_tilemap, 0, 0xffff, 0x0000); /* split type 0 is totally transparent in front half */
+	tilemap_set_transmask(bg_tilemap, 1, 0x0001, 0xfffe); /* split type 1 has pen 0 transparent in front half */
 
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( superqix_videoram_w )
+WRITE8_HANDLER(superqix_videoram_w)
 {
-	if (superqix_videoram[offset] != data)
-	{
+	if (superqix_videoram[offset] != data) {
 		superqix_videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset & 0x3ff);
 	}
 }
 
-WRITE8_HANDLER( superqix_bitmapram_w )
+WRITE8_HANDLER(superqix_bitmapram_w)
 {
-	if (superqix_bitmapram[offset] != data)
-	{
+	if (superqix_bitmapram[offset] != data) {
 		int x = 2 * (offset % 128);
 		int y = offset / 128 + 16;
 
 		superqix_bitmapram[offset] = data;
 
-		plot_pixel(fg_bitmap[0], x,   y, Machine->pens[data >> 4]);
-		plot_pixel(fg_bitmap[0], x+1, y, Machine->pens[data & 0x0f]);
+		plot_pixel(fg_bitmap[0], x, y, Machine->pens[data >> 4]);
+		plot_pixel(fg_bitmap[0], x + 1, y, Machine->pens[data & 0x0f]);
 	}
 }
 
-WRITE8_HANDLER( superqix_bitmapram2_w )
+WRITE8_HANDLER(superqix_bitmapram2_w)
 {
-	if (data != superqix_bitmapram2[offset])
-	{
+	if (data != superqix_bitmapram2[offset]) {
 		int x = 2 * (offset % 128);
 		int y = offset / 128 + 16;
 
 		superqix_bitmapram2[offset] = data;
 
-		plot_pixel(fg_bitmap[1], x,   y, Machine->pens[data >> 4]);
-		plot_pixel(fg_bitmap[1], x+1, y, Machine->pens[data & 0x0f]);
+		plot_pixel(fg_bitmap[1], x, y, Machine->pens[data >> 4]);
+		plot_pixel(fg_bitmap[1], x + 1, y, Machine->pens[data & 0x0f]);
 	}
 }
 
-WRITE8_HANDLER( pbillian_0410_w )
+WRITE8_HANDLER(pbillian_0410_w)
 {
 	int bankaddress;
-	UINT8 *rom = memory_region(REGION_CPU1);
+	UINT8* rom = memory_region(REGION_CPU1);
 
 	/*
 	 * -------0  ? [not used]
@@ -119,24 +111,23 @@ WRITE8_HANDLER( pbillian_0410_w )
 	 * --5-----  flip screen
 	 */
 
-	coin_counter_w(0,data & 0x02);
-	coin_counter_w(1,data & 0x04);
+	coin_counter_w(0, data & 0x02);
+	coin_counter_w(1, data & 0x04);
 
 	bankaddress = 0x10000 + ((data & 0x08) >> 3) * 0x4000;
-	memory_set_bankptr(1,&rom[bankaddress]);
+	memory_set_bankptr(1, &rom[bankaddress]);
 
-	interrupt_enable_w(0,data & 0x10);
+	interrupt_enable_w(0, data & 0x10);
 	flip_screen_set(data & 0x20);
 }
 
-WRITE8_HANDLER( superqix_0410_w )
+WRITE8_HANDLER(superqix_0410_w)
 {
 	int bankaddress;
-	UINT8 *rom = memory_region(REGION_CPU1);
+	UINT8* rom = memory_region(REGION_CPU1);
 
 	/* bits 0-1 select the tile bank */
-	if (gfxbank != (data & 0x03))
-	{
+	if (gfxbank != (data & 0x03)) {
 		gfxbank = data & 0x03;
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
@@ -145,48 +136,43 @@ WRITE8_HANDLER( superqix_0410_w )
 	show_bitmap = (data & 0x04) >> 2;
 
 	/* bit 3 enables NMI */
-	interrupt_enable_w(offset,data & 0x08);
+	interrupt_enable_w(offset, data & 0x08);
 
 	/* bits 4-5 control ROM bank */
 	bankaddress = 0x10000 + ((data & 0x30) >> 4) * 0x4000;
-	memory_set_bankptr(1,&rom[bankaddress]);
+	memory_set_bankptr(1, &rom[bankaddress]);
 }
 
-
-
-static void pb_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void pb_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = 0; offs < spriteram_size; offs += 4)
-	{
+	for (offs = 0; offs < spriteram_size; offs += 4) {
 		int attr = spriteram[offs + 3];
 		int code = ((spriteram[offs] & 0xfc) >> 2) + 64 * (attr & 0x0f);
 		int color = (attr & 0xf0) >> 4;
 		int sx = spriteram[offs + 1] + 256 * (spriteram[offs] & 0x01);
 		int sy = spriteram[offs + 2];
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 240 - sx;
 			sy = 240 - sy;
 		}
 
-		drawgfx(bitmap,Machine->gfx[1],
-				code,
-				color,
-				flip_screen, flip_screen,
-				sx, sy,
-				cliprect, TRANSPARENCY_PEN, 0);
+		drawgfx(bitmap, Machine->gfx[1],
+			code,
+			color,
+			flip_screen, flip_screen,
+			sx, sy,
+			cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
 
-static void sqix_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
+static void sqix_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = 0; offs < spriteram_size; offs += 4)
-	{
+	for (offs = 0; offs < spriteram_size; offs += 4) {
 		int attr = spriteram[offs + 3];
 		int code = spriteram[offs] + 256 * (attr & 0x01);
 		int color = (attr & 0xf0) >> 4;
@@ -195,53 +181,50 @@ static void sqix_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		int sx = spriteram[offs + 1];
 		int sy = spriteram[offs + 2];
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx = 240 - sx;
 			sy = 240 - sy;
 			flipx = !flipx;
 			flipy = !flipy;
 		}
 
-		drawgfx(bitmap,Machine->gfx[2],
-				code,
-				color,
-				flipx, flipy,
-				sx, sy,
-				cliprect, TRANSPARENCY_PEN, 0);
+		drawgfx(bitmap, Machine->gfx[2],
+			code,
+			color,
+			flipx, flipy,
+			sx, sy,
+			cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
 
-VIDEO_UPDATE( pbillian )
+VIDEO_UPDATE(pbillian)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
-	pb_draw_sprites(bitmap,cliprect);
+	pb_draw_sprites(bitmap, cliprect);
 
-	if (pbillian_show_power)
-	{
+	if (pbillian_show_power) {
 		static int last_power[2];
 		int curr_power;
 
-		curr_power = ((readinputport(4)&0x3f)*100)/0x3f;
-		if (last_power[0] != curr_power)
-		{
-			ui_popup	("Power %d%%", curr_power);
+		curr_power = ((readinputport(4) & 0x3f) * 100) / 0x3f;
+		if (last_power[0] != curr_power) {
+			ui_popup("Power %d%%", curr_power);
 			last_power[0] = curr_power;
 		}
 
-		curr_power = ((readinputport(6)&0x3f)*100)/0x3f;
-		if (last_power[1] != curr_power)
-		{
-			ui_popup	("Power %d%%", curr_power);
+		curr_power = ((readinputport(6) & 0x3f) * 100) / 0x3f;
+		if (last_power[1] != curr_power) {
+			ui_popup("Power %d%%", curr_power);
 			last_power[1] = curr_power;
 		}
 	}
 }
 
-VIDEO_UPDATE( superqix )
+VIDEO_UPDATE(superqix)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_BACK, 0);
-	copybitmap(bitmap,fg_bitmap[show_bitmap],flip_screen,flip_screen,0,0,cliprect,TRANSPARENCY_PEN,0);
-	sqix_draw_sprites(bitmap,cliprect);
+	copybitmap(bitmap, fg_bitmap[show_bitmap], flip_screen, flip_screen, 0, 0, cliprect, TRANSPARENCY_PEN, 0);
+	sqix_draw_sprites(bitmap, cliprect);
 	tilemap_draw(bitmap, cliprect, bg_tilemap, TILEMAP_FRONT, 0);
 }
+

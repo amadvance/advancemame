@@ -5,14 +5,14 @@
 
 #include "sound/custom.h"
 
-struct ssi263_interface
-{
+struct ssi263_interface {
 	void (*request)(int state);
 };
 
-void *ssi263_start(int clock, const struct CustomSound_interface *config);
+void* ssi263_start(int clock, const struct CustomSound_interface* config);
 void ssi263_reset(void);
-READ8_HANDLER( ssi263_r );
-WRITE8_HANDLER( ssi263_w );
+READ8_HANDLER(ssi263_r);
+WRITE8_HANDLER(ssi263_w);
 
 #endif
+

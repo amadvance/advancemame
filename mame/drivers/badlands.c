@@ -78,20 +78,15 @@
  *     NMI = latch on sound command
  */
 
-
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "badlands.h"
 #include "sound/2151intf.h"
 
-
-
 static UINT8 pedal_value[2];
 
-static UINT8 *bank_base;
-static UINT8 *bank_source_data;
-
-
+static UINT8* bank_base;
+static UINT8* bank_source_data;
 
 static void update_interrupts(void)
 {
@@ -108,7 +103,6 @@ static void update_interrupts(void)
 		cpunum_set_input_line(0, 7, CLEAR_LINE);
 }
 
-
 static void scanline_update(int scanline)
 {
 	/* sound IRQ is on 32V */
@@ -118,8 +112,7 @@ static void scanline_update(int scanline)
 		atarigen_6502_irq_gen();
 }
 
-
-static MACHINE_RESET( badlands )
+static MACHINE_RESET(badlands)
 {
 	pedal_value[0] = pedal_value[1] = 0x80;
 
@@ -131,16 +124,13 @@ static MACHINE_RESET( badlands )
 	memcpy(bank_base, &bank_source_data[0x0000], 0x1000);
 }
 
-
-
-static INTERRUPT_GEN( vblank_int )
+static INTERRUPT_GEN(vblank_int)
 {
 	int pedal_state = input_port_4_r(0);
 	int i;
 
 	/* update the pedals once per frame */
-    for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		pedal_value[i]--;
 		if (pedal_state & (1 << i))
 			pedal_value[i]++;
@@ -149,45 +139,38 @@ static INTERRUPT_GEN( vblank_int )
 	atarigen_video_int_gen();
 }
 
-
-
-static READ16_HANDLER( sound_busy_r )
+static READ16_HANDLER(sound_busy_r)
 {
 	int temp = 0xfeff;
 	if (atarigen_cpu_to_sound_ready) temp ^= 0x0100;
 	return temp;
 }
 
-
-static READ16_HANDLER( pedal_0_r )
+static READ16_HANDLER(pedal_0_r)
 {
 	return pedal_value[0];
 }
 
-
-static READ16_HANDLER( pedal_1_r )
+static READ16_HANDLER(pedal_1_r)
 {
 	return pedal_value[1];
 }
 
-
-
-static READ8_HANDLER( audio_io_r )
+static READ8_HANDLER(audio_io_r)
 {
 	int result = 0xff;
 
-	switch (offset & 0x206)
-	{
-		case 0x000:		/* n/c */
-			logerror("audio_io_r: Unknown read at %04X\n", offset & 0x206);
-			break;
+	switch (offset & 0x206) {
+	case 0x000 : /* n/c */
+		logerror("audio_io_r: Unknown read at %04X\n", offset & 0x206);
+		break;
 
-		case 0x002:		/* /RDP */
-			result = atarigen_6502_sound_r(offset);
-			break;
+	case 0x002 : /* /RDP */
+		result = atarigen_6502_sound_r(offset);
+		break;
 
-		case 0x004:		/* /RDIO */
-			/*
+	case 0x004 : /* /RDIO */
+		/*
 			 * 0x80 = self test
 			 * 0x40 = NMI line state (active low)
 			 * 0x20 = sound output full
@@ -197,53 +180,51 @@ static READ8_HANDLER( audio_io_r )
 			 * 0x02 = coin 2
 			 * 0x01 = coin 1
 			 */
-			result = readinputport(3);
-			if (!(readinputport(0) & 0x0080)) result ^= 0x90;
-			if (atarigen_cpu_to_sound_ready) result ^= 0x40;
-			if (atarigen_sound_to_cpu_ready) result ^= 0x20;
-			result ^= 0x10;
-			break;
+		result = readinputport(3);
+		if (!(readinputport(0) & 0x0080)) result ^= 0x90;
+		if (atarigen_cpu_to_sound_ready) result ^= 0x40;
+		if (atarigen_sound_to_cpu_ready) result ^= 0x20;
+		result ^= 0x10;
+		break;
 
-		case 0x006:		/* /IRQACK */
-			atarigen_6502_irq_ack_r(0);
-			break;
+	case 0x006 : /* /IRQACK */
+		atarigen_6502_irq_ack_r(0);
+		break;
 
-		case 0x200:		/* /VOICE */
-		case 0x202:		/* /WRP */
-		case 0x204:		/* /WRIO */
-		case 0x206:		/* /MIX */
-			logerror("audio_io_r: Unknown read at %04X\n", offset & 0x206);
-			break;
+	case 0x200 : /* /VOICE */
+	case 0x202 : /* /WRP */
+	case 0x204 : /* /WRIO */
+	case 0x206 : /* /MIX */
+		logerror("audio_io_r: Unknown read at %04X\n", offset & 0x206);
+		break;
 	}
 
 	return result;
 }
 
-
-static WRITE8_HANDLER( audio_io_w )
+static WRITE8_HANDLER(audio_io_w)
 {
-	switch (offset & 0x206)
-	{
-		case 0x000:		/* n/c */
-		case 0x002:		/* /RDP */
-		case 0x004:		/* /RDIO */
-			logerror("audio_io_w: Unknown write (%02X) at %04X\n", data & 0xff, offset & 0x206);
-			break;
+	switch (offset & 0x206) {
+	case 0x000 : /* n/c */
+	case 0x002 : /* /RDP */
+	case 0x004 : /* /RDIO */
+		logerror("audio_io_w: Unknown write (%02X) at %04X\n", data & 0xff, offset & 0x206);
+		break;
 
-		case 0x006:		/* /IRQACK */
-			atarigen_6502_irq_ack_r(0);
-			break;
+	case 0x006 : /* /IRQACK */
+		atarigen_6502_irq_ack_r(0);
+		break;
 
-		case 0x200:		/* n/c */
-		case 0x206:		/* n/c */
-			break;
+	case 0x200 : /* n/c */
+	case 0x206 : /* n/c */
+		break;
 
-		case 0x202:		/* /WRP */
-			atarigen_6502_sound_w(offset, data);
-			break;
+	case 0x202 : /* /WRP */
+		atarigen_6502_sound_w(offset, data);
+		break;
 
-		case 0x204:		/* WRIO */
-			/*
+	case 0x204 : /* WRIO */
+		/*
 			 * 0xc0 = bank address
 			 * 0x20 = coin counter 2
 			 * 0x10 = coin counter 1
@@ -253,15 +234,13 @@ static WRITE8_HANDLER( audio_io_w )
 			 * 0x01 = YM2151 reset (active low)
 			 */
 
-			/* update the bank */
-			memcpy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
-			break;
+		/* update the bank */
+		memcpy(bank_base, &bank_source_data[0x1000 * ((data >> 6) & 3)], 0x1000);
+		break;
 	}
 }
 
-
-
-static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(main_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
 	AM_RANGE(0xfc0000, 0xfc1fff) AM_READWRITE(sound_busy_r, atarigen_sound_reset_w)
 	AM_RANGE(0xfd0000, 0xfd1fff) AM_READWRITE(atarigen_eeprom_r, atarigen_eeprom_w) AM_BASE(&atarigen_eeprom) AM_SIZE(&atarigen_eeprom_size)
@@ -282,9 +261,7 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0xfff200, 0xffffff) AM_RAM
 ADDRESS_MAP_END
 
-
-
-static ADDRESS_MAP_START( audio_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(audio_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x1fff) AM_RAM
 	AM_RANGE(0x2000, 0x2000) AM_READWRITE(YM2151_status_port_0_r, YM2151_register_port_0_w)
 	AM_RANGE(0x2000, 0x2001) AM_READWRITE(YM2151_status_port_0_r, YM2151_data_port_0_w)
@@ -292,87 +269,79 @@ static ADDRESS_MAP_START( audio_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x3000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
+INPUT_PORTS_START(badlands)
+	PORT_START /* fe4000 */
+	PORT_BIT(0x000f, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x0040, IP_ACTIVE_HIGH, IPT_VBLANK)
+	PORT_SERVICE(0x0080, IP_ACTIVE_LOW)
+	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNUSED)
 
+	PORT_START /* fe6000 */
+	PORT_BIT(0x00ff, 0, IPT_DIAL) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(1)
+	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNUSED)
 
-INPUT_PORTS_START( badlands )
-	PORT_START		/* fe4000 */
-	PORT_BIT( 0x000f, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x0040, IP_ACTIVE_HIGH, IPT_VBLANK )
-	PORT_SERVICE( 0x0080, IP_ACTIVE_LOW )
-	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_START /* fe6002 */
+	PORT_BIT(0x00ff, 0, IPT_DIAL) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(2)
+	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_START      /* fe6000 */
-	PORT_BIT( 0x00ff, 0, IPT_DIAL ) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(1)
-	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_START /* audio port */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_COIN2)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_COIN3)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_SPECIAL) /* self test */
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_SPECIAL) /* response buffer full */
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SPECIAL) /* command buffer full */
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_SPECIAL) /* self test */
 
-	PORT_START      /* fe6002 */
-	PORT_BIT( 0x00ff, 0, IPT_DIAL ) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_PLAYER(2)
-	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
-
-	PORT_START		/* audio port */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_COIN3 )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* self test */
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* response buffer full */
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_SPECIAL )	/* command buffer full */
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* self test */
-
-	PORT_START      /* fake for pedals */
-	PORT_BIT( 0x0001, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0002, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0xfffe, IP_ACTIVE_HIGH, IPT_UNUSED )
+	PORT_START /* fake for pedals */
+	PORT_BIT(0x0001, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x0002, IP_ACTIVE_HIGH, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0xfffe, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
-
-
 
 static const gfx_layout pflayout =
 {
-	8,8,
-	RGN_FRAC(1,1),
+	8, 8,
+	RGN_FRAC(1, 1),
 	4,
 	{ 0, 1, 2, 3 },
 	{ 0, 4, 8, 12, 16, 20, 24, 28 },
-	{ 0*8, 4*8, 8*8, 12*8, 16*8, 20*8, 24*8, 28*8 },
-	32*8
+	{ 0 * 8, 4 * 8, 8 * 8, 12 * 8, 16 * 8, 20 * 8, 24 * 8, 28 * 8 },
+	32 * 8
 };
-
 
 static const gfx_layout molayout =
 {
-	16,8,
-	RGN_FRAC(1,1),
+	16, 8,
+	RGN_FRAC(1, 1),
 	4,
 	{ 0, 1, 2, 3 },
 	{ 0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60 },
-	{ 0*8, 8*8, 16*8, 24*8, 32*8, 40*8, 48*8, 56*8 },
-	64*8
+	{ 0 * 8, 8 * 8, 16 * 8, 24 * 8, 32 * 8, 40 * 8, 48 * 8, 56 * 8 },
+	64 * 8
 };
-
 
 static const gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &pflayout,    0, 8 },
-	{ REGION_GFX2, 0, &molayout,  128, 8 },
+	{ REGION_GFX1, 0, &pflayout, 0, 8 },
+	{ REGION_GFX2, 0, &molayout, 128, 8 },
 	{ -1 }
 };
 
-
-
-static MACHINE_DRIVER_START( badlands )
+static MACHINE_DRIVER_START(badlands)
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M68000, ATARI_CLOCK_14MHz/2)
-	MDRV_CPU_PROGRAM_MAP(main_map,0)
-	MDRV_CPU_VBLANK_INT(vblank_int,1)
+	MDRV_CPU_ADD(M68000, ATARI_CLOCK_14MHz / 2)
+	MDRV_CPU_PROGRAM_MAP(main_map, 0)
+	MDRV_CPU_VBLANK_INT(vblank_int, 1)
 
-	MDRV_CPU_ADD(M6502, ATARI_CLOCK_14MHz/8)
-	MDRV_CPU_PROGRAM_MAP(audio_map,0)
+	MDRV_CPU_ADD(M6502, ATARI_CLOCK_14MHz / 8)
+	MDRV_CPU_PROGRAM_MAP(audio_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -382,8 +351,8 @@ static MACHINE_DRIVER_START( badlands )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_UPDATE_BEFORE_VBLANK)
-	MDRV_SCREEN_SIZE(42*8, 30*8)
-	MDRV_VISIBLE_AREA(0*8, 42*8-1, 0*8, 30*8-1)
+	MDRV_SCREEN_SIZE(42 * 8, 30 * 8)
+	MDRV_VISIBLE_AREA(0 * 8, 42 * 8 - 1, 0 * 8, 30 * 8 - 1)
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(256)
 
@@ -393,41 +362,37 @@ static MACHINE_DRIVER_START( badlands )
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 
-	MDRV_SOUND_ADD(YM2151, ATARI_CLOCK_14MHz/4)
+	MDRV_SOUND_ADD(YM2151, ATARI_CLOCK_14MHz / 4)
 	MDRV_SOUND_ROUTE(0, "mono", 0.30)
 	MDRV_SOUND_ROUTE(1, "mono", 0.30)
 MACHINE_DRIVER_END
 
+ROM_START(badlands)
+	ROM_REGION(0x40000, REGION_CPU1, 0) /* 4*64k for 68000 code */
+	ROM_LOAD16_BYTE("136074-1008.20f", 0x00000, 0x10000, CRC(a3da5774) SHA1(5ab1eb61d25594b2d7c40400cb57e7f47a717598))
+	ROM_LOAD16_BYTE("136074-1006.27f", 0x00001, 0x10000, CRC(aa03b4f3) SHA1(5eda60c715ffcefd4ad34bdb90579e8671dc384a))
+	ROM_LOAD16_BYTE("136074-1009.17f", 0x20000, 0x10000, CRC(0e2e807f) SHA1(5b61de066dca12c44335aa68a13c821845657866))
+	ROM_LOAD16_BYTE("136074-1007.24f", 0x20001, 0x10000, CRC(99a20c2c) SHA1(9b0a5a5dafb8816e72330d302c60339b600b49a8))
 
+	ROM_REGION(0x14000, REGION_CPU2, 0) /* 64k for 6502 code */
+	ROM_LOAD("136074-1018.9c", 0x10000, 0x4000, CRC(a05fd146) SHA1(d97abbcf7897ca720cc18ff3a323f41cd3b23c34))
+	ROM_CONTINUE(0x04000, 0xc000)
 
-ROM_START( badlands )
-	ROM_REGION( 0x40000, REGION_CPU1, 0 )	/* 4*64k for 68000 code */
-	ROM_LOAD16_BYTE( "136074-1008.20f",  0x00000, 0x10000, CRC(a3da5774) SHA1(5ab1eb61d25594b2d7c40400cb57e7f47a717598) )
-	ROM_LOAD16_BYTE( "136074-1006.27f",  0x00001, 0x10000, CRC(aa03b4f3) SHA1(5eda60c715ffcefd4ad34bdb90579e8671dc384a) )
-	ROM_LOAD16_BYTE( "136074-1009.17f",  0x20000, 0x10000, CRC(0e2e807f) SHA1(5b61de066dca12c44335aa68a13c821845657866) )
-	ROM_LOAD16_BYTE( "136074-1007.24f",  0x20001, 0x10000, CRC(99a20c2c) SHA1(9b0a5a5dafb8816e72330d302c60339b600b49a8) )
+	ROM_REGION(0x60000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT)
+	ROM_LOAD("136074-1012.4n", 0x000000, 0x10000, CRC(5d124c6c) SHA1(afebaaf90b3751f5e873fc4c45f1d5385ef86a6e)) /* playfield */
+	ROM_LOAD("136074-1013.2n", 0x010000, 0x10000, CRC(b1ec90d6) SHA1(8d4c7db8e1bf9c050f5869eb38fa573867fdc12b))
+	ROM_LOAD("136074-1014.4s", 0x020000, 0x10000, CRC(248a6845) SHA1(086ef0840b889e790ce3fcd09f98589aae932456))
+	ROM_LOAD("136074-1015.2s", 0x030000, 0x10000, CRC(792296d8) SHA1(833cdb968064151ca77bb3dbe416ff7127a12de4))
+	ROM_LOAD("136074-1016.4u", 0x040000, 0x10000, CRC(878f7c66) SHA1(31159bea5d6aac8100fca8f3860220b97d63e72e))
+	ROM_LOAD("136074-1017.2u", 0x050000, 0x10000, CRC(ad0071a3) SHA1(472b197e5d320b3424d8a8d8c051b1023a07ae08))
 
-	ROM_REGION( 0x14000, REGION_CPU2, 0 )	/* 64k for 6502 code */
-	ROM_LOAD( "136074-1018.9c", 0x10000, 0x4000, CRC(a05fd146) SHA1(d97abbcf7897ca720cc18ff3a323f41cd3b23c34) )
-	ROM_CONTINUE(               0x04000, 0xc000 )
-
-	ROM_REGION( 0x60000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT )
-	ROM_LOAD( "136074-1012.4n",  0x000000, 0x10000, CRC(5d124c6c) SHA1(afebaaf90b3751f5e873fc4c45f1d5385ef86a6e) )	/* playfield */
-	ROM_LOAD( "136074-1013.2n",  0x010000, 0x10000, CRC(b1ec90d6) SHA1(8d4c7db8e1bf9c050f5869eb38fa573867fdc12b) )
-	ROM_LOAD( "136074-1014.4s",  0x020000, 0x10000, CRC(248a6845) SHA1(086ef0840b889e790ce3fcd09f98589aae932456) )
-	ROM_LOAD( "136074-1015.2s",  0x030000, 0x10000, CRC(792296d8) SHA1(833cdb968064151ca77bb3dbe416ff7127a12de4) )
-	ROM_LOAD( "136074-1016.4u",  0x040000, 0x10000, CRC(878f7c66) SHA1(31159bea5d6aac8100fca8f3860220b97d63e72e) )
-	ROM_LOAD( "136074-1017.2u",  0x050000, 0x10000, CRC(ad0071a3) SHA1(472b197e5d320b3424d8a8d8c051b1023a07ae08) )
-
-	ROM_REGION( 0x30000, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_INVERT )
-	ROM_LOAD( "136074-1010.14r", 0x000000, 0x10000, CRC(c15f629e) SHA1(944e3479dce6e420cf9a3f4c1438c5ca66e5cb97) )	/* mo */
-	ROM_LOAD( "136074-1011.10r", 0x010000, 0x10000, CRC(fb0b6717) SHA1(694ab0f04d673682831a24027757d4b3c40a4e0e) )
-	ROM_LOAD( "136074-1019.14t", 0x020000, 0x10000, CRC(0e26bff6) SHA1(ee018dd37a27c7e7c16a57ea0d32aeb9cdf26bb4) )
+	ROM_REGION(0x30000, REGION_GFX2, ROMREGION_DISPOSE | ROMREGION_INVERT)
+	ROM_LOAD("136074-1010.14r", 0x000000, 0x10000, CRC(c15f629e) SHA1(944e3479dce6e420cf9a3f4c1438c5ca66e5cb97)) /* mo */
+	ROM_LOAD("136074-1011.10r", 0x010000, 0x10000, CRC(fb0b6717) SHA1(694ab0f04d673682831a24027757d4b3c40a4e0e))
+	ROM_LOAD("136074-1019.14t", 0x020000, 0x10000, CRC(0e26bff6) SHA1(ee018dd37a27c7e7c16a57ea0d32aeb9cdf26bb4))
 ROM_END
 
-
-
-static DRIVER_INIT( badlands )
+static DRIVER_INIT(badlands)
 {
 	atarigen_eeprom_default = NULL;
 
@@ -436,6 +401,5 @@ static DRIVER_INIT( badlands )
 	bank_source_data = &memory_region(REGION_CPU2)[0x10000];
 }
 
+GAME(1989, badlands, 0, badlands, badlands, badlands, ROT0, "Atari Games", "Bad Lands", 0)
 
-
-GAME( 1989, badlands, 0, badlands, badlands, badlands, ROT0, "Atari Games", "Bad Lands", 0 )

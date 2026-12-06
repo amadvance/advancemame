@@ -491,3 +491,4 @@ void xbrz4x_yuy2_def(interp_uint32* restrict dst0, interp_uint32* restrict dst1,
 		dst3 += 4;
 	}
 }
+

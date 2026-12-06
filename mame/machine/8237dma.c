@@ -21,14 +21,12 @@
 #include "8237dma.h"
 #include "memconv.h"
 
-struct dma8237
-{
-	const struct dma8237_interface *intf;
-	mame_timer *timer;
-	mame_timer *msbflip_timer;
+struct dma8237 {
+	const struct dma8237_interface* intf;
+	mame_timer* timer;
+	mame_timer* msbflip_timer;
 
-	struct
-	{
+	struct {
 		UINT16 address;
 		UINT16 count;
 		UINT8 mode;
@@ -48,16 +46,13 @@ struct dma8237
 	UINT8 status;
 };
 
-static struct dma8237 *dma;
+static struct dma8237* dma;
 static int dma_count;
 
-
-#define DMA_MODE_CHANNEL(mode)		((mode) & 0x03)
-#define DMA_MODE_OPERATION(mode)	(((mode) >> 2) & 0x03)
-#define DMA_MODE_DIRECTION(mode)	(((mode) & 0x20) ? -1 : +1)
-#define DMA_MODE_TRANSFERMODE(mode)	(((mode) >> 6) & 0x03)
-
-
+#define DMA_MODE_CHANNEL(mode) ((mode) & 0x03)
+#define DMA_MODE_OPERATION(mode) (((mode) >> 2) & 0x03)
+#define DMA_MODE_DIRECTION(mode) (((mode) & 0x20) ? -1 : +1)
+#define DMA_MODE_TRANSFERMODE(mode) (((mode) >> 6) & 0x03)
 
 static void dma8237_timerproc(int param);
 static void dma8237_msbflip_timerproc(int param);
@@ -71,8 +66,7 @@ int dma8237_init(int count)
 	memset(dma, 0, count * sizeof(struct dma8237));
 	dma_count = count;
 
-	for (which = 0; which < dma_count; which++)
-	{
+	for (which = 0; which < dma_count; which++) {
 		dma[which].status = 0x0F;
 		dma[which].timer = mame_timer_alloc(dma8237_timerproc);
 		dma[which].msbflip_timer = mame_timer_alloc(dma8237_msbflip_timerproc);
@@ -81,21 +75,16 @@ int dma8237_init(int count)
 	return 0;
 }
 
-
-
-void dma8237_config(int which, const struct dma8237_interface *intf)
+void dma8237_config(int which, const struct dma8237_interface* intf)
 {
 	dma[which].intf = intf;
 }
-
-
 
 void dma8237_reset(void)
 {
 	int which;
 
-	for (which = 0; which < dma_count; which++)
-	{
+	for (which = 0; which < dma_count; which++) {
 		dma[which].mask = 0x00;
 		dma[which].status = 0x0F;
 		dma[which].chan[0].mode = 0;
@@ -106,10 +95,6 @@ void dma8237_reset(void)
 	}
 }
 
-
-
-
-
 static int dma8237_do_operation(int which, int channel)
 {
 	int done;
@@ -118,8 +103,8 @@ static int dma8237_do_operation(int which, int channel)
 
 	mode = dma[which].chan[channel].mode;
 
-	switch(DMA_MODE_OPERATION(mode)) {
-	case 1:
+	switch (DMA_MODE_OPERATION(mode)) {
+	case 1 :
 		data = dma[which].intf->channel_read_func[channel]();
 		dma[which].intf->memory_write_func(channel, dma[which].chan[channel].address, data);
 
@@ -128,7 +113,7 @@ static int dma8237_do_operation(int which, int channel)
 		done = (dma[which].chan[channel].count == 0xFFFF);
 		break;
 
-	case 2:
+	case 2 :
 		data = dma[which].intf->memory_read_func(channel, dma[which].chan[channel].address);
 		dma[which].intf->channel_write_func[channel](data);
 
@@ -137,14 +122,12 @@ static int dma8237_do_operation(int which, int channel)
 		done = (dma[which].chan[channel].count == 0xFFFF);
 		break;
 
-	default:
+	default :
 		done = TRUE;
 		break;
 	}
 	return done;
 }
-
-
 
 static void dma8237_timerproc(int param)
 {
@@ -154,23 +137,18 @@ static void dma8237_timerproc(int param)
 
 	done = dma8237_do_operation(which, channel);
 
-	if (done)
-	{
+	if (done) {
 		dma[which].status &= ~(0x10 << channel);
-		dma[which].status |=  (0x01 << channel);
-		dma[which].drq    &= ~(0x01 << channel);
+		dma[which].status |= (0x01 << channel);
+		dma[which].drq &= ~(0x01 << channel);
 		dma8237_update_status(which);
 	}
 }
-
-
 
 static void dma8237_msbflip_timerproc(int which)
 {
 	dma[which].msb ^= 1;
 }
-
-
 
 static void dma8237_update_status(int which)
 {
@@ -178,13 +156,11 @@ static void dma8237_update_status(int which)
 	int channel;
 	unsigned int new_eop;
 
-	if ((dma[which].status & 0xF0) == 0)
-	{
+	if ((dma[which].status & 0xF0) == 0) {
 		/* no transfer is active right now; is there a transfer pending right now? */
 		pending_transfer = dma[which].drq & ~dma[which].mask;
 
-		if (pending_transfer)
-		{
+		if (pending_transfer) {
 			/* we do have a transfer in progress */
 			for (channel = 3; (pending_transfer & (1 << channel)) == 0; channel--)
 				;
@@ -196,24 +172,20 @@ static void dma8237_update_status(int which)
 				time_zero,
 				which * 4 + channel,
 				double_to_mame_time(dma[which].intf->bus_speed));
-		}
-		else
-		{
+		} else {
 			/* no transfers active right now */
 			mame_timer_reset(dma[which].timer, time_never);
 		}
 
 		/* set the halt line */
-		if (dma[which].intf && dma[which].intf->cpunum >= 0)
-		{
+		if (dma[which].intf && dma[which].intf->cpunum >= 0) {
 			cpunum_set_input_line(dma[which].intf->cpunum, INPUT_LINE_HALT,
 				pending_transfer ? ASSERT_LINE : CLEAR_LINE);
 		}
 
 		/* set the eop line, if it has changed */
 		new_eop = (dma[which].status & 0x0F) == 0x0F ? 1 : 0;
-		if (dma[which].eop != new_eop)
-		{
+		if (dma[which].eop != new_eop) {
 			dma[which].eop = new_eop;
 			if (dma[which].intf->out_eop_func)
 				dma[which].intf->out_eop_func(new_eop ? ASSERT_LINE : CLEAR_LINE);
@@ -221,20 +193,14 @@ static void dma8237_update_status(int which)
 	}
 }
 
-
-
 static void dma8237_verify(int which)
 {
 }
-
-
 
 static void prepare_msb_flip(int which)
 {
 	mame_timer_adjust(dma[which].msbflip_timer, time_zero, which, time_zero);
 }
-
-
 
 static UINT8 dma8237_read(int which, offs_t offset)
 {
@@ -244,11 +210,11 @@ static UINT8 dma8237_read(int which, offs_t offset)
 	dma8237_verify(which);
 	offset &= 0x0F;
 
-	switch(offset) {
-	case 0:
-	case 2:
-	case 4:
-	case 6:
+	switch (offset) {
+	case 0 :
+	case 2 :
+	case 4 :
+	case 6 :
 		/* DMA address register */
 		data = dma[which].chan[offset / 2].address >> (dma[which].msb ? 8 : 0);
 		prepare_msb_flip(which);
@@ -259,49 +225,46 @@ static UINT8 dma8237_read(int which, offs_t offset)
 		 * if this code is not present
 		 */
 		mode = dma[which].chan[0].mode;
-		if ((DMA_MODE_OPERATION(mode) == 2) && (offset == 0))
-		{
+		if ((DMA_MODE_OPERATION(mode) == 2) && (offset == 0)) {
 			dma[which].chan[0].address++;
 			dma[which].chan[0].count--;
 		}
 		break;
 
-	case 1:
-	case 3:
-	case 5:
-	case 7:
+	case 1 :
+	case 3 :
+	case 5 :
+	case 7 :
 		/* DMA count register */
 		data = dma[which].chan[offset / 2].count >> (dma[which].msb ? 8 : 0);
 		prepare_msb_flip(which);
 		break;
 
-	case 8:
+	case 8 :
 		/* DMA status register */
-		data = (UINT8) dma[which].status;
+		data = (UINT8)dma[which].status;
 		break;
 
-	case 10:
+	case 10 :
 		/* DMA mask register */
 		data = dma[which].mask;
 		break;
 
-	case 13:
+	case 13 :
 		/* DMA master clear */
 		data = dma[which].temp;
 		break;
 
-	case 9:		/* DMA write request register */
-	case 11:	/* DMA mode register */
-	case 12:	/* DMA clear byte pointer flip-flop */
-	case 14:	/* DMA clear mask register */
-	case 15:	/* DMA write mask register */
+	case 9 : /* DMA write request register */
+	case 11 : /* DMA mode register */
+	case 12 : /* DMA clear byte pointer flip-flop */
+	case 14 : /* DMA clear mask register */
+	case 15 : /* DMA write mask register */
 		data = 0xFF;
 		break;
 	}
 	return data;
 }
-
-
 
 static void dma8237_write(int which, offs_t offset, UINT8 data)
 {
@@ -310,37 +273,37 @@ static void dma8237_write(int which, offs_t offset, UINT8 data)
 	dma8237_verify(which);
 	offset &= 0x0F;
 
-	switch(offset) {
-	case 0:
-	case 2:
-	case 4:
-	case 6:
+	switch (offset) {
+	case 0 :
+	case 2 :
+	case 4 :
+	case 6 :
 		/* DMA address register */
 		if (dma[which].msb)
-			dma[which].chan[offset / 2].address |= ((UINT16) data) << 8;
+			dma[which].chan[offset / 2].address |= ((UINT16)data) << 8;
 		else
 			dma[which].chan[offset / 2].address = data;
 		prepare_msb_flip(which);
 		break;
 
-	case 1:
-	case 3:
-	case 5:
-	case 7:
+	case 1 :
+	case 3 :
+	case 5 :
+	case 7 :
 		/* DMA count register */
 		if (dma[which].msb)
-			dma[which].chan[offset / 2].count |= ((UINT16) data) << 8;
+			dma[which].chan[offset / 2].count |= ((UINT16)data) << 8;
 		else
 			dma[which].chan[offset / 2].count = data;
 		prepare_msb_flip(which);
 		break;
 
-	case 8:
+	case 8 :
 		/* DMA command register */
 		dma[which].command = data;
 		break;
 
-	case 10:
+	case 10 :
 		/* DMA mask register */
 		channel = DMA_MODE_CHANNEL(data);
 		if (data & 0x04)
@@ -349,37 +312,35 @@ static void dma8237_write(int which, offs_t offset, UINT8 data)
 			dma[which].mask &= ~(0x11 << channel);
 		break;
 
-	case 11:
+	case 11 :
 		/* DMA mode register */
 		channel = DMA_MODE_CHANNEL(data);
 		dma[which].chan[channel].mode = data;
 		break;
 
-	case 12:
+	case 12 :
 		/* DMA clear byte pointer flip-flop */
 		dma[which].temp = data;
 		dma[which].msb = 0;
 		break;
 
-	case 13:
+	case 13 :
 		/* DMA master clear */
 		dma[which].msb = 0;
 		break;
 
-	case 14:
+	case 14 :
 		/* DMA clear mask register */
 		dma[which].mask &= ~data;
 		dma8237_update_status(which);
 		break;
 
-	case 15:
+	case 15 :
 		/* DMA write mask register */
 		dma[which].mask |= data;
 		break;
 	}
 }
-
-
 
 static void dma8237_drq_write_callback(int param)
 {
@@ -396,8 +357,6 @@ static void dma8237_drq_write_callback(int param)
 	dma8237_update_status(which);
 }
 
-
-
 void dma8237_drq_write(int which, int channel, int state)
 {
 	int param;
@@ -406,32 +365,65 @@ void dma8237_drq_write(int which, int channel, int state)
 	dma8237_drq_write_callback(param);
 }
 
-
-
 void dma8237_run_transfer(int which, int channel)
 {
-	dma[which].status |= 0x10 << channel;	/* reset DMA running flag */
+	dma[which].status |= 0x10 << channel; /* reset DMA running flag */
 
-	while(!dma8237_do_operation(which, channel))
+	while (!dma8237_do_operation(which, channel))
 		;
 
 	dma[which].status &= ~(0x10 << channel);
-	dma[which].status |=  (0x01 << channel);
+	dma[which].status |= (0x01 << channel);
 }
 
+READ8_HANDLER(dma8237_0_r)
+{
+	return dma8237_read(0, offset);
+}
+READ8_HANDLER(dma8237_1_r)
+{
+	return dma8237_read(1, offset);
+}
+WRITE8_HANDLER(dma8237_0_w)
+{
+	dma8237_write(0, offset, data);
+}
+WRITE8_HANDLER(dma8237_1_w)
+{
+	dma8237_write(1, offset, data);
+}
 
+READ32_HANDLER(dma8237_32le_0_r)
+{
+	return read32le_with_read8_handler(dma8237_0_r, offset, mem_mask);
+}
+READ32_HANDLER(dma8237_32le_1_r)
+{
+	return read32le_with_read8_handler(dma8237_1_r, offset, mem_mask);
+}
+WRITE32_HANDLER(dma8237_32le_0_w)
+{
+	write32le_with_write8_handler(dma8237_0_w, offset, data, mem_mask);
+}
+WRITE32_HANDLER(dma8237_32le_1_w)
+{
+	write32le_with_write8_handler(dma8237_1_w, offset, data, mem_mask);
+}
 
-READ8_HANDLER( dma8237_0_r )	{ return dma8237_read(0, offset); }
-READ8_HANDLER( dma8237_1_r )	{ return dma8237_read(1, offset); }
-WRITE8_HANDLER( dma8237_0_w ) { dma8237_write(0, offset, data); }
-WRITE8_HANDLER( dma8237_1_w ) { dma8237_write(1, offset, data); }
+READ64_HANDLER(dma8237_64be_0_r)
+{
+	return read64be_with_read8_handler(dma8237_0_r, offset, mem_mask);
+}
+READ64_HANDLER(dma8237_64be_1_r)
+{
+	return read64be_with_read8_handler(dma8237_1_r, offset, mem_mask);
+}
+WRITE64_HANDLER(dma8237_64be_0_w)
+{
+	write64be_with_write8_handler(dma8237_0_w, offset, data, mem_mask);
+}
+WRITE64_HANDLER(dma8237_64be_1_w)
+{
+	write64be_with_write8_handler(dma8237_1_w, offset, data, mem_mask);
+}
 
-READ32_HANDLER( dma8237_32le_0_r ) { return read32le_with_read8_handler(dma8237_0_r, offset, mem_mask); }
-READ32_HANDLER( dma8237_32le_1_r ) { return read32le_with_read8_handler(dma8237_1_r, offset, mem_mask); }
-WRITE32_HANDLER( dma8237_32le_0_w ) { write32le_with_write8_handler(dma8237_0_w, offset, data, mem_mask); }
-WRITE32_HANDLER( dma8237_32le_1_w ) { write32le_with_write8_handler(dma8237_1_w, offset, data, mem_mask); }
-
-READ64_HANDLER( dma8237_64be_0_r ) { return read64be_with_read8_handler(dma8237_0_r, offset, mem_mask); }
-READ64_HANDLER( dma8237_64be_1_r ) { return read64be_with_read8_handler(dma8237_1_r, offset, mem_mask); }
-WRITE64_HANDLER( dma8237_64be_0_w ) { write64be_with_write8_handler(dma8237_0_w, offset, data, mem_mask); }
-WRITE64_HANDLER( dma8237_64be_1_w ) { write64be_with_write8_handler(dma8237_1_w, offset, data, mem_mask); }

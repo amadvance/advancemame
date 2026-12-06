@@ -163,7 +163,6 @@
  *     f1096 0f 09 wbinvd i486 instruction
  */
 
-
 #include "driver.h"
 #include "memconv.h"
 
@@ -172,17 +171,13 @@
 #include "machine/pit8253.h"
 #include "machine/pcshare.h"
 
+#define PS2_MOUSE_ON 1
+#define KEYBOARD_ON 1
 
-#define PS2_MOUSE_ON	1
-#define KEYBOARD_ON		1
+#define LOG_KEYBOARD 0
+#define LOG_ACCESSES 0
 
-#define LOG_KEYBOARD	0
-#define LOG_ACCESSES	0
-
-
-
-static struct
-{
+static struct {
 	kbdc8042_type_t type;
 	void (*set_gate_a20)(int a20);
 	void (*keyboard_interrupt)(int state);
@@ -213,21 +208,16 @@ static struct
 
 static void at_8042_check_keyboard(void);
 
-
-
 static void at_8042_set_outport(UINT8 data, int initial)
 {
 	UINT8 change;
 	change = initial ? 0xFF : (kbdc8042.outport ^ data);
 	kbdc8042.outport = data;
-	if (change & 0x02)
-	{
+	if (change & 0x02) {
 		if (kbdc8042.set_gate_a20)
 			kbdc8042.set_gate_a20(data & 0x02 ? 1 : 0);
 	}
 }
-
-
 
 static void kbdc8042_time(int dummy)
 {
@@ -235,9 +225,7 @@ static void kbdc8042_time(int dummy)
 	at_8042_check_keyboard();
 }
 
-
-
-void kbdc8042_init(const struct kbdc8042_interface *intf)
+void kbdc8042_init(const struct kbdc8042_interface* intf)
 {
 	memset(&kbdc8042, 0, sizeof(kbdc8042));
 	kbdc8042.type = intf->type;
@@ -256,11 +244,10 @@ static void at_8042_receive(int data)
 	if (LOG_KEYBOARD)
 		logerror("at_8042_receive Received 0x%02x\n", data);
 
-	kbdc8042.data = (UINT8) data;
+	kbdc8042.data = (UINT8)data;
 	kbdc8042.keyboard.received = 1;
 
-	if (kbdc8042.keyboard_interrupt)
-	{
+	if (kbdc8042.keyboard_interrupt) {
 		kbdc8042.keyboard_interrupt(1);
 		kbdc8042.keyboard_interrupt(0);
 	}
@@ -271,19 +258,15 @@ static void at_8042_check_keyboard(void)
 	int data;
 
 	if (!kbdc8042.keyboard.received
-		&& !kbdc8042.mouse.received)
-	{
-		if ( (data = at_keyboard_read())!=-1)
+		&& !kbdc8042.mouse.received) {
+		if ((data = at_keyboard_read()) != -1)
 			at_8042_receive(data);
 	}
 }
 
-
-
 static void at_8042_clear_keyboard_received(void)
 {
-	if (kbdc8042.keyboard.received)
-	{
+	if (kbdc8042.keyboard.received) {
 		if (LOG_KEYBOARD)
 			logerror("kbdc8042_8_r(): Clearing kbdc8042.keyboard.received\n");
 	}
@@ -291,8 +274,6 @@ static void at_8042_clear_keyboard_received(void)
 	kbdc8042.keyboard.received = 0;
 	kbdc8042.mouse.received = 0;
 }
-
-
 
 /**
  * Port 0x60 Input and Output Buffer (keyboard and mouse data)
@@ -322,17 +303,16 @@ READ8_HANDLER(kbdc8042_8_r)
 	UINT8 data = 0;
 
 	switch (offset) {
-	case 0:
+	case 0 :
 		data = kbdc8042.data;
-		if (kbdc8042.type != KBDC8042_AT386 || (data != 0x55))
-		{
+		if (kbdc8042.type != KBDC8042_AT386 || (data != 0x55)) {
 			/* at386 self test doesn't like this */
 			at_8042_clear_keyboard_received();
 		}
 		at_8042_check_keyboard();
 		break;
 
-	case 1:
+	case 1 :
 		data = kbdc8042.speaker;
 		data &= ~0xc0; /* AT BIOS don't likes this being set */
 
@@ -340,8 +320,7 @@ READ8_HANDLER(kbdc8042_8_r)
 		at_8042_clear_keyboard_received();
 
 		/* polled for changes in ibmat bios */
-		if (--poll_delay < 0)
-		{
+		if (--poll_delay < 0) {
 			if (kbdc8042.type != KBDC8042_PS2)
 				poll_delay = 4; /* ibmat */
 			else
@@ -356,14 +335,14 @@ READ8_HANDLER(kbdc8042_8_r)
 			data &= ~0x20; /* ps2m30 wants this */
 		break;
 
-	case 2:
+	case 2 :
 		if (pit8253_get_output(0, 2))
 			data |= 0x20;
 		else
 			data &= ~0x20;
 		break;
 
-	case 4:
+	case 4 :
 		at_8042_check_keyboard();
 
 		if (kbdc8042.keyboard.received || kbdc8042.mouse.received)
@@ -378,42 +357,40 @@ READ8_HANDLER(kbdc8042_8_r)
 			data |= 8;
 
 		switch (kbdc8042.status_read_mode) {
-		case 0:
-			if (!kbdc8042.keyboard.on) data|=0x10;
-			if (kbdc8042.mouse.received) data|=0x20;
+		case 0 :
+			if (!kbdc8042.keyboard.on) data |= 0x10;
+			if (kbdc8042.mouse.received) data |= 0x20;
 			break;
-		case 1:
-			data |= kbdc8042.inport&0xf;
+		case 1 :
+			data |= kbdc8042.inport & 0xf;
 			break;
-		case 2:
-			data |= kbdc8042.inport<<4;
+		case 2 :
+			data |= kbdc8042.inport << 4;
 			break;
 		}
 		break;
 	}
 
 	if (LOG_ACCESSES)
-		logerror("kbdc8042_8_r(): offset=%d data=0x%02x\n", offset, (unsigned) data);
+		logerror("kbdc8042_8_r(): offset=%d data=0x%02x\n", offset, (unsigned)data);
 	return data;
 }
-
-
 
 WRITE8_HANDLER(kbdc8042_8_w)
 {
 	switch (offset) {
-	case 0:
+	case 0 :
 		kbdc8042.last_write_to_control = 0;
 		kbdc8042.status_read_mode = 0;
 		switch (kbdc8042.operation_write_state) {
-		case 0:
+		case 0 :
 			/* normal case */
 			kbdc8042.data = data;
-			kbdc8042.sending=1;
+			kbdc8042.sending = 1;
 			at_keyboard_write(data);
 			break;
 
-		case 1:
+		case 1 :
 			/*
 			 * preceeded by writing 0xD1 to port 60h
 			 *  |7|6|5|4|3|2|1|0|  8042 Output Port
@@ -428,24 +405,24 @@ WRITE8_HANDLER(kbdc8042_8_w)
 			at_8042_set_outport(data, 0);
 			break;
 
-		case 2:
+		case 2 :
 			/* preceeded by writing 0xD2 to port 60h */
 			kbdc8042.data = data;
-			kbdc8042.sending=1;
+			kbdc8042.sending = 1;
 			at_keyboard_write(data);
 			break;
 
-		case 3:
+		case 3 :
 			/* preceeded by writing 0xD3 to port 60h */
 			kbdc8042.data = data;
 			break;
 
-		case 4:
+		case 4 :
 			/* preceeded by writing 0xD4 to port 60h */
 			kbdc8042.data = data;
 			break;
 
-		case 5:
+		case 5 :
 			/* preceeded by writing 0x60 to port 60h */
 			kbdc8042.command = data;
 			break;
@@ -453,53 +430,53 @@ WRITE8_HANDLER(kbdc8042_8_w)
 		kbdc8042.operation_write_state = 0;
 		break;
 
-	case 1:
+	case 1 :
 		kbdc8042.speaker = data;
 #ifdef MESS
-		pc_sh_speaker(data&3);
+		pc_sh_speaker(data & 3);
 #endif /* MESS */
 		break;
 
-	case 4:
-		kbdc8042.last_write_to_control=0;
+	case 4 :
+		kbdc8042.last_write_to_control = 0;
 
 		/* switch based on the command */
-		switch(data) {
-		case 0x20:	/* current 8042 command byte is placed on port 60h */
+		switch (data) {
+		case 0x20 : /* current 8042 command byte is placed on port 60h */
 			kbdc8042.data = kbdc8042.command;
 			break;
-		case 0x60:	/* next data byte is placed in 8042 command byte */
+		case 0x60 : /* next data byte is placed in 8042 command byte */
 			kbdc8042.operation_write_state = 5;
 			kbdc8042.send_to_mouse = 0;
 			break;
-		case 0xa7:	/* disable auxilary interface */
+		case 0xa7 : /* disable auxilary interface */
 			kbdc8042.mouse.on = 0;
 			break;
-		case 0xa8:	/* enable auxilary interface */
+		case 0xa8 : /* enable auxilary interface */
 			kbdc8042.mouse.on = 1;
 			break;
-		case 0xa9:	/* test mouse */
+		case 0xa9 : /* test mouse */
 			at_8042_receive(PS2_MOUSE_ON ? 0x00 : 0xff);
 			break;
-		case 0xaa:	/* selftest */
+		case 0xaa : /* selftest */
 #ifdef MESS
 			/* Retain the legacy i486 BIOS self-test delay until runtime validation. */
 			if (Machine->drv->cpu[0].cpu_type == CPU_I486)
 				timer_set(TIME_IN_MSEC(10), 0x55, at_8042_receive);
 			else
 #endif
-				at_8042_receive(0x55);
+			at_8042_receive(0x55);
 			break;
-		case 0xab:	/* test keyboard */
+		case 0xab : /* test keyboard */
 			at_8042_receive(KEYBOARD_ON ? 0x00 : 0xff);
 			break;
-		case 0xad:	/* disable keyboard interface */
+		case 0xad : /* disable keyboard interface */
 			kbdc8042.keyboard.on = 0;
 			break;
-		case 0xae:	/* enable keyboard interface */
+		case 0xae : /* enable keyboard interface */
 			kbdc8042.keyboard.on = 1;
 			break;
-		case 0xc0:	/* read input port */
+		case 0xc0 : /* read input port */
 			/*
 			 * |7|6|5|4|3 2 1 0|  8042 Input Port
 			 *  | | | |    |
@@ -512,23 +489,23 @@ WRITE8_HANDLER(kbdc8042_8_w)
 			 */
 			at_8042_receive(kbdc8042.inport);
 			break;
-		case 0xc1:	/* read input port 3..0 until write to 0x60 */
+		case 0xc1 : /* read input port 3..0 until write to 0x60 */
 			kbdc8042.status_read_mode = 1;
 			break;
-		case 0xc2:	/* read input port 7..4 until write to 0x60 */
+		case 0xc2 : /* read input port 7..4 until write to 0x60 */
 			kbdc8042.status_read_mode = 2;
 			break;
-		case 0xd0:	/* read output port */
+		case 0xd0 : /* read output port */
 			at_8042_receive(kbdc8042.outport);
 			break;
-		case 0xd1:
+		case 0xd1 :
 			/*
 			 * write output port; next byte written to port 60h is placed on
 			 * 8042 output port
 			 */
 			kbdc8042.operation_write_state = 1;
 			break;
-		case 0xd2:
+		case 0xd2 :
 			/*
 			 * write keyboard output register; on PS/2 systems next port 60h
 			 * write is written to port 60h output register as if initiated
@@ -537,7 +514,7 @@ WRITE8_HANDLER(kbdc8042_8_w)
 			kbdc8042.operation_write_state = 2;
 			kbdc8042.send_to_mouse = 0;
 			break;
-		case 0xd3:
+		case 0xd3 :
 			/*
 			 * write auxillary output register; on PS/2 systems next port 60h
 			 * write is written to port 60h input register as if initiated
@@ -546,7 +523,7 @@ WRITE8_HANDLER(kbdc8042_8_w)
 			kbdc8042.operation_write_state = 3;
 			kbdc8042.send_to_mouse = 1;
 			break;
-		case 0xd4:
+		case 0xd4 :
 			/*
 			 * write auxillary device; on PS/2 systems the next data byte
 			 * written to input register a port at 60h is sent to the
@@ -554,19 +531,19 @@ WRITE8_HANDLER(kbdc8042_8_w)
 			 */
 			kbdc8042.operation_write_state = 4;
 			break;
-		case 0xe0:
+		case 0xe0 :
 			/* read test inputs; read T1/T0 test inputs into bit 1/0 */
 			at_8042_receive(0x00);
 			break;
 
-		case 0xf0:
-		case 0xf2:
-		case 0xf4:
-		case 0xf6:
-		case 0xf8:
-		case 0xfa:
-		case 0xfc:
-		case 0xfe:
+		case 0xf0 :
+		case 0xf2 :
+		case 0xf4 :
+		case 0xf6 :
+		case 0xf8 :
+		case 0xfa :
+		case 0xfc :
+		case 0xfe :
 			/*
 			 * Commands 0xF0...0xFF causes certain output lines to be pulsed
 			 * low for six milliseconds.  The bits pulsed low correspond to
@@ -582,30 +559,23 @@ WRITE8_HANDLER(kbdc8042_8_w)
 	}
 }
 
-
-
-READ32_HANDLER( kbdc8042_32le_r )
+READ32_HANDLER(kbdc8042_32le_r)
 {
 	return read32le_with_read8_handler(kbdc8042_8_r, offset, mem_mask);
 }
 
-
-
-WRITE32_HANDLER( kbdc8042_32le_w )
+WRITE32_HANDLER(kbdc8042_32le_w)
 {
 	write32le_with_write8_handler(kbdc8042_8_w, offset, data, mem_mask);
 }
 
-
-
-READ64_HANDLER( kbdc8042_64be_r )
+READ64_HANDLER(kbdc8042_64be_r)
 {
 	return read64be_with_read8_handler(kbdc8042_8_r, offset, mem_mask);
 }
 
-
-
-WRITE64_HANDLER( kbdc8042_64be_w )
+WRITE64_HANDLER(kbdc8042_64be_w)
 {
 	write64be_with_write8_handler(kbdc8042_8_w, offset, data, mem_mask);
 }
+

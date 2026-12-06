@@ -41,12 +41,11 @@
 #include "driver.h"
 #include "taitoic.h"
 
-
-extern UINT16	*TC0080VCO_chain_ram_0;
-extern UINT16	*TC0080VCO_chain_ram_1;
-extern UINT16	*TC0080VCO_spriteram;
-extern UINT16	*TC0080VCO_scroll_ram;
-extern int		TC0080VCO_flipscreen;
+extern UINT16* TC0080VCO_chain_ram_0;
+extern UINT16* TC0080VCO_chain_ram_1;
+extern UINT16* TC0080VCO_spriteram;
+extern UINT16* TC0080VCO_scroll_ram;
+extern int TC0080VCO_flipscreen;
 
 /* Needed in the sprite palette color marking */
 extern int TC0080VCO_has_tx;
@@ -55,26 +54,24 @@ extern int TC0080VCO_has_tx;
 static int zoomy_conv_table[] =
 {
 /* +0   +1   +2   +3   +4   +5   +6   +7    +8   +9   +a   +b   +c   +d   +e   +f */
-	0x00,0x01,0x01,0x02,0x02,0x03,0x04,0x05, 0x06,0x06,0x07,0x08,0x09,0x0a,0x0a,0x0b,	/* 0x00 */
-	0x0b,0x0c,0x0c,0x0d,0x0e,0x0e,0x0f,0x10, 0x10,0x11,0x12,0x13,0x14,0x15,0x16,0x16,
-	0x17,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e, 0x1f,0x20,0x21,0x22,0x24,0x25,0x26,0x27,
-	0x28,0x2a,0x2b,0x2c,0x2e,0x30,0x31,0x32, 0x34,0x36,0x37,0x38,0x3a,0x3c,0x3e,0x3f,
+	0x00, 0x01, 0x01, 0x02, 0x02, 0x03, 0x04, 0x05, 0x06, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0a, 0x0b, /* 0x00 */
+	0x0b, 0x0c, 0x0c, 0x0d, 0x0e, 0x0e, 0x0f, 0x10, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x16,
+	0x17, 0x18, 0x19, 0x1a, 0x1b, 0x1c, 0x1d, 0x1e, 0x1f, 0x20, 0x21, 0x22, 0x24, 0x25, 0x26, 0x27,
+	0x28, 0x2a, 0x2b, 0x2c, 0x2e, 0x30, 0x31, 0x32, 0x34, 0x36, 0x37, 0x38, 0x3a, 0x3c, 0x3e, 0x3f,
 
-	0x40,0x41,0x42,0x42,0x43,0x43,0x44,0x44, 0x45,0x45,0x46,0x46,0x47,0x47,0x48,0x49,	/* 0x40 */
-	0x4a,0x4a,0x4b,0x4b,0x4c,0x4d,0x4e,0x4f, 0x4f,0x50,0x51,0x51,0x52,0x53,0x54,0x55,
-	0x56,0x57,0x58,0x59,0x5a,0x5b,0x5c,0x5d, 0x5e,0x5f,0x60,0x61,0x62,0x63,0x64,0x66,
-	0x67,0x68,0x6a,0x6b,0x6c,0x6e,0x6f,0x71, 0x72,0x74,0x76,0x78,0x80,0x7b,0x7d,0x7f
+	0x40, 0x41, 0x42, 0x42, 0x43, 0x43, 0x44, 0x44, 0x45, 0x45, 0x46, 0x46, 0x47, 0x47, 0x48, 0x49, /* 0x40 */
+	0x4a, 0x4a, 0x4b, 0x4b, 0x4c, 0x4d, 0x4e, 0x4f, 0x4f, 0x50, 0x51, 0x51, 0x52, 0x53, 0x54, 0x55,
+	0x56, 0x57, 0x58, 0x59, 0x5a, 0x5b, 0x5c, 0x5d, 0x5e, 0x5f, 0x60, 0x61, 0x62, 0x63, 0x64, 0x66,
+	0x67, 0x68, 0x6a, 0x6b, 0x6c, 0x6e, 0x6f, 0x71, 0x72, 0x74, 0x76, 0x78, 0x80, 0x7b, 0x7d, 0x7f
 };
-
-
 
 /* Initialize and destroy video hardware emulation */
 
-static mame_bitmap *framebuffer[2];
+static mame_bitmap* framebuffer[2];
 
-VIDEO_START( taitoair )
+VIDEO_START(taitoair)
 {
-	if ( TC0080VCO_vh_start(0,0,1,1,-2))
+	if (TC0080VCO_vh_start(0, 0, 1, 1, -2))
 		return 1;
 
 	framebuffer[0] = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 16);
@@ -86,8 +83,7 @@ VIDEO_START( taitoair )
 	return 0;
 }
 
-
-static int taitoair_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int start_offset)
+static int taitoair_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int start_offset)
 {
 	/*
 	 * Y chain size is 16/32?/64/64? pixels. X chain size
@@ -98,49 +94,41 @@ static int taitoair_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,
 	int x0, y0, x, y, dx, dy, ex, ey, zx, zy;
 	int ysize;
 	int j, k;
-	int offs;					/* sprite RAM offset */
-	int tile_offs;				/* sprite chain offset */
-	int zoomx, zoomy;			/* zoom value */
+	int offs; /* sprite RAM offset */
+	int tile_offs; /* sprite chain offset */
+	int zoomx, zoomy; /* zoom value */
 
-	for (offs = start_offset ; offs >= 0 ; offs -= 0x008 / 2)
-	{
+	for (offs = start_offset ; offs >= 0 ; offs -= 0x008 / 2) {
 		/* The pause marker leaves the remaining sprites for the foreground pass. */
 		if (TC0080VCO_spriteram[offs] == 0x0c00 || TC0080VCO_spriteram[offs] == 0x0cff)
 			return offs - 4;
 
-		x0        =  TC0080VCO_spriteram[offs + 1] & 0x3ff;
-		y0        =  TC0080VCO_spriteram[offs + 0] & 0x3ff;
-		zoomx     = (TC0080VCO_spriteram[offs + 2] & 0x7f00) >> 8;
-		zoomy     = (TC0080VCO_spriteram[offs + 2] & 0x007f);
+		x0 = TC0080VCO_spriteram[offs + 1] & 0x3ff;
+		y0 = TC0080VCO_spriteram[offs + 0] & 0x3ff;
+		zoomx = (TC0080VCO_spriteram[offs + 2] & 0x7f00) >> 8;
+		zoomy = (TC0080VCO_spriteram[offs + 2] & 0x007f);
 		tile_offs = (TC0080VCO_spriteram[offs + 3] & 0x1fff) << 2;
-		ysize     = size[ ( TC0080VCO_spriteram[ offs ] & 0x0c00 ) >> 10 ];
+		ysize = size[ (TC0080VCO_spriteram[ offs ] & 0x0c00) >> 10 ];
 
-		if (tile_offs)
-		{
+		if (tile_offs) {
 			/* Convert zoomy value to real value as zoomx */
 			zoomy = zoomy_conv_table[zoomy];
 
-			if (zoomx < 63)
-			{
+			if (zoomx < 63) {
 				dx = 8 + (zoomx + 2) / 8;
 				ex = (zoomx + 2) % 8;
 				zx = ((dx << 1) + ex) << 11;
-			}
-			else
-			{
+			} else {
 				dx = 16 + (zoomx - 63) / 4;
 				ex = (zoomx - 63) % 4;
 				zx = (dx + ex) << 12;
 			}
 
-			if (zoomy < 63)
-			{
+			if (zoomy < 63) {
 				dy = 8 + (zoomy + 2) / 8;
 				ey = (zoomy + 2) % 8;
 				zy = ((dy << 1) + ey) << 11;
-			}
-			else
-			{
+			} else {
 				dy = 16 + (zoomy - 63) / 4;
 				ey = (zoomy - 63) % 4;
 				zy = (dy + ey) << 12;
@@ -149,51 +137,44 @@ static int taitoair_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,
 			if (x0 >= 0x200) x0 -= 0x400;
 			if (y0 >= 0x200) y0 -= 0x400;
 
-			if (TC0080VCO_flipscreen)
-			{
+			if (TC0080VCO_flipscreen) {
 				x0 = 497 - x0;
 				y0 = 498 - y0;
 				dx = -dx;
 				dy = -dy;
-			}
-			else
-			{
+			} else {
 				x0 += 1;
 				y0 += 2;
 			}
 
 			y = y0;
-			for (j = 0 ; j < ysize ; j ++)
-			{
+			for (j = 0 ; j < ysize ; j++) {
 				x = x0;
-				for (k = 0 ; k < 4 ; k ++)
-				{
-					if (tile_offs >= 0x1000)
-					{
+				for (k = 0 ; k < 4 ; k++) {
+					if (tile_offs >= 0x1000) {
 						int tile, color, flipx, flipy;
 
-						tile  = TC0080VCO_chain_ram_0[tile_offs] & 0x7fff;
+						tile = TC0080VCO_chain_ram_0[tile_offs] & 0x7fff;
 						color = TC0080VCO_chain_ram_1[tile_offs] & 0x001f;
 						flipx = TC0080VCO_chain_ram_1[tile_offs] & 0x0040;
 						flipy = TC0080VCO_chain_ram_1[tile_offs] & 0x0080;
 
-						if (TC0080VCO_flipscreen)
-						{
+						if (TC0080VCO_flipscreen) {
 							flipx ^= 0x0040;
 							flipy ^= 0x0080;
 						}
 
-						drawgfxzoom( bitmap, Machine -> gfx[0],
-								 tile,
-								 color,
-								 flipx, flipy,
-								 x, y,
-								 cliprect,
-								 TRANSPARENCY_PEN, 0,
-								 zx, zy
+						drawgfxzoom(bitmap, Machine->gfx[0],
+							tile,
+							color,
+							flipx, flipy,
+							x, y,
+							cliprect,
+							TRANSPARENCY_PEN, 0,
+							zx, zy
 						);
 					}
-					tile_offs ++;
+					tile_offs++;
 					x += dx;
 				}
 				y += dy;
@@ -203,7 +184,7 @@ static int taitoair_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,
 	return -1;
 }
 
-extern UINT16	*taitoair_line_ram;
+extern UINT16* taitoair_line_ram;
 
 enum { FRAC_SHIFT = 16, POLY_MAX_PT = 16 };
 
@@ -221,33 +202,33 @@ struct poly {
 	int col;
 };
 
-static void fill_slope(mame_bitmap *bitmap, int color, INT32 x1, INT32 x2, INT32 sl1, INT32 sl2, INT32 y1, INT32 y2, INT32 *nx1, INT32 *nx2)
+static void fill_slope(mame_bitmap* bitmap, int color, INT32 x1, INT32 x2, INT32 sl1, INT32 sl2, INT32 y1, INT32 y2, INT32* nx1, INT32* nx2)
 {
-	if(y1 > view.y2)
+	if (y1 > view.y2)
 		return;
 
-	if(y2 <= view.y1) {
-		int delta = y2-y1;
-		*nx1 = x1+delta*sl1;
-		*nx2 = x2+delta*sl2;
+	if (y2 <= view.y1) {
+		int delta = y2 - y1;
+		*nx1 = x1 + delta * sl1;
+		*nx2 = x2 + delta * sl2;
 		return;
 	}
 
-	if(y1 < -1000000 || y1 > 1000000)
+	if (y1 < -1000000 || y1 > 1000000)
 		return;
 
-	if(y2 > view.y2)
-		y2 = view.y2+1;
+	if (y2 > view.y2)
+		y2 = view.y2 + 1;
 
-	if(y1 < view.y1) {
+	if (y1 < view.y1) {
 		int delta = view.y1 - y1;
-		x1 += delta*sl1;
-		x2 += delta*sl2;
+		x1 += delta * sl1;
+		x2 += delta * sl2;
 		y1 = view.y1;
 	}
 
-	if(x1 > x2 || (x1==x2 && sl1 > sl2)) {
-		INT32 t, *tp;
+	if (x1 > x2 || (x1 == x2 && sl1 > sl2)) {
+		INT32 t, * tp;
 		t = x1;
 		x1 = x2;
 		x2 = t;
@@ -259,27 +240,27 @@ static void fill_slope(mame_bitmap *bitmap, int color, INT32 x1, INT32 x2, INT32
 		nx2 = tp;
 	}
 
-	while(y1 < y2) {
-		if(y1 >= view.y1) {
-		int xx1 = x1>>FRAC_SHIFT;
-		int xx2 = x2>>FRAC_SHIFT;
-		if(xx1 <= view.x2 || xx2 >= view.x1) {
-			if(xx1 < view.x1)
-				xx1 = view.x1;
-			if(xx2 > view.x2)
-				xx2 = view.x2;
+	while (y1 < y2) {
+		if (y1 >= view.y1) {
+			int xx1 = x1 >> FRAC_SHIFT;
+			int xx2 = x2 >> FRAC_SHIFT;
+			if (xx1 <= view.x2 || xx2 >= view.x1) {
+				if (xx1 < view.x1)
+					xx1 = view.x1;
+				if (xx2 > view.x2)
+					xx2 = view.x2;
 
-			int pen;
-			if (paletteram16[(color & 0xff) + 0x300] & 0x8000)
-				pen = ((color & 0x3f) * 0x80) + 0x2040 + ((y1 >> 3) & 0x3f);
-			else
-				pen = (color & 0xff) + 0x300;
+				int pen;
+				if (paletteram16[(color & 0xff) + 0x300] & 0x8000)
+					pen = ((color & 0x3f) * 0x80) + 0x2040 + ((y1 >> 3) & 0x3f);
+				else
+					pen = (color & 0xff) + 0x300;
 
-			while(xx1 <= xx2) {
-				((UINT16 *)(bitmap->line[y1]))[xx1] = pen;
-				xx1++;
+				while (xx1 <= xx2) {
+					((UINT16*)(bitmap->line[y1]))[xx1] = pen;
+					xx1++;
+				}
 			}
-		}
 		}
 
 		x1 += sl1;
@@ -290,89 +271,89 @@ static void fill_slope(mame_bitmap *bitmap, int color, INT32 x1, INT32 x2, INT32
 	*nx2 = x2;
 }
 
-static void fill_poly(mame_bitmap *bitmap, const struct poly *q)
+static void fill_poly(mame_bitmap* bitmap, const struct poly* q)
 {
 	INT32 sl1, sl2, cury, limy, x1, x2;
 	int pmin, pmax, i, ps1, ps2;
-	struct spoint p[POLY_MAX_PT*2];
+	struct spoint p[POLY_MAX_PT * 2];
 	int color = q->col;
 	int pcount = q->pcount;
 
-	for(i=0; i<pcount; i++) {
-		p[i].x = p[i+pcount].x = q->p[i].x * (1 << FRAC_SHIFT);
-		p[i].y = p[i+pcount].y = q->p[i].y;
+	for (i = 0; i < pcount; i++) {
+		p[i].x = p[i + pcount].x = q->p[i].x * (1 << FRAC_SHIFT);
+		p[i].y = p[i + pcount].y = q->p[i].y;
 	}
 
 	pmin = pmax = 0;
-	for(i=1; i<pcount; i++) {
-		if(p[i].y < p[pmin].y)
+	for (i = 1; i < pcount; i++) {
+		if (p[i].y < p[pmin].y)
 			pmin = i;
-		if(p[i].y > p[pmax].y)
+		if (p[i].y > p[pmax].y)
 			pmax = i;
 	}
 
 	cury = p[pmin].y;
 	limy = p[pmax].y;
 
-	if(cury == limy)
+	if (cury == limy)
 		return;
 
-	if(cury > view.y2)
+	if (cury > view.y2)
 		return;
-	if(limy <= view.y1)
+	if (limy <= view.y1)
 		return;
 
-	if(limy > view.y2)
+	if (limy > view.y2)
 		limy = view.y2;
 
-	ps1 = pmin+pcount;
+	ps1 = pmin + pcount;
 	ps2 = pmin;
 
 	goto startup;
 
-	for(;;) {
-		if(p[ps1-1].y == p[ps2+1].y) {
-			fill_slope(bitmap, color, x1, x2, sl1, sl2, cury, p[ps1-1].y, &x1, &x2);
-			cury = p[ps1-1].y;
-			if(cury >= limy)
+	for (;;) {
+		if (p[ps1 - 1].y == p[ps2 + 1].y) {
+			fill_slope(bitmap, color, x1, x2, sl1, sl2, cury, p[ps1 - 1].y, &x1, &x2);
+			cury = p[ps1 - 1].y;
+			if (cury >= limy)
 				break;
 			ps1--;
 			ps2++;
 
-		startup:
-			while(p[ps1-1].y == cury)
+startup:
+			while (p[ps1 - 1].y == cury)
 				ps1--;
-			while(p[ps2+1].y == cury)
+			while (p[ps2 + 1].y == cury)
 				ps2++;
 			x1 = p[ps1].x;
 			x2 = p[ps2].x;
-			sl1 = (x1-p[ps1-1].x)/(cury-p[ps1-1].y);
-			sl2 = (x2-p[ps2+1].x)/(cury-p[ps2+1].y);
-		} else if(p[ps1-1].y < p[ps2+1].y) {
-			fill_slope(bitmap, color, x1, x2, sl1, sl2, cury, p[ps1-1].y, &x1, &x2);
-			cury = p[ps1-1].y;
-			if(cury >= limy)
+			sl1 = (x1 - p[ps1 - 1].x) / (cury - p[ps1 - 1].y);
+			sl2 = (x2 - p[ps2 + 1].x) / (cury - p[ps2 + 1].y);
+		} else if (p[ps1 - 1].y < p[ps2 + 1].y) {
+			fill_slope(bitmap, color, x1, x2, sl1, sl2, cury, p[ps1 - 1].y, &x1, &x2);
+			cury = p[ps1 - 1].y;
+			if (cury >= limy)
 				break;
 			ps1--;
-			while(p[ps1-1].y == cury)
+			while (p[ps1 - 1].y == cury)
 				ps1--;
 			x1 = p[ps1].x;
-			sl1 = (x1-p[ps1-1].x)/(cury-p[ps1-1].y);
+			sl1 = (x1 - p[ps1 - 1].x) / (cury - p[ps1 - 1].y);
 		} else {
-			fill_slope(bitmap, color, x1, x2, sl1, sl2, cury, p[ps2+1].y, &x1, &x2);
-			cury = p[ps2+1].y;
-			if(cury >= limy)
+			fill_slope(bitmap, color, x1, x2, sl1, sl2, cury, p[ps2 + 1].y, &x1, &x2);
+			cury = p[ps2 + 1].y;
+			if (cury >= limy)
 				break;
 			ps2++;
-			while(p[ps2+1].y == cury)
+			while (p[ps2 + 1].y == cury)
 				ps2++;
 			x2 = p[ps2].x;
-			sl2 = (x2-p[ps2+1].x)/(cury-p[ps2+1].y);
+			sl2 = (x2 - p[ps2 + 1].x) / (cury - p[ps2 + 1].y);
 		}
 	}
 }
 
-extern UINT16 *taitoair_tc0430grw;
+extern UINT16* taitoair_tc0430grw;
 extern int taitoair_gradbank;
 
 void taitoair_fb_copy(void)
@@ -388,7 +369,7 @@ void taitoair_fb_erase(void)
 	fillbitmap(framebuffer[0], 0, 0);
 }
 
-WRITE16_HANDLER( taitoair_dsp_flags_w )
+WRITE16_HANDLER(taitoair_dsp_flags_w)
 {
 	if (offset == 1)
 		taitoair_fb_copy();
@@ -399,22 +380,22 @@ WRITE16_HANDLER( taitoair_dsp_flags_w )
 	view.y1 = 48;
 	view.x2 = Machine->drv->screen_width - 1;
 	view.y2 = Machine->drv->screen_height - 1;
-	if(taitoair_line_ram[0x3fff]) {
+	if (taitoair_line_ram[0x3fff]) {
 		int adr = 0x3fff;
 		struct poly q;
 
-		while(adr>=0 && taitoair_line_ram[adr] && taitoair_line_ram[adr] != 0x4000) {
+		while (adr >= 0 && taitoair_line_ram[adr] && taitoair_line_ram[adr] != 0x4000) {
 			int pcount;
-			if(!(taitoair_line_ram[adr] & 0x8000) || adr<10) {
+			if (!(taitoair_line_ram[adr] & 0x8000) || adr < 10) {
 				logerror("quad: unknown value %04x at %04x\n", taitoair_line_ram[adr], adr);
 				break;
 			}
 			q.col = taitoair_line_ram[adr];
 			adr--;
 			pcount = 0;
-			while(pcount < POLY_MAX_PT && adr>=1 && !(taitoair_line_ram[adr] & 0xc000)) {
-				q.p[pcount].y = taitoair_line_ram[adr]+3*16;
-				q.p[pcount].x = (INT16)taitoair_line_ram[adr-1];
+			while (pcount < POLY_MAX_PT && adr >= 1 && !(taitoair_line_ram[adr] & 0xc000)) {
+				q.p[pcount].y = taitoair_line_ram[adr] + 3 * 16;
+				q.p[pcount].x = (INT16)taitoair_line_ram[adr - 1];
 				pcount++;
 				adr -= 2;
 			}
@@ -426,7 +407,7 @@ WRITE16_HANDLER( taitoair_dsp_flags_w )
 	}
 }
 
-VIDEO_UPDATE( taitoair )
+VIDEO_UPDATE(taitoair)
 {
 	UINT32 counter1 = (taitoair_tc0430grw[0] << 16) | taitoair_tc0430grw[1];
 	UINT32 inc1x = (INT16)taitoair_tc0430grw[2];
@@ -441,21 +422,16 @@ VIDEO_UPDATE( taitoair )
 	TC0080VCO_tilemap_update();
 	counter1 += dx * inc1x + dy * inc1y;
 	counter2 += dx * inc2x + dy * inc2y;
-	for (y = cliprect->min_y; y <= cliprect->max_y; ++y)
-	{
+	for (y = cliprect->min_y; y <= cliprect->max_y; ++y) {
 		UINT32 c1b = counter1, c2b = counter2;
-		UINT16 *dest = (UINT16 *)bitmap->line[y];
-		for (x = cliprect->min_x; x <= cliprect->max_x; ++x)
-		{
+		UINT16* dest = (UINT16*)bitmap->line[y];
+		for (x = cliprect->min_x; x <= cliprect->max_x; ++x) {
 			UINT16 base = 0;
 			UINT32 cntr = 0;
-			if (c2b & 0x800000)
-			{
+			if (c2b & 0x800000) {
 				base = 0x2040;
 				cntr = c2b;
-			}
-			else if (c1b & 0x800000)
-			{
+			} else if (c1b & 0x800000) {
 				base = 0x2000;
 				cntr = c1b;
 			}
@@ -469,9 +445,10 @@ VIDEO_UPDATE( taitoair )
 		counter2 += inc2y;
 	}
 	copybitmap(bitmap, framebuffer[1], 0, 0, 0, 0, cliprect, TRANSPARENCY_PEN, 0);
-	TC0080VCO_tilemap_draw(bitmap,cliprect,0,0,0);
-	sprite_ptr = taitoair_draw_sprites(bitmap,cliprect,0x3f8 / 2);
-	TC0080VCO_tilemap_draw(bitmap,cliprect,1,0,0);
-	TC0080VCO_tilemap_draw(bitmap,cliprect,2,0,0);
-	taitoair_draw_sprites(bitmap,cliprect,sprite_ptr);
+	TC0080VCO_tilemap_draw(bitmap, cliprect, 0, 0, 0);
+	sprite_ptr = taitoair_draw_sprites(bitmap, cliprect, 0x3f8 / 2);
+	TC0080VCO_tilemap_draw(bitmap, cliprect, 1, 0, 0);
+	TC0080VCO_tilemap_draw(bitmap, cliprect, 2, 0, 0);
+	taitoair_draw_sprites(bitmap, cliprect, sprite_ptr);
 }
+

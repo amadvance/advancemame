@@ -4,17 +4,15 @@
  * Functions which help convert between different handlers.
  */
 
-
 INLINE UINT16 read16le_with_read8_handler(read8_handler handler, offs_t offset, UINT16 mem_mask)
 {
 	UINT16 result = 0;
 	if ((mem_mask & 0x00ff) != 0x00ff)
-		result |= ((UINT16) handler(offset * 2 + 0)) << 0;
+		result |= ((UINT16)handler(offset * 2 + 0)) << 0;
 	if ((mem_mask & 0xff00) != 0xff00)
-		result |= ((UINT16) handler(offset * 2 + 1)) << 8;
+		result |= ((UINT16)handler(offset * 2 + 1)) << 8;
 	return result;
 }
-
 
 INLINE void write16le_with_write8_handler(write8_handler handler, offs_t offset, UINT16 data, UINT16 mem_mask)
 {
@@ -23,8 +21,6 @@ INLINE void write16le_with_write8_handler(write8_handler handler, offs_t offset,
 	if ((mem_mask & 0xff00) != 0xff00)
 		handler(offset * 2 + 1, data >> 8);
 }
-
-
 
 INLINE UINT32 read32le_with_read8_handler(read8_handler handler, offs_t offset, UINT32 mem_mask)
 {
@@ -36,7 +32,6 @@ INLINE UINT32 read32le_with_read8_handler(read8_handler handler, offs_t offset, 
 	return result;
 }
 
-
 INLINE void write32le_with_write8_handler(write8_handler handler, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
 	if ((mem_mask & 0x0000ffff) != 0x0000ffff)
@@ -45,17 +40,14 @@ INLINE void write32le_with_write8_handler(write8_handler handler, offs_t offset,
 		write16le_with_write8_handler(handler, offset * 2 + 1, data >> 16, mem_mask >> 16);
 }
 
-
-
 INLINE UINT64 read64be_with_read8_handler(read8_handler handler, offs_t offset, UINT64 mem_mask)
 {
 	UINT64 result = 0;
 	int i;
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		if (((mem_mask >> (56 - i * 8)) & 0xff) == 0)
-			result |= ((UINT64) handler(offset * 8 + i)) << (56 - i * 8);
+			result |= ((UINT64)handler(offset * 8 + i)) << (56 - i * 8);
 	}
 	return result;
 }
@@ -64,34 +56,29 @@ INLINE void write64be_with_write8_handler(write8_handler handler, offs_t offset,
 {
 	int i;
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		if (((mem_mask >> (56 - i * 8)) & 0xff) == 0)
 			handler(offset * 8 + i, data >> (56 - i * 8));
 	}
 }
 
-
-
 INLINE UINT64 read64le_with_32le_handler(read32_handler handler, offs_t offset, UINT64 mem_mask)
 {
 	UINT64 result = 0;
 	if ((mem_mask & U64(0x00000000ffffffff)) != U64(0x00000000ffffffff))
-		result |= ((UINT64) handler(offset * 2 + 0, (UINT32) (mem_mask >> 0))) << 0;
+		result |= ((UINT64)handler(offset * 2 + 0, (UINT32)(mem_mask >> 0))) << 0;
 	if ((mem_mask & U64(0xffffffff00000000)) != U64(0xffffffff00000000))
-		result |= ((UINT64) handler(offset * 2 + 1, (UINT32) (mem_mask >> 32))) << 32;
+		result |= ((UINT64)handler(offset * 2 + 1, (UINT32)(mem_mask >> 32))) << 32;
 	return result;
 }
 
 INLINE void write64le_with_32le_handler(write32_handler handler, offs_t offset, UINT64 data, UINT64 mem_mask)
 {
 	if ((mem_mask & U64(0x00000000ffffffff)) != U64(0x00000000ffffffff))
-		handler(offset * 2 + 0, data >>  0, mem_mask >>  0);
+		handler(offset * 2 + 0, data >> 0, mem_mask >> 0);
 	if ((mem_mask & U64(0xffffffff00000000)) != U64(0xffffffff00000000))
 		handler(offset * 2 + 1, data >> 32, mem_mask >> 32);
 }
-
-
 
 INLINE UINT64 read64be_with_32le_handler(read32_handler handler, offs_t offset, UINT64 mem_mask)
 {
@@ -107,3 +94,4 @@ INLINE void write64be_with_32le_handler(write32_handler handler, offs_t offset, 
 	mem_mask = FLIPENDIAN_INT64(mem_mask);
 	write64le_with_32le_handler(handler, offset, data, mem_mask);
 }
+

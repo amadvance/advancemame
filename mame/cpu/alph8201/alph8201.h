@@ -1,6 +1,6 @@
 // license:BSD-3-Clause
 // copyright-holders:Tatsuyuki Satoh
- /*
+/*
  *      Alpha8201 Emulator
  *
  *    Copyright (C) 2006 Tatsuyuki Satoh
@@ -31,18 +31,18 @@ enum {
 	ALPHA8201_LP2,
 	ALPHA8201_A,
 	ALPHA8201_B,
-	ALPHA8201_R0,ALPHA8201_R1,ALPHA8201_R2,ALPHA8201_R3,
-	ALPHA8201_R4,ALPHA8201_R5,ALPHA8201_R6,ALPHA8201_R7
+	ALPHA8201_R0, ALPHA8201_R1, ALPHA8201_R2, ALPHA8201_R3,
+	ALPHA8201_R4, ALPHA8201_R5, ALPHA8201_R6, ALPHA8201_R7
 };
 
-extern void ALPHA8201_get_info(UINT32 state, union cpuinfo *info);
-extern void ALPHA8301_get_info(UINT32 state, union cpuinfo *info);
+extern void ALPHA8201_get_info(UINT32 state, union cpuinfo* info);
+extern void ALPHA8301_get_info(UINT32 state, union cpuinfo* info);
 
 /* Read a UINT8 from given memory location */
 #define ALPHA8201_RDMEM(A) ((unsigned)program_read_byte_8(A))
 
 /* Write a UINT8 to given memory location */
-#define ALPHA8201_WRMEM(A,V) (program_write_byte_8(A,V))
+#define ALPHA8201_WRMEM(A, V) (program_write_byte_8(A, V))
 
 /*
  * ALPHA8201_RDOP() is identical to ALPHA8201_RDMEM() except it is used for reading
@@ -59,7 +59,8 @@ extern void ALPHA8301_get_info(UINT32 state, union cpuinfo *info);
 #define ALPHA8201_RDOP_ARG(A) ((unsigned)cpu_readop_arg(A))
 
 #ifdef  MAME_DEBUG
-int 	Dasm8201(char *dst, unsigned pc);
+int Dasm8201(char* dst, unsigned pc);
 #endif
 
 #endif  /* _ALPHA8201_H */
+

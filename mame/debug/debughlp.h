@@ -7,8 +7,8 @@
 #ifndef __DEBUGHLP_H__
 #define __DEBUGHLP_H__
 
-
 /* help management */
-const char *		debug_get_help(const char *tag);
+const char* debug_get_help(const char* tag);
 
 #endif
+

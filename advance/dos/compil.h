@@ -28,7 +28,6 @@
  * do so, delete this exception statement from your version.
  */
 
-
 #ifndef __COMPIL_H
 #define __COMPIL_H
 

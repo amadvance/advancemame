@@ -7,24 +7,23 @@
 #include "sound/discrete.h"
 
 /* Discrete Sound Input Nodes */
-#define SPIDERS_WEB_SOUND_DATA      NODE_01
-#define SPIDER_WEB_SOUND_MOD_DATA   NODE_02
-#define SPIDERS_FIRE_EN             NODE_03
-#define SPIDERS_EXP_EN              NODE_04
-#define SPIDERS_SUPER_WEB_EN        NODE_05
-#define SPIDERS_SUPER_WEB_EXPL_EN   NODE_06
-#define SPIDERS_X_EN                NODE_07
-
+#define SPIDERS_WEB_SOUND_DATA NODE_01
+#define SPIDER_WEB_SOUND_MOD_DATA NODE_02
+#define SPIDERS_FIRE_EN NODE_03
+#define SPIDERS_EXP_EN NODE_04
+#define SPIDERS_SUPER_WEB_EN NODE_05
+#define SPIDERS_SUPER_WEB_EXPL_EN NODE_06
+#define SPIDERS_X_EN NODE_07
 
 extern struct discrete_sound_block spiders_discrete_interface[];
 
-
-extern UINT8 *spiders_ram;
+extern UINT8* spiders_ram;
 
 extern int spiders_video_flip;
-MACHINE_START( spiders );
-MACHINE_RESET( spiders );
-INTERRUPT_GEN( spiders_timed_irq );
+MACHINE_START(spiders);
+MACHINE_RESET(spiders);
+INTERRUPT_GEN(spiders_timed_irq);
 
-VIDEO_START( spiders );
-VIDEO_UPDATE( spiders );
+VIDEO_START(spiders);
+VIDEO_UPDATE(spiders);
+

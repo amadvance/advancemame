@@ -6,22 +6,20 @@
 
 int qdrmfgp_get_palette(void);
 
-
-
-static void tile_callback(int layer, int *code, int *color)
+static void tile_callback(int layer, int* code, int* color)
 {
-	*color = ((*color>>2) & 0x0f) | qdrmfgp_get_palette();
+	*color = ((*color >> 2) & 0x0f) | qdrmfgp_get_palette();
 }
 
-static void gp2_tile_callback(int layer, int *code, int *color)
+static void gp2_tile_callback(int layer, int* code, int* color)
 {
-	*color = (*color>>1) & 0x7f;
+	*color = (*color >> 1) & 0x7f;
 }
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( qdrmfgp )
+VIDEO_START(qdrmfgp)
 {
 	if (K056832_vh_start(REGION_GFX1, K056832_BPP_4dj, 1, NULL, tile_callback, 0))
 		return 1;
@@ -36,7 +34,7 @@ VIDEO_START( qdrmfgp )
 	return 0;
 }
 
-VIDEO_START( qdrmfgp2 )
+VIDEO_START(qdrmfgp2)
 {
 	if (K056832_vh_start(REGION_GFX1, K056832_BPP_4dj, 1, NULL, gp2_tile_callback, 0))
 		return 1;
@@ -51,12 +49,13 @@ VIDEO_START( qdrmfgp2 )
 	return 0;
 }
 
-VIDEO_UPDATE( qdrmfgp )
+VIDEO_UPDATE(qdrmfgp)
 {
 	fillbitmap(bitmap, get_black_pen(), cliprect);
 
-	K056832_tilemap_draw(bitmap,cliprect, 3, 0, 1);
-	K056832_tilemap_draw(bitmap,cliprect, 2, 0, 2);
-	K056832_tilemap_draw(bitmap,cliprect, 1, 0, 4);
-	K056832_tilemap_draw(bitmap,cliprect, 0, 0, 8);
+	K056832_tilemap_draw(bitmap, cliprect, 3, 0, 1);
+	K056832_tilemap_draw(bitmap, cliprect, 2, 0, 2);
+	K056832_tilemap_draw(bitmap, cliprect, 1, 0, 4);
+	K056832_tilemap_draw(bitmap, cliprect, 0, 0, 8);
 }
+

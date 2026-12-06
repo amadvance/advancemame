@@ -39,23 +39,21 @@
 #ifndef TTL74148_H
 #define TTL74148_H
 
-
 /* The interface structure */
-struct TTL74148_interface
-{
+struct TTL74148_interface {
 	void (*output_cb)(void);
 };
 
-
-void TTL74148_config(int which, const struct TTL74148_interface *intf);
+void TTL74148_config(int which, const struct TTL74148_interface* intf);
 
 /* must call TTL74148_update() after setting the inputs */
 void TTL74148_update(int which);
 
 void TTL74148_input_line_w(int which, int input_line, int data);
 void TTL74148_enable_input_w(int which, int data);
-int  TTL74148_output_r(int which);
-int  TTL74148_output_valid_r(int which);
-int  TTL74148_enable_output_r(int which);
+int TTL74148_output_r(int which);
+int TTL74148_output_valid_r(int which);
+int TTL74148_enable_output_r(int which);
 
 #endif
+

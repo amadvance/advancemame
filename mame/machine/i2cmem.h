@@ -16,7 +16,8 @@ void i2cmem_write_scl(int state);
 int i2cmem_read_sda(void);
 
 /* the content of the memory, for the nvram handlers */
-UINT8 *i2cmem_get_data(void);
+UINT8* i2cmem_get_data(void);
 int i2cmem_get_size(void);
 
 #endif
+

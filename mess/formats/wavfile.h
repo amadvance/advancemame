@@ -12,3 +12,4 @@
 extern struct CassetteFormat wavfile_format;
 
 #endif /* WAVFILE_H */
+

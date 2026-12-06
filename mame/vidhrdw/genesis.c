@@ -11,37 +11,33 @@
 
 /* in vidhrdw/segasyse.c */
 int start_megatech_video_normal(void);
-void update_megatech_video_normal(mame_bitmap *bitmap, const rectangle *cliprect );
-void update_megaplay_video_normal(mame_bitmap *bitmap, const rectangle *cliprect );
+void update_megatech_video_normal(mame_bitmap* bitmap, const rectangle* cliprect);
+void update_megaplay_video_normal(mame_bitmap* bitmap, const rectangle* cliprect);
 
+#define BITMAP_WIDTH 320
+#define BITMAP_HEIGHT 240
 
+#define VRAM_SIZE 0x10000
+#define VRAM_MASK (VRAM_SIZE - 1)
+#define VSRAM_SIZE 0x80
+#define VSRAM_MASK (VSRAM_SIZE - 1)
+#define CRAM_SIZE 0x40
+#define CRAM_MASK (CRAM_SIZE - 1)
 
-#define BITMAP_WIDTH		320
-#define BITMAP_HEIGHT		240
-
-#define VRAM_SIZE			0x10000
-#define VRAM_MASK			(VRAM_SIZE - 1)
-#define VSRAM_SIZE			0x80
-#define VSRAM_MASK			(VSRAM_SIZE - 1)
-#define CRAM_SIZE			0x40
-#define CRAM_MASK			(CRAM_SIZE - 1)
-
-#define VDP_VRAM_BYTE(x)	(vdp_vram[(x) & VRAM_MASK])
-#define VDP_VSRAM_BYTE(x)	(vdp_vsram[(x) & VSRAM_MASK])
-#define VDP_VRAM_WORD(x)	((VDP_VRAM_BYTE(x) << 8) | VDP_VRAM_BYTE((x) + 1))
-#define VDP_VSRAM_WORD(x)	((VDP_VSRAM_BYTE(x) << 8) | VDP_VSRAM_BYTE((x) + 1))
+#define VDP_VRAM_BYTE(x) (vdp_vram[(x) & VRAM_MASK])
+#define VDP_VSRAM_BYTE(x) (vdp_vsram[(x) & VSRAM_MASK])
+#define VDP_VRAM_WORD(x) ((VDP_VRAM_BYTE(x) << 8) | VDP_VRAM_BYTE((x) + 1))
+#define VDP_VSRAM_WORD(x) ((VDP_VSRAM_BYTE(x) << 8) | VDP_VSRAM_BYTE((x) + 1))
 
 #ifdef LSB_FIRST
-#define EXTRACT_PIXEL(x,i)	(((x) >> (((i) ^ 1) * 4)) & 0x0f)
+#define EXTRACT_PIXEL(x, i) (((x) >> (((i) ^ 1) * 4)) & 0x0f)
 #else
-#define EXTRACT_PIXEL(x,i)	(((x) >> (((i) ^ 7) * 4)) & 0x0f)
+#define EXTRACT_PIXEL(x, i) (((x) >> (((i) ^ 7) * 4)) & 0x0f)
 #endif
 
-
-
-static int  vdp_data_r(void);
+static int vdp_data_r(void);
 static void vdp_data_w(int data);
-static int  vdp_control_r(void);
+static int vdp_control_r(void);
 static void vdp_control_w(int data);
 static void vdp_register_w(int data, int vblank);
 static void vdp_control_dma(int data);
@@ -49,54 +45,51 @@ static void vdp_dma_68k(void);
 static void vdp_dma_fill(int);
 static void vdp_dma_copy(void);
 
-static void drawline(UINT16 *bitmap, int line, int bgfill);
-static void get_scroll_tiles(int line, int scrollnum, UINT32 scrollbase, UINT32 *tiles, int *offset);
-static void get_window_tiles(int line, UINT32 scrollbase, UINT32 *tiles);
-static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int lclip, int rclip);
-static void drawline_sprite(int line, UINT16 *bmap, int priority, UINT8 *spritebase);
-
-
+static void drawline(UINT16* bitmap, int line, int bgfill);
+static void get_scroll_tiles(int line, int scrollnum, UINT32 scrollbase, UINT32* tiles, int* offset);
+static void get_window_tiles(int line, UINT32 scrollbase, UINT32* tiles);
+static void drawline_tiles(UINT32* tiles, UINT16* bmap, int pri, int offset, int lclip, int rclip);
+static void drawline_sprite(int line, UINT16* bmap, int priority, UINT8* spritebase);
 
 /* EXTERNALLY ACCESSIBLE */
-       UINT16		genesis_bg_pal_lookup[4];	/* lookup table for background tiles */
-       UINT16		genesis_sp_pal_lookup[4];	/* lookup table for sprites */
-       UINT8		genesis_vdp_regs[32];		/* VDP registers */
-static UINT16		scanbase;
+UINT16 genesis_bg_pal_lookup[4]; /* lookup table for background tiles */
+UINT16 genesis_sp_pal_lookup[4]; /* lookup table for sprites */
+UINT8 genesis_vdp_regs[32]; /* VDP registers */
+static UINT16 scanbase;
 
 /* LOCAL */
-static UINT8 *		vdp_vram;					/* VDP video RAM */
-static UINT8 *		vdp_vsram;					/* VDP vertical scroll RAM */
-static UINT8		display_enable;				/* is the display enabled? */
-static int			genesis_palette_base;		/* offset to use when doing palette writes */
+static UINT8* vdp_vram; /* VDP video RAM */
+static UINT8* vdp_vsram; /* VDP vertical scroll RAM */
+static UINT8 display_enable; /* is the display enabled? */
+static int genesis_palette_base; /* offset to use when doing palette writes */
 
 /* updates */
-static UINT16 *		transparent_lookup;			/* fast transparent mapping table */
+static UINT16* transparent_lookup; /* fast transparent mapping table */
 
 /* vram bases */
-static UINT32		vdp_scrollabase;			/* base address of scroll A tiles */
-static UINT32		vdp_scrollbbase;			/* base address of scroll B tiles */
-static UINT32		vdp_windowbase;				/* base address of window tiles */
-static UINT32		vdp_spritebase;				/* base address of sprite data */
-static UINT32		vdp_hscrollbase;			/* base address of H scroll values */
+static UINT32 vdp_scrollabase; /* base address of scroll A tiles */
+static UINT32 vdp_scrollbbase; /* base address of scroll B tiles */
+static UINT32 vdp_windowbase; /* base address of window tiles */
+static UINT32 vdp_spritebase; /* base address of sprite data */
+static UINT32 vdp_hscrollbase; /* base address of H scroll values */
 
 /* other vdp variables */
-static INT32		vdp_hscrollmask;			/* mask for H scrolling */
-static UINT32		vdp_hscrollsize;			/* size of active H scroll values */
-static UINT8		vdp_vscrollmode;			/* current V scrolling mode */
+static INT32 vdp_hscrollmask; /* mask for H scrolling */
+static UINT32 vdp_hscrollsize; /* size of active H scroll values */
+static UINT8 vdp_vscrollmode; /* current V scrolling mode */
 
-static UINT8		vdp_cmdpart;				/* partial command flag */
-static UINT8		vdp_code;					/* command code value */
-static UINT32		vdp_address;				/* current I/O address */
-static UINT8		vdp_dmafill;				/* DMA filling flag */
-static UINT8		scrollheight;				/* height of the scroll area in tiles */
-static UINT8		scrollwidth;				/* width of the scroll area in tiles */
-static UINT8		bgcol;						/* current background color */
-static UINT8		window_down;				/* window Y direction */
-static UINT32		window_vpos;				/* window Y position */
-static UINT8		window_right;				/* window X direction */
-static UINT32		window_hpos;				/* window X position */
-static UINT8		window_width;				/* window width */
-
+static UINT8 vdp_cmdpart; /* partial command flag */
+static UINT8 vdp_code; /* command code value */
+static UINT32 vdp_address; /* current I/O address */
+static UINT8 vdp_dmafill; /* DMA filling flag */
+static UINT8 scrollheight; /* height of the scroll area in tiles */
+static UINT8 scrollwidth; /* width of the scroll area in tiles */
+static UINT8 bgcol; /* current background color */
+static UINT8 window_down; /* window Y direction */
+static UINT32 window_vpos; /* window Y position */
+static UINT8 window_right; /* window X direction */
+static UINT32 window_hpos; /* window X position */
+static UINT8 window_width; /* window width */
 
 /**
  * Video Start / Stop Functions
@@ -109,7 +102,7 @@ static UINT8		window_width;				/* window width */
  *
  * 80bytes of VSRAM (used exclusively for storing Vertical Scroll values)
  */
-VIDEO_START( genesis )
+VIDEO_START(genesis)
 {
 	static const UINT8 vdp_init[24] =
 	{
@@ -120,17 +113,16 @@ VIDEO_START( genesis )
 	int i;
 
 	/* allocate memory for the VDP, the lookup table, and the buffer bitmap */
-	vdp_vram			= auto_malloc(VRAM_SIZE);
-	vdp_vsram			= auto_malloc(VSRAM_SIZE);
-	transparent_lookup	= auto_malloc(0x1000 * sizeof(UINT16));
+	vdp_vram = auto_malloc(VRAM_SIZE);
+	vdp_vsram = auto_malloc(VSRAM_SIZE);
+	transparent_lookup = auto_malloc(0x1000 * sizeof(UINT16));
 
 	/* clear the VDP memory, prevents corrupt tile in Puyo Puyo 2 */
 	memset(vdp_vram, 0, VRAM_SIZE);
 	memset(vdp_vsram, 0, VSRAM_SIZE);
 
 	/* init transparency table */
-	for (i = 0; i < 0x1000; i++)
-	{
+	for (i = 0; i < 0x1000; i++) {
 		int orig_color = i & 0x7ff;
 		int half_bright = i & 0x800;
 
@@ -155,7 +147,7 @@ VIDEO_START( genesis )
 	for (i = 0; i < 24; i++)
 		vdp_register_w(0x8000 | (i << 8) | vdp_init[i], 1);
 	vdp_cmdpart = 0;
-	vdp_code    = 0;
+	vdp_code = 0;
 	vdp_address = 0;
 
 	/* Save State Stuff */
@@ -186,8 +178,7 @@ VIDEO_START( genesis )
 	return 0;
 }
 
-
-VIDEO_START( segac2 )
+VIDEO_START(segac2)
 {
 	if (video_start_genesis())
 		return 1;
@@ -201,8 +192,7 @@ VIDEO_START( segac2 )
 	return 0;
 }
 
-
-VIDEO_START( megatech )
+VIDEO_START(megatech)
 {
 	if (video_start_genesis())
 		return 1;
@@ -214,8 +204,7 @@ VIDEO_START( megatech )
 	return 0;
 }
 
-
-VIDEO_START( megaplay )
+VIDEO_START(megaplay)
 {
 	if (video_start_genesis())
 		return 1;
@@ -225,7 +214,6 @@ VIDEO_START( megaplay )
 
 	return 0;
 }
-
 
 int start_system18_vdp(void)
 {
@@ -240,8 +228,6 @@ int start_system18_vdp(void)
 
 	return 0;
 }
-
-
 
 /*
  * Screen Refresh Functions
@@ -264,17 +250,15 @@ void segac2_enable_display(int enable)
 	display_enable = enable;
 }
 
-
-VIDEO_UPDATE( genesis )
+VIDEO_UPDATE(genesis)
 {
 	int y;
 
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		drawline((UINT16 *)bitmap->line[y], y, 0);
+		drawline((UINT16*)bitmap->line[y], y, 0);
 }
 
-
-VIDEO_UPDATE( segac2 )
+VIDEO_UPDATE(segac2)
 {
 	if (!display_enable)
 		fillbitmap(bitmap, get_black_pen(), cliprect);
@@ -282,8 +266,7 @@ VIDEO_UPDATE( segac2 )
 		video_update_genesis(screen, bitmap, cliprect);
 }
 
-
-VIDEO_UPDATE( megatech )
+VIDEO_UPDATE(megatech)
 {
 	int starty;
 	int y;
@@ -291,7 +274,7 @@ VIDEO_UPDATE( megatech )
 	/* generate the final screen */
 	starty = (cliprect->min_y < 192) ? 192 : cliprect->min_y;
 	for (y = starty; y <= cliprect->max_y; y++)
-		drawline((UINT16 *)bitmap->line[y], y-192, 0);
+		drawline((UINT16*)bitmap->line[y], y - 192, 0);
 
 	/*
 	 * sms display should be on second monitor, for now we control it with a fake dipswitch while
@@ -306,7 +289,7 @@ VIDEO_UPDATE( megatech )
 /**
  * Core refresh: computes the final screen
  */
-VIDEO_UPDATE( megaplay )
+VIDEO_UPDATE(megaplay)
 {
 	int y;
 
@@ -315,19 +298,19 @@ VIDEO_UPDATE( megaplay )
 	 * shown by a keystroke for now
 	 */
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		drawline((UINT16 *)bitmap->line[y], y, 0);
+		drawline((UINT16*)bitmap->line[y], y, 0);
 
 	update_megaplay_video_normal(bitmap, cliprect);
 
 }
 
-void update_system18_vdp( mame_bitmap *bitmap, const rectangle *cliprect )
+void update_system18_vdp(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int y;
 
 	/* generate the final screen */
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-		drawline((UINT16 *)bitmap->line[y], y, 0xffff);
+		drawline((UINT16*)bitmap->line[y], y, 0xffff);
 }
 
 /**
@@ -353,81 +336,74 @@ void update_system18_vdp( mame_bitmap *bitmap, const rectangle *cliprect )
  * The SN76489 PSG Writes are intercepted before we get here and handled
  * directly.
  */
-READ16_HANDLER( genesis_vdp_r )
+READ16_HANDLER(genesis_vdp_r)
 {
-	switch (offset)
+	switch (offset) {
+	case 0x00 : /* Read Data */
+	case 0x01 :
+		return vdp_data_r();
+
+	case 0x02 : /* Status Register */
+	case 0x03 :
+		return vdp_control_r();
+
+	case 0x04 : /* HV counter */
+	case 0x05 :
+	case 0x06 :
+	case 0x07 :
 	{
-		case 0x00:	/* Read Data */
-		case 0x01:
-			return vdp_data_r();
+		int xpos = cpu_gethorzbeampos();
+		int ypos = cpu_getscanline();
 
-		case 0x02:	/* Status Register */
-		case 0x03:
-			return vdp_control_r();
+		/* adjust for the weird counting rules */
+		if (xpos > 0xe9) xpos -= (342 - 0x100);
+		if (ypos > 0xea) ypos -= (262 - 0x100);
 
-		case 0x04:	/* HV counter */
-		case 0x05:
-		case 0x06:
-		case 0x07:
-		{
-			int xpos = cpu_gethorzbeampos();
-			int ypos = cpu_getscanline();
-
-			/* adjust for the weird counting rules */
-			if (xpos > 0xe9) xpos -= (342 - 0x100);
-			if (ypos > 0xea) ypos -= (262 - 0x100);
-
-			/* kludge for ichidant: it sets the H counter to 160, then */
-			/* expects that a read from here will return 159 */
-			if (ypos > 0) ypos -= 2;
-			return (ypos << 8) | xpos;
-		}
+		/* kludge for ichidant: it sets the H counter to 160, then */
+		/* expects that a read from here will return 159 */
+		if (ypos > 0) ypos -= 2;
+		return (ypos << 8) | xpos;
+	}
 	}
 	return 0;
 }
 
-
-WRITE16_HANDLER( genesis_vdp_w )
+WRITE16_HANDLER(genesis_vdp_w)
 {
-	switch (offset)
-	{
-		case 0x00:	/* Write data */
-		case 0x01:
-			if (mem_mask)
-			{
-				data &= ~mem_mask;
-				 if (ACCESSING_MSB)
-				 	data |= data >> 8;
-				 else
-				 	data |= data << 8;
-			}
-			vdp_data_w(data);
-			break;
+	switch (offset) {
+	case 0x00 : /* Write data */
+	case 0x01 :
+		if (mem_mask) {
+			data &= ~mem_mask;
+			if (ACCESSING_MSB)
+				data |= data >> 8;
+			else
+				data |= data << 8;
+		}
+		vdp_data_w(data);
+		break;
 
-		case 0x02:	/* Control Write */
-		case 0x03:
-			if (mem_mask)
-			{
-				data &= ~mem_mask;
-				 if (ACCESSING_MSB)
-				 	data |= data >> 8;
-				 else
-				 	data |= data << 8;
-			}
-			vdp_control_w(data);
-			break;
+	case 0x02 : /* Control Write */
+	case 0x03 :
+		if (mem_mask) {
+			data &= ~mem_mask;
+			if (ACCESSING_MSB)
+				data |= data >> 8;
+			else
+				data |= data << 8;
+		}
+		vdp_control_w(data);
+		break;
 
-		case 0x08:	/* SN76489 Write */
-		case 0x09:
-		case 0x0a:
-		case 0x0b:
-			if (ACCESSING_LSB && sndti_to_sndnum(SOUND_SN76496, 0) != -1)
-				SN76496_0_w(0, data & 0xff);
-			break;
+	case 0x08 : /* SN76489 Write */
+	case 0x09 :
+	case 0x0a :
+	case 0x0b :
+		if (ACCESSING_LSB && sndti_to_sndnum(SOUND_SN76496, 0) != -1)
+			SN76496_0_w(0, data & 0xff);
+		break;
 	}
 }
-
-
 
 /*
  * VDP DATA Reads / Writes (Accesses to 0xC00000 - 0xC00003)
@@ -450,20 +426,19 @@ static int vdp_data_r(void)
 	vdp_cmdpart = 0;
 
 	/* which memory is based on the code */
-	switch (vdp_code & 0x0f)
-	{
-		case 0x00:		/* VRAM read */
-			read = VDP_VRAM_WORD(vdp_address & ~1);
-			break;
+	switch (vdp_code & 0x0f) {
+	case 0x00 : /* VRAM read */
+		read = VDP_VRAM_WORD(vdp_address & ~1);
+		break;
 
-		case 0x04:		/* VSRAM read */
-			read = VDP_VSRAM_WORD(vdp_address & ~1);
-			break;
+	case 0x04 : /* VSRAM read */
+		read = VDP_VSRAM_WORD(vdp_address & ~1);
+		break;
 
-		default:		/* Illegal read attempt */
-			logerror("%06x: VDP illegal read type %02x\n", activecpu_get_previouspc(), vdp_code);
-			read = 0x00;
-			break;
+	default : /* Illegal read attempt */
+		logerror("%06x: VDP illegal read type %02x\n", activecpu_get_previouspc(), vdp_code);
+		read = 0x00;
+		break;
 	}
 
 	/* advance the address */
@@ -471,76 +446,71 @@ static int vdp_data_r(void)
 	return read;
 }
 
-
 static void vdp_data_w(int data)
 {
 	/* kill 2nd write pending flag */
 	vdp_cmdpart = 0;
 
 	/* handle the fill case */
-	if (vdp_dmafill)
-	{
+	if (vdp_dmafill) {
 		vdp_dma_fill(data);
 		vdp_dmafill = 0;
 		return;
 	}
 
 	/* which memory is based on the code */
-	switch (vdp_code & 0x0f)
+	switch (vdp_code & 0x0f) {
+	case 0x01 : /* VRAM write */
+
+		/* if the hscroll RAM is changing during screen refresh, force an update */
+		if (!cpu_getvblank() &&
+			vdp_address >= vdp_hscrollbase &&
+			vdp_address < vdp_hscrollbase + vdp_hscrollsize)
+			force_partial_update(cpu_getscanline() + scanbase);
+
+		/* write to VRAM */
+		if (vdp_address & 1)
+			data = ((data & 0xff) << 8) | ((data >> 8) & 0xff);
+		VDP_VRAM_BYTE(vdp_address & ~1) = data >> 8;
+		VDP_VRAM_BYTE(vdp_address | 1) = data;
+		break;
+
+	case 0x03 : /* Palette write */
 	{
-		case 0x01:		/* VRAM write */
+		int offset = (vdp_address / 2) % CRAM_SIZE;
+		int r = (data >> 1) & 0x07;
+		int g = (data >> 5) & 0x07;
+		int b = (data >> 9) & 0x07;
 
-			/* if the hscroll RAM is changing during screen refresh, force an update */
-			if (!cpu_getvblank() &&
-				vdp_address >= vdp_hscrollbase &&
-				vdp_address < vdp_hscrollbase + vdp_hscrollsize)
-				force_partial_update(cpu_getscanline() + scanbase);
+		r = (r << 5) | (r << 2) | (r >> 1);
+		g = (g << 5) | (g << 2) | (g >> 1);
+		b = (b << 5) | (b << 2) | (b >> 1);
 
-			/* write to VRAM */
-			if (vdp_address & 1)
-				data = ((data & 0xff) << 8) | ((data >> 8) & 0xff);
-			VDP_VRAM_BYTE(vdp_address & ~1) = data >> 8;
-			VDP_VRAM_BYTE(vdp_address |  1) = data;
-			break;
+		palette_set_color(offset + genesis_palette_base, r, g, b);
+	}
+	break;
 
-		case 0x03:		/* Palette write */
-			{
-				int offset = (vdp_address/2) % CRAM_SIZE;
-				int r = (data >> 1) & 0x07;
-				int g = (data >> 5) & 0x07;
-				int b = (data >> 9) & 0x07;
+	case 0x05 : /* VSRAM write */
 
-				r = (r << 5) | (r << 2) | (r >> 1);
-				g = (g << 5) | (g << 2) | (g >> 1);
-				b = (b << 5) | (b << 2) | (b >> 1);
+		/* if the vscroll RAM is changing during screen refresh, force an update */
+		if (!cpu_getvblank())
+			force_partial_update(cpu_getscanline() + scanbase);
 
-				palette_set_color(offset + genesis_palette_base, r, g, b);
-			}
-			break;
+		/* write to VSRAM */
+		if (vdp_address & 1)
+			data = ((data & 0xff) << 8) | ((data >> 8) & 0xff);
+		VDP_VSRAM_BYTE(vdp_address & ~1) = data >> 8;
+		VDP_VSRAM_BYTE(vdp_address | 1) = data;
+		break;
 
-		case 0x05:		/* VSRAM write */
-
-			/* if the vscroll RAM is changing during screen refresh, force an update */
-			if (!cpu_getvblank())
-				force_partial_update(cpu_getscanline() + scanbase);
-
-			/* write to VSRAM */
-			if (vdp_address & 1)
-				data = ((data & 0xff) << 8) | ((data >> 8) & 0xff);
-			VDP_VSRAM_BYTE(vdp_address & ~1) = data >> 8;
-			VDP_VSRAM_BYTE(vdp_address |  1) = data;
-			break;
-
-		default:		/* Illegal write attempt */
-			logerror("PC:%06x: VDP illegal write type %02x data %04x\n", activecpu_get_previouspc(), vdp_code, data);
-			break;
+	default : /* Illegal write attempt */
+		logerror("PC:%06x: VDP illegal write type %02x data %04x\n", activecpu_get_previouspc(), vdp_code, data);
+		break;
 	}
 
 	/* advance the address */
 	vdp_address += genesis_vdp_regs[15];
 }
-
-
 
 /**
  * VDP CTRL Reads / Writes (Accesses to 0xC00004 - 0xC00007)
@@ -591,54 +561,46 @@ static int vdp_control_r(void)
 	 * area fills that range, so the old test never exposed HBLANK and
 	 * Grand Slam waited forever while uploading its per-line data.
 	 */
-	if (megaplay_iack)
-	{
+	if (megaplay_iack) {
 		if (beampos >= (Machine->drv->screen_width * 4) / 5)
 			status |= 0x0004;
-	}
-	else if (beampos < Machine->visible_area.min_x || beampos > Machine->visible_area.max_x)
+	} else if (beampos < Machine->visible_area.min_x || beampos > Machine->visible_area.max_x)
 		status |= 0x0004;
 
-	return (status);
+	return status;
 }
-
 
 static void vdp_control_w(int data)
 {
 	/* case 1: we're not expecting the 2nd half of a command */
-	if (!vdp_cmdpart)
-	{
+	if (!vdp_cmdpart) {
 		/* if 10xxxxxx xxxxxxxx this is a register setting command */
 		if ((data & 0xc000) == 0x8000)
 			vdp_register_w(data, cpu_getvblank());
 
 		/* otherwise this is the First part of a mode setting command */
-		else
-		{
-			vdp_code    = (vdp_code & 0x3c) | ((data >> 14) & 0x03);
+		else {
+			vdp_code = (vdp_code & 0x3c) | ((data >> 14) & 0x03);
 			vdp_address = (vdp_address & 0xc000) | (data & 0x3fff);
 			vdp_cmdpart = 1;
 		}
 	}
-
 	/* case 2: this is the 2nd part of a mode setting command */
-	else
-	{
-		vdp_code    = (vdp_code & 0x03) | ((data >> 2) & 0x3c);
+	else {
+		vdp_code = (vdp_code & 0x03) | ((data >> 2) & 0x3c);
 		vdp_address = (vdp_address & 0x3fff) | ((data << 14) & 0xc000);
 		vdp_cmdpart = 0;
 		vdp_control_dma(data);
 	}
 }
 
-
 static void vdp_register_w(int data, int vblank)
 {
 	int scrwidth = 0;
-	static const UINT8 is_important[32] = { 0,0,1,1,1,1,0,1,0,0,0,1,0,1,0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0 };
+	static const UINT8 is_important[32] = { 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 	UINT8 regnum = (data & 0x1f00) >> 8; /* R RRRR */
-	UINT8 regdat = (data & 0x00ff);      /* DDDD DDDD */
+	UINT8 regdat = (data & 0x00ff); /* DDDD DDDD */
 
 	genesis_vdp_regs[regnum] = regdat;
 
@@ -655,119 +617,112 @@ static void vdp_register_w(int data, int vblank)
 	 * For quite a few of the registers its a good idea to set a couple of variable based
 	 * upon the writes here
 	 */
-	switch (regnum)
+	switch (regnum) {
+	case 0x01 : /* video modes */
+		if (regdat & 8)
+			ui_popup("Video height = 240!");
+		break;
+
+	case 0x02 : /* Scroll A Name Table Base */
+		vdp_scrollabase = (regdat & 0x38) << 10;
+		break;
+
+	case 0x03 : /* Window Name Table Base */
+		vdp_windowbase = (regdat & 0x3e) << 10;
+		break;
+
+	case 0x04 : /* Scroll B Name Table Base */
+		vdp_scrollbbase = (regdat & 0x07) << 13;
+		break;
+
+	case 0x05 : /* Sprite Table Base: bit 0 (AT9) is used in H32 mode only */
+		vdp_spritebase = (regdat & ((genesis_vdp_regs[12] & 0x01) ? 0x7e : 0x7f)) << 9;
+		break;
+
+	case 0x07 : /* BG Colour */
+		bgcol = regdat & 0x3f;
+		break;
+
+	case 0x0b : /* Scroll Modes */
 	{
-		case 0x01: /* video modes */
-			if (regdat & 8)
-				ui_popup("Video height = 240!");
+		static const UINT16 mask_table[4] = { 0x000, 0x007, 0xff8, 0xfff };
+		vdp_vscrollmode = (regdat & 0x04) >> 2;
+
+		vdp_hscrollmask = mask_table[regdat & 3];
+		vdp_hscrollsize = 4 * ((vdp_hscrollmask < 224) ? (vdp_hscrollmask + 1) : 224);
+		break;
+	}
+
+	case 0x0c : /* video modes */
+		/* HDG: taken from mess/machine/genesis.c */
+		switch (regdat & 0x81) {
+		case 0x00 : /* 32 cell */
+			scrwidth = 32;
+			window_width = 32;
 			break;
-
-		case 0x02: /* Scroll A Name Table Base */
-			vdp_scrollabase = (regdat & 0x38) << 10;
+		case 0x01 : /* 40 cell corrupted */
+			scrwidth = 40;
+			window_width = 64;
 			break;
-
-		case 0x03: /* Window Name Table Base */
-			vdp_windowbase = (regdat & 0x3e) << 10;
+		case 0x80 : /* illegal! */
+			scrwidth = 40;
+			window_width = 64;
 			break;
-
-		case 0x04: /* Scroll B Name Table Base */
-			vdp_scrollbbase = (regdat & 0x07) << 13;
-			break;
-
-		case 0x05: /* Sprite Table Base: bit 0 (AT9) is used in H32 mode only */
-			vdp_spritebase = (regdat & ((genesis_vdp_regs[12] & 0x01) ? 0x7e : 0x7f)) << 9;
-			break;
-
-		case 0x07: /* BG Colour */
-			bgcol = regdat & 0x3f;
-			break;
-
-		case 0x0b: /* Scroll Modes */
-		{
-			static const UINT16 mask_table[4] = { 0x000, 0x007, 0xff8, 0xfff };
-			vdp_vscrollmode = (regdat & 0x04) >> 2;
-
-			vdp_hscrollmask = mask_table[regdat & 3];
-			vdp_hscrollsize = 4 * ((vdp_hscrollmask < 224) ? (vdp_hscrollmask + 1) : 224);
+		case 0x81 : /* 40 cell */
+			scrwidth = 40;
+			window_width = 64;
 			break;
 		}
+		set_visible_area(0, scrwidth * 8 - 1,
+			Machine->visible_area.min_y,
+			Machine->visible_area.max_y);
+		/* the sprite table base depends on the H40 / H32 mode */
+		vdp_spritebase = (genesis_vdp_regs[5] & ((regdat & 0x01) ? 0x7e : 0x7f)) << 9;
+		break;
 
-		case 0x0c: /* video modes */
-			/* HDG: taken from mess/machine/genesis.c */
-			switch (regdat&0x81)
-			{
-				case 0x00: /* 32 cell */
-					scrwidth=32;
-					window_width=32;
-				break;
-				case 0x01: /* 40 cell corrupted */
-					scrwidth=40;
-					window_width=64;
-				break;
-				case 0x80: /* illegal! */
-					scrwidth=40;
-					window_width=64;
-				break;
-				case 0x81: /* 40 cell */
-					scrwidth=40;
-					window_width=64;
-				break;
-			}
-			set_visible_area(0, scrwidth*8-1,
-				Machine->visible_area.min_y,
-				Machine->visible_area.max_y);
-			/* the sprite table base depends on the H40 / H32 mode */
-			vdp_spritebase = (genesis_vdp_regs[5] & ((regdat & 0x01) ? 0x7e : 0x7f)) << 9;
-			break;
+	case 0x0d : /* HScroll Base */
+		vdp_hscrollbase = (regdat & 0x3f) << 10;
+		break;
 
-		case 0x0d: /* HScroll Base */
-			vdp_hscrollbase = (regdat & 0x3f) << 10;
-			break;
+	case 0x10 : /* Scroll Size */
+	{
+		static const UINT8 size_table[4] = { 32, 64, 128, 128 };
+		scrollwidth = size_table[regdat & 0x03];
+		scrollheight = size_table[(regdat & 0x30) >> 4];
+		break;
+	}
 
-		case 0x10: /* Scroll Size */
-		{
-			static const UINT8 size_table[4] = { 32, 64, 128, 128 };
-			scrollwidth = size_table[regdat & 0x03];
-			scrollheight = size_table[(regdat & 0x30) >> 4];
-			break;
-		}
+	case 0x11 : /* Window H Position .. Doesn't Matter for any of the C2 Games */
+		window_right = regdat & 0x80;
+		window_hpos = (regdat & 0x1f) << 4;
+		break;
 
-		case 0x11: /* Window H Position .. Doesn't Matter for any of the C2 Games */
-			window_right = regdat & 0x80;
-			window_hpos = (regdat & 0x1f) << 4;
-			break;
-
-		case 0x12: /* Window V Position */
-			window_down = regdat & 0x80;
-			window_vpos = (regdat & 0x1f) << 3;
-			break;
+	case 0x12 : /* Window V Position */
+		window_down = regdat & 0x80;
+		window_vpos = (regdat & 0x1f) << 3;
+		break;
 	}
 }
-
 
 static void vdp_control_dma(int data)
 {
-	if ((vdp_code & 0x20) && (genesis_vdp_regs[1] & 0x10))
-	{
-		switch(genesis_vdp_regs[23] & 0xc0)
-		{
-			case 0x00:
-			case 0x40:		/* 68k -> VRAM Tranfser */
-				vdp_dma_68k();
-				break;
+	if ((vdp_code & 0x20) && (genesis_vdp_regs[1] & 0x10)) {
+		switch (genesis_vdp_regs[23] & 0xc0) {
+		case 0x00 :
+		case 0x40 : /* 68k -> VRAM Tranfser */
+			vdp_dma_68k();
+			break;
 
-			case 0x80:		/* VRAM fill, can't be done here, requires data write */
-				vdp_dmafill = 1;
-				break;
+		case 0x80 : /* VRAM fill, can't be done here, requires data write */
+			vdp_dmafill = 1;
+			break;
 
-			case 0xC0:		/* VRAM copy */
-				vdp_dma_copy();
-				break;
+		case 0xC0 : /* VRAM copy */
+			vdp_dma_copy();
+			break;
 		}
 	}
 }
-
-
 
 /**
  * DMA handling
@@ -785,13 +740,11 @@ static void vdp_dma_68k(void)
 		length = 0xffff;
 
 	/* handle the DMA */
-	for (count = 0; count < length; count++)
-	{
+	for (count = 0; count < length; count++) {
 		vdp_data_w(program_read_word(source));
 		source += 2;
 	}
 }
-
 
 static void vdp_dma_copy(void)
 {
@@ -804,13 +757,11 @@ static void vdp_dma_copy(void)
 		length = 0xffff;
 
 	/* handle the DMA */
-	for (count = 0; count < length; count++)
-	{
+	for (count = 0; count < length; count++) {
 		VDP_VRAM_BYTE(vdp_address) = VDP_VRAM_BYTE(source++);
 		vdp_address += genesis_vdp_regs[15];
 	}
 }
-
 
 static void vdp_dma_fill(int data)
 {
@@ -824,14 +775,11 @@ static void vdp_dma_fill(int data)
 	/* handle the fill */
 	VDP_VRAM_BYTE(vdp_address) = data;
 	data >>= 8;
-	for(count = 0; count < length; count++)
-	{
+	for (count = 0; count < length; count++) {
 		VDP_VRAM_BYTE(vdp_address ^ 1) = data;
 		vdp_address += genesis_vdp_regs[15];
 	}
 }
-
-
 
 /*
  * Scroll calculations
@@ -848,7 +796,6 @@ INLINE int vdp_gethscroll(int plane, int line)
 	return 0x400 - (VDP_VRAM_WORD(vdp_hscrollbase + (4 * line) + plane) & 0x3ff);
 }
 
-
 /**
  * Note: We expect plane = 0 for Scroll A, plane = 2 for Scroll B
  * A Column is 8 Pixels Wide
@@ -857,20 +804,17 @@ static int vdp_getvscroll(int plane, int column)
 {
 	UINT32 vsramoffset;
 
-	switch (vdp_vscrollmode)
-	{
-		case 0x00: /* Overall Scroll */
-			return VDP_VSRAM_WORD(plane) & 0x7ff;
+	switch (vdp_vscrollmode) {
+	case 0x00 : /* Overall Scroll */
+		return VDP_VSRAM_WORD(plane) & 0x7ff;
 
-		case 0x01: /* Column Scroll */
-			if (column == 40) column = 39; /* Fix Minor Innacuracy Only affects PotoPoto */
-			vsramoffset = (4 * (column >> 1)) + plane;
-			return VDP_VSRAM_WORD(vsramoffset) & 0x7ff;
+	case 0x01 : /* Column Scroll */
+		if (column == 40) column = 39; /* Fix Minor Innacuracy Only affects PotoPoto */
+		vsramoffset = (4 * (column >> 1)) + plane;
+		return VDP_VSRAM_WORD(vsramoffset) & 0x7ff;
 	}
 	return 0;
 }
-
-
 
 /**
  * Drawing Functions
@@ -889,12 +833,12 @@ static int vdp_getvscroll(int plane, int column)
  * NOTE: Low Sprites _can_ overlap High sprites, however none of the C2
  *         games do this ever so its safe to draw them in this order.
  */
-static void drawline(UINT16 *bitmap, int line, int bgfill)
+static void drawline(UINT16* bitmap, int line, int bgfill)
 {
 	int lowsprites, highsprites, link;
 	UINT32 scrolla_tiles[41], scrollb_tiles[41], window_tiles[41];
 	int scrolla_offset, scrollb_offset;
-	UINT8 *lowlist[81], *highlist[81];
+	UINT8* lowlist[81], * highlist[81];
 	int bgcolor = bgfill ? bgfill : genesis_bg_pal_lookup[0];
 	int window_lclip, window_rclip;
 	int scrolla_lclip, scrolla_rclip;
@@ -910,9 +854,8 @@ static void drawline(UINT16 *bitmap, int line, int bgfill)
 
 	/* Sprites need to be Drawn in Reverse order .. may as well sort them here */
 	link = lowsprites = highsprites = 0;
-	for (sprite = 0; sprite < 80; sprite++)
-	{
-		UINT8 *spritebase = &VDP_VRAM_BYTE(vdp_spritebase + 8 * link);
+	for (sprite = 0; sprite < 80; sprite++) {
+		UINT8* spritebase = &VDP_VRAM_BYTE(vdp_spritebase + 8 * link);
 
 		/* sort into high/low priorities */
 		if (spritebase[4] & 0x0080)
@@ -944,13 +887,10 @@ static void drawline(UINT16 *bitmap, int line, int bgfill)
 		window_lclip = 0, window_rclip = window_hpos - 1;
 
 	/* compute the clipping of the scroll A layer */
-	if (window_lclip == 0)
-	{
+	if (window_lclip == 0) {
 		scrolla_lclip = window_rclip + 1;
 		scrolla_rclip = BITMAP_WIDTH - 1;
-	}
-	else
-	{
+	} else {
 		scrolla_lclip = 0;
 		scrolla_rclip = window_lclip - 1;
 	}
@@ -982,8 +922,6 @@ static void drawline(UINT16 *bitmap, int line, int bgfill)
 		drawline_sprite(line, bitmap, 1, highlist[sprite]);
 }
 
-
-
 /*
  * Background rendering
  *
@@ -994,7 +932,7 @@ static void drawline(UINT16 *bitmap, int line, int bgfill)
 /**
  * Determine the tiles we will draw on a scrolling layer
  */
-static void get_scroll_tiles(int line, int scrollnum, UINT32 scrollbase, UINT32 *tiles, int *offset)
+static void get_scroll_tiles(int line, int scrollnum, UINT32 scrollbase, UINT32* tiles, int* offset)
 {
 	int linehscroll = vdp_gethscroll(scrollnum, line);
 	int column;
@@ -1004,8 +942,7 @@ static void get_scroll_tiles(int line, int scrollnum, UINT32 scrollbase, UINT32 
 	linehscroll /= 8;
 
 	/* loop over columns */
-	for (column = 0; column < 41; column++)
-	{
+	for (column = 0; column < 41; column++) {
 		int columnvscroll = vdp_getvscroll(scrollnum, (column - (linehscroll & 1)) & 0x3f) + line;
 
 		/* determine the base of the tilemap row */
@@ -1021,17 +958,15 @@ static void get_scroll_tiles(int line, int scrollnum, UINT32 scrollbase, UINT32 
 	}
 }
 
-
 /**
  * Determine the tiles we will draw on a non-scrolling window layer
  */
-static void get_window_tiles(int line, UINT32 scrollbase, UINT32 *tiles)
+static void get_window_tiles(int line, UINT32 scrollbase, UINT32* tiles)
 {
 	int column;
 
 	/* loop over columns */
-	for (column = 0; column < 40; column++)
-	{
+	for (column = 0; column < 40; column++) {
 		/* determine the base of the tilemap row */
 		int temp = (line / 8) * window_width + column;
 		int tilebase = scrollbase + 2 * temp;
@@ -1041,11 +976,10 @@ static void get_window_tiles(int line, UINT32 scrollbase, UINT32 *tiles)
 	}
 }
 
-
 /**
  * Draw a line of tiles
  */
-static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int lclip, int rclip)
+static void drawline_tiles(UINT32* tiles, UINT16* bmap, int pri, int offset, int lclip, int rclip)
 {
 	/* adjust for the 8-pixel slop */
 	bmap += offset;
@@ -1053,15 +987,13 @@ static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int
 		return;
 
 	/* loop over columns */
-	for ( ; offset < BITMAP_WIDTH; offset += 8, bmap += 8)
-	{
+	for ( ; offset < BITMAP_WIDTH; offset += 8, bmap += 8) {
 		UINT32 tile = *tiles++;
 
 		/* if the tile is the correct priority, draw it */
-		if (((tile >> 15) & 1) == pri && offset < BITMAP_WIDTH)
-		{
+		if (((tile >> 15) & 1) == pri && offset < BITMAP_WIDTH) {
 			int colbase = genesis_bg_pal_lookup[(tile & 0x6000) >> 13];
-			UINT32 *tp = (UINT32 *)&VDP_VRAM_BYTE((tile & 0x7ff) * 32);
+			UINT32* tp = (UINT32*)&VDP_VRAM_BYTE((tile & 0x7ff) * 32);
 			UINT32 mytile;
 			int col;
 
@@ -1076,11 +1008,9 @@ static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int
 				continue;
 
 			/* non-clipped */
-			if (offset >= lclip && offset <= rclip - 7)
-			{
+			if (offset >= lclip && offset <= rclip - 7) {
 				/* non-flipped */
-				if (!(tile & 0x0800))
-				{
+				if (!(tile & 0x0800)) {
 					col = EXTRACT_PIXEL(mytile, 0); if (col) bmap[0] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 1); if (col) bmap[1] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 2); if (col) bmap[2] = colbase + col;
@@ -1090,10 +1020,8 @@ static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int
 					col = EXTRACT_PIXEL(mytile, 6); if (col) bmap[6] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 7); if (col) bmap[7] = colbase + col;
 				}
-
 				/* horizontal flip */
-				else
-				{
+				else {
 					col = EXTRACT_PIXEL(mytile, 7); if (col) bmap[0] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 6); if (col) bmap[1] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 5); if (col) bmap[2] = colbase + col;
@@ -1104,13 +1032,10 @@ static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int
 					col = EXTRACT_PIXEL(mytile, 0); if (col) bmap[7] = colbase + col;
 				}
 			}
-
 			/* clipped */
-			else if (offset >= lclip - 8 && offset <= rclip)
-			{
+			else if (offset >= lclip - 8 && offset <= rclip) {
 				/* non-flipped */
-				if (!(tile & 0x0800))
-				{
+				if (!(tile & 0x0800)) {
 					col = EXTRACT_PIXEL(mytile, 0); if (col && (offset + 0) >= lclip && (offset + 0) <= rclip) bmap[0] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 1); if (col && (offset + 1) >= lclip && (offset + 1) <= rclip) bmap[1] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 2); if (col && (offset + 2) >= lclip && (offset + 2) <= rclip) bmap[2] = colbase + col;
@@ -1120,10 +1045,8 @@ static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int
 					col = EXTRACT_PIXEL(mytile, 6); if (col && (offset + 6) >= lclip && (offset + 6) <= rclip) bmap[6] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 7); if (col && (offset + 7) >= lclip && (offset + 7) <= rclip) bmap[7] = colbase + col;
 				}
-
 				/* horizontal flip */
-				else
-				{
+				else {
 					col = EXTRACT_PIXEL(mytile, 7); if (col && (offset + 0) >= lclip && (offset + 0) <= rclip) bmap[0] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 6); if (col && (offset + 1) >= lclip && (offset + 1) <= rclip) bmap[1] = colbase + col;
 					col = EXTRACT_PIXEL(mytile, 5); if (col && (offset + 2) >= lclip && (offset + 2) <= rclip) bmap[2] = colbase + col;
@@ -1138,8 +1061,6 @@ static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int
 	}
 }
 
-
-
 /*
  * Sprite drawing
  *
@@ -1149,9 +1070,9 @@ static void drawline_tiles(UINT32 *tiles, UINT16 *bmap, int pri, int offset, int
 /**
  * Draw a non-horizontally-flipped section of a sprite
  */
-INLINE void draw8pixs(UINT16 *bmap, int patno, int priority, int colbase, int patline)
+INLINE void draw8pixs(UINT16* bmap, int patno, int priority, int colbase, int patline)
 {
-	UINT32 tile = *(UINT32 *)&VDP_VRAM_BYTE(patno * 32 + 4 * patline);
+	UINT32 tile = *(UINT32*)&VDP_VRAM_BYTE(patno * 32 + 4 * patline);
 	int col;
 
 	/* skip if all-transparent */
@@ -1159,8 +1080,7 @@ INLINE void draw8pixs(UINT16 *bmap, int patno, int priority, int colbase, int pa
 		return;
 
 	/* non-transparent */
-	if ((colbase & 0x30) != 0x30 || !(genesis_vdp_regs[12] & 0x08))
-	{
+	if ((colbase & 0x30) != 0x30 || !(genesis_vdp_regs[12] & 0x08)) {
 		col = EXTRACT_PIXEL(tile, 0); if (col) bmap[0] = colbase + col;
 		col = EXTRACT_PIXEL(tile, 1); if (col) bmap[1] = colbase + col;
 		col = EXTRACT_PIXEL(tile, 2); if (col) bmap[2] = colbase + col;
@@ -1170,68 +1090,57 @@ INLINE void draw8pixs(UINT16 *bmap, int patno, int priority, int colbase, int pa
 		col = EXTRACT_PIXEL(tile, 6); if (col) bmap[6] = colbase + col;
 		col = EXTRACT_PIXEL(tile, 7); if (col) bmap[7] = colbase + col;
 	}
-
 	/* transparent */
-	else
-	{
+	else {
 		col = EXTRACT_PIXEL(tile, 0);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[0] = colbase + col;
 			else bmap[0] = transparent_lookup[((col & 1) << 11) | (bmap[0] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 1);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[1] = colbase + col;
 			else bmap[1] = transparent_lookup[((col & 1) << 11) | (bmap[1] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 2);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[2] = colbase + col;
 			else bmap[2] = transparent_lookup[((col & 1) << 11) | (bmap[2] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 3);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[3] = colbase + col;
 			else bmap[3] = transparent_lookup[((col & 1) << 11) | (bmap[3] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 4);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[4] = colbase + col;
 			else bmap[4] = transparent_lookup[((col & 1) << 11) | (bmap[4] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 5);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[5] = colbase + col;
 			else bmap[5] = transparent_lookup[((col & 1) << 11) | (bmap[5] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 6);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[6] = colbase + col;
 			else bmap[6] = transparent_lookup[((col & 1) << 11) | (bmap[6] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 7);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[7] = colbase + col;
 			else bmap[7] = transparent_lookup[((col & 1) << 11) | (bmap[7] & 0x7ff)];
 		}
 	}
 }
 
-
 /**
  * Draw a horizontally-flipped section of a sprite
  */
-INLINE void draw8pixs_hflip(UINT16 *bmap, int patno, int priority, int colbase, int patline)
+INLINE void draw8pixs_hflip(UINT16* bmap, int patno, int priority, int colbase, int patline)
 {
-	UINT32 tile = *(UINT32 *)&VDP_VRAM_BYTE(patno * 32 + 4 * patline);
+	UINT32 tile = *(UINT32*)&VDP_VRAM_BYTE(patno * 32 + 4 * patline);
 	int col;
 
 	/* skip if all-transparent */
@@ -1239,8 +1148,7 @@ INLINE void draw8pixs_hflip(UINT16 *bmap, int patno, int priority, int colbase, 
 		return;
 
 	/* non-transparent */
-	if ((colbase & 0x30) != 0x30 || !(genesis_vdp_regs[12] & 0x08))
-	{
+	if ((colbase & 0x30) != 0x30 || !(genesis_vdp_regs[12] & 0x08)) {
 		col = EXTRACT_PIXEL(tile, 7); if (col) bmap[0] = colbase + col;
 		col = EXTRACT_PIXEL(tile, 6); if (col) bmap[1] = colbase + col;
 		col = EXTRACT_PIXEL(tile, 5); if (col) bmap[2] = colbase + col;
@@ -1250,68 +1158,57 @@ INLINE void draw8pixs_hflip(UINT16 *bmap, int patno, int priority, int colbase, 
 		col = EXTRACT_PIXEL(tile, 1); if (col) bmap[6] = colbase + col;
 		col = EXTRACT_PIXEL(tile, 0); if (col) bmap[7] = colbase + col;
 	}
-
 	/* transparent */
-	else
-	{
+	else {
 		col = EXTRACT_PIXEL(tile, 7);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[0] = colbase + col;
 			else bmap[0] = transparent_lookup[((col & 1) << 11) | (bmap[0] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 6);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[1] = colbase + col;
 			else bmap[1] = transparent_lookup[((col & 1) << 11) | (bmap[1] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 5);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[2] = colbase + col;
 			else bmap[2] = transparent_lookup[((col & 1) << 11) | (bmap[2] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 4);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[3] = colbase + col;
 			else bmap[3] = transparent_lookup[((col & 1) << 11) | (bmap[3] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 3);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[4] = colbase + col;
 			else bmap[4] = transparent_lookup[((col & 1) << 11) | (bmap[4] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 2);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[5] = colbase + col;
 			else bmap[5] = transparent_lookup[((col & 1) << 11) | (bmap[5] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 1);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[6] = colbase + col;
 			else bmap[6] = transparent_lookup[((col & 1) << 11) | (bmap[6] & 0x7ff)];
 		}
 		col = EXTRACT_PIXEL(tile, 0);
-		if (col)
-		{
+		if (col) {
 			if (col < 0x0e) bmap[7] = colbase + col;
 			else bmap[7] = transparent_lookup[((col & 1) << 11) | (bmap[7] & 0x7ff)];
 		}
 	}
 }
 
-
-static void drawline_sprite(int line, UINT16 *bmap, int priority, UINT8 *spritebase)
+static void drawline_sprite(int line, UINT16* bmap, int priority, UINT8* spritebase)
 {
-	int spriteypos   = (((spritebase[0] & 0x01) << 8) | spritebase[1]) - 0x80;
-	int spritexpos   = (((spritebase[6] & 0x01) << 8) | spritebase[7]) - 0x80;
+	int spriteypos = (((spritebase[0] & 0x01) << 8) | spritebase[1]) - 0x80;
+	int spritexpos = (((spritebase[6] & 0x01) << 8) | spritebase[7]) - 0x80;
 	int spriteheight = ((spritebase[2] & 0x03) + 1) * 8;
-	int spritewidth  = (((spritebase[2] & 0x0c) >> 2) + 1) * 8;
+	int spritewidth = (((spritebase[2] & 0x0c) >> 2) + 1) * 8;
 	int spriteattr, patno, patflip, patline, colbase, x;
 
 	/* skip if out of range */
@@ -1322,9 +1219,9 @@ static void drawline_sprite(int line, UINT16 *bmap, int priority, UINT8 *spriteb
 
 	/* extract the remaining data */
 	spriteattr = (spritebase[4] << 8) | spritebase[5];
-	patno      = spriteattr & 0x07FF;
-	patflip    = (spriteattr & 0x1800) >> 11;
-	patline    = line - spriteypos;
+	patno = spriteattr & 0x07FF;
+	patflip = (spriteattr & 0x1800) >> 11;
+	patline = line - spriteypos;
 
 	/* determine the color base */
 	colbase = genesis_sp_pal_lookup[(spriteattr & 0x6000) >> 13];
@@ -1335,55 +1232,48 @@ static void drawline_sprite(int line, UINT16 *bmap, int priority, UINT8 *spriteb
 
 	/* switch off the flip mode */
 	bmap += spritexpos;
-	switch (patflip)
-	{
-		case 0x00: /* No Flip */
-			for (x = 0; x < spritewidth; x++, bmap += 8)
-			{
-				if (spritexpos >= -7 && spritexpos < BITMAP_WIDTH)
-					draw8pixs(bmap, patno, priority, colbase, patline);
-				spritexpos += 8;
-				patno += spriteheight;
-			}
-			break;
+	switch (patflip) {
+	case 0x00 : /* No Flip */
+		for (x = 0; x < spritewidth; x++, bmap += 8) {
+			if (spritexpos >= -7 && spritexpos < BITMAP_WIDTH)
+				draw8pixs(bmap, patno, priority, colbase, patline);
+			spritexpos += 8;
+			patno += spriteheight;
+		}
+		break;
 
-		case 0x01: /* Horizontal Flip */
-			patno += spriteheight * (spritewidth - 1);
-			for (x = 0; x < spritewidth; x++, bmap += 8)
-			{
-				if (spritexpos >= -7 && spritexpos < BITMAP_WIDTH)
-					draw8pixs_hflip(bmap, patno, priority, colbase, patline);
-				spritexpos += 8;
-				patno -= spriteheight;
-			}
-			break;
+	case 0x01 : /* Horizontal Flip */
+		patno += spriteheight * (spritewidth - 1);
+		for (x = 0; x < spritewidth; x++, bmap += 8) {
+			if (spritexpos >= -7 && spritexpos < BITMAP_WIDTH)
+				draw8pixs_hflip(bmap, patno, priority, colbase, patline);
+			spritexpos += 8;
+			patno -= spriteheight;
+		}
+		break;
 
-		case 0x02: /* Vertical Flip */
-			patline = 8 * spriteheight - patline - 1;
-			for (x = 0; x < spritewidth; x++, bmap += 8)
-			{
-				if (spritexpos >= -7 && spritexpos < BITMAP_WIDTH)
-					draw8pixs(bmap, patno, priority, colbase, patline);
-				spritexpos += 8;
-				patno += spriteheight;
-			}
-			break;
+	case 0x02 : /* Vertical Flip */
+		patline = 8 * spriteheight - patline - 1;
+		for (x = 0; x < spritewidth; x++, bmap += 8) {
+			if (spritexpos >= -7 && spritexpos < BITMAP_WIDTH)
+				draw8pixs(bmap, patno, priority, colbase, patline);
+			spritexpos += 8;
+			patno += spriteheight;
+		}
+		break;
 
-		case 0x03: /* Both Flip */
-			patno += spriteheight * (spritewidth - 1);
-			patline = 8 * spriteheight - patline - 1;
-			for (x = 0; x < spritewidth; x++, bmap += 8)
-			{
-				if (spritexpos >= -7 && spritexpos < BITMAP_WIDTH)
-					draw8pixs_hflip(bmap, patno, priority, colbase, patline);
-				spritexpos += 8;
-				patno -= spriteheight;
-			}
-			break;
+	case 0x03 : /* Both Flip */
+		patno += spriteheight * (spritewidth - 1);
+		patline = 8 * spriteheight - patline - 1;
+		for (x = 0; x < spritewidth; x++, bmap += 8) {
+			if (spritexpos >= -7 && spritexpos < BITMAP_WIDTH)
+				draw8pixs_hflip(bmap, patno, priority, colbase, patline);
+			spritexpos += 8;
+			patno -= spriteheight;
+		}
+		break;
 	}
 }
-
-
 
 /*
  * Genesis VDP Registers (from sega2.doc)

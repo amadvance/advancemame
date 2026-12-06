@@ -8,19 +8,17 @@
 
 #include "driver.h"
 
-
-unsigned char *astrof_color;
-unsigned char *tomahawk_protection;
+unsigned char* astrof_color;
+unsigned char* tomahawk_protection;
 
 static int do_modify_palette = 0;
 static int palette_bank = -1, red_on = -1;
-static const unsigned char *prom;
-
+static const unsigned char* prom;
 
 /**
  * Just save the colorprom pointer
  */
-PALETTE_INIT( astrof )
+PALETTE_INIT(astrof)
 {
 	prom = color_prom;
 }
@@ -47,33 +45,31 @@ static void modify_palette(void)
 
 	col_index = (palette_bank ? 16 : 0);
 
-	for (i = 0;i < Machine->drv->total_colors; i++)
-	{
-		int bit0,bit1,r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, r, g, b;
 
 		bit0 = ((prom[col_index] >> 0) & 0x01) | (red_on >> 3);
 		bit1 = ((prom[col_index] >> 1) & 0x01) | (red_on >> 3);
 		r = 0xc0 * bit0 + 0x3f * bit1;
 
-		bit0 = ( prom[col_index] >> 2) & 0x01;
-		bit1 = ( prom[col_index] >> 3) & 0x01;
+		bit0 = (prom[col_index] >> 2) & 0x01;
+		bit1 = (prom[col_index] >> 3) & 0x01;
 		g = 0xc0 * bit0 + 0x3f * bit1;
 
-		bit0 = ( prom[col_index] >> 4) & 0x01;
-		bit1 = ( prom[col_index] >> 5) & 0x01;
+		bit0 = (prom[col_index] >> 4) & 0x01;
+		bit1 = (prom[col_index] >> 5) & 0x01;
 		b = 0xc0 * bit0 + 0x3f * bit1;
 
 		col_index++;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 }
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( astrof )
+VIDEO_START(astrof)
 {
 	colorram = auto_malloc(videoram_size);
 	if (video_start_generic())
@@ -86,8 +82,6 @@ VIDEO_START( astrof )
 	return 0;
 }
 
-
-
 static void common_videoram_w(int offset, int data, int color)
 {
 	/*
@@ -96,7 +90,7 @@ static void common_videoram_w(int offset, int data, int color)
 	 * fuel meter in Astro Fighter doesn't work with that 'optimization'
 	 */
 
-	int i,x,y,fore,back;
+	int i, x, y, fore, back;
 	int dx = 1;
 
 	videoram[offset] = data;
@@ -108,15 +102,13 @@ static void common_videoram_w(int offset, int data, int color)
 	x = (offset >> 8) << 3;
 	y = 255 - (offset & 0xff);
 
-	if (flip_screen)
-	{
+	if (flip_screen) {
 		x = 255 - x;
 		y = 255 - y;
 		dx = -1;
 	}
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		plot_pixel(tmpbitmap, x, y, (data & 1) ? fore : back);
 
 		x += dx;
@@ -124,20 +116,19 @@ static void common_videoram_w(int offset, int data, int color)
 	}
 }
 
-WRITE8_HANDLER( astrof_videoram_w )
+WRITE8_HANDLER(astrof_videoram_w)
 {
 	/* Astro Fighter's palette is set in astrof_video_control2_w, D0 is unused */
 	common_videoram_w(offset, data, *astrof_color & 0x0e);
 }
 
-WRITE8_HANDLER( tomahawk_videoram_w )
+WRITE8_HANDLER(tomahawk_videoram_w)
 {
 	/* Tomahawk's palette is set per byte */
 	common_videoram_w(offset, data, (*astrof_color & 0x0e) | ((*astrof_color & 0x01) << 4));
 }
 
-
-WRITE8_HANDLER( astrof_video_control1_w )
+WRITE8_HANDLER(astrof_video_control1_w)
 {
 	/*
 	 * Video control register 1
@@ -150,12 +141,10 @@ WRITE8_HANDLER( astrof_video_control1_w )
 	 * Bit 3-7   = Not hooked up
 	 */
 
-	if (input_port_2_r(0) & 0x02) /* Cocktail mode */
-	{
+	if (input_port_2_r(0) & 0x02) { /* Cocktail mode */
 		flip_screen_set(data & 0x01);
 	}
 }
-
 
 /**
  * Video control register 2
@@ -167,16 +156,14 @@ WRITE8_HANDLER( astrof_video_control1_w )
  *             in the color PROM
  * Bit 4-7   = Not hooked up
  */
-WRITE8_HANDLER( astrof_video_control2_w )
+WRITE8_HANDLER(astrof_video_control2_w)
 {
-	if (palette_bank != (data & 0x04))
-	{
+	if (palette_bank != (data & 0x04)) {
 		palette_bank = (data & 0x04);
 		do_modify_palette = 1;
 	}
 
-	if (red_on != (data & 0x08))
-	{
+	if (red_on != (data & 0x08)) {
 		red_on = data & 0x08;
 		do_modify_palette = 1;
 	}
@@ -184,16 +171,14 @@ WRITE8_HANDLER( astrof_video_control2_w )
 	/* Defer changing the colors to avoid flicker */
 }
 
-WRITE8_HANDLER( tomahawk_video_control2_w )
+WRITE8_HANDLER(tomahawk_video_control2_w)
 {
-	if (palette_bank == -1)
-	{
+	if (palette_bank == -1) {
 		palette_bank = 0;
 		do_modify_palette = 1;
 	}
 
-	if (red_on != (data & 0x08))
-	{
+	if (red_on != (data & 0x08)) {
 		red_on = data & 0x08;
 		do_modify_palette = 1;
 	}
@@ -201,19 +186,18 @@ WRITE8_HANDLER( tomahawk_video_control2_w )
 	/* Defer changing the colors to avoid flicker */
 }
 
-
-READ8_HANDLER( tomahawk_protection_r )
+READ8_HANDLER(tomahawk_protection_r)
 {
 	/* flip the byte */
 
 	int res = ((*tomahawk_protection & 0x01) << 7) |
-			  ((*tomahawk_protection & 0x02) << 5) |
-			  ((*tomahawk_protection & 0x04) << 3) |
-			  ((*tomahawk_protection & 0x08) << 1) |
-			  ((*tomahawk_protection & 0x10) >> 1) |
-			  ((*tomahawk_protection & 0x20) >> 3) |
-			  ((*tomahawk_protection & 0x40) >> 5) |
-			  ((*tomahawk_protection & 0x80) >> 7);
+		((*tomahawk_protection & 0x02) << 5) |
+		((*tomahawk_protection & 0x04) << 3) |
+		((*tomahawk_protection & 0x08) << 1) |
+		((*tomahawk_protection & 0x10) >> 1) |
+		((*tomahawk_protection & 0x20) >> 3) |
+		((*tomahawk_protection & 0x40) >> 5) |
+		((*tomahawk_protection & 0x80) >> 7);
 
 	return res;
 }
@@ -222,25 +206,23 @@ READ8_HANDLER( tomahawk_protection_r )
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-VIDEO_UPDATE( astrof )
+VIDEO_UPDATE(astrof)
 {
-	if (do_modify_palette)
-	{
+	if (do_modify_palette) {
 		modify_palette();
 
 		do_modify_palette = 0;
 	}
 
-	if (get_vh_global_attribute_changed())
-	{
+	if (get_vh_global_attribute_changed()) {
 		int offs;
 
 		/* redraw bitmap */
-		for (offs = 0; offs < videoram_size; offs++)
-		{
+		for (offs = 0; offs < videoram_size; offs++) {
 			common_videoram_w(offs, videoram[offs], colorram[offs]);
 		}
 	}
 
-	copybitmap(bitmap,tmpbitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
+	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
+

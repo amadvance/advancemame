@@ -10,23 +10,18 @@
 /* Turn on optimizations for SNES since it doesn't hook up the interrupt lines */
 #define SPC700_OPTIMIZE_SNES 1
 
-
-enum
-{
+enum {
 	SPC700_PC=1, SPC700_S, SPC700_P, SPC700_A, SPC700_X, SPC700_Y
 };
 
-#define SPC700_INT_NONE			0
-#define SPC700_INT_IRQ			1
-#define SPC700_INT_NMI			2
-
-
+#define SPC700_INT_NONE 0
+#define SPC700_INT_IRQ 1
+#define SPC700_INT_NMI 2
 
 /* This is the interface, not the implementation.  Please call the */
 /* implementation APIs below. */
 
-
-void spc700_init(int index, int clock, const void *config, int (*irqcallback)(int));
+void spc700_init(int index, int clock, const void* config, int (*irqcallback)(int));
 
 /* Pulse the RESET pin on the CPU */
 void spc700_reset(void);
@@ -38,10 +33,10 @@ void spc700_set_reset_line(int state, void* param);
 void spc700_exit(void);
 
 /* Get the current CPU context */
-unsigned spc700_get_context(void *dst);
+unsigned spc700_get_context(void* dst);
 
 /* Set the current CPU context */
-void spc700_set_context(void *src);
+void spc700_set_context(void* src);
 
 /* Get the current Program Counter */
 unsigned spc700_get_pc(void);
@@ -75,25 +70,23 @@ void spc700_set_irq_line(int line, int state);
 void spc700_set_irq_callback(int (*callback)(int));
 
 /* Save the current CPU state to disk */
-void spc700_state_save(void *file);
+void spc700_state_save(void* file);
 
 /* Load a CPU state from disk */
-void spc700_state_load(void *file);
+void spc700_state_load(void* file);
 
 /* Get a formatted string representing a register and its contents */
-const char *spc700_info(void *context, int regnum);
+const char* spc700_info(void* context, int regnum);
 
 /* Disassemble an instruction */
-unsigned spc700_dasm(char *buffer, unsigned pc);
-
+unsigned spc700_dasm(char* buffer, unsigned pc);
 
 /* Pulse the SO (Set Overflow) pin on the CPU */
 void spc700_pulse_so(void);
 
-extern int spc700_ICount;				/* cycle count */
+extern int spc700_ICount; /* cycle count */
 
 int spc700_execute(int clocks);
-
 
 /* Read data from RAM */
 unsigned int spc700_read_8(unsigned int address);
@@ -112,27 +105,23 @@ void spc700_write_8_direct(unsigned int address, unsigned int value);
 void spc700_jumping(unsigned int new_pc);
 void spc700_branching(unsigned int new_pc);
 
-
-
 #include "cpuintrf.h"
 
-extern void spc700_get_info(UINT32 state, union cpuinfo *info);
+extern void spc700_get_info(UINT32 state, union cpuinfo* info);
 
 #define spc700_read_8(addr) program_read_byte_8(addr)
-#define spc700_write_8(addr,data) program_write_byte_8(addr,data)
+#define spc700_write_8(addr, data) program_write_byte_8(addr, data)
 
-#define spc700_read_8_direct(A)     spc700_read_8(A)
+#define spc700_read_8_direct(A) spc700_read_8(A)
 #define spc700_write_8_direct(A, V) spc700_write_8(A, V)
 /*
  * #define spc700_read_instruction(A)    cpu_readop(A)
  * #define spc700_read_8_immediate(A)    cpu_readop_arg(A)
  */
-#define spc700_read_instruction(A)    program_read_byte_8(A)
-#define spc700_read_8_immediate(A)    program_read_byte_8(A)
-#define spc700_jumping(A)             change_pc(A)
-#define spc700_branching(A)	      change_pc(A)
-
-
+#define spc700_read_instruction(A) program_read_byte_8(A)
+#define spc700_read_8_immediate(A) program_read_byte_8(A)
+#define spc700_jumping(A) change_pc(A)
+#define spc700_branching(A) change_pc(A)
 
 #endif /* SPC700__HEADER */
 

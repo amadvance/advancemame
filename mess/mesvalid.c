@@ -11,34 +11,31 @@
 #include "ui_text.h"
 #include "inputx.h"
 
-
-static int validate_device(const device_class *devclass)
+static int validate_device(const device_class* devclass)
 {
 	int error = 0;
 	int is_invalid, i;
-	const char *s;
+	const char* s;
 	INT64 devcount, optcount;
 	char buf[256];
-	char *s1;
-	char *s2;
+	char* s1;
+	char* s2;
 	iodevice_t devtype;
-	int (*validity_check)(const device_class *devclass);
+	int (*validity_check)(const device_class* devclass);
 
 	/* critical information */
-	devtype = (iodevice_t) (int) device_get_info_int(devclass, DEVINFO_INT_TYPE);
+	devtype = (iodevice_t)(int)device_get_info_int(devclass, DEVINFO_INT_TYPE);
 	devcount = device_get_info_int(devclass, DEVINFO_INT_COUNT);
 
 	/* sanity check device type */
-	if (devtype >= IO_COUNT)
-	{
-		printf("%s: invalid device type %i\n", devclass->gamedrv->name, (int) devtype);
+	if (devtype >= IO_COUNT) {
+		printf("%s: invalid device type %i\n", devclass->gamedrv->name, (int)devtype);
 		error = 1;
 	}
 
 	/* sanity check device count */
-	if ((devcount <= 0) || (devcount > MAX_DEV_INSTANCES))
-	{
-		printf("%s: device type '%s' has an invalid device count %i\n", devclass->gamedrv->name, device_typename(devtype), (int) devcount);
+	if ((devcount <= 0) || (devcount > MAX_DEV_INSTANCES)) {
+		printf("%s: device type '%s' has an invalid device count %i\n", devclass->gamedrv->name, device_typename(devtype), (int)devcount);
 		error = 1;
 	}
 
@@ -52,37 +49,30 @@ static int validate_device(const device_class *devclass)
 	 * 3.  Makes sure that all extensions are either lower case chars or numbers
 	 */
 	s = device_get_info_string(devclass, DEVINFO_STR_FILE_EXTENSIONS);
-	if (!s)
-	{
+	if (!s) {
 		printf("%s: device type '%s' has null file extensions\n", devclass->gamedrv->name, device_typename(devtype));
 		error = 1;
-	}
-	else
-	{
+	} else {
 		memset(buf, 0, sizeof(buf));
 		strcpy(buf, s);
 
 		/* convert to be null delimited */
 		s1 = buf;
-		while(*s1)
-		{
+		while (*s1) {
 			if (*s1 == ',')
 				*s1 = '\0';
 			s1++;
 		}
 
 		s1 = buf;
-		while(*s1)
-		{
+		while (*s1) {
 			/* check for invalid chars */
 			is_invalid = 0;
-			for (s2 = s1; *s2; s2++)
-			{
+			for (s2 = s1; *s2; s2++) {
 				if (!isdigit(*s2) && !islower(*s2))
 					is_invalid = 1;
 			}
-			if (is_invalid)
-			{
+			if (is_invalid) {
 				printf("%s: device type '%s' has an invalid extension '%s'\n", devclass->gamedrv->name, device_typename(devtype), s1);
 				error = 1;
 			}
@@ -90,14 +80,12 @@ static int validate_device(const device_class *devclass)
 
 			/* check for dupes */
 			is_invalid = 0;
-			while(*s2)
-			{
+			while (*s2) {
 				if (!strcmp(s1, s2))
 					is_invalid = 1;
 				s2 += strlen(s2) + 1;
 			}
-			if (is_invalid)
-			{
+			if (is_invalid) {
 				printf("%s: device type '%s' has duplicate extensions '%s'\n", devclass->gamedrv->name, device_typename(devtype), s1);
 				error = 1;
 			}
@@ -107,56 +95,46 @@ static int validate_device(const device_class *devclass)
 	}
 
 	/* enforce certain rules for certain device types */
-	switch(devtype)
-	{
-		case IO_QUICKLOAD:
-		case IO_SNAPSHOT:
-			if (devcount != 1)
-			{
-				printf("%s: there can only be one instance of devices of type '%s'\n", devclass->gamedrv->name, device_typename(devtype));
-				error = 1;
-			}
-			/* fallthrough */
+	switch (devtype) {
+	case IO_QUICKLOAD :
+	case IO_SNAPSHOT :
+		if (devcount != 1) {
+			printf("%s: there can only be one instance of devices of type '%s'\n", devclass->gamedrv->name, device_typename(devtype));
+			error = 1;
+		}
+	/* fallthrough */
 
-		case IO_CARTSLOT:
-			if (!device_get_info_int(devclass, DEVINFO_INT_READABLE)
-				|| device_get_info_int(devclass, DEVINFO_INT_WRITEABLE)
-				|| device_get_info_int(devclass, DEVINFO_INT_CREATABLE))
-			{
-				printf("%s: devices of type '%s' has invalid open modes\n", devclass->gamedrv->name, device_typename(devtype));
-				error = 1;
-			}
-			break;
-			
-		default:
-			break;
+	case IO_CARTSLOT :
+		if (!device_get_info_int(devclass, DEVINFO_INT_READABLE)
+			|| device_get_info_int(devclass, DEVINFO_INT_WRITEABLE)
+			|| device_get_info_int(devclass, DEVINFO_INT_CREATABLE)) {
+			printf("%s: devices of type '%s' has invalid open modes\n", devclass->gamedrv->name, device_typename(devtype));
+			error = 1;
+		}
+		break;
+
+	default :
+		break;
 	}
 
 	/* check creation options */
 	optcount = device_get_info_int(devclass, DEVINFO_INT_CREATE_OPTCOUNT);
-	if ((optcount < 0) || (optcount >= DEVINFO_CREATE_OPTMAX))
-	{
+	if ((optcount < 0) || (optcount >= DEVINFO_CREATE_OPTMAX)) {
 		printf("%s: device type '%s' has an invalid creation optcount\n", devclass->gamedrv->name, device_typename(devtype));
 		error = 1;
-	}
-	else
-	{
-		for (i = 0; i < (int) optcount; i++)
-		{
-			if (!device_get_info_string(devclass, DEVINFO_STR_CREATE_OPTNAME + i))
-			{
+	} else {
+		for (i = 0; i < (int)optcount; i++) {
+			if (!device_get_info_string(devclass, DEVINFO_STR_CREATE_OPTNAME + i)) {
 				printf("%s: device type '%s' create option #%d: name not present\n",
 					devclass->gamedrv->name, device_typename(devtype), i);
 				error = 1;
 			}
-			if (!device_get_info_string(devclass, DEVINFO_STR_CREATE_OPTDESC + i))
-			{
+			if (!device_get_info_string(devclass, DEVINFO_STR_CREATE_OPTDESC + i)) {
 				printf("%s: device type '%s' create option #%d: description not present\n",
 					devclass->gamedrv->name, device_typename(devtype), i);
 				error = 1;
 			}
-			if (!device_get_info_string(devclass, DEVINFO_STR_CREATE_OPTEXTS + i))
-			{
+			if (!device_get_info_string(devclass, DEVINFO_STR_CREATE_OPTEXTS + i)) {
 				printf("%s: device type '%s' create option #%d: extensions not present\n",
 					devclass->gamedrv->name, device_typename(devtype), i);
 				error = 1;
@@ -165,9 +143,8 @@ static int validate_device(const device_class *devclass)
 	}
 
 	/* is there a custom validity check? */
-	validity_check = (int (*)(const device_class *)) device_get_info_fct(devclass, DEVINFO_PTR_VALIDITY_CHECK);
-	if (validity_check)
-	{
+	validity_check = (int (*)(const device_class*))device_get_info_fct(devclass, DEVINFO_PTR_VALIDITY_CHECK);
+	if (validity_check) {
 		if (validity_check(devclass))
 			error = 1;
 	}
@@ -175,78 +152,65 @@ static int validate_device(const device_class *devclass)
 	return error;
 }
 
-
-
 int mess_validitychecks(void)
 {
 	int i, j;
 	int error = 0;
 	iodevice_t devtype;
-	struct IODevice *devices;
-	const char *name;
-	input_port_entry *inputports = NULL;
+	struct IODevice* devices;
+	const char* name;
+	input_port_entry* inputports = NULL;
 	extern int device_valididtychecks(void);
-	extern const char *mess_default_text[];
+	extern const char* mess_default_text[];
 	struct SystemConfigurationParamBlock cfg;
 	device_getinfo_handler handlers[64];
 	int count_overrides[sizeof(handlers) / sizeof(handlers[0])];
 	device_class devclass;
 
 	/* make sure that all of the UI_* strings are set for all devices */
-	for (devtype = 0; devtype < IO_COUNT; devtype++)
-	{
+	for (devtype = 0; devtype < IO_COUNT; devtype++) {
 		name = mess_default_text[UI_cartridge - IO_CARTSLOT - UI_last_mame_entry + devtype];
-		if (!name || !name[0])
-		{
+		if (!name || !name[0]) {
 			printf("Device type %d does not have an associated UI string\n", devtype);
 			error = 1;
 		}
 	}
 
 	/* MESS specific driver validity checks */
-	for (i = 0; drivers[i]; i++)
-	{
+	for (i = 0; drivers[i]; i++) {
 		devices = devices_allocate(drivers[i]);
 
 		/* make sure that there are no clones that reference nonexistant drivers */
-		if (driver_get_clone(drivers[i]))
-		{
-			if (drivers[i]->compatible_with && !(drivers[i]->compatible_with->flags & NOT_A_DRIVER))
-			{
+		if (driver_get_clone(drivers[i])) {
+			if (drivers[i]->compatible_with && !(drivers[i]->compatible_with->flags & NOT_A_DRIVER)) {
 				printf("%s: both compatbile_with and clone_of are specified\n", drivers[i]->name);
 				error = 1;
 			}
 
-			for (j = 0; drivers[j]; j++)
-			{
+			for (j = 0; drivers[j]; j++) {
 				if (driver_get_clone(drivers[i]) == drivers[j])
 					break;
 			}
-			if (!drivers[j])
-			{
+			if (!drivers[j]) {
 				printf("%s: is a clone of %s, which is not in drivers[]\n", drivers[i]->name, driver_get_clone(drivers[i])->name);
 				error = 1;
 			}
 		}
 
 		/* make sure that there are no clones that reference nonexistant drivers */
-		if (drivers[i]->compatible_with && !(drivers[i]->compatible_with->flags & NOT_A_DRIVER))
-		{
-			for (j = 0; drivers[j]; j++)
-			{
+		if (drivers[i]->compatible_with && !(drivers[i]->compatible_with->flags & NOT_A_DRIVER)) {
+			for (j = 0; drivers[j]; j++) {
 				if (drivers[i]->compatible_with == drivers[j])
 					break;
 			}
-			if (!drivers[j])
-			{
+			if (!drivers[j]) {
 				printf("%s: is compatible with %s, which is not in drivers[]\n", drivers[i]->name, drivers[i]->compatible_with->name);
 				error = 1;
 			}
 		}
 
 		/* check devices */
-		if (drivers[i]->sysconfig_ctor)
-		{
+		if (drivers[i]->sysconfig_ctor) {
 			memset(&cfg, 0, sizeof(cfg));
 			memset(handlers, 0, sizeof(handlers));
 			cfg.device_slotcount = sizeof(handlers) / sizeof(handlers[0]);
@@ -254,8 +218,7 @@ int mess_validitychecks(void)
 			cfg.device_countoverrides = count_overrides;
 			drivers[i]->sysconfig_ctor(&cfg);
 
-			for (j = 0; handlers[j]; j++)
-			{
+			for (j = 0; handlers[j]; j++) {
 				devclass.gamedrv = drivers[i];
 				devclass.get_info = handlers[j];
 
@@ -284,11 +247,11 @@ int mess_validitychecks(void)
 	 * now that we are completed, re-expand the actual driver to compensate
 	 * for the tms9928a hack
 	 */
-	if (Machine && Machine->gamedrv)
-	{
+	if (Machine && Machine->gamedrv) {
 		machine_config drv;
 		expand_machine_driver(Machine->gamedrv->drv, &drv);
 	}
 
 	return error;
 }
+

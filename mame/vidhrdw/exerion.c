@@ -9,17 +9,16 @@
 
 /* #define DEBUG_SPRITES */
 
-#define BACKGROUND_X_START		32
-#define BACKGROUND_X_START_FLIP	72
+#define BACKGROUND_X_START 32
+#define BACKGROUND_X_START_FLIP 72
 
-#define VISIBLE_X_MIN			(12*8)
-#define VISIBLE_X_MAX			(52*8)
-#define VISIBLE_Y_MIN			(2*8)
-#define VISIBLE_Y_MAX			(30*8)
-
+#define VISIBLE_X_MIN (12 * 8)
+#define VISIBLE_X_MAX (52 * 8)
+#define VISIBLE_Y_MIN (2 * 8)
+#define VISIBLE_Y_MAX (30 * 8)
 
 #ifdef DEBUG_SPRITES
-FILE	*sprite_log;
+FILE* sprite_log;
 #endif
 
 UINT8 exerion_cocktail_flip;
@@ -27,13 +26,12 @@ UINT8 exerion_cocktail_flip;
 static UINT8 char_palette, sprite_palette;
 static UINT8 char_bank;
 
-static UINT8 *background_latches;
-static UINT16 *background_gfx[4];
+static UINT8* background_latches;
+static UINT16* background_gfx[4];
 static UINT8 current_latches[16];
 static int last_scanline_update;
 
-static UINT8 *background_mixer;
-
+static UINT8* background_mixer;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -49,12 +47,11 @@ static UINT8 *background_mixer;
  *       -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( exerion )
+PALETTE_INIT(exerion)
 {
 	int i;
 
-	for (i = 0; i < Machine->drv->total_colors; i++)
-	{
+	for (i = 0; i < Machine->drv->total_colors; i++) {
 		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
@@ -73,7 +70,7 @@ PALETTE_INIT( exerion )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
@@ -97,16 +94,14 @@ PALETTE_INIT( exerion )
 		colortable[i + 0x200] = *color_prom++ & 15;
 }
 
-
-
-VIDEO_START( exerion )
+VIDEO_START(exerion)
 {
-	UINT16 *dst;
-	UINT8 *src;
+	UINT16* dst;
+	UINT8* src;
 	int i, x, y;
 
 #ifdef DEBUG_SPRITES
-	sprite_log = fopen ("sprite.log","w");
+	sprite_log = fopen("sprite.log", "w");
 #endif
 
 	/* get pointers to the mixing and lookup PROMs */
@@ -136,15 +131,12 @@ VIDEO_START( exerion )
 	 * Where AA,BB,CC,DD are the 2bpp data for the pixel,and a,b,c,d are the OR
 	 * of these two bits together.
 	 */
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		src = memory_region(REGION_GFX3) + i * 0x2000;
 		dst = background_gfx[i];
 
-		for (y = 0; y < 256; y++)
-		{
-			for (x = 0; x < 128; x += 4)
-			{
+		for (y = 0; y < 256; y++) {
+			for (x = 0; x < 128; x += 4) {
 				UINT8 data = *src++;
 				UINT16 val;
 
@@ -172,9 +164,7 @@ VIDEO_START( exerion )
 	return video_start_generic();
 }
 
-
-
-WRITE8_HANDLER( exerion_videoreg_w )
+WRITE8_HANDLER(exerion_videoreg_w)
 {
 	/* bit 0 = flip screen and joystick input multiplexor */
 	exerion_cocktail_flip = data & 1;
@@ -191,8 +181,7 @@ WRITE8_HANDLER( exerion_videoreg_w )
 	sprite_palette = (data & 0xc0) >> 6;
 }
 
-
-WRITE8_HANDLER( exerion_video_latch_w )
+WRITE8_HANDLER(exerion_video_latch_w)
 {
 	int ybeam = cpu_getscanline();
 
@@ -200,8 +189,7 @@ WRITE8_HANDLER( exerion_video_latch_w )
 		ybeam = Machine->drv->screen_height - 1;
 
 	/* copy data up to and including the current scanline */
-	while (ybeam != last_scanline_update)
-	{
+	while (ybeam != last_scanline_update) {
 		last_scanline_update = (last_scanline_update + 1) % Machine->drv->screen_height;
 		memcpy(&background_latches[last_scanline_update * 16], current_latches, 16);
 	}
@@ -211,8 +199,7 @@ WRITE8_HANDLER( exerion_video_latch_w )
 		current_latches[offset] = data;
 }
 
-
-READ8_HANDLER( exerion_video_timing_r )
+READ8_HANDLER(exerion_video_timing_r)
 {
 	/* bit 1 is VBLANK */
 	/* bit 0 is the SNMI signal, which is low for H >= 0x1c0 and /VBLANK */
@@ -229,19 +216,17 @@ READ8_HANDLER( exerion_video_timing_r )
 	return result;
 }
 
-
-static void draw_background(mame_bitmap *bitmap, const rectangle *cliprect)
+static void draw_background(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	UINT8 *latches = &background_latches[cliprect->min_y * 16];
+	UINT8* latches = &background_latches[cliprect->min_y * 16];
 	int x, y;
 
 	/* loop over all visible scanlines */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++, latches += 16)
-	{
-		UINT16 *src0 = &background_gfx[0][latches[1] * 256];
-		UINT16 *src1 = &background_gfx[1][latches[3] * 256];
-		UINT16 *src2 = &background_gfx[2][latches[5] * 256];
-		UINT16 *src3 = &background_gfx[3][latches[7] * 256];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++, latches += 16) {
+		UINT16* src0 = &background_gfx[0][latches[1] * 256];
+		UINT16* src1 = &background_gfx[1][latches[3] * 256];
+		UINT16* src2 = &background_gfx[2][latches[5] * 256];
+		UINT16* src3 = &background_gfx[3][latches[7] * 256];
 		int xoffs0 = latches[0];
 		int xoffs1 = latches[2];
 		int xoffs2 = latches[4];
@@ -254,16 +239,14 @@ static void draw_background(mame_bitmap *bitmap, const rectangle *cliprect)
 		int stop1 = latches[9] >> 4;
 		int stop2 = latches[10] >> 4;
 		int stop3 = latches[11] >> 4;
-		UINT8 *mixer = &background_mixer[(latches[12] << 4) & 0xf0];
+		UINT8* mixer = &background_mixer[(latches[12] << 4) & 0xf0];
 		UINT8 scanline[VISIBLE_X_MAX];
-		pen_t *pens;
+		pen_t* pens;
 
 		/* the cocktail flip flag controls whether we count up or down in X */
-		if (!exerion_cocktail_flip)
-		{
+		if (!exerion_cocktail_flip) {
 			/* skip processing anything that's not visible */
-			for (x = BACKGROUND_X_START; x < cliprect->min_x; x++)
-			{
+			for (x = BACKGROUND_X_START; x < cliprect->min_x; x++) {
 				if (!(++xoffs0 & 0x1f)) start0++, stop0++;
 				if (!(++xoffs1 & 0x1f)) start1++, stop1++;
 				if (!(++xoffs2 & 0x1f)) start2++, stop2++;
@@ -271,8 +254,7 @@ static void draw_background(mame_bitmap *bitmap, const rectangle *cliprect)
 			}
 
 			/* draw the rest of the scanline fully */
-			for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-			{
+			for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 				UINT16 combined = 0;
 				UINT8 lookupval;
 
@@ -295,12 +277,9 @@ static void draw_background(mame_bitmap *bitmap, const rectangle *cliprect)
 				if (!(++xoffs2 & 0x1f)) start2++, stop2++;
 				if (!(++xoffs3 & 0x1f)) start3++, stop3++;
 			}
-		}
-		else
-		{
+		} else {
 			/* skip processing anything that's not visible */
-			for (x = BACKGROUND_X_START; x < cliprect->min_x; x++)
-			{
+			for (x = BACKGROUND_X_START; x < cliprect->min_x; x++) {
 				if (!(xoffs0-- & 0x1f)) start0++, stop0++;
 				if (!(xoffs1-- & 0x1f)) start1++, stop1++;
 				if (!(xoffs2-- & 0x1f)) start2++, stop2++;
@@ -308,8 +287,7 @@ static void draw_background(mame_bitmap *bitmap, const rectangle *cliprect)
 			}
 
 			/* draw the rest of the scanline fully */
-			for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-			{
+			for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 				UINT16 combined = 0;
 				UINT8 lookupval;
 
@@ -340,8 +318,7 @@ static void draw_background(mame_bitmap *bitmap, const rectangle *cliprect)
 	}
 }
 
-
-VIDEO_UPDATE( exerion )
+VIDEO_UPDATE(exerion)
 {
 	int sx, sy, offs, i;
 
@@ -352,23 +329,19 @@ VIDEO_UPDATE( exerion )
 	draw_background(bitmap, cliprect);
 
 #ifdef DEBUG_SPRITES
-	if (sprite_log)
-	{
+	if (sprite_log) {
 		int i;
 
-		for (i = 0; i < spriteram_size; i+= 4)
-		{
-			if (spriteram[i+2] == 0x02)
-			{
-				fprintf (sprite_log, "%02x %02x %02x %02x\n",spriteram[i], spriteram[i+1], spriteram[i+2], spriteram[i+3]);
+		for (i = 0; i < spriteram_size; i += 4) {
+			if (spriteram[i + 2] == 0x02) {
+				fprintf(sprite_log, "%02x %02x %02x %02x\n", spriteram[i], spriteram[i + 1], spriteram[i + 2], spriteram[i + 3]);
 			}
 		}
 	}
 #endif
 
 	/* draw sprites */
-	for (i = 0; i < spriteram_size; i += 4)
-	{
+	for (i = 0; i < spriteram_size; i += 4) {
 		int flags = spriteram[i + 0];
 		int y = spriteram[i + 1] ^ 255;
 		int code = spriteram[i + 2];
@@ -381,40 +354,37 @@ VIDEO_UPDATE( exerion )
 		int code2 = code;
 
 		int color = ((flags >> 1) & 0x03) | ((code >> 5) & 0x04) | (code & 0x08) | (sprite_palette * 16);
-		const gfx_element *gfx = doubled ? Machine->gfx[2] : Machine->gfx[1];
+		const gfx_element* gfx = doubled ? Machine->gfx[2] : Machine->gfx[1];
 
-		if (exerion_cocktail_flip)
-		{
-			x = 64*8 - gfx->width - x;
-			y = 32*8 - gfx->height - y;
+		if (exerion_cocktail_flip) {
+			x = 64 * 8 - gfx->width - x;
+			y = 32 * 8 - gfx->height - y;
 			if (wide) y -= gfx->height;
 			xflip = !xflip;
 			yflip = !yflip;
 		}
 
-		if (wide)
-		{
+		if (wide) {
 			if (yflip)
 				code |= 0x10, code2 &= ~0x10;
 			else
 				code &= ~0x10, code2 |= 0x10;
 
 			drawgfx(bitmap, gfx, code2, color, xflip, yflip, x, y + gfx->height,
-			        cliprect, TRANSPARENCY_COLOR, 16);
+				cliprect, TRANSPARENCY_COLOR, 16);
 		}
 
 		drawgfx(bitmap, gfx, code, color, xflip, yflip, x, y,
-		        cliprect, TRANSPARENCY_COLOR, 16);
+			cliprect, TRANSPARENCY_COLOR, 16);
 
 		if (doubled) i += 4;
 	}
 
 	/* draw the visible text layer */
-	for (sy = VISIBLE_Y_MIN/8; sy < VISIBLE_Y_MAX/8; sy++)
-		for (sx = VISIBLE_X_MIN/8; sx < VISIBLE_X_MAX/8; sx++)
-		{
-			int x = exerion_cocktail_flip ? (63*8 - 8*sx) : 8*sx;
-			int y = exerion_cocktail_flip ? (31*8 - 8*sy) : 8*sy;
+	for (sy = VISIBLE_Y_MIN / 8; sy < VISIBLE_Y_MAX / 8; sy++)
+		for (sx = VISIBLE_X_MIN / 8; sx < VISIBLE_X_MAX / 8; sx++) {
+			int x = exerion_cocktail_flip ? (63 * 8 - 8 * sx) : 8 * sx;
+			int y = exerion_cocktail_flip ? (31 * 8 - 8 * sy) : 8 * sy;
 
 			offs = sx + sy * 64;
 			drawgfx(bitmap, Machine->gfx[0],
@@ -424,3 +394,4 @@ VIDEO_UPDATE( exerion )
 				cliprect, TRANSPARENCY_PEN, 0);
 		}
 }
+

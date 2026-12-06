@@ -31,6 +31,7 @@
 #include "portable.h"
 
 #include "vvgal.h"
+#include "extra.h"
 #include "video.h"
 #include "log.h"
 #include "error.h"
@@ -77,7 +78,7 @@ static inline unsigned div_high(unsigned value, unsigned value_div)
 	return (value + value_div - 1) / value_div;
 }
 
-static void video_crtc_realize_h(const adv_crtc* crtc, unsigned *de, unsigned* bs, unsigned* rs, unsigned* re, unsigned* be, unsigned* tt, unsigned x_div)
+static void video_crtc_realize_h(const adv_crtc* crtc, unsigned* de, unsigned* bs, unsigned* rs, unsigned* re, unsigned* be, unsigned* tt, unsigned x_div)
 {
 	/* output horizontal */
 	*tt = div_low(crtc->ht, x_div);
@@ -94,7 +95,7 @@ static void video_crtc_realize_h(const adv_crtc* crtc, unsigned *de, unsigned* b
  */
 }
 
-static void video_crtc_realize_v(const adv_crtc* crtc, unsigned *de, unsigned* bs, unsigned* rs, unsigned* re, unsigned* be, unsigned* tt, unsigned y_mul)
+static void video_crtc_realize_v(const adv_crtc* crtc, unsigned* de, unsigned* bs, unsigned* rs, unsigned* re, unsigned* be, unsigned* tt, unsigned y_mul)
 {
 	*tt = crtc->vt * y_mul;
 	*de = crtc->vde * y_mul;
@@ -227,23 +228,23 @@ static int vgaline_mode_graph_realize(struct vga_regs* regs, const adv_crtc* crt
 
 	/* set dot clock */
 	switch (dotclock) {
-	case VGA_DOTCLOCK_HIGH:
+	case VGA_DOTCLOCK_HIGH :
 		vga_regs_dotclock_middle_set(regs, 0);
 		vga_regs_masterclock_input_set(regs, 1);
 		break;
-	case VGA_DOTCLOCK_HIGH / 2:
+	case VGA_DOTCLOCK_HIGH / 2 :
 		vga_regs_dotclock_middle_set(regs, 1);
 		vga_regs_masterclock_input_set(regs, 1);
 		break;
-	case VGA_DOTCLOCK_LOW:
+	case VGA_DOTCLOCK_LOW :
 		vga_regs_dotclock_middle_set(regs, 0);
 		vga_regs_masterclock_input_set(regs, 0);
 		break;
-	case VGA_DOTCLOCK_LOW / 2:
+	case VGA_DOTCLOCK_LOW / 2 :
 		vga_regs_dotclock_middle_set(regs, 1);
 		vga_regs_masterclock_input_set(regs, 0);
 		break;
-	default:
+	default :
 		return -1;
 	}
 
@@ -303,23 +304,23 @@ static int vgaline_mode_text_realize(struct vga_regs* regs, const adv_crtc* crtc
 
 	/* set dot clock */
 	switch (dotclock) {
-	case VGA_DOTCLOCK_HIGH:
+	case VGA_DOTCLOCK_HIGH :
 		vga_regs_dotclock_middle_set(regs, 0);
 		vga_regs_masterclock_input_set(regs, 1);
 		break;
-	case VGA_DOTCLOCK_HIGH / 2:
+	case VGA_DOTCLOCK_HIGH / 2 :
 		vga_regs_dotclock_middle_set(regs, 1);
 		vga_regs_masterclock_input_set(regs, 1);
 		break;
-	case VGA_DOTCLOCK_LOW:
+	case VGA_DOTCLOCK_LOW :
 		vga_regs_dotclock_middle_set(regs, 0);
 		vga_regs_masterclock_input_set(regs, 0);
 		break;
-	case VGA_DOTCLOCK_LOW / 2:
+	case VGA_DOTCLOCK_LOW / 2 :
 		vga_regs_dotclock_middle_set(regs, 1);
 		vga_regs_masterclock_input_set(regs, 0);
 		break;
-	default:
+	default :
 		return -1;
 	}
 
@@ -403,8 +404,8 @@ adv_bool vgaline_mode_is_active(void)
 unsigned vgaline_flags(void)
 {
 	return VIDEO_DRIVER_FLAGS_MODE_PALETTE8 | VIDEO_DRIVER_FLAGS_MODE_TEXT
-	       | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_SINGLESCAN | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_DOUBLESCAN | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CRTC
-	       | VIDEO_DRIVER_FLAGS_OUTPUT_FULLSCREEN;
+		| VIDEO_DRIVER_FLAGS_PROGRAMMABLE_SINGLESCAN | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_DOUBLESCAN | VIDEO_DRIVER_FLAGS_PROGRAMMABLE_CRTC
+		| VIDEO_DRIVER_FLAGS_OUTPUT_FULLSCREEN;
 }
 
 adv_error vgaline_mode_set(const vgaline_video_mode* mode)
@@ -422,13 +423,13 @@ adv_error vgaline_mode_set(const vgaline_video_mode* mode)
 	if (mode->is_text) {
 		vgaline_write_line = vgaline_write_line_text;
 		switch (mode->font_y) {
-		case 8:
+		case 8 :
 			vga_font_copy(vga_font_bios_8, 8, 0, 1);
 			break;
-		case 14:
+		case 14 :
 			vga_font_copy(vga_font_bios_14, 14, 0, 1);
 			break;
-		case 16:
+		case 16 :
 			vga_font_copy(vga_font_bios_16, 16, 0, 1);
 			break;
 		}
@@ -579,15 +580,15 @@ adv_error vgaline_mode_generate(vgaline_video_mode* mode, const adv_crtc* crtc, 
 	}
 
 	switch (flags & MODE_FLAGS_INDEX_MASK) {
-	case MODE_FLAGS_INDEX_PALETTE8:
+	case MODE_FLAGS_INDEX_PALETTE8 :
 		if (vgaline_mode_generate_graphics(mode, crtc, flags) != 0)
 			return -1;
 		break;
-	case MODE_FLAGS_INDEX_TEXT:
+	case MODE_FLAGS_INDEX_TEXT :
 		if (vgaline_mode_generate_text(mode, crtc, flags) != 0)
 			return -1;
 		break;
-	default:
+	default :
 		return -1;
 	}
 
@@ -604,19 +605,13 @@ adv_error vgaline_mode_generate(vgaline_video_mode* mode, const adv_crtc* crtc, 
 	return 0;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1;
-
 int vgaline_mode_compare(const vgaline_video_mode* a, const vgaline_video_mode* b)
 {
-	COMPARE(a->is_text, b->is_text)
+	ADV_COMPARE_RETURN(a->is_text, b->is_text);
 
 	if (a->is_text) {
-		COMPARE(a->font_x, b->font_x)
-		COMPARE(a->font_y, b->font_y)
+		ADV_COMPARE_RETURN(a->font_x, b->font_x);
+		ADV_COMPARE_RETURN(a->font_y, b->font_y);
 	}
 
 	return crtc_compare(&a->crtc, &b->crtc);

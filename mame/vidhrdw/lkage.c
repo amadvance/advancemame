@@ -2,9 +2,9 @@
 // copyright-holders:Phil Stroffolino
 #include "driver.h"
 
-static tilemap *bg_tilemap, *fg_tilemap, *tx_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap, * tx_tilemap;
 static unsigned char bg_tile_bank, fg_tile_bank, tx_tile_bank;
-unsigned char *lkage_scroll, *lkage_vreg;
+unsigned char* lkage_scroll, * lkage_vreg;
 
 /**
  * lkage_scroll[0x00]: text layer horizontal scroll
@@ -37,27 +37,25 @@ unsigned char *lkage_scroll, *lkage_vreg;
  *     04 1e f3 : attract#3    110
  *     00 4e f3 : attract#4    110
  */
-WRITE8_HANDLER( lkage_videoram_w )
+WRITE8_HANDLER(lkage_videoram_w)
 {
-	if( videoram[offset]!=data )
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 
-		switch( offset/0x400 )
-		{
-		case 0:
-			tilemap_mark_tile_dirty(tx_tilemap,offset & 0x3ff);
+		switch (offset / 0x400) {
+		case 0 :
+			tilemap_mark_tile_dirty(tx_tilemap, offset & 0x3ff);
 			break;
 
-		case 1:
-			tilemap_mark_tile_dirty(fg_tilemap,offset & 0x3ff);
+		case 1 :
+			tilemap_mark_tile_dirty(fg_tilemap, offset & 0x3ff);
 			break;
 
-		case 2:
-			tilemap_mark_tile_dirty(bg_tilemap,offset & 0x3ff);
+		case 2 :
+			tilemap_mark_tile_dirty(bg_tilemap, offset & 0x3ff);
 			break;
 
-		default:
+		default :
 			break;
 		}
 	}
@@ -65,41 +63,40 @@ WRITE8_HANDLER( lkage_videoram_w )
 
 static void get_bg_tile_info(int tile_index)
 {
-	int code = videoram[tile_index + 0x800] + 256 * (bg_tile_bank?5:1);
-	SET_TILE_INFO( 0/*gfx*/, code, 0/*color*/, 0/*flags*/ );
+	int code = videoram[tile_index + 0x800] + 256 * (bg_tile_bank ? 5 : 1);
+	SET_TILE_INFO(0 /*gfx*/, code, 0 /*color*/, 0 /*flags*/);
 }
 
 static void get_fg_tile_info(int tile_index)
 {
-	int code = videoram[tile_index + 0x400] + 256 * (fg_tile_bank?1:0);
-	SET_TILE_INFO( 0/*gfx*/, code, 0/*color*/, 0/*flags*/);
+	int code = videoram[tile_index + 0x400] + 256 * (fg_tile_bank ? 1 : 0);
+	SET_TILE_INFO(0 /*gfx*/, code, 0 /*color*/, 0 /*flags*/);
 }
 
 static void get_tx_tile_info(int tile_index)
 {
 	int code = videoram[tile_index] + 256 * (tx_tile_bank ? 4 : 0);
-	SET_TILE_INFO( 0/*gfx*/, code, 0/*color*/, 0/*flags*/);
+	SET_TILE_INFO(0 /*gfx*/, code, 0 /*color*/, 0 /*flags*/);
 }
 
-VIDEO_START( lkage )
+VIDEO_START(lkage)
 {
 	bg_tile_bank = fg_tile_bank = tx_tile_bank = 0;
 
-	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,     8,8,32,32);
-	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
-	tx_tilemap = tilemap_create(get_tx_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
+	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+	tx_tilemap = tilemap_create(get_tx_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if( !bg_tilemap || !fg_tilemap || !tx_tilemap )
-	{
+	if (!bg_tilemap || !fg_tilemap || !tx_tilemap) {
 		return 1;
 	}
 
-	tilemap_set_transparent_pen(fg_tilemap,0);
-	tilemap_set_transparent_pen(tx_tilemap,0);
+	tilemap_set_transparent_pen(fg_tilemap, 0);
+	tilemap_set_transparent_pen(tx_tilemap, 0);
 
-	tilemap_set_scrolldx(bg_tilemap,-5,-5+32);
-	tilemap_set_scrolldx(fg_tilemap,-3,-3+28);
-	tilemap_set_scrolldx(tx_tilemap,-1,-1+24);
+	tilemap_set_scrolldx(bg_tilemap, -5, -5 + 32);
+	tilemap_set_scrolldx(fg_tilemap, -3, -3 + 28);
+	tilemap_set_scrolldx(tx_tilemap, -1, -1 + 24);
 
 	/* Hide uninitialized tiles until the program fills each layer. */
 	memset(videoram, 0xff, 0xc00);
@@ -107,12 +104,11 @@ VIDEO_START( lkage )
 } /* VIDEO_START( lkage ) */
 
 static void
-draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	const unsigned char *source = spriteram;
-	const unsigned char *finish = source+0x60;
-	while( source<finish )
-	{
+	const unsigned char* source = spriteram;
+	const unsigned char* finish = source + 0x60;
+	while (source < finish) {
 		int attributes = source[2];
 		/*
 		 * 0x01: horizontal flip
@@ -123,107 +119,98 @@ draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		 * 0x80: priority
 		 */
 		int priority_mask = 0;
-		int color = (attributes>>4)&7;
-		int flipx = attributes&0x01;
-		int flipy = attributes&0x02;
-		int height = (attributes&0x08) ? 2 : 1;
-		int sx = source[0]-14;
-		int sy = 255-16*height-source[1];
+		int color = (attributes >> 4) & 7;
+		int flipx = attributes & 0x01;
+		int flipy = attributes & 0x02;
+		int height = (attributes & 0x08) ? 2 : 1;
+		int sx = source[0] - 14;
+		int sy = 255 - 16 * height - source[1];
 		int sprite_number = source[3] + ((attributes & 0x04) << 6);
 		int y;
 
-		if( attributes&0x80 )
-		{
-			priority_mask = (0xf0|0xcc );
-		}
-		else
-		{
+		if (attributes & 0x80) {
+			priority_mask = (0xf0 | 0xcc);
+		} else {
 			priority_mask = (0xf0);
 		}
 
-		if (flip_screen_x)
-		{
+		if (flip_screen_x) {
 			sx = 256 - source[0] - 14;
 			flipx = !flipx;
 		}
-		if( flip_screen_y )
-		{
-			sy = 254 - 16*height - sy;
+		if (flip_screen_y) {
+			sy = 254 - 16 * height - sy;
 			flipy = !flipy;
 		}
-		if (height == 2 && !flipy)
-		{
+		if (height == 2 && !flipy) {
 			sprite_number ^= 1;
 		}
 
-		for (y = 0;y < height;y++)
-		{
+		for (y = 0; y < height; y++) {
 			pdrawgfx(
 				bitmap,
 				Machine->gfx[1],
 				sprite_number ^ y,
 				color,
-				flipx,flipy,
-				sx&0xff,
-				sy + 16*y,
+				flipx, flipy,
+				sx & 0xff,
+				sy + 16 * y,
 				cliprect,
-				TRANSPARENCY_PEN,0,
-				priority_mask );
+				TRANSPARENCY_PEN, 0,
+				priority_mask);
 		}
-		source+=4;
+		source += 4;
 	}
 } /* draw_sprites */
 
-VIDEO_UPDATE( lkage )
+VIDEO_UPDATE(lkage)
 {
 	int bank;
 
 	flip_screen_x_set(~lkage_vreg[2] & 0x01);
 	flip_screen_y_set(~lkage_vreg[2] & 0x02);
 
-	bank = lkage_vreg[1]&0x08;
-	if( bg_tile_bank != bank )
-	{
+	bank = lkage_vreg[1] & 0x08;
+	if (bg_tile_bank != bank) {
 		bg_tile_bank = bank;
-		tilemap_mark_all_tiles_dirty( bg_tilemap );
+		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
 
-	bank = lkage_vreg[0]&0x04;
-	if( fg_tile_bank != bank )
-	{
+	bank = lkage_vreg[0] & 0x04;
+	if (fg_tile_bank != bank) {
 		fg_tile_bank = bank;
-		tilemap_mark_all_tiles_dirty( fg_tilemap );
+		tilemap_mark_all_tiles_dirty(fg_tilemap);
 	}
 
-	bank = lkage_vreg[0]&0x02;
-	if( tx_tile_bank != bank )
-	{
+	bank = lkage_vreg[0] & 0x02;
+	if (tx_tile_bank != bank) {
 		tx_tile_bank = bank;
-		tilemap_mark_all_tiles_dirty( tx_tilemap );
+		tilemap_mark_all_tiles_dirty(tx_tilemap);
 	}
 
-	tilemap_set_palette_offset( bg_tilemap, 0x300 + (lkage_vreg[1]&0xf0) );
-	tilemap_set_palette_offset( fg_tilemap, 0x200 + (lkage_vreg[1]&0xf0) );
-	tilemap_set_palette_offset( tx_tilemap, 0x100 + (lkage_vreg[1]&0xf0) );
+	tilemap_set_palette_offset(bg_tilemap, 0x300 + (lkage_vreg[1] & 0xf0));
+	tilemap_set_palette_offset(fg_tilemap, 0x200 + (lkage_vreg[1] & 0xf0));
+	tilemap_set_palette_offset(tx_tilemap, 0x100 + (lkage_vreg[1] & 0xf0));
 
-	tilemap_set_scrollx(tx_tilemap,0,lkage_scroll[0]);
-	tilemap_set_scrolly(tx_tilemap,0,lkage_scroll[1]);
+	tilemap_set_scrollx(tx_tilemap, 0, lkage_scroll[0]);
+	tilemap_set_scrolly(tx_tilemap, 0, lkage_scroll[1]);
 
-	tilemap_set_scrollx(fg_tilemap,0,lkage_scroll[2]);
-	tilemap_set_scrolly(fg_tilemap,0,lkage_scroll[3]);
+	tilemap_set_scrollx(fg_tilemap, 0, lkage_scroll[2]);
+	tilemap_set_scrolly(fg_tilemap, 0, lkage_scroll[3]);
 
-	tilemap_set_scrollx(bg_tilemap,0,lkage_scroll[4]);
-	tilemap_set_scrolly(bg_tilemap,0,lkage_scroll[5]);
+	tilemap_set_scrollx(bg_tilemap, 0, lkage_scroll[4]);
+	tilemap_set_scrolly(bg_tilemap, 0, lkage_scroll[5]);
 
 	fillbitmap(priority_bitmap, 0, cliprect);
-	fillbitmap(bitmap, Machine->pens[0x300 + (lkage_vreg[1]&0xf0)], cliprect);
+	fillbitmap(bitmap, Machine->pens[0x300 + (lkage_vreg[1] & 0xf0)], cliprect);
 
 	if (lkage_vreg[2] & 0x40)
-		tilemap_draw(bitmap,cliprect,bg_tilemap,0,1);
+		tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 1);
 	if (lkage_vreg[2] & 0x20)
-		tilemap_draw(bitmap,cliprect,fg_tilemap,0,(lkage_vreg[1]&2)?2:4);
+		tilemap_draw(bitmap, cliprect, fg_tilemap, 0, (lkage_vreg[1] & 2) ? 2 : 4);
 	if (lkage_vreg[2] & 0x10)
-		tilemap_draw(bitmap,cliprect,tx_tilemap,0,4);
+		tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 4);
 	if (lkage_vreg[2] & 0x80)
-		draw_sprites(bitmap,cliprect);
+		draw_sprites(bitmap, cliprect);
 } /* VIDEO_UPDATE( lkage ) */
+

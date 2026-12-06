@@ -41,9 +41,11 @@
 #include "device.h"
 #include "conf.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Driver */
@@ -182,9 +184,11 @@ void soundb_volume(double v);
  */
 const char* soundb_name(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -38,9 +38,11 @@
 #ifndef __MONITOR_H
 #define __MONITOR_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "extra.h"
 #include "conf.h"
@@ -93,9 +95,11 @@ adv_error monitor_load(adv_conf* context, adv_monitor* monitor);
 void monitor_save(adv_conf* context, const adv_monitor* monitor);
 void monitor_register(adv_conf* context);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -9,7 +9,6 @@
 #include "driver.h"
 #include "nb1413m3.h"
 
-
 static int blitter_destx, blitter_desty;
 static int blitter_sizex, blitter_sizey;
 static int blitter_src_addr;
@@ -20,27 +19,24 @@ static int hyhoo_highcolorflag;
 static int hyhoo_flipscreen;
 static int hyhoo_screen_refresh;
 
-static mame_bitmap *hyhoo_tmpbitmap;
-static unsigned short *hyhoo_videoram;
-static unsigned short *hyhoo_videoworkram;
-static unsigned char *hyhoo_clut;
-
+static mame_bitmap* hyhoo_tmpbitmap;
+static unsigned short* hyhoo_videoram;
+static unsigned short* hyhoo_videoworkram;
+static unsigned char* hyhoo_clut;
 
 static void hyhoo_vramflip(void);
 static void hyhoo_gfxdraw(void);
 
-
-PALETTE_INIT( hyhoo )
+PALETTE_INIT(hyhoo)
 {
 	int i;
 	int r, g, b;
 
 	/* initialize 655 RGB lookup */
-	for (i = 0; i < 65536; i++)
-	{
+	for (i = 0; i < 65536; i++) {
 		/* bbbbbggg_ggrrrrrr */
-		r = ((i >>  0) & 0x3f);
-		g = ((i >>  6) & 0x1f);
+		r = ((i >> 0) & 0x3f);
+		g = ((i >> 6) & 0x1f);
 		b = ((i >> 11) & 0x1f);
 
 		r = ((r << 2) | (r >> 3));
@@ -51,44 +47,42 @@ PALETTE_INIT( hyhoo )
 	}
 }
 
-WRITE8_HANDLER( hyhoo_clut_w )
+WRITE8_HANDLER(hyhoo_clut_w)
 {
 	hyhoo_clut[offset & 0x0f] = (data ^ 0xff);
 }
 
-WRITE8_HANDLER( hyhoo_blitter_w )
+WRITE8_HANDLER(hyhoo_blitter_w)
 {
-	switch (offset)
-	{
-		case 0x00:	blitter_src_addr = (blitter_src_addr & 0xff00) | data;
-					nb1413m3_gfxradr_l_w(0, data); break;
-		case 0x01:	blitter_src_addr = (blitter_src_addr & 0x00ff) | (data << 8);
-					nb1413m3_gfxradr_h_w(0, data); break;
-		case 0x02:	blitter_destx = data; break;
-		case 0x03:	blitter_desty = data; break;
-		case 0x04:	blitter_sizex = data; break;
-		case 0x05:	blitter_sizey = data;
-					/* writing here also starts the blit */
-					hyhoo_gfxdraw();
-					break;
-		case 0x06:	blitter_direction_x = (data & 0x01) ? 1 : 0;
-					blitter_direction_y = (data & 0x02) ? 1 : 0;
-					hyhoo_flipscreen = (data & 0x04) ? 0 : 1;
-					hyhoo_dispflag = (data & 0x08) ? 0 : 1;
-					hyhoo_vramflip();
-					break;
-		case 0x07:	break;
+	switch (offset) {
+	case 0x00 :      blitter_src_addr = (blitter_src_addr & 0xff00) | data;
+		nb1413m3_gfxradr_l_w(0, data); break;
+	case 0x01 :      blitter_src_addr = (blitter_src_addr & 0x00ff) | (data << 8);
+		nb1413m3_gfxradr_h_w(0, data); break;
+	case 0x02 :      blitter_destx = data; break;
+	case 0x03 :      blitter_desty = data; break;
+	case 0x04 :      blitter_sizex = data; break;
+	case 0x05 :      blitter_sizey = data;
+		/* writing here also starts the blit */
+		hyhoo_gfxdraw();
+		break;
+	case 0x06 :      blitter_direction_x = (data & 0x01) ? 1 : 0;
+		blitter_direction_y = (data & 0x02) ? 1 : 0;
+		hyhoo_flipscreen = (data & 0x04) ? 0 : 1;
+		hyhoo_dispflag = (data & 0x08) ? 0 : 1;
+		hyhoo_vramflip();
+		break;
+	case 0x07 :      break;
 	}
 }
 
-WRITE8_HANDLER( hyhoo_romsel_w )
+WRITE8_HANDLER(hyhoo_romsel_w)
 {
 	hyhoo_gfxrom = (((data & 0xc0) >> 4) + (data & 0x03));
 	hyhoo_highcolorflag = data;
 	nb1413m3_gfxrombank_w(0, data);
 
-	if ((0x20000 * hyhoo_gfxrom) > (memory_region_length(REGION_GFX1) - 1))
-	{
+	if ((0x20000 * hyhoo_gfxrom) > (memory_region_length(REGION_GFX1) - 1)) {
 #ifdef MAME_DEBUG
 		ui_popup("GFXROM BANK OVER!!");
 #endif
@@ -104,10 +98,8 @@ void hyhoo_vramflip(void)
 
 	if (hyhoo_flipscreen == hyhoo_flipscreen_old) return;
 
-	for (y = 0; y < (Machine->drv->screen_height / 2); y++)
-	{
-		for (x = 0; x < Machine->drv->screen_width; x++)
-		{
+	for (y = 0; y < (Machine->drv->screen_height / 2); y++) {
+		for (x = 0; x < Machine->drv->screen_width; x++) {
 			color1 = hyhoo_videoram[(y * Machine->drv->screen_width) + x];
 			color2 = hyhoo_videoram[((y ^ 0xff) * Machine->drv->screen_width) + (x ^ 0x1ff)];
 			hyhoo_videoram[(y * Machine->drv->screen_width) + x] = color2;
@@ -130,7 +122,6 @@ static void update_pixel(int x, int y)
 	plot_pixel(hyhoo_tmpbitmap, x, y, Machine->pens[color]);
 }
 
-
 static void blitter_timer_callback(int param)
 {
 	nb1413m3_busyflag = 1;
@@ -138,7 +129,7 @@ static void blitter_timer_callback(int param)
 
 void hyhoo_gfxdraw(void)
 {
-	unsigned char *GFX = memory_region(REGION_GFX1);
+	unsigned char* GFX = memory_region(REGION_GFX1);
 
 	int x, y;
 	int dx1, dx2, dy;
@@ -157,36 +148,27 @@ void hyhoo_gfxdraw(void)
 	startx = blitter_destx + blitter_sizex;
 	starty = blitter_desty + blitter_sizey;
 
-	if (blitter_direction_x)
-	{
+	if (blitter_direction_x) {
 		sizex = blitter_sizex ^ 0xff;
 		skipx = 1;
-	}
-	else
-	{
+	} else {
 		sizex = blitter_sizex;
 		skipx = -1;
 	}
 
-	if (blitter_direction_y)
-	{
+	if (blitter_direction_y) {
 		sizey = blitter_sizey ^ 0xff;
 		skipy = 1;
-	}
-	else
-	{
+	} else {
 		sizey = blitter_sizey;
 		skipy = -1;
 	}
 
 	gfxaddr = (hyhoo_gfxrom << 17) + (blitter_src_addr << 1);
 
-	for (y = starty, ctry = sizey; ctry >= 0; y += skipy, ctry--)
-	{
-		for (x = startx, ctrx = sizex; ctrx >= 0; x += skipx, ctrx--)
-		{
-			if ((gfxaddr > (memory_region_length(REGION_GFX1) - 1)))
-			{
+	for (y = starty, ctry = sizey; ctry >= 0; y += skipy, ctry--) {
+		for (x = startx, ctrx = sizex; ctrx >= 0; x += skipx, ctrx--) {
+			if ((gfxaddr > (memory_region_length(REGION_GFX1) - 1))) {
 #ifdef MAME_DEBUG
 				ui_popup("GFXROM ADDRESS OVER!!");
 #endif
@@ -199,19 +181,16 @@ void hyhoo_gfxdraw(void)
 			dx2 = (2 * x + 1) & 0x1ff;
 			dy = y & 0xff;
 
-			if (hyhoo_flipscreen)
-			{
+			if (hyhoo_flipscreen) {
 				dx1 ^= 0x1ff;
 				dx2 ^= 0x1ff;
 				dy ^= 0xff;
 			}
 
-			if (hyhoo_highcolorflag & 0x04)
-			{
+			if (hyhoo_highcolorflag & 0x04) {
 				/* direct mode */
 
-				if (hyhoo_highcolorflag & 0x20)
-				{
+				if (hyhoo_highcolorflag & 0x20) {
 					/* least significant bits */
 
 					/*
@@ -224,8 +203,7 @@ void hyhoo_gfxdraw(void)
 					b = (((color & 0xe0) >> 5) & 0x07);
 					color = ((b << (11 + 0)) | (g << (6 + 0)) | (r << (0 + 0)));
 
-					if (color != 0xff)
-					{
+					if (color != 0xff) {
 						hyhoo_videoram[(dy * Machine->drv->screen_width) + dx1] |= color;
 						hyhoo_videoram[(dy * Machine->drv->screen_width) + dx2] |= color;
 						update_pixel(dx1, dy);
@@ -233,9 +211,7 @@ void hyhoo_gfxdraw(void)
 					}
 
 					continue;
-				}
-				else
-				{
+				} else {
 					/* most significant bits */
 
 					/*
@@ -248,34 +224,27 @@ void hyhoo_gfxdraw(void)
 					b = (((color & 0xc0) >> 6) & 0x03);
 					color = ((b << (11 + 3)) | (g << (6 + 2)) | (r << (0 + 3)));
 
-					if (color != 0xff)
-					{
+					if (color != 0xff) {
 						hyhoo_videoram[(dy * Machine->drv->screen_width) + dx1] = color;
 						hyhoo_videoram[(dy * Machine->drv->screen_width) + dx2] = color;
 						update_pixel(dx1, dy);
 						update_pixel(dx2, dy);
 					}
 				}
-			}
-			else
-			{
+			} else {
 				/* lookup table mode */
 
-				if (blitter_direction_x)
-				{
+				if (blitter_direction_x) {
 					/* flip */
 					color1 = (color & 0x0f) >> 0;
 					color2 = (color & 0xf0) >> 4;
-				}
-				else
-				{
+				} else {
 					/* normal */
 					color1 = (color & 0xf0) >> 4;
 					color2 = (color & 0x0f) >> 0;
 				}
 
-				if (hyhoo_clut[color1] != 0xff)
-				{
+				if (hyhoo_clut[color1] != 0xff) {
 					/*
 					 * src xxxxxxxx_bbgggrrr
 					 * dst bbxxxggg_xxrrrxxx
@@ -290,8 +259,7 @@ void hyhoo_gfxdraw(void)
 					update_pixel(dx1, dy);
 				}
 
-				if (hyhoo_clut[color2] != 0xff)
-				{
+				if (hyhoo_clut[color2] != 0xff) {
 					/*
 					 * src xxxxxxxx_bbgggrrr
 					 * dst bbxxxggg_xxrrrxxx
@@ -314,7 +282,7 @@ void hyhoo_gfxdraw(void)
 	timer_set((double)nb1413m3_busyctr * TIME_IN_NSEC(2500), 0, blitter_timer_callback);
 }
 
-VIDEO_START( hyhoo )
+VIDEO_START(hyhoo)
 {
 	hyhoo_tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	hyhoo_videoram = auto_malloc(Machine->drv->screen_width * Machine->drv->screen_height * sizeof(UINT16));
@@ -324,29 +292,24 @@ VIDEO_START( hyhoo )
 	return 0;
 }
 
-VIDEO_UPDATE( hyhoo )
+VIDEO_UPDATE(hyhoo)
 {
 	int x, y;
 
-	if (get_vh_global_attribute_changed() || hyhoo_screen_refresh)
-	{
+	if (get_vh_global_attribute_changed() || hyhoo_screen_refresh) {
 		hyhoo_screen_refresh = 0;
 
-		for (y = 0; y < Machine->drv->screen_height; y++)
-		{
-			for (x = 0; x < Machine->drv->screen_width; x++)
-			{
+		for (y = 0; y < Machine->drv->screen_height; y++) {
+			for (x = 0; x < Machine->drv->screen_width; x++) {
 				update_pixel(x, y);
 			}
 		}
 	}
 
-	if (hyhoo_dispflag)
-	{
+	if (hyhoo_dispflag) {
 		copyscrollbitmap(bitmap, hyhoo_tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
-	}
-	else
-	{
+	} else {
 		fillbitmap(bitmap, Machine->pens[0x0000], 0);
 	}
 }
+

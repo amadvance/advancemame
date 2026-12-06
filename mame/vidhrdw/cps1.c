@@ -179,15 +179,14 @@
 #define CPS1_DUMP_VIDEO 0
 
 /* Game specific data */
-struct CPS1config
-{
-	const char *name;             /* game driver name */
+struct CPS1config {
+	const char* name; /* game driver name */
 
 	/* Some games interrogate a couple of registers on bootup. */
 	/* These are CPS1 board B self test checks. They wander from game to */
 	/* game. */
-	int cpsb_addr;        /* CPS board B test register address */
-	int cpsb_value;       /* CPS board B test register expected value */
+	int cpsb_addr; /* CPS board B test register address */
+	int cpsb_value; /* CPS board B test register expected value */
 
 	/* some games use as a protection check the ability to do 16-bit multiplies */
 	/* with a 32-bit result, by writing the factors to two ports and reading the */
@@ -200,7 +199,7 @@ struct CPS1config
 
 	int layer_control;
 	int priority[4];
-	int control_reg;  /* Control register? seems to be always 0x3f */
+	int control_reg; /* Control register? seems to be always 0x3f */
 
 	/* ideally, the layer enable masks should consist of only one bit, */
 	/* but in many cases it is unknown which bit is which. */
@@ -216,215 +215,214 @@ struct CPS1config
 	const int start_scroll3;
 	const int end_scroll3;
 
-	int kludge;  /* Ghouls n Ghosts sprite kludge */
+	int kludge; /* Ghouls n Ghosts sprite kludge */
 };
 
-struct CPS1config *cps1_game_config;
+struct CPS1config* cps1_game_config;
 
 /* CPSB ID    multiply protection  ctrl     priority masks   unknwn     layer enable masks */
-#define CPS_B_01 0x00,0x0000, 0,0,0,0, /* n/a */   0x66,{0x68,0x6a,0x6c,0x6e},0x70, {0x02,0x04,0x08,0x30,0x30}
-#define CPS_B_02 0x60,0x0002, 0,0,0,0, /* n/a */   0x6c,{0x6a,0x68,0x66,0x64},0x62, {0x02,0x04,0x08,0x00,0x00}
-#define CPS_B_03 0x00,0x0000, 0,0,0,0, /* n/a */   0x70,{0x6e,0x6c,0x6a,0x68},0x66, {0x20,0x10,0x08,0x00,0x00}
-#define CPS_B_04 0x60,0x0004, 0,0,0,0, /* n/a */   0x6e,{0x66,0x70,0x68,0x72},0x6a, {0x02,0x0c,0x0c,0x00,0x00}
-#define CPS_B_05 0x60,0x0005, 0,0,0,0, /* n/a */   0x68,{0x6a,0x6c,0x6e,0x70},0x72, {0x02,0x08,0x20,0x14,0x14}
-#define CPS_B_11 0x72,0x0401, 0,0,0,0, /* n/a */   0x66,{0x68,0x6a,0x6c,0x6e},0x70, {0x08,0x10,0x20,0x00,0x00}
-#define CPS_B_12 0x60,0x0402, 0,0,0,0, /* n/a */   0x6c,{0x6a,0x68,0x66,0x64},0x62, {0x02,0x04,0x08,0x00,0x00}
-#define CPS_B_13 0x6e,0x0403, 0,0,0,0, /* n/a */   0x62,{0x64,0x66,0x68,0x6a},0x6c, {0x20,0x02,0x04,0x00,0x00}
-#define CPS_B_14 0x5e,0x0404, 0,0,0,0, /* n/a */   0x52,{0x54,0x56,0x58,0x5a},0x5c, {0x08,0x20,0x10,0x00,0x00}
-#define CPS_B_15 0x4e,0x0405, 0,0,0,0, /* n/a */   0x42,{0x44,0x46,0x48,0x4a},0x4c, {0x04,0x02,0x20,0x00,0x00}
-#define CPS_B_16 0x40,0x0406, 0,0,0,0, /* n/a */   0x4c,{0x4a,0x48,0x46,0x44},0x42, {0x10,0x0a,0x0a,0x00,0x00}
-#define CPS_B_17 0x48,0x0407, 0,0,0,0, /* n/a */   0x54,{0x52,0x50,0x4e,0x4c},0x4a, {0x08,0x10,0x02,0x00,0x00}
-#define CPS_B_18 0xd0,0x0408, 0,0,0,0, /* n/a */   0xdc,{0xda,0xd8,0xd6,0xd4},0xd2, {0x10,0x08,0x02,0x00,0x00}
-#define NOBATTRY 0x00,0x0000, 0x40,0x42,0x44,0x46, 0x66,{0x68,0x6a,0x6c,0x6e},0x70, {0x02,0x04,0x08,0x30,0x30}	/* pang3 sets layer enable to 0x26 on startup */
-#define BATTRY_1 0x72,0x0800, 0x4e,0x4c,0x4a,0x48, 0x68,{0x66,0x64,0x62,0x60},0x70, {0x20,0x04,0x08,0x12,0x12}
-#define BATTRY_2 0x00,0x0000, 0x5e,0x5c,0x5a,0x58, 0x60,{0x6e,0x6c,0x6a,0x68},0x70, {0x30,0x08,0x30,0x00,0x00}
-#define BATTRY_3 0x00,0x0000, 0x46,0x44,0x42,0x40, 0x60,{0x6e,0x6c,0x6a,0x68},0x70, {0x20,0x12,0x12,0x00,0x00}
-#define BATTRY_4 0x00,0x0000, 0x46,0x44,0x42,0x40, 0x68,{0x66,0x64,0x62,0x60},0x70, {0x20,0x10,0x02,0x00,0x00}
-#define BATTRY_5 0x00,0x0000, 0x4e,0x4c,0x4a,0x48, 0x60,{0x6e,0x6c,0x6a,0x68},0x70, {0x20,0x06,0x06,0x00,0x00}
-#define BATTRY_6 0x00,0x0000, 0x00,0x00,0x00,0x00, 0x60,{0x6e,0x6c,0x6a,0x68},0x70, {0x20,0x14,0x14,0x00,0x00}
-#define BATTRY_7 0x00,0x0000, 0x00,0x00,0x00,0x00, 0x6c,{0x00,0x00,0x00,0x00},0x52, {0x14,0x02,0x14,0x00,0x00}
-#define QSOUND_1 0x00,0x0000, 0x00,0x00,0x00,0x00, 0x62,{0x64,0x66,0x68,0x6a},0x6c, {0x10,0x08,0x04,0x00,0x00}
-#define QSOUND_2 0x00,0x0000, 0x00,0x00,0x00,0x00, 0x4a,{0x4c,0x4e,0x40,0x42},0x44, {0x16,0x16,0x16,0x00,0x00}
-#define QSOUND_3 0x4e,0x0c00, 0x00,0x00,0x00,0x00, 0x52,{0x54,0x56,0x48,0x4a},0x4c, {0x04,0x02,0x20,0x00,0x00}
-#define QSOUND_4 0x6e,0x0c01, 0x00,0x00,0x00,0x00, 0x56,{0x40,0x42,0x68,0x6a},0x6c, {0x04,0x08,0x10,0x00,0x00}
-#define QSOUND_5 0x5e,0x0c02, 0x00,0x00,0x00,0x00, 0x6a,{0x6c,0x6e,0x70,0x72},0x5c, {0x04,0x08,0x10,0x00,0x00}
-#define HACK_B_1 0x00,0x0000, 0x00,0x00,0x00,0x00, 0x54,{0x52,0x50,0x4e,0x4c},0x5c, {0xff,0xff,0xff,0x00,0x00}
+#define CPS_B_01 0x00, 0x0000, 0, 0, 0, 0, /* n/a */ 0x66, { 0x68, 0x6a, 0x6c, 0x6e }, 0x70, { 0x02, 0x04, 0x08, 0x30, 0x30 }
+#define CPS_B_02 0x60, 0x0002, 0, 0, 0, 0, /* n/a */ 0x6c, { 0x6a, 0x68, 0x66, 0x64 }, 0x62, { 0x02, 0x04, 0x08, 0x00, 0x00 }
+#define CPS_B_03 0x00, 0x0000, 0, 0, 0, 0, /* n/a */ 0x70, { 0x6e, 0x6c, 0x6a, 0x68 }, 0x66, { 0x20, 0x10, 0x08, 0x00, 0x00 }
+#define CPS_B_04 0x60, 0x0004, 0, 0, 0, 0, /* n/a */ 0x6e, { 0x66, 0x70, 0x68, 0x72 }, 0x6a, { 0x02, 0x0c, 0x0c, 0x00, 0x00 }
+#define CPS_B_05 0x60, 0x0005, 0, 0, 0, 0, /* n/a */ 0x68, { 0x6a, 0x6c, 0x6e, 0x70 }, 0x72, { 0x02, 0x08, 0x20, 0x14, 0x14 }
+#define CPS_B_11 0x72, 0x0401, 0, 0, 0, 0, /* n/a */ 0x66, { 0x68, 0x6a, 0x6c, 0x6e }, 0x70, { 0x08, 0x10, 0x20, 0x00, 0x00 }
+#define CPS_B_12 0x60, 0x0402, 0, 0, 0, 0, /* n/a */ 0x6c, { 0x6a, 0x68, 0x66, 0x64 }, 0x62, { 0x02, 0x04, 0x08, 0x00, 0x00 }
+#define CPS_B_13 0x6e, 0x0403, 0, 0, 0, 0, /* n/a */ 0x62, { 0x64, 0x66, 0x68, 0x6a }, 0x6c, { 0x20, 0x02, 0x04, 0x00, 0x00 }
+#define CPS_B_14 0x5e, 0x0404, 0, 0, 0, 0, /* n/a */ 0x52, { 0x54, 0x56, 0x58, 0x5a }, 0x5c, { 0x08, 0x20, 0x10, 0x00, 0x00 }
+#define CPS_B_15 0x4e, 0x0405, 0, 0, 0, 0, /* n/a */ 0x42, { 0x44, 0x46, 0x48, 0x4a }, 0x4c, { 0x04, 0x02, 0x20, 0x00, 0x00 }
+#define CPS_B_16 0x40, 0x0406, 0, 0, 0, 0, /* n/a */ 0x4c, { 0x4a, 0x48, 0x46, 0x44 }, 0x42, { 0x10, 0x0a, 0x0a, 0x00, 0x00 }
+#define CPS_B_17 0x48, 0x0407, 0, 0, 0, 0, /* n/a */ 0x54, { 0x52, 0x50, 0x4e, 0x4c }, 0x4a, { 0x08, 0x10, 0x02, 0x00, 0x00 }
+#define CPS_B_18 0xd0, 0x0408, 0, 0, 0, 0, /* n/a */ 0xdc, { 0xda, 0xd8, 0xd6, 0xd4 }, 0xd2, { 0x10, 0x08, 0x02, 0x00, 0x00 }
+#define NOBATTRY 0x00, 0x0000, 0x40, 0x42, 0x44, 0x46, 0x66, { 0x68, 0x6a, 0x6c, 0x6e }, 0x70, { 0x02, 0x04, 0x08, 0x30, 0x30 } /* pang3 sets layer enable to 0x26 on startup */
+#define BATTRY_1 0x72, 0x0800, 0x4e, 0x4c, 0x4a, 0x48, 0x68, { 0x66, 0x64, 0x62, 0x60 }, 0x70, { 0x20, 0x04, 0x08, 0x12, 0x12 }
+#define BATTRY_2 0x00, 0x0000, 0x5e, 0x5c, 0x5a, 0x58, 0x60, { 0x6e, 0x6c, 0x6a, 0x68 }, 0x70, { 0x30, 0x08, 0x30, 0x00, 0x00 }
+#define BATTRY_3 0x00, 0x0000, 0x46, 0x44, 0x42, 0x40, 0x60, { 0x6e, 0x6c, 0x6a, 0x68 }, 0x70, { 0x20, 0x12, 0x12, 0x00, 0x00 }
+#define BATTRY_4 0x00, 0x0000, 0x46, 0x44, 0x42, 0x40, 0x68, { 0x66, 0x64, 0x62, 0x60 }, 0x70, { 0x20, 0x10, 0x02, 0x00, 0x00 }
+#define BATTRY_5 0x00, 0x0000, 0x4e, 0x4c, 0x4a, 0x48, 0x60, { 0x6e, 0x6c, 0x6a, 0x68 }, 0x70, { 0x20, 0x06, 0x06, 0x00, 0x00 }
+#define BATTRY_6 0x00, 0x0000, 0x00, 0x00, 0x00, 0x00, 0x60, { 0x6e, 0x6c, 0x6a, 0x68 }, 0x70, { 0x20, 0x14, 0x14, 0x00, 0x00 }
+#define BATTRY_7 0x00, 0x0000, 0x00, 0x00, 0x00, 0x00, 0x6c, { 0x00, 0x00, 0x00, 0x00 }, 0x52, { 0x14, 0x02, 0x14, 0x00, 0x00 }
+#define QSOUND_1 0x00, 0x0000, 0x00, 0x00, 0x00, 0x00, 0x62, { 0x64, 0x66, 0x68, 0x6a }, 0x6c, { 0x10, 0x08, 0x04, 0x00, 0x00 }
+#define QSOUND_2 0x00, 0x0000, 0x00, 0x00, 0x00, 0x00, 0x4a, { 0x4c, 0x4e, 0x40, 0x42 }, 0x44, { 0x16, 0x16, 0x16, 0x00, 0x00 }
+#define QSOUND_3 0x4e, 0x0c00, 0x00, 0x00, 0x00, 0x00, 0x52, { 0x54, 0x56, 0x48, 0x4a }, 0x4c, { 0x04, 0x02, 0x20, 0x00, 0x00 }
+#define QSOUND_4 0x6e, 0x0c01, 0x00, 0x00, 0x00, 0x00, 0x56, { 0x40, 0x42, 0x68, 0x6a }, 0x6c, { 0x04, 0x08, 0x10, 0x00, 0x00 }
+#define QSOUND_5 0x5e, 0x0c02, 0x00, 0x00, 0x00, 0x00, 0x6a, { 0x6c, 0x6e, 0x70, 0x72 }, 0x5c, { 0x04, 0x08, 0x10, 0x00, 0x00 }
+#define HACK_B_1 0x00, 0x0000, 0x00, 0x00, 0x00, 0x00, 0x54, { 0x52, 0x50, 0x4e, 0x4c }, 0x5c, { 0xff, 0xff, 0xff, 0x00, 0x00 }
 
-
-static struct CPS1config cps1_config_table[]=
+static struct CPS1config cps1_config_table[] =
 {
 	/* name       CPSB    banks        tile limits            kludge */
-	{"forgottn",CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 7 },
-	{"lostwrld",CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 7 },
-	{"ghouls",  CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 1 },
-	{"ghoulsu", CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 1 },
-	{"daimakai",CPS_B_01, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 1 },
-	{"strider", CPS_B_01, 1,0,1, 0x0000,0xffff,0x0000,0xffff },
-	{"stridrua",CPS_B_01, 1,0,1, 0x0000,0xffff,0x0000,0xffff },
-	{"striderj",CPS_B_01, 1,0,1, 0x0000,0xffff,0x0000,0xffff },
-	{"stridrja",CPS_B_01, 1,0,1, 0x0000,0xffff,0x0000,0xffff },
-	{"dynwar",  CPS_B_02, 0,1,1, 0x0000,0xffff,0x0000,0xffff },
-	{"dynwarj", CPS_B_02, 0,1,1, 0x0000,0xffff,0x0000,0xffff },
-	{"willow",  CPS_B_03, 0,1,0, 0x0000,0xffff,0x0000,0xffff },
-	{"willowj", CPS_B_03, 0,1,0, 0x0000,0xffff,0x0000,0xffff },
-	{"willowje",CPS_B_03, 0,1,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ffight",  CPS_B_04, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
-	{"ffightu", CPS_B_01, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
-	{"ffightua",CPS_B_05, 0,0,0, 0x0001,0xffff,0x0001,0xffff }, /* I think */
-	{"ffightj", CPS_B_04, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
-	{"ffightj1",CPS_B_02, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
-	{"ffightae",NOBATTRY, 0,0,0, 0x0001,0xffff,0x0001,0xffff },
-	{"1941",    CPS_B_05, 0,0,0, 0x0000,0xffff,0x0400,0x07ff },
-	{"1941j",   CPS_B_05, 0,0,0, 0x0000,0xffff,0x0400,0x07ff },
-	{"unsquad", CPS_B_11, 0,0,0, 0x0000,0xffff,0x0001,0xffff },	/* CPSB ID not checked, but it's the same as sf2eg */
-	{"area88",  CPS_B_11, 0,0,0, 0x0000,0xffff,0x0001,0xffff },	/* CPSB ID not checked, but it's the same as sf2eg */
-	{"mercs",   CPS_B_12, 0,0,0, 0x0600,0x5bff,0x0700,0x17ff, 4 },	/* (uses port 74) */
-	{"mercsu",  CPS_B_12, 0,0,0, 0x0600,0x5bff,0x0700,0x17ff, 4 },	/* (uses port 74) */
-	{"mercsua", CPS_B_12, 0,0,0, 0x0600,0x5bff,0x0700,0x17ff, 4 },	/* (uses port 74) */
-	{"mercsj",  CPS_B_12, 0,0,0, 0x0600,0x5bff,0x0700,0x17ff, 4 },	/* (uses port 74) */
-	{"msword",  CPS_B_13, 0,0,0, 0x2800,0x37ff,0x0000,0xffff, 3 },	/* CPSB ID not checked, but it's the same as sf2j */
-	{"mswordr1",CPS_B_13, 0,0,0, 0x2800,0x37ff,0x0000,0xffff, 3 },	/* CPSB ID not checked, but it's the same as sf2j */
-	{"mswordu", CPS_B_13, 0,0,0, 0x2800,0x37ff,0x0000,0xffff, 3 },	/* CPSB ID not checked, but it's the same as sf2j */
-	{"mswordj", CPS_B_13, 0,0,0, 0x2800,0x37ff,0x0000,0xffff, 3 },	/* CPSB ID not checked, but it's the same as sf2j */
-	{"mtwins",  CPS_B_14, 0,0,0, 0x0000,0x3fff,0x0e00,0xffff },
-	{"chikij",  CPS_B_14, 0,0,0, 0x0000,0x3fff,0x0e00,0xffff },
-	{"nemo",    CPS_B_15, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"nemoj",   CPS_B_15, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"cawing",  CPS_B_16, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"cawingr1",CPS_B_16, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"cawingu", CPS_B_16, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"cawingj", CPS_B_16, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2",     CPS_B_11, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2eb",   CPS_B_17, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2ua",   CPS_B_17, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2ub",   CPS_B_17, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2ud",   CPS_B_05, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2ue",   CPS_B_18, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2uf",   CPS_B_15, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2ui",   CPS_B_14, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2uk",   CPS_B_17, 2,2,2, 0x0000,0xffff,0x0000,0xffff }, /* check CPS_B */
-	{"sf2j",    CPS_B_13, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2ja",   CPS_B_17, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2jc",   CPS_B_12, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
+	{ "forgottn", CPS_B_01, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 7 },
+	{ "lostwrld", CPS_B_01, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 7 },
+	{ "ghouls", CPS_B_01, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 1 },
+	{ "ghoulsu", CPS_B_01, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 1 },
+	{ "daimakai", CPS_B_01, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 1 },
+	{ "strider", CPS_B_01, 1, 0, 1, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "stridrua", CPS_B_01, 1, 0, 1, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "striderj", CPS_B_01, 1, 0, 1, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "stridrja", CPS_B_01, 1, 0, 1, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "dynwar", CPS_B_02, 0, 1, 1, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "dynwarj", CPS_B_02, 0, 1, 1, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "willow", CPS_B_03, 0, 1, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "willowj", CPS_B_03, 0, 1, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "willowje", CPS_B_03, 0, 1, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ffight", CPS_B_04, 0, 0, 0, 0x0001, 0xffff, 0x0001, 0xffff },
+	{ "ffightu", CPS_B_01, 0, 0, 0, 0x0001, 0xffff, 0x0001, 0xffff },
+	{ "ffightua", CPS_B_05, 0, 0, 0, 0x0001, 0xffff, 0x0001, 0xffff }, /* I think */
+	{ "ffightj", CPS_B_04, 0, 0, 0, 0x0001, 0xffff, 0x0001, 0xffff },
+	{ "ffightj1", CPS_B_02, 0, 0, 0, 0x0001, 0xffff, 0x0001, 0xffff },
+	{ "ffightae", NOBATTRY, 0, 0, 0, 0x0001, 0xffff, 0x0001, 0xffff },
+	{ "1941", CPS_B_05, 0, 0, 0, 0x0000, 0xffff, 0x0400, 0x07ff },
+	{ "1941j", CPS_B_05, 0, 0, 0, 0x0000, 0xffff, 0x0400, 0x07ff },
+	{ "unsquad", CPS_B_11, 0, 0, 0, 0x0000, 0xffff, 0x0001, 0xffff }, /* CPSB ID not checked, but it's the same as sf2eg */
+	{ "area88", CPS_B_11, 0, 0, 0, 0x0000, 0xffff, 0x0001, 0xffff }, /* CPSB ID not checked, but it's the same as sf2eg */
+	{ "mercs", CPS_B_12, 0, 0, 0, 0x0600, 0x5bff, 0x0700, 0x17ff, 4 }, /* (uses port 74) */
+	{ "mercsu", CPS_B_12, 0, 0, 0, 0x0600, 0x5bff, 0x0700, 0x17ff, 4 }, /* (uses port 74) */
+	{ "mercsua", CPS_B_12, 0, 0, 0, 0x0600, 0x5bff, 0x0700, 0x17ff, 4 }, /* (uses port 74) */
+	{ "mercsj", CPS_B_12, 0, 0, 0, 0x0600, 0x5bff, 0x0700, 0x17ff, 4 }, /* (uses port 74) */
+	{ "msword", CPS_B_13, 0, 0, 0, 0x2800, 0x37ff, 0x0000, 0xffff, 3 }, /* CPSB ID not checked, but it's the same as sf2j */
+	{ "mswordr1", CPS_B_13, 0, 0, 0, 0x2800, 0x37ff, 0x0000, 0xffff, 3 }, /* CPSB ID not checked, but it's the same as sf2j */
+	{ "mswordu", CPS_B_13, 0, 0, 0, 0x2800, 0x37ff, 0x0000, 0xffff, 3 }, /* CPSB ID not checked, but it's the same as sf2j */
+	{ "mswordj", CPS_B_13, 0, 0, 0, 0x2800, 0x37ff, 0x0000, 0xffff, 3 }, /* CPSB ID not checked, but it's the same as sf2j */
+	{ "mtwins", CPS_B_14, 0, 0, 0, 0x0000, 0x3fff, 0x0e00, 0xffff },
+	{ "chikij", CPS_B_14, 0, 0, 0, 0x0000, 0x3fff, 0x0e00, 0xffff },
+	{ "nemo", CPS_B_15, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "nemoj", CPS_B_15, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "cawing", CPS_B_16, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "cawingr1", CPS_B_16, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "cawingu", CPS_B_16, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "cawingj", CPS_B_16, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2", CPS_B_11, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2eb", CPS_B_17, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2ua", CPS_B_17, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2ub", CPS_B_17, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2ud", CPS_B_05, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2ue", CPS_B_18, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2uf", CPS_B_15, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2ui", CPS_B_14, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2uk", CPS_B_17, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff }, /* check CPS_B */
+	{ "sf2j", CPS_B_13, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2ja", CPS_B_17, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2jc", CPS_B_12, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
 	/* from here onwards the CPS-B board has suicide battery and multiply protection */
-	{"3wonders",BATTRY_1, 0,1,0, 0x0000,0xffff,0x0000,0xffff, 2 },
-	{"3wonderu",BATTRY_1, 0,1,0, 0x0000,0xffff,0x0000,0xffff, 2 },
-	{"wonder3", BATTRY_1, 0,1,0, 0x0000,0xffff,0x0000,0xffff, 2 },
-	{"kod",     BATTRY_2, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"kodu",    BATTRY_2, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"kodj",    BATTRY_2, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"kodb",    BATTRY_2, 0,0,0, 0x0000,0xffff,0x0000,0xffff },	/* bootleg, doesn't use multiply protection */
-	{"captcomm",BATTRY_3, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"captcomu",BATTRY_3, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"captcomj",BATTRY_3, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"knights", BATTRY_4, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 3 },
-	{"knightsu",BATTRY_4, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 3 },
-	{"knightsj",BATTRY_4, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 3 },
-	{"sf2ce",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2mix",  NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2ceua", NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2ceub", NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2ceuc", NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2cej",  NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2rb",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2rb2",  NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2red",  NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2v004", NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2accp2",NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2m1",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2m2",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2m3",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2m4",   HACK_B_1, 2,2,2, 0x0000,0xffff,0x0000,0xffff, 10 },
-	{"sf2m5",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff, 10 },
-	{"sf2m6",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff, 10 },
-	{"sf2m7",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff, 10 },
-	{"sf2yyc",  NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff, 10 },
-	{"sf2koryu",NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff, 10 },
-	{"varth",   CPS_B_04, 0,0,0, 0x0000,0xffff,0x0c00,0x0fff },	/* CPSB test has been patched out (60=0008) */
-	{"varthr1", CPS_B_04, 0,0,0, 0x0000,0xffff,0x0c00,0x0fff },	/* CPSB test has been patched out (60=0008) */
-	{"varthu",  CPS_B_04, 0,0,0, 0x0000,0xffff,0x0c00,0x0fff },	/* CPSB test has been patched out (60=0008) */
-	{"varthj",  BATTRY_5, 0,0,0, 0x0000,0xffff,0x0c00,0x0fff },	/* CPSB test has been patched out (72=0001) */
-	{"cworld2j",BATTRY_6, 0,0,0, 0x0000,0xffff,0x0000,0xffff },	/* The 0x76 priority values are incorrect values */
-	{"wof",     NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },	/* bootleg? */
-	{"wofa",    NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },	/* bootleg? */
-	{"wofu",    QSOUND_1, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"wofj",    QSOUND_1, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"dino",    QSOUND_2, 0,0,0, 0x0000,0xffff,0x0000,0xffff },	/* layer enable never used */
-	{"dinou",   QSOUND_2, 0,0,0, 0x0000,0xffff,0x0000,0xffff },	/* layer enable never used */
-	{"dinoj",   QSOUND_2, 0,0,0, 0x0000,0xffff,0x0000,0xffff },	/* layer enable never used */
-	{"punisher",QSOUND_3, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"punishru",QSOUND_3, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"punishrj",QSOUND_3, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"slammast",QSOUND_4, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"slammasu",QSOUND_4, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"mbomberj",QSOUND_4, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"mbombrd", QSOUND_5, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"mbombrdj",QSOUND_5, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2hf",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2t",    NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"sf2tj",   NOBATTRY, 2,2,2, 0x0000,0xffff,0x0000,0xffff },
-	{"qad",     BATTRY_7, 0,0,0, 0x0000,0xffff,0x0000,0xffff },	/* TODO: layer enable */
-	{"qadj",    NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"qtono2j", NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"megaman", NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"rockmanj",NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"pnickj",  NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"pang3",   NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 5 },	/* EEPROM port is among the CPS registers */
-	{"pang3j",  NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff, 5 },	/* EEPROM port is among the CPS registers */
-	{"gulunpa", NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ganbare", NOBATTRY, 0,0,0, 0x4000,0x5fff,0x1800,0x1fff },
-	{"mpumpkin",NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	#ifdef MESS
-	{"sfzch",   NOBATTRY, 0,0,0, 0x0000,0xffff,0x0000,0xffff },
-	#endif
+	{ "3wonders", BATTRY_1, 0, 1, 0, 0x0000, 0xffff, 0x0000, 0xffff, 2 },
+	{ "3wonderu", BATTRY_1, 0, 1, 0, 0x0000, 0xffff, 0x0000, 0xffff, 2 },
+	{ "wonder3", BATTRY_1, 0, 1, 0, 0x0000, 0xffff, 0x0000, 0xffff, 2 },
+	{ "kod", BATTRY_2, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "kodu", BATTRY_2, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "kodj", BATTRY_2, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "kodb", BATTRY_2, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff }, /* bootleg, doesn't use multiply protection */
+	{ "captcomm", BATTRY_3, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "captcomu", BATTRY_3, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "captcomj", BATTRY_3, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "knights", BATTRY_4, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 3 },
+	{ "knightsu", BATTRY_4, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 3 },
+	{ "knightsj", BATTRY_4, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 3 },
+	{ "sf2ce", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2mix", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2ceua", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2ceub", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2ceuc", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2cej", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2rb", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2rb2", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2red", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2v004", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2accp2", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2m1", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2m2", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2m3", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2m4", HACK_B_1, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff, 10 },
+	{ "sf2m5", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff, 10 },
+	{ "sf2m6", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff, 10 },
+	{ "sf2m7", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff, 10 },
+	{ "sf2yyc", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff, 10 },
+	{ "sf2koryu", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff, 10 },
+	{ "varth", CPS_B_04, 0, 0, 0, 0x0000, 0xffff, 0x0c00, 0x0fff }, /* CPSB test has been patched out (60=0008) */
+	{ "varthr1", CPS_B_04, 0, 0, 0, 0x0000, 0xffff, 0x0c00, 0x0fff }, /* CPSB test has been patched out (60=0008) */
+	{ "varthu", CPS_B_04, 0, 0, 0, 0x0000, 0xffff, 0x0c00, 0x0fff }, /* CPSB test has been patched out (60=0008) */
+	{ "varthj", BATTRY_5, 0, 0, 0, 0x0000, 0xffff, 0x0c00, 0x0fff }, /* CPSB test has been patched out (72=0001) */
+	{ "cworld2j", BATTRY_6, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff }, /* The 0x76 priority values are incorrect values */
+	{ "wof", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff }, /* bootleg? */
+	{ "wofa", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff }, /* bootleg? */
+	{ "wofu", QSOUND_1, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "wofj", QSOUND_1, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "dino", QSOUND_2, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff }, /* layer enable never used */
+	{ "dinou", QSOUND_2, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff }, /* layer enable never used */
+	{ "dinoj", QSOUND_2, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff }, /* layer enable never used */
+	{ "punisher", QSOUND_3, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "punishru", QSOUND_3, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "punishrj", QSOUND_3, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "slammast", QSOUND_4, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "slammasu", QSOUND_4, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "mbomberj", QSOUND_4, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "mbombrd", QSOUND_5, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "mbombrdj", QSOUND_5, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2hf", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2t", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "sf2tj", NOBATTRY, 2, 2, 2, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "qad", BATTRY_7, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff }, /* TODO: layer enable */
+	{ "qadj", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "qtono2j", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "megaman", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "rockmanj", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "pnickj", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "pang3", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 5 }, /* EEPROM port is among the CPS registers */
+	{ "pang3j", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff, 5 }, /* EEPROM port is among the CPS registers */
+	{ "gulunpa", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ganbare", NOBATTRY, 0, 0, 0, 0x4000, 0x5fff, 0x1800, 0x1fff },
+	{ "mpumpkin", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+#ifdef MESS
+	{ "sfzch", NOBATTRY, 0, 0, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+#endif
 
-    /* CPS2 games */
-	{"cps2",    NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2",    NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2r1",  NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2u",   NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2us2", NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2a",   NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2ar1", NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2j",   NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2jr1", NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2jr2", NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2h",   NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2tb",  NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2tbr1",NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2tbu", NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2tbj", NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2tbj1",NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2tba", NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },
-	{"ssf2tbh", NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff },	
-	{"ssf2t",   NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"ssf2ta",  NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"ssf2th",  NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"ssf2tu",  NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"ssf2tur1",NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"ssf2xj",  NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"ssf2xjr1",NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"ssf2xjr1r",NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"xmcota",  NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotar1",NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotau", NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotab", NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotah", NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotahr1",NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotaj", NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotaj1",NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotaj2",NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotaj3",NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotajr",NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotaa", NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotaar1",NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"xmcotaar2",NOBATTRY, 4,4,4, 0x0000,0xffff,0x0000,0xffff, 8 },
-	{"hsf2",    NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"hsf2a",   NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"hsf2j",   NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"hsf2j1",  NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{"hsf2j2",  NOBATTRY, 4,4,0, 0x0000,0xffff,0x0000,0xffff, 9 },
-	{0}		/* End of table */
+	/* CPS2 games */
+	{ "cps2", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2r1", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2u", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2us2", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2a", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2ar1", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2j", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2jr1", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2jr2", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2h", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2tb", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2tbr1", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2tbu", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2tbj", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2tbj1", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2tba", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2tbh", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff },
+	{ "ssf2t", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "ssf2ta", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "ssf2th", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "ssf2tu", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "ssf2tur1", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "ssf2xj", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "ssf2xjr1", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "ssf2xjr1r", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "xmcota", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotar1", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotau", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotab", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotah", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotahr1", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotaj", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotaj1", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotaj2", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotaj3", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotajr", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotaa", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotaar1", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "xmcotaar2", NOBATTRY, 4, 4, 4, 0x0000, 0xffff, 0x0000, 0xffff, 8 },
+	{ "hsf2", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "hsf2a", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "hsf2j", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "hsf2j1", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ "hsf2j2", NOBATTRY, 4, 4, 0, 0x0000, 0xffff, 0x0000, 0xffff, 9 },
+	{ 0 } /* End of table */
 };
 
 static int cps_version;
@@ -434,64 +432,55 @@ int scancalls;
 
 void cps_setversion(int v)
 {
-    cps_version=v;
+	cps_version = v;
 }
 
-
-static MACHINE_RESET( cps )
+static MACHINE_RESET(cps)
 {
-	const char *gamename = Machine->gamedrv->name;
-	struct CPS1config *pCFG=&cps1_config_table[0];
+	const char* gamename = Machine->gamedrv->name;
+	struct CPS1config* pCFG = &cps1_config_table[0];
 
-	while(pCFG->name)
-	{
-		if (strcmp(pCFG->name, gamename) == 0)
-		{
+	while (pCFG->name) {
+		if (strcmp(pCFG->name, gamename) == 0) {
 			break;
 		}
 		pCFG++;
 	}
-	cps1_game_config=pCFG;
+	cps1_game_config = pCFG;
 
-    if (!cps1_game_config->name)
-    {
-        gamename="cps2";
-        pCFG=&cps1_config_table[0];
-        while(pCFG->name)
-        {
-            if (strcmp(pCFG->name, gamename) == 0)
-            {
-                break;
-            }
-            pCFG++;
-        }
-        cps1_game_config=pCFG;
-   }
-
-	if (strcmp(gamename, "sf2rb" )==0)
-	{
-		/* Patch out protection check */
-		UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
-		rom[0xe5464/2] = 0x6012;
+	if (!cps1_game_config->name) {
+		gamename = "cps2";
+		pCFG = &cps1_config_table[0];
+		while (pCFG->name) {
+			if (strcmp(pCFG->name, gamename) == 0) {
+				break;
+			}
+			pCFG++;
+		}
+		cps1_game_config = pCFG;
 	}
-	if (strcmp(gamename, "sf2rb2" )==0)
-	{
+
+	if (strcmp(gamename, "sf2rb") == 0) {
 		/* Patch out protection check */
-		UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
-		rom[0xe5332/2] = 0x6014;
+		UINT16* rom = (UINT16*)memory_region(REGION_CPU1);
+		rom[0xe5464 / 2] = 0x6012;
+	}
+	if (strcmp(gamename, "sf2rb2") == 0) {
+		/* Patch out protection check */
+		UINT16* rom = (UINT16*)memory_region(REGION_CPU1);
+		rom[0xe5332 / 2] = 0x6014;
 	}
 
 }
-
 
 int cps1_port(int offset)
 {
-	return cps1_output[offset/2];
+	return cps1_output[offset / 2];
 }
 
-INLINE UINT16 *cps1_base(int offset,int boundary)
+INLINE UINT16* cps1_base(int offset, int boundary)
 {
-	int base=cps1_port(offset)*256;
+	int base = cps1_port(offset) * 256;
 	/*
 	 * The scroll RAM must start on a 0x4000 boundary.
 	 * Some games do not do this.
@@ -500,166 +489,155 @@ INLINE UINT16 *cps1_base(int offset,int boundary)
 	 *    Muscle bomber games  - will animate garbage during gameplay
 	 * Mask out the irrelevant bits.
 	 */
-	base &= ~(boundary-1);
- 	return &cps1_gfxram[(base&0x3ffff)/2];
+	base &= ~(boundary - 1);
+	return &cps1_gfxram[(base & 0x3ffff) / 2];
 }
 
-
-
-READ16_HANDLER( cps1_output_r )
+READ16_HANDLER(cps1_output_r)
 {
 #if VERBOSE
-if (offset >= 0x18/2) logerror("PC %06x: read output port %02x\n",activecpu_get_pc(),offset*2);
+	if (offset >= 0x18 / 2) logerror("PC %06x: read output port %02x\n", activecpu_get_pc(), offset * 2);
 #endif
 
 	/* Some games interrogate a couple of registers on bootup. */
 	/* These are CPS1 board B self test checks. They wander from game to */
 	/* game. */
-	if (offset && offset == cps1_game_config->cpsb_addr/2)
+	if (offset && offset == cps1_game_config->cpsb_addr / 2)
 		return cps1_game_config->cpsb_value;
 
 	/* some games use as a protection check the ability to do 16-bit multiplies */
 	/* with a 32-bit result, by writing the factors to two ports and reading the */
 	/* result from two other ports. */
-	if (offset && offset == cps1_game_config->mult_result_lo/2)
-		return (cps1_output[cps1_game_config->mult_factor1/2] *
-				cps1_output[cps1_game_config->mult_factor2/2]) & 0xffff;
-	if (offset && offset == cps1_game_config->mult_result_hi/2)
-		return (cps1_output[cps1_game_config->mult_factor1/2] *
-				cps1_output[cps1_game_config->mult_factor2/2]) >> 16;
+	if (offset && offset == cps1_game_config->mult_result_lo / 2)
+		return (cps1_output[cps1_game_config->mult_factor1 / 2] *
+			cps1_output[cps1_game_config->mult_factor2 / 2]) & 0xffff;
+	if (offset && offset == cps1_game_config->mult_result_hi / 2)
+		return (cps1_output[cps1_game_config->mult_factor1 / 2] *
+			cps1_output[cps1_game_config->mult_factor2 / 2]) >> 16;
 
 	/* Pang 3 EEPROM interface */
-	if (cps1_game_config->kludge == 5 && offset == 0x7a/2)
-		return cps1_eeprom_port_r(0,mem_mask);
+	if (cps1_game_config->kludge == 5 && offset == 0x7a / 2)
+		return cps1_eeprom_port_r(0, mem_mask);
 
 	return cps1_output[offset];
 }
 
-WRITE16_HANDLER( cps1_output_w )
+WRITE16_HANDLER(cps1_output_w)
 {
 	/* Pang 3 EEPROM interface */
-	if (cps1_game_config->kludge == 5 && offset == 0x7a/2)
-	{
-		cps1_eeprom_port_w(0,data,mem_mask);
+	if (cps1_game_config->kludge == 5 && offset == 0x7a / 2) {
+		cps1_eeprom_port_w(0, data, mem_mask);
 		return;
 	}
 
 	data = COMBINE_DATA(&cps1_output[offset]);
 
 	/* To mark scanlines for raster effects */
-	if(offset == 0x52/2)
-	{
+	if (offset == 0x52 / 2) {
 		scanline2 = (data & 0x1ff);
 	}
-	if(offset == 0x50/2)
-	{
+	if (offset == 0x50 / 2) {
 		scanline1 = (data & 0x1ff);
 	}
 
-
 #ifdef MAME_DEBUG
-if (cps1_game_config->control_reg && offset == cps1_game_config->control_reg/2 && data != 0x3f)
-	logerror("control_reg = %04x",data);
+	if (cps1_game_config->control_reg && offset == cps1_game_config->control_reg / 2 && data != 0x3f)
+		logerror("control_reg = %04x", data);
 #endif
 #if VERBOSE
-if (offset > 0x22/2 &&
-        offset != cps1_game_config->layer_control/2 &&
-		offset != cps1_game_config->priority[0]/2 &&
-		offset != cps1_game_config->priority[1]/2 &&
-		offset != cps1_game_config->priority[2]/2 &&
-		offset != cps1_game_config->priority[3]/2 &&
-		offset != cps1_game_config->control_reg/2)
-	logerror("PC %06x: write %02x to output port %02x\n",activecpu_get_pc(),data,offset*2);
+	if (offset > 0x22 / 2 &&
+		offset != cps1_game_config->layer_control / 2 &&
+		offset != cps1_game_config->priority[0] / 2 &&
+		offset != cps1_game_config->priority[1] / 2 &&
+		offset != cps1_game_config->priority[2] / 2 &&
+		offset != cps1_game_config->priority[3] / 2 &&
+		offset != cps1_game_config->control_reg / 2)
+		logerror("PC %06x: write %02x to output port %02x\n", activecpu_get_pc(), data, offset * 2);
 
 #ifdef MAME_DEBUG
-if (offset == 0x22/2 && (data & ~0x8001) != 0x0e)
-	logerror("port 22 = %04x",data);
-if (cps1_game_config->priority[0] && offset == cps1_game_config->priority[0]/2 && data != 0x00)
-	ui_popup("priority0 %04x",data);
+	if (offset == 0x22 / 2 && (data & ~0x8001) != 0x0e)
+		logerror("port 22 = %04x", data);
+	if (cps1_game_config->priority[0] && offset == cps1_game_config->priority[0] / 2 && data != 0x00)
+		ui_popup("priority0 %04x", data);
 #endif
 #endif
 }
 
-
-
 /* Public variables */
-UINT16 *cps1_gfxram;
-UINT16 *cps1_output;
+UINT16* cps1_gfxram;
+UINT16* cps1_output;
 
 size_t cps1_gfxram_size;
 size_t cps1_output_size;
 
 /* Offset of each palette entry */
 static int palette_basecolor[6];
-#define cps1_palette_entries (32*8)  /* Number colour schemes in palette */
+#define cps1_palette_entries (32 * 8) /* Number colour schemes in palette */
 
-const int cps1_scroll_size =0x4000;	/* scroll1, scroll2, scroll3 */
-const int cps1_obj_size    =0x0800;
-const int cps1_other_size  =0x0800;
-const int cps1_palette_align=0x0800;	/* can't be larger than this, breaks ringdest & batcirc otherwise */
-const int cps1_palette_size=cps1_palette_entries*32; /* Size of palette RAM */
+const int cps1_scroll_size = 0x4000; /* scroll1, scroll2, scroll3 */
+const int cps1_obj_size = 0x0800;
+const int cps1_other_size = 0x0800;
+const int cps1_palette_align = 0x0800; /* can't be larger than this, breaks ringdest & batcirc otherwise */
+const int cps1_palette_size = cps1_palette_entries * 32; /* Size of palette RAM */
 
-static UINT16 *cps1_scroll1;
-static UINT16 *cps1_scroll2;
-static UINT16 *cps1_scroll3;
-static UINT16 *cps1_obj;
-static UINT16 *cps1_buffered_obj;
-static UINT16 *cps1_palette;
-UINT16 *cps1_other;
-static UINT16 *cps1_old_palette;
+static UINT16* cps1_scroll1;
+static UINT16* cps1_scroll2;
+static UINT16* cps1_scroll3;
+static UINT16* cps1_obj;
+static UINT16* cps1_buffered_obj;
+static UINT16* cps1_palette;
+UINT16* cps1_other;
+static UINT16* cps1_old_palette;
 
 /* Working variables */
-static int cps1_last_sprite_offset;     /* Offset of the last sprite */
-static int cps1_stars_enabled[2];          /* Layer enabled [Y/N] */
+static int cps1_last_sprite_offset; /* Offset of the last sprite */
+static int cps1_stars_enabled[2]; /* Layer enabled [Y/N] */
 
-tilemap *cps1_bg_tilemap[3];
-
+tilemap* cps1_bg_tilemap[3];
 
 int cps1_scroll1x, cps1_scroll1y;
 int cps1_scroll2x, cps1_scroll2y;
 int cps1_scroll3x, cps1_scroll3y;
 static int stars1x, stars1y, stars2x, stars2y;
 
-
 /* Output ports */
-#define CPS1_OBJ_BASE			0x00    /* Base address of objects */
-#define CPS1_SCROLL1_BASE       0x02    /* Base address of scroll 1 */
-#define CPS1_SCROLL2_BASE       0x04    /* Base address of scroll 2 */
-#define CPS1_SCROLL3_BASE       0x06    /* Base address of scroll 3 */
-#define CPS1_OTHER_BASE			0x08    /* Base address of other video */
-#define CPS1_PALETTE_BASE       0x0a    /* Base address of palette */
-#define CPS1_SCROLL1_SCROLLX    0x0c    /* Scroll 1 X */
-#define CPS1_SCROLL1_SCROLLY    0x0e    /* Scroll 1 Y */
-#define CPS1_SCROLL2_SCROLLX    0x10    /* Scroll 2 X */
-#define CPS1_SCROLL2_SCROLLY    0x12    /* Scroll 2 Y */
-#define CPS1_SCROLL3_SCROLLX    0x14    /* Scroll 3 X */
-#define CPS1_SCROLL3_SCROLLY    0x16    /* Scroll 3 Y */
-#define CPS1_STARS1_SCROLLX     0x18    /* Stars 1 X */
-#define CPS1_STARS1_SCROLLY     0x1a    /* Stars 1 Y */
-#define CPS1_STARS2_SCROLLX     0x1c    /* Stars 2 X */
-#define CPS1_STARS2_SCROLLY     0x1e    /* Stars 2 Y */
+#define CPS1_OBJ_BASE 0x00 /* Base address of objects */
+#define CPS1_SCROLL1_BASE 0x02 /* Base address of scroll 1 */
+#define CPS1_SCROLL2_BASE 0x04 /* Base address of scroll 2 */
+#define CPS1_SCROLL3_BASE 0x06 /* Base address of scroll 3 */
+#define CPS1_OTHER_BASE 0x08 /* Base address of other video */
+#define CPS1_PALETTE_BASE 0x0a /* Base address of palette */
+#define CPS1_SCROLL1_SCROLLX 0x0c /* Scroll 1 X */
+#define CPS1_SCROLL1_SCROLLY 0x0e /* Scroll 1 Y */
+#define CPS1_SCROLL2_SCROLLX 0x10 /* Scroll 2 X */
+#define CPS1_SCROLL2_SCROLLY 0x12 /* Scroll 2 Y */
+#define CPS1_SCROLL3_SCROLLX 0x14 /* Scroll 3 X */
+#define CPS1_SCROLL3_SCROLLY 0x16 /* Scroll 3 Y */
+#define CPS1_STARS1_SCROLLX 0x18 /* Stars 1 X */
+#define CPS1_STARS1_SCROLLY 0x1a /* Stars 1 Y */
+#define CPS1_STARS2_SCROLLX 0x1c /* Stars 2 X */
+#define CPS1_STARS2_SCROLLY 0x1e /* Stars 2 Y */
 
-#define CPS1_ROWSCROLL_OFFS     0x20    /* base of row scroll offsets in other RAM */
+#define CPS1_ROWSCROLL_OFFS 0x20 /* base of row scroll offsets in other RAM */
 
-#define CPS1_SCROLL2_WIDTH      0x40
-#define CPS1_SCROLL2_HEIGHT     0x40
-
+#define CPS1_SCROLL2_WIDTH 0x40
+#define CPS1_SCROLL2_HEIGHT 0x40
 
 /* CPS1 VIDEO RENDERER */
 /* first 0x4000 of gfx ROM are used, but 0x0000-0x1fff is == 0x2000-0x3fff */
 const int stars_rom_size = 0x2000;
 
 /* PSL: CPS2 support */
-const int cps2_obj_size    =0x2000;
-UINT16 *cps2_objram1,*cps2_objram2;
-UINT16 *cps2_output;
+const int cps2_obj_size = 0x2000;
+UINT16* cps2_objram1, * cps2_objram2;
+UINT16* cps2_output;
 
 size_t cps2_output_size;
-static UINT16 *cps2_buffered_obj;
-static int pri_ctrl;				/* Sprite layer priorities */
+static UINT16* cps2_buffered_obj;
+static int pri_ctrl; /* Sprite layer priorities */
 static int cps2_objram_bank;
 static int cps2_turbo;
-static int cps2_last_sprite_offset;     /* Offset of the last sprite */
+static int cps2_last_sprite_offset; /* Offset of the last sprite */
 
 /*
  * vsav2e: bits 0-2 make scroll 1-3 take their tiles from the scroll bank, the
@@ -668,7 +646,7 @@ static int cps2_last_sprite_offset;     /* Offset of the last sprite */
 static int vsav2e_scroll_bank;
 #define VSAV2E_SCROLL_BANK_START 0x4000000
 
-WRITE16_HANDLER( vsav2e_scroll_bank_w )
+WRITE16_HANDLER(vsav2e_scroll_bank_w)
 {
 	int layer;
 	if (!ACCESSING_LSB)
@@ -679,37 +657,31 @@ WRITE16_HANDLER( vsav2e_scroll_bank_w )
 	vsav2e_scroll_bank = data & 7;
 }
 
-#define CPS2_OBJ_BASE	0x00	/* Unknown (not base address of objects). Could be bass address of bank used when object swap bit set? */
-#define CPS2_OBJ_UK1	0x02	/* Unknown (nearly always 0x807d, or 0x808e when screen flipped) */
-#define CPS2_OBJ_PRI	0x04	/* Layers priorities */
-#define CPS2_OBJ_UK2	0x06	/* Unknown (usually 0x0000, 0x1101 in ssf2, 0x0001 in 19XX) */
-#define CPS2_OBJ_XOFFS	0x08	/* X offset (usually 0x0040) */
-#define CPS2_OBJ_YOFFS	0x0a	/* Y offset (always 0x0010) */
+#define CPS2_OBJ_BASE 0x00 /* Unknown (not base address of objects). Could be bass address of bank used when object swap bit set? */
+#define CPS2_OBJ_UK1 0x02 /* Unknown (nearly always 0x807d, or 0x808e when screen flipped) */
+#define CPS2_OBJ_PRI 0x04 /* Layers priorities */
+#define CPS2_OBJ_UK2 0x06 /* Unknown (usually 0x0000, 0x1101 in ssf2, 0x0001 in 19XX) */
+#define CPS2_OBJ_XOFFS 0x08 /* X offset (usually 0x0040) */
+#define CPS2_OBJ_YOFFS 0x0a /* Y offset (always 0x0010) */
 
 INLINE int cps2_port(int offset)
 {
-    return cps2_output[offset/2];
+	return cps2_output[offset / 2];
 }
-
-
-
 
 static void cps1_gfx_decode(void)
 {
-	int size=memory_region_length(REGION_GFX1);
-	int i,j,gfxsize;
-	UINT8 *cps1_gfx = memory_region(REGION_GFX1);
+	int size = memory_region_length(REGION_GFX1);
+	int i, j, gfxsize;
+	UINT8* cps1_gfx = memory_region(REGION_GFX1);
 
+	gfxsize = size / 4;
 
-	gfxsize=size/4;
-
-	for (i = 0;i < gfxsize;i++)
-	{
-		UINT32 src = cps1_gfx[4*i] + (cps1_gfx[4*i+1]<<8) + (cps1_gfx[4*i+2]<<16) + (cps1_gfx[4*i+3]<<24);
+	for (i = 0; i < gfxsize; i++) {
+		UINT32 src = cps1_gfx[4 * i] + (cps1_gfx[4 * i + 1] << 8) + (cps1_gfx[4 * i + 2] << 16) + (cps1_gfx[4 * i + 3] << 24);
 		UINT32 dwval = 0;
 
-		for (j = 0;j < 8;j++)
-		{
+		for (j = 0; j < 8; j++) {
 			int n = 0;
 			UINT32 mask = (0x80808080 >> j) & src;
 
@@ -720,135 +692,120 @@ static void cps1_gfx_decode(void)
 
 			dwval |= n << (j * 4);
 		}
-		cps1_gfx[4*i  ] = dwval>>0;
-		cps1_gfx[4*i+1] = dwval>>8;
-		cps1_gfx[4*i+2] = dwval>>16;
-		cps1_gfx[4*i+3] = dwval>>24;
+		cps1_gfx[4 * i  ] = dwval >> 0;
+		cps1_gfx[4 * i + 1] = dwval >> 8;
+		cps1_gfx[4 * i + 2] = dwval >> 16;
+		cps1_gfx[4 * i + 3] = dwval >> 24;
 	}
 }
 
-static void unshuffle(UINT64 *buf,int len)
+static void unshuffle(UINT64* buf, int len)
 {
 	int i;
 	UINT64 t;
 
 	if (len == 2) return;
 
-	assert(len % 4 == 0);   /* must not happen */
+	assert(len % 4 == 0); /* must not happen */
 
 	len /= 2;
 
-	unshuffle(buf,len);
-	unshuffle(buf + len,len);
+	unshuffle(buf, len);
+	unshuffle(buf + len, len);
 
-	for (i = 0;i < len/2;i++)
-	{
-		t = buf[len/2 + i];
-		buf[len/2 + i] = buf[len + i];
+	for (i = 0; i < len / 2; i++) {
+		t = buf[len / 2 + i];
+		buf[len / 2 + i] = buf[len + i];
 		buf[len + i] = t;
 	}
 }
 
 static void cps2_gfx_decode(void)
 {
-	const int banksize=0x200000;
-	int size=memory_region_length(REGION_GFX1);
+	const int banksize = 0x200000;
+	int size = memory_region_length(REGION_GFX1);
 	int i;
 
-	for (i = 0;i < size;i += banksize)
-		unshuffle((UINT64 *)(memory_region(REGION_GFX1) + i),banksize/8);
+	for (i = 0; i < size; i += banksize)
+		unshuffle((UINT64*)(memory_region(REGION_GFX1) + i), banksize / 8);
 
 	cps1_gfx_decode();
 }
 
-
-DRIVER_INIT( cps1 )
+DRIVER_INIT(cps1)
 {
 	cps1_gfx_decode();
 }
 
-
-DRIVER_INIT( cps2_video )
+DRIVER_INIT(cps2_video)
 {
 	cps2_gfx_decode();
 
 	scanline1 = 262;
 	scanline2 = 262;
-	scancalls = 0;	
+	scancalls = 0;
 }
 
 #if CPS1_DUMP_VIDEO
 void cps1_dump_video(void)
 {
-	FILE *fp;
-	fp=fopen("SCROLL1.DMP", "w+b");
-	if (fp)
-	{
+	FILE* fp;
+	fp = fopen("SCROLL1.DMP", "w+b");
+	if (fp) {
 		fwrite(cps1_scroll1, cps1_scroll_size, 1, fp);
 		fclose(fp);
 	}
-	fp=fopen("SCROLL2.DMP", "w+b");
-	if (fp)
-	{
+	fp = fopen("SCROLL2.DMP", "w+b");
+	if (fp) {
 		fwrite(cps1_scroll2, cps1_scroll_size, 1, fp);
 		fclose(fp);
 	}
-	fp=fopen("SCROLL3.DMP", "w+b");
-	if (fp)
-	{
+	fp = fopen("SCROLL3.DMP", "w+b");
+	if (fp) {
 		fwrite(cps1_scroll3, cps1_scroll_size, 1, fp);
 		fclose(fp);
 	}
 
-    fp=fopen("OBJ.DMP", "w+b");
-    if (fp)
-    {
-        fwrite(cps1_obj, cps1_obj_size, 1, fp);
-        fclose(fp);
-    }
-    if (cps_version == 2)
-    {
-        /* PSL: CPS2 support */
-        fp=fopen("OBJCPS2.DMP", "w+b");
-        if (fp)
-        {
-            fwrite(cps2_objram1, cps2_obj_size, 1, fp);
-            fwrite(cps2_objram2, cps2_obj_size, 1, fp);
-            fclose(fp);
-        }
-        fp=fopen("CPS2OUTP.DMP", "w+b");
-        if (fp)
-        {
-            fwrite(cps2_output, cps2_output_size, 1, fp);
-            fclose(fp);
-        }
+	fp = fopen("OBJ.DMP", "w+b");
+	if (fp) {
+		fwrite(cps1_obj, cps1_obj_size, 1, fp);
+		fclose(fp);
+	}
+	if (cps_version == 2) {
+		/* PSL: CPS2 support */
+		fp = fopen("OBJCPS2.DMP", "w+b");
+		if (fp) {
+			fwrite(cps2_objram1, cps2_obj_size, 1, fp);
+			fwrite(cps2_objram2, cps2_obj_size, 1, fp);
+			fclose(fp);
+		}
+		fp = fopen("CPS2OUTP.DMP", "w+b");
+		if (fp) {
+			fwrite(cps2_output, cps2_output_size, 1, fp);
+			fclose(fp);
+		}
 
-    }
+	}
 
-
-	fp=fopen("OTHER.DMP", "w+b");
-	if (fp)
-	{
+	fp = fopen("OTHER.DMP", "w+b");
+	if (fp) {
 		fwrite(cps1_other, cps1_other_size, 1, fp);
 		fclose(fp);
 	}
 
-	fp=fopen("PALETTE.DMP", "w+b");
-	if (fp)
-	{
+	fp = fopen("PALETTE.DMP", "w+b");
+	if (fp) {
 		fwrite(cps1_palette, cps1_palette_size, 1, fp);
 		fclose(fp);
 	}
 
-	fp=fopen("OUTPUT.DMP", "w+b");
-	if (fp)
-	{
+	fp = fopen("OUTPUT.DMP", "w+b");
+	if (fp) {
 		fwrite(cps1_output, cps1_output_size, 1, fp);
 		fclose(fp);
 	}
-	fp=fopen("VIDEO.DMP", "w+b");
-	if (fp)
-	{
+	fp = fopen("VIDEO.DMP", "w+b");
+	if (fp) {
 		fwrite(cps1_gfxram, cps1_gfxram_size, 1, fp);
 		fclose(fp);
 	}
@@ -856,147 +813,133 @@ void cps1_dump_video(void)
 }
 #endif
 
-
-void cps1_get_video_base(void )
+void cps1_get_video_base(void)
 {
 	int layercontrol, scroll1xoff, scroll2xoff, scroll3xoff;
 
 	/* Re-calculate the VIDEO RAM base */
-	if (cps1_scroll1 != cps1_base(CPS1_SCROLL1_BASE,cps1_scroll_size))
-	{
-		cps1_scroll1 = cps1_base(CPS1_SCROLL1_BASE,cps1_scroll_size);
+	if (cps1_scroll1 != cps1_base(CPS1_SCROLL1_BASE, cps1_scroll_size)) {
+		cps1_scroll1 = cps1_base(CPS1_SCROLL1_BASE, cps1_scroll_size);
 		tilemap_mark_all_tiles_dirty(cps1_bg_tilemap[0]);
 	}
-	if (cps1_scroll2 != cps1_base(CPS1_SCROLL2_BASE,cps1_scroll_size))
-	{
-		cps1_scroll2 = cps1_base(CPS1_SCROLL2_BASE,cps1_scroll_size);
+	if (cps1_scroll2 != cps1_base(CPS1_SCROLL2_BASE, cps1_scroll_size)) {
+		cps1_scroll2 = cps1_base(CPS1_SCROLL2_BASE, cps1_scroll_size);
 		tilemap_mark_all_tiles_dirty(cps1_bg_tilemap[1]);
 	}
-	if (cps1_scroll3 != cps1_base(CPS1_SCROLL3_BASE,cps1_scroll_size))
-	{
-		cps1_scroll3 = cps1_base(CPS1_SCROLL3_BASE,cps1_scroll_size);
+	if (cps1_scroll3 != cps1_base(CPS1_SCROLL3_BASE, cps1_scroll_size)) {
+		cps1_scroll3 = cps1_base(CPS1_SCROLL3_BASE, cps1_scroll_size);
 		tilemap_mark_all_tiles_dirty(cps1_bg_tilemap[2]);
 	}
 
 	/* Some of the sf2 hacks use only sprite port 0x9100 and the scroll layers are offset */
-	if (cps1_game_config->kludge == 10)
-	{
-		cps1_output[CPS1_OBJ_BASE/2] = 0x9100;
-		cps1_obj=cps1_base(CPS1_OBJ_BASE, cps1_obj_size);
+	if (cps1_game_config->kludge == 10) {
+		cps1_output[CPS1_OBJ_BASE / 2] = 0x9100;
+		cps1_obj = cps1_base(CPS1_OBJ_BASE, cps1_obj_size);
 		scroll1xoff = -0x0c;
 		scroll2xoff = -0x0e;
 		scroll3xoff = -0x10;
-	}
-	else
-	{
-		cps1_obj=cps1_base(CPS1_OBJ_BASE, cps1_obj_size);
+	} else {
+		cps1_obj = cps1_base(CPS1_OBJ_BASE, cps1_obj_size);
 		scroll1xoff = 0;
 		scroll2xoff = 0;
 		scroll3xoff = 0;
 	}
-	cps1_palette=cps1_base(CPS1_PALETTE_BASE,cps1_palette_align);
-	cps1_other=cps1_base(CPS1_OTHER_BASE,cps1_other_size);
+	cps1_palette = cps1_base(CPS1_PALETTE_BASE, cps1_palette_align);
+	cps1_other = cps1_base(CPS1_OTHER_BASE, cps1_other_size);
 
 	/* Get scroll values */
-	cps1_scroll1x=cps1_port(CPS1_SCROLL1_SCROLLX) + scroll1xoff;
-	cps1_scroll1y=cps1_port(CPS1_SCROLL1_SCROLLY);
-	cps1_scroll2x=cps1_port(CPS1_SCROLL2_SCROLLX) + scroll2xoff;
-	cps1_scroll2y=cps1_port(CPS1_SCROLL2_SCROLLY);
-	cps1_scroll3x=cps1_port(CPS1_SCROLL3_SCROLLX) + scroll3xoff;
-	cps1_scroll3y=cps1_port(CPS1_SCROLL3_SCROLLY);
-	stars1x =cps1_port(CPS1_STARS1_SCROLLX);
-	stars1y =cps1_port(CPS1_STARS1_SCROLLY);
-	stars2x =cps1_port(CPS1_STARS2_SCROLLX);
-	stars2y =cps1_port(CPS1_STARS2_SCROLLY);
+	cps1_scroll1x = cps1_port(CPS1_SCROLL1_SCROLLX) + scroll1xoff;
+	cps1_scroll1y = cps1_port(CPS1_SCROLL1_SCROLLY);
+	cps1_scroll2x = cps1_port(CPS1_SCROLL2_SCROLLX) + scroll2xoff;
+	cps1_scroll2y = cps1_port(CPS1_SCROLL2_SCROLLY);
+	cps1_scroll3x = cps1_port(CPS1_SCROLL3_SCROLLX) + scroll3xoff;
+	cps1_scroll3y = cps1_port(CPS1_SCROLL3_SCROLLY);
+	stars1x = cps1_port(CPS1_STARS1_SCROLLX);
+	stars1y = cps1_port(CPS1_STARS1_SCROLLY);
+	stars2x = cps1_port(CPS1_STARS2_SCROLLX);
+	stars2y = cps1_port(CPS1_STARS2_SCROLLY);
 
 	/* Get layer enable bits */
-	layercontrol=cps1_port(cps1_game_config->layer_control);
-	tilemap_set_enable(cps1_bg_tilemap[0],layercontrol & cps1_game_config->layer_enable_mask[0]);
-	tilemap_set_enable(cps1_bg_tilemap[1],layercontrol & cps1_game_config->layer_enable_mask[1]);
-	tilemap_set_enable(cps1_bg_tilemap[2],layercontrol & cps1_game_config->layer_enable_mask[2]);
+	layercontrol = cps1_port(cps1_game_config->layer_control);
+	tilemap_set_enable(cps1_bg_tilemap[0], layercontrol & cps1_game_config->layer_enable_mask[0]);
+	tilemap_set_enable(cps1_bg_tilemap[1], layercontrol & cps1_game_config->layer_enable_mask[1]);
+	tilemap_set_enable(cps1_bg_tilemap[2], layercontrol & cps1_game_config->layer_enable_mask[2]);
 	cps1_stars_enabled[0] = layercontrol & cps1_game_config->layer_enable_mask[3];
 	cps1_stars_enabled[1] = layercontrol & cps1_game_config->layer_enable_mask[4];
 
-
 #ifdef MAME_DEBUG
-{
-	int enablemask;
-
-
-	enablemask = 0;
-	if (cps1_game_config->layer_enable_mask[0] == cps1_game_config->layer_enable_mask[1])
-		enablemask = cps1_game_config->layer_enable_mask[0];
-	if (cps1_game_config->layer_enable_mask[0] == cps1_game_config->layer_enable_mask[2])
-		enablemask = cps1_game_config->layer_enable_mask[0];
-	if (cps1_game_config->layer_enable_mask[1] == cps1_game_config->layer_enable_mask[2])
-		enablemask = cps1_game_config->layer_enable_mask[1];
-	if (enablemask)
 	{
-		if (((layercontrol & enablemask) && (layercontrol & enablemask) != enablemask))
-			ui_popup("layer %02x",layercontrol&0xc03f);
+		int enablemask;
+
+		enablemask = 0;
+		if (cps1_game_config->layer_enable_mask[0] == cps1_game_config->layer_enable_mask[1])
+			enablemask = cps1_game_config->layer_enable_mask[0];
+		if (cps1_game_config->layer_enable_mask[0] == cps1_game_config->layer_enable_mask[2])
+			enablemask = cps1_game_config->layer_enable_mask[0];
+		if (cps1_game_config->layer_enable_mask[1] == cps1_game_config->layer_enable_mask[2])
+			enablemask = cps1_game_config->layer_enable_mask[1];
+		if (enablemask) {
+			if (((layercontrol & enablemask) && (layercontrol & enablemask) != enablemask))
+				ui_popup("layer %02x", layercontrol & 0xc03f);
+		}
 	}
-}
 #endif
 
-{
-	int enablemask;
-	enablemask = cps1_game_config->layer_enable_mask[0] | cps1_game_config->layer_enable_mask[1]
+	{
+		int enablemask;
+		enablemask = cps1_game_config->layer_enable_mask[0] | cps1_game_config->layer_enable_mask[1]
 			| cps1_game_config->layer_enable_mask[2]
 			| cps1_game_config->layer_enable_mask[3] | cps1_game_config->layer_enable_mask[4];
-	if (((layercontrol & ~enablemask) & 0xc03e) != 0)
-		ui_popup("layer %02x contact MAMEDEV",layercontrol&0xc03f);
-}
+		if (((layercontrol & ~enablemask) & 0xc03e) != 0)
+			ui_popup("layer %02x contact MAMEDEV", layercontrol & 0xc03f);
+	}
 
 }
 
-
-WRITE16_HANDLER( cps1_gfxram_w )
+WRITE16_HANDLER(cps1_gfxram_w)
 {
 	int oldword = cps1_gfxram[offset];
 	COMBINE_DATA(&cps1_gfxram[offset]);
-	if (oldword != cps1_gfxram[offset])
-	{
+	if (oldword != cps1_gfxram[offset]) {
 		int page = (offset >> 7) & 0x3c0;
 
 		if (page == (cps1_port(CPS1_SCROLL1_BASE) & 0x3c0))
-			tilemap_mark_tile_dirty(cps1_bg_tilemap[0],offset/2 & 0x0fff);
+			tilemap_mark_tile_dirty(cps1_bg_tilemap[0], offset / 2 & 0x0fff);
 		if (page == (cps1_port(CPS1_SCROLL2_BASE) & 0x3c0))
-			tilemap_mark_tile_dirty(cps1_bg_tilemap[1],offset/2 & 0x0fff);
+			tilemap_mark_tile_dirty(cps1_bg_tilemap[1], offset / 2 & 0x0fff);
 		if (page == (cps1_port(CPS1_SCROLL3_BASE) & 0x3c0))
-			tilemap_mark_tile_dirty(cps1_bg_tilemap[2],offset/2 & 0x0fff);
+			tilemap_mark_tile_dirty(cps1_bg_tilemap[2], offset / 2 & 0x0fff);
 	}
 }
-
-
 
 /**
  * Start the video hardware emulation.
  */
-static UINT32 tilemap0_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tilemap0_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	return (row & 0x1f) + ((col & 0x3f) << 5) + ((row & 0x20) << 6);
 }
 
-static UINT32 tilemap1_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tilemap1_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	return (row & 0x0f) + ((col & 0x3f) << 4) + ((row & 0x30) << 6);
 }
 
-static UINT32 tilemap2_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 tilemap2_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	return (row & 0x07) + ((col & 0x3f) << 3) + ((row & 0x38) << 6);
 }
 
-static UINT8 empty_tile[32*32/2];
+static UINT8 empty_tile[32 * 32 / 2];
 
 static void get_tile0_info(int tile_index)
 {
 	int base = cps1_game_config->bank_scroll1 * 0x08000;
-	int code = cps1_scroll1[2*tile_index];
-	int attr = cps1_scroll1[2*tile_index+1];
+	int code = cps1_scroll1[2 * tile_index];
+	int attr = cps1_scroll1[2 * tile_index + 1];
 	int gfxset;
 
 	if (vsav2e_scroll_bank & 1) base = VSAV2E_SCROLL_BANK_START / 64;
@@ -1006,47 +949,50 @@ static void get_tile0_info(int tile_index)
 	 * roms have been mixed to be reproduced (ffightua) -- it looks like each column
 	 * should alternate between the left and right side of the 16x16 tiles
 	 */
-	if (tile_index&0x20) gfxset = 1;
+	if (tile_index & 0x20) gfxset = 1;
 	else gfxset = 0;
 
 	/* knights & msword */
 	if (cps1_game_config->kludge == 3)
-		if (code == 0xf020) { gfxset = 4; code = 0; } /* use a blank tile (see startup text..) */
+		if (code == 0xf020) {
+			gfxset = 4; code = 0;
+		}/* use a blank tile (see startup text..) */
 
 	/* 0x0020 appears to never be drawn for CPS1 games (it is drawn for CPS2 games though, see gigawing '0' in score for example) */
-	if (cps_version == 1 && code == 0x0020) { gfxset = 4; code = 0; tile_info.pen_usage = 0x8000; }
+	if (cps_version == 1 && code == 0x0020) {
+		gfxset = 4; code = 0; tile_info.pen_usage = 0x8000;
+	}
 
 	SET_TILE_INFO(
-			gfxset,
-			code + base,
-			(attr & 0x1f) + palette_basecolor[1],
-			TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7));
+		gfxset,
+		code + base,
+		(attr & 0x1f) + palette_basecolor[1],
+		TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7));
 }
 
 static void get_tile1_info(int tile_index)
 {
 	int base = cps1_game_config->bank_scroll2 * 0x04000;
 	const int startcode = cps1_game_config->start_scroll2;
-	const int endcode   = cps1_game_config->end_scroll2;
-	int code = cps1_scroll2[2*tile_index];
-	int attr = cps1_scroll2[2*tile_index+1];
+	const int endcode = cps1_game_config->end_scroll2;
+	int code = cps1_scroll2[2 * tile_index];
+	int attr = cps1_scroll2[2 * tile_index + 1];
 
 	if (vsav2e_scroll_bank & 2) base = VSAV2E_SCROLL_BANK_START / 128;
 
 	SET_TILE_INFO(
-			2,
-			code + base,
-			(attr & 0x1f) + palette_basecolor[2],
-			TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7));
+		2,
+		code + base,
+		(attr & 0x1f) + palette_basecolor[2],
+		TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7));
 
 	if (code < startcode || code > endcode
-	/*
-	 * MERCS has an gap in the scroll 2 layout
-	 * (bad tiles at start of level 2)
-	 */
+	        /*
+	         * MERCS has an gap in the scroll 2 layout
+	         * (bad tiles at start of level 2)
+	         */
 		|| (cps1_game_config->kludge == 4 && (code >= 0x1e00 && code < 0x5400))
-	)
-	{
+	) {
 		tile_info.pen_data = empty_tile;
 		tile_info.pen_usage = 0x8000;
 	}
@@ -1056,56 +1002,49 @@ static void get_tile2_info(int tile_index)
 {
 	int base = cps1_game_config->bank_scroll3 * 0x1000;
 	const int startcode = cps1_game_config->start_scroll3;
-	const int endcode   = cps1_game_config->end_scroll3;
-	int code = cps1_scroll3[2*tile_index];
-	int attr = cps1_scroll3[2*tile_index+1];
+	const int endcode = cps1_game_config->end_scroll3;
+	int code = cps1_scroll3[2 * tile_index];
+	int attr = cps1_scroll3[2 * tile_index + 1];
 
 	if (vsav2e_scroll_bank & 4) base = VSAV2E_SCROLL_BANK_START / 512;
 
-	if (cps1_game_config->kludge == 2 && code < 0x0e00)
-	{
+	if (cps1_game_config->kludge == 2 && code < 0x0e00) {
 		code += 0x1000;
 	}
-	if (cps1_game_config->kludge == 8 && code >= 0x5800)
-	{
+	if (cps1_game_config->kludge == 8 && code >= 0x5800) {
 		code -= 0x4000;
 	}
-	if (cps1_game_config->kludge == 9 && code < 0x5600)
-	{
+	if (cps1_game_config->kludge == 9 && code < 0x5600) {
 		code += 0x4000;
 	}
 
 	SET_TILE_INFO(
-			3,
-			code + base,
-			(attr & 0x1f) + palette_basecolor[3],
-			TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7));
+		3,
+		code + base,
+		(attr & 0x1f) + palette_basecolor[3],
+		TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7));
 
-	if (code < startcode || code > endcode)
-	{
+	if (code < startcode || code > endcode) {
 		tile_info.pen_data = empty_tile;
 		tile_info.pen_usage = 0x8000;
 	}
 }
 
-
-
 void cps1_update_transmasks(void)
 {
 	int i;
 
-	for (i = 0;i < 4;i++)
-	{
+	for (i = 0; i < 4; i++) {
 		int mask;
 
 		/* Get transparency registers */
 		if (cps1_game_config->priority[i])
 			mask = cps1_port(cps1_game_config->priority[i]) ^ 0xffff;
-		else mask = 0xffff;	/* completely transparent if priority masks not defined (mercs, qad) */
+		else mask = 0xffff; /* completely transparent if priority masks not defined (mercs, qad) */
 
-		tilemap_set_transmask(cps1_bg_tilemap[0],i,mask,0x8000);
-		tilemap_set_transmask(cps1_bg_tilemap[1],i,mask,0x8000);
-		tilemap_set_transmask(cps1_bg_tilemap[2],i,mask,0x8000);
+		tilemap_set_transmask(cps1_bg_tilemap[0], i, mask, 0x8000);
+		tilemap_set_transmask(cps1_bg_tilemap[1], i, mask, 0x8000);
+		tilemap_set_transmask(cps1_bg_tilemap[2], i, mask, 0x8000);
 	}
 }
 
@@ -1117,121 +1056,116 @@ void cps1_create_empty_8x8_tile(void)
 	 */
 	static const gfx_layout empty_layout8x8 =
 	{
-		8,8,
+		8, 8,
 		1,
 		4,
 		{ 0, 1, 2, 3 },
-		{ 1*4, 0*4, 3*4, 2*4, 5*4, 4*4, 7*4, 6*4 },
-		{ 0*64, 1*64, 2*64, 3*64, 4*64, 5*64, 6*64, 7*64 },
-		64*8
+		{ 1 * 4, 0 * 4, 3 * 4, 2 * 4, 5 * 4, 4 * 4, 7 * 4, 6 * 4 },
+		{ 0 * 64, 1 * 64, 2 * 64, 3 * 64, 4 * 64, 5 * 64, 6 * 64, 7 * 64 },
+		64 * 8
 	};
 
 	Machine->gfx[4] = allocgfx(&empty_layout8x8);
-	decodechar(Machine->gfx[4], 0, (UINT8 *)empty_tile, &empty_layout8x8);
+	decodechar(Machine->gfx[4], 0, (UINT8*)empty_tile, &empty_layout8x8);
 	Machine->gfx[4]->total_colors = 0x100;
 
 }
 
-VIDEO_START( cps )
+VIDEO_START(cps)
 {
 	int i;
 
-    machine_reset_cps();
+	machine_reset_cps();
 
-	cps1_bg_tilemap[0] = tilemap_create(get_tile0_info,tilemap0_scan,TILEMAP_SPLIT, 8, 8,64,64);
-	cps1_bg_tilemap[1] = tilemap_create(get_tile1_info,tilemap1_scan,TILEMAP_SPLIT,16,16,64,64);
-	cps1_bg_tilemap[2] = tilemap_create(get_tile2_info,tilemap2_scan,TILEMAP_SPLIT,32,32,64,64);
+	cps1_bg_tilemap[0] = tilemap_create(get_tile0_info, tilemap0_scan, TILEMAP_SPLIT, 8, 8, 64, 64);
+	cps1_bg_tilemap[1] = tilemap_create(get_tile1_info, tilemap1_scan, TILEMAP_SPLIT, 16, 16, 64, 64);
+	cps1_bg_tilemap[2] = tilemap_create(get_tile2_info, tilemap2_scan, TILEMAP_SPLIT, 32, 32, 64, 64);
 
 	if (!cps1_bg_tilemap[0] || !cps1_bg_tilemap[1] || !cps1_bg_tilemap[2])
 		return 1;
 
 	/* front masks will change at runtime to handle sprite occluding */
 	cps1_update_transmasks();
-	memset(empty_tile,0xff,sizeof(empty_tile));
+	memset(empty_tile, 0xff, sizeof(empty_tile));
 
 	cps1_create_empty_8x8_tile();
 
-	cps1_old_palette=auto_malloc(cps1_palette_size);
+	cps1_old_palette = auto_malloc(cps1_palette_size);
 	memset(cps1_old_palette, 0x00, cps1_palette_size);
-	for (i = 0;i < cps1_palette_entries*16;i++)
-	{
-		palette_set_color(i,0,0,0);
+	for (i = 0; i < cps1_palette_entries * 16; i++) {
+		palette_set_color(i, 0, 0, 0);
 	}
 
-    cps1_buffered_obj = auto_malloc (cps1_obj_size);
-    memset(cps1_buffered_obj, 0x00, cps1_obj_size);
+	cps1_buffered_obj = auto_malloc(cps1_obj_size);
+	memset(cps1_buffered_obj, 0x00, cps1_obj_size);
 
-    if (cps_version==2) {
-	cps2_buffered_obj = auto_malloc (cps2_obj_size);
-	memset(cps2_buffered_obj, 0x00, cps2_obj_size);
-    }
+	if (cps_version == 2) {
+		cps2_buffered_obj = auto_malloc(cps2_obj_size);
+		memset(cps2_buffered_obj, 0x00, cps2_obj_size);
+	}
 
-	memset(cps1_gfxram, 0, cps1_gfxram_size);   /* Clear GFX RAM */
-	memset(cps1_output, 0, cps1_output_size);   /* Clear output ports */
+	memset(cps1_gfxram, 0, cps1_gfxram_size); /* Clear GFX RAM */
+	memset(cps1_output, 0, cps1_output_size); /* Clear output ports */
 
-	if (cps_version == 2)
-	{
+	if (cps_version == 2) {
 		memset(cps2_objram1, 0, cps2_obj_size);
 		memset(cps2_objram2, 0, cps2_obj_size);
 	}
 
 	/* Put in some defaults */
-	cps1_output[CPS1_OBJ_BASE/2]     = 0x9200;
-	cps1_output[CPS1_SCROLL1_BASE/2] = 0x9000;
-	cps1_output[CPS1_SCROLL2_BASE/2] = 0x9040;
-	cps1_output[CPS1_SCROLL3_BASE/2] = 0x9080;
-	cps1_output[CPS1_OTHER_BASE/2]   = 0x9100;
-	cps1_output[CPS1_PALETTE_BASE/2] = 0x90c0;
+	cps1_output[CPS1_OBJ_BASE / 2] = 0x9200;
+	cps1_output[CPS1_SCROLL1_BASE / 2] = 0x9000;
+	cps1_output[CPS1_SCROLL2_BASE / 2] = 0x9040;
+	cps1_output[CPS1_SCROLL3_BASE / 2] = 0x9080;
+	cps1_output[CPS1_OTHER_BASE / 2] = 0x9100;
+	cps1_output[CPS1_PALETTE_BASE / 2] = 0x90c0;
 
-	if (!cps1_game_config)
-	{
+	if (!cps1_game_config) {
 		logerror("cps1_game_config hasn't been set up yet");
 		return -1;
 	}
 
-
 	/* Set up old base */
-	cps1_get_video_base();   /* Calculate base pointers */
-	cps1_get_video_base();   /* Calculate old base pointers */
+	cps1_get_video_base(); /* Calculate base pointers */
+	cps1_get_video_base(); /* Calculate old base pointers */
 
 	/* set palette banks */
-	palette_basecolor[0] = 0*32;	/* obj */
-	palette_basecolor[1] = 1*32;	/* scroll1 */
-	palette_basecolor[2] = 2*32;	/* scroll2 */
-	palette_basecolor[3] = 3*32;	/* scroll3 */
-	palette_basecolor[4] = 4*32;	/* stars1 */
-	palette_basecolor[5] = 5*32;	/* stars2 */
+	palette_basecolor[0] = 0 * 32; /* obj */
+	palette_basecolor[1] = 1 * 32; /* scroll1 */
+	palette_basecolor[2] = 2 * 32; /* scroll2 */
+	palette_basecolor[3] = 3 * 32; /* scroll3 */
+	palette_basecolor[4] = 4 * 32; /* stars1 */
+	palette_basecolor[5] = 5 * 32; /* stars2 */
 
 	return 0;
 }
 
-VIDEO_START( cps1 )
+VIDEO_START(cps1)
 {
-    cps_version=1;
-    return video_start_cps();
+	cps_version = 1;
+	return video_start_cps();
 }
 
-VIDEO_START( cps2 )
+VIDEO_START(cps2)
 {
-    if (cps_version != 99)
-    {
-        cps_version=2;
-    }
-    cps2_turbo = 0;
-    vsav2e_scroll_bank = 0;
-    return video_start_cps();
+	if (cps_version != 99) {
+		cps_version = 2;
+	}
+	cps2_turbo = 0;
+	vsav2e_scroll_bank = 0;
+	return video_start_cps();
 }
 
 /**
  * CPS2Turbo uses an extra sprite bank selected by bit 12 of Y.
  */
-VIDEO_START( cps2turbo )
+VIDEO_START(cps2turbo)
 {
-    cps_version = 2;
-    cps2_turbo = 1;
-    vsav2e_scroll_bank = 0;
-    state_save_register_global(vsav2e_scroll_bank);
-    return video_start_cps();
+	cps_version = 2;
+	cps2_turbo = 1;
+	vsav2e_scroll_bank = 0;
+	state_save_register_global(vsav2e_scroll_bank);
+	return video_start_cps();
 }
 
 /**
@@ -1243,39 +1177,32 @@ void cps1_build_palette(void)
 {
 	int offset;
 
-	for (offset = 0; offset < cps1_palette_entries*16; offset++)
-	{
+	for (offset = 0; offset < cps1_palette_entries * 16; offset++) {
 		int palette = cps1_palette[offset];
 
-		if (palette != cps1_old_palette[offset])
-		{
-		   int red, green, blue, bright;
+		if (palette != cps1_old_palette[offset]) {
+			int red, green, blue, bright;
 
-			if (cps_version == 2)
-			{
-				bright = 0x10 + (palette>>12);
+			if (cps_version == 2) {
+				bright = 0x10 + (palette >> 12);
 
-				red   = ((palette>>8)&0x0f) * bright * 0x11 / 0x1f;
-				green = ((palette>>4)&0x0f) * bright * 0x11 / 0x1f;
-				blue  = ((palette>>0)&0x0f) * bright * 0x11 / 0x1f;
-			}
-			else
-			{
-				bright = (palette>>12);
+				red = ((palette >> 8) & 0x0f) * bright * 0x11 / 0x1f;
+				green = ((palette >> 4) & 0x0f) * bright * 0x11 / 0x1f;
+				blue = ((palette >> 0) & 0x0f) * bright * 0x11 / 0x1f;
+			} else {
+				bright = (palette >> 12);
 				if (bright) bright += 2;
 
-				red   = ((palette>>8)&0x0f) * bright;
-				green = ((palette>>4)&0x0f) * bright;
-				blue  = ((palette>>0)&0x0f) * bright;
+				red = ((palette >> 8) & 0x0f) * bright;
+				green = ((palette >> 4) & 0x0f) * bright;
+				blue = ((palette >> 0) & 0x0f) * bright;
 			}
 
-			palette_set_color (offset, red, green, blue);
+			palette_set_color(offset, red, green, blue);
 			cps1_old_palette[offset] = palette;
 		}
 	}
 }
-
-
 
 /**
  *                               Sprites
@@ -1307,178 +1234,145 @@ void cps1_build_palette(void)
  *
  * The end of the table (may) be marked by an attribute value of 0xff00.
  */
-void cps1_find_last_sprite(void)    /* Find the offset of last sprite */
+void cps1_find_last_sprite(void) /* Find the offset of last sprite */
 {
-    int offset=0;
+	int offset = 0;
 	/* Locate the end of table marker */
-    while (offset < cps1_obj_size/2)
-	{
-        int colour=cps1_buffered_obj[offset+3];
-		if (colour == 0xff00)
-		{
+	while (offset < cps1_obj_size / 2) {
+		int colour = cps1_buffered_obj[offset + 3];
+		if (colour == 0xff00) {
 			/* Marker found. This is the last sprite. */
-            cps1_last_sprite_offset=offset-4;
+			cps1_last_sprite_offset = offset - 4;
 			return;
 		}
-        offset+=4;
+		offset += 4;
 	}
 	/* Sprites must use full sprite RAM */
-    cps1_last_sprite_offset=cps1_obj_size/2-4;
+	cps1_last_sprite_offset = cps1_obj_size / 2 - 4;
 }
 
-
-void cps1_render_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+void cps1_render_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-#define DRAWSPRITE(CODE,COLOR,FLIPX,FLIPY,SX,SY)					\
-{																	\
-	if (flip_screen)												\
-		pdrawgfx(bitmap,Machine->gfx[2],							\
-				CODE,												\
-				COLOR,												\
-				!(FLIPX),!(FLIPY),									\
-				511-16-(SX),255-16-(SY),							\
-				cliprect,TRANSPARENCY_PEN,15,0x02);					\
-	else															\
-		pdrawgfx(bitmap,Machine->gfx[2],							\
-				CODE,												\
-				COLOR,												\
-				FLIPX,FLIPY,										\
-				SX,SY,												\
-				cliprect,TRANSPARENCY_PEN,15,0x02);					\
-}
-
+#define DRAWSPRITE(CODE, COLOR, FLIPX, FLIPY, SX, SY) \
+	{ \
+		if (flip_screen) \
+		pdrawgfx(bitmap, Machine->gfx[2], \
+			CODE, \
+			COLOR, \
+			!(FLIPX), !(FLIPY), \
+			511 - 16 - (SX), 255 - 16 - (SY), \
+			cliprect, TRANSPARENCY_PEN, 15, 0x02); \
+		else \
+		pdrawgfx(bitmap, Machine->gfx[2], \
+			CODE, \
+			COLOR, \
+			FLIPX, FLIPY, \
+			SX, SY, \
+			cliprect, TRANSPARENCY_PEN, 15, 0x02); \
+	}
 
 	int i, baseadd;
-	UINT16 *base=cps1_buffered_obj;
+	UINT16* base = cps1_buffered_obj;
 
 	/* some sf2 hacks draw the sprites in reverse order */
-	if (cps1_game_config->kludge == 10)
-	{
+	if (cps1_game_config->kludge == 10) {
 		base += cps1_last_sprite_offset;
 		baseadd = -4;
-	}
-	else
-	{
+	} else {
 		baseadd = 4;
 	}
 
-	for (i=cps1_last_sprite_offset; i>=0; i-=4)
-	{
-		int x=*(base+0);
-		int y=*(base+1);
-		int code  =*(base+2);
-		int colour=*(base+3);
-		int col=colour&0x1f;
+	for (i = cps1_last_sprite_offset; i >= 0; i -= 4) {
+		int x = *(base + 0);
+		int y = *(base + 1);
+		int code = *(base + 2);
+		int colour = *(base + 3);
+		int col = colour & 0x1f;
 
-
-		if (cps1_game_config->kludge == 7)
-		{
+		if (cps1_game_config->kludge == 7) {
 			code += 0x4000;
 		}
-		if (cps1_game_config->kludge == 1 && code >= 0x01000)
-		{
+		if (cps1_game_config->kludge == 1 && code >= 0x01000) {
 			code += 0x4000;
 		}
-		if (cps1_game_config->kludge == 2 && code >= 0x02a00)
-		{
+		if (cps1_game_config->kludge == 2 && code >= 0x02a00) {
 			code += 0x4000;
 		}
 
-		if (code < Machine->gfx[1]->total_elements)
-		{
-			if (colour & 0xff00 )
-			{
+		if (code < Machine->gfx[1]->total_elements) {
+			if (colour & 0xff00) {
 				/* handle blocked sprites */
-				int nx=(colour & 0x0f00) >> 8;
-				int ny=(colour & 0xf000) >> 12;
-				int nxs,nys,sx,sy;
+				int nx = (colour & 0x0f00) >> 8;
+				int ny = (colour & 0xf000) >> 12;
+				int nxs, nys, sx, sy;
 				nx++;
 				ny++;
 
-				if (colour & 0x40)
-				{
+				if (colour & 0x40) {
 					/* Y flip */
-					if (colour &0x20)
-					{
-						for (nys=0; nys<ny; nys++)
-						{
-							for (nxs=0; nxs<nx; nxs++)
-							{
-								sx = (x+nxs*16) & 0x1ff;
-								sy = (y+nys*16) & 0x1ff;
+					if (colour & 0x20) {
+						for (nys = 0; nys < ny; nys++) {
+							for (nxs = 0; nxs < nx; nxs++) {
+								sx = (x + nxs * 16) & 0x1ff;
+								sy = (y + nys * 16) & 0x1ff;
 
 								DRAWSPRITE(
-										code+(nx-1)-nxs+0x10*(ny-1-nys),
-										(col&0x1f) + palette_basecolor[0],
-										1,1,
-										sx,sy);
+									code + (nx - 1) - nxs + 0x10 * (ny - 1 - nys),
+									(col & 0x1f) + palette_basecolor[0],
+									1, 1,
+									sx, sy);
+							}
+						}
+					} else {
+						for (nys = 0; nys < ny; nys++) {
+							for (nxs = 0; nxs < nx; nxs++) {
+								sx = (x + nxs * 16) & 0x1ff;
+								sy = (y + nys * 16) & 0x1ff;
+
+								DRAWSPRITE(
+									code + nxs + 0x10 * (ny - 1 - nys),
+									(col & 0x1f) + palette_basecolor[0],
+									0, 1,
+									sx, sy);
 							}
 						}
 					}
-					else
-					{
-						for (nys=0; nys<ny; nys++)
-						{
-							for (nxs=0; nxs<nx; nxs++)
-							{
-								sx = (x+nxs*16) & 0x1ff;
-								sy = (y+nys*16) & 0x1ff;
+				} else {
+					if (colour & 0x20) {
+						for (nys = 0; nys < ny; nys++) {
+							for (nxs = 0; nxs < nx; nxs++) {
+								sx = (x + nxs * 16) & 0x1ff;
+								sy = (y + nys * 16) & 0x1ff;
 
 								DRAWSPRITE(
-										code+nxs+0x10*(ny-1-nys),
-										(col&0x1f) + palette_basecolor[0],
-										0,1,
-										sx,sy);
+									code + (nx - 1) - nxs + 0x10 * nys,
+									(col & 0x1f) + palette_basecolor[0],
+									1, 0,
+									sx, sy);
 							}
 						}
-					}
-				}
-				else
-				{
-					if (colour &0x20)
-					{
-						for (nys=0; nys<ny; nys++)
-						{
-							for (nxs=0; nxs<nx; nxs++)
-							{
-								sx = (x+nxs*16) & 0x1ff;
-								sy = (y+nys*16) & 0x1ff;
+					} else {
+						for (nys = 0; nys < ny; nys++) {
+							for (nxs = 0; nxs < nx; nxs++) {
+								sx = (x + nxs * 16) & 0x1ff;
+								sy = (y + nys * 16) & 0x1ff;
 
 								DRAWSPRITE(
-										code+(nx-1)-nxs+0x10*nys,
-										(col&0x1f) + palette_basecolor[0],
-										1,0,
-										sx,sy);
-							}
-						}
-					}
-					else
-					{
-						for (nys=0; nys<ny; nys++)
-						{
-							for (nxs=0; nxs<nx; nxs++)
-							{
-								sx = (x+nxs*16) & 0x1ff;
-								sy = (y+nys*16) & 0x1ff;
-
-								DRAWSPRITE(
-										code+nxs+0x10*nys,
-										(col&0x1f) + palette_basecolor[0],
-										0,0,
-										sx,sy);
+									code + nxs + 0x10 * nys,
+									(col & 0x1f) + palette_basecolor[0],
+									0, 0,
+									sx, sy);
 							}
 						}
 					}
 				}
-			}
-			else
-			{
+			} else {
 				/* Simple case... 1 sprite */
-						DRAWSPRITE(
-						code,
-						(col&0x1f) + palette_basecolor[0],
-						colour&0x20,colour&0x40,
-						x & 0x1ff,y & 0x1ff);
+				DRAWSPRITE(
+					code,
+					(col & 0x1f) + palette_basecolor[0],
+					colour & 0x20, colour & 0x40,
+					x & 0x1ff, y & 0x1ff);
 			}
 		}
 		base += baseadd;
@@ -1486,18 +1380,14 @@ void cps1_render_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 #undef DRAWSPRITE
 }
 
-
-
-
-WRITE16_HANDLER( cps2_objram_bank_w )
+WRITE16_HANDLER(cps2_objram_bank_w)
 {
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		cps2_objram_bank = data & 1;
 	}
 }
 
-READ16_HANDLER( cps2_objram1_r )
+READ16_HANDLER(cps2_objram1_r)
 {
 	if (cps2_objram_bank & 1)
 		return cps2_objram2[offset];
@@ -1505,7 +1395,7 @@ READ16_HANDLER( cps2_objram1_r )
 		return cps2_objram1[offset];
 }
 
-READ16_HANDLER( cps2_objram2_r )
+READ16_HANDLER(cps2_objram2_r)
 {
 	if (cps2_objram_bank & 1)
 		return cps2_objram1[offset];
@@ -1513,7 +1403,7 @@ READ16_HANDLER( cps2_objram2_r )
 		return cps2_objram2[offset];
 }
 
-WRITE16_HANDLER( cps2_objram1_w )
+WRITE16_HANDLER(cps2_objram1_w)
 {
 	if (cps2_objram_bank & 1)
 		COMBINE_DATA(&cps2_objram2[offset]);
@@ -1521,7 +1411,7 @@ WRITE16_HANDLER( cps2_objram1_w )
 		COMBINE_DATA(&cps2_objram1[offset]);
 }
 
-WRITE16_HANDLER( cps2_objram2_w )
+WRITE16_HANDLER(cps2_objram2_w)
 {
 	if (cps2_objram_bank & 1)
 		COMBINE_DATA(&cps2_objram1[offset]);
@@ -1529,13 +1419,12 @@ WRITE16_HANDLER( cps2_objram2_w )
 		COMBINE_DATA(&cps2_objram2[offset]);
 }
 
-static UINT16 *cps2_objbase(void)
+static UINT16* cps2_objbase(void)
 {
 	int baseptr;
 	baseptr = 0x7000;
 
 	if (cps2_objram_bank & 1) baseptr ^= 0x0080;
-
 
 	if (baseptr == 0x7000)
 		return cps2_objram1;
@@ -1543,380 +1432,332 @@ static UINT16 *cps2_objbase(void)
 		return cps2_objram2;
 }
 
-
-void cps2_find_last_sprite(void)    /* Find the offset of last sprite */
+void cps2_find_last_sprite(void) /* Find the offset of last sprite */
 {
-	int offset=0;
-	UINT16 *base=cps2_buffered_obj;
+	int offset = 0;
+	UINT16* base = cps2_buffered_obj;
 
 	/* Locate the end of table marker */
-	while (offset < cps2_obj_size/2)
-	{
-		if (base[offset+1]>=0x8000
-				|| base[offset+3]>=0xff00)
-		{
+	while (offset < cps2_obj_size / 2) {
+		if (base[offset + 1] >= 0x8000
+			|| base[offset + 3] >= 0xff00) {
 			/* Marker found. This is the last sprite. */
-			cps2_last_sprite_offset=offset-4;
+			cps2_last_sprite_offset = offset - 4;
 			return;
 		}
 
-		offset+=4;
+		offset += 4;
 	}
 	/* Sprites must use full sprite RAM */
-	cps2_last_sprite_offset=cps2_obj_size/2-4;
+	cps2_last_sprite_offset = cps2_obj_size / 2 - 4;
 #undef DRAWSPRITE
 }
 
-void cps2_render_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int *primasks)
+void cps2_render_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int* primasks)
 {
-#define DRAWSPRITE(CODE,COLOR,FLIPX,FLIPY,SX,SY)									\
-{																					\
-	if (flip_screen)																\
-		pdrawgfx(bitmap,Machine->gfx[2],											\
-				CODE,																\
-				COLOR,																\
-				!(FLIPX),!(FLIPY),													\
-				511-16-(SX),255-16-(SY),											\
-				cliprect,TRANSPARENCY_PEN,15,primasks[priority]);					\
-	else																			\
-		pdrawgfx(bitmap,Machine->gfx[2],											\
-				CODE,																\
-				COLOR,																\
-				FLIPX,FLIPY,														\
-				SX,SY,																\
-				cliprect,TRANSPARENCY_PEN,15,primasks[priority]);					\
-}
+#define DRAWSPRITE(CODE, COLOR, FLIPX, FLIPY, SX, SY) \
+	{ \
+		if (flip_screen) \
+		pdrawgfx(bitmap, Machine->gfx[2], \
+			CODE, \
+			COLOR, \
+			!(FLIPX), !(FLIPY), \
+			511 - 16 - (SX), 255 - 16 - (SY), \
+			cliprect, TRANSPARENCY_PEN, 15, primasks[priority]); \
+		else \
+		pdrawgfx(bitmap, Machine->gfx[2], \
+			CODE, \
+			COLOR, \
+			FLIPX, FLIPY, \
+			SX, SY, \
+			cliprect, TRANSPARENCY_PEN, 15, primasks[priority]); \
+	}
 
 	int i;
-	UINT16 *base=cps2_buffered_obj;
-	int xoffs = 64-cps2_port(CPS2_OBJ_XOFFS);
-	int yoffs = 16-cps2_port(CPS2_OBJ_YOFFS);
+	UINT16* base = cps2_buffered_obj;
+	int xoffs = 64 - cps2_port(CPS2_OBJ_XOFFS);
+	int yoffs = 16 - cps2_port(CPS2_OBJ_YOFFS);
 
 #ifdef MAME_DEBUG
-	if (code_pressed(KEYCODE_Z) && code_pressed(KEYCODE_R))
-	{
+	if (code_pressed(KEYCODE_Z) && code_pressed(KEYCODE_R)) {
 		return;
 	}
 #endif
 
-	for (i=cps2_last_sprite_offset; i>=0; i-=4)
-	{
-		int x=base[i+0];
-		int y=base[i+1];
-		int priority=(x>>13)&0x07;
-		int code  = base[i+2]+((y & 0x6000) <<3);
-		int colour= base[i+3];
-		int col=colour&0x1f;
+	for (i = cps2_last_sprite_offset; i >= 0; i -= 4) {
+		int x = base[i + 0];
+		int y = base[i + 1];
+		int priority = (x >> 13) & 0x07;
+		int code = base[i + 2] + ((y & 0x6000) << 3);
+		int colour = base[i + 3];
+		int col = colour & 0x1f;
 
 		/* Bit 15 remains the end marker; bit 12 selects the extra 32MB. */
 		if (cps2_turbo)
 			code += (y & 0x1000) << 6;
 
-		if(colour & 0x80)
-		{
-			x += cps2_port(CPS2_OBJ_XOFFS);  /* fix the offset of some games */
-			y += cps2_port(CPS2_OBJ_YOFFS);  /* like Marvel vs. Capcom ending credits */
+		if (colour & 0x80) {
+			x += cps2_port(CPS2_OBJ_XOFFS); /* fix the offset of some games */
+			y += cps2_port(CPS2_OBJ_YOFFS); /* like Marvel vs. Capcom ending credits */
 		}
 
-		if (colour & 0xff00 )
-		{
+		if (colour & 0xff00) {
 			/* handle blocked sprites */
-			int nx=(colour & 0x0f00) >> 8;
-			int ny=(colour & 0xf000) >> 12;
-			int nxs,nys,sx,sy;
+			int nx = (colour & 0x0f00) >> 8;
+			int ny = (colour & 0xf000) >> 12;
+			int nxs, nys, sx, sy;
 			nx++;
 			ny++;
 
-			if (colour & 0x40)
-			{
+			if (colour & 0x40) {
 				/* Y flip */
-				if (colour &0x20)
-				{
-					for (nys=0; nys<ny; nys++)
-					{
-						for (nxs=0; nxs<nx; nxs++)
-						{
-							sx = (x+nxs*16+xoffs) & 0x3ff;
-							sy = (y+nys*16+yoffs) & 0x3ff;
+				if (colour & 0x20) {
+					for (nys = 0; nys < ny; nys++) {
+						for (nxs = 0; nxs < nx; nxs++) {
+							sx = (x + nxs * 16 + xoffs) & 0x3ff;
+							sy = (y + nys * 16 + yoffs) & 0x3ff;
 							DRAWSPRITE(
-									code+(nx-1)-nxs+0x10*(ny-1-nys),
-									(col&0x1f) + palette_basecolor[0],
-									1,1,
-									sx,sy);
+								code + (nx - 1) - nxs + 0x10 * (ny - 1 - nys),
+								(col & 0x1f) + palette_basecolor[0],
+								1, 1,
+								sx, sy);
 						}
 					}
-				}
-				else
-				{
-					for (nys=0; nys<ny; nys++)
-					{
-						for (nxs=0; nxs<nx; nxs++)
-						{
-							sx = (x+nxs*16+xoffs) & 0x3ff;
-							sy = (y+nys*16+yoffs) & 0x3ff;
+				} else {
+					for (nys = 0; nys < ny; nys++) {
+						for (nxs = 0; nxs < nx; nxs++) {
+							sx = (x + nxs * 16 + xoffs) & 0x3ff;
+							sy = (y + nys * 16 + yoffs) & 0x3ff;
 
 							DRAWSPRITE(
-									code+nxs+0x10*(ny-1-nys),
-									(col&0x1f) + palette_basecolor[0],
-									0,1,
-									sx,sy);
+								code + nxs + 0x10 * (ny - 1 - nys),
+								(col & 0x1f) + palette_basecolor[0],
+								0, 1,
+								sx, sy);
 						}
 					}
 				}
-			}
-			else
-			{
-				if (colour &0x20)
-				{
-					for (nys=0; nys<ny; nys++)
-					{
-						for (nxs=0; nxs<nx; nxs++)
-						{
-							sx = (x+nxs*16+xoffs) & 0x3ff;
-							sy = (y+nys*16+yoffs) & 0x3ff;
+			} else {
+				if (colour & 0x20) {
+					for (nys = 0; nys < ny; nys++) {
+						for (nxs = 0; nxs < nx; nxs++) {
+							sx = (x + nxs * 16 + xoffs) & 0x3ff;
+							sy = (y + nys * 16 + yoffs) & 0x3ff;
 
 							DRAWSPRITE(
-									code+(nx-1)-nxs+0x10*nys,
-									(col&0x1f) + palette_basecolor[0],
-									1,0,
-									sx,sy);
+								code + (nx - 1) - nxs + 0x10 * nys,
+								(col & 0x1f) + palette_basecolor[0],
+								1, 0,
+								sx, sy);
 						}
 					}
-				}
-				else
-				{
-					for (nys=0; nys<ny; nys++)
-					{
-						for (nxs=0; nxs<nx; nxs++)
-						{
-							sx = (x+nxs*16+xoffs) & 0x3ff;
-							sy = (y+nys*16+yoffs) & 0x3ff;
+				} else {
+					for (nys = 0; nys < ny; nys++) {
+						for (nxs = 0; nxs < nx; nxs++) {
+							sx = (x + nxs * 16 + xoffs) & 0x3ff;
+							sy = (y + nys * 16 + yoffs) & 0x3ff;
 
 							DRAWSPRITE(
 /* code+nxs+0x10*nys, */
-									(code & ~0xf) + ((code + nxs) & 0xf) + 0x10*nys,	/* pgear fix */
-									(col&0x1f) + palette_basecolor[0],
-									0,0,
-									sx,sy);
+								(code & ~0xf) + ((code + nxs) & 0xf) + 0x10 * nys, /* pgear fix */
+								(col & 0x1f) + palette_basecolor[0],
+								0, 0,
+								sx, sy);
 						}
 					}
 				}
 			}
-		}
-		else
-		{
+		} else {
 			/* Simple case... 1 sprite */
 			DRAWSPRITE(
-					code,
-					(col&0x1f) + palette_basecolor[0],
-					colour&0x20,colour&0x40,
-					(x+xoffs) & 0x3ff,(y+yoffs) & 0x3ff);
+				code,
+				(col & 0x1f) + palette_basecolor[0],
+				colour & 0x20, colour & 0x40,
+				(x + xoffs) & 0x3ff, (y + yoffs) & 0x3ff);
 		}
 	}
 }
 
-
-
-void cps1_render_stars(mame_bitmap *bitmap,const rectangle *cliprect)
+void cps1_render_stars(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 	int cnt;
-	UINT8 *stars_rom = memory_region(REGION_GFX2);
+	UINT8* stars_rom = memory_region(REGION_GFX2);
 
-	if (!stars_rom && (cps1_stars_enabled[0] || cps1_stars_enabled[1]))
-	{
+	if (!stars_rom && (cps1_stars_enabled[0] || cps1_stars_enabled[1])) {
 #ifdef MAME_DEBUG
 		ui_popup("stars enabled but no stars ROM");
 #endif
 		return;
 	}
 
-	if (cps1_stars_enabled[0])
-	{
-		for (offs = 0;offs < stars_rom_size/2;offs++)
-		{
-			int col = stars_rom[8*offs+4];
-			if ((col & 0x1f) != 0x0f)
-			{
+	if (cps1_stars_enabled[0]) {
+		for (offs = 0; offs < stars_rom_size / 2; offs++) {
+			int col = stars_rom[8 * offs + 4];
+			if ((col & 0x1f) != 0x0f) {
 				int sx = (offs / 256) * 32;
 				int sy = (offs % 256);
 				sx = (sx - stars2x + (col & 0x1f)) & 0x1ff;
 				sy = (sy - stars2y) & 0xff;
-				if (flip_screen)
-				{
+				if (flip_screen) {
 					sx = 511 - sx;
 					sy = 255 - sy;
 				}
 
-                cnt = (cpu_getcurrentframe() / 16 ) % ((col & 0x80) ? 15 : 16);
+				cnt = (cpu_getcurrentframe() / 16) % ((col & 0x80) ? 15 : 16);
 				col = ((col & 0xe0) >> 1) + cnt;
 
 				if (sx >= cliprect->min_x && sx <= cliprect->max_x &&
 					sy >= cliprect->min_y && sy <= cliprect->max_y)
-					plot_pixel(bitmap,sx,sy,Machine->pens[0xa00+col]);
+					plot_pixel(bitmap, sx, sy, Machine->pens[0xa00 + col]);
 			}
 		}
 	}
 
-	if (cps1_stars_enabled[1])
-	{
-		for (offs = 0;offs < stars_rom_size/2;offs++)
-		{
-			int col = stars_rom[8*offs];
-	        if ((col & 0x1f) != 0x0f)
-			{
+	if (cps1_stars_enabled[1]) {
+		for (offs = 0; offs < stars_rom_size / 2; offs++) {
+			int col = stars_rom[8 * offs];
+			if ((col & 0x1f) != 0x0f) {
 				int sx = (offs / 256) * 32;
 				int sy = (offs % 256);
 				sx = (sx - stars1x + (col & 0x1f)) & 0x1ff;
 				sy = (sy - stars1y) & 0xff;
-				if (flip_screen)
-				{
+				if (flip_screen) {
 					sx = 511 - sx;
 					sy = 255 - sy;
 				}
 
-				cnt = (cpu_getcurrentframe() / 16 ) % ((col & 0x80) ? 15 : 16);
+				cnt = (cpu_getcurrentframe() / 16) % ((col & 0x80) ? 15 : 16);
 				col = ((col & 0xe0) >> 1) + cnt;
 
 				if (sx >= cliprect->min_x && sx <= cliprect->max_x &&
 					sy >= cliprect->min_y && sy <= cliprect->max_y)
-					plot_pixel(bitmap,sx,sy,Machine->pens[0x800+col]);
+					plot_pixel(bitmap, sx, sy, Machine->pens[0x800 + col]);
 			}
 		}
 	}
 }
 
-
-
-void cps1_render_layer(mame_bitmap *bitmap,const rectangle *cliprect,int layer,int primask)
+void cps1_render_layer(mame_bitmap* bitmap, const rectangle* cliprect, int layer, int primask)
 {
-	switch (layer)
-	{
-		case 0:
-			cps1_render_sprites(bitmap,cliprect);
-			break;
-		case 1:
-		case 2:
-		case 3:
-			tilemap_draw(bitmap,cliprect,cps1_bg_tilemap[layer-1],TILEMAP_BACK,primask);
-			break;
+	switch (layer) {
+	case 0 :
+		cps1_render_sprites(bitmap, cliprect);
+		break;
+	case 1 :
+	case 2 :
+	case 3 :
+		tilemap_draw(bitmap, cliprect, cps1_bg_tilemap[layer - 1], TILEMAP_BACK, primask);
+		break;
 	}
 }
 
-void cps1_render_high_layer(mame_bitmap *bitmap, const rectangle *cliprect, int layer)
+void cps1_render_high_layer(mame_bitmap* bitmap, const rectangle* cliprect, int layer)
 {
-	switch (layer)
-	{
-		case 0:
-			/* there are no high priority sprites */
-			break;
-		case 1:
-		case 2:
-		case 3:
-			tilemap_draw(NULL,cliprect,cps1_bg_tilemap[layer-1],TILEMAP_FRONT,1);
-			break;
+	switch (layer) {
+	case 0 :
+		/* there are no high priority sprites */
+		break;
+	case 1 :
+	case 2 :
+	case 3 :
+		tilemap_draw(NULL, cliprect, cps1_bg_tilemap[layer - 1], TILEMAP_FRONT, 1);
+		break;
 	}
 }
 
-
-VIDEO_UPDATE( cps1 )
+VIDEO_UPDATE(cps1)
 {
-    int layercontrol,l0,l1,l2,l3;
-	int videocontrol=cps1_port(0x22);
-
+	int layercontrol, l0, l1, l2, l3;
+	int videocontrol = cps1_port(0x22);
 
 	flip_screen_set(videocontrol & 0x8000);
 
-	layercontrol = cps1_output[cps1_game_config->layer_control/2];
+	layercontrol = cps1_output[cps1_game_config->layer_control / 2];
 
 	/* Get video memory base registers */
 	cps1_get_video_base();
 
 	/* Find the offset of the last sprite in the sprite table */
-    cps1_find_last_sprite();
-    if (cps_version == 2)
-    {
-        cps2_find_last_sprite();
-    }
+	cps1_find_last_sprite();
+	if (cps_version == 2) {
+		cps2_find_last_sprite();
+	}
 	/* Build palette */
 	cps1_build_palette();
 
 	cps1_update_transmasks();
 
-	tilemap_set_scrollx(cps1_bg_tilemap[0],0,cps1_scroll1x);
-	tilemap_set_scrolly(cps1_bg_tilemap[0],0,cps1_scroll1y);
-	if (videocontrol & 0x01)	/* linescroll enable */
-	{
-		int scrly=-cps1_scroll2y;
+	tilemap_set_scrollx(cps1_bg_tilemap[0], 0, cps1_scroll1x);
+	tilemap_set_scrolly(cps1_bg_tilemap[0], 0, cps1_scroll1y);
+	if (videocontrol & 0x01) { /* linescroll enable */
+		int scrly = -cps1_scroll2y;
 		int i;
 		int otheroffs;
 
-		tilemap_set_scroll_rows(cps1_bg_tilemap[1],1024);
+		tilemap_set_scroll_rows(cps1_bg_tilemap[1], 1024);
 
 		otheroffs = cps1_port(CPS1_ROWSCROLL_OFFS);
 
-		for (i = 0;i < 256;i++)
-			tilemap_set_scrollx(cps1_bg_tilemap[1],(i - scrly) & 0x3ff,cps1_scroll2x + cps1_other[(i + otheroffs) & 0x3ff]);
+		for (i = 0; i < 256; i++)
+			tilemap_set_scrollx(cps1_bg_tilemap[1], (i - scrly) & 0x3ff, cps1_scroll2x + cps1_other[(i + otheroffs) & 0x3ff]);
+	} else {
+		tilemap_set_scroll_rows(cps1_bg_tilemap[1], 1);
+		tilemap_set_scrollx(cps1_bg_tilemap[1], 0, cps1_scroll2x);
 	}
-	else
-	{
-		tilemap_set_scroll_rows(cps1_bg_tilemap[1],1);
-		tilemap_set_scrollx(cps1_bg_tilemap[1],0,cps1_scroll2x);
-	}
-	tilemap_set_scrolly(cps1_bg_tilemap[1],0,cps1_scroll2y);
-	tilemap_set_scrollx(cps1_bg_tilemap[2],0,cps1_scroll3x);
-	tilemap_set_scrolly(cps1_bg_tilemap[2],0,cps1_scroll3y);
-
+	tilemap_set_scrolly(cps1_bg_tilemap[1], 0, cps1_scroll2y);
+	tilemap_set_scrollx(cps1_bg_tilemap[2], 0, cps1_scroll3x);
+	tilemap_set_scrolly(cps1_bg_tilemap[2], 0, cps1_scroll3y);
 
 	/* Blank screen */
-	fillbitmap(bitmap,Machine->pens[4095],cliprect);
+	fillbitmap(bitmap, Machine->pens[4095], cliprect);
 
-	cps1_render_stars(bitmap,cliprect);
+	cps1_render_stars(bitmap, cliprect);
 
 	/* Draw layers (0 = sprites, 1-3 = tilemaps) */
 	l0 = (layercontrol >> 0x06) & 03;
 	l1 = (layercontrol >> 0x08) & 03;
 	l2 = (layercontrol >> 0x0a) & 03;
 	l3 = (layercontrol >> 0x0c) & 03;
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
-	if (cps_version == 1)
-	{
-		cps1_render_layer(bitmap,cliprect,l0,0);
-		if (l1 == 0) cps1_render_high_layer(bitmap,cliprect,l0); /* prepare mask for sprites */
-		cps1_render_layer(bitmap,cliprect,l1,0);
-		if (l2 == 0) cps1_render_high_layer(bitmap,cliprect,l1); /* prepare mask for sprites */
-		cps1_render_layer(bitmap,cliprect,l2,0);
-		if (l3 == 0) cps1_render_high_layer(bitmap,cliprect,l2); /* prepare mask for sprites */
-		cps1_render_layer(bitmap,cliprect,l3,0);
-	}
-	else
-	{
-		int l0pri,l1pri,l2pri,l3pri;
-		int primasks[8],i;
-		l0pri = (pri_ctrl >> 4*l0) & 0x0f;
-		l1pri = (pri_ctrl >> 4*l1) & 0x0f;
-		l2pri = (pri_ctrl >> 4*l2) & 0x0f;
-		l3pri = (pri_ctrl >> 4*l3) & 0x0f;
-
+	if (cps_version == 1) {
+		cps1_render_layer(bitmap, cliprect, l0, 0);
+		if (l1 == 0) cps1_render_high_layer(bitmap, cliprect, l0); /* prepare mask for sprites */
+		cps1_render_layer(bitmap, cliprect, l1, 0);
+		if (l2 == 0) cps1_render_high_layer(bitmap, cliprect, l1); /* prepare mask for sprites */
+		cps1_render_layer(bitmap, cliprect, l2, 0);
+		if (l3 == 0) cps1_render_high_layer(bitmap, cliprect, l2); /* prepare mask for sprites */
+		cps1_render_layer(bitmap, cliprect, l3, 0);
+	} else {
+		int l0pri, l1pri, l2pri, l3pri;
+		int primasks[8], i;
+		l0pri = (pri_ctrl >> 4 * l0) & 0x0f;
+		l1pri = (pri_ctrl >> 4 * l1) & 0x0f;
+		l2pri = (pri_ctrl >> 4 * l2) & 0x0f;
+		l3pri = (pri_ctrl >> 4 * l3) & 0x0f;
 
 		/* take out the CPS1 sprites layer */
-		if (l0 == 0) { l0 = l1; l1 = 0; l0pri = l1pri; }
-		if (l1 == 0) { l1 = l2; l2 = 0; l1pri = l2pri; }
-		if (l2 == 0) { l2 = l3; l3 = 0; l2pri = l3pri; }
+		if (l0 == 0) {
+			l0 = l1; l1 = 0; l0pri = l1pri;
+		}
+		if (l1 == 0) {
+			l1 = l2; l2 = 0; l1pri = l2pri;
+		}
+		if (l2 == 0) {
+			l2 = l3; l3 = 0; l2pri = l3pri;
+		}
 
 		{
 			int mask0 = 0xaa;
 			int mask1 = 0xcc;
-			if(l0pri>l1pri) mask0 &= ~0x88;
-			if(l0pri>l2pri) mask0 &= ~0xa0;
-			if(l1pri>l2pri) mask1 &= ~0xc0;
+			if (l0pri > l1pri) mask0 &= ~0x88;
+			if (l0pri > l2pri) mask0 &= ~0xa0;
+			if (l1pri > l2pri) mask1 &= ~0xc0;
 
 			primasks[0] = 0xff;
-			for (i = 1;i < 8;i++)
-			{
-				if (i <= l0pri && i <= l1pri && i <= l2pri)
-				{
+			for (i = 1; i < 8; i++) {
+				if (i <= l0pri && i <= l1pri && i <= l2pri) {
 					primasks[i] = 0xfe;
 					continue;
 				}
@@ -1927,27 +1768,25 @@ VIDEO_UPDATE( cps1 )
 			}
 		}
 
-		cps1_render_layer(bitmap,cliprect,l0,1);
-		cps1_render_layer(bitmap,cliprect,l1,2);
-		cps1_render_layer(bitmap,cliprect,l2,4);
-		cps2_render_sprites(bitmap,cliprect,primasks);
+		cps1_render_layer(bitmap, cliprect, l0, 1);
+		cps1_render_layer(bitmap, cliprect, l1, 2);
+		cps1_render_layer(bitmap, cliprect, l2, 4);
+		cps2_render_sprites(bitmap, cliprect, primasks);
 	}
 
 #if CPS1_DUMP_VIDEO
-	if (code_pressed(KEYCODE_F))
-	{
+	if (code_pressed(KEYCODE_F)) {
 		cps1_dump_video();
 	}
 #endif
 }
 
-VIDEO_EOF( cps1 )
+VIDEO_EOF(cps1)
 {
 	/* Get video memory base registers */
 	cps1_get_video_base();
 
-	if (cps_version == 1)
-	{
+	if (cps_version == 1) {
 		/* CPS1 sprites have to be delayed one frame */
 		memcpy(cps1_buffered_obj, cps1_obj, cps1_obj_size);
 	}

@@ -39,9 +39,11 @@
 #include "conf.h"
 #include "mouse.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Driver */
@@ -52,7 +54,7 @@ extern "C" {
  */
 typedef struct mouseb_driver_struct {
 	const char* name; /**< Name of the driver */
-	const adv_device* device_map;  /**< Vector of supported devices. 0 terminated. */
+	const adv_device* device_map; /**< Vector of supported devices. 0 terminated. */
 
 	/** Load the configuration options. Call before init() */
 	adv_error (*load)(adv_conf* context);
@@ -164,9 +166,11 @@ const char* mouseb_name(void);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

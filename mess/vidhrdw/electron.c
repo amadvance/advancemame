@@ -39,19 +39,22 @@
 static int map4[256];
 static int map16[256];
 
-void electron_video_init( void ) {
+void electron_video_init(void)
+{
 	int i;
-	for( i = 0; i < 256; i++ ) {
-		map4[i] = ( ( i & 0x10 ) >> 3 ) | ( i & 0x01 );
-		map16[i] = ( ( i & 0x40 ) >> 3 ) | ( ( i & 0x10 ) >> 2 ) | ( ( i & 0x04 ) >> 1 ) | ( i & 0x01 );
+	for ( i = 0; i < 256; i++ ) {
+		map4[i] = ((i & 0x10) >> 3) | (i & 0x01);
+		map16[i] = ((i & 0x40) >> 3) | ((i & 0x10) >> 2) | ((i & 0x04) >> 1) | (i & 0x01);
 	}
 }
 
-INLINE UINT8 read_vram( UINT16 addr ) {
+INLINE UINT8 read_vram(UINT16 addr)
+{
 	return ula.vram[ addr % ula.screen_size ];
 }
 
-void electron_drawline( void ) {
+void electron_drawline(void)
+{
 	int i;
 	int x = 0;
 	int pal[16];
@@ -59,193 +62,194 @@ void electron_drawline( void ) {
 	r.min_y = r.max_y = ula.scanline;
 
 	/* set up palette */
-	switch( ula.screen_mode ) {
-	case 0: case 3: case 4: case 6: case 7: /* 2 colour mode */
+	switch (ula.screen_mode) {
+	case 0 : case 3 : case 4 : case 6 : case 7 : /* 2 colour mode */
 		pal[0] = ula.current_pal[0];
 		pal[1] = ula.current_pal[8];
 		break;
-	case 1: case 5: /* 4 colour mode */
+	case 1 : case 5 : /* 4 colour mode */
 		pal[0] = ula.current_pal[0];
 		pal[1] = ula.current_pal[2];
 		pal[2] = ula.current_pal[8];
 		pal[3] = ula.current_pal[10];
 		break;
-	case 2:	/* 16 colour mode */
-		for( i = 0; i < 16; i++ ) {
+	case 2 : /* 16 colour mode */
+		for ( i = 0; i < 16; i++ ) {
 			pal[i] = ula.current_pal[i];
 		}
 		break;
 	}
 	/* draw line */
-	switch( ula.screen_mode ) {
-	case 0:
-		for( i = 0; i < 80; i++ ) {
-			UINT8 pattern = read_vram( ula.screen_addr + i * 8 );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>7)& 1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>6)& 1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>5)& 1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>4)& 1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>3)& 1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>2)& 1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>1)& 1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>0)& 1] ] );
+	switch (ula.screen_mode) {
+	case 0 :
+		for ( i = 0; i < 80; i++ ) {
+			UINT8 pattern = read_vram(ula.screen_addr + i * 8);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 7) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 6) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 5) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 4) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 3) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 2) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 1) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 0) & 1] ]);
 		}
 		ula.screen_addr += 1;
-		if ( ( ula.scanline & 0x07 ) == 7 ) {
-			ula.screen_addr += ( 0x280 - 8 );
+		if ((ula.scanline & 0x07) == 7) {
+			ula.screen_addr += (0x280 - 8);
 		}
 		break;
-	case 1:
+	case 1 :
 		x = 0;
-		for( i = 0; i < 80; i++ ) {
-			UINT8 pattern = read_vram( ula.screen_addr + i * 8 );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>3]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>3]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>2]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>2]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>0]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>0]] ] );
+		for ( i = 0; i < 80; i++ ) {
+			UINT8 pattern = read_vram(ula.screen_addr + i * 8);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 3]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 3]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 2]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 2]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 0]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 0]] ]);
 		}
 		ula.screen_addr += 1;
-		if ( ( ula.scanline & 0x07 ) == 7 ) {
-			ula.screen_addr += ( 0x280 - 8 );
+		if ((ula.scanline & 0x07) == 7) {
+			ula.screen_addr += (0x280 - 8);
 		}
 		break;
-	case 2:
-		for( i = 0; i < 80; i++ ) {
-			UINT8 pattern = read_vram( ula.screen_addr + i * 8 );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern>>0]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern>>0]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern>>0]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern>>0]] ] );
+	case 2 :
+		for ( i = 0; i < 80; i++ ) {
+			UINT8 pattern = read_vram(ula.screen_addr + i * 8);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern >> 0]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern >> 0]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern >> 0]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map16[pattern >> 0]] ]);
 		}
 		ula.screen_addr += 1;
-		if ( ( ula.scanline & 0x07 ) == 7 ) {
-			ula.screen_addr += ( 0x280 - 8 );
+		if ((ula.scanline & 0x07) == 7) {
+			ula.screen_addr += (0x280 - 8);
 		}
 		break;
-	case 3:
-		if ( ( ula.scanline > 249 ) || ( ula.scanline % 10 >= 8 ) ) {
-			fillbitmap( tmpbitmap, Machine->pens[7], &r );
+	case 3 :
+		if ((ula.scanline > 249) || (ula.scanline % 10 >= 8)) {
+			fillbitmap(tmpbitmap, Machine->pens[7], &r);
 		} else {
-			for( i = 0; i < 80; i++ ) {
-				UINT8 pattern = read_vram( ula.screen_addr + i * 8 );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>7)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>6)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>5)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>4)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>3)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>2)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>1)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>0)&1] ] );
+			for ( i = 0; i < 80; i++ ) {
+				UINT8 pattern = read_vram(ula.screen_addr + i * 8);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 7) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 6) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 5) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 4) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 3) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 2) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 1) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 0) & 1] ]);
 			}
 			ula.screen_addr += 1;
-			if ( ( ula.scanline & 0x07 ) == 7 ) {
-				ula.screen_addr += ( 0x280 - 8 );
+			if ((ula.scanline & 0x07) == 7) {
+				ula.screen_addr += (0x280 - 8);
 			}
 		}
 		break;
-	case 4:
-	case 7:
-		for( i = 0; i < 40; i++ ) {
-			UINT8 pattern = read_vram( ula.screen_addr + i * 8 );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>7)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>7)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>6)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>6)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>5)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>5)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>4)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>4)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>3)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>3)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>2)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>2)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>1)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>1)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>0)&1] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>0)&1] ] );
+	case 4 :
+	case 7 :
+		for ( i = 0; i < 40; i++ ) {
+			UINT8 pattern = read_vram(ula.screen_addr + i * 8);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 7) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 7) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 6) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 6) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 5) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 5) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 4) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 4) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 3) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 3) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 2) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 2) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 1) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 1) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 0) & 1] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 0) & 1] ]);
 		}
 		ula.screen_addr += 1;
-		if ( ( ula.scanline & 0x07 ) == 7 ) {
-			ula.screen_addr += ( 0x140 - 8 );
+		if ((ula.scanline & 0x07) == 7) {
+			ula.screen_addr += (0x140 - 8);
 		}
 		break;
-	case 5:
-		for( i = 0; i < 40; i++ ) {
-			UINT8 pattern = read_vram( ula.screen_addr + i * 8 );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>3]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>3]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>3]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>3]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>2]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>2]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>2]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>2]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>1]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>0]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>0]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>0]] ] );
-			plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern>>0]] ] );
+	case 5 :
+		for ( i = 0; i < 40; i++ ) {
+			UINT8 pattern = read_vram(ula.screen_addr + i * 8);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 3]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 3]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 3]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 3]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 2]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 2]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 2]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 2]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 1]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 0]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 0]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 0]] ]);
+			plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[map4[pattern >> 0]] ]);
 		}
 		ula.screen_addr += 1;
-		if ( ( ula.scanline & 0x07 ) == 7 ) {
-			ula.screen_addr += ( 0x140 - 8 );
+		if ((ula.scanline & 0x07) == 7) {
+			ula.screen_addr += (0x140 - 8);
 		}
 		break;
-	case 6:
-		if ( ( ula.scanline > 249 ) || ( ula.scanline % 10 >= 8 ) ) {
-			fillbitmap( tmpbitmap, Machine->pens[7], &r );
+	case 6 :
+		if ((ula.scanline > 249) || (ula.scanline % 10 >= 8)) {
+			fillbitmap(tmpbitmap, Machine->pens[7], &r);
 		} else {
-			for( i = 0; i < 40; i++ ) {
-				UINT8 pattern = read_vram( ula.screen_addr + i * 8 );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>7)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>7)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>6)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>6)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>5)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>5)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>4)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>4)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>3)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>3)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>2)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>2)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>1)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>1)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>0)&1] ] );
-				plot_pixel( tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern>>0)&1] ] );
+			for ( i = 0; i < 40; i++ ) {
+				UINT8 pattern = read_vram(ula.screen_addr + i * 8);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 7) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 7) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 6) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 6) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 5) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 5) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 4) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 4) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 3) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 3) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 2) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 2) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 1) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 1) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 0) & 1] ]);
+				plot_pixel(tmpbitmap, x++, ula.scanline, Machine->pens[ pal[(pattern >> 0) & 1] ]);
 			}
 			ula.screen_addr += 1;
-			if ( ( ula.scanline % 10 ) == 7 ) {
-				ula.screen_addr += ( 0x140 - 8 );
+			if ((ula.scanline % 10) == 7) {
+				ula.screen_addr += (0x140 - 8);
 			}
 		}
 		break;
 	}
 }
 
-INTERRUPT_GEN( electron_scanline_interrupt ) {
-	if ( ula.scanline < 256 ) {
+INTERRUPT_GEN(electron_scanline_interrupt)
+{
+	if (ula.scanline < 256) {
 		electron_drawline();
 	}
-	ula.scanline = ( ula.scanline + 1 ) % 312;
-	if ( ula.scanline == 100 ) {
-		electron_interrupt_handler( INT_SET, INT_RTC );
+	ula.scanline = (ula.scanline + 1) % 312;
+	if (ula.scanline == 100) {
+		electron_interrupt_handler(INT_SET, INT_RTC);
 	}
-	if ( ula.scanline == 256 ) {
-		electron_interrupt_handler( INT_SET, INT_DISPLAY_END );
+	if (ula.scanline == 256) {
+		electron_interrupt_handler(INT_SET, INT_DISPLAY_END);
 	}
-	if ( ula.scanline == 0 ) {
+	if (ula.scanline == 0) {
 		ula.screen_addr = ula.screen_start - ula.screen_base;
 	}
 }

@@ -18,12 +18,12 @@
 
 #include "driver.h"
 
-extern VIDEO_START( fgoal );
-extern VIDEO_UPDATE( fgoal );
+extern VIDEO_START(fgoal);
+extern VIDEO_UPDATE(fgoal);
 
-extern WRITE8_HANDLER( fgoal_color_w );
-extern WRITE8_HANDLER( fgoal_xpos_w );
-extern WRITE8_HANDLER( fgoal_ypos_w );
+extern WRITE8_HANDLER(fgoal_color_w);
+extern WRITE8_HANDLER(fgoal_xpos_w);
+extern WRITE8_HANDLER(fgoal_ypos_w);
 
 UINT8* fgoal_video_ram;
 
@@ -37,36 +37,30 @@ static unsigned shift_bits;
 
 static int prev_coin;
 
-
 static int intensity(int bits)
 {
 	int v = 0;
 
 	/* contrary to the schems pull-up resistors are 270 and not 390 */
 
-	if (1)
-	{
+	if (1) {
 		v += 0x2e; /* 100 + 270 */
 	}
-	if (bits & 1)
-	{
+	if (bits & 1) {
 		v += 0x27; /* 100 + 330 */
 	}
-	if (bits & 2)
-	{
+	if (bits & 2) {
 		v += 0xaa; /* 100 */
 	}
 
 	return v;
 }
 
-
-static PALETTE_INIT( fgoal )
+static PALETTE_INIT(fgoal)
 {
 	int i;
 
-	for (i = 0; i < 64; i++)
-	{
+	for (i = 0; i < 64; i++) {
 		int r = (i >> 4) & 3;
 		int g = (i >> 2) & 3;
 		int b = (i >> 0) & 3;
@@ -89,8 +83,7 @@ static PALETTE_INIT( fgoal )
 
 	/* for B/W screens PCB can be jumpered to use lower half of PROM */
 
-	for (i = 0; i < 128; i++)
-	{
+	for (i = 0; i < 128; i++) {
 		colortable[i] = color_prom[0x80 | i] & 63;
 	}
 
@@ -113,15 +106,13 @@ static PALETTE_INIT( fgoal )
 	colortable[0x8f] = 0x41;
 }
 
-
 static void interrupt_callback(int scanline)
 {
 	int coin = (readinputport(1) & 2);
 
 	cpunum_set_input_line(0, 0, ASSERT_LINE);
 
-	if (!coin && prev_coin)
-	{
+	if (!coin && prev_coin) {
 		cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE);
 	}
 
@@ -129,113 +120,97 @@ static void interrupt_callback(int scanline)
 
 	scanline += 128;
 
-	if (scanline > 256)
-	{
+	if (scanline > 256) {
 		scanline = 0;
 	}
 
 	timer_set(cpu_getscanlinetime(scanline), scanline, interrupt_callback);
 }
 
-
-static MACHINE_RESET( fgoal )
+static MACHINE_RESET(fgoal)
 {
 	timer_set(cpu_getscanlinetime(0), 0, interrupt_callback);
 }
-
 
 static unsigned video_ram_address(void)
 {
 	return 0x4000 | (row << 5) | (col >> 3);
 }
 
-
-static READ8_HANDLER( fgoal_analog_r )
+static READ8_HANDLER(fgoal_analog_r)
 {
 	return readinputport(2 + fgoal_player); /* PCB can be jumpered to use a single dial */
 }
 
-
-static READ8_HANDLER( fgoal_switches_r )
+static READ8_HANDLER(fgoal_switches_r)
 {
-	if (cpu_getscanline() & 0x80)
-	{
+	if (cpu_getscanline() & 0x80) {
 		return readinputport(1) | 0x80;
-	}
-	else
-	{
+	} else {
 		return readinputport(1);
 	}
 }
 
-
-static READ8_HANDLER( fgoal_nmi_reset_r )
+static READ8_HANDLER(fgoal_nmi_reset_r)
 {
 	cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE);
 
 	return 0;
 }
 
-
-static READ8_HANDLER( fgoal_irq_reset_r )
+static READ8_HANDLER(fgoal_irq_reset_r)
 {
 	cpunum_set_input_line(0, 0, CLEAR_LINE);
 
 	return 0;
 }
 
-
-static READ8_HANDLER( fgoal_row_r )
+static READ8_HANDLER(fgoal_row_r)
 {
 	return row;
 }
 
-
-static WRITE8_HANDLER( fgoal_row_w )
+static WRITE8_HANDLER(fgoal_row_w)
 {
 	row = data;
 
 	shift_data = shift_data >> 8;
 }
-static WRITE8_HANDLER( fgoal_col_w )
+static WRITE8_HANDLER(fgoal_col_w)
 {
 	col = data;
 
 	shift_bits = data & 7;
 }
 
-
-static WRITE8_HANDLER( fgoal_shifter_w )
+static WRITE8_HANDLER(fgoal_shifter_w)
 {
 	shift_data = (shift_data >> 8) | (data << 8); /* MB14241 custom chip */
 }
 
-
-static READ8_HANDLER( fgoal_address_hi_r )
+static READ8_HANDLER(fgoal_address_hi_r)
 {
 	return video_ram_address() >> 8;
 }
-static READ8_HANDLER( fgoal_address_lo_r )
+static READ8_HANDLER(fgoal_address_lo_r)
 {
 	return video_ram_address() & 0xff;
 }
 
-
-static READ8_HANDLER( fgoal_shifter_r )
+static READ8_HANDLER(fgoal_shifter_r)
 {
 	UINT8 v = shift_data >> (8 - shift_bits);
 
 	return BITSWAP8(v, 7, 6, 5, 4, 3, 2, 1, 0);
 }
-static READ8_HANDLER( fgoal_shifter_reverse_r )
+static READ8_HANDLER(fgoal_shifter_reverse_r)
 {
 	UINT8 v = shift_data >> (8 - shift_bits);
 
 	return BITSWAP8(v, 0, 1, 2, 3, 4, 5, 6, 7);
 }
 
-
-static WRITE8_HANDLER( fgoal_sound1_w )
+static WRITE8_HANDLER(fgoal_sound1_w)
 {
 	/* BIT0 => SX2 */
 	/* BIT1 => SX1 */
@@ -247,8 +222,7 @@ static WRITE8_HANDLER( fgoal_sound1_w )
 	/* BIT7 => SX1 */
 }
 
-
-static WRITE8_HANDLER( fgoal_sound2_w )
+static WRITE8_HANDLER(fgoal_sound2_w)
 {
 	/* BIT0 => CX0 */
 	/* BIT1 => SX6 */
@@ -260,8 +234,7 @@ static WRITE8_HANDLER( fgoal_sound2_w )
 	fgoal_player = data & 1;
 }
 
-
-static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(cpu_map, ADDRESS_SPACE_PROGRAM, 8)
 
 	AM_RANGE(0x0000, 0x00ef) AM_RAM
 
@@ -295,59 +268,58 @@ static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-
-INPUT_PORTS_START( fgoal )
+INPUT_PORTS_START(fgoal)
 
 	PORT_START
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_TILT )
-	PORT_DIPNAME( 0x40, 0x40, "Display Coinage Settings" )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ))
-	PORT_DIPSETTING(    0x40, DEF_STR( On ))
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Lives ))
-	PORT_DIPSETTING(    0x00, "3" )
-	PORT_DIPSETTING(    0x20, "5" )
-	PORT_DIPNAME( 0x18, 0x18, "Options" ) /* bit #4 comes from a jumper */
-	PORT_DIPSETTING(    0x00, "Clear All Helmets" )
-	PORT_DIPSETTING(    0x08, "No Extra Ball" )
-	PORT_DIPSETTING(    0x10, "No Extra Credit" )
-	PORT_DIPSETTING(    0x18, "Default" )
-	PORT_DIPNAME( 0x07, 0x05, "Initial Extra Credit Score" )
-	PORT_DIPSETTING(    0x00, "9000" )
-	PORT_DIPSETTING(    0x01, "17000" )
-	PORT_DIPSETTING(    0x02, "28000" )
-	PORT_DIPSETTING(    0x03, "39000" )
-	PORT_DIPSETTING(    0x04, "50000" )
-	PORT_DIPSETTING(    0x05, "65000" )
-	PORT_DIPSETTING(    0x06, "79000" )
-	PORT_DIPSETTING(    0x07, "93000" )
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_TILT)
+	PORT_DIPNAME(0x40, 0x40, "Display Coinage Settings")
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x40, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x00, DEF_STR(Lives))
+	PORT_DIPSETTING(0x00, "3")
+	PORT_DIPSETTING(0x20, "5")
+	PORT_DIPNAME(0x18, 0x18, "Options") /* bit #4 comes from a jumper */
+	PORT_DIPSETTING(0x00, "Clear All Helmets")
+	PORT_DIPSETTING(0x08, "No Extra Ball")
+	PORT_DIPSETTING(0x10, "No Extra Credit")
+	PORT_DIPSETTING(0x18, "Default")
+	PORT_DIPNAME(0x07, 0x05, "Initial Extra Credit Score")
+	PORT_DIPSETTING(0x00, "9000")
+	PORT_DIPSETTING(0x01, "17000")
+	PORT_DIPSETTING(0x02, "28000")
+	PORT_DIPSETTING(0x03, "39000")
+	PORT_DIPSETTING(0x04, "50000")
+	PORT_DIPSETTING(0x05, "65000")
+	PORT_DIPSETTING(0x06, "79000")
+	PORT_DIPSETTING(0x07, "93000")
 
 	/* extra credit score changes depending on player's performance */
 
 	PORT_START
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_SPECIAL ) /* 128V */
-	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Cabinet ))
-	PORT_DIPSETTING(    0x00, DEF_STR( Upright ))
-	PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ))
-	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Coinage ))
-	PORT_DIPSETTING(    0x20, DEF_STR( 1C_1C ))
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_2C ))
-	PORT_DIPNAME( 0x10, 0x10, DEF_STR( Language ))
-	PORT_DIPSETTING(    0x00, DEF_STR( Japanese ))
-	PORT_DIPSETTING(    0x10, DEF_STR( English ))
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ))
-	PORT_DIPSETTING(    0x01, DEF_STR( Off ))
-	PORT_DIPSETTING(    0x00, DEF_STR( On ))
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_SPECIAL) /* 128V */
+	PORT_DIPNAME(0x40, 0x00, DEF_STR(Cabinet))
+	PORT_DIPSETTING(0x00, DEF_STR(Upright))
+	PORT_DIPSETTING(0x40, DEF_STR(Cocktail))
+	PORT_DIPNAME(0x20, 0x20, DEF_STR(Coinage))
+	PORT_DIPSETTING(0x20, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x00, DEF_STR(1C_2C))
+	PORT_DIPNAME(0x10, 0x10, DEF_STR(Language))
+	PORT_DIPSETTING(0x00, DEF_STR(Japanese))
+	PORT_DIPSETTING(0x10, DEF_STR(English))
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_DIPNAME(0x01, 0x01, DEF_STR(Unknown))
+	PORT_DIPSETTING(0x01, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
 
 	/* game freezes when analog controls read $00 or $ff */
 
 	PORT_START
-	PORT_BIT( 0xff, 0x80, IPT_PADDLE ) PORT_MINMAX(1, 254) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_CENTERDELTA(0) PORT_REVERSE PORT_PLAYER(1)
+	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(1, 254) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_CENTERDELTA(0) PORT_REVERSE PORT_PLAYER(1)
 
 	PORT_START
-	PORT_BIT( 0xff, 0x80, IPT_PADDLE ) PORT_MINMAX(1, 254) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_CENTERDELTA(0) PORT_REVERSE PORT_PLAYER(2)
+	PORT_BIT(0xff, 0x80, IPT_PADDLE) PORT_MINMAX(1, 254) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_CENTERDELTA(0) PORT_REVERSE PORT_PLAYER(2)
 
 INPUT_PORTS_END
 
@@ -388,7 +360,6 @@ static const gfx_layout gfxlayout =
 	gfxlayout_yoffset
 };
 
-
 static const gfx_decode gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &gfxlayout, 0x00, 8 }, /* foreground */
@@ -396,8 +367,7 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-static MACHINE_DRIVER_START( fgoal )
+static MACHINE_DRIVER_START(fgoal)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6800, 10065000 / 10) /* ? */
@@ -422,53 +392,51 @@ static MACHINE_DRIVER_START( fgoal )
 	/* sound hardware */
 MACHINE_DRIVER_END
 
+ROM_START(fgoal)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("tf04.m28", 0xa000, 0x0800, CRC(45fd7b03) SHA1(adc75a7fff6402c5c668ac28aec5d7c31c67c948))
+	ROM_RELOAD(0xe000, 0x0800)
+	ROM_LOAD("tf03.m31", 0xa800, 0x0800, CRC(01891c32) SHA1(013480dc970da83bda969506b2bd8865753a78ad))
+	ROM_RELOAD(0xe800, 0x0800)
+	ROM_LOAD("tf02.m38", 0xb000, 0x0800, CRC(c297d509) SHA1(a180e5203008db6b358dceee7349682ae3675c20))
+	ROM_RELOAD(0xf000, 0x0800)
+	ROM_LOAD("tf01.m46", 0xb800, 0x0800, CRC(1b0bfa5c) SHA1(768e14f08063cc022d7e18a9cb2197d64a9e1b8d))
+	ROM_RELOAD(0xf800, 0x0800)
 
-ROM_START( fgoal )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "tf04.m28", 0xa000, 0x0800, CRC(45fd7b03) SHA1(adc75a7fff6402c5c668ac28aec5d7c31c67c948) )
-	ROM_RELOAD(           0xe000, 0x0800 )
-	ROM_LOAD( "tf03.m31", 0xa800, 0x0800, CRC(01891c32) SHA1(013480dc970da83bda969506b2bd8865753a78ad) )
-	ROM_RELOAD(           0xe800, 0x0800 )
-	ROM_LOAD( "tf02.m38", 0xb000, 0x0800, CRC(c297d509) SHA1(a180e5203008db6b358dceee7349682ae3675c20) )
-	ROM_RELOAD(           0xf000, 0x0800 )
-	ROM_LOAD( "tf01.m46", 0xb800, 0x0800, CRC(1b0bfa5c) SHA1(768e14f08063cc022d7e18a9cb2197d64a9e1b8d) )
-	ROM_RELOAD(           0xf800, 0x0800 )
+	ROM_REGION(0x1000, REGION_GFX1, ROMREGION_DISPOSE) /* overlay proms */
+	ROM_LOAD("tf05.m11", 0x0000, 0x0400, CRC(925b78ab) SHA1(97d6e572658715dc4f6c37b98ba5352643fc8e27))
+	ROM_LOAD("tf06.m4", 0x0400, 0x0400, CRC(3d2f007b) SHA1(7f4b6f3f08be8c886af3e2ccd3c0d93ae54d4649))
+	ROM_LOAD("tf07.m12", 0x0800, 0x0400, CRC(0b1d01c4) SHA1(8680602fecd412e5136e1107618a2e0a59b37d08))
+	ROM_LOAD("tf08.m5", 0x0c00, 0x0400, CRC(5cbc7dfd) SHA1(1a054dc72d25615ea6f903f6da8108033514fd1f))
 
-	ROM_REGION( 0x1000, REGION_GFX1, ROMREGION_DISPOSE ) /* overlay proms */
-	ROM_LOAD( "tf05.m11", 0x0000, 0x0400, CRC(925b78ab) SHA1(97d6e572658715dc4f6c37b98ba5352643fc8e27) )
-	ROM_LOAD( "tf06.m4",  0x0400, 0x0400, CRC(3d2f007b) SHA1(7f4b6f3f08be8c886af3e2ccd3c0d93ae54d4649) )
-	ROM_LOAD( "tf07.m12", 0x0800, 0x0400, CRC(0b1d01c4) SHA1(8680602fecd412e5136e1107618a2e0a59b37d08) )
-	ROM_LOAD( "tf08.m5",  0x0c00, 0x0400, CRC(5cbc7dfd) SHA1(1a054dc72d25615ea6f903f6da8108033514fd1f) )
-
-	ROM_REGION( 0x0100, REGION_PROMS, ROMREGION_INVERT )
-	ROM_LOAD_NIB_LOW ( "tf09.m13", 0x0000, 0x0100, CRC(b0fc4b80) SHA1(c6029f6d912275aa65302ca97281e10ccbf63159) )
-	ROM_LOAD_NIB_HIGH( "tf10.m6",  0x0000, 0x0100, CRC(7b30b15d) SHA1(e9826a107b209e18d891ead341eda3d4523ce195) )
+	ROM_REGION(0x0100, REGION_PROMS, ROMREGION_INVERT)
+	ROM_LOAD_NIB_LOW("tf09.m13", 0x0000, 0x0100, CRC(b0fc4b80) SHA1(c6029f6d912275aa65302ca97281e10ccbf63159))
+	ROM_LOAD_NIB_HIGH("tf10.m6", 0x0000, 0x0100, CRC(7b30b15d) SHA1(e9826a107b209e18d891ead341eda3d4523ce195))
 ROM_END
 
+ROM_START(fgoala)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("mf04.m28", 0xa000, 0x0800, CRC(acba21bc) SHA1(4a82e88555491883628a07f905d130380d5274f1))
+	ROM_RELOAD(0xe000, 0x0800)
+	ROM_LOAD("mf03.m31", 0xa800, 0x0800, CRC(4ce7462d) SHA1(ff02b4a831967c4e75e1d42e0679224b107d61bd))
+	ROM_RELOAD(0xe800, 0x0800)
+	ROM_LOAD("mf02.m38", 0xb000, 0x0800, CRC(5cd889b9) SHA1(7c8d810fed6d5e57c9b6a00e699f5b1d1253e84e))
+	ROM_RELOAD(0xf000, 0x0800)
+	ROM_LOAD("mf01.m46", 0xb800, 0x0800, CRC(9b9f5faa) SHA1(f944fff2c07e70f86fdd28fa5c9dc6c75ea2028b))
+	ROM_RELOAD(0xf800, 0x0800)
+	ROM_LOAD("mf05.m22", 0xd800, 0x0800, CRC(58082b8b) SHA1(72cd4153f7939cd33fc69ba82b44391fc19ae152))
 
-ROM_START( fgoala )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "mf04.m28", 0xa000, 0x0800, CRC(acba21bc) SHA1(4a82e88555491883628a07f905d130380d5274f1) )
-	ROM_RELOAD(           0xe000, 0x0800 )
-	ROM_LOAD( "mf03.m31", 0xa800, 0x0800, CRC(4ce7462d) SHA1(ff02b4a831967c4e75e1d42e0679224b107d61bd) )
-	ROM_RELOAD(           0xe800, 0x0800 )
-	ROM_LOAD( "mf02.m38", 0xb000, 0x0800, CRC(5cd889b9) SHA1(7c8d810fed6d5e57c9b6a00e699f5b1d1253e84e) )
-	ROM_RELOAD(           0xf000, 0x0800 )
-	ROM_LOAD( "mf01.m46", 0xb800, 0x0800, CRC(9b9f5faa) SHA1(f944fff2c07e70f86fdd28fa5c9dc6c75ea2028b) )
-	ROM_RELOAD(           0xf800, 0x0800 )
-	ROM_LOAD( "mf05.m22", 0xd800, 0x0800, CRC(58082b8b) SHA1(72cd4153f7939cd33fc69ba82b44391fc19ae152) )
+	ROM_REGION(0x1000, REGION_GFX1, ROMREGION_DISPOSE) /* overlay proms */
+	ROM_LOAD("tf05.m11", 0x0000, 0x0400, CRC(925b78ab) SHA1(97d6e572658715dc4f6c37b98ba5352643fc8e27))
+	ROM_LOAD("tf06.m4", 0x0400, 0x0400, CRC(3d2f007b) SHA1(7f4b6f3f08be8c886af3e2ccd3c0d93ae54d4649))
+	ROM_LOAD("tf07.m12", 0x0800, 0x0400, CRC(0b1d01c4) SHA1(8680602fecd412e5136e1107618a2e0a59b37d08))
+	ROM_LOAD("tf08.m5", 0x0c00, 0x0400, CRC(5cbc7dfd) SHA1(1a054dc72d25615ea6f903f6da8108033514fd1f))
 
-	ROM_REGION( 0x1000, REGION_GFX1, ROMREGION_DISPOSE ) /* overlay proms */
-	ROM_LOAD( "tf05.m11", 0x0000, 0x0400, CRC(925b78ab) SHA1(97d6e572658715dc4f6c37b98ba5352643fc8e27) )
-	ROM_LOAD( "tf06.m4",  0x0400, 0x0400, CRC(3d2f007b) SHA1(7f4b6f3f08be8c886af3e2ccd3c0d93ae54d4649) )
-	ROM_LOAD( "tf07.m12", 0x0800, 0x0400, CRC(0b1d01c4) SHA1(8680602fecd412e5136e1107618a2e0a59b37d08) )
-	ROM_LOAD( "tf08.m5",  0x0c00, 0x0400, CRC(5cbc7dfd) SHA1(1a054dc72d25615ea6f903f6da8108033514fd1f) )
-
-	ROM_REGION( 0x0100, REGION_PROMS, ROMREGION_INVERT )
-	ROM_LOAD_NIB_LOW ( "tf09.m13", 0x0000, 0x0100, CRC(b0fc4b80) SHA1(c6029f6d912275aa65302ca97281e10ccbf63159) )
-	ROM_LOAD_NIB_HIGH( "tf10.m6",  0x0000, 0x0100, CRC(7b30b15d) SHA1(e9826a107b209e18d891ead341eda3d4523ce195) )
+	ROM_REGION(0x0100, REGION_PROMS, ROMREGION_INVERT)
+	ROM_LOAD_NIB_LOW("tf09.m13", 0x0000, 0x0100, CRC(b0fc4b80) SHA1(c6029f6d912275aa65302ca97281e10ccbf63159))
+	ROM_LOAD_NIB_HIGH("tf10.m6", 0x0000, 0x0100, CRC(7b30b15d) SHA1(e9826a107b209e18d891ead341eda3d4523ce195))
 ROM_END
 
+GAME(1979, fgoal, 0, fgoal, fgoal, 0, ROT90, "Taito", "Field Goal", GAME_NO_SOUND)
+GAME(1979, fgoala, fgoal, fgoal, fgoal, 0, ROT90, "Taito", "Field Goal (different)", GAME_NO_SOUND)
 
-GAME( 1979, fgoal,  0,     fgoal, fgoal, 0, ROT90, "Taito", "Field Goal",             GAME_NO_SOUND )
-GAME( 1979, fgoala, fgoal, fgoal, fgoal, 0, ROT90, "Taito", "Field Goal (different)", GAME_NO_SOUND )

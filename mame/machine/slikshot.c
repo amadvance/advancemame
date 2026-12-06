@@ -71,9 +71,8 @@
 #include "cpu/z80/z80.h"
 #include "itech8.h"
 
-
-#define YBUFFER_COUNT	15
-#define MINDY			100
+#define YBUFFER_COUNT 15
+#define MINDY 100
 
 static UINT8 z80_ctrl;
 static UINT8 z80_port_val;
@@ -93,8 +92,6 @@ static UINT8 crosshair_vis;
 static int crosshair_min;
 static int crosshair_max;
 
-
-
 /*
  * sensors_to_words
  *
@@ -105,7 +102,7 @@ static int crosshair_max;
 
 #ifdef STANDALONE
 static void sensors_to_words(UINT16 sens0, UINT16 sens1, UINT16 sens2, UINT16 sens3,
-							UINT16 *word1, UINT16 *word2, UINT16 *word3, UINT8 *beams)
+	UINT16* word1, UINT16* word2, UINT16* word3, UINT8* beams)
 {
 	/* word 1 contains the difference between the larger of sensors 2 & 3 and the smaller */
 	*word1 = (sens3 > sens2) ? (sens3 - sens2) : (sens2 - sens3);
@@ -129,7 +126,6 @@ static void sensors_to_words(UINT16 sens0, UINT16 sens1, UINT16 sens2, UINT16 se
 }
 #endif
 
-
 /*
  * words_to_inters
  *
@@ -141,40 +137,38 @@ static void sensors_to_words(UINT16 sens0, UINT16 sens1, UINT16 sens2, UINT16 se
 
 #ifdef STANDALONE
 static void words_to_inters(UINT16 word1, UINT16 word2, UINT16 word3, UINT8 beams,
-							UINT16 *inter1, UINT16 *inter2, UINT16 *inter3)
+	UINT16* inter1, UINT16* inter2, UINT16* inter3)
 {
 	/* word 2 is scaled up by 0x1.6553 */
 	UINT16 word2mod = ((UINT64)word2 * 0x16553) >> 16;
 
 	/* intermediate values 1 and 2 are determined based on the beams bits */
-	switch (beams)
-	{
-		case 0:
-			*inter1 = word1 + word2mod;
-			*inter2 = word2mod + word3;
-			break;
+	switch (beams) {
+	case 0 :
+		*inter1 = word1 + word2mod;
+		*inter2 = word2mod + word3;
+		break;
 
-		case 1:
-			*inter1 = word1 + word2mod + word3;
-			*inter2 = word2mod;
-			break;
+	case 1 :
+		*inter1 = word1 + word2mod + word3;
+		*inter2 = word2mod;
+		break;
 
-		case 2:
-			*inter1 = word2mod;
-			*inter2 = word1 + word2mod + word3;
-			break;
+	case 2 :
+		*inter1 = word2mod;
+		*inter2 = word1 + word2mod + word3;
+		break;
 
-		case 3:
-			*inter1 = word2mod + word3;
-			*inter2 = word1 + word2mod;
-			break;
+	case 3 :
+		*inter1 = word2mod + word3;
+		*inter2 = word1 + word2mod;
+		break;
 	}
 
 	/* intermediate value 3 is always equal to the third word */
 	*inter3 = word3;
 }
 #endif
-
 
 /**
  * inters_to_vels
@@ -184,7 +178,7 @@ static void words_to_inters(UINT16 word1, UINT16 word2, UINT16 word3, UINT8 beam
  * X position values
  */
 static void inters_to_vels(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8 beams,
-							UINT8 *xres, UINT8 *vxres, UINT8 *vyres)
+	UINT8* xres, UINT8* vxres, UINT8* vyres)
 {
 	UINT32 _27d8, _27c2;
 	UINT32 vx, vy, _283a, _283e;
@@ -201,8 +195,7 @@ static void inters_to_vels(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8 be
 	_27d8 = ((UINT64)vy * 0xfbd3) >> 16;
 	_27c2 = _283a - _27d8;
 	vxsgn = 0;
-	if ((INT32)_27c2 < 0)
-	{
+	if ((INT32)_27c2 < 0) {
 		vxsgn = 1;
 		_27c2 = _27d8 - _283a;
 	}
@@ -243,8 +236,6 @@ static void inters_to_vels(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8 be
 	*vyres = vy;
 }
 
-
-
 /**
  * vels_to_inters
  *
@@ -254,7 +245,7 @@ static void inters_to_vels(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8 be
  * will produce the desired result
  */
 static void vels_to_inters(UINT8 x, UINT8 vx, UINT8 vy,
-							UINT16 *inter1, UINT16 *inter2, UINT16 *inter3, UINT8 *beams)
+	UINT16* inter1, UINT16* inter2, UINT16* inter3, UINT8* beams)
 {
 	UINT32 _27d8;
 	UINT16 xoffs = 0x0016;
@@ -281,19 +272,14 @@ static void vels_to_inters(UINT8 x, UINT8 vx, UINT8 vy,
 		*inter2 = inter2a;
 
 	/* inter3: (beams & 1 == 1), inter3a: (beams & 1) == 0 */
-	if (((x << 8) / xscale) + xoffs >= 0x7a)
-	{
+	if (((x << 8) / xscale) + xoffs >= 0x7a) {
 		*beams = 1;
 		*inter3 = (((((((UINT64)(((x << 8) / xscale) + xoffs - 0x7a)) << 16) << 16) / 0x4a574b) << 16) / (0x30f2e / *inter2)) >> 16;
-	}
-	else
-	{
+	} else {
 		*beams = 0;
 		*inter3 = (((((((UINT64)(((x << 8) / xscale) + xoffs - 0x7a) * -1) << 16) << 16) / 0x4a574b) << 16) / (0x30f2e / *inter2)) >> 16;
 	}
 }
-
-
 
 /**
  * inters_to_words
@@ -303,8 +289,8 @@ static void vels_to_inters(UINT8 x, UINT8 vx, UINT8 vy,
  * back to the three words + byte
  * data from the Z80
  */
-static void inters_to_words(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8 *beams,
-							UINT16 *word1, UINT16 *word2, UINT16 *word3)
+static void inters_to_words(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8* beams,
+	UINT16* word1, UINT16* word2, UINT16* word3)
 {
 	UINT16 word2mod;
 
@@ -312,11 +298,9 @@ static void inters_to_words(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8 *
 	*word3 = inter3;
 
 	/* on input, it is expected that the low bit of beams has already been determined */
-	if (*beams & 1)
-	{
+	if (*beams & 1) {
 		/* make sure we can do it */
-		if (inter3 <= inter1)
-		{
+		if (inter3 <= inter1) {
 			/* always go back via case 3 */
 			*beams |= 2;
 
@@ -326,21 +310,16 @@ static void inters_to_words(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8 *
 			/* compute the other values from that */
 			*word1 = inter2 - word2mod;
 			*word2 = ((UINT64)word2mod << 16) / 0x16553;
-		}
-		else
-		{
+		} else {
 			*word1 = *word2 = 0;
 			logerror("inters_to_words: unable to convert %04x %04x %04x %02x\n",
-					(UINT32)inter1, (UINT32)inter2, (UINT32)inter3, (UINT32)*beams);
+				(UINT32)inter1, (UINT32)inter2, (UINT32)inter3, (UINT32)*beams);
 		}
 	}
-
 	/* handle the case where low bit of beams is 0 */
-	else
-	{
+	else {
 		/* make sure we can do it */
-		if (inter3 <= inter2)
-		{
+		if (inter3 <= inter2) {
 			/* always go back via case 0 */
 
 			/* compute an appropriate value for the scaled version of word 2 */
@@ -349,17 +328,13 @@ static void inters_to_words(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8 *
 			/* compute the other values from that */
 			*word1 = inter1 - word2mod;
 			*word2 = ((UINT64)word2mod << 16) / 0x16553;
-		}
-		else
-		{
+		} else {
 			*word1 = *word2 = 0;
 			logerror("inters_to_words: unable to convert %04x %04x %04x %02x\n",
-					(UINT32)inter1, (UINT32)inter2, (UINT32)inter3, (UINT32)*beams);
+				(UINT32)inter1, (UINT32)inter2, (UINT32)inter3, (UINT32)*beams);
 		}
 	}
 }
-
-
 
 /**
  * words_to_sensors
@@ -369,7 +344,7 @@ static void inters_to_words(UINT16 inter1, UINT16 inter2, UINT16 inter3, UINT8 *
  * main 6809 back to raw sensor data
  */
 static void words_to_sensors(UINT16 word1, UINT16 word2, UINT16 word3, UINT8 beams,
-							UINT16 *sens0, UINT16 *sens1, UINT16 *sens2, UINT16 *sens3)
+	UINT16* sens0, UINT16* sens1, UINT16* sens2, UINT16* sens3)
 {
 	/* if bit 0 of the beams is set, sensor 1 fired first; otherwise sensor 0 fired */
 	if (beams & 1)
@@ -383,8 +358,6 @@ static void words_to_sensors(UINT16 word1, UINT16 word2, UINT16 word3, UINT8 bea
 	else
 		*sens2 = word2 + word1, *sens3 = word2;
 }
-
-
 
 static void compute_sensors(void)
 {
@@ -404,9 +377,7 @@ static void compute_sensors(void)
 	logerror("%15f: Sensor values: %04x %04x %04x %04x\n", timer_get_time(), sensor0, sensor1, sensor2, sensor3);
 }
 
-
-
-READ8_HANDLER( slikz80_port_r )
+READ8_HANDLER(slikz80_port_r)
 {
 	int result = 0;
 
@@ -428,31 +399,23 @@ READ8_HANDLER( slikz80_port_r )
 	return result;
 }
 
-
-
-WRITE8_HANDLER( slikz80_port_w )
+WRITE8_HANDLER(slikz80_port_w)
 {
 	z80_port_val = data;
 	z80_clear_to_send = 0;
 }
 
-
-
-READ8_HANDLER( slikshot_z80_r )
+READ8_HANDLER(slikshot_z80_r)
 {
 	/* allow the Z80 to send us stuff now */
 	z80_clear_to_send = 1;
 	return z80_port_val;
 }
 
-
-
-READ8_HANDLER( slikshot_z80_control_r )
+READ8_HANDLER(slikshot_z80_control_r)
 {
 	return z80_ctrl;
 }
-
-
 
 static void delayed_z80_control_w(int data)
 {
@@ -460,8 +423,7 @@ static void delayed_z80_control_w(int data)
 
 	/* this is a big kludge: only allow a reset if the Z80 is stopped */
 	/* at its endpoint; otherwise, we never get a result from the Z80 */
-	if ((data & 0x10) || cpunum_get_reg(2, Z80_PC) == 0x13a)
-	{
+	if ((data & 0x10) || cpunum_get_reg(2, Z80_PC) == 0x13a) {
 		cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 0x10) ? CLEAR_LINE : ASSERT_LINE);
 
 		/* on the rising edge, make the crosshair visible again */
@@ -476,13 +438,10 @@ static void delayed_z80_control_w(int data)
 	z80_ctrl = data;
 }
 
-
-WRITE8_HANDLER( slikshot_z80_control_w )
+WRITE8_HANDLER(slikshot_z80_control_w)
 {
 	timer_set(TIME_NOW, data, delayed_z80_control_w);
 }
-
-
 
 /**
  * slikshot_set_crosshair_range
@@ -495,9 +454,7 @@ void slikshot_set_crosshair_range(int miny, int maxy)
 	crosshair_max = maxy;
 }
 
-
-
-VIDEO_UPDATE( slikshot )
+VIDEO_UPDATE(slikshot)
 {
 	int totaldy, totaldx;
 	int temp, i;
@@ -513,33 +470,31 @@ VIDEO_UPDATE( slikshot )
 	/* determine where to draw the starting point */
 	curxpos += xbuffer[(ybuffer_next + 1) % YBUFFER_COUNT];
 	if (curxpos < -0x80) curxpos = -0x80;
-	if (curxpos >  0x80) curxpos =  0x80;
+	if (curxpos > 0x80) curxpos = 0x80;
 
 	/* compute the total X/Y movement */
 	totaldx = totaldy = 0;
-	for (i = 0; i < YBUFFER_COUNT - 1; i++)
-	{
+	for (i = 0; i < YBUFFER_COUNT - 1; i++) {
 		totaldx += xbuffer[(ybuffer_next + i + 1) % YBUFFER_COUNT];
 		totaldy += ybuffer[(ybuffer_next + i + 1) % YBUFFER_COUNT];
 	}
 
 	/* if the shoot button is pressed, fire away */
-	if (totaldy < last_ytotal && last_ytotal > 50 && crosshair_vis)
-	{
+	if (totaldy < last_ytotal && last_ytotal > 50 && crosshair_vis) {
 		/* compute the updated values */
 		temp = totaldx;
 		if (temp <= -0x80) temp = -0x7f;
-		if (temp >=  0x80) temp =  0x7f;
+		if (temp >= 0x80) temp = 0x7f;
 		curvx = temp;
 
 		temp = last_ytotal - 50;
-		if (temp <=  0x10) temp =  0x10;
-		if (temp >=  0x7f) temp =  0x7f;
+		if (temp <= 0x10) temp = 0x10;
+		if (temp >= 0x7f) temp = 0x7f;
 		curvy = temp;
 
 		temp = 0x60 + (curxpos * 0x30 / 0x80);
-		if (temp <=  0x30) temp =  0x30;
-		if (temp >=  0x90) temp =  0x90;
+		if (temp <= 0x30) temp = 0x30;
+		if (temp >= 0x90) temp = 0x90;
 		curx = temp;
 
 		compute_sensors();
@@ -548,23 +503,19 @@ VIDEO_UPDATE( slikshot )
 	last_ytotal = totaldy;
 
 	/* clear the buffer while the crosshair is not visible */
-	if (!crosshair_vis)
-	{
+	if (!crosshair_vis) {
 		memset(xbuffer, 0, sizeof(xbuffer));
 		memset(ybuffer, 0, sizeof(ybuffer));
 	}
 
 	/* draw a crosshair (rotated) */
-	if (crosshair_vis)
-	{
+	if (crosshair_vis) {
 		if ((Machine->gamedrv->flags & ORIENTATION_MASK) == ROT90)
 			draw_crosshair(bitmap, 256 - 48, (crosshair_min + crosshair_max) / 2 - (curxpos * (crosshair_max - crosshair_min) / 0x100), cliprect, 0);
 		else
 			draw_crosshair(bitmap, 48, (crosshair_min + crosshair_max) / 2 + (curxpos * (crosshair_max - crosshair_min) / 0x100), cliprect, 0);
 	}
 }
-
-
 
 /*
  * main
@@ -575,14 +526,13 @@ VIDEO_UPDATE( slikshot )
 
 #ifdef STANDALONE
 
-int main(int argc, char *argv[])
+int main(int argc, char* argv[])
 {
 	UINT16 word1, word2, word3;
 	UINT16 inter1, inter2, inter3;
 	UINT8 beams, x, vx, vy;
 
-	if (argc == 5)
-	{
+	if (argc == 5) {
 		unsigned int sens0, sens1, sens2, sens3;
 
 		sscanf(argv[1], "%x", &sens0);
@@ -590,24 +540,21 @@ int main(int argc, char *argv[])
 		sscanf(argv[3], "%x", &sens2);
 		sscanf(argv[4], "%x", &sens3);
 		printf("sensors: %04x %04x %04x %04x\n", sens0, sens1, sens2, sens3);
-		if (sens0 && sens1)
-		{
+		if (sens0 && sens1) {
 			printf("error: sensor 0 or 1 must be 0\n");
 			return 1;
 		}
 
 		sensors_to_words(sens0, sens1, sens2, sens3, &word1, &word2, &word3, &beams);
 		printf("word1 = %04x  word2 = %04x  word3 = %04x  beams = %d\n",
-				(UINT32)word1, (UINT32)word2, (UINT32)word3, (UINT32)beams);
+			(UINT32)word1, (UINT32)word2, (UINT32)word3, (UINT32)beams);
 
 		words_to_inters(word1, word2, word3, beams, &inter1, &inter2, &inter3);
 		printf("inter1 = %04x  inter2 = %04x  inter3 = %04x\n", (UINT32)inter1, (UINT32)inter2, (UINT32)inter3);
 
 		inters_to_vels(inter1, inter2, inter3, beams, &x, &vx, &vy);
 		printf("x = %02x  vx = %02x  vy = %02x\n", (UINT32)x, (UINT32)vx, (UINT32)vy);
-	}
-	else if (argc == 4)
-	{
+	} else if (argc == 4) {
 		unsigned int xin, vxin, vyin;
 		UINT16 sens0, sens1, sens2, sens3;
 
@@ -624,7 +571,7 @@ int main(int argc, char *argv[])
 
 		inters_to_words(inter1, inter2, inter3, &beams, &word1, &word2, &word3);
 		printf("word1 = %04x  word2 = %04x  word3 = %04x  beams = %d\n",
-				(UINT32)word1, (UINT32)word2, (UINT32)word3, (UINT32)beams);
+			(UINT32)word1, (UINT32)word2, (UINT32)word3, (UINT32)beams);
 
 		words_to_sensors(word1, word2, word3, beams, &sens0, &sens1, &sens2, &sens3);
 		printf("sensors: %04x %04x %04x %04x\n", sens0, sens1, sens2, sens3);
@@ -634,3 +581,4 @@ int main(int argc, char *argv[])
 }
 
 #endif
+

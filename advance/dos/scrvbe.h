@@ -42,7 +42,7 @@ typedef struct vbe_VbeInfoBlock_struct {
 	uint32 OemStringPtr __attribute__ ((packed)); /* Pointer to OEM string */
 	uint32 Capabilities __attribute__ ((packed)); /* Capabilities of video card */
 	uint32 VideoModePtr __attribute__ ((packed)); /* Pointer to supported modes */
-	uint16 TotalMemory __attribute__ ((packed));  /* Number of 64kb memory blocks */
+	uint16 TotalMemory __attribute__ ((packed)); /* Number of 64kb memory blocks */
 
 	/* VBE 2.0 extension information */
 	uint16 OemSoftwareRev __attribute__ ((packed)); /* OEM Software revision number */
@@ -106,9 +106,9 @@ typedef struct vbe_ModeInfoBlock_struct {
 	uint8 LinGreenMaskSize __attribute__ ((packed)); /* Size of direct color green mask */
 	uint8 LinGreenFieldPosition __attribute__ ((packed)); /* Bit posn of lsb of green mask */
 	uint8 LinBlueMaskSize __attribute__ ((packed)); /* Size of direct color blue mask */
-	uint8 LinBlueFieldPosition __attribute__ ((packed));    /* Bit posn of lsb of blue mask */
+	uint8 LinBlueFieldPosition __attribute__ ((packed)); /* Bit posn of lsb of blue mask */
 	uint8 LinRsvdMaskSize __attribute__ ((packed)); /* Size of direct color res mask */
-	uint8 LinRsvdFieldPosition __attribute__ ((packed));    /* Bit posn of lsb of res mask */
+	uint8 LinRsvdFieldPosition __attribute__ ((packed)); /* Bit posn of lsb of res mask */
 	uint32 MaxPixelClock __attribute__ ((packed)); /* Maximum pixel clock */
 
 	uint8 Reserved[190] __attribute__ ((packed)); /* Pad to 256 byte block size */

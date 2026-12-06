@@ -7,33 +7,26 @@
 #include "mamecore.h"
 #include "textbuf.h"
 
-
-
-#define MAX_LINE_LENGTH			250
-
-
+#define MAX_LINE_LENGTH 250
 
 /* typedef struct _text_buffer text_buffer; -- declared in textbuf.h */
-struct _text_buffer
-{
-	char *					buffer;
-	INT32 *					lineoffs;
-	INT32					bufsize;
-	INT32					bufstart;
-	INT32					bufend;
-	INT32					linesize;
-	INT32					linestart;
-	INT32					lineend;
-	UINT32					linestartseq;
-	INT32					maxwidth;
+struct _text_buffer {
+	char* buffer;
+	INT32* lineoffs;
+	INT32 bufsize;
+	INT32 bufstart;
+	INT32 bufend;
+	INT32 linesize;
+	INT32 linestart;
+	INT32 lineend;
+	UINT32 linestartseq;
+	INT32 maxwidth;
 };
-
-
 
 /**
  * Return the number of bytes currently held in the buffer
  */
-INLINE INT32 buffer_used(text_buffer *text)
+INLINE INT32 buffer_used(text_buffer* text)
 {
 	INT32 used = text->bufend - text->bufstart;
 	if (used < 0)
@@ -41,23 +34,20 @@ INLINE INT32 buffer_used(text_buffer *text)
 	return used;
 }
 
-
 /**
  * Return the number of bytes available in the buffer
  */
-INLINE INT32 buffer_space(text_buffer *text)
+INLINE INT32 buffer_space(text_buffer* text)
 {
 	return text->bufsize - buffer_used(text);
 }
 
-
-
 /**
  * Allocate a new text buffer
  */
-text_buffer *text_buffer_alloc(UINT32 bytes, UINT32 lines)
+text_buffer* text_buffer_alloc(UINT32 bytes, UINT32 lines)
 {
-	text_buffer *text;
+	text_buffer* text;
 
 	/* allocate memory for the text buffer object */
 	text = malloc(sizeof(*text));
@@ -66,16 +56,14 @@ text_buffer *text_buffer_alloc(UINT32 bytes, UINT32 lines)
 
 	/* allocate memory for the buffer itself */
 	text->buffer = malloc(bytes);
-	if (!text->buffer)
-	{
+	if (!text->buffer) {
 		free(text);
 		return NULL;
 	}
 
 	/* allocate memory for the lines array */
 	text->lineoffs = malloc(lines * sizeof(text->lineoffs[0]));
-	if (!text->lineoffs)
-	{
+	if (!text->lineoffs) {
 		free(text->buffer);
 		free(text);
 		return NULL;
@@ -89,11 +77,10 @@ text_buffer *text_buffer_alloc(UINT32 bytes, UINT32 lines)
 	return text;
 }
 
-
 /**
  * Free a previously allocated text buffer
  */
-void text_buffer_free(text_buffer *text)
+void text_buffer_free(text_buffer* text)
 {
 	if (text->lineoffs)
 		free(text->lineoffs);
@@ -102,11 +89,10 @@ void text_buffer_free(text_buffer *text)
 	free(text);
 }
 
-
 /**
  * Clear a text buffer
  */
-void text_buffer_clear(text_buffer *text)
+void text_buffer_clear(text_buffer* text)
 {
 	/* reset all the buffer pointers and other bits */
 	text->bufstart = 0;
@@ -123,21 +109,18 @@ void text_buffer_clear(text_buffer *text)
 	text->buffer[text->lineoffs[0]] = 0;
 }
 
-
-
 /**
  * Print data to the text buffer
  */
-void text_buffer_print(text_buffer *text, const char *data)
+void text_buffer_print(text_buffer* text, const char* data)
 {
 	text_buffer_print_wrap(text, data, 10000);
 }
 
-
 /**
  * Print data to the text buffer with word wrapping to a given column
  */
-void text_buffer_print_wrap(text_buffer *text, const char *data, int wrapcol)
+void text_buffer_print_wrap(text_buffer* text, const char* data, int wrapcol)
 {
 	INT32 stopcol = (wrapcol < MAX_LINE_LENGTH) ? wrapcol : MAX_LINE_LENGTH;
 	INT32 needed_space;
@@ -146,8 +129,7 @@ void text_buffer_print_wrap(text_buffer *text, const char *data, int wrapcol)
 	needed_space = strlen(data) + MAX_LINE_LENGTH;
 
 	/* make space in the buffer if we need to */
-	while (buffer_space(text) < needed_space && text->linestart != text->lineend)
-	{
+	while (buffer_space(text) < needed_space && text->linestart != text->lineend) {
 		text->linestartseq++;
 		if (++text->linestart >= text->linesize)
 			text->linestart = 0;
@@ -155,8 +137,7 @@ void text_buffer_print_wrap(text_buffer *text, const char *data, int wrapcol)
 	}
 
 	/* now add the data */
-	for ( ; *data; data++)
-	{
+	for ( ; *data; data++) {
 		int ch = *data;
 		int linelen;
 
@@ -170,13 +151,11 @@ void text_buffer_print_wrap(text_buffer *text, const char *data, int wrapcol)
 
 		/* an explicit newline or line-too-long condition inserts a newline */
 		linelen = text->bufend - text->lineoffs[text->lineend];
-		if (ch == '\n' || linelen >= stopcol)
-		{
+		if (ch == '\n' || linelen >= stopcol) {
 			int overflow = 0;
 
 			/* if we're wrapping, back off until we hit a space */
-			if (linelen >= wrapcol)
-			{
+			if (linelen >= wrapcol) {
 				/* scan backwards, removing characters along the way */
 				overflow = 1;
 				while (overflow < linelen && text->buffer[text->bufend - overflow] != ' ')
@@ -204,8 +183,7 @@ void text_buffer_print_wrap(text_buffer *text, const char *data, int wrapcol)
 				text->lineend = 0;
 
 			/* if we're out of lines, consume the next one */
-			if (text->lineend == text->linestart)
-			{
+			if (text->lineend == text->linestart) {
 				text->linestartseq++;
 				if (++text->linestart >= text->linesize)
 					text->linestart = 0;
@@ -225,21 +203,18 @@ void text_buffer_print_wrap(text_buffer *text, const char *data, int wrapcol)
 	text->buffer[text->bufend] = 0;
 }
 
-
-
 /**
  * Return the maximum width of all lines seen so far
  */
-UINT32 text_buffer_max_width(text_buffer *text)
+UINT32 text_buffer_max_width(text_buffer* text)
 {
 	return text->maxwidth;
 }
 
-
 /**
  * Return the number of lines in the text buffer
  */
-UINT32 text_buffer_num_lines(text_buffer *text)
+UINT32 text_buffer_num_lines(text_buffer* text)
 {
 	INT32 lines = text->lineend + 1 - text->linestart;
 	if (lines <= 0)
@@ -247,20 +222,18 @@ UINT32 text_buffer_num_lines(text_buffer *text)
 	return lines;
 }
 
-
 /**
  * Convert a line index into a sequence number
  */
-UINT32 text_buffer_line_index_to_seqnum(text_buffer *text, UINT32 index)
+UINT32 text_buffer_line_index_to_seqnum(text_buffer* text, UINT32 index)
 {
 	return text->linestartseq + index;
 }
 
-
 /**
  * Get a pointer to an indexed line in the buffer
  */
-const char *text_buffer_get_seqnum_line(text_buffer *text, UINT32 seqnum)
+const char* text_buffer_get_seqnum_line(text_buffer* text, UINT32 seqnum)
 {
 	UINT32 numlines = text_buffer_num_lines(text);
 	UINT32 index = seqnum - text->linestartseq;
@@ -268,3 +241,4 @@ const char *text_buffer_get_seqnum_line(text_buffer *text, UINT32 seqnum)
 		return NULL;
 	return &text->buffer[text->lineoffs[(text->linestart + index) % text->linesize]];
 }
+

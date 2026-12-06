@@ -9,7 +9,7 @@
 extern UINT8 shaolins_nmi_enable;
 
 static int palettebank;
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -24,17 +24,14 @@ static tilemap *bg_tilemap;
  *       -- 1  kohm resistor  -- RED/GREEN/BLUE
  * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
  */
-PALETTE_INIT( shaolins )
+PALETTE_INIT(shaolins)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,bit3,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, bit3, r, g, b;
 
 		bit0 = (color_prom[0] >> 0) & 0x01;
 		bit1 = (color_prom[0] >> 1) & 0x01;
@@ -46,92 +43,81 @@ PALETTE_INIT( shaolins )
 		bit2 = (color_prom[Machine->drv->total_colors] >> 2) & 0x01;
 		bit3 = (color_prom[Machine->drv->total_colors] >> 3) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
-		bit0 = (color_prom[2*Machine->drv->total_colors] >> 0) & 0x01;
-		bit1 = (color_prom[2*Machine->drv->total_colors] >> 1) & 0x01;
-		bit2 = (color_prom[2*Machine->drv->total_colors] >> 2) & 0x01;
-		bit3 = (color_prom[2*Machine->drv->total_colors] >> 3) & 0x01;
+		bit0 = (color_prom[2 * Machine->drv->total_colors] >> 0) & 0x01;
+		bit1 = (color_prom[2 * Machine->drv->total_colors] >> 1) & 0x01;
+		bit2 = (color_prom[2 * Machine->drv->total_colors] >> 2) & 0x01;
+		bit3 = (color_prom[2 * Machine->drv->total_colors] >> 3) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
-	color_prom += 2*Machine->drv->total_colors;
+	color_prom += 2 * Machine->drv->total_colors;
 	/* color_prom now points to the beginning of the character lookup table */
-
 
 	/* there are eight 32 colors palette banks; sprites use colors 0-15 and */
 	/* characters 16-31 of each bank. */
-	for (i = 0;i < TOTAL_COLORS(0)/8;i++)
-	{
+	for (i = 0; i < TOTAL_COLORS(0) / 8; i++) {
 		int j;
 
-
-		for (j = 0;j < 8;j++)
-			COLOR(0,i + j * TOTAL_COLORS(0)/8) = (*color_prom & 0x0f) + 32 * j + 16;
+		for (j = 0; j < 8; j++)
+			COLOR(0, i + j * TOTAL_COLORS(0) / 8) = (*color_prom & 0x0f) + 32 * j + 16;
 
 		color_prom++;
 	}
 
-	for (i = 0;i < TOTAL_COLORS(1)/8;i++)
-	{
+	for (i = 0; i < TOTAL_COLORS(1) / 8; i++) {
 		int j;
 
-
-		for (j = 0;j < 8;j++)
-		{
+		for (j = 0; j < 8; j++) {
 			/* preserve transparency */
-			if ((*color_prom & 0x0f) == 0) COLOR(1,i + j * TOTAL_COLORS(1)/8) = 0;
-			else COLOR(1,i + j * TOTAL_COLORS(1)/8) = (*color_prom & 0x0f) + 32 * j;
+			if ((*color_prom & 0x0f) == 0) COLOR(1, i + j * TOTAL_COLORS(1) / 8) = 0;
+			else COLOR(1, i + j * TOTAL_COLORS(1) / 8) = (*color_prom & 0x0f) + 32 * j;
 		}
 
 		color_prom++;
 	}
 }
 
-WRITE8_HANDLER( shaolins_videoram_w )
+WRITE8_HANDLER(shaolins_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( shaolins_colorram_w )
+WRITE8_HANDLER(shaolins_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( shaolins_palettebank_w )
+WRITE8_HANDLER(shaolins_palettebank_w)
 {
-	if (palettebank != (data & 0x07))
-	{
+	if (palettebank != (data & 0x07)) {
 		palettebank = data & 0x07;
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 }
 
-WRITE8_HANDLER( shaolins_scroll_w )
+WRITE8_HANDLER(shaolins_scroll_w)
 {
 	int col;
 
-	for (col = 4; col < 32; col++)
-	{
+	for (col = 4; col < 32; col++) {
 		tilemap_set_scrolly(bg_tilemap, col, data + 1);
 	}
 }
 
-WRITE8_HANDLER( shaolins_nmi_w )
+WRITE8_HANDLER(shaolins_nmi_w)
 {
 	shaolins_nmi_enable = data;
 
-	if (flip_screen != (data & 0x01))
-	{
+	if (flip_screen != (data & 0x01)) {
 		flip_screen_set(data & 0x01);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
@@ -147,12 +133,12 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-VIDEO_START( shaolins )
+VIDEO_START(shaolins)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	tilemap_set_scroll_cols(bg_tilemap, 32);
@@ -160,14 +146,12 @@ VIDEO_START( shaolins )
 	return 0;
 }
 
-static void shaolins_draw_sprites( mame_bitmap *bitmap )
+static void shaolins_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = spriteram_size-32; offs >= 0; offs-=32 ) /* max 24 sprites */
-	{
-		if (spriteram[offs] && spriteram[offs + 6]) /* stop rogue sprites on high score screen */
-		{
+	for (offs = spriteram_size - 32; offs >= 0; offs -= 32 ) { /* max 24 sprites */
+		if (spriteram[offs] && spriteram[offs + 6]) { /* stop rogue sprites on high score screen */
 			int code = spriteram[offs + 8];
 			int color = (spriteram[offs + 9] & 0x0f) + 16 * palettebank;
 			int flipx = !(spriteram[offs + 9] & 0x40);
@@ -175,8 +159,7 @@ static void shaolins_draw_sprites( mame_bitmap *bitmap )
 			int sx = 240 - spriteram[offs + 6];
 			int sy = 248 - spriteram[offs + 4];
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				sx = 240 - sx;
 				sy = 248 - sy;
 				flipx = !flipx;
@@ -189,13 +172,14 @@ static void shaolins_draw_sprites( mame_bitmap *bitmap )
 				sx, sy,
 				&Machine->visible_area,
 				TRANSPARENCY_COLOR, 0);
-				/* transparency_color, otherwise sprites in test mode are not visible */
+			/* transparency_color, otherwise sprites in test mode are not visible */
 		}
 	}
 }
 
-VIDEO_UPDATE( shaolins )
+VIDEO_UPDATE(shaolins)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	shaolins_draw_sprites(bitmap);
 }
+

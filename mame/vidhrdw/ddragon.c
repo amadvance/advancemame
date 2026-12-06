@@ -39,19 +39,16 @@
 
 #include "driver.h"
 
-
-unsigned char *ddragon_bgvideoram,*ddragon_fgvideoram;
+unsigned char* ddragon_bgvideoram, * ddragon_fgvideoram;
 int ddragon_scrollx_hi, ddragon_scrolly_hi;
-unsigned char *ddragon_scrollx_lo;
-unsigned char *ddragon_scrolly_lo;
-unsigned char *ddragon_spriteram;
+unsigned char* ddragon_scrollx_lo;
+unsigned char* ddragon_scrolly_lo;
+unsigned char* ddragon_spriteram;
 int technos_video_hw;
 
-static tilemap *fg_tilemap,*bg_tilemap;
+static tilemap* fg_tilemap, * bg_tilemap;
 
-
-
-static UINT32 background_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 background_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	return (col & 0x0f) + ((row & 0x0f) << 4) + ((col & 0x10) << 4) + ((row & 0x10) << 5);
@@ -59,132 +56,122 @@ static UINT32 background_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_r
 
 static void get_bg_tile_info(int tile_index)
 {
-	unsigned char attr = ddragon_bgvideoram[2*tile_index];
+	unsigned char attr = ddragon_bgvideoram[2 * tile_index];
 	SET_TILE_INFO(
-			2,
-			ddragon_bgvideoram[2*tile_index+1] + ((attr & 0x07) << 8),
-			(attr >> 3) & 0x07,
-			TILE_FLIPYX((attr & 0xc0) >> 6));
+		2,
+		ddragon_bgvideoram[2 * tile_index + 1] + ((attr & 0x07) << 8),
+		(attr >> 3) & 0x07,
+		TILE_FLIPYX((attr & 0xc0) >> 6));
 }
 
 static void get_fg_tile_info(int tile_index)
 {
-	unsigned char attr = ddragon_fgvideoram[2*tile_index];
+	unsigned char attr = ddragon_fgvideoram[2 * tile_index];
 	SET_TILE_INFO(
-			0,
-			ddragon_fgvideoram[2*tile_index+1] + ((attr & 0x07) << 8),
-			attr >> 5,
-			0);
+		0,
+		ddragon_fgvideoram[2 * tile_index + 1] + ((attr & 0x07) << 8),
+		attr >> 5,
+		0);
 }
 
 static void get_fg_16color_tile_info(int tile_index)
 {
-	unsigned char attr = ddragon_fgvideoram[2*tile_index];
+	unsigned char attr = ddragon_fgvideoram[2 * tile_index];
 	SET_TILE_INFO(
-			0,
-			ddragon_fgvideoram[2*tile_index+1] + ((attr & 0x0f) << 8),
-			attr >> 4,
-			0);
+		0,
+		ddragon_fgvideoram[2 * tile_index + 1] + ((attr & 0x0f) << 8),
+		attr >> 4,
+		0);
 }
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( ddragon )
+VIDEO_START(ddragon)
 {
-	bg_tilemap = tilemap_create(get_bg_tile_info,background_scan,  TILEMAP_OPAQUE,     16,16,32,32);
-	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,32,32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, background_scan, TILEMAP_OPAQUE, 16, 16, 32, 32);
+	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!bg_tilemap || !fg_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(fg_tilemap,0);
+	tilemap_set_transparent_pen(fg_tilemap, 0);
 
 	return 0;
 }
 
-VIDEO_START( chinagat )
+VIDEO_START(chinagat)
 {
-	bg_tilemap = tilemap_create(get_bg_tile_info,background_scan,  TILEMAP_OPAQUE,     16,16,32,32);
-	fg_tilemap = tilemap_create(get_fg_16color_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,32,32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, background_scan, TILEMAP_OPAQUE, 16, 16, 32, 32);
+	fg_tilemap = tilemap_create(get_fg_16color_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!bg_tilemap || !fg_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(fg_tilemap,0);
+	tilemap_set_transparent_pen(fg_tilemap, 0);
 
 	return 0;
 }
 
-
-WRITE8_HANDLER( ddragon_bgvideoram_w )
+WRITE8_HANDLER(ddragon_bgvideoram_w)
 {
-	if (ddragon_bgvideoram[offset] != data)
-	{
+	if (ddragon_bgvideoram[offset] != data) {
 		ddragon_bgvideoram[offset] = data;
-		tilemap_mark_tile_dirty(bg_tilemap,offset/2);
+		tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 	}
 }
 
-WRITE8_HANDLER( ddragon_fgvideoram_w )
+WRITE8_HANDLER(ddragon_fgvideoram_w)
 {
-	if (ddragon_fgvideoram[offset] != data)
-	{
+	if (ddragon_fgvideoram[offset] != data) {
 		ddragon_fgvideoram[offset] = data;
-		tilemap_mark_tile_dirty(fg_tilemap,offset/2);
+		tilemap_mark_tile_dirty(fg_tilemap, offset / 2);
 	}
 }
 
+#define DRAW_SPRITE(order, sx, sy) drawgfx(bitmap, gfx, \
+		(which + order), color, flipx, flipy, sx, sy, \
+		cliprect, TRANSPARENCY_PEN, 0);
 
-#define DRAW_SPRITE( order, sx, sy ) drawgfx( bitmap, gfx, \
-					(which+order),color,flipx,flipy,sx,sy, \
-					cliprect,TRANSPARENCY_PEN,0);
-
-static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	const gfx_element *gfx = Machine->gfx[1];
+	const gfx_element* gfx = Machine->gfx[1];
 
-	UINT8 *src;
+	UINT8* src;
 	int i;
 
-	if ( technos_video_hw == 1 ) {		/* China Gate Sprite RAM */
-		src = (UINT8 *) (spriteram);
+	if (technos_video_hw == 1) { /* China Gate Sprite RAM */
+		src = (UINT8*)(spriteram);
 	} else {
-		src = (UINT8 *) (&( ddragon_spriteram[0x800] ));
+		src = (UINT8*)(&(ddragon_spriteram[0x800]));
 	}
 
-	for( i = 0; i < ( 64 * 5 ); i += 5 ) {
-		int attr = src[i+1];
-		if ( attr & 0x80 ) { /* visible */
-			int sx = 240 - src[i+4] + ( ( attr & 2 ) << 7 );
-			int sy = 240 - src[i+0] + ( ( attr & 1 ) << 8 );
-			int size = ( attr & 0x30 ) >> 4;
-			int flipx = ( attr & 8 );
-			int flipy = ( attr & 4 );
-			int dx = -16,dy = -16;
+	for ( i = 0; i < (64 * 5); i += 5 ) {
+		int attr = src[i + 1];
+		if (attr & 0x80) { /* visible */
+			int sx = 240 - src[i + 4] + ((attr & 2) << 7);
+			int sy = 240 - src[i + 0] + ((attr & 1) << 8);
+			int size = (attr & 0x30) >> 4;
+			int flipx = (attr & 8);
+			int flipy = (attr & 4);
+			int dx = -16, dy = -16;
 
 			int which;
 			int color;
 
-			if ( technos_video_hw == 2 )		/* Double Dragon 2 */
-			{
-				color = ( src[i+2] >> 5 );
-				which = src[i+3] + ( ( src[i+2] & 0x1f ) << 8 );
-			}
-			else
-			{
-				if ( technos_video_hw == 1 )		/* China Gate */
-				{
+			if (technos_video_hw == 2) { /* Double Dragon 2 */
+				color = (src[i + 2] >> 5);
+				which = src[i + 3] + ((src[i + 2] & 0x1f) << 8);
+			} else {
+				if (technos_video_hw == 1) { /* China Gate */
 					if ((sx < -7) && (sx > -16)) sx += 256; /* fix sprite clip */
 					if ((sy < -7) && (sy > -16)) sy += 256; /* fix sprite clip */
 				}
-				color = ( src[i+2] >> 4 ) & 0x07;
-				which = src[i+3] + ( ( src[i+2] & 0x0f ) << 8 );
+				color = (src[i + 2] >> 4) & 0x07;
+				which = src[i + 3] + ((src[i + 2] & 0x0f) << 8);
 			}
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				sx = 240 - sx;
 				sy = 240 - sy;
 				flipx = !flipx;
@@ -195,26 +182,26 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 			which &= ~size;
 
-			switch ( size ) {
-				case 0: /* normal */
-				DRAW_SPRITE( 0, sx, sy );
+			switch (size) {
+			case 0 : /* normal */
+				DRAW_SPRITE(0, sx, sy);
 				break;
 
-				case 1: /* double y */
-				DRAW_SPRITE( 0, sx, sy + dy );
-				DRAW_SPRITE( 1, sx, sy );
+			case 1 : /* double y */
+				DRAW_SPRITE(0, sx, sy + dy);
+				DRAW_SPRITE(1, sx, sy);
 				break;
 
-				case 2: /* double x */
-				DRAW_SPRITE( 0, sx + dx, sy );
-				DRAW_SPRITE( 2, sx, sy );
+			case 2 : /* double x */
+				DRAW_SPRITE(0, sx + dx, sy);
+				DRAW_SPRITE(2, sx, sy);
 				break;
 
-				case 3:
-				DRAW_SPRITE( 0, sx + dx, sy + dy );
-				DRAW_SPRITE( 1, sx + dx, sy );
-				DRAW_SPRITE( 2, sx, sy + dy );
-				DRAW_SPRITE( 3, sx, sy );
+			case 3 :
+				DRAW_SPRITE(0, sx + dx, sy + dy);
+				DRAW_SPRITE(1, sx + dx, sy);
+				DRAW_SPRITE(2, sx, sy + dy);
+				DRAW_SPRITE(3, sx, sy);
 				break;
 			}
 		}
@@ -223,16 +210,16 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 #undef DRAW_SPRITE
 
-
-VIDEO_UPDATE( ddragon )
+VIDEO_UPDATE(ddragon)
 {
 	int scrollx = ddragon_scrollx_hi + *ddragon_scrollx_lo;
 	int scrolly = ddragon_scrolly_hi + *ddragon_scrolly_lo;
 
-	tilemap_set_scrollx(bg_tilemap,0,scrollx);
-	tilemap_set_scrolly(bg_tilemap,0,scrolly);
+	tilemap_set_scrollx(bg_tilemap, 0, scrollx);
+	tilemap_set_scrolly(bg_tilemap, 0, scrolly);
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
-	draw_sprites(bitmap,cliprect);
-	tilemap_draw(bitmap,cliprect,fg_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	draw_sprites(bitmap, cliprect);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
 }
+

@@ -14,11 +14,11 @@
 #define VECTOR_COLOR444(c) \
 	MAKE_RGB(pal4bit((c) >> 8), pal4bit((c) >> 4), pal4bit((c) >> 0))
 
-extern UINT8 *vectorram;
+extern UINT8* vectorram;
 extern size_t vectorram_size;
 
-VIDEO_START( vector );
-VIDEO_UPDATE( vector );
+VIDEO_START(vector);
+VIDEO_UPDATE(vector);
 
 void vector_clear_list(void);
 void vector_add_point(int x, int y, rgb_t color, int intensity);
@@ -38,18 +38,17 @@ float vector_get_beam(void);
 
 typedef UINT32 vector_pixel_t;
 #define VECTOR_PIXEL_END 0xffffffff
-#define VECTOR_PIXEL(x,y) ((x) | ((y) << 16))
+#define VECTOR_PIXEL(x, y) ((x) | ((y) << 16))
 #define VECTOR_PIXEL_X(p) ((p) & 0xffff)
 #define VECTOR_PIXEL_Y(p) ((p) >> 16)
-extern vector_pixel_t *vector_dirty_list;
+extern vector_pixel_t* vector_dirty_list;
 extern int translucency;
 #define Tinten(intensity, col) \
 	MAKE_RGB((RGB_RED(col) * (intensity)) >> 8, \
 		(RGB_GREEN(col) * (intensity)) >> 8, \
 		(RGB_BLUE(col) * (intensity)) >> 8)
 
-typedef struct
-{
+typedef struct {
 	int x, y;
 	rgb_t col;
 	int intensity;
@@ -58,7 +57,7 @@ typedef struct
 	rgb_t (*callback)(void);
 } point;
 
-void vector_register_aux_renderer(int (*renderer)(point *start, int num_points));
+void vector_register_aux_renderer(int (*renderer)(point* start, int num_points));
 void vector_add_point_callback(int x, int y, rgb_t (*callback)(void), int intensity);
 void vector_set_intensity(float intensity);
 float vector_get_intensity(void);
@@ -66,3 +65,4 @@ void vector_set_gamma(float gamma);
 float vector_get_gamma(void);
 
 #endif
+

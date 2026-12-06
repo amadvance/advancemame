@@ -6,10 +6,10 @@
 
 #include "driver.h"
 
-UINT8 *trackfld_scroll;
-UINT8 *trackfld_scroll2;
+UINT8* trackfld_scroll;
+UINT8* trackfld_scroll2;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 static int bg_bank = 0, sprite_bank1 = 0, sprite_bank2 = 0;
 
 /**
@@ -28,17 +28,14 @@ static int bg_bank = 0, sprite_bank1 = 0, sprite_bank2 = 0;
  *       -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( trackfld )
+PALETTE_INIT(trackfld)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -56,59 +53,54 @@ PALETTE_INIT( trackfld )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 
 		color_prom++;
 	}
 
 	/* color_prom now points to the beginning of the lookup table */
 
-
 	/* sprites */
-	for (i = 0;i < TOTAL_COLORS(1);i++)
-		COLOR(1,i) = *(color_prom++) & 0x0f;
+	for (i = 0; i < TOTAL_COLORS(1); i++)
+		COLOR(1, i) = *(color_prom++) & 0x0f;
 
 	/* characters */
-	for (i = 0;i < TOTAL_COLORS(0);i++)
-		COLOR(0,i) = (*(color_prom++) & 0x0f) + 0x10;
+	for (i = 0; i < TOTAL_COLORS(0); i++)
+		COLOR(0, i) = (*(color_prom++) & 0x0f) + 0x10;
 }
 
-WRITE8_HANDLER( trackfld_videoram_w )
+WRITE8_HANDLER(trackfld_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( trackfld_colorram_w )
+WRITE8_HANDLER(trackfld_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( trackfld_flipscreen_w )
+WRITE8_HANDLER(trackfld_flipscreen_w)
 {
-	if (flip_screen != data)
-	{
+	if (flip_screen != data) {
 		flip_screen_set(data);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
 }
 
-WRITE8_HANDLER( atlantol_gfxbank_w )
+WRITE8_HANDLER(atlantol_gfxbank_w)
 {
 	static int old = 0;
 
-	if( data & 1 )
-	{
+	if (data & 1) {
 		/* male / female sprites switch */
-		if( (old == 1 && (data & 1) == 1) ||
-			(old == 0 && (data & 1) == 1) )
+		if ((old == 1 && (data & 1) == 1) ||
+			(old == 0 && (data & 1) == 1))
 			sprite_bank2 = 0x200;
 		else
 			sprite_bank2 = 0;
@@ -116,12 +108,10 @@ WRITE8_HANDLER( atlantol_gfxbank_w )
 		sprite_bank1 = 0;
 
 		old = data & 1;
-	}
-	else
-	{
+	} else {
 		/* male / female sprites switch */
-		if( (old == 0 && (data & 1) == 0) ||
-			(old == 1 && (data & 1) == 0) )
+		if ((old == 0 && (data & 1) == 0) ||
+			(old == 1 && (data & 1) == 0))
 			sprite_bank2 = 0;
 		else
 			sprite_bank2 = 0x200;
@@ -131,23 +121,19 @@ WRITE8_HANDLER( atlantol_gfxbank_w )
 		old = data & 1;
 	}
 
-	if( (data & 3) == 3 )
-	{
-		if( sprite_bank2 )
+	if ((data & 3) == 3) {
+		if (sprite_bank2)
 			sprite_bank1 = 0x500;
 		else
 			sprite_bank1 = 0x300;
-	}
-	else if( (data & 3) == 2 )
-	{
-		if( sprite_bank2 )
+	} else if ((data & 3) == 2) {
+		if (sprite_bank2)
 			sprite_bank1 = 0x300;
 		else
 			sprite_bank1 = 0x100;
 	}
 
-	if( bg_bank != (data & 0x8) )
-	{
+	if (bg_bank != (data & 0x8)) {
 		bg_bank = data & 0x8;
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
@@ -160,18 +146,18 @@ static void get_bg_tile_info(int tile_index)
 	int color = attr & 0x0f;
 	int flags = ((attr & 0x10) ? TILE_FLIPX : 0) | ((attr & 0x20) ? TILE_FLIPY : 0);
 
-	if( bg_bank )
+	if (bg_bank)
 		code |= 0x400;
 
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-VIDEO_START( trackfld )
+VIDEO_START(trackfld)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 64, 32);
+			TILEMAP_OPAQUE, 8, 8, 64, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	tilemap_set_scroll_rows(bg_tilemap, 32);
@@ -179,12 +165,11 @@ VIDEO_START( trackfld )
 	return 0;
 }
 
-static void trackfld_draw_sprites( mame_bitmap *bitmap )
+static void trackfld_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = spriteram_size - 2; offs >= 0; offs -= 2)
-	{
+	for (offs = spriteram_size - 2; offs >= 0; offs -= 2) {
 		int attr = spriteram_2[offs];
 		int code = spriteram[offs + 1];
 		int color = attr & 0x0f;
@@ -193,8 +178,7 @@ static void trackfld_draw_sprites( mame_bitmap *bitmap )
 		int sx = spriteram[offs] - 1;
 		int sy = 240 - spriteram_2[offs + 1];
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sy = 240 - sy;
 			flipy = !flipy;
 		}
@@ -211,7 +195,7 @@ static void trackfld_draw_sprites( mame_bitmap *bitmap )
 			TRANSPARENCY_COLOR, 0);
 
 		/* redraw with wraparound */
-		drawgfx(bitmap,Machine->gfx[1],
+		drawgfx(bitmap, Machine->gfx[1],
 			code + sprite_bank1 + sprite_bank2, color,
 			flipx, flipy,
 			sx - 256, sy,
@@ -220,12 +204,11 @@ static void trackfld_draw_sprites( mame_bitmap *bitmap )
 	}
 }
 
-VIDEO_UPDATE( trackfld )
+VIDEO_UPDATE(trackfld)
 {
 	int row, scrollx;
 
-	for (row = 0; row < 32; row++)
-	{
+	for (row = 0; row < 32; row++) {
 		scrollx = trackfld_scroll[row] + 256 * (trackfld_scroll2[row] & 0x01);
 		if (flip_screen) scrollx = -scrollx;
 		tilemap_set_scrollx(bg_tilemap, row, scrollx);
@@ -234,3 +217,4 @@ VIDEO_UPDATE( trackfld )
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	trackfld_draw_sprites(bitmap);
 }
+

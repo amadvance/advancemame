@@ -23,31 +23,25 @@ void mc10_init_machine(void)
 	mc10_keyboard_strobe = 0xff;
 
 	/* NPW: Taken from Juergen's MC-10 attempt that I just noticed... */
-	if( readinputport(7) & 0x80 )
-	{
+	if (readinputport(7) & 0x80) {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x5000, 0xbffe, 0, 0, MRA8_RAM);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x5000, 0xbffe, 0, 0, MWA8_RAM);
-	}
-	else
-	{
+	} else {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x5000, 0xbffe, 0, 0, MRA8_NOP);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x5000, 0xbffe, 0, 0, MWA8_NOP);
 	}
 	/* Install DOS ROM ? */
-	if( readinputport(7) & 0x40 )
-	{
-		mame_file *rom = mame_fopen(Machine->gamedrv->name, "mc10ext.rom", FILETYPE_IMAGE, 0);
-		if( rom )
+	if (readinputport(7) & 0x40) {
+		mame_file* rom = mame_fopen(Machine->gamedrv->name, "mc10ext.rom", FILETYPE_IMAGE, 0);
+		if (rom)
 			mame_fread(rom, memory_region(REGION_CPU1) + 0xc000, 0x2000);
-	}
-	else
-	{
+	} else {
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xdfff, 0, 0, MRA8_NOP);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xdfff, 0, 0, MWA8_NOP);
-    }
+	}
 }
 
-READ8_HANDLER ( mc10_bfff_r )
+READ8_HANDLER(mc10_bfff_r)
 {
 	/*
 	 * BIT 0 KEYBOARD ROW 1
@@ -76,12 +70,12 @@ READ8_HANDLER ( mc10_bfff_r )
 	return val;
 }
 
-READ8_HANDLER ( mc10_port1_r )
+READ8_HANDLER(mc10_port1_r)
 {
 	return mc10_keyboard_strobe;
 }
 
-WRITE8_HANDLER ( mc10_port1_w )
+WRITE8_HANDLER(mc10_port1_w)
 {
 	/*
 	 * BIT 0  KEYBOARD COLUMN 1 STROBE
@@ -96,7 +90,7 @@ WRITE8_HANDLER ( mc10_port1_w )
 	mc10_keyboard_strobe = data;
 }
 
-READ8_HANDLER ( mc10_port2_r )
+READ8_HANDLER(mc10_port2_r)
 {
 	/*
 	 * BIT 1 KEYBOARD SHIFT/CONTROL KEYS INPUT
@@ -105,7 +99,7 @@ READ8_HANDLER ( mc10_port2_r )
 	 *   BIT 4 CASSETTE TAPE INPUT
 	 */
 
-	mess_image *img = image_from_devtype_and_index(IO_CASSETTE, 0);
+	mess_image* img = image_from_devtype_and_index(IO_CASSETTE, 0);
 	int val = 0xed;
 
 	if ((input_port_6_r(0) | mc10_keyboard_strobe) == 0xff)
@@ -117,59 +111,52 @@ READ8_HANDLER ( mc10_port2_r )
 	return val;
 }
 
-WRITE8_HANDLER ( mc10_port2_w )
+WRITE8_HANDLER(mc10_port2_w)
 {
-	mess_image *img = image_from_devtype_and_index(IO_CASSETTE, 0);
+	mess_image* img = image_from_devtype_and_index(IO_CASSETTE, 0);
 
 	/* BIT 0 PRINTER OUTFUT & CASS OUTPUT */
 
 	cassette_output(img, (data & 0x01) ? +1.0 : -1.0);
 }
 
-
-
 static ATTR_CONST UINT8 mc10_get_attributes(UINT8 c)
 {
 	UINT8 result = 0x00;
-	if (c & 0x40)			result |= M6847_INV;
-	if (c & 0x80)			result |= M6847_AS;
-	if (mc10_bfff & 0x04)	result |= M6847_GM2 | M6847_INTEXT;
-	if (mc10_bfff & 0x08)	result |= M6847_GM1;
-	if (mc10_bfff & 0x10)	result |= M6847_GM0;
-	if (mc10_bfff & 0x20)	result |= M6847_AG;
-	if (mc10_bfff & 0x40)	result |= M6847_CSS;
+	if (c & 0x40) result |= M6847_INV;
+	if (c & 0x80) result |= M6847_AS;
+	if (mc10_bfff & 0x04) result |= M6847_GM2 | M6847_INTEXT;
+	if (mc10_bfff & 0x08) result |= M6847_GM1;
+	if (mc10_bfff & 0x10) result |= M6847_GM0;
+	if (mc10_bfff & 0x20) result |= M6847_AG;
+	if (mc10_bfff & 0x40) result |= M6847_CSS;
 	return result;
 }
 
-
-
-static const UINT8 *mc10_get_video_ram(int scanline)
+static const UINT8* mc10_get_video_ram(int scanline)
 {
 	offs_t offset = 0;
 
-	switch(mc10_bfff & 0x3C)
-	{
-		case 0x00: case 0x04: case 0x08: case 0x0C:
-		case 0x10: case 0x14: case 0x18: case 0x1C:
-			offset = (scanline / 12) * 0x20;	/* text/semigraphic */
-			break;
+	switch (mc10_bfff & 0x3C) {
+	case 0x00 : case 0x04 : case 0x08 : case 0x0C :
+	case 0x10 : case 0x14 : case 0x18 : case 0x1C :
+		offset = (scanline / 12) * 0x20; /* text/semigraphic */
+		break;
 
-		case 0x20:	offset = (scanline / 3) * 0x10;	break;	/* CG1 */
-		case 0x30:	offset = (scanline / 3) * 0x10;	break;	/* RG1 */
-		case 0x28:	offset = (scanline / 3) * 0x20;	break;	/* CG2 */
-		case 0x38:	offset = (scanline / 2) * 0x20;	break;	/* RG2 */
-		case 0x24:	offset = (scanline / 2) * 0x20;	break;	/* CG3 */
-		case 0x34:	offset = (scanline / 1) * 0x10;	break;	/* RG3 */
-		case 0x2C:	offset = (scanline / 1) * 0x20;	break;	/* CG6 */
-		case 0x3C:	offset = (scanline / 1) * 0x20;	break;	/* RG6 */
+	case 0x20 :      offset = (scanline / 3) * 0x10; break; /* CG1 */
+	case 0x30 :      offset = (scanline / 3) * 0x10; break; /* RG1 */
+	case 0x28 :      offset = (scanline / 3) * 0x20; break; /* CG2 */
+	case 0x38 :      offset = (scanline / 2) * 0x20; break; /* RG2 */
+	case 0x24 :      offset = (scanline / 2) * 0x20; break; /* CG3 */
+	case 0x34 :      offset = (scanline / 1) * 0x10; break; /* RG3 */
+	case 0x2C :      offset = (scanline / 1) * 0x20; break; /* CG6 */
+	case 0x3C :      offset = (scanline / 1) * 0x20; break; /* RG6 */
 	}
 
 	return mess_ram + offset;
 }
 
-
-
-VIDEO_START( mc10 )
+VIDEO_START(mc10)
 {
 	m6847_config cfg;
 
@@ -181,9 +168,7 @@ VIDEO_START( mc10 )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER ( mc10_bfff_w )
+WRITE8_HANDLER(mc10_bfff_w)
 {
 	/*
 	 * BIT 2 GM2 6847 CONTROL & INT/EXT CONTROL
@@ -197,9 +182,7 @@ WRITE8_HANDLER ( mc10_bfff_w )
 	DAC_data_w(0, data & 0x80);
 }
 
-
-
-MACHINE_START( mc10 )
+MACHINE_START(mc10)
 {
 	mc10_bfff = 0x00;
 	mc10_keyboard_strobe = 0x00;
@@ -214,3 +197,4 @@ MACHINE_START( mc10 )
 	state_save_register_global(mc10_keyboard_strobe);
 	return 0;
 }
+

@@ -7,6 +7,7 @@
 #ifndef __HISCORE_H__
 #define __HISCORE_H__
 
-void hiscore_init( const char *name );
+void hiscore_init(const char* name);
 
-#endif	/* __HISCORE_H__ */
+#endif  /* __HISCORE_H__ */
+

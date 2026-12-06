@@ -167,31 +167,28 @@
 #include "sound/2610intf.h"
 
 static int dsp_HOLD_signal;
-UINT16 *taitoair_gradram;
-UINT16 *taitoair_tc0430grw;
+UINT16* taitoair_gradram;
+UINT16* taitoair_tc0430grw;
 int taitoair_gradbank;
 void taitoair_fb_copy(void);
 void taitoair_fb_erase(void);
-WRITE16_HANDLER( taitoair_dsp_flags_w );
+WRITE16_HANDLER(taitoair_dsp_flags_w);
 
 static INT16 dsp_test_x, dsp_test_y, dsp_test_z;
 static UINT16 dsp_test_or_clip, dsp_test_and_clip;
 static INT16 dsp_muldiv_a_1, dsp_muldiv_b_1, dsp_muldiv_c_1;
 static INT16 dsp_muldiv_a_2, dsp_muldiv_b_2, dsp_muldiv_c_2;
 
-static UINT16 *taitoh_68000_mainram;
-UINT16 *taitoair_line_ram;
-static UINT16 *dsp_ram;	/* Shared 68000/TMS32025 RAM */
+static UINT16* taitoh_68000_mainram;
+UINT16* taitoair_line_ram;
+static UINT16* dsp_ram; /* Shared 68000/TMS32025 RAM */
 
-VIDEO_START( taitoair );
-VIDEO_UPDATE( taitoair );
+VIDEO_START(taitoair);
+VIDEO_UPDATE(taitoair);
 
-
-
-static WRITE16_HANDLER( system_control_w )
+static WRITE16_HANDLER(system_control_w)
 {
-	if ((ACCESSING_LSB == 0) && ACCESSING_MSB)
-	{
+	if ((ACCESSING_LSB == 0) && ACCESSING_MSB) {
 		data >>= 8;
 	}
 
@@ -200,48 +197,47 @@ static WRITE16_HANDLER( system_control_w )
 
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 1) ? CLEAR_LINE : ASSERT_LINE);
 
-	logerror("68K:%06x writing %04x to TMS32025.  %s HOLD , %s RESET\n",activecpu_get_previouspc(),data,((data & 4) ? "Clear" : "Assert"),((data & 1) ? "Clear" : "Assert"));
+	logerror("68K:%06x writing %04x to TMS32025.  %s HOLD , %s RESET\n", activecpu_get_previouspc(), data, ((data & 4) ? "Clear" : "Assert"), ((data & 1) ? "Clear" : "Assert"));
 }
 
-static READ16_HANDLER( lineram_r )
+static READ16_HANDLER(lineram_r)
 {
 	return taitoair_line_ram[offset];
 }
 
-static WRITE16_HANDLER( lineram_w )
+static WRITE16_HANDLER(lineram_w)
 {
 	if (ACCESSING_MSB && ACCESSING_LSB)
 		taitoair_line_ram[offset] = data;
 }
 
-static READ16_HANDLER( dspram_r )
+static READ16_HANDLER(dspram_r)
 {
 	return dsp_ram[offset];
 }
 
-static WRITE16_HANDLER( dspram_w )
+static WRITE16_HANDLER(dspram_w)
 {
 	if (ACCESSING_MSB && ACCESSING_LSB)
 		dsp_ram[offset] = data;
 }
 
-static READ16_HANDLER( dsp_HOLD_signal_r )
+static READ16_HANDLER(dsp_HOLD_signal_r)
 {
 	/* HOLD signal is active low */
 
 	return dsp_HOLD_signal;
 }
 
-static WRITE16_HANDLER( dsp_HOLDA_signal_w )
+static WRITE16_HANDLER(dsp_HOLDA_signal_w)
 {
 	if (offset)
-		logerror("TMS32025:%04x Writing %01x level to HOLD-Acknowledge signal\n",activecpu_get_previouspc(),data);
+		logerror("TMS32025:%04x Writing %01x level to HOLD-Acknowledge signal\n", activecpu_get_previouspc(), data);
 }
 
-
-static WRITE16_HANDLER( airsys_paletteram16_w )	/* xxBBBBxRRRRxGGGG */
+static WRITE16_HANDLER(airsys_paletteram16_w) /* xxBBBBxRRRRxGGGG */
 {
-	int a,r,g,b;
+	int a, r, g, b;
 	COMBINE_DATA(&paletteram16[offset]);
 
 	a = paletteram16[offset];
@@ -258,11 +254,10 @@ static WRITE16_HANDLER( airsys_paletteram16_w )	/* xxBBBBxRRRRxGGGG */
 	g = (g << 4) | g;
 	b = (b << 4) | b;
 
-	palette_set_color(offset,r,g,b);
+	palette_set_color(offset, r, g, b);
 }
 
-
-static WRITE16_HANDLER( gradram_w )
+static WRITE16_HANDLER(gradram_w)
 {
 	UINT32 pen;
 	UINT8 r, g, b;
@@ -283,11 +278,9 @@ static WRITE16_HANDLER( gradram_w )
 	palette_set_color(offset + 0x2000, r, g, b);
 }
 
-
-static WRITE16_HANDLER( dma_regs_w )
+static WRITE16_HANDLER(dma_regs_w)
 {
-	if (offset == 0 && ACCESSING_MSB)
-	{
+	if (offset == 0 && ACCESSING_MSB) {
 		if (data == 0x1fff)
 			taitoair_fb_erase();
 		else if (data & 0x8000)
@@ -295,48 +288,45 @@ static WRITE16_HANDLER( dma_regs_w )
 	}
 }
 
-static READ16_HANDLER( airsys_input_r )
+static READ16_HANDLER(airsys_input_r)
 {
 	/* The spare IOC input is disconnected from the analog counter ports. */
 	return offset == 7 ? 0xff : TC0220IOC_halfword_r(offset, mem_mask);
 }
 
-static READ16_HANDLER( stick_input_r )
+static READ16_HANDLER(stick_input_r)
 {
-	switch( offset )
-	{
-		case 0x00:	/* "counter 1" lo */
-			return input_port_4_word_r(0,0) & 0xff;
+	switch (offset) {
+	case 0x00 : /* "counter 1" lo */
+		return input_port_4_word_r(0, 0) & 0xff;
 
-		case 0x01:	/* "counter 2" lo */
-			return input_port_5_word_r(0,0) & 0xff;
+	case 0x01 : /* "counter 2" lo */
+		return input_port_5_word_r(0, 0) & 0xff;
 
-		case 0x02:	/* "counter 1" hi */
-			return (input_port_4_word_r(0,0) &0xff00) >> 8;
+	case 0x02 : /* "counter 1" hi */
+		return (input_port_4_word_r(0, 0) & 0xff00) >> 8;
 
-		case 0x03:	/* "counter 2" hi */
-			return (input_port_5_word_r(0,0) &0xff00) >> 8;
+	case 0x03 : /* "counter 2" hi */
+		return (input_port_5_word_r(0, 0) & 0xff00) >> 8;
 	}
 
 	return 0;
 }
 
-static READ16_HANDLER( stick2_input_r )
+static READ16_HANDLER(stick2_input_r)
 {
-	switch( offset )
-	{
-		case 0x00:	/* "counter 3" lo */
-			return input_port_6_word_r(0,0);
+	switch (offset) {
+	case 0x00 : /* "counter 3" lo */
+		return input_port_6_word_r(0, 0);
 
-		case 0x02:	/* "counter 3" hi */
-			return (input_port_6_word_r(0,0) &0xff00) >> 8;
+	case 0x02 : /* "counter 3" hi */
+		return (input_port_6_word_r(0, 0) & 0xff00) >> 8;
 	}
 
 	return 0;
 }
 
-
-static UINT32 yoke_limits_r(void *param)
+static UINT32 yoke_limits_r(void* param)
 {
 	UINT16 throttle = readinputport(4) & 0xe00;
 	UINT16 x = readinputport(5) & 0xe00;
@@ -355,14 +345,13 @@ static void reset_sound_region(void)
 	memory_set_bankptr(1, memory_region(REGION_CPU2) + (banknum * 0x4000) + 0x10000);
 }
 
-static WRITE8_HANDLER( sound_bankswitch_w )
+static WRITE8_HANDLER(sound_bankswitch_w)
 {
 	banknum = (data - 1) & 3;
 	reset_sound_region();
 }
 
-
-static MACHINE_RESET( taitoair )
+static MACHINE_RESET(taitoair)
 {
 	dsp_HOLD_signal = ASSERT_LINE;
 	taitoair_gradbank = 0;
@@ -372,7 +361,7 @@ static MACHINE_RESET( taitoair )
 	dsp_muldiv_a_2 = dsp_muldiv_b_2 = dsp_muldiv_c_2 = 0;
 }
 
-static MACHINE_START( taitoair )
+static MACHINE_START(taitoair)
 {
 	state_save_register_global(dsp_HOLD_signal);
 	state_save_register_global(taitoair_gradbank);
@@ -393,43 +382,42 @@ static MACHINE_START( taitoair )
 	return 0;
 }
 
-
-static ADDRESS_MAP_START( airsys_readmem, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(airsys_readmem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x0bffff) AM_READ(MRA16_ROM)
-	AM_RANGE(0x0c0000, 0x0cffff) AM_READ(MRA16_RAM)			/* 68000 RAM */
-	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM)			/* "gradiation ram (0)" */
-	AM_RANGE(0x184000, 0x187fff) AM_READ(MRA16_RAM)			/* "gradiation ram (1)" */
-	AM_RANGE(0x188000, 0x18bfff) AM_READ(paletteram16_word_r)/* "color ram" */
-	AM_RANGE(0x800000, 0x820fff) AM_READ(TC0080VCO_word_r)	/* tilemaps, sprites */
-	AM_RANGE(0x908000, 0x90ffff) AM_READ(MRA16_RAM)			/* "line ram" */
-	AM_RANGE(0x910000, 0x91ffff) AM_READ(MRA16_RAM)			/* "dsp common ram" (TMS320C25) */
+	AM_RANGE(0x0c0000, 0x0cffff) AM_READ(MRA16_RAM) /* 68000 RAM */
+	AM_RANGE(0x180000, 0x183fff) AM_READ(MRA16_RAM) /* "gradiation ram (0)" */
+	AM_RANGE(0x184000, 0x187fff) AM_READ(MRA16_RAM) /* "gradiation ram (1)" */
+	AM_RANGE(0x188000, 0x18bfff) AM_READ(paletteram16_word_r) /* "color ram" */
+	AM_RANGE(0x800000, 0x820fff) AM_READ(TC0080VCO_word_r) /* tilemaps, sprites */
+	AM_RANGE(0x908000, 0x90ffff) AM_READ(MRA16_RAM) /* "line ram" */
+	AM_RANGE(0x910000, 0x91ffff) AM_READ(MRA16_RAM) /* "dsp common ram" (TMS320C25) */
 	AM_RANGE(0x980000, 0x98000f) AM_READ(MRA16_RAM)
 	AM_RANGE(0xa00000, 0xa00007) AM_READ(stick_input_r)
 	AM_RANGE(0xa00100, 0xa00107) AM_READ(stick2_input_r)
-	AM_RANGE(0xa00200, 0xa0020f) AM_READ(airsys_input_r)	/* other I/O */
+	AM_RANGE(0xa00200, 0xa0020f) AM_READ(airsys_input_r) /* other I/O */
 	AM_RANGE(0xa80000, 0xa80001) AM_READ(MRA16_NOP)
 	AM_RANGE(0xa80002, 0xa80003) AM_READ(taitosound_comm16_lsb_r)
-	AM_RANGE(0xb00000, 0xb007ff) AM_READ(MRA16_RAM)			/* "power common ram" (mecha drive) */
+	AM_RANGE(0xb00000, 0xb007ff) AM_READ(MRA16_RAM) /* "power common ram" (mecha drive) */
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( airsys_writemem, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(airsys_writemem, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x0bffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x0c0000, 0x0cffff) AM_WRITE(MWA16_RAM) AM_BASE(&taitoh_68000_mainram)
-	AM_RANGE(0x140000, 0x140001) AM_WRITE(system_control_w)	/* Pause the TMS32025 */
+	AM_RANGE(0x140000, 0x140001) AM_WRITE(system_control_w) /* Pause the TMS32025 */
 	AM_RANGE(0x180000, 0x187fff) AM_WRITE(gradram_w) AM_BASE(&taitoair_gradram)
 	AM_RANGE(0x188000, 0x18bfff) AM_WRITE(airsys_paletteram16_w) AM_BASE(&paletteram16)
-	AM_RANGE(0x800000, 0x820fff) AM_WRITE(TC0080VCO_word_w)		/* tilemaps, sprites */
+	AM_RANGE(0x800000, 0x820fff) AM_WRITE(TC0080VCO_word_w) /* tilemaps, sprites */
 	AM_RANGE(0x906000, 0x906007) AM_WRITE(dma_regs_w)
-	AM_RANGE(0x908000, 0x90ffff) AM_WRITE(MWA16_RAM) AM_BASE(&taitoair_line_ram)	/* "line ram" */
-	AM_RANGE(0x910000, 0x91ffff) AM_WRITE(MWA16_RAM) AM_BASE(&dsp_ram)	/* "dsp common ram" (TMS320C25) */
+	AM_RANGE(0x908000, 0x90ffff) AM_WRITE(MWA16_RAM) AM_BASE(&taitoair_line_ram) /* "line ram" */
+	AM_RANGE(0x910000, 0x91ffff) AM_WRITE(MWA16_RAM) AM_BASE(&dsp_ram) /* "dsp common ram" (TMS320C25) */
 	AM_RANGE(0x980000, 0x98000f) AM_WRITE(MWA16_RAM) AM_BASE(&taitoair_tc0430grw)
-	AM_RANGE(0xa00200, 0xa0020f) AM_WRITE(TC0220IOC_halfword_w)	/* I/O */
+	AM_RANGE(0xa00200, 0xa0020f) AM_WRITE(TC0220IOC_halfword_w) /* I/O */
 	AM_RANGE(0xa80000, 0xa80001) AM_WRITE(taitosound_port16_lsb_w)
 	AM_RANGE(0xa80002, 0xa80003) AM_WRITE(taitosound_comm16_lsb_w)
-	AM_RANGE(0xb00000, 0xb007ff) AM_WRITE(MWA16_RAM)			/* "power common ram" (mecha drive) */
+	AM_RANGE(0xb00000, 0xb007ff) AM_WRITE(MWA16_RAM) /* "power common ram" (mecha drive) */
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(sound_readmem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x3fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1)
 	AM_RANGE(0xc000, 0xdfff) AM_READ(MRA8_RAM)
@@ -441,7 +429,7 @@ static ADDRESS_MAP_START( sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xea00, 0xea00) AM_READ(MRA8_NOP)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(sound_writemem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x7fff) AM_WRITE(MWA8_ROM)
 	AM_RANGE(0xc000, 0xdfff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(YM2610_control_port_0_A_w)
@@ -450,43 +438,43 @@ static ADDRESS_MAP_START( sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe003, 0xe003) AM_WRITE(YM2610_data_port_0_B_w)
 	AM_RANGE(0xe200, 0xe200) AM_WRITE(taitosound_slave_port_w)
 	AM_RANGE(0xe201, 0xe201) AM_WRITE(taitosound_slave_comm_w)
-	AM_RANGE(0xe400, 0xe403) AM_WRITE(MWA8_NOP)		/* pan control */
-	AM_RANGE(0xee00, 0xee00) AM_WRITE(MWA8_NOP) 		/* ? */
-	AM_RANGE(0xf000, 0xf000) AM_WRITE(MWA8_NOP) 		/* ? */
+	AM_RANGE(0xe400, 0xe403) AM_WRITE(MWA8_NOP) /* pan control */
+	AM_RANGE(0xee00, 0xee00) AM_WRITE(MWA8_NOP) /* ? */
+	AM_RANGE(0xf000, 0xf000) AM_WRITE(MWA8_NOP) /* ? */
 	AM_RANGE(0xf200, 0xf200) AM_WRITE(sound_bankswitch_w)
 ADDRESS_MAP_END
 
-static WRITE16_HANDLER( dsp_test_start_w )
+static WRITE16_HANDLER(dsp_test_start_w)
 {
 	dsp_test_or_clip = 0;
 	dsp_test_and_clip = 0xf;
 }
 
-static WRITE16_HANDLER( dsp_test_x_w )
+static WRITE16_HANDLER(dsp_test_x_w)
 {
 	dsp_test_x = data;
 }
 
-static WRITE16_HANDLER( dsp_test_y_w )
+static WRITE16_HANDLER(dsp_test_y_w)
 {
 	dsp_test_y = data;
 }
 
-static WRITE16_HANDLER( dsp_test_z_w )
+static WRITE16_HANDLER(dsp_test_z_w)
 {
 	dsp_test_z = data;
 }
 
-static READ16_HANDLER( dsp_test_point_r )
+static READ16_HANDLER(dsp_test_point_r)
 {
 	UINT16 r = 0;
 	if (dsp_test_x < -dsp_test_z)
 		r |= 1;
-	if (dsp_test_x >  dsp_test_z)
+	if (dsp_test_x > dsp_test_z)
 		r |= 2;
 	if (dsp_test_y < -dsp_test_z)
 		r |= 4;
-	if (dsp_test_y >  dsp_test_z)
+	if (dsp_test_y > dsp_test_z)
 		r |= 8;
 
 	dsp_test_or_clip |= r;
@@ -494,32 +482,32 @@ static READ16_HANDLER( dsp_test_point_r )
 	return r;
 }
 
-static READ16_HANDLER( dsp_test_or_clip_r )
+static READ16_HANDLER(dsp_test_or_clip_r)
 {
 	return dsp_test_or_clip;
 }
 
-static READ16_HANDLER( dsp_test_and_clip_r )
+static READ16_HANDLER(dsp_test_and_clip_r)
 {
 	return dsp_test_and_clip;
 }
 
-static WRITE16_HANDLER( dsp_muldiv_a_1_w )
+static WRITE16_HANDLER(dsp_muldiv_a_1_w)
 {
 	dsp_muldiv_a_1 = data;
 }
 
-static WRITE16_HANDLER( dsp_muldiv_b_1_w )
+static WRITE16_HANDLER(dsp_muldiv_b_1_w)
 {
 	dsp_muldiv_b_1 = data;
 }
 
-static WRITE16_HANDLER( dsp_muldiv_c_1_w )
+static WRITE16_HANDLER(dsp_muldiv_c_1_w)
 {
 	dsp_muldiv_c_1 = data;
 }
 
-static READ16_HANDLER( dsp_muldiv_1_r )
+static READ16_HANDLER(dsp_muldiv_1_r)
 {
 	if (dsp_muldiv_c_1 == 0)
 		return 0xffff;
@@ -527,22 +515,22 @@ static READ16_HANDLER( dsp_muldiv_1_r )
 	return dsp_muldiv_a_1 * dsp_muldiv_b_1 / dsp_muldiv_c_1;
 }
 
-static WRITE16_HANDLER( dsp_muldiv_a_2_w )
+static WRITE16_HANDLER(dsp_muldiv_a_2_w)
 {
 	dsp_muldiv_a_2 = data;
 }
 
-static WRITE16_HANDLER( dsp_muldiv_b_2_w )
+static WRITE16_HANDLER(dsp_muldiv_b_2_w)
 {
 	dsp_muldiv_b_2 = data;
 }
 
-static WRITE16_HANDLER( dsp_muldiv_c_2_w )
+static WRITE16_HANDLER(dsp_muldiv_c_2_w)
 {
 	dsp_muldiv_c_2 = data;
 }
 
-static READ16_HANDLER( dsp_muldiv_2_r )
+static READ16_HANDLER(dsp_muldiv_2_r)
 {
 	if (dsp_muldiv_c_2 == 0)
 		return 0xffff;
@@ -550,17 +538,15 @@ static READ16_HANDLER( dsp_muldiv_2_r )
 	return dsp_muldiv_a_2 * dsp_muldiv_b_2 / dsp_muldiv_c_2;
 }
 
-
-
-static ADDRESS_MAP_START( DSP_read_program, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(DSP_read_program, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA16_ROM)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( DSP_write_program, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(DSP_write_program, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA16_ROM)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( DSP_read_data, ADDRESS_SPACE_DATA, 16 )
+static ADDRESS_MAP_START(DSP_read_data, ADDRESS_SPACE_DATA, 16)
 	AM_RANGE(0x2003, 0x2003) AM_READ(MRA16_NOP)
 	AM_RANGE(0x3407, 0x3407) AM_READ(dsp_muldiv_1_r)
 	AM_RANGE(0x340b, 0x340b) AM_READ(dsp_muldiv_2_r)
@@ -571,7 +557,7 @@ static ADDRESS_MAP_START( DSP_read_data, ADDRESS_SPACE_DATA, 16 )
 	AM_RANGE(0x8000, 0xffff) AM_READ(dspram_r)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( DSP_write_data, ADDRESS_SPACE_DATA, 16 )
+static ADDRESS_MAP_START(DSP_write_data, ADDRESS_SPACE_DATA, 16)
 	AM_RANGE(0x3000, 0x3002) AM_WRITE(taitoair_dsp_flags_w)
 	AM_RANGE(0x3404, 0x3404) AM_WRITE(dsp_muldiv_a_1_w)
 	AM_RANGE(0x3405, 0x3405) AM_WRITE(dsp_muldiv_b_1_w)
@@ -587,159 +573,157 @@ static ADDRESS_MAP_START( DSP_write_data, ADDRESS_SPACE_DATA, 16 )
 	AM_RANGE(0x8000, 0xffff) AM_WRITE(dspram_w)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( DSP_read_io, ADDRESS_SPACE_IO, 16 )
+static ADDRESS_MAP_START(DSP_read_io, ADDRESS_SPACE_IO, 16)
 	AM_RANGE(TMS32025_HOLD, TMS32025_HOLD) AM_READ(dsp_HOLD_signal_r)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( DSP_write_io, ADDRESS_SPACE_IO, 16 )
+static ADDRESS_MAP_START(DSP_write_io, ADDRESS_SPACE_IO, 16)
 	AM_RANGE(TMS32025_HOLDA, TMS32025_HOLDA) AM_WRITE(dsp_HOLDA_signal_w)
 ADDRESS_MAP_END
 
-
-
 #define TAITO_COINAGE_WORLD_8 \
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
-	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) ) \
-	PORT_DIPSETTING(    0x10, DEF_STR( 3C_1C ) ) \
-	PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) ) \
-	PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) ) \
-	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Coin_B ) ) \
-	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_2C ) ) \
-	PORT_DIPSETTING(    0x80, DEF_STR( 1C_3C ) ) \
-	PORT_DIPSETTING(    0x40, DEF_STR( 1C_4C ) ) \
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_6C ) )
+	PORT_DIPNAME(0x30, 0x30, DEF_STR(Coin_A)) \
+	PORT_DIPSETTING(0x00, DEF_STR(4C_1C)) \
+	PORT_DIPSETTING(0x10, DEF_STR(3C_1C)) \
+	PORT_DIPSETTING(0x20, DEF_STR(2C_1C)) \
+	PORT_DIPSETTING(0x30, DEF_STR(1C_1C)) \
+	PORT_DIPNAME(0xc0, 0xc0, DEF_STR(Coin_B)) \
+	PORT_DIPSETTING(0xc0, DEF_STR(1C_2C)) \
+	PORT_DIPSETTING(0x80, DEF_STR(1C_3C)) \
+	PORT_DIPSETTING(0x40, DEF_STR(1C_4C)) \
+	PORT_DIPSETTING(0x00, DEF_STR(1C_6C))
 
 #define TAITO_COINAGE_JAPAN_8 \
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) ) \
-	PORT_DIPSETTING(    0x10, DEF_STR( 2C_1C ) ) \
-	PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) ) \
-	PORT_DIPSETTING(    0x00, DEF_STR( 2C_3C ) ) \
-	PORT_DIPSETTING(    0x20, DEF_STR( 1C_2C ) ) \
-	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Coin_B ) ) \
-	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) ) \
-	PORT_DIPSETTING(    0xc0, DEF_STR( 1C_1C ) ) \
-	PORT_DIPSETTING(    0x00, DEF_STR( 2C_3C ) ) \
-	PORT_DIPSETTING(    0x80, DEF_STR( 1C_2C ) )
+	PORT_DIPNAME(0x30, 0x30, DEF_STR(Coin_A)) \
+	PORT_DIPSETTING(0x10, DEF_STR(2C_1C)) \
+	PORT_DIPSETTING(0x30, DEF_STR(1C_1C)) \
+	PORT_DIPSETTING(0x00, DEF_STR(2C_3C)) \
+	PORT_DIPSETTING(0x20, DEF_STR(1C_2C)) \
+	PORT_DIPNAME(0xc0, 0xc0, DEF_STR(Coin_B)) \
+	PORT_DIPSETTING(0x40, DEF_STR(2C_1C)) \
+	PORT_DIPSETTING(0xc0, DEF_STR(1C_1C)) \
+	PORT_DIPSETTING(0x00, DEF_STR(2C_3C)) \
+	PORT_DIPSETTING(0x80, DEF_STR(1C_2C))
 
 #define TAITO_COINAGE_US_8 \
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coinage ) ) \
-	PORT_DIPSETTING(    0x00, DEF_STR( 4C_1C ) ) \
-	PORT_DIPSETTING(    0x10, DEF_STR( 3C_1C ) ) \
-	PORT_DIPSETTING(    0x20, DEF_STR( 2C_1C ) ) \
-	PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) ) \
-	PORT_DIPNAME( 0xc0, 0xc0, "Price to Continue" ) \
-	PORT_DIPSETTING(    0x00, DEF_STR( 3C_1C ) ) \
-	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) ) \
-	PORT_DIPSETTING(    0x80, DEF_STR( 1C_1C ) ) \
-	PORT_DIPSETTING(    0xc0, "Same as Start" )
+	PORT_DIPNAME(0x30, 0x30, DEF_STR(Coinage)) \
+	PORT_DIPSETTING(0x00, DEF_STR(4C_1C)) \
+	PORT_DIPSETTING(0x10, DEF_STR(3C_1C)) \
+	PORT_DIPSETTING(0x20, DEF_STR(2C_1C)) \
+	PORT_DIPSETTING(0x30, DEF_STR(1C_1C)) \
+	PORT_DIPNAME(0xc0, 0xc0, "Price to Continue") \
+	PORT_DIPSETTING(0x00, DEF_STR(3C_1C)) \
+	PORT_DIPSETTING(0x40, DEF_STR(2C_1C)) \
+	PORT_DIPSETTING(0x80, DEF_STR(1C_1C)) \
+	PORT_DIPSETTING(0xc0, "Same as Start")
 
 #define TAITO_DIFFICULTY_8 \
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Difficulty ) ) \
-	PORT_DIPSETTING(    0x02, DEF_STR( Easy ) ) \
-	PORT_DIPSETTING(    0x03, DEF_STR( Medium ) ) \
-	PORT_DIPSETTING(    0x01, DEF_STR( Hard ) ) \
-	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
+	PORT_DIPNAME(0x03, 0x03, DEF_STR(Difficulty)) \
+	PORT_DIPSETTING(0x02, DEF_STR(Easy)) \
+	PORT_DIPSETTING(0x03, DEF_STR(Medium)) \
+	PORT_DIPSETTING(0x01, DEF_STR(Hard)) \
+	PORT_DIPSETTING(0x00, DEF_STR(Hardest))
 
-INPUT_PORTS_START( topland )
-	PORT_START  /* DSWA */
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Cabinet ) )
-	PORT_DIPSETTING(    0x00, "Mechanized (alt)?" )
-	PORT_DIPSETTING(    0x01, "Standard (alt) ?" )
-	PORT_DIPSETTING(    0x02, "Mechanized" )
-	PORT_DIPSETTING(    0x03, DEF_STR( Standard ) )
-	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
+INPUT_PORTS_START(topland)
+	PORT_START /* DSWA */
+	PORT_DIPNAME(0x03, 0x03, DEF_STR( Cabinet ))
+	PORT_DIPSETTING(0x00, "Mechanized (alt)?")
+	PORT_DIPSETTING(0x01, "Standard (alt) ?")
+	PORT_DIPSETTING(0x02, "Mechanized")
+	PORT_DIPSETTING(0x03, DEF_STR(Standard))
+	PORT_SERVICE(0x04, IP_ACTIVE_LOW)
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Demo_Sounds))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x08, DEF_STR(On))
 	TAITO_COINAGE_WORLD_8
 
-	PORT_START  /* DSWB */
+	PORT_START /* DSWB */
 	TAITO_DIFFICULTY_8
-	PORT_DIPNAME( 0xfc, 0xfc, DEF_STR( Unused ) )
-	PORT_DIPSETTING( 0xfc, DEF_STR( Off ) )
-	PORT_DIPSETTING( 0x00, DEF_STR( On ) )
+	PORT_DIPNAME(0xfc, 0xfc, DEF_STR( Unused ))
+	PORT_DIPSETTING(0xfc, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
 
-	PORT_START	/* IN0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_SERVICE1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_TILT )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_START1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_BUTTON3 ) PORT_PLAYER(1)	/* "door" (!) */
+	PORT_START /* IN0 */
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_COIN1)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_COIN2)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_TILT)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) /* "door" (!) */
 
-	PORT_START	/* IN1 */
-	PORT_BIT( 0x3f, IP_ACTIVE_LOW, IPT_SPECIAL ) PORT_CUSTOM(yoke_limits_r, 0)
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_SPECIAL )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN )
+	PORT_START /* IN1 */
+	PORT_BIT(0x3f, IP_ACTIVE_LOW, IPT_SPECIAL) PORT_CUSTOM(yoke_limits_r, 0)
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_SPECIAL)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	/*
 	 * The input scaler needs a representable positive magnitude for the negative
 	 * endpoint; -2048 overflows its signed 12-bit intermediate, so use -2047.
 	 */
 
-	PORT_START  /* Stick 1 (4) */
-	PORT_BIT( 0x0fff, 0x0000, IPT_AD_STICK_Z ) PORT_MINMAX(0x0801,0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_CENTERDELTA(0) PORT_PLAYER(1)
+	PORT_START /* Stick 1 (4) */
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Z) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_CENTERDELTA(0) PORT_PLAYER(1)
 
-	PORT_START  /* Stick 2 (5) */
-	PORT_BIT( 0x0fff, 0x0000, IPT_AD_STICK_X ) PORT_MINMAX(0x0801,0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_PLAYER(1)
+	PORT_START /* Stick 2 (5) */
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_X) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_PLAYER(1)
 
-	PORT_START  /* Stick 3 (6) */
-	PORT_BIT( 0x0fff, 0x0000, IPT_AD_STICK_Y ) PORT_MINMAX(0x0801,0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_PLAYER(1)
+	PORT_START /* Stick 3 (6) */
+	PORT_BIT(0x0fff, 0x0000, IPT_AD_STICK_Y) PORT_MINMAX(0x0801, 0x7ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(20) PORT_PLAYER(1)
 INPUT_PORTS_END
 
-INPUT_PORTS_START( ainferno )
-	PORT_START  /* DSWA */
-	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Cabinet ) )
-	PORT_DIPSETTING(    0x00, "Mechanized (alt)?" )
-	PORT_DIPSETTING(    0x01, "Special Sensors" )	/* on its test mode screen */
-	PORT_DIPSETTING(    0x02, "Mechanized" )
-	PORT_DIPSETTING(    0x03, DEF_STR( Standard ) )
-	PORT_SERVICE( 0x04, IP_ACTIVE_LOW )
-	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( On ) )
+INPUT_PORTS_START(ainferno)
+	PORT_START /* DSWA */
+	PORT_DIPNAME(0x03, 0x03, DEF_STR( Cabinet ))
+	PORT_DIPSETTING(0x00, "Mechanized (alt)?")
+	PORT_DIPSETTING(0x01, "Special Sensors") /* on its test mode screen */
+	PORT_DIPSETTING(0x02, "Mechanized")
+	PORT_DIPSETTING(0x03, DEF_STR(Standard))
+	PORT_SERVICE(0x04, IP_ACTIVE_LOW)
+	PORT_DIPNAME(0x08, 0x08, DEF_STR(Demo_Sounds))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x08, DEF_STR(On))
 	TAITO_COINAGE_US_8
 
-	PORT_START  /* DSWB, all bogus !!! */
+	PORT_START /* DSWB, all bogus !!! */
 	TAITO_DIFFICULTY_8
-	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) )
-	PORT_DIPSETTING(    0x08, "1000k only" )
-	PORT_DIPSETTING(    0x0c, "1500k only" )
-	PORT_DIPSETTING(    0x04, "2000k only" )
-	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
-	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Lives ) )
-	PORT_DIPSETTING(    0x00, "2" )
-	PORT_DIPSETTING(    0x30, "3" )
-	PORT_DIPSETTING(    0x20, "4" )
-	PORT_DIPSETTING(    0x10, "5" )
-	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unused ) )
-	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
-	PORT_DIPNAME( 0x80, 0x80, DEF_STR( Unused ) )
-	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
+	PORT_DIPNAME(0x0c, 0x0c, DEF_STR( Bonus_Life ))
+	PORT_DIPSETTING(0x08, "1000k only")
+	PORT_DIPSETTING(0x0c, "1500k only")
+	PORT_DIPSETTING(0x04, "2000k only")
+	PORT_DIPSETTING(0x00, DEF_STR(None))
+	PORT_DIPNAME(0x30, 0x30, DEF_STR(Lives))
+	PORT_DIPSETTING(0x00, "2")
+	PORT_DIPSETTING(0x30, "3")
+	PORT_DIPSETTING(0x20, "4")
+	PORT_DIPSETTING(0x10, "5")
+	PORT_DIPNAME(0x40, 0x40, DEF_STR(Unused))
+	PORT_DIPSETTING(0x40, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
+	PORT_DIPNAME(0x80, 0x80, DEF_STR(Unused))
+	PORT_DIPSETTING(0x80, DEF_STR(Off))
+	PORT_DIPSETTING(0x00, DEF_STR(On))
 
-	PORT_START	/* IN0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_SERVICE1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_TILT )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_START1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_START2 )
+	PORT_START /* IN0 */
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_COIN1)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_COIN2)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_TILT)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START2)
 
-	PORT_START	/* IN1 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_BUTTON1 ) PORT_PLAYER(1)	/* lever */
-	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_BUTTON2 ) PORT_PLAYER(1)	/* handle x */
-	PORT_BIT( 0x04, IP_ACTIVE_LOW,  IPT_BUTTON3 ) PORT_PLAYER(1)	/* handle y */
-	PORT_BIT( 0x08, IP_ACTIVE_LOW,  IPT_BUTTON4 ) PORT_PLAYER(1)	/* fire */
-	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_BUTTON6 ) PORT_PLAYER(1)	/* pedal r */
-	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_BUTTON5 ) PORT_PLAYER(1)	/* pedal l */
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_BUTTON7 ) PORT_PLAYER(1)	/* freeze (code at $7d6 hangs) */
-	PORT_BIT( 0x80, IP_ACTIVE_LOW,  IPT_UNKNOWN )
+	PORT_START /* IN1 */
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1) /* lever */
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1) /* handle x */
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1) /* handle y */
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_BUTTON4) PORT_PLAYER(1) /* fire */
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON6) PORT_PLAYER(1) /* pedal r */
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON5) PORT_PLAYER(1) /* pedal l */
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_BUTTON7) PORT_PLAYER(1) /* freeze (code at $7d6 hangs) */
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	/*
 	 * The range of these sticks reflects the range test mode displays.
@@ -748,45 +732,43 @@ INPUT_PORTS_START( ainferno )
 	 * to make keyboard control feasible!
 	 */
 
-	PORT_START  /* Stick 1 (4) */
-	PORT_BIT( 0xffff, 0x0000, IPT_AD_STICK_X ) PORT_MINMAX(0xf800,0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_PLAYER(1)
+	PORT_START /* Stick 1 (4) */
+	PORT_BIT(0xffff, 0x0000, IPT_AD_STICK_X) PORT_MINMAX(0xf800, 0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_PLAYER(1)
 
-	PORT_START  /* Stick 2 (5) */
-	PORT_BIT( 0xffff, 0x0000, IPT_AD_STICK_Y ) PORT_MINMAX(0xf800,0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_PLAYER(1)
+	PORT_START /* Stick 2 (5) */
+	PORT_BIT(0xffff, 0x0000, IPT_AD_STICK_Y) PORT_MINMAX(0xf800, 0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_PLAYER(1)
 
-	PORT_START  /* Stick 3 (6) */
-	PORT_BIT( 0xffff, 0x0000, IPT_AD_STICK_Y ) PORT_MINMAX(0xf800,0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_PLAYER(2)
+	PORT_START /* Stick 3 (6) */
+	PORT_BIT(0xffff, 0x0000, IPT_AD_STICK_Y) PORT_MINMAX(0xf800, 0x7ff) PORT_SENSITIVITY(30) PORT_KEYDELTA(40) PORT_PLAYER(2)
 INPUT_PORTS_END
-
 
 static const gfx_layout tilelayout =
 {
-	16,16,	/* 16x16 pixels */
-	RGN_FRAC(1,4),
+	16, 16, /* 16x16 pixels */
+	RGN_FRAC(1, 4),
 	4,
 	{ 0, 1, 2, 3 },
 	{ 4, 0, 12, 8,
-	  RGN_FRAC(1,4)+4, RGN_FRAC(1,4), RGN_FRAC(1,4)+12, RGN_FRAC(1,4)+8,
-	  RGN_FRAC(2,4)+4, RGN_FRAC(2,4), RGN_FRAC(2,4)+12, RGN_FRAC(2,4)+8,
-	  RGN_FRAC(3,4)+4, RGN_FRAC(3,4), RGN_FRAC(3,4)+12, RGN_FRAC(3,4)+8 },
-	{ 0*16, 1*16, 2*16,  3*16,  4*16,  5*16,  6*16,  7*16,
-	  8*16, 9*16, 10*16, 11*16, 12*16, 13*16, 14*16, 15*16 },
-	16*16
+	  RGN_FRAC(1, 4) + 4, RGN_FRAC(1, 4), RGN_FRAC(1, 4) + 12, RGN_FRAC(1, 4) + 8,
+	  RGN_FRAC(2, 4) + 4, RGN_FRAC(2, 4), RGN_FRAC(2, 4) + 12, RGN_FRAC(2, 4) + 8,
+	  RGN_FRAC(3, 4) + 4, RGN_FRAC(3, 4), RGN_FRAC(3, 4) + 12, RGN_FRAC(3, 4) + 8 },
+	{ 0 * 16, 1 * 16, 2 * 16, 3 * 16, 4 * 16, 5 * 16, 6 * 16, 7 * 16,
+	  8 * 16, 9 * 16, 10 * 16, 11 * 16, 12 * 16, 13 * 16, 14 * 16, 15 * 16 },
+	16 * 16
 };
 
 static const gfx_decode airsys_gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &tilelayout, 0, 32*16 },
+	{ REGION_GFX1, 0, &tilelayout, 0, 32 * 16 },
 	{ -1 } /* end of array */
 };
-
 
 /**
  * Handler called by the YM2610 emulator when the internal timers cause an IRQ
  */
 static void irqhandler(int irq)
 {
-	cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE);
+	cpunum_set_input_line(1, 0, irq ? ASSERT_LINE : CLEAR_LINE);
 }
 
 static struct YM2610interface airsys_ym2610_interface =
@@ -796,21 +778,20 @@ static struct YM2610interface airsys_ym2610_interface =
 	REGION_SOUND1
 };
 
-
-static MACHINE_DRIVER_START( airsys )
+static MACHINE_DRIVER_START(airsys)
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M68000,18000000 / 2)
-	MDRV_CPU_PROGRAM_MAP(airsys_readmem,airsys_writemem)
-	MDRV_CPU_VBLANK_INT(irq5_line_hold,1)
+	MDRV_CPU_ADD(M68000, 18000000 / 2)
+	MDRV_CPU_PROGRAM_MAP(airsys_readmem, airsys_writemem)
+	MDRV_CPU_VBLANK_INT(irq5_line_hold, 1)
 
-	MDRV_CPU_ADD(Z80,8000000 / 2)			/* 4 MHz ??? */
-	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
+	MDRV_CPU_ADD(Z80, 8000000 / 2) /* 4 MHz ??? */
+	MDRV_CPU_PROGRAM_MAP(sound_readmem, sound_writemem)
 
-	MDRV_CPU_ADD(TMS32025,36000000)
-	MDRV_CPU_PROGRAM_MAP(DSP_read_program,DSP_write_program)
-	MDRV_CPU_DATA_MAP(DSP_read_data,DSP_write_data)
-	MDRV_CPU_IO_MAP(DSP_read_io,DSP_write_io)
+	MDRV_CPU_ADD(TMS32025, 36000000)
+	MDRV_CPU_PROGRAM_MAP(DSP_read_program, DSP_write_program)
+	MDRV_CPU_DATA_MAP(DSP_read_data, DSP_write_data)
+	MDRV_CPU_IO_MAP(DSP_read_io, DSP_write_io)
 
 	MDRV_FRAMES_PER_SECOND(16000000.0 / 640 / 462)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
@@ -822,9 +803,9 @@ static MACHINE_DRIVER_START( airsys )
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(640, 462)
-	MDRV_VISIBLE_AREA(0*16, 32*16-1, 3*16, 28*16-1)
+	MDRV_VISIBLE_AREA(0 * 16, 32 * 16 - 1, 3 * 16, 28 * 16 - 1)
 	MDRV_GFXDECODE(airsys_gfxdecodeinfo)
-	MDRV_PALETTE_LENGTH(512*16*2)
+	MDRV_PALETTE_LENGTH(512 * 16 * 2)
 
 	MDRV_VIDEO_START(taitoair)
 	MDRV_VIDEO_UPDATE(taitoair)
@@ -839,7 +820,6 @@ static MACHINE_DRIVER_START( airsys )
 	MDRV_SOUND_ROUTE(2, "mono", 0.60)
 MACHINE_DRIVER_END
 
-
 /*
  *                    DRIVERS
  *
@@ -847,91 +827,90 @@ MACHINE_DRIVER_END
  * board - possibly?
  */
 
-ROM_START( topland )
-	ROM_REGION( 0xc0000, REGION_CPU1, 0 )	/* 68000 */
-	ROM_LOAD16_BYTE( "b62_41.43",  0x00000, 0x20000, CRC(28264798) SHA1(72e4441ad468f37cff69c36699867119ad28274c) )
-	ROM_LOAD16_BYTE( "b62_40.14",  0x00001, 0x20000, CRC(db872f7d) SHA1(6932c62d8051b1811c30139dbd0375115305c731) )
-	ROM_LOAD16_BYTE( "b62_25.42",  0x40000, 0x20000, CRC(1bd53a72) SHA1(ada679198739cd6a419d3fa4311bb92dc385099c) )
-	ROM_LOAD16_BYTE( "b62_24.13",  0x40001, 0x20000, CRC(845026c5) SHA1(ab8d8f5f6597bfcde4e9ccf9e0181b8b6e769ada) )
-	ROM_LOAD16_BYTE( "b62_23.41",  0x80000, 0x20000, CRC(ef3a971c) SHA1(0840668dda48f4c9a85410361bfba3ae9580a71f) )
-	ROM_LOAD16_BYTE( "b62_22.12",  0x80001, 0x20000, CRC(94279201) SHA1(8518d8e722d4f2516f75224d9a21ab20d8ee6c78) )
+ROM_START(topland)
+	ROM_REGION(0xc0000, REGION_CPU1, 0) /* 68000 */
+	ROM_LOAD16_BYTE("b62_41.43", 0x00000, 0x20000, CRC(28264798) SHA1(72e4441ad468f37cff69c36699867119ad28274c))
+	ROM_LOAD16_BYTE("b62_40.14", 0x00001, 0x20000, CRC(db872f7d) SHA1(6932c62d8051b1811c30139dbd0375115305c731))
+	ROM_LOAD16_BYTE("b62_25.42", 0x40000, 0x20000, CRC(1bd53a72) SHA1(ada679198739cd6a419d3fa4311bb92dc385099c))
+	ROM_LOAD16_BYTE("b62_24.13", 0x40001, 0x20000, CRC(845026c5) SHA1(ab8d8f5f6597bfcde4e9ccf9e0181b8b6e769ada))
+	ROM_LOAD16_BYTE("b62_23.41", 0x80000, 0x20000, CRC(ef3a971c) SHA1(0840668dda48f4c9a85410361bfba3ae9580a71f))
+	ROM_LOAD16_BYTE("b62_22.12", 0x80001, 0x20000, CRC(94279201) SHA1(8518d8e722d4f2516f75224d9a21ab20d8ee6c78))
 
-	ROM_REGION( 0x1c000, REGION_CPU2, 0 )	/* Z80 */
-	ROM_LOAD( "b62-42.34", 0x00000, 0x04000, CRC(389230e0) SHA1(3a336987aad7bf4df658f924de4bbe6f0fff6d59) )
-	ROM_CONTINUE(          0x10000, 0x0c000 )
+	ROM_REGION(0x1c000, REGION_CPU2, 0) /* Z80 */
+	ROM_LOAD("b62-42.34", 0x00000, 0x04000, CRC(389230e0) SHA1(3a336987aad7bf4df658f924de4bbe6f0fff6d59))
+	ROM_CONTINUE(0x10000, 0x0c000)
 
-	ROM_REGION( 0x20000, REGION_CPU3, 0 )	/* TMS320C25 */
-	ROM_LOAD16_BYTE( "b62-21.35", 0x00000, 0x02000, CRC(5f38460d) SHA1(0593718d15b30b10f7686959932e2c934de2a529) )	/* cpu board */
-	ROM_LOAD16_BYTE( "b62-20.6",  0x00001, 0x02000, CRC(a4afe958) SHA1(7593a327f4ea0cc9e28fd3269278871f62fb0598) )	/* cpu board */
+	ROM_REGION(0x20000, REGION_CPU3, 0) /* TMS320C25 */
+	ROM_LOAD16_BYTE("b62-21.35", 0x00000, 0x02000, CRC(5f38460d) SHA1(0593718d15b30b10f7686959932e2c934de2a529)) /* cpu board */
+	ROM_LOAD16_BYTE("b62-20.6", 0x00001, 0x02000, CRC(a4afe958) SHA1(7593a327f4ea0cc9e28fd3269278871f62fb0598)) /* cpu board */
 
-	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )	/* 16x16 tiles */
-	ROM_LOAD16_BYTE( "b62-33.39",  0x000000, 0x20000, CRC(38786867) SHA1(7292e3fa69cad6494f2e8e7efa9c3f989bdf958d) )
-	ROM_LOAD16_BYTE( "b62-36.48",  0x000001, 0x20000, CRC(4259e76a) SHA1(eb0dc5d0a6f875e3b8335fb30d4c2ad3880c31b9) )
-	ROM_LOAD16_BYTE( "b62-29.27",  0x040000, 0x20000, CRC(efdd5c51) SHA1(6df3e9782946cf6f4a21ee3d335548c53cd21e3a) )
-	ROM_LOAD16_BYTE( "b62-34.40",  0x040001, 0x20000, CRC(a7e10ca4) SHA1(862c23c095f96f9e0cae00d70947782d5f4e45e6) )
-	ROM_LOAD16_BYTE( "b62-35.47",  0x080000, 0x20000, CRC(cba7bac5) SHA1(5305c84abcbcc23281744454803b849853b26632) )
-	ROM_LOAD16_BYTE( "b62-30.28",  0x080001, 0x20000, CRC(30e37cb8) SHA1(6bc777bdf1a56952dbfbe2f595279a43e2fa98fd) )
-	ROM_LOAD16_BYTE( "b62-31.29",  0x0c0000, 0x20000, CRC(3feebfe3) SHA1(5b014d7d6fa1daf400ac1a437f551281debfdba6) )
-	ROM_LOAD16_BYTE( "b62-32.30",  0x0c0001, 0x20000, CRC(66806646) SHA1(d8e0c37b5227d8583d523164ffc6828b4508d5a3) )
+	ROM_REGION(0x100000, REGION_GFX1, ROMREGION_DISPOSE) /* 16x16 tiles */
+	ROM_LOAD16_BYTE("b62-33.39", 0x000000, 0x20000, CRC(38786867) SHA1(7292e3fa69cad6494f2e8e7efa9c3f989bdf958d))
+	ROM_LOAD16_BYTE("b62-36.48", 0x000001, 0x20000, CRC(4259e76a) SHA1(eb0dc5d0a6f875e3b8335fb30d4c2ad3880c31b9))
+	ROM_LOAD16_BYTE("b62-29.27", 0x040000, 0x20000, CRC(efdd5c51) SHA1(6df3e9782946cf6f4a21ee3d335548c53cd21e3a))
+	ROM_LOAD16_BYTE("b62-34.40", 0x040001, 0x20000, CRC(a7e10ca4) SHA1(862c23c095f96f9e0cae00d70947782d5f4e45e6))
+	ROM_LOAD16_BYTE("b62-35.47", 0x080000, 0x20000, CRC(cba7bac5) SHA1(5305c84abcbcc23281744454803b849853b26632))
+	ROM_LOAD16_BYTE("b62-30.28", 0x080001, 0x20000, CRC(30e37cb8) SHA1(6bc777bdf1a56952dbfbe2f595279a43e2fa98fd))
+	ROM_LOAD16_BYTE("b62-31.29", 0x0c0000, 0x20000, CRC(3feebfe3) SHA1(5b014d7d6fa1daf400ac1a437f551281debfdba6))
+	ROM_LOAD16_BYTE("b62-32.30", 0x0c0001, 0x20000, CRC(66806646) SHA1(d8e0c37b5227d8583d523164ffc6828b4508d5a3))
 
-	ROM_REGION( 0xa0000, REGION_SOUND1, 0 )	/* ADPCM samples */
-	ROM_LOAD( "b62-17.5",  0x00000, 0x20000, CRC(36447066) SHA1(91c8cc4e99534b2d533895a342abb22766a20090) )
-	ROM_LOAD( "b62-16.4",  0x20000, 0x20000, CRC(203a5c27) SHA1(f6fc9322dea8d82bfec3be3fdc8616dc6adf666e) )
-	ROM_LOAD( "b62-15.3",  0x40000, 0x20000, CRC(e35ffe81) SHA1(f35afdd7cfd4c09907fb062beb5ae46c2286a381) )
-	ROM_LOAD( "b62-14.2",  0x60000, 0x20000, CRC(617948a3) SHA1(4660570fa6263c28cfae7ccdf154763cc6144896) )
-	ROM_LOAD( "b62-13.1",  0x80000, 0x20000, CRC(b37dc3ea) SHA1(198d4f828132316c624da998e49b1873b9886bf0) )
+	ROM_REGION(0xa0000, REGION_SOUND1, 0) /* ADPCM samples */
+	ROM_LOAD("b62-17.5", 0x00000, 0x20000, CRC(36447066) SHA1(91c8cc4e99534b2d533895a342abb22766a20090))
+	ROM_LOAD("b62-16.4", 0x20000, 0x20000, CRC(203a5c27) SHA1(f6fc9322dea8d82bfec3be3fdc8616dc6adf666e))
+	ROM_LOAD("b62-15.3", 0x40000, 0x20000, CRC(e35ffe81) SHA1(f35afdd7cfd4c09907fb062beb5ae46c2286a381))
+	ROM_LOAD("b62-14.2", 0x60000, 0x20000, CRC(617948a3) SHA1(4660570fa6263c28cfae7ccdf154763cc6144896))
+	ROM_LOAD("b62-13.1", 0x80000, 0x20000, CRC(b37dc3ea) SHA1(198d4f828132316c624da998e49b1873b9886bf0))
 
-	ROM_REGION( 0x20000, REGION_SOUND2, 0 )	/* Delta-T samples */
-	ROM_LOAD( "b62-18.31", 0x00000, 0x20000, CRC(3a4e687a) SHA1(43f07fe19dec351e851defdf9c7810fb9df04736) )
+	ROM_REGION(0x20000, REGION_SOUND2, 0) /* Delta-T samples */
+	ROM_LOAD("b62-18.31", 0x00000, 0x20000, CRC(3a4e687a) SHA1(43f07fe19dec351e851defdf9c7810fb9df04736))
 
-	ROM_REGION( 0x02000, REGION_USER1, 0 )	/* unknown */
-	ROM_LOAD( "b62-28.22", 0x00000, 0x02000, CRC(c4be68a6) SHA1(2c07a0e71d11bca67427331217c507d849500ec1) )	/* video board */
+	ROM_REGION(0x02000, REGION_USER1, 0) /* unknown */
+	ROM_LOAD("b62-28.22", 0x00000, 0x02000, CRC(c4be68a6) SHA1(2c07a0e71d11bca67427331217c507d849500ec1)) /* video board */
 ROM_END
 
-ROM_START( ainferno )
-	ROM_REGION( 0xc0000, REGION_CPU1, 0 )	/* 68000 */
-	ROM_LOAD16_BYTE( "c45_22.43", 0x00000, 0x20000, CRC(50300926) SHA1(9c2a60282d3f9f115b94cb5b6d64bbfc9d726d1d) )
-	ROM_LOAD16_BYTE( "c45_20.14", 0x00001, 0x20000, CRC(39b189d9) SHA1(002013c02b546d3f5a9f3a3149971975a73cc8ce) )
-	ROM_LOAD16_BYTE( "c45_21.42", 0x40000, 0x20000, CRC(1b687241) SHA1(309e42f79cbd48ceae58a15afb648aef838822f0) )
-	ROM_LOAD16_BYTE( "c45_28.13", 0x40001, 0x20000, CRC(c7cd2567) SHA1(cf1f163ec252e9986132095f22bca8d061bfdf9a) )
+ROM_START(ainferno)
+	ROM_REGION(0xc0000, REGION_CPU1, 0) /* 68000 */
+	ROM_LOAD16_BYTE("c45_22.43", 0x00000, 0x20000, CRC(50300926) SHA1(9c2a60282d3f9f115b94cb5b6d64bbfc9d726d1d))
+	ROM_LOAD16_BYTE("c45_20.14", 0x00001, 0x20000, CRC(39b189d9) SHA1(002013c02b546d3f5a9f3a3149971975a73cc8ce))
+	ROM_LOAD16_BYTE("c45_21.42", 0x40000, 0x20000, CRC(1b687241) SHA1(309e42f79cbd48ceae58a15afb648aef838822f0))
+	ROM_LOAD16_BYTE("c45_28.13", 0x40001, 0x20000, CRC(c7cd2567) SHA1(cf1f163ec252e9986132095f22bca8d061bfdf9a))
 
 	/* 0x80000 to 0xbffff is empty for this game */
 
-	ROM_REGION( 0x1c000, REGION_CPU2, 0 )	/* Z80 */
-	ROM_LOAD( "c45-23.34", 0x00000, 0x04000, CRC(d0750c78) SHA1(63232c2acef86e8c8ffaad36ab0b6c4cc1eb48f8) )
-	ROM_CONTINUE(          0x10000, 0x0c000 )
+	ROM_REGION(0x1c000, REGION_CPU2, 0) /* Z80 */
+	ROM_LOAD("c45-23.34", 0x00000, 0x04000, CRC(d0750c78) SHA1(63232c2acef86e8c8ffaad36ab0b6c4cc1eb48f8))
+	ROM_CONTINUE(0x10000, 0x0c000)
 
-	ROM_REGION( 0x20000, REGION_CPU3, 0 )	/* TMS320C25 */
-	ROM_LOAD16_BYTE( "c45-25.35", 0x00000, 0x02000, CRC(c0d39f95) SHA1(542aa6e2af510aea00db40bf803cb6653d4e7747) )
-	ROM_LOAD16_BYTE( "c45-24.6",  0x00001, 0x02000, CRC(1013d937) SHA1(817769d21583f5281ba044ce8c134c9239d1e83e) )
+	ROM_REGION(0x20000, REGION_CPU3, 0) /* TMS320C25 */
+	ROM_LOAD16_BYTE("c45-25.35", 0x00000, 0x02000, CRC(c0d39f95) SHA1(542aa6e2af510aea00db40bf803cb6653d4e7747))
+	ROM_LOAD16_BYTE("c45-24.6", 0x00001, 0x02000, CRC(1013d937) SHA1(817769d21583f5281ba044ce8c134c9239d1e83e))
 
-	ROM_REGION( 0x100000, REGION_GFX1, ROMREGION_DISPOSE )	/* 16x16 tiles */
-	ROM_LOAD16_BYTE( "c45-11.28", 0x000000, 0x20000, CRC(d9b4b77c) SHA1(69d570efa8146fb0a712ff45e77bda6fd85769f8) )
-	ROM_LOAD16_BYTE( "c45-15.40", 0x000001, 0x20000, CRC(d4610698) SHA1(5de519a23300d5b3b09ce7cf8c02a1a6b2fb985c) )
-	ROM_LOAD16_BYTE( "c45-12.29", 0x040000, 0x20000, CRC(4ae305b8) SHA1(2bbb981853a7abbba90afb8eb58f6869357551d3) )
-	ROM_LOAD16_BYTE( "c45-16.41", 0x040001, 0x20000, CRC(c6eb93b0) SHA1(d0b1adfce5c1f4e21c5d84527d22ace14578f2d7) )
-	ROM_LOAD16_BYTE( "c45-13.30", 0x080000, 0x20000, CRC(69b82af6) SHA1(13c035e84affa59734c6dd1b07963c08654b5f5a) )
-	ROM_LOAD16_BYTE( "c45-17.42", 0x080001, 0x20000, CRC(0dbee000) SHA1(41073d5cf20df12d5ba1c424c9d9f0b2d9836d5d) )
-	ROM_LOAD16_BYTE( "c45-14.31", 0x0c0000, 0x20000, CRC(481b6f29) SHA1(0b047e805663b144dc2388c86438950fcdc29658) )
-	ROM_LOAD16_BYTE( "c45-18.43", 0x0c0001, 0x20000, CRC(ba7ecf3b) SHA1(dd073b7bfbf2f88432337027ae9fb6c4f02a538f) )
+	ROM_REGION(0x100000, REGION_GFX1, ROMREGION_DISPOSE) /* 16x16 tiles */
+	ROM_LOAD16_BYTE("c45-11.28", 0x000000, 0x20000, CRC(d9b4b77c) SHA1(69d570efa8146fb0a712ff45e77bda6fd85769f8))
+	ROM_LOAD16_BYTE("c45-15.40", 0x000001, 0x20000, CRC(d4610698) SHA1(5de519a23300d5b3b09ce7cf8c02a1a6b2fb985c))
+	ROM_LOAD16_BYTE("c45-12.29", 0x040000, 0x20000, CRC(4ae305b8) SHA1(2bbb981853a7abbba90afb8eb58f6869357551d3))
+	ROM_LOAD16_BYTE("c45-16.41", 0x040001, 0x20000, CRC(c6eb93b0) SHA1(d0b1adfce5c1f4e21c5d84527d22ace14578f2d7))
+	ROM_LOAD16_BYTE("c45-13.30", 0x080000, 0x20000, CRC(69b82af6) SHA1(13c035e84affa59734c6dd1b07963c08654b5f5a))
+	ROM_LOAD16_BYTE("c45-17.42", 0x080001, 0x20000, CRC(0dbee000) SHA1(41073d5cf20df12d5ba1c424c9d9f0b2d9836d5d))
+	ROM_LOAD16_BYTE("c45-14.31", 0x0c0000, 0x20000, CRC(481b6f29) SHA1(0b047e805663b144dc2388c86438950fcdc29658))
+	ROM_LOAD16_BYTE("c45-18.43", 0x0c0001, 0x20000, CRC(ba7ecf3b) SHA1(dd073b7bfbf2f88432337027ae9fb6c4f02a538f))
 
-	ROM_REGION( 0xa0000, REGION_SOUND1, 0 )	/* ADPCM samples */
-	ROM_LOAD( "c45-01.5",  0x00000, 0x20000, CRC(052997b2) SHA1(3aa8b4f759a1c196de39754a9ccdf4fabdbab388) )
-	ROM_LOAD( "c45-02.4",  0x20000, 0x20000, CRC(2fc0a88e) SHA1(6a635671fa2518f74015429ce580d7b7f00299ad) )
-	ROM_LOAD( "c45-03.3",  0x40000, 0x20000, CRC(0e1e5b5f) SHA1(a53d5ba01825f825e31a014cb4808f59ef86f0c9) )
-	ROM_LOAD( "c45-04.2",  0x60000, 0x20000, CRC(6d081044) SHA1(2d98bde55621762509dfc645d9ca5e267b1757ae) )
-	ROM_LOAD( "c45-05.1",  0x80000, 0x20000, CRC(6c59a808) SHA1(6264bbe4d7ad3070c6441859eb704a42910a82f0) )
+	ROM_REGION(0xa0000, REGION_SOUND1, 0) /* ADPCM samples */
+	ROM_LOAD("c45-01.5", 0x00000, 0x20000, CRC(052997b2) SHA1(3aa8b4f759a1c196de39754a9ccdf4fabdbab388))
+	ROM_LOAD("c45-02.4", 0x20000, 0x20000, CRC(2fc0a88e) SHA1(6a635671fa2518f74015429ce580d7b7f00299ad))
+	ROM_LOAD("c45-03.3", 0x40000, 0x20000, CRC(0e1e5b5f) SHA1(a53d5ba01825f825e31a014cb4808f59ef86f0c9))
+	ROM_LOAD("c45-04.2", 0x60000, 0x20000, CRC(6d081044) SHA1(2d98bde55621762509dfc645d9ca5e267b1757ae))
+	ROM_LOAD("c45-05.1", 0x80000, 0x20000, CRC(6c59a808) SHA1(6264bbe4d7ad3070c6441859eb704a42910a82f0))
 
-	ROM_REGION( 0x20000, REGION_SOUND2, 0 )	/* Delta-T samples */
-	ROM_LOAD( "c45-06.31", 0x00000, 0x20000, CRC(6a7976d4) SHA1(a465f9bb874b1eff08742b33cc3c364703b281ca) )
+	ROM_REGION(0x20000, REGION_SOUND2, 0) /* Delta-T samples */
+	ROM_LOAD("c45-06.31", 0x00000, 0x20000, CRC(6a7976d4) SHA1(a465f9bb874b1eff08742b33cc3c364703b281ca))
 
-	ROM_REGION( 0x02000, REGION_USER1, 0 )
-	ROM_LOAD( "c45-xx.22", 0x00000, 0x02000, NO_DUMP )	/* video board */
+	ROM_REGION(0x02000, REGION_USER1, 0)
+	ROM_LOAD("c45-xx.22", 0x00000, 0x02000, NO_DUMP) /* video board */
 	/* Readme says 7 pals on video board and 6 on cpu board */
 ROM_END
 
-
-
 /* ( YEAR  NAME      PARENT    MACHINE   INPUT     INIT      MONITOR  COMPANY  FULLNAME */
-GAME( 1988, topland,  0,        airsys,   topland,  0,        ROT0,    "Taito Corporation Japan", "Top Landing (World)", GAME_IMPERFECT_GRAPHICS )
-GAME( 1990, ainferno, 0,        airsys,   ainferno, 0,        ROT0,    "Taito America Corporation", "Air Inferno (US)", GAME_NOT_WORKING )
+GAME(1988, topland, 0, airsys, topland, 0, ROT0, "Taito Corporation Japan", "Top Landing (World)", GAME_IMPERFECT_GRAPHICS)
+GAME(1990, ainferno, 0, airsys, ainferno, 0, ROT0, "Taito America Corporation", "Air Inferno (US)", GAME_NOT_WORKING)
+

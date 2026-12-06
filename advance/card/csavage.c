@@ -56,7 +56,7 @@ static void savage_doublescan_set(int flag)
 	}
 }
 
-static void savage_interlace_set(int flag, card_crtc STACK_PTR *cp)
+static void savage_interlace_set(int flag, card_crtc STACK_PTR* cp)
 {
 	int d1;
 
@@ -72,7 +72,7 @@ static void savage_interlace_set(int flag, card_crtc STACK_PTR *cp)
 	}
 }
 
-static void savage_ext_register_set(card_crtc STACK_PTR *cp)
+static void savage_ext_register_set(card_crtc STACK_PTR* cp)
 {
 	int d0;
 	int d1;
@@ -93,8 +93,8 @@ static void savage_ext_register_set(card_crtc STACK_PTR *cp)
 	d0 = 0;
 	d0 = card_bitmov(d0, 0, (cp->HTotal >> 3) - 5, 8);
 	d0 = card_bitmov(d0, 1, (cp->HDisp >> 3) - 1, 8);
-	d0 = card_bitmov(d0, 2, (cp->HBStart >> 3) , 8);
-	d0 = card_bitmov(d0, 4, (cp->HSStart >> 3) , 8);
+	d0 = card_bitmov(d0, 2, (cp->HBStart >> 3), 8);
+	d0 = card_bitmov(d0, 4, (cp->HSStart >> 3), 8);
 	if ((cp->HBEnd >> 3) - (cp->HBStart >> 3) > 64)
 		d0 = card_bitmov(d0, 3, 1, 0);
 	if ((cp->HSEnd >> 3) - (cp->HSStart >> 3) > 32)
@@ -118,7 +118,7 @@ static void savage_ext_register_set(card_crtc STACK_PTR *cp)
 	card_polarity_set(cp->hpolarity, cp->vpolarity);
 }
 
-static long savage_clock_get(long vclk, int STACK_PTR *Num, int STACK_PTR *DeN, int STACK_PTR *PS, int STACK_PTR *SeqDiv)
+static long savage_clock_get(long vclk, int STACK_PTR* Num, int STACK_PTR* DeN, int STACK_PTR* PS, int STACK_PTR* SeqDiv)
 {
 	double desfreq;
 	double temp;
@@ -130,7 +130,7 @@ static long savage_clock_get(long vclk, int STACK_PTR *Num, int STACK_PTR *DeN, 
 	if (vclk > 175000000) vclk = 175000000;
 	*SeqDiv = 1;
 	*PS = 1;
-	if ( vclk >= 150000000) {
+	if (vclk >= 150000000) {
 		*PS = 1;
 	} else if (vclk >= 75000000) {
 		*PS = 2;
@@ -163,10 +163,10 @@ static long savage_clock_get(long vclk, int STACK_PTR *Num, int STACK_PTR *DeN, 
 		d0 += 1;
 	}
 	CARD_LOG(("savage: Num %3d, DeN %3d, PS %1d, SeqDiv %1d\n", *Num, *DeN, *PS, *SeqDiv));
-	CARD_LOG(("savage: 14.318 * (Num/DeN) : %f\n", 14.318 *((*Num)/(*DeN))));
-	CARD_LOG(("savage: 14.318 * (Num/DeN)/(PS*SeqDiv) : %f\n", 14.318 * ((double)(*Num)/(*DeN)) / ((*PS) * (*SeqDiv))));
+	CARD_LOG(("savage: 14.318 * (Num/DeN) : %f\n", 14.318 * ((*Num) / (*DeN))));
+	CARD_LOG(("savage: 14.318 * (Num/DeN)/(PS*SeqDiv) : %f\n", 14.318 * ((double)(*Num) / (*DeN)) / ((*PS) * (*SeqDiv))));
 
-	vclk = 14318000 * ((double)(*Num)/(*DeN) / ((*PS) * (*SeqDiv)));
+	vclk = 14318000 * ((double)(*Num) / (*DeN) / ((*PS) * (*SeqDiv)));
 	CARD_LOG(("savage: vclk : %f\n", (double)vclk / 1000000.0));
 
 	return vclk;
@@ -212,21 +212,21 @@ const char* savage_driver(void)
 
 int savage_detect(void)
 {
-	if (pci_detect()!=0) {
+	if (pci_detect() != 0) {
 		CARD_LOG(("savage: PCI BIOS not Installed.\n"));
 		return 0;
 	}
 
 	while (1) {
-		if (pci_find_device(0x00005333, 0x00008A20, 0, &savage_bus_device_func)==0) {
+		if (pci_find_device(0x00005333, 0x00008A20, 0, &savage_bus_device_func) == 0) {
 			CARD_LOG(("savage: Savage3D found\n"));
 			break;
 		}
-		if (pci_find_device(0x00005333, 0x00008A21, 0, &savage_bus_device_func)==0) {
+		if (pci_find_device(0x00005333, 0x00008A21, 0, &savage_bus_device_func) == 0) {
 			CARD_LOG(("savage: Savage3DM found\n"));
 			break;
 		}
-		if (pci_find_device(0x00005333, 0x00008A22, 0, &savage_bus_device_func)==0) {
+		if (pci_find_device(0x00005333, 0x00008A22, 0, &savage_bus_device_func) == 0) {
 			CARD_LOG(("savage: Savage4 found\n"));
 			break;
 		}

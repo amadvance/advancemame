@@ -70,20 +70,17 @@
 #include "machine/pci.h"
 #include "memconv.h"
 
-#define LOG_PCI	0
+#define LOG_PCI 0
 
-struct pci_device_entry
-{
-	struct pci_device_entry *next;
+struct pci_device_entry {
+	struct pci_device_entry* next;
 	int bus, device, function;
 	struct pci_device_info callbacks;
 };
 
-static struct pci_device_entry *pci_devices;
-static struct pci_device_entry *pci_current_device;
+static struct pci_device_entry* pci_devices;
+static struct pci_device_entry* pci_current_device;
 static UINT32 pci_address;
-
-
 
 void pci_init(void)
 {
@@ -92,13 +89,11 @@ void pci_init(void)
 	pci_address = 0;
 }
 
-
-
-void pci_add_device(int bus, int device, const struct pci_device_info *devinfo)
+void pci_add_device(int bus, int device, const struct pci_device_info* devinfo)
 {
-	struct pci_device_entry *pfi;
+	struct pci_device_entry* pfi;
 
-	pfi = (struct pci_device_entry *) auto_malloc(sizeof(*pfi));
+	pfi = (struct pci_device_entry*)auto_malloc(sizeof(*pfi));
 	pfi->next = pci_devices;
 	pfi->bus = bus;
 	pfi->device = device;
@@ -107,8 +102,6 @@ void pci_add_device(int bus, int device, const struct pci_device_info *devinfo)
 	pci_devices = pfi;
 }
 
-
-
 READ32_HANDLER(pci_32le_r)
 {
 	UINT32 result = 0xFFFFFFFF;
@@ -116,79 +109,74 @@ READ32_HANDLER(pci_32le_r)
 
 	offset %= 2;
 
-	switch(offset)
-	{
-		case 0:
-			result = pci_address;
-			break;
+	switch (offset) {
+	case 0 :
+		result = pci_address;
+		break;
 
-		case 1:
-			if (pci_current_device && pci_current_device->callbacks.read_callback)
-			{
-				function = (pci_address >> 8) & 0x07;
-				reg = (pci_address >> 0) & 0xFC;
-				result = pci_current_device->callbacks.read_callback(function, reg, mem_mask);
-			}
-			break;
+	case 1 :
+		if (pci_current_device && pci_current_device->callbacks.read_callback) {
+			function = (pci_address >> 8) & 0x07;
+			reg = (pci_address >> 0) & 0xFC;
+			result = pci_current_device->callbacks.read_callback(function, reg, mem_mask);
+		}
+		break;
 	}
 
-	if (LOG_PCI)
-	{
+	if (LOG_PCI) {
 		logerror("pci_32le_r(): CPU #%d pc=0x%08X offset=%d result=0x%08X\n",
-			cpu_getactivecpu(), (unsigned) activecpu_get_reg(REG_PC), offset, result);
+			cpu_getactivecpu(), (unsigned)activecpu_get_reg(REG_PC), offset, result);
 	}
 	return result;
 }
 
-
-
 WRITE32_HANDLER(pci_32le_w)
 {
-	struct pci_device_entry *pfi;
+	struct pci_device_entry* pfi;
 	int bus, device, function, reg;
 
 	offset %= 2;
 
-	if (LOG_PCI)
-	{
+	if (LOG_PCI) {
 		logerror("pci_32le_w(): CPU #%d pc=0x%08X offset=%d data=0x%08X\n",
-			cpu_getactivecpu(), (unsigned) activecpu_get_reg(REG_PC), offset, data);
+			cpu_getactivecpu(), (unsigned)activecpu_get_reg(REG_PC), offset, data);
 	}
 
-	switch(offset)
-	{
-		case 0:
-			pci_address = data;
-			pfi = NULL;
+	switch (offset) {
+	case 0 :
+		pci_address = data;
+		pfi = NULL;
 
-			/* lookup current device */
-			if (pci_address & 0x80000000)
-			{
-				bus = (pci_address >> 16) & 0xFF;
-				device = (pci_address >> 11) & 0x1F;
+		/* lookup current device */
+		if (pci_address & 0x80000000) {
+			bus = (pci_address >> 16) & 0xFF;
+			device = (pci_address >> 11) & 0x1F;
 
-				for (pfi = pci_devices; pfi; pfi = pfi->next)
-				{
-					if ((pfi->bus == bus) && (pfi->device == device))
-						break;
-				}
+			for (pfi = pci_devices; pfi; pfi = pfi->next) {
+				if ((pfi->bus == bus) && (pfi->device == device))
+					break;
 			}
-			pci_current_device = pfi;
-			break;
+		}
+		pci_current_device = pfi;
+		break;
 
-		case 1:
-			if (pci_current_device && pci_current_device->callbacks.write_callback)
-			{
-				function = (pci_address >> 8) & 0x07;
-				reg = (pci_address >> 0) & 0xFC;
-				pci_current_device->callbacks.write_callback(function, reg, data, mem_mask);
-			}
-			break;
+	case 1 :
+		if (pci_current_device && pci_current_device->callbacks.write_callback) {
+			function = (pci_address >> 8) & 0x07;
+			reg = (pci_address >> 0) & 0xFC;
+			pci_current_device->callbacks.write_callback(function, reg, data, mem_mask);
+		}
+		break;
 
 	}
 }
 
+READ64_HANDLER(pci_64be_r)
+{
+	return read64be_with_32le_handler(pci_32le_r, offset, mem_mask);
+}
+WRITE64_HANDLER(pci_64be_w)
+{
+	write64be_with_32le_handler(pci_32le_w, offset, data, mem_mask);
+}
 
-
-READ64_HANDLER(pci_64be_r) { return read64be_with_32le_handler(pci_32le_r, offset, mem_mask); }
-WRITE64_HANDLER(pci_64be_w) { write64be_with_32le_handler(pci_32le_w, offset, data, mem_mask); }

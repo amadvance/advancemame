@@ -102,7 +102,6 @@ void sncatc(char* dst, size_t len, char src)
 	sncpyc(dst, len, src);
 }
 
-
 /**
  * Print at the end of a string with a size limit.
  * The destination string always has the terminating 0.

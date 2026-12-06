@@ -20,8 +20,7 @@
 
 extern void astinvad_set_flash(int flag);
 
-
-static const char *astinvad_sample_names[] =
+static const char* astinvad_sample_names[] =
 {
 	"*invaders",
 	"0.wav",
@@ -33,12 +32,11 @@ static const char *astinvad_sample_names[] =
 	"6.wav",
 	"7.wav",
 	"8.wav",
-	0       /* end of array */
+	0 /* end of array */
 };
 
 /* sample sound IDs - must match sample file name table above */
-enum
-{
+enum {
 	SND_UFO = 0,
 	SND_SHOT,
 	SND_BASEHIT,
@@ -50,15 +48,13 @@ enum
 	SND_UFOHIT
 };
 
-
 struct Samplesinterface astinvad_samples_interface =
 {
-	6,   /* channels */
+	6, /* channels */
 	astinvad_sample_names
 };
 
-
-WRITE8_HANDLER( astinvad_sound1_w )
+WRITE8_HANDLER(astinvad_sound1_w)
 {
 	static int state;
 
@@ -66,8 +62,7 @@ WRITE8_HANDLER( astinvad_sound1_w )
 
 	sound_global_enable(data & 0x20);
 
-	if (!(data & 1))
-	{
+	if (!(data & 1)) {
 		sample_stop(0);
 	}
 
@@ -81,8 +76,7 @@ WRITE8_HANDLER( astinvad_sound1_w )
 	state = data;
 }
 
-
-WRITE8_HANDLER( astinvad_sound2_w )
+WRITE8_HANDLER(astinvad_sound2_w)
 {
 	static int state;
 
@@ -99,15 +93,13 @@ WRITE8_HANDLER( astinvad_sound2_w )
 	state = data;
 }
 
-
-WRITE8_HANDLER( spaceint_sound1_w )
+WRITE8_HANDLER(spaceint_sound1_w)
 {
 	static int state;
 
 	int bitsGoneHi = data & ~state;
 
-	if (!(data & 0x08))
-	{
+	if (!(data & 0x08)) {
 		sample_stop(0);
 	}
 
@@ -124,8 +116,7 @@ WRITE8_HANDLER( spaceint_sound1_w )
 	state = data;
 }
 
-
-WRITE8_HANDLER( spaceint_sound2_w )
+WRITE8_HANDLER(spaceint_sound2_w)
 {
 	static int state;
 
@@ -139,3 +130,4 @@ WRITE8_HANDLER( spaceint_sound2_w )
 
 	state = data;
 }
+

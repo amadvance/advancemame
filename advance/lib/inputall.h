@@ -35,9 +35,11 @@
 #ifndef __INPUTALL_H
 #define __INPUTALL_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "conf.h"
 #include "inputdrv.h"
@@ -63,9 +65,11 @@ void inputb_report_driver_all(char* s, unsigned size);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

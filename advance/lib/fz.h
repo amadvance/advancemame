@@ -41,9 +41,11 @@
 
 #include <stdio.h>
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Types of files supported.
@@ -87,15 +89,15 @@ adv_fz* fzopenzipuncompressed(const char* file, off_t offset, unsigned size);
 adv_fz* fzopenzipcompressed(const char* file, off_t offset, unsigned size_compressed, unsigned size_uncompressed);
 adv_fz* fzopenmemory(const unsigned char* data, unsigned size);
 
-size_t fzread(void *buffer, size_t size, size_t number, adv_fz* f);
-size_t fzwrite(const void *buffer, size_t size, size_t number, adv_fz* f);
+size_t fzread(void* buffer, size_t size, size_t number, adv_fz* f);
+size_t fzwrite(const void* buffer, size_t size, size_t number, adv_fz* f);
 adv_error fzclose(adv_fz* f);
 off_t fztell(adv_fz* f);
 off_t fzsize(adv_fz* f);
 adv_error fzseek(adv_fz* f, off_t offset, int mode);
 int fzgetc(adv_fz* f);
 adv_error fzungetc(int c, adv_fz* f);
-char* fzgets(char *s, int n, adv_fz* f);
+char* fzgets(char* s, int n, adv_fz* f);
 adv_error fzeof(adv_fz* f);
 adv_error le_uint8_fzread(adv_fz* f, unsigned* v);
 adv_error le_uint16_fzread(adv_fz* f, unsigned* v);
@@ -103,9 +105,11 @@ adv_error le_uint32_fzread(adv_fz* f, unsigned* v);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

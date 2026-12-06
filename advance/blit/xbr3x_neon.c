@@ -319,3 +319,4 @@ void xbr3x_32_neon(interp_uint32* restrict dst0, interp_uint32* restrict dst1, i
 }
 
 #endif
+

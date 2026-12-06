@@ -156,8 +156,8 @@
 #include "machine/eeprom.h"
 #include "sound/k054539.h"
 
-#define GUNX( a ) (( ( readinputport( a ) * 287 ) / 0xff ) + 16)
-#define GUNY( a ) (( ( readinputport( a ) * 223 ) / 0xff ) + 10)
+#define GUNX(a) (((readinputport(a) * 287) / 0xff) + 16)
+#define GUNY(a) (((readinputport(a) * 223) / 0xff) + 10)
 
 VIDEO_START(lethalen);
 VIDEO_UPDATE(lethalen);
@@ -176,43 +176,39 @@ unsigned char lethalen_default_eeprom[48] = {
 
 static struct EEPROM_interface eeprom_interface =
 {
-	7,			/* address bits */
-	8,			/* data bits */
-	"011000",		/* read command */
-	"011100",		/* write command */
-	"0100100000000",	/* erase command */
-	"0100000000000",	/* lock command */
-	"0100110000000" 	/* unlock command */
+	7, /* address bits */
+	8, /* data bits */
+	"011000", /* read command */
+	"011100", /* write command */
+	"0100100000000", /* erase command */
+	"0100000000000", /* lock command */
+	"0100110000000" /* unlock command */
 };
 
-static NVRAM_HANDLER( lethalen )
+static NVRAM_HANDLER(lethalen)
 {
 	if (read_or_write)
 		EEPROM_save(file);
-	else
-	{
+	else {
 		EEPROM_init(&eeprom_interface);
 
-		if (file)
-		{
+		if (file) {
 			init_eeprom_count = 0;
 			EEPROM_load(file);
-		}
-		else
-		{
+		} else {
 			init_eeprom_count = 10;
-			EEPROM_set_data(lethalen_default_eeprom,48);
+			EEPROM_set_data(lethalen_default_eeprom, 48);
 
 		}
 	}
 }
 
-static READ8_HANDLER( control2_r )
+static READ8_HANDLER(control2_r)
 {
 	return 0x02 | EEPROM_read_bit() | (input_port_1_r(0) & 0xf0);
 }
 
-static WRITE8_HANDLER( control2_w )
+static WRITE8_HANDLER(control2_w)
 {
 	/* bit 0 is data */
 	/* bit 1 is cs (active low) */
@@ -234,17 +230,17 @@ static INTERRUPT_GEN(lethalen_interrupt)
 	if (K056832_is_IRQ_enabled(0)) cpunum_set_input_line(0, HD6309_IRQ_LINE, HOLD_LINE);
 }
 
-static WRITE8_HANDLER( sound_cmd_w )
+static WRITE8_HANDLER(sound_cmd_w)
 {
 	soundlatch_w(0, data);
 }
 
-static WRITE8_HANDLER( sound_irq_w )
+static WRITE8_HANDLER(sound_irq_w)
 {
 	cpunum_set_input_line(1, 0, HOLD_LINE);
 }
 
-static READ8_HANDLER( sound_status_r )
+static READ8_HANDLER(sound_status_r)
 {
 	return 0xf;
 }
@@ -254,85 +250,79 @@ static void sound_nmi(void)
 	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-static WRITE8_HANDLER( le_bankswitch_w )
+static WRITE8_HANDLER(le_bankswitch_w)
 {
-	UINT8 *prgrom = (UINT8 *)memory_region(REGION_CPU1)+0x10000;
+	UINT8* prgrom = (UINT8*)memory_region(REGION_CPU1) + 0x10000;
 
 	memory_set_bankptr(1, &prgrom[data * 0x2000]);
 }
 
-static READ8_HANDLER( le_4800_r )
+static READ8_HANDLER(le_4800_r)
 {
-	if (cur_control2 & 0x10)	/* RAM enable */
-	{
+	if (cur_control2 & 0x10) { /* RAM enable */
 		return paletteram_r(offset);
-	}
-	else
-	{
-		if (offset < 0x0800)
-		{
-			switch (offset)
-			{
-				case 0x40:
-				case 0x41:
-				case 0x42:
-				case 0x43:
-				case 0x44:
-				case 0x45:
-				case 0x46:
-				case 0x47:
-				case 0x48:
-				case 0x49:
-				case 0x4a:
-				case 0x4b:
-				case 0x4c:
-				case 0x4d:
-				case 0x4e:
-				case 0x4f:
-					return K053244_r(offset-0x40);
-					break;
+	} else {
+		if (offset < 0x0800) {
+			switch (offset) {
+			case 0x40 :
+			case 0x41 :
+			case 0x42 :
+			case 0x43 :
+			case 0x44 :
+			case 0x45 :
+			case 0x46 :
+			case 0x47 :
+			case 0x48 :
+			case 0x49 :
+			case 0x4a :
+			case 0x4b :
+			case 0x4c :
+			case 0x4d :
+			case 0x4e :
+			case 0x4f :
+				return K053244_r(offset - 0x40);
+				break;
 
-				case 0x80:
-				case 0x81:
-				case 0x82:
-				case 0x83:
-				case 0x84:
-				case 0x85:
-				case 0x86:
-				case 0x87:
-				case 0x88:
-				case 0x89:
-				case 0x8a:
-				case 0x8b:
-				case 0x8c:
-				case 0x8d:
-				case 0x8e:
-				case 0x8f:
-				case 0x90:
-				case 0x91:
-				case 0x92:
-				case 0x93:
-				case 0x94:
-				case 0x95:
-				case 0x96:
-				case 0x97:
-				case 0x98:
-				case 0x99:
-				case 0x9a:
-				case 0x9b:
-				case 0x9c:
-				case 0x9d:
-				case 0x9e:
-				case 0x9f:
-					return K054000_r(offset-0x80);
-					break;
+			case 0x80 :
+			case 0x81 :
+			case 0x82 :
+			case 0x83 :
+			case 0x84 :
+			case 0x85 :
+			case 0x86 :
+			case 0x87 :
+			case 0x88 :
+			case 0x89 :
+			case 0x8a :
+			case 0x8b :
+			case 0x8c :
+			case 0x8d :
+			case 0x8e :
+			case 0x8f :
+			case 0x90 :
+			case 0x91 :
+			case 0x92 :
+			case 0x93 :
+			case 0x94 :
+			case 0x95 :
+			case 0x96 :
+			case 0x97 :
+			case 0x98 :
+			case 0x99 :
+			case 0x9a :
+			case 0x9b :
+			case 0x9c :
+			case 0x9d :
+			case 0x9e :
+			case 0x9f :
+				return K054000_r(offset - 0x80);
+				break;
 
-				case 0xca:
-					return sound_status_r(0);
-					break;
+			case 0xca :
+				return sound_status_r(0);
+				break;
 			}
-		}
-		else if (offset < 0x1800)
+		} else if (offset < 0x1800)
 			return K053245_r((offset - 0x0800) & 0x07ff);
 		else if (offset < 0x2000)
 			return K056832_ram_code_lo_r(offset - 0x1800);
@@ -347,91 +337,83 @@ static READ8_HANDLER( le_4800_r )
 	return 0;
 }
 
-static WRITE8_HANDLER( le_4800_w )
+static WRITE8_HANDLER(le_4800_w)
 {
-	if (cur_control2 & 0x10)	/* RAM enable */
-	{
-		paletteram_xBBBBBGGGGGRRRRR_be_w(offset,data);
-	}
-	else
-	{
-		if (offset < 0x0800)
-		{
-			switch (offset)
-			{
-				case 0xc6:
-					sound_cmd_w(0, data);
-					break;
+	if (cur_control2 & 0x10) { /* RAM enable */
+		paletteram_xBBBBBGGGGGRRRRR_be_w(offset, data);
+	} else {
+		if (offset < 0x0800) {
+			switch (offset) {
+			case 0xc6 :
+				sound_cmd_w(0, data);
+				break;
 
-				case 0xc7:
-					sound_irq_w(0, data);
-					break;
+			case 0xc7 :
+				sound_irq_w(0, data);
+				break;
 
-				case 0x40:
-				case 0x41:
-				case 0x42:
-				case 0x43:
-				case 0x44:
-				case 0x45:
-				case 0x46:
-				case 0x47:
-				case 0x48:
-				case 0x49:
-				case 0x4a:
-				case 0x4b:
-				case 0x4c:
-				case 0x4d:
-				case 0x4e:
-				case 0x4f:
-					K053244_w(offset-0x40, data);
-					break;
+			case 0x40 :
+			case 0x41 :
+			case 0x42 :
+			case 0x43 :
+			case 0x44 :
+			case 0x45 :
+			case 0x46 :
+			case 0x47 :
+			case 0x48 :
+			case 0x49 :
+			case 0x4a :
+			case 0x4b :
+			case 0x4c :
+			case 0x4d :
+			case 0x4e :
+			case 0x4f :
+				K053244_w(offset - 0x40, data);
+				break;
 
-				case 0x80:
-				case 0x81:
-				case 0x82:
-				case 0x83:
-				case 0x84:
-				case 0x85:
-				case 0x86:
-				case 0x87:
-				case 0x88:
-				case 0x89:
-				case 0x8a:
-				case 0x8b:
-				case 0x8c:
-				case 0x8d:
-				case 0x8e:
-				case 0x8f:
-				case 0x90:
-				case 0x91:
-				case 0x92:
-				case 0x93:
-				case 0x94:
-				case 0x95:
-				case 0x96:
-				case 0x97:
-				case 0x98:
-				case 0x99:
-				case 0x9a:
-				case 0x9b:
-				case 0x9c:
-				case 0x9d:
-				case 0x9e:
-				case 0x9f:
-					K054000_w(offset-0x80, data);
-					break;
+			case 0x80 :
+			case 0x81 :
+			case 0x82 :
+			case 0x83 :
+			case 0x84 :
+			case 0x85 :
+			case 0x86 :
+			case 0x87 :
+			case 0x88 :
+			case 0x89 :
+			case 0x8a :
+			case 0x8b :
+			case 0x8c :
+			case 0x8d :
+			case 0x8e :
+			case 0x8f :
+			case 0x90 :
+			case 0x91 :
+			case 0x92 :
+			case 0x93 :
+			case 0x94 :
+			case 0x95 :
+			case 0x96 :
+			case 0x97 :
+			case 0x98 :
+			case 0x99 :
+			case 0x9a :
+			case 0x9b :
+			case 0x9c :
+			case 0x9d :
+			case 0x9e :
+			case 0x9f :
+				K054000_w(offset - 0x80, data);
+				break;
 
-				default:
-					logerror("Unknown LE 48xx register write: %x to %x (PC=%x)\n", data, offset, activecpu_get_pc());
-					break;
+			default :
+				logerror("Unknown LE 48xx register write: %x to %x (PC=%x)\n", data, offset, activecpu_get_pc());
+				break;
 			}
-		}
-		else if (offset < 0x1800)
-		{
+		} else if (offset < 0x1800) {
 			K053245_w((offset - 0x0800) & 0x07ff, data);
 
-		}
-		else if (offset < 0x2000)
+		} else if (offset < 0x2000)
 			K056832_ram_code_lo_w(offset - 0x1800, data);
 		else if (offset < 0x2800)
 			K056832_ram_code_hi_w(offset - 0x2000, data);
@@ -447,31 +429,30 @@ static WRITE8_HANDLER( le_4800_w )
  */
 static WRITE8_HANDLER(le_bgcolor_w)
 {
-	paletteram_xBBBBBGGGGGRRRRR_be_w(0x3800+offset, data);
+	paletteram_xBBBBBGGGGGRRRRR_be_w(0x3800 + offset, data);
 }
 
 static READ8_HANDLER(guns_r)
 {
-	switch (offset)
-	{
-		case 0:
-			return GUNX(2)>>1;
-			break;
-		case 1:
-			if ((240-GUNY(3)) == 7)
-				return 0;
-			else
-				return (240-GUNY(3));
-			break;
-		case 2:
-			return GUNX(4)>>1;
-			break;
-		case 3:
-			if ((240-GUNY(5)) == 7)
-				return 0;
-			else
-				return (240-GUNY(5));
-			break;
+	switch (offset) {
+	case 0 :
+		return GUNX(2) >> 1;
+		break;
+	case 1 :
+		if ((240 - GUNY(3)) == 7)
+			return 0;
+		else
+			return 240 - GUNY(3);
+		break;
+	case 2 :
+		return GUNX(4) >> 1;
+		break;
+	case 3 :
+		if ((240 - GUNY(5)) == 7)
+			return 0;
+		else
+			return 240 - GUNY(5);
+		break;
 	}
 
 	return 0;
@@ -487,27 +468,27 @@ static READ8_HANDLER(gunsaux_r)
 	return res;
 }
 
-static ADDRESS_MAP_START( le_main, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(le_main, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x1fff) AM_READ(MRA8_BANK1) AM_WRITE(MWA8_ROM)
-	AM_RANGE(0x2000, 0x3fff) AM_RAM				/* work RAM */
+	AM_RANGE(0x2000, 0x3fff) AM_RAM /* work RAM */
 	AM_RANGE(0x4000, 0x403f) AM_WRITE(K056832_w)
 	AM_RANGE(0x4040, 0x404f) AM_WRITE(K056832_b_w)
-	AM_RANGE(0x4080, 0x4080) AM_READ(MRA8_NOP)		/* watchdog */
+	AM_RANGE(0x4080, 0x4080) AM_READ(MRA8_NOP) /* watchdog */
 	AM_RANGE(0x4090, 0x4090) AM_READNOP
 	AM_RANGE(0x40a0, 0x40a0) AM_READNOP
 	AM_RANGE(0x40c4, 0x40c4) AM_WRITE(control2_w)
-	AM_RANGE(0x40c8, 0x40d0) AM_WRITE(le_palette_control)	/* PCU1-PCU3 on the schematics */
+	AM_RANGE(0x40c8, 0x40d0) AM_WRITE(le_palette_control) /* PCU1-PCU3 on the schematics */
 	AM_RANGE(0x40d4, 0x40d7) AM_READ(guns_r)
 	AM_RANGE(0x40d8, 0x40d8) AM_READ(control2_r)
 	AM_RANGE(0x40d9, 0x40d9) AM_READ(input_port_0_r)
-	AM_RANGE(0x40db, 0x40db) AM_READ(gunsaux_r)		/* top X bit of guns */
+	AM_RANGE(0x40db, 0x40db) AM_READ(gunsaux_r) /* top X bit of guns */
 	AM_RANGE(0x40dc, 0x40dc) AM_WRITE(le_bankswitch_w)
-	AM_RANGE(0x47fe, 0x47ff) AM_WRITE(le_bgcolor_w)		/* BG color */
-	AM_RANGE(0x4800, 0x7fff) AM_READWRITE(le_4800_r, le_4800_w)	AM_BASE(&paletteram) /* bankswitched: RAM and registers */
+	AM_RANGE(0x47fe, 0x47ff) AM_WRITE(le_bgcolor_w) /* BG color */
+	AM_RANGE(0x4800, 0x7fff) AM_READWRITE(le_4800_r, le_4800_w)     AM_BASE(&paletteram) /* bankswitched: RAM and registers */
 	AM_RANGE(0x8000, 0xffff) AM_READ(MRA8_BANK2) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( le_sound, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(le_sound, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0xefff) AM_ROM
 	AM_RANGE(0xf000, 0xf7ff) AM_RAM
 	AM_RANGE(0xf800, 0xfa2f) AM_READWRITE(K054539_0_r, K054539_0_w)
@@ -518,52 +499,52 @@ ADDRESS_MAP_END
 
 /* sound */
 
-INPUT_PORTS_START( lethalen )
+INPUT_PORTS_START(lethalen)
 	/* IN 0 */
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_SERVICE_NO_TOGGLE(0x08, IP_ACTIVE_LOW )
-	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START2 )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_SERVICE_NO_TOGGLE(0x08, IP_ACTIVE_LOW)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START2)
 
 	/* IN 1 */
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_UNKNOWN )
-        PORT_DIPNAME( 0x10, 0x10, DEF_STR(Language) )
-        PORT_DIPSETTING(    0x10, DEF_STR(English) )
-        PORT_DIPSETTING(    0x00, DEF_STR(Spanish) )
-	PORT_DIPNAME( 0x20, 0x00, "Game Type" )
-	PORT_DIPSETTING(    0x20, "Street" )
-	PORT_DIPSETTING(    0x00, "Arcade" )
-	PORT_DIPNAME( 0x40, 0x40, "Coin Mechanism" )
-	PORT_DIPSETTING(    0x40, "Common" )
-	PORT_DIPSETTING(    0x00, "Independent" )
-	PORT_DIPNAME( 0x0080, 0x0080, "Sound Output" )
-	PORT_DIPSETTING(      0x0000, DEF_STR( Mono ) )
-	PORT_DIPSETTING(      0x0080, DEF_STR( Stereo ) )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_DIPNAME(0x10, 0x10, DEF_STR(Language))
+	PORT_DIPSETTING(0x10, DEF_STR(English))
+	PORT_DIPSETTING(0x00, DEF_STR(Spanish))
+	PORT_DIPNAME(0x20, 0x00, "Game Type")
+	PORT_DIPSETTING(0x20, "Street")
+	PORT_DIPSETTING(0x00, "Arcade")
+	PORT_DIPNAME(0x40, 0x40, "Coin Mechanism")
+	PORT_DIPSETTING(0x40, "Common")
+	PORT_DIPSETTING(0x00, "Independent")
+	PORT_DIPNAME(0x0080, 0x0080, "Sound Output")
+	PORT_DIPSETTING(0x0000, DEF_STR(Mono))
+	PORT_DIPSETTING(0x0080, DEF_STR(Stereo))
 
 	/* IN 2 */
 	PORT_START
-	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(1)
+	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_X) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(1)
 
 	/* IN 3 */
 	PORT_START
-	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(1)
+	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_Y) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(1)
 
 	/* IN 4 */
 	PORT_START
-	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(2)
+	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_X) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(2)
 
 	/* IN 5 */
 	PORT_START
-	PORT_BIT( 0xff, 0x80, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(2)
+	PORT_BIT(0xff, 0x80, IPT_LIGHTGUN_Y) PORT_MINMAX(0, 0xff) PORT_SENSITIVITY(25) PORT_KEYDELTA(15) PORT_PLAYER(2)
 INPUT_PORTS_END
 
 static struct K054539interface k054539_interface =
@@ -573,42 +554,42 @@ static struct K054539interface k054539_interface =
 	sound_nmi
 };
 
-static MACHINE_START( lethalen )
+static MACHINE_START(lethalen)
 {
 	state_save_register_global(cur_control2);
 	return 0;
 }
 
-static MACHINE_RESET( lethalen )
+static MACHINE_RESET(lethalen)
 {
-	UINT8 *prgrom = (UINT8 *)memory_region(REGION_CPU1);
+	UINT8* prgrom = (UINT8*)memory_region(REGION_CPU1);
 
 	memory_set_bankptr(1, &prgrom[0x10000]);
 	memory_set_bankptr(2, &prgrom[0x48000]);
 }
 static const gfx_layout lethal_6bpp =
 {
-	16,16,
-	RGN_FRAC(1,2),
+	16, 16,
+	RGN_FRAC(1, 2),
 	6,
-	{ RGN_FRAC(1,2)+8,RGN_FRAC(1,2)+0, 8, 0, 24, 16 },
+	{ RGN_FRAC(1, 2) + 8, RGN_FRAC(1, 2) + 0, 8, 0, 24, 16 },
 	{ 0, 1, 2, 3, 4, 5, 6, 7,
-	8*32+0, 8*32+1, 8*32+2, 8*32+3, 8*32+4, 8*32+5, 8*32+6, 8*32+7 },
-	{ 0*32, 1*32, 2*32, 3*32, 4*32, 5*32, 6*32, 7*32,
-		16*32, 17*32, 18*32, 19*32, 20*32, 21*32, 22*32, 23*32 },
-	128*8
+	  8 * 32 + 0, 8 * 32 + 1, 8 * 32 + 2, 8 * 32 + 3, 8 * 32 + 4, 8 * 32 + 5, 8 * 32 + 6, 8 * 32 + 7 },
+	{ 0 * 32, 1 * 32, 2 * 32, 3 * 32, 4 * 32, 5 * 32, 6 * 32, 7 * 32,
+	  16 * 32, 17 * 32, 18 * 32, 19 * 32, 20 * 32, 21 * 32, 22 * 32, 23 * 32 },
+	128 * 8
 };
 
 /* we use this decode instead of the one done by the sprite video start due to it being 6bpp */
 static const gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_GFX2, 0, &lethal_6bpp,   0x000/*0x400*/, 256  }, /* sprites tiles */
+	{ REGION_GFX2, 0, &lethal_6bpp, 0x000 /*0x400*/, 256 }, /* sprites tiles */
 	{ -1 } /* end of array */
 };
 
-static MACHINE_DRIVER_START( lethalen )
+static MACHINE_DRIVER_START(lethalen)
 	/* basic machine hardware */
-	MDRV_CPU_ADD_TAG("main", HD6309, 8000000)	/* ??? */
+	MDRV_CPU_ADD_TAG("main", HD6309, 8000000) /* ??? */
 	MDRV_CPU_PROGRAM_MAP(le_main, 0)
 	MDRV_CPU_VBLANK_INT(lethalen_interrupt, 1)
 
@@ -626,13 +607,12 @@ static MACHINE_DRIVER_START( lethalen )
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 
-
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_HAS_SHADOWS)
-	MDRV_SCREEN_SIZE(64*8, 32*8)
-	MDRV_VISIBLE_AREA(216, 504-1, 16, 240-1)
+	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
+	MDRV_VISIBLE_AREA(216, 504 - 1, 16, 240 - 1)
 
-	MDRV_PALETTE_LENGTH(7168+1)
+	MDRV_PALETTE_LENGTH(7168 + 1)
 
 	MDRV_VIDEO_START(lethalen)
 	MDRV_VIDEO_UPDATE(lethalen)
@@ -646,86 +626,87 @@ static MACHINE_DRIVER_START( lethalen )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-static MACHINE_DRIVER_START( lethalej )
+static MACHINE_DRIVER_START(lethalej)
 	MDRV_IMPORT_FROM(lethalen)
 
-	MDRV_VISIBLE_AREA(224, 512-1, 16, 240-1)
+	MDRV_VISIBLE_AREA(224, 512 - 1, 16, 240 - 1)
 MACHINE_DRIVER_END
 
-ROM_START( lethalen )	/* US version UAE */
-	ROM_REGION( 0x50000, REGION_CPU1, 0 )
+ROM_START(lethalen) /* US version UAE */
+	ROM_REGION(0x50000, REGION_CPU1, 0)
 	/* main program */
-	ROM_LOAD( "191uae01.u4",    0x10000,  0x40000,  CRC(dca340e3) SHA1(8efbba0e3a459bcfe23c75c584bf3a4ce25148bb) )
+	ROM_LOAD("191uae01.u4", 0x10000, 0x40000, CRC(dca340e3) SHA1(8efbba0e3a459bcfe23c75c584bf3a4ce25148bb))
 
-	ROM_REGION( 0x020000, REGION_CPU2, 0 )
+	ROM_REGION(0x020000, REGION_CPU2, 0)
 	/* Z80 sound program */
-	ROM_LOAD( "191a02.f4", 0x000000, 0x010000, CRC(72b843cc) SHA1(b44b2f039358c26fa792d740639b66a5c8bf78e7) )
-	ROM_RELOAD(         0x010000, 0x010000 )
+	ROM_LOAD("191a02.f4", 0x000000, 0x010000, CRC(72b843cc) SHA1(b44b2f039358c26fa792d740639b66a5c8bf78e7))
+	ROM_RELOAD(0x010000, 0x010000)
 
-	ROM_REGION( 0x400000, REGION_GFX1, 0 )
+	ROM_REGION(0x400000, REGION_GFX1, 0)
 	/* tilemaps */
-	ROM_LOAD32_WORD( "191a08", 0x000002, 0x100000, CRC(555bd4db) SHA1(d2e55796b4ab2306ae549fa9e7288e41eaa8f3de) )
-	ROM_LOAD32_WORD( "191a10", 0x000000, 0x100000, CRC(2fa9bf51) SHA1(1e4ec56b41dfd8744347a7b5799e3ebce0939adc) )
-	ROM_LOAD32_WORD( "191a07", 0x200002, 0x100000, CRC(1dad184c) SHA1(b2c4a8e48084005056aef2c8eaccb3d2eca71b73) )
-	ROM_LOAD32_WORD( "191a09", 0x200000, 0x100000, CRC(e2028531) SHA1(63ccce7855d829763e9e248a6c3eb6ea89ab17ee) )
+	ROM_LOAD32_WORD("191a08", 0x000002, 0x100000, CRC(555bd4db) SHA1(d2e55796b4ab2306ae549fa9e7288e41eaa8f3de))
+	ROM_LOAD32_WORD("191a10", 0x000000, 0x100000, CRC(2fa9bf51) SHA1(1e4ec56b41dfd8744347a7b5799e3ebce0939adc))
+	ROM_LOAD32_WORD("191a07", 0x200002, 0x100000, CRC(1dad184c) SHA1(b2c4a8e48084005056aef2c8eaccb3d2eca71b73))
+	ROM_LOAD32_WORD("191a09", 0x200000, 0x100000, CRC(e2028531) SHA1(63ccce7855d829763e9e248a6c3eb6ea89ab17ee))
 
-	ROM_REGION( 0x400000, REGION_GFX2, ROMREGION_ERASE00 )
+	ROM_REGION(0x400000, REGION_GFX2, ROMREGION_ERASE00)
 	/* sprites - fake 6bpp decode is done from here */
-	ROM_LOAD( "191a04", 0x000000, 0x100000, CRC(5c3eeb2b) SHA1(33ea8b3968b78806334b5a0aab3a2c24e45c604e) )
-	ROM_LOAD( "191a05", 0x100000, 0x100000, CRC(f2e3b58b) SHA1(0bbc2fe87a4fd00b5073a884bcfebcf9c2c402ad) )
-	ROM_LOAD( "191a06", 0x200000, 0x100000, CRC(ee11fc08) SHA1(ec6dd684e8261b181d65b8bf1b9e97da5c4468f7) )
+	ROM_LOAD("191a04", 0x000000, 0x100000, CRC(5c3eeb2b) SHA1(33ea8b3968b78806334b5a0aab3a2c24e45c604e))
+	ROM_LOAD("191a05", 0x100000, 0x100000, CRC(f2e3b58b) SHA1(0bbc2fe87a4fd00b5073a884bcfebcf9c2c402ad))
+	ROM_LOAD("191a06", 0x200000, 0x100000, CRC(ee11fc08) SHA1(ec6dd684e8261b181d65b8bf1b9e97da5c4468f7))
 
-	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_ERASE00 )
-	ROM_COPY(REGION_GFX2,0,0, 0x200000)
+	ROM_REGION(0x200000, REGION_GFX3, ROMREGION_ERASE00)
+	ROM_COPY(REGION_GFX2, 0, 0, 0x200000)
 
-	ROM_REGION( 0x200000, REGION_GFX4, ROMREGION_ERASE00 )
-	ROM_COPY(REGION_GFX2,0x200000,0, 0x200000)
+	ROM_REGION(0x200000, REGION_GFX4, ROMREGION_ERASE00)
+	ROM_COPY(REGION_GFX2, 0x200000, 0, 0x200000)
 
-	ROM_REGION( 0x200000, REGION_SOUND1, 0 )
+	ROM_REGION(0x200000, REGION_SOUND1, 0)
 	/* K054539 samples */
-	ROM_LOAD( "191a03", 0x000000, 0x200000, CRC(9b13fbe8) SHA1(19b02dbd9d6da54045b0ba4dfe7b282c72745c9c))
+	ROM_LOAD("191a03", 0x000000, 0x200000, CRC(9b13fbe8) SHA1(19b02dbd9d6da54045b0ba4dfe7b282c72745c9c))
 ROM_END
 
-ROM_START( lethalej )	/* Japan version JAD */
-	ROM_REGION( 0x50000, REGION_CPU1, 0 )
+ROM_START(lethalej) /* Japan version JAD */
+	ROM_REGION(0x50000, REGION_CPU1, 0)
 	/* main program */
-	ROM_LOAD( "191jad01.u4",    0x10000,  0x40000, CRC(160a25c0) SHA1(1d3ed5a158e461a73c079fe24a8e9d5e2a87e126) )
+	ROM_LOAD("191jad01.u4", 0x10000, 0x40000, CRC(160a25c0) SHA1(1d3ed5a158e461a73c079fe24a8e9d5e2a87e126))
 
-	ROM_REGION( 0x020000, REGION_CPU2, 0 )
+	ROM_REGION(0x020000, REGION_CPU2, 0)
 	/* Z80 sound program */
-	ROM_LOAD( "191a02.f4", 0x000000, 0x010000, CRC(72b843cc) SHA1(b44b2f039358c26fa792d740639b66a5c8bf78e7) )
-	ROM_RELOAD(         0x010000, 0x010000 )
+	ROM_LOAD("191a02.f4", 0x000000, 0x010000, CRC(72b843cc) SHA1(b44b2f039358c26fa792d740639b66a5c8bf78e7))
+	ROM_RELOAD(0x010000, 0x010000)
 
-	ROM_REGION( 0x400000, REGION_GFX1, 0 )
+	ROM_REGION(0x400000, REGION_GFX1, 0)
 	/* tilemaps */
-	ROM_LOAD32_WORD( "191a08", 0x000002, 0x100000, CRC(555bd4db) SHA1(d2e55796b4ab2306ae549fa9e7288e41eaa8f3de) )
-	ROM_LOAD32_WORD( "191a10", 0x000000, 0x100000, CRC(2fa9bf51) SHA1(1e4ec56b41dfd8744347a7b5799e3ebce0939adc) )
-	ROM_LOAD32_WORD( "191a07", 0x200002, 0x100000, CRC(1dad184c) SHA1(b2c4a8e48084005056aef2c8eaccb3d2eca71b73) )
-	ROM_LOAD32_WORD( "191a09", 0x200000, 0x100000, CRC(e2028531) SHA1(63ccce7855d829763e9e248a6c3eb6ea89ab17ee) )
+	ROM_LOAD32_WORD("191a08", 0x000002, 0x100000, CRC(555bd4db) SHA1(d2e55796b4ab2306ae549fa9e7288e41eaa8f3de))
+	ROM_LOAD32_WORD("191a10", 0x000000, 0x100000, CRC(2fa9bf51) SHA1(1e4ec56b41dfd8744347a7b5799e3ebce0939adc))
+	ROM_LOAD32_WORD("191a07", 0x200002, 0x100000, CRC(1dad184c) SHA1(b2c4a8e48084005056aef2c8eaccb3d2eca71b73))
+	ROM_LOAD32_WORD("191a09", 0x200000, 0x100000, CRC(e2028531) SHA1(63ccce7855d829763e9e248a6c3eb6ea89ab17ee))
 
-	ROM_REGION( 0x400000, REGION_GFX2, ROMREGION_ERASE00 )
+	ROM_REGION(0x400000, REGION_GFX2, ROMREGION_ERASE00)
 	/* sprites - fake 6bpp decode is done from here */
-	ROM_LOAD( "191a04", 0x000000, 0x100000, CRC(5c3eeb2b) SHA1(33ea8b3968b78806334b5a0aab3a2c24e45c604e) )
-	ROM_LOAD( "191a05", 0x100000, 0x100000, CRC(f2e3b58b) SHA1(0bbc2fe87a4fd00b5073a884bcfebcf9c2c402ad) )
-	ROM_LOAD( "191a06", 0x200000, 0x100000, CRC(ee11fc08) SHA1(ec6dd684e8261b181d65b8bf1b9e97da5c4468f7) )
+	ROM_LOAD("191a04", 0x000000, 0x100000, CRC(5c3eeb2b) SHA1(33ea8b3968b78806334b5a0aab3a2c24e45c604e))
+	ROM_LOAD("191a05", 0x100000, 0x100000, CRC(f2e3b58b) SHA1(0bbc2fe87a4fd00b5073a884bcfebcf9c2c402ad))
+	ROM_LOAD("191a06", 0x200000, 0x100000, CRC(ee11fc08) SHA1(ec6dd684e8261b181d65b8bf1b9e97da5c4468f7))
 
-	ROM_REGION( 0x200000, REGION_GFX3, ROMREGION_ERASE00 )
-	ROM_COPY(REGION_GFX2,0,0, 0x200000)
+	ROM_REGION(0x200000, REGION_GFX3, ROMREGION_ERASE00)
+	ROM_COPY(REGION_GFX2, 0, 0, 0x200000)
 
-	ROM_REGION( 0x200000, REGION_GFX4, ROMREGION_ERASE00 )
-	ROM_COPY(REGION_GFX2,0x200000,0, 0x200000)
+	ROM_REGION(0x200000, REGION_GFX4, ROMREGION_ERASE00)
+	ROM_COPY(REGION_GFX2, 0x200000, 0, 0x200000)
 
-	ROM_REGION( 0x200000, REGION_SOUND1, 0 )
+	ROM_REGION(0x200000, REGION_SOUND1, 0)
 	/* K054539 samples */
-	ROM_LOAD( "191a03", 0x000000, 0x200000, CRC(9b13fbe8) SHA1(19b02dbd9d6da54045b0ba4dfe7b282c72745c9c))
+	ROM_LOAD("191a03", 0x000000, 0x200000, CRC(9b13fbe8) SHA1(19b02dbd9d6da54045b0ba4dfe7b282c72745c9c))
 ROM_END
 
-static DRIVER_INIT( lethalen )
+static DRIVER_INIT(lethalen)
 {
 	konami_rom_deinterleave_2_half(REGION_GFX2);
 	konami_rom_deinterleave_2(REGION_GFX3);
 	konami_rom_deinterleave_2(REGION_GFX4);
 }
 
-GAME( 1992, lethalen, 0,        lethalen, lethalen, lethalen, ORIENTATION_FLIP_Y, "Konami", "Lethal Enforcers (ver UAE)", GAME_IMPERFECT_GRAPHICS)
-GAME( 1992, lethalej, lethalen, lethalej, lethalen, lethalen, ORIENTATION_FLIP_X, "Konami", "Lethal Enforcers (ver JAD)", GAME_NOT_WORKING)
+GAME(1992, lethalen, 0, lethalen, lethalen, lethalen, ORIENTATION_FLIP_Y, "Konami", "Lethal Enforcers (ver UAE)", GAME_IMPERFECT_GRAPHICS)
+GAME(1992, lethalej, lethalen, lethalej, lethalen, lethalen, ORIENTATION_FLIP_X, "Konami", "Lethal Enforcers (ver JAD)", GAME_NOT_WORKING)
+

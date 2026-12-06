@@ -8,22 +8,16 @@
 #include "artwork.h"
 #include "mcr.h"
 
-
-
 /* Spy Hunter hardware extras */
 UINT8 spyhunt_sprite_color_mask;
 INT16 spyhunt_scrollx, spyhunt_scrolly;
 INT16 spyhunt_scroll_offset;
 
-UINT8 *spyhunt_alpharam;
+UINT8* spyhunt_alpharam;
 size_t spyhunt_alpharam_size;
 
-
-
-static tilemap *bg_tilemap;
-static tilemap *alpha_tilemap;
-
-
+static tilemap* bg_tilemap;
+static tilemap* alpha_tilemap;
 
 static void get_bg_tile_info(int tile_index)
 {
@@ -33,7 +27,6 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, TILE_FLIPYX((data >> 10) & 3));
 }
 
-
 static void mcrmono_get_bg_tile_info(int tile_index)
 {
 	int data = videoram[tile_index * 2] | (videoram[tile_index * 2 + 1] << 8);
@@ -42,13 +35,11 @@ static void mcrmono_get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, TILE_FLIPYX((data >> 10) & 3));
 }
 
-
 static UINT32 spyhunt_bg_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	return (row & 0x0f) | ((col & 0x3f) << 4) | ((row & 0x10) << 6);
 }
-
 
 static void spyhunt_get_bg_tile_info(int tile_index)
 {
@@ -57,54 +48,47 @@ static void spyhunt_get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, 0, (data & 0x40) ? TILE_FLIPY : 0);
 }
 
-
 static void spyhunt_get_alpha_tile_info(int tile_index)
 {
 	SET_TILE_INFO(2, spyhunt_alpharam[tile_index], 0, 0);
 }
 
-
-
-PALETTE_INIT( spyhunt )
+PALETTE_INIT(spyhunt)
 {
 	/* alpha colors are hard-coded */
-	palette_set_color(4*16+0,0x00,0x00,0x00);
-	palette_set_color(4*16+1,0x00,0xff,0x00);
-	palette_set_color(4*16+2,0x00,0x00,0xff);
-	palette_set_color(4*16+3,0xff,0xff,0xff);
+	palette_set_color(4 * 16 + 0, 0x00, 0x00, 0x00);
+	palette_set_color(4 * 16 + 1, 0x00, 0xff, 0x00);
+	palette_set_color(4 * 16 + 2, 0x00, 0x00, 0xff);
+	palette_set_color(4 * 16 + 3, 0xff, 0xff, 0xff);
 }
 
-
-
-VIDEO_START( mcr3 )
+VIDEO_START(mcr3)
 {
 	/* initialize the background tilemap */
-	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16,16, 32,30);
+	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 32, 30);
 	if (!bg_tilemap)
 		return 1;
 	return 0;
 }
 
-
-VIDEO_START( mcrmono )
+VIDEO_START(mcrmono)
 {
 	/* initialize the background tilemap */
-	bg_tilemap = tilemap_create(mcrmono_get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16,16, 32,30);
+	bg_tilemap = tilemap_create(mcrmono_get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 32, 30);
 	if (!bg_tilemap)
 		return 1;
 	return 0;
 }
 
-
-VIDEO_START( spyhunt )
+VIDEO_START(spyhunt)
 {
 	/* initialize the background tilemap */
-	bg_tilemap = tilemap_create(spyhunt_get_bg_tile_info, spyhunt_bg_scan, TILEMAP_OPAQUE, 64,32, 64,32);
+	bg_tilemap = tilemap_create(spyhunt_get_bg_tile_info, spyhunt_bg_scan, TILEMAP_OPAQUE, 64, 32, 64, 32);
 	if (!bg_tilemap)
 		return 1;
 
 	/* initialize the text tilemap */
-	alpha_tilemap = tilemap_create(spyhunt_get_alpha_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 16,16, 32,32);
+	alpha_tilemap = tilemap_create(spyhunt_get_alpha_tile_info, tilemap_scan_cols, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
 	if (!alpha_tilemap)
 		return 1;
 	tilemap_set_transparent_pen(alpha_tilemap, 0);
@@ -117,9 +101,7 @@ VIDEO_START( spyhunt )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( mcr3_paletteram_w )
+WRITE8_HANDLER(mcr3_paletteram_w)
 {
 	int r, g, b;
 
@@ -139,39 +121,32 @@ WRITE8_HANDLER( mcr3_paletteram_w )
 	palette_set_color(offset / 2, r, g, b);
 }
 
-
-
-WRITE8_HANDLER( mcr3_videoram_w )
+WRITE8_HANDLER(mcr3_videoram_w)
 {
 	videoram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 }
 
-
-WRITE8_HANDLER( spyhunt_videoram_w )
+WRITE8_HANDLER(spyhunt_videoram_w)
 {
 	videoram[offset] = data;
 	tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-
-WRITE8_HANDLER( spyhunt_alpharam_w )
+WRITE8_HANDLER(spyhunt_alpharam_w)
 {
 	spyhunt_alpharam[offset] = data;
 	tilemap_mark_tile_dirty(alpha_tilemap, offset);
 }
 
-
-
-void mcr3_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int color_mask, int code_xor, int dx, int dy)
+void mcr3_update_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int color_mask, int code_xor, int dx, int dy)
 {
 	int offs;
 
 	fillbitmap(priority_bitmap, 1, cliprect);
 
 	/* loop over sprite RAM */
-	for (offs = spriteram_size - 4; offs >= 0; offs -= 4)
-	{
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
 		int code, color, flipx, flipy, sx, sy, flags;
 
 		/* skip if zero */
@@ -206,32 +181,27 @@ void mcr3_update_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int col
 		 * sprites use color 0 for background pen and 8 for the 'under tile' pen.
 		 *  The color 8 is used to cover over other sprites.
 		 */
-		if (!mcr_cocktail_flip)
-		{
+		if (!mcr_cocktail_flip) {
 			/* first draw the sprite, visible */
 			pdrawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, sx, sy,
-					cliprect, TRANSPARENCY_PENS, 0x0101, 0x00);
+				cliprect, TRANSPARENCY_PENS, 0x0101, 0x00);
 
 			/* then draw the mask, behind the background but obscuring following sprites */
 			pdrawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, sx, sy,
-					cliprect, TRANSPARENCY_PENS, 0xfeff, 0x02);
-		}
-		else
-		{
+				cliprect, TRANSPARENCY_PENS, 0xfeff, 0x02);
+		} else {
 			/* first draw the sprite, visible */
 			pdrawgfx(bitmap, Machine->gfx[1], code, color, !flipx, !flipy, 480 - sx, 452 - sy,
-					cliprect, TRANSPARENCY_PENS, 0x0101, 0x00);
+				cliprect, TRANSPARENCY_PENS, 0x0101, 0x00);
 
 			/* then draw the mask, behind the background but obscuring following sprites */
 			pdrawgfx(bitmap, Machine->gfx[1], code, color, !flipx, !flipy, 480 - sx, 452 - sy,
-					cliprect, TRANSPARENCY_PENS, 0xfeff, 0x02);
+				cliprect, TRANSPARENCY_PENS, 0xfeff, 0x02);
 		}
 	}
 }
 
-
-
-VIDEO_UPDATE( mcr3 )
+VIDEO_UPDATE(mcr3)
 {
 	/* update the flip state */
 	tilemap_set_flip(bg_tilemap, mcr_cocktail_flip ? (TILEMAP_FLIPX | TILEMAP_FLIPY) : 0);
@@ -243,8 +213,7 @@ VIDEO_UPDATE( mcr3 )
 	mcr3_update_sprites(bitmap, cliprect, 0x03, 0, 0, 0);
 }
 
-
-VIDEO_UPDATE( spyhunt )
+VIDEO_UPDATE(spyhunt)
 {
 	/* for every character in the Video RAM, check if it has been modified */
 	/* since last time and update it accordingly. */
@@ -258,3 +227,4 @@ VIDEO_UPDATE( spyhunt )
 	/* render any characters on top */
 	tilemap_draw(bitmap, cliprect, alpha_tilemap, 0, 0);
 }
+

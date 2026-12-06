@@ -260,15 +260,14 @@
 #include "streams.h"
 #include "minimp3.h"
 
-struct ns10_crypto
-{
+struct ns10_crypto {
 	UINT64 cipher[16], plain[16];
 	UINT16 constant;
 	UINT16 (*nonlinear)(UINT64, UINT64);
-	const UINT16 *iv;
+	const UINT16* iv;
 	UINT8 bits[16];
 };
-static const struct ns10_crypto *ns10_crypto;
+static const struct ns10_crypto* ns10_crypto;
 static UINT64 ns10_cipher, ns10_plain;
 static UINT16 ns10_mask;
 static int ns10_active;
@@ -304,7 +303,8 @@ static const struct ns10_crypto g13jnr_crypto = {
 	0x9546,
 	g13jnr_nonlinear,
 	NULL,
-	{0xe, 0xd, 0xc, 0xf, 0x9, 0xb, 0x8, 0xa, 0x6, 0x7, 0x4, 0x5, 0x1, 0x3, 0x0, 0x2}};
+	{ 0xe, 0xd, 0xc, 0xf, 0x9, 0xb, 0x8, 0xa, 0x6, 0x7, 0x4, 0x5, 0x1, 0x3, 0x0, 0x2 }
+};
 
 static UINT16 ns10_unscramble(UINT16 data)
 {
@@ -328,7 +328,7 @@ static UINT16 ns10_decrypt(UINT16 data)
 	ns10_mask = ns10_crypto->constant ^ ns10_crypto->nonlinear(ns10_cipher, ns10_plain);
 	for (i = 0; i < 16; i++)
 		ns10_mask ^= (gf2_reduce(ns10_cipher & ns10_crypto->cipher[i]) ^ gf2_reduce(ns10_plain & ns10_crypto->plain[i]))
-					 << i;
+			<< i;
 	return result;
 }
 
@@ -340,7 +340,7 @@ static UINT16 ns10_bank, ns10_control, ns10_interrupt;
 static UINT8 ns10_command, ns10_area;
 static UINT8 ns10_program[NS10_PAGE_SIZE];
 
-static UINT8 *ns10_nand(void)
+static UINT8* ns10_nand(void)
 {
 	UINT32 start;
 	if (ns10_bank >= memory_region_length(REGION_USER2) / NS10_NAND_SIZE)
@@ -351,14 +351,13 @@ static UINT8 *ns10_nand(void)
 
 static UINT8 ns10_byte_r(void)
 {
-	UINT8 *rom = ns10_nand();
+	UINT8* rom = ns10_nand();
 	UINT32 address;
 	if (!rom)
 		return 0xff;
 	if (ns10_command == 0x70)
 		return 0xc0;
-	if (ns10_command == 0x90)
-	{
+	if (ns10_command == 0x90) {
 		static const UINT8 id[2] = { 0xec, 0x73 };
 		return ns10_column < 2 ? id[ns10_column++] : 0;
 	}
@@ -384,8 +383,7 @@ static UINT16 ns10_data_r(void)
 
 static void ns10_dma_read(UINT32 address, INT32 size)
 {
-	while (size-- > 0)
-	{
+	while (size-- > 0) {
 		UINT32 data = ns10_data_r();
 		data |= (UINT32)ns10_data_r() << 16;
 		g_p_n_psxram[(address & (g_n_psxramsize - 1)) / 4] = data;
@@ -435,7 +433,7 @@ static UINT32 ns10_gun_adc(int axis)
 #define NS10_MP3_PLAY 1
 #define NS10_MP3_START 2
 
-static UINT8 *ns10_sdram;
+static UINT8* ns10_sdram;
 static UINT16 ns10_sdram_bank;
 static UINT32 ns10_track_table;
 /* count, unused, then the tracks terminated by 0xff */
@@ -449,7 +447,7 @@ static int ns10_pcm_count, ns10_pcm_pos, ns10_pcm_stereo;
 static int ns10_volume, ns10_volume_start, ns10_volume_target;
 static int ns10_fade_steps, ns10_fade_acc, ns10_fade_samples;
 static int ns10_mp3_rate;
-static sound_stream *ns10_mp3_stream;
+static sound_stream* ns10_mp3_stream;
 
 /* LC82310 gain for each attenuation step in 1/4096 units, from MAME */
 static const UINT16 ns10_mp3_gain[77] =
@@ -510,7 +508,7 @@ static void ns10_mp3_track_start(void)
 	/* the firmware drops the ID3v1 tag at the end of the file */
 	if (length >= 128 && !memcmp(ns10_sdram + start + length - 128, "TAG", 3))
 		length -= 128;
-	logerror("ns10_mp3_track_start %d %06x %06x frame %d\n", track, start, length, cpu_getcurrentframe());	ns10_mp3_pos = start;
+	logerror("ns10_mp3_track_start %d %06x %06x frame %d\n", track, start, length, cpu_getcurrentframe()); ns10_mp3_pos = start;
 	ns10_mp3_end = start + length;
 	mp3dec_init(&ns10_mp3_decoder);
 	ns10_mp3_state = NS10_MP3_PLAY;
@@ -518,15 +516,13 @@ static void ns10_mp3_track_start(void)
 
 static void ns10_mp3_track_next(void)
 {
-	UINT8 *playlist = ns10_playlist[ns10_playlist_index];
+	UINT8* playlist = ns10_playlist[ns10_playlist_index];
 	if (playlist[2 + ++ns10_playlist_pos] == 0)
 		ns10_playlist_pos = 0;
-	if (ns10_playlist_pos >= playlist[0] || playlist[2 + ns10_playlist_pos] == 0xff)
-	{
+	if (ns10_playlist_pos >= playlist[0] || playlist[2 + ns10_playlist_pos] == 0xff) {
 		ns10_mp3_state = NS10_MP3_STOP;
 		ns10_playlist_pos = 0;
-	}
-	else
+	} else
 		ns10_mp3_state = NS10_MP3_START;
 }
 
@@ -536,15 +532,12 @@ static void ns10_mp3_track_next(void)
 static int ns10_mp3_decode(void)
 {
 	int starts = 0;
-	while (ns10_mp3_state != NS10_MP3_STOP)
-	{
+	while (ns10_mp3_state != NS10_MP3_STOP) {
 		mp3dec_frame_info_t info;
 		int samples;
-		if (ns10_mp3_state == NS10_MP3_START)
-		{
+		if (ns10_mp3_state == NS10_MP3_START) {
 			/* a looping playlist of tracks without audio would never end */
-			if (++starts > 0x100)
-			{
+			if (++starts > 0x100) {
 				ns10_mp3_state = NS10_MP3_STOP;
 				break;
 			}
@@ -552,12 +545,10 @@ static int ns10_mp3_decode(void)
 		}
 		samples = mp3dec_decode_frame(&ns10_mp3_decoder, ns10_sdram + ns10_mp3_pos, ns10_mp3_end - ns10_mp3_pos, ns10_pcm, &info);
 		ns10_mp3_pos += info.frame_bytes;
-		if (samples)
-		{
+		if (samples) {
 			ns10_pcm_count = samples;
 			ns10_pcm_pos = 0;
-			ns10_pcm_stereo = info.channels == 2;			if (info.hz != ns10_mp3_rate)
-			{
+			ns10_pcm_stereo = info.channels == 2; if (info.hz != ns10_mp3_rate) {
 				ns10_mp3_rate = info.hz;
 				stream_set_sample_rate(ns10_mp3_stream, ns10_mp3_rate);
 			}
@@ -578,38 +569,33 @@ static void ns10_mp3_fade_step(void)
 	if (ns10_volume == ns10_volume_target)
 		return;
 	ns10_fade_acc += ns10_volume_target - ns10_volume_start;
-	while (ns10_fade_acc > ns10_fade_steps && ns10_volume < ns10_volume_target)
-	{
+	while (ns10_fade_acc > ns10_fade_steps && ns10_volume < ns10_volume_target) {
 		++ns10_volume;
 		ns10_fade_acc -= ns10_fade_steps;
 	}
-	while (-ns10_fade_acc > ns10_fade_steps && ns10_volume > ns10_volume_target)
-	{
+	while (-ns10_fade_acc > ns10_fade_steps && ns10_volume > ns10_volume_target) {
 		--ns10_volume;
 		ns10_fade_acc += ns10_fade_steps;
 	}
 }
 
-static void ns10_mp3_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
+static void ns10_mp3_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
-	stream_sample_t *left = outputs[0];
-	stream_sample_t *right = outputs[1];
+	stream_sample_t* left = outputs[0];
+	stream_sample_t* right = outputs[1];
 	int gain;
 
 	/* the firmware moves the attenuation one step every 25 ms */
 	ns10_fade_samples += samples;
-	while (ns10_fade_samples >= ns10_mp3_rate / 40)
-	{
+	while (ns10_fade_samples >= ns10_mp3_rate / 40) {
 		ns10_fade_samples -= ns10_mp3_rate / 40;
 		ns10_mp3_fade_step();
 	}
 	gain = ns10_mp3_gain[ns10_volume < 76 ? ns10_volume : 76];
 
-	while (samples > 0)
-	{
+	while (samples > 0) {
 		int i, count;
-		if (ns10_pcm_pos == ns10_pcm_count && !ns10_mp3_decode())
-		{
+		if (ns10_pcm_pos == ns10_pcm_count && !ns10_mp3_decode()) {
 			memset(left, 0, samples * sizeof(*left));
 			memset(right, 0, samples * sizeof(*right));
 			return;
@@ -617,18 +603,14 @@ static void ns10_mp3_update(void *param, stream_sample_t **inputs, stream_sample
 		count = ns10_pcm_count - ns10_pcm_pos;
 		if (count > samples)
 			count = samples;
-		if (ns10_pcm_stereo)
-		{
-			const mp3d_sample_t *pcm = ns10_pcm + ns10_pcm_pos * 2;
-			for (i = 0; i < count; i++)
-			{
+		if (ns10_pcm_stereo) {
+			const mp3d_sample_t* pcm = ns10_pcm + ns10_pcm_pos * 2;
+			for (i = 0; i < count; i++) {
 				left[i] = (pcm[i * 2] * gain) >> 12;
 				right[i] = (pcm[i * 2 + 1] * gain) >> 12;
 			}
-		}
-		else
-		{
-			const mp3d_sample_t *pcm = ns10_pcm + ns10_pcm_pos;
+		} else {
+			const mp3d_sample_t* pcm = ns10_pcm + ns10_pcm_pos;
 			for (i = 0; i < count; i++)
 				left[i] = right[i] = (pcm[i] * gain) >> 12;
 		}
@@ -641,52 +623,48 @@ static void ns10_mp3_update(void *param, stream_sample_t **inputs, stream_sample
 
 static void ns10_mp3_command(void)
 {
-	UINT8 *mailbox = ns10_sdram + NS10_MAILBOX;
+	UINT8* mailbox = ns10_sdram + NS10_MAILBOX;
 	int command = mailbox[0];
 	int p1 = mailbox[2] | (mailbox[3] << 8);
 	int p2 = mailbox[4] | (mailbox[5] << 8);
-	UINT8 *playlist = ns10_playlist[p1 % NS10_PLAYLISTS];
+	UINT8* playlist = ns10_playlist[p1 % NS10_PLAYLISTS];
 
 	logerror("ns10_mp3_command %c %04x %04x frame %d\n", command, p1, p2, cpu_getcurrentframe());
 
 	/* generate the samples preceding the command */
 	stream_update(ns10_mp3_stream, 0);
 
-	switch (command | 0x20)
-	{
-	case 'l':
+	switch (command | 0x20) {
+	case 'l' :
 		ns10_track_table = NS10_MAILBOX + (p1 | (p2 << 16));
 		break;
-	case 'c':
-		if (p1 < NS10_PLAYLISTS)
-		{
+	case 'c' :
+		if (p1 < NS10_PLAYLISTS) {
 			playlist[0] = 0;
 			memset(playlist + 2, 0xff, 0x100);
 		}
 		break;
-	case 'a':
+	case 'a' :
 		if (p1 < NS10_PLAYLISTS && p2 <= 0xff && playlist[0] < 0xff)
 			playlist[2 + playlist[0]++] = p2;
 		break;
-	case 'p':
-		if (p1 < NS10_PLAYLISTS)
-		{
+	case 'p' :
+		if (p1 < NS10_PLAYLISTS) {
 			ns10_playlist_index = p1;
 			ns10_playlist_pos = 0;
 			ns10_mp3_state = NS10_MP3_START;
 			ns10_pcm_pos = ns10_pcm_count;
 		}
 		break;
-	case 's':
+	case 's' :
 		ns10_mp3_state = NS10_MP3_STOP;
 		ns10_pcm_pos = ns10_pcm_count;
 		break;
-	case 'r':
+	case 'r' :
 		ns10_mp3_state = NS10_MP3_PLAY;
 		break;
-	case 'v':
-		if (p1 <= 0xff && p2 <= 0xff)
-		{
+	case 'v' :
+		if (p1 <= 0xff && p2 <= 0xff) {
 			ns10_volume_start = ns10_volume;
 			ns10_volume_target = p1;
 			ns10_fade_steps = p2 * 40;
@@ -695,7 +673,7 @@ static void ns10_mp3_command(void)
 				ns10_volume = ns10_volume_target;
 		}
 		break;
-	case 'g':
+	case 'g' :
 		ns10_sdram_w16(NS10_MAILBOX + 2, ns10_volume);
 		ns10_sdram_w16(NS10_MAILBOX + 4, ns10_playlist[ns10_playlist_index][2 + ns10_playlist_pos]);
 		ns10_sdram_w16(NS10_MAILBOX + 6, ns10_mp3_state);
@@ -703,7 +681,7 @@ static void ns10_mp3_command(void)
 	}
 }
 
-static void *ns10_mp3_sh_start(int clock, const struct CustomSound_interface *config)
+static void* ns10_mp3_sh_start(int clock, const struct CustomSound_interface* config)
 {
 	ns10_mp3_rate = 44100;
 	ns10_mp3_stream = stream_create(0, 2, ns10_mp3_rate, 0, ns10_mp3_update);
@@ -717,17 +695,16 @@ static struct CustomSound_interface ns10_mp3_interface =
 
 static READ32_HANDLER(ns10_register_r)
 {
-	switch (offset * 4)
-	{
-	case 0x100000:
+	switch (offset * 4) {
+	case 0x100000 :
 		return 0;
-	case 0x150000:
+	case 0x150000 :
 		return ns10_data_r();
-	case 0x170000:
+	case 0x170000 :
 		return ns10_control;
-	case 0x3fff0:
+	case 0x3fff0 :
 		return ns10_gun_adc(0) | (ns10_gun_adc(1) << 16);
-	case 0x3fff4:
+	case 0x3fff4 :
 		return 0;
 	}
 	if (offset >= 0x20000 / 4 && offset < 0x40000 / 4)
@@ -737,45 +714,40 @@ static READ32_HANDLER(ns10_register_r)
 
 static WRITE32_HANDLER(ns10_register_w)
 {
-	UINT8 *rom = ns10_nand();
+	UINT8* rom = ns10_nand();
 	int i, iv;
 	UINT32 page = ns10_address >> 8;
-	if (offset >= 0x20000 / 4 && offset < 0x40000 / 4)
-	{
-		UINT8 *sdram = ns10_sdram + ns10_sdram_bank * 0x20000 + offset * 4 - 0x20000;
+	if (offset >= 0x20000 / 4 && offset < 0x40000 / 4) {
+		UINT8* sdram = ns10_sdram + ns10_sdram_bank * 0x20000 + offset * 4 - 0x20000;
 		for (i = 0; i < 4; i++)
 			if (!(mem_mask & (0xffU << (i * 8))))
 				sdram[i] = data >> (i * 8);
 		return;
 	}
 	/* 0x1f300006 raises INT5 of the MCU */
-	if (offset == 1)
-	{
+	if (offset == 1) {
 		if (ACCESSING_MSW32)
 			ns10_mp3_command();
 		return;
 	}
 	if ((mem_mask & 0xffff) == 0xffff)
 		return;
-	switch (offset * 4)
-	{
-	case 0:
+	switch (offset * 4) {
+	case 0 :
 		/* restarts the MCU, the MEM(P3) board has no crypto switch here */
 		ns10_mp3_reset();
 		break;
-	case 0xc:
+	case 0xc :
 		ns10_sdram_bank = data & 0x3f;
 		break;
-	case 0x80000:
+	case 0x80000 :
 		ns10_active = (data & 0x8000) != 0;
-		if (ns10_active)
-		{
-			static const UINT8 sbox[16] = {0, 12, 13, 6, 2, 4, 9, 8, 11, 1, 7, 15, 10, 5, 14, 3};
+		if (ns10_active) {
+			static const UINT8 sbox[16] = { 0, 12, 13, 6, 2, 4, 9, 8, 11, 1, 7, 15, 10, 5, 14, 3 };
 			iv = data & 15;
 			if (ns10_crypto->iv)
 				ns10_cipher = ns10_crypto->iv[iv];
-			else
-			{
+			else {
 				iv = sbox[iv];
 				ns10_cipher = ((iv & 8) << 12) | ((iv & 4) << 10) | ((iv & 2) << 10) | ((iv & 1) << 8);
 			}
@@ -783,56 +755,54 @@ static WRITE32_HANDLER(ns10_register_w)
 			ns10_mask = 0;
 		}
 		break;
-	case 0x110000:
+	case 0x110000 :
 		ns10_command = data & 0xff;
-		switch (ns10_command)
-		{
-		case 0xff:
-		case 0x00:
+		switch (ns10_command) {
+		case 0xff :
+		case 0x00 :
 			ns10_area = 0;
 			break;
-		case 0x01:
+		case 0x01 :
 			ns10_area = 1;
 			break;
-		case 0x50:
+		case 0x50 :
 			ns10_area = 2;
 			break;
-		case 0x80:
+		case 0x80 :
 			memset(ns10_program, 0xff, sizeof(ns10_program));
 			break;
-		case 0x10:
+		case 0x10 :
 			if (rom && ns10_bank == 0 && page >= 0x20 && page < 0x40)
 				for (i = 0; i < NS10_PAGE_SIZE; i++)
 					rom[page * NS10_PAGE_SIZE + i] &= ns10_program[i];
 			break;
-		case 0xd0:
+		case 0xd0 :
 			if (rom && ns10_bank == 0 && (page >> 5) == 1)
 				memset(rom + 0x20 * NS10_PAGE_SIZE, 0xff, 0x20 * NS10_PAGE_SIZE);
 			break;
 		}
 		break;
-	case 0x120000:
+	case 0x120000 :
 		ns10_address = (ns10_address & 0xffff00) | (data & 0xff);
 		ns10_column = (data & (ns10_area == 2 ? 15 : 255)) + (ns10_area == 2 ? 512 : ns10_area * 256);
 		break;
-	case 0x130000:
+	case 0x130000 :
 		ns10_address = (ns10_address & 0xff00ff) | ((data & 255) << 8);
 		break;
-	case 0x140000:
+	case 0x140000 :
 		ns10_address = (ns10_address & 0x00ffff) | ((data & 255) << 16);
 		break;
-	case 0x150000:
-		if (ns10_command == 0x80 && ns10_column + 1 < NS10_PAGE_SIZE)
-		{
+	case 0x150000 :
+		if (ns10_command == 0x80 && ns10_column + 1 < NS10_PAGE_SIZE) {
 			ns10_program[ns10_column++] = data >> 8;
 			ns10_program[ns10_column++] = data;
 		}
 		break;
-	case 0x160000:
+	case 0x160000 :
 		if (!(ns10_control & 4))
 			ns10_bank = data & 0xffff;
 		break;
-	case 0x170000:
+	case 0x170000 :
 		ns10_control = data & 0xffff;
 		break;
 	}
@@ -848,31 +818,27 @@ static void ns10_i2c_update(void)
 	int data = ns10_i2c_data & ns10_i2c_device & 1;
 	if (clock == ns10_i2c_prev_clock && data == ns10_i2c_prev_data)
 		return;
-	switch (ns10_i2c_mode)
-	{
-	case 0:
-		if (clock && !data)
-		{
+	switch (ns10_i2c_mode) {
+	case 0 :
+		if (clock && !data) {
 			ns10_i2c_bit = 7;
 			ns10_i2c_mode = 1;
 		}
 		break;
-	case 1:
+	case 1 :
 		if (clock && data && !ns10_i2c_prev_data)
 			ns10_i2c_mode = 0;
-		else if (clock && !ns10_i2c_prev_clock && --ns10_i2c_bit < 0)
-		{
+		else if (clock && !ns10_i2c_prev_clock && --ns10_i2c_bit < 0) {
 			ns10_i2c_mode = 2;
 			ns10_i2c_device = data = 0;
 		}
 		break;
-	case 2:
+	case 2 :
 		if (clock && !ns10_i2c_prev_clock)
 			ns10_i2c_mode = 3;
 		break;
-	case 3:
-		if (!clock && ns10_i2c_prev_clock)
-		{
+	case 3 :
+		if (!clock && ns10_i2c_prev_clock) {
 			ns10_i2c_device = 1;
 			data = ns10_i2c_data & 1;
 			ns10_i2c_bit = 7;
@@ -886,15 +852,14 @@ static void ns10_i2c_update(void)
 
 static READ32_HANDLER(ns10_io_r)
 {
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		return readinputport(0) | 0x00030000;
-	case 1:
+	case 1 :
 		return readinputport(1);
-	case 2:
+	case 2 :
 		return (ns10_i2c_clock & 1) | ((ns10_i2c_data & ns10_i2c_device & 1) << 16);
-	case 6:
+	case 6 :
 		return (UINT32)ns10_interrupt << 16;
 	}
 	return 0xffffffff;
@@ -903,16 +868,14 @@ static READ32_HANDLER(ns10_io_r)
 static WRITE32_HANDLER(ns10_io_w)
 {
 	int i;
-	if (offset == 2)
-	{
+	if (offset == 2) {
 		if (ACCESSING_LSW32)
 			ns10_i2c_clock = data & 0xffff;
 		if (ACCESSING_MSW32)
 			ns10_i2c_data = data >> 16;
 		ns10_i2c_update();
 	}
-	for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		int byte = offset * 4 + i * 2;
 		if (!(mem_mask & (0xffffU << (i * 16))) && byte >= 0x12 && byte <= 0x18)
 			ns10_interrupt &= ~(1 << ((byte - 0x12) / 2));
@@ -927,7 +890,7 @@ static void ns10_io_tick(int param)
 
 static NVRAM_HANDLER(ns10)
 {
-	UINT8 *settings = memory_region(REGION_USER2) + 0x20 * NS10_PAGE_SIZE;
+	UINT8* settings = memory_region(REGION_USER2) + 0x20 * NS10_PAGE_SIZE;
 	if (read_or_write)
 		mame_fwrite(file, settings, 0x20 * NS10_PAGE_SIZE);
 	else if (file)
@@ -937,15 +900,14 @@ static NVRAM_HANDLER(ns10)
 /**
  * The boot image is assembled from two page ranges, leaving its RAM gap.
  */
-static void ns10_init(const struct ns10_crypto *crypto)
+static void ns10_init(const struct ns10_crypto* crypto)
 {
-	UINT8 *rom = memory_region(REGION_USER2);
-	UINT16 *bios = (UINT16 *)memory_region(REGION_USER1);
+	UINT8* rom = memory_region(REGION_USER2);
+	UINT16* bios = (UINT16*)memory_region(REGION_USER1);
 	int page, i, dst;
 	ns10_crypto = crypto;
 	dst = 0;
-	for (page = 0x40; page < 0x2020; page++)
-	{
+	for (page = 0x40; page < 0x2020; page++) {
 		if (page == 0x120)
 			dst = 0x10000;
 		for (i = 0; i < 0x200; i += 2)
@@ -964,7 +926,7 @@ static DRIVER_INIT(g13jnr)
 	ns10_init(&g13jnr_crypto);
 }
 
-static ADDRESS_MAP_START( ns10_map, ADDRESS_SPACE_PROGRAM, 32 )
+static ADDRESS_MAP_START(ns10_map, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x00000000, 0x003fffff) AM_RAM AM_SHARE(1) AM_BASE(&g_p_n_psxram) AM_SIZE(&g_n_psxramsize)
 	AM_RANGE(0x1f800000, 0x1f8003ff) AM_RAM
 	AM_RANGE(0x1f801000, 0x1f801007) AM_WRITENOP
@@ -1009,7 +971,7 @@ static struct PSXSPUinterface ns10_spu =
 
 static VIDEO_UPDATE(ns10)
 {
-	const rectangle *visible = &Machine->visible_area;
+	const rectangle* visible = &Machine->visible_area;
 	int x = visible->min_x + readinputport(3) * (visible->max_x - visible->min_x) / 0x3ff;
 	int y = visible->min_y + readinputport(2) * (visible->max_y - visible->min_y) / 0x3ff;
 
@@ -1035,23 +997,23 @@ static MACHINE_RESET(ns10)
 	ns10_mp3_reset();
 }
 
-static MACHINE_DRIVER_START( ns10 )
-	MDRV_CPU_ADD_TAG( "main", PSXCPU, 33868800 / 2 )
-	MDRV_CPU_PROGRAM_MAP( ns10_map, 0 )
-	MDRV_CPU_VBLANK_INT( psx_vblank, 1 )
+static MACHINE_DRIVER_START(ns10)
+	MDRV_CPU_ADD_TAG("main", PSXCPU, 33868800 / 2)
+	MDRV_CPU_PROGRAM_MAP(ns10_map, 0)
+	MDRV_CPU_VBLANK_INT(psx_vblank, 1)
 
-	MDRV_FRAMES_PER_SECOND( 60 )
-	MDRV_VBLANK_DURATION( 0 )
+	MDRV_FRAMES_PER_SECOND(60)
+	MDRV_VBLANK_DURATION(0)
 	MDRV_MACHINE_RESET(ns10)
 	MDRV_NVRAM_HANDLER(ns10)
 
-	MDRV_VIDEO_ATTRIBUTES( VIDEO_TYPE_RASTER )
-	MDRV_SCREEN_SIZE( 1024, 1024 )
-	MDRV_VISIBLE_AREA( 0, 639, 0, 479 )
-	MDRV_PALETTE_LENGTH( 65536 )
-	MDRV_PALETTE_INIT( psx )
-	MDRV_VIDEO_START( psx_type2 )
-	MDRV_VIDEO_UPDATE( ns10 )
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
+	MDRV_SCREEN_SIZE(1024, 1024)
+	MDRV_VISIBLE_AREA(0, 639, 0, 479)
+	MDRV_PALETTE_LENGTH(65536)
+	MDRV_PALETTE_INIT(psx)
+	MDRV_VIDEO_START(psx_type2)
+	MDRV_VIDEO_UPDATE(ns10)
 
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
 	MDRV_SOUND_ADD(PSXSPU, 101491200 / 2)
@@ -1066,63 +1028,64 @@ static MACHINE_DRIVER_START( ns10 )
 	MDRV_SOUND_ROUTE(1, "right", 1.0)
 MACHINE_DRIVER_END
 
-INPUT_PORTS_START( g13jnr )
+INPUT_PORTS_START(g13jnr)
 	PORT_START_TAG("SYSTEM")
-	PORT_BIT( 0xfb00, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_DIPNAME( 0x0001, 0x0001, "Show Crosshair" )
-	PORT_DIPSETTING(    0x0001, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x0000, DEF_STR( On ) )
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
+	PORT_BIT(0xfb00, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_DIPNAME(0x0001, 0x0001, "Show Crosshair")
+	PORT_DIPSETTING(0x0001, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
 	PORT_START_TAG("IN1")
-	PORT_BIT( 0x07ff7f43, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_BIT(0x07ff7f43, IP_ACTIVE_LOW, IPT_UNUSED)
 
-	PORT_BIT( 0x00000004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_NAME("Down Select")
-	PORT_BIT( 0x00000008, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_NAME("Up Select")
-	PORT_BIT( 0x00000010, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_NAME("Enter")
-	PORT_BIT( 0x00000020, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_NAME("Trigger")
-	PORT_BIT( 0x00000080, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x00008000, IP_ACTIVE_LOW, IPT_START2 )
+	PORT_BIT(0x00000004, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_NAME("Down Select")
+	PORT_BIT(0x00000008, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_NAME("Up Select")
+	PORT_BIT(0x00000010, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("Enter")
+	PORT_BIT(0x00000020, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("Trigger")
+	PORT_BIT(0x00000080, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x00008000, IP_ACTIVE_LOW, IPT_START2)
 
 	/* high when the player is at 10 cm or less from the scope, toggled to avoid holding the key */
-	PORT_BIT( 0x08000000, IP_ACTIVE_HIGH, IPT_BUTTON3 ) PORT_NAME("Scope Sensor") PORT_TOGGLE
+	PORT_BIT(0x08000000, IP_ACTIVE_HIGH, IPT_BUTTON3) PORT_NAME("Scope Sensor") PORT_TOGGLE
 
-	PORT_BIT( 0x10000000, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x20000000, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x40000000, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_TOGGLE
-	PORT_BIT( 0x80000000, IP_ACTIVE_LOW, IPT_SERVICE1 )
+	PORT_BIT(0x10000000, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x20000000, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x40000000, IP_ACTIVE_LOW, IPT_SERVICE) PORT_TOGGLE
+	PORT_BIT(0x80000000, IP_ACTIVE_LOW, IPT_SERVICE1)
 
 	PORT_START_TAG("GUNY")
-	PORT_BIT( 0x3ff, 0x200, IPT_LIGHTGUN_Y ) PORT_MINMAX(0x000, 0x3ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(50) PORT_PLAYER(1)
+	PORT_BIT(0x3ff, 0x200, IPT_LIGHTGUN_Y) PORT_MINMAX(0x000, 0x3ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(50) PORT_PLAYER(1)
 
 	PORT_START_TAG("GUNX")
-	PORT_BIT( 0x3ff, 0x200, IPT_LIGHTGUN_X ) PORT_MINMAX(0x000, 0x3ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(50) PORT_PLAYER(1)
+	PORT_BIT(0x3ff, 0x200, IPT_LIGHTGUN_X) PORT_MINMAX(0x000, 0x3ff) PORT_SENSITIVITY(100) PORT_KEYDELTA(50) PORT_PLAYER(1)
 
 INPUT_PORTS_END
 
-ROM_START( g13jnr )
-	ROM_REGION32_LE( 0x400000, REGION_USER1, 0 )
-	ROM_FILL( 0x0000000, 0x400000, 0x55 )
+ROM_START(g13jnr)
+	ROM_REGION32_LE(0x400000, REGION_USER1, 0)
+	ROM_FILL(0x0000000, 0x400000, 0x55)
 
-	ROM_REGION( 0x6300000, REGION_USER2, 0 )
-	ROM_LOAD( "glt1vera_0.2j", 0x0000000, 0x1080000, CRC(24f5bb06) SHA1(cb61b754e7c1afaeb3cff5c588d28f68a1eca092) )
+	ROM_REGION(0x6300000, REGION_USER2, 0)
+	ROM_LOAD("glt1vera_0.2j", 0x0000000, 0x1080000, CRC(24f5bb06) SHA1(cb61b754e7c1afaeb3cff5c588d28f68a1eca092))
 
-	ROM_LOAD( "glt1vera_1.1j", 0x1080000, 0x1080000, CRC(5ec552da) SHA1(d23f73ae4694c581d3827afac7f62bc6ce83eb30) )
+	ROM_LOAD("glt1vera_1.1j", 0x1080000, 0x1080000, CRC(5ec552da) SHA1(d23f73ae4694c581d3827afac7f62bc6ce83eb30))
 
-	ROM_LOAD( "glt1vera_2.2h", 0x2100000, 0x1080000, CRC(0835d6ed) SHA1(5dc4e734aad91e9ab722d11c57eff11e0a100657) )
+	ROM_LOAD("glt1vera_2.2h", 0x2100000, 0x1080000, CRC(0835d6ed) SHA1(5dc4e734aad91e9ab722d11c57eff11e0a100657))
 
-	ROM_LOAD( "glt1vera_3.1h", 0x3180000, 0x1080000, CRC(f7486979) SHA1(a44c33ae7004e79fe66c6d2cba3d11671ce2582c) )
+	ROM_LOAD("glt1vera_3.1h", 0x3180000, 0x1080000, CRC(f7486979) SHA1(a44c33ae7004e79fe66c6d2cba3d11671ce2582c))
 
-	ROM_LOAD( "glt1vera_4.2f", 0x4200000, 0x1080000, CRC(e60b526a) SHA1(3599af2ebb894833d1233cd76d35644fc95a647b) )
+	ROM_LOAD("glt1vera_4.2f", 0x4200000, 0x1080000, CRC(e60b526a) SHA1(3599af2ebb894833d1233cd76d35644fc95a647b))
 
-	ROM_LOAD( "glt1vera_5.1f", 0x5280000, 0x1080000, CRC(0cb2df20) SHA1(b0e10b6d00f3cc20103177faca0c14d98b10994d) )
+	ROM_LOAD("glt1vera_5.1f", 0x5280000, 0x1080000, CRC(0cb2df20) SHA1(b0e10b6d00f3cc20103177faca0c14d98b10994d))
 ROM_END
 
-GAME( 2001, g13jnr, 0, ns10, g13jnr, g13jnr, ROT0, "Eighting / Raizing / Namco", "Golgo 13: Juusei no Requiem (Japan, GLT1 VER.A)", GAME_IMPERFECT_SOUND )
+GAME(2001, g13jnr, 0, ns10, g13jnr, g13jnr, ROT0, "Eighting / Raizing / Namco", "Golgo 13: Juusei no Requiem (Japan, GLT1 VER.A)", GAME_IMPERFECT_SOUND)
+

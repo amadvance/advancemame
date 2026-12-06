@@ -7,25 +7,21 @@
 #include "driver.h"
 #include "res_net.h"
 
+UINT8* bagman_video_enable;
 
-UINT8 *bagman_video_enable;
+static tilemap* bg_tilemap;
 
-static tilemap *bg_tilemap;
-
-
-WRITE8_HANDLER( bagman_videoram_w )
+WRITE8_HANDLER(bagman_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( bagman_colorram_w )
+WRITE8_HANDLER(bagman_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
@@ -48,22 +44,19 @@ WRITE8_HANDLER( bagman_colorram_w )
  *       -- 470 ohm resistor  -- | -- 470 ohm pulldown resistor -- RED
  * bit 0 -- 1  kohm resistor  -- /
  */
-PALETTE_INIT( bagman )
+PALETTE_INIT(bagman)
 {
 	int i;
 	static const int resistances_rg[3] = { 1000, 470, 220 };
-	static const int resistances_b [2] = { 470, 220 };
+	static const int resistances_b[2] = { 470, 220 };
 	double weights_r[3], weights_g[3], weights_b[2];
 
+	compute_resistor_weights(0, 255, -1.0,
+		3, resistances_rg, weights_r, 470, 0,
+		3, resistances_rg, weights_g, 470, 0,
+		2, resistances_b, weights_b, 470, 0);
 
-	compute_resistor_weights(0,	255,	-1.0,
-			3,	resistances_rg,	weights_r,	470,	0,
-			3,	resistances_rg,	weights_g,	470,	0,
-			2,	resistances_b,	weights_b,	470,	0);
-
-
-	for (i = 0; i < Machine->drv->total_colors; i++)
-	{
+	for (i = 0; i < Machine->drv->total_colors; i++) {
 		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
@@ -81,14 +74,13 @@ PALETTE_INIT( bagman )
 		bit1 = (color_prom[i] >> 7) & 0x01;
 		b = combine_2_weights(weights_b, bit0, bit1);
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 }
 
-WRITE8_HANDLER( bagman_flipscreen_w )
+WRITE8_HANDLER(bagman_flipscreen_w)
 {
-	if (flip_screen != (data & 0x01))
-	{
+	if (flip_screen != (data & 0x01)) {
 		flip_screen_set(data & 0x01);
 		tilemap_mark_all_tiles_dirty(bg_tilemap);
 	}
@@ -103,48 +95,44 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(gfxbank, code, color, 0);
 }
 
-VIDEO_START( bagman )
+VIDEO_START(bagman)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
 }
 
-static void bagman_draw_sprites( mame_bitmap *bitmap )
+static void bagman_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = spriteram_size - 4;offs >= 0;offs -= 4)
-	{
-		int sx,sy,flipx,flipy;
-
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
+		int sx, sy, flipx, flipy;
 
 		sx = spriteram[offs + 3];
 		sy = 240 - spriteram[offs + 2];
 		flipx = spriteram[offs] & 0x40;
 		flipy = spriteram[offs] & 0x80;
-		if (flip_screen_x)
-		{
-			sx = 240 - sx +1;	/* compensate misplacement */
+		if (flip_screen_x) {
+			sx = 240 - sx + 1; /* compensate misplacement */
 			flipx = !flipx;
 		}
-		if (flip_screen_y)
-		{
+		if (flip_screen_y) {
 			sy = 240 - sy;
 			flipy = !flipy;
 		}
 
 		if (spriteram[offs + 2] && spriteram[offs + 3])
-			drawgfx(bitmap,Machine->gfx[1],
-					(spriteram[offs] & 0x3f) + 2 * (spriteram[offs + 1] & 0x20),
-					spriteram[offs + 1] & 0x1f,
-					flipx,flipy,
-					sx,sy+1,	/* compensate misplacement */
-					&Machine->visible_area,TRANSPARENCY_PEN,0);
+			drawgfx(bitmap, Machine->gfx[1],
+				(spriteram[offs] & 0x3f) + 2 * (spriteram[offs + 1] & 0x20),
+				spriteram[offs + 1] & 0x1f,
+				flipx, flipy,
+				sx, sy + 1, /* compensate misplacement */
+				&Machine->visible_area, TRANSPARENCY_PEN, 0);
 	}
 }
 
@@ -153,7 +141,7 @@ static void bagman_draw_sprites( mame_bitmap *bitmap )
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-VIDEO_UPDATE( bagman )
+VIDEO_UPDATE(bagman)
 {
 	if (*bagman_video_enable == 0)
 		return;
@@ -161,3 +149,4 @@ VIDEO_UPDATE( bagman )
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	bagman_draw_sprites(bitmap);
 }
+

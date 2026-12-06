@@ -8,9 +8,7 @@
 #include "segaic16.h"
 #include "includes/system16.h"
 
-
-
-VIDEO_START( shangon )
+VIDEO_START(shangon)
 {
 	/* compute palette info */
 	segaic16_palette_init(0x1000);
@@ -29,8 +27,7 @@ VIDEO_START( shangon )
 	return 0;
 }
 
-
-VIDEO_START( outrun )
+VIDEO_START(outrun)
 {
 	/* compute palette info */
 	segaic16_palette_init(0x1000);
@@ -50,9 +47,7 @@ VIDEO_START( outrun )
 	return 0;
 }
 
-
-
-VIDEO_UPDATE( shangon )
+VIDEO_UPDATE(shangon)
 {
 	/* reset priorities */
 	fillbitmap(priority_bitmap, 0, cliprect);
@@ -81,12 +76,10 @@ VIDEO_UPDATE( shangon )
 	segaic16_sprites_draw(0, bitmap, cliprect);
 }
 
-
-VIDEO_UPDATE( outrun )
+VIDEO_UPDATE(outrun)
 {
 	/* if no drawing is happening, fill with black and get out */
-	if (!segaic16_display_enable)
-	{
+	if (!segaic16_display_enable) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -115,3 +108,4 @@ VIDEO_UPDATE( outrun )
 	/* draw the sprites */
 	segaic16_sprites_draw(0, bitmap, cliprect);
 }
+

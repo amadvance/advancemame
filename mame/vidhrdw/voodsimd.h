@@ -37,7 +37,6 @@
 #endif
 #endif
 
-
 /*
  * Keep the four fixed-point channels in one register across pixels. This
  * leaves integer registers available for texture coordinates and depth.
@@ -60,8 +59,7 @@ INLINE UINT32 voodoo_color_argb(voodoo_iter_color color, int clamp)
 {
 	if (clamp)
 		color = _mm_srai_epi32(color, 12);
-	else
-	{
+	else {
 		__m128i under, over;
 		/*
 		 * The hardware wraps to 12 bits, with two exceptional values:
@@ -90,14 +88,13 @@ INLINE voodoo_iter_color voodoo_color_add(voodoo_iter_color color, voodoo_iter_c
 {
 	/* Fixed-point addition wraps at 32 bits, including signed overflow. */
 	return voodoo_color_set((UINT32)color.r + step.r, (UINT32)color.g + step.g,
-		(UINT32)color.b + step.b, (UINT32)color.a + step.a);
+			(UINT32)color.b + step.b, (UINT32)color.a + step.a);
 }
 
 INLINE UINT32 voodoo_color_channel(INT32 value, int clamp)
 {
 	value >>= 12;
-	if (!clamp)
-	{
+	if (!clamp) {
 		value &= 0xfff;
 		if (value == 0xfff)
 			return 0;
@@ -115,26 +112,24 @@ INLINE UINT32 voodoo_color_channel(INT32 value, int clamp)
 INLINE UINT32 voodoo_color_argb(voodoo_iter_color color, int clamp)
 {
 	return MAKE_ARGB(voodoo_color_channel(color.a, clamp),
-		voodoo_color_channel(color.r, clamp), voodoo_color_channel(color.g, clamp),
-		voodoo_color_channel(color.b, clamp));
+			voodoo_color_channel(color.r, clamp), voodoo_color_channel(color.g, clamp),
+			voodoo_color_channel(color.b, clamp));
 }
 
 #endif
-
 
 /*
  * The weights of the four texels, as computed by the original code. The
  * last one makes the sum exactly 0x100, so every weighted channel sum fits
  * in 16 bits (at most 0xff * 0x100), and so does every partial sum.
  */
-#define VOODOO_BILINEAR_WEIGHTS(sfrac, tfrac, f0, f1, f2, f3)	\
-	do {														\
-		(f0) = ((0x100 - (sfrac)) * (0x100 - (tfrac))) >> 8;	\
-		(f1) = ((sfrac) * (0x100 - (tfrac))) >> 8;				\
-		(f2) = ((0x100 - (sfrac)) * (tfrac)) >> 8;				\
-		(f3) = 0x100 - (f0) - (f1) - (f2);						\
+#define VOODOO_BILINEAR_WEIGHTS(sfrac, tfrac, f0, f1, f2, f3) \
+	do { \
+		(f0) = ((0x100 - (sfrac)) * (0x100 - (tfrac))) >> 8; \
+		(f1) = ((sfrac) * (0x100 - (tfrac))) >> 8; \
+		(f2) = ((0x100 - (sfrac)) * (tfrac)) >> 8; \
+		(f3) = 0x100 - (f0) - (f1) - (f2); \
 	} while (0)
-
 
 #if defined(VOODOO_SSE2)
 
@@ -166,7 +161,6 @@ INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32
 	return _mm_cvtsi128_si32(_mm_packus_epi16(sum, sum));
 }
 
-
 #elif defined(VOODOO_NEON)
 
 INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32 sfrac, UINT32 tfrac)
@@ -191,7 +185,6 @@ INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32
 	return vget_lane_u32(vreinterpret_u32_u8(vshrn_n_u16(vcombine_u16(half, half), 8)), 0);
 }
 
-
 #elif defined(VOODOO_NEON32)
 
 INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32 sfrac, UINT32 tfrac)
@@ -212,7 +205,6 @@ INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32
 
 	return vget_lane_u32(vreinterpret_u32_u8(vshrn_n_u16(vcombine_u16(sum, sum), 8)), 0);
 }
-
 
 #else
 
@@ -241,3 +233,4 @@ INLINE UINT32 voodoo_bilinear(UINT32 t0, UINT32 t1, UINT32 t2, UINT32 t3, UINT32
 #endif
 
 #endif
+

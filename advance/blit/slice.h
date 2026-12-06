@@ -38,9 +38,11 @@
 #ifndef __SLICE_H
 #define __SLICE_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Run-length slice context.
@@ -90,9 +92,11 @@ void slice_set(adv_slice* slice, unsigned sd, unsigned dd);
  */
 void slice_vector(unsigned* map, unsigned sd, unsigned dd);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

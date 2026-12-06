@@ -8,36 +8,35 @@
 #include "driver.h"
 #include "namcoic.h"
 
-#define TX_TILE_OFFSET_CENTER	(32 * 2)
-#define TX_TILE_OFFSET_RIGHT	(32 * 0 + 2)
-#define TX_TILE_OFFSET_LEFT	(32 * 31 + 2)
+#define TX_TILE_OFFSET_CENTER (32 * 2)
+#define TX_TILE_OFFSET_RIGHT (32 * 0 + 2)
+#define TX_TILE_OFFSET_LEFT (32 * 31 + 2)
 
-#define SPR_TRANS_COLOR		(0xff + 768)
-#define SPR_MASK_COLOR		(0xfe + 768)
+#define SPR_TRANS_COLOR (0xff + 768)
+#define SPR_MASK_COLOR (0xfe + 768)
 
-
-UINT8 *tceptor_tile_ram;
-UINT8 *tceptor_tile_attr;
-UINT8 *tceptor_bg_ram;
-UINT16 *tceptor_sprite_ram;
+UINT8* tceptor_tile_ram;
+UINT8* tceptor_tile_attr;
+UINT8* tceptor_bg_ram;
+UINT16* tceptor_sprite_ram;
 
 static int sprite16;
 static int sprite32;
 static int bg;
 
-static tilemap *tx_tilemap;
+static tilemap* tx_tilemap;
 
-static tilemap *bg1_tilemap;
-static tilemap *bg2_tilemap;
+static tilemap* bg1_tilemap;
+static tilemap* bg2_tilemap;
 
 static INT32 bg1_scroll_x, bg1_scroll_y;
 static INT32 bg2_scroll_x, bg2_scroll_y;
 
-static mame_bitmap *temp_bitmap;
+static mame_bitmap* temp_bitmap;
 
-static int is_mask_spr[1024/16];
+static int is_mask_spr[1024 / 16];
 
-PALETTE_INIT( tceptor )
+PALETTE_INIT(tceptor)
 {
 	int totcolors, totlookup;
 	int i;
@@ -45,8 +44,7 @@ PALETTE_INIT( tceptor )
 	totcolors = Machine->drv->total_colors;
 	totlookup = Machine->drv->color_table_len;
 
-	for (i = 0; i < totcolors; i++)
-	{
+	for (i = 0; i < totcolors; i++) {
 		int bit0, bit1, bit2, bit3, r, g, b;
 
 		bit0 = (color_prom[0] >> 0) & 0x01;
@@ -59,10 +57,10 @@ PALETTE_INIT( tceptor )
 		bit2 = (color_prom[totcolors] >> 2) & 0x01;
 		bit3 = (color_prom[totcolors] >> 3) & 0x01;
 		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
-		bit0 = (color_prom[2*totcolors] >> 0) & 0x01;
-		bit1 = (color_prom[2*totcolors] >> 1) & 0x01;
-		bit2 = (color_prom[2*totcolors] >> 2) & 0x01;
-		bit3 = (color_prom[2*totcolors] >> 3) & 0x01;
+		bit0 = (color_prom[2 * totcolors] >> 0) & 0x01;
+		bit1 = (color_prom[2 * totcolors] >> 1) & 0x01;
+		bit2 = (color_prom[2 * totcolors] >> 2) & 0x01;
+		bit3 = (color_prom[2 * totcolors] >> 3) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
 		palette_set_color(i, r, g, b);
@@ -81,7 +79,7 @@ PALETTE_INIT( tceptor )
 	 */
 
 	/* tiles lookup table (1024 colors) */
-	for (i = 0; i < 1024;i++)
+	for (i = 0; i < 1024; i++)
 		colortable[i] = *color_prom++;
 
 	/* road lookup table (256 colors) */
@@ -89,11 +87,11 @@ PALETTE_INIT( tceptor )
 		colortable[i + 0xf00] = *(color_prom++) + 512;
 
 	/* sprites lookup table (1024 colors) */
-	for (i = 0;i < 1024; i++)
+	for (i = 0; i < 1024; i++)
 		colortable[i + 1024] = *(color_prom++) + 768;
 
 	/* background: lookup prom is not presented, use prom directly (512 colors) */
-	for (i = 0;i < 512; i++)
+	for (i = 0; i < 512; i++)
 		colortable[i + 2048] = i;
 
 	/* setup sprite mask color map */
@@ -104,17 +102,15 @@ PALETTE_INIT( tceptor )
 			is_mask_spr[i / 16] = 1;
 }
 
-
 INLINE int get_tile_addr(int tile_index)
 {
 	int x = tile_index / 28;
 	int y = tile_index % 28;
 
-	switch (x)
-	{
-	case 0:
+	switch (x) {
+	case 0 :
 		return TX_TILE_OFFSET_LEFT + y;
-	case 33:
+	case 33 :
 		return TX_TILE_OFFSET_RIGHT + y;
 	}
 
@@ -135,18 +131,13 @@ static void tile_mark_dirty(int offset)
 	int x = -1;
 	int y = -1;
 
-	if (offset >= TX_TILE_OFFSET_LEFT && offset < TX_TILE_OFFSET_LEFT + 28)
-	{
+	if (offset >= TX_TILE_OFFSET_LEFT && offset < TX_TILE_OFFSET_LEFT + 28) {
 		x = 0;
 		y = offset - TX_TILE_OFFSET_LEFT;
-	}
-	else if (offset >= TX_TILE_OFFSET_RIGHT && offset < TX_TILE_OFFSET_RIGHT + 28)
-	{
+	} else if (offset >= TX_TILE_OFFSET_RIGHT && offset < TX_TILE_OFFSET_RIGHT + 28) {
 		x = 33;
 		y = offset - TX_TILE_OFFSET_RIGHT;
-	}
-	else if (offset >= TX_TILE_OFFSET_CENTER && offset < TX_TILE_OFFSET_CENTER + 32 * 28)
-	{
+	} else if (offset >= TX_TILE_OFFSET_CENTER && offset < TX_TILE_OFFSET_CENTER + 32 * 28) {
 		offset -= TX_TILE_OFFSET_CENTER;
 		x = (offset % 32) + 1;
 		y = offset / 32;
@@ -156,35 +147,31 @@ static void tile_mark_dirty(int offset)
 		tilemap_mark_tile_dirty(tx_tilemap, x * 28 + y);
 }
 
-
-READ8_HANDLER( tceptor_tile_ram_r )
+READ8_HANDLER(tceptor_tile_ram_r)
 {
 	return tceptor_tile_ram[offset];
 }
 
-WRITE8_HANDLER( tceptor_tile_ram_w )
+WRITE8_HANDLER(tceptor_tile_ram_w)
 {
-	if (tceptor_tile_ram[offset] != data)
-	{
+	if (tceptor_tile_ram[offset] != data) {
 		tceptor_tile_ram[offset] = data;
 		tile_mark_dirty(offset);
 	}
 }
 
-READ8_HANDLER( tceptor_tile_attr_r )
+READ8_HANDLER(tceptor_tile_attr_r)
 {
 	return tceptor_tile_attr[offset];
 }
 
-WRITE8_HANDLER( tceptor_tile_attr_w )
+WRITE8_HANDLER(tceptor_tile_attr_w)
 {
-	if (tceptor_tile_attr[offset] != data)
-	{
+	if (tceptor_tile_attr[offset] != data) {
 		tceptor_tile_attr[offset] = data;
 		tile_mark_dirty(offset);
 	}
 }
-
 
 static void get_bg1_tile_info(int tile_index)
 {
@@ -204,15 +191,14 @@ static void get_bg2_tile_info(int tile_index)
 	SET_TILE_INFO(bg, code, color, 0);
 }
 
-READ8_HANDLER( tceptor_bg_ram_r )
+READ8_HANDLER(tceptor_bg_ram_r)
 {
 	return tceptor_bg_ram[offset];
 }
 
-WRITE8_HANDLER( tceptor_bg_ram_w )
+WRITE8_HANDLER(tceptor_bg_ram_w)
 {
-	if (tceptor_bg_ram[offset] != data)
-	{
+	if (tceptor_bg_ram[offset] != data) {
 		tceptor_bg_ram[offset] = data;
 
 		offset /= 2;
@@ -223,36 +209,34 @@ WRITE8_HANDLER( tceptor_bg_ram_w )
 	}
 }
 
-WRITE8_HANDLER( tceptor_bg_scroll_w )
+WRITE8_HANDLER(tceptor_bg_scroll_w)
 {
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		bg1_scroll_x &= 0xff;
 		bg1_scroll_x |= data << 8;
 		break;
-	case 1:
+	case 1 :
 		bg1_scroll_x &= 0xff00;
 		bg1_scroll_x |= data;
 		break;
-	case 2:
+	case 2 :
 		bg1_scroll_y = data;
 		break;
 
-	case 4:
+	case 4 :
 		bg2_scroll_x &= 0xff;
 		bg2_scroll_x |= data << 8;
 		break;
-	case 5:
+	case 5 :
 		bg2_scroll_x &= 0xff00;
 		bg2_scroll_x |= data;
 		break;
-	case 6:
+	case 6 :
 		bg2_scroll_y = data;
 		break;
 	}
 }
-
 
 static int decode_bg(int region)
 {
@@ -261,15 +245,15 @@ static int decode_bg(int region)
 		8, 8,
 		2048,
 		3,
-		{ 0x40000+4, 0, 4 },
+		{ 0x40000 + 4, 0, 4 },
 		{ 0, 1, 2, 3, 8, 9, 10, 11 },
 		{ 0, 16, 32, 48, 64, 80, 96, 112 },
 		128
 	};
 
 	int gfx_index = bg;
-	UINT8 *src = memory_region(region) + 0x8000;
-	unsigned char *buffer;
+	UINT8* src = memory_region(region) + 0x8000;
+	unsigned char* buffer;
 	int len = 0x8000;
 	int i;
 
@@ -277,10 +261,9 @@ static int decode_bg(int region)
 		return 1;
 
 	/* expand rom tc2-19.10d */
-	for (i = 0; i < len / 2; i++)
-	{
-		buffer[i*2+1] = src[i] & 0x0f;
-		buffer[i*2] = (src[i] & 0xf0) >> 4;
+	for (i = 0; i < len / 2; i++) {
+		buffer[i * 2 + 1] = src[i] & 0x0f;
+		buffer[i * 2] = (src[i] & 0xf0) >> 4;
 	}
 
 	memcpy(src, buffer, len);
@@ -299,7 +282,7 @@ static int decode_bg(int region)
 	return 0;
 }
 
-static int decode_sprite(int gfx_index, const gfx_layout *layout, const void *data)
+static int decode_sprite(int gfx_index, const gfx_layout* layout, const void* data)
 {
 	/* decode the graphics */
 	Machine->gfx[gfx_index] = allocgfx(layout);
@@ -326,40 +309,39 @@ static int decode_sprite16(int region)
 		4,
 		{ 0x00000, 0x00004, 0x40000, 0x40004 },
 		{
-			0*8, 0*8+1, 0*8+2, 0*8+3, 1*8, 1*8+1, 1*8+2, 1*8+3,
-			2*8, 2*8+1, 2*8+2, 2*8+3, 3*8, 3*8+1, 3*8+2, 3*8+3
+			0 * 8, 0 * 8 + 1, 0 * 8 + 2, 0 * 8 + 3, 1 * 8, 1 * 8 + 1, 1 * 8 + 2, 1 * 8 + 3,
+			2 * 8, 2 * 8 + 1, 2 * 8 + 2, 2 * 8 + 3, 3 * 8, 3 * 8 + 1, 3 * 8 + 2, 3 * 8 + 3
 		},
 		{
-			 0*2*16,  1*2*16,  2*2*16,  3*2*16,  4*2*16,  5*2*16,  6*2*16,  7*2*16,
-			 8*2*16,  9*2*16, 10*2*16, 11*2*16, 12*2*16, 13*2*16, 14*2*16, 15*2*16
+			0 * 2 * 16, 1 * 2 * 16, 2 * 2 * 16, 3 * 2 * 16, 4 * 2 * 16, 5 * 2 * 16, 6 * 2 * 16, 7 * 2 * 16,
+			8 * 2 * 16, 9 * 2 * 16, 10 * 2 * 16, 11 * 2 * 16, 12 * 2 * 16, 13 * 2 * 16, 14 * 2 * 16, 15 * 2 * 16
 		},
-		2*16*16
+		2 * 16 * 16
 	};
 
-	UINT8 *src = memory_region(region);
+	UINT8* src = memory_region(region);
 	int len = memory_region_length(region);
-	UINT8 *dst;
+	UINT8* dst;
 	int i, y;
 
-	dst = (UINT8 *)malloc(len);
+	dst = (UINT8*)malloc(len);
 	if (!src || !dst)
 		return 1;
 
-	for (i = 0; i < len / (4*4*16); i++)
-		for (y = 0; y < 16; y++)
-		{
-			memcpy(&dst[(i*4 + 0) * (2*16*16/8) + y * (2*16/8)],
-			       &src[i * (2*32*32/8) + y * (2*32/8)],
-			       4);
-			memcpy(&dst[(i*4 + 1) * (2*16*16/8) + y * (2*16/8)],
-			       &src[i * (2*32*32/8) + y * (2*32/8) + (4*8/8)],
-			       4);
-			memcpy(&dst[(i*4 + 2) * (2*16*16/8) + y * (2*16/8)],
-			       &src[i * (2*32*32/8) + y * (2*32/8) + (16*2*32/8)],
-			       4);
-			memcpy(&dst[(i*4 + 3) * (2*16*16/8) + y * (2*16/8)],
-			       &src[i * (2*32*32/8) + y * (2*32/8) + (4*8/8) + (16*2*32/8)],
-			       4);
+	for (i = 0; i < len / (4 * 4 * 16); i++)
+		for (y = 0; y < 16; y++) {
+			memcpy(&dst[(i * 4 + 0) * (2 * 16 * 16 / 8) + y * (2 * 16 / 8)],
+				&src[i * (2 * 32 * 32 / 8) + y * (2 * 32 / 8)],
+				4);
+			memcpy(&dst[(i * 4 + 1) * (2 * 16 * 16 / 8) + y * (2 * 16 / 8)],
+				&src[i * (2 * 32 * 32 / 8) + y * (2 * 32 / 8) + (4 * 8 / 8)],
+				4);
+			memcpy(&dst[(i * 4 + 2) * (2 * 16 * 16 / 8) + y * (2 * 16 / 8)],
+				&src[i * (2 * 32 * 32 / 8) + y * (2 * 32 / 8) + (16 * 2 * 32 / 8)],
+				4);
+			memcpy(&dst[(i * 4 + 3) * (2 * 16 * 16 / 8) + y * (2 * 16 / 8)],
+				&src[i * (2 * 32 * 32 / 8) + y * (2 * 32 / 8) + (4 * 8 / 8) + (16 * 2 * 32 / 8)],
+				4);
 		}
 
 	if (decode_sprite(sprite16, &spr16_layout, dst))
@@ -382,41 +364,40 @@ static int decode_sprite32(int region)
 		4,
 		{ 0x000000, 0x000004, 0x200000, 0x200004 },
 		{
-			0*8, 0*8+1, 0*8+2, 0*8+3, 1*8, 1*8+1, 1*8+2, 1*8+3,
-			2*8, 2*8+1, 2*8+2, 2*8+3, 3*8, 3*8+1, 3*8+2, 3*8+3,
-			4*8, 4*8+1, 4*8+2, 4*8+3, 5*8, 5*8+1, 5*8+2, 5*8+3,
-			6*8, 6*8+1, 6*8+2, 6*8+3, 7*8, 7*8+1, 7*8+2, 7*8+3
+			0 * 8, 0 * 8 + 1, 0 * 8 + 2, 0 * 8 + 3, 1 * 8, 1 * 8 + 1, 1 * 8 + 2, 1 * 8 + 3,
+			2 * 8, 2 * 8 + 1, 2 * 8 + 2, 2 * 8 + 3, 3 * 8, 3 * 8 + 1, 3 * 8 + 2, 3 * 8 + 3,
+			4 * 8, 4 * 8 + 1, 4 * 8 + 2, 4 * 8 + 3, 5 * 8, 5 * 8 + 1, 5 * 8 + 2, 5 * 8 + 3,
+			6 * 8, 6 * 8 + 1, 6 * 8 + 2, 6 * 8 + 3, 7 * 8, 7 * 8 + 1, 7 * 8 + 2, 7 * 8 + 3
 		},
 		{
-			 0*2*32,  1*2*32,  2*2*32,  3*2*32,  4*2*32,  5*2*32,  6*2*32,  7*2*32,
-			 8*2*32,  9*2*32, 10*2*32, 11*2*32, 12*2*32, 13*2*32, 14*2*32, 15*2*32,
-			16*2*32, 17*2*32, 18*2*32, 19*2*32, 20*2*32, 21*2*32, 22*2*32, 23*2*32,
-			24*2*32, 25*2*32, 26*2*32, 27*2*32, 28*2*32, 29*2*32, 30*2*32, 31*2*32
+			0 * 2 * 32, 1 * 2 * 32, 2 * 2 * 32, 3 * 2 * 32, 4 * 2 * 32, 5 * 2 * 32, 6 * 2 * 32, 7 * 2 * 32,
+			8 * 2 * 32, 9 * 2 * 32, 10 * 2 * 32, 11 * 2 * 32, 12 * 2 * 32, 13 * 2 * 32, 14 * 2 * 32, 15 * 2 * 32,
+			16 * 2 * 32, 17 * 2 * 32, 18 * 2 * 32, 19 * 2 * 32, 20 * 2 * 32, 21 * 2 * 32, 22 * 2 * 32, 23 * 2 * 32,
+			24 * 2 * 32, 25 * 2 * 32, 26 * 2 * 32, 27 * 2 * 32, 28 * 2 * 32, 29 * 2 * 32, 30 * 2 * 32, 31 * 2 * 32
 		},
-		2*32*32
+		2 * 32 * 32
 	};
 
-	UINT8 *src = memory_region(region);
+	UINT8* src = memory_region(region);
 	int len = memory_region_length(region);
 	int total = spr32_layout.total;
 	int size = spr32_layout.charincrement / 8;
-	UINT8 *dst;
+	UINT8* dst;
 	int i;
 
-	dst = (UINT8 *)malloc(len);
+	dst = (UINT8*)malloc(len);
 	if (!src || !dst)
 		return 1;
 
 	memset(dst, 0, len);
 
-	for (i = 0; i < total; i++)
-	{
+	for (i = 0; i < total; i++) {
 		int code;
 
 		code = (i & 0x07f) | ((i & 0x180) << 1) | 0x80;
 		code &= ~((i & 0x200) >> 2);
 
-		memcpy(&dst[size * (i + 0)],     &src[size * (code + 0)],     size);
+		memcpy(&dst[size * (i + 0)], &src[size * (code + 0)], size);
 		memcpy(&dst[size * (i + total)], &src[size * (code + total)], size);
 	}
 
@@ -435,7 +416,7 @@ static void mark_all_tiles_dirty(void)
 	tilemap_mark_all_tiles_dirty(bg2_tilemap);
 }
 
-VIDEO_START( tceptor )
+VIDEO_START(tceptor)
 {
 	int gfx_index;
 
@@ -472,7 +453,7 @@ VIDEO_START( tceptor )
 	if (!tx_tilemap)
 		return 1;
 
-	tilemap_set_scrollx(tx_tilemap, 0, -2*8);
+	tilemap_set_scrollx(tx_tilemap, 0, -2 * 8);
 	tilemap_set_scrolly(tx_tilemap, 0, 0);
 	tilemap_set_transparent_pen(tx_tilemap, 7);
 
@@ -494,7 +475,6 @@ VIDEO_START( tceptor )
 	return 0;
 }
 
-
 /**
  * Sprite data format
  *
@@ -515,21 +495,19 @@ VIDEO_START( tceptor )
  * Z: zoom x
  * z: zoom y
  */
-static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int sprite_priority)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int sprite_priority)
 {
-	UINT16 *mem1 = &tceptor_sprite_ram[0x000/2];
-	UINT16 *mem2 = &tceptor_sprite_ram[0x100/2];
+	UINT16* mem1 = &tceptor_sprite_ram[0x000 / 2];
+	UINT16* mem2 = &tceptor_sprite_ram[0x100 / 2];
 	int need_mask = 0;
 	int i;
 
-	for (i = 0; i < 0x100; i += 2)
-	{
+	for (i = 0; i < 0x100; i += 2) {
 		int scalex = (mem1[1 + i] & 0xfc00) << 1;
 		int scaley = (mem1[0 + i] & 0xfc00) << 1;
 		int pri = 7 - ((mem1[1 + i] & 0x3c0) >> 6);
 
-		if (pri == sprite_priority && scalex && scaley)
-		{
+		if (pri == sprite_priority && scalex && scaley) {
 			int x = mem2[1 + i] & 0x3ff;
 			int y = 512 - (mem2[0 + i] & 0x3ff);
 			int flipx = mem2[0 + i] & 0x4000;
@@ -538,23 +516,18 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int spr
 			int gfx;
 			int code;
 
-			if (mem2[0 + i] & 0x2000)
-			{
+			if (mem2[0 + i] & 0x2000) {
 				gfx = sprite32;
 				code = mem1[0 + i] & 0x3ff;
 
-			}
-			else
-			{
+			} else {
 				gfx = sprite16;
 				code = mem1[0 + i] & 0x1ff;
 				scaley *= 2;
 			}
 
-			if (is_mask_spr[color])
-			{
-				if (!need_mask)
-				{
+			if (is_mask_spr[color]) {
+				if (!need_mask) {
 					/* backup previous bitmap */
 					copybitmap(temp_bitmap, bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_NONE, 0);
 				}
@@ -570,27 +543,25 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int spr
 			y -= 78;
 
 			drawgfxzoom(bitmap,
-			            Machine->gfx[gfx],
-			            code,
-			            color,
-			            flipx, flipy,
-			            x, y,
-			            cliprect,
-			            TRANSPARENCY_COLOR, SPR_TRANS_COLOR,
-			            scalex,
-			            scaley);
+				Machine->gfx[gfx],
+				code,
+				color,
+				flipx, flipy,
+				x, y,
+				cliprect,
+				TRANSPARENCY_COLOR, SPR_TRANS_COLOR,
+				scalex,
+				scaley);
 		}
 	}
 
 	/* if SPR_MASK_COLOR pen is used, restore pixels from previous bitmap */
-	if (need_mask)
-	{
+	if (need_mask) {
 		int x, y;
 
 		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 			for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-				if (read_pixel(bitmap, x, y) == SPR_MASK_COLOR)
-				{
+				if (read_pixel(bitmap, x, y) == SPR_MASK_COLOR) {
 					int color = read_pixel(temp_bitmap, x, y);
 
 					/* restore pixel */
@@ -599,12 +570,11 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int spr
 	}
 }
 
-
-VIDEO_UPDATE( tceptor )
+VIDEO_UPDATE(tceptor)
 {
 	rectangle rect;
 	int pri;
-	int bg_center = 144 - ((((bg1_scroll_x + bg2_scroll_x ) & 0x1ff) - 288) / 2);
+	int bg_center = 144 - ((((bg1_scroll_x + bg2_scroll_x) & 0x1ff) - 288) / 2);
 
 	/* left background */
 	rect = *cliprect;
@@ -620,8 +590,7 @@ VIDEO_UPDATE( tceptor )
 	tilemap_set_scrolly(bg2_tilemap, 0, bg2_scroll_y + 20); /* 32? */
 	tilemap_draw(bitmap, &rect, bg2_tilemap, 0, 0);
 
-	for (pri = 0; pri < 8; pri++)
-	{
+	for (pri = 0; pri < 8; pri++) {
 		namco_road_draw(bitmap, cliprect, pri * 2);
 		namco_road_draw(bitmap, cliprect, pri * 2 + 1);
 		draw_sprites(bitmap, cliprect, pri);
@@ -629,3 +598,4 @@ VIDEO_UPDATE( tceptor )
 
 	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
 }
+

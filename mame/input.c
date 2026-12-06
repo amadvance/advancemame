@@ -10,143 +10,135 @@
 #include <time.h>
 #include <ctype.h>
 
-
-
-#define MAX_TOKEN_LEN		64
+#define MAX_TOKEN_LEN 64
 
 /* max time between key presses */
-#define RECORD_TIME			(CLOCKS_PER_SEC*2/3)
-
-
+#define RECORD_TIME (CLOCKS_PER_SEC * 2 / 3)
 
 typedef struct _input_code_info input_code_info;
-struct _input_code_info
-{
-	UINT8						analogtype;				/* analog type */
-	INT32						memory;					/* memory */
-	INT32						prev_analog;			/* previous analog value */
-	const os_code_info *		osinfo;					/* pointer to the OS code info */
-	char						token[MAX_TOKEN_LEN];	/* token string */
+struct _input_code_info {
+	UINT8 analogtype; /* analog type */
+	INT32 memory; /* memory */
+	INT32 prev_analog; /* previous analog value */
+	const os_code_info* osinfo; /* pointer to the OS code info */
+	char token[MAX_TOKEN_LEN]; /* token string */
 };
 
+#define STANDARD_CODE_STRING(x) { x, #x },
 
-
-#define STANDARD_CODE_STRING(x)	{ x, #x },
-
-static struct
-{
-	int				code;
-	const char *	codename;
+static struct {
+	int code;
+	const char* codename;
 } standard_code_strings[] =
 {
 	STANDARD_CODE_STRING(KEYCODE_A)
- 	STANDARD_CODE_STRING(KEYCODE_B)
- 	STANDARD_CODE_STRING(KEYCODE_C)
- 	STANDARD_CODE_STRING(KEYCODE_D)
- 	STANDARD_CODE_STRING(KEYCODE_E)
- 	STANDARD_CODE_STRING(KEYCODE_F)
+	STANDARD_CODE_STRING(KEYCODE_B)
+	STANDARD_CODE_STRING(KEYCODE_C)
+	STANDARD_CODE_STRING(KEYCODE_D)
+	STANDARD_CODE_STRING(KEYCODE_E)
+	STANDARD_CODE_STRING(KEYCODE_F)
 	STANDARD_CODE_STRING(KEYCODE_G)
- 	STANDARD_CODE_STRING(KEYCODE_H)
- 	STANDARD_CODE_STRING(KEYCODE_I)
- 	STANDARD_CODE_STRING(KEYCODE_J)
- 	STANDARD_CODE_STRING(KEYCODE_K)
- 	STANDARD_CODE_STRING(KEYCODE_L)
+	STANDARD_CODE_STRING(KEYCODE_H)
+	STANDARD_CODE_STRING(KEYCODE_I)
+	STANDARD_CODE_STRING(KEYCODE_J)
+	STANDARD_CODE_STRING(KEYCODE_K)
+	STANDARD_CODE_STRING(KEYCODE_L)
 	STANDARD_CODE_STRING(KEYCODE_M)
- 	STANDARD_CODE_STRING(KEYCODE_N)
- 	STANDARD_CODE_STRING(KEYCODE_O)
- 	STANDARD_CODE_STRING(KEYCODE_P)
- 	STANDARD_CODE_STRING(KEYCODE_Q)
- 	STANDARD_CODE_STRING(KEYCODE_R)
+	STANDARD_CODE_STRING(KEYCODE_N)
+	STANDARD_CODE_STRING(KEYCODE_O)
+	STANDARD_CODE_STRING(KEYCODE_P)
+	STANDARD_CODE_STRING(KEYCODE_Q)
+	STANDARD_CODE_STRING(KEYCODE_R)
 	STANDARD_CODE_STRING(KEYCODE_S)
- 	STANDARD_CODE_STRING(KEYCODE_T)
- 	STANDARD_CODE_STRING(KEYCODE_U)
- 	STANDARD_CODE_STRING(KEYCODE_V)
- 	STANDARD_CODE_STRING(KEYCODE_W)
- 	STANDARD_CODE_STRING(KEYCODE_X)
+	STANDARD_CODE_STRING(KEYCODE_T)
+	STANDARD_CODE_STRING(KEYCODE_U)
+	STANDARD_CODE_STRING(KEYCODE_V)
+	STANDARD_CODE_STRING(KEYCODE_W)
+	STANDARD_CODE_STRING(KEYCODE_X)
 	STANDARD_CODE_STRING(KEYCODE_Y)
- 	STANDARD_CODE_STRING(KEYCODE_Z)
- 	STANDARD_CODE_STRING(KEYCODE_0)
- 	STANDARD_CODE_STRING(KEYCODE_1)
- 	STANDARD_CODE_STRING(KEYCODE_2)
- 	STANDARD_CODE_STRING(KEYCODE_3)
+	STANDARD_CODE_STRING(KEYCODE_Z)
+	STANDARD_CODE_STRING(KEYCODE_0)
+	STANDARD_CODE_STRING(KEYCODE_1)
+	STANDARD_CODE_STRING(KEYCODE_2)
+	STANDARD_CODE_STRING(KEYCODE_3)
 	STANDARD_CODE_STRING(KEYCODE_4)
- 	STANDARD_CODE_STRING(KEYCODE_5)
- 	STANDARD_CODE_STRING(KEYCODE_6)
- 	STANDARD_CODE_STRING(KEYCODE_7)
- 	STANDARD_CODE_STRING(KEYCODE_8)
- 	STANDARD_CODE_STRING(KEYCODE_9)
+	STANDARD_CODE_STRING(KEYCODE_5)
+	STANDARD_CODE_STRING(KEYCODE_6)
+	STANDARD_CODE_STRING(KEYCODE_7)
+	STANDARD_CODE_STRING(KEYCODE_8)
+	STANDARD_CODE_STRING(KEYCODE_9)
 	STANDARD_CODE_STRING(KEYCODE_F1)
- 	STANDARD_CODE_STRING(KEYCODE_F2)
- 	STANDARD_CODE_STRING(KEYCODE_F3)
- 	STANDARD_CODE_STRING(KEYCODE_F4)
- 	STANDARD_CODE_STRING(KEYCODE_F5)
+	STANDARD_CODE_STRING(KEYCODE_F2)
+	STANDARD_CODE_STRING(KEYCODE_F3)
+	STANDARD_CODE_STRING(KEYCODE_F4)
+	STANDARD_CODE_STRING(KEYCODE_F5)
 	STANDARD_CODE_STRING(KEYCODE_F6)
- 	STANDARD_CODE_STRING(KEYCODE_F7)
- 	STANDARD_CODE_STRING(KEYCODE_F8)
- 	STANDARD_CODE_STRING(KEYCODE_F9)
- 	STANDARD_CODE_STRING(KEYCODE_F10)
+	STANDARD_CODE_STRING(KEYCODE_F7)
+	STANDARD_CODE_STRING(KEYCODE_F8)
+	STANDARD_CODE_STRING(KEYCODE_F9)
+	STANDARD_CODE_STRING(KEYCODE_F10)
 	STANDARD_CODE_STRING(KEYCODE_F11)
- 	STANDARD_CODE_STRING(KEYCODE_F12)
- 	STANDARD_CODE_STRING(KEYCODE_F13)
- 	STANDARD_CODE_STRING(KEYCODE_F14)
- 	STANDARD_CODE_STRING(KEYCODE_F15)
+	STANDARD_CODE_STRING(KEYCODE_F12)
+	STANDARD_CODE_STRING(KEYCODE_F13)
+	STANDARD_CODE_STRING(KEYCODE_F14)
+	STANDARD_CODE_STRING(KEYCODE_F15)
 	STANDARD_CODE_STRING(KEYCODE_ESC)
- 	STANDARD_CODE_STRING(KEYCODE_TILDE)
- 	STANDARD_CODE_STRING(KEYCODE_MINUS)
- 	STANDARD_CODE_STRING(KEYCODE_EQUALS)
- 	STANDARD_CODE_STRING(KEYCODE_BACKSPACE)
+	STANDARD_CODE_STRING(KEYCODE_TILDE)
+	STANDARD_CODE_STRING(KEYCODE_MINUS)
+	STANDARD_CODE_STRING(KEYCODE_EQUALS)
+	STANDARD_CODE_STRING(KEYCODE_BACKSPACE)
 	STANDARD_CODE_STRING(KEYCODE_TAB)
- 	STANDARD_CODE_STRING(KEYCODE_OPENBRACE)
- 	STANDARD_CODE_STRING(KEYCODE_CLOSEBRACE)
- 	STANDARD_CODE_STRING(KEYCODE_ENTER)
- 	STANDARD_CODE_STRING(KEYCODE_COLON)
+	STANDARD_CODE_STRING(KEYCODE_OPENBRACE)
+	STANDARD_CODE_STRING(KEYCODE_CLOSEBRACE)
+	STANDARD_CODE_STRING(KEYCODE_ENTER)
+	STANDARD_CODE_STRING(KEYCODE_COLON)
 	STANDARD_CODE_STRING(KEYCODE_QUOTE)
- 	STANDARD_CODE_STRING(KEYCODE_BACKSLASH)
- 	STANDARD_CODE_STRING(KEYCODE_BACKSLASH2)
- 	STANDARD_CODE_STRING(KEYCODE_COMMA)
- 	STANDARD_CODE_STRING(KEYCODE_STOP)
+	STANDARD_CODE_STRING(KEYCODE_BACKSLASH)
+	STANDARD_CODE_STRING(KEYCODE_BACKSLASH2)
+	STANDARD_CODE_STRING(KEYCODE_COMMA)
+	STANDARD_CODE_STRING(KEYCODE_STOP)
 	STANDARD_CODE_STRING(KEYCODE_SLASH)
- 	STANDARD_CODE_STRING(KEYCODE_SPACE)
- 	STANDARD_CODE_STRING(KEYCODE_INSERT)
- 	STANDARD_CODE_STRING(KEYCODE_DEL)
+	STANDARD_CODE_STRING(KEYCODE_SPACE)
+	STANDARD_CODE_STRING(KEYCODE_INSERT)
+	STANDARD_CODE_STRING(KEYCODE_DEL)
 	STANDARD_CODE_STRING(KEYCODE_HOME)
- 	STANDARD_CODE_STRING(KEYCODE_END)
- 	STANDARD_CODE_STRING(KEYCODE_PGUP)
- 	STANDARD_CODE_STRING(KEYCODE_PGDN)
+	STANDARD_CODE_STRING(KEYCODE_END)
+	STANDARD_CODE_STRING(KEYCODE_PGUP)
+	STANDARD_CODE_STRING(KEYCODE_PGDN)
 	STANDARD_CODE_STRING(KEYCODE_LEFT)
 	STANDARD_CODE_STRING(KEYCODE_RIGHT)
- 	STANDARD_CODE_STRING(KEYCODE_UP)
- 	STANDARD_CODE_STRING(KEYCODE_DOWN)
+	STANDARD_CODE_STRING(KEYCODE_UP)
+	STANDARD_CODE_STRING(KEYCODE_DOWN)
 	STANDARD_CODE_STRING(KEYCODE_0_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_1_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_2_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_3_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_4_PAD)
+	STANDARD_CODE_STRING(KEYCODE_1_PAD)
+	STANDARD_CODE_STRING(KEYCODE_2_PAD)
+	STANDARD_CODE_STRING(KEYCODE_3_PAD)
+	STANDARD_CODE_STRING(KEYCODE_4_PAD)
 	STANDARD_CODE_STRING(KEYCODE_5_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_6_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_7_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_8_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_9_PAD)
+	STANDARD_CODE_STRING(KEYCODE_6_PAD)
+	STANDARD_CODE_STRING(KEYCODE_7_PAD)
+	STANDARD_CODE_STRING(KEYCODE_8_PAD)
+	STANDARD_CODE_STRING(KEYCODE_9_PAD)
 	STANDARD_CODE_STRING(KEYCODE_SLASH_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_ASTERISK)
- 	STANDARD_CODE_STRING(KEYCODE_MINUS_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_PLUS_PAD)
+	STANDARD_CODE_STRING(KEYCODE_ASTERISK)
+	STANDARD_CODE_STRING(KEYCODE_MINUS_PAD)
+	STANDARD_CODE_STRING(KEYCODE_PLUS_PAD)
 	STANDARD_CODE_STRING(KEYCODE_DEL_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_ENTER_PAD)
- 	STANDARD_CODE_STRING(KEYCODE_PRTSCR)
- 	STANDARD_CODE_STRING(KEYCODE_PAUSE)
+	STANDARD_CODE_STRING(KEYCODE_ENTER_PAD)
+	STANDARD_CODE_STRING(KEYCODE_PRTSCR)
+	STANDARD_CODE_STRING(KEYCODE_PAUSE)
 	STANDARD_CODE_STRING(KEYCODE_LSHIFT)
- 	STANDARD_CODE_STRING(KEYCODE_RSHIFT)
- 	STANDARD_CODE_STRING(KEYCODE_LCONTROL)
- 	STANDARD_CODE_STRING(KEYCODE_RCONTROL)
+	STANDARD_CODE_STRING(KEYCODE_RSHIFT)
+	STANDARD_CODE_STRING(KEYCODE_LCONTROL)
+	STANDARD_CODE_STRING(KEYCODE_RCONTROL)
 	STANDARD_CODE_STRING(KEYCODE_LALT)
- 	STANDARD_CODE_STRING(KEYCODE_RALT)
- 	STANDARD_CODE_STRING(KEYCODE_SCRLOCK)
- 	STANDARD_CODE_STRING(KEYCODE_NUMLOCK)
- 	STANDARD_CODE_STRING(KEYCODE_CAPSLOCK)
+	STANDARD_CODE_STRING(KEYCODE_RALT)
+	STANDARD_CODE_STRING(KEYCODE_SCRLOCK)
+	STANDARD_CODE_STRING(KEYCODE_NUMLOCK)
+	STANDARD_CODE_STRING(KEYCODE_CAPSLOCK)
 	STANDARD_CODE_STRING(KEYCODE_LWIN)
- 	STANDARD_CODE_STRING(KEYCODE_RWIN)
- 	STANDARD_CODE_STRING(KEYCODE_MENU)
+	STANDARD_CODE_STRING(KEYCODE_RWIN)
+	STANDARD_CODE_STRING(KEYCODE_MENU)
 
 	STANDARD_CODE_STRING(JOYCODE_1_LEFT)
 	STANDARD_CODE_STRING(JOYCODE_1_RIGHT)
@@ -168,8 +160,8 @@ static struct
 	STANDARD_CODE_STRING(JOYCODE_1_BUTTON14)
 	STANDARD_CODE_STRING(JOYCODE_1_BUTTON15)
 	STANDARD_CODE_STRING(JOYCODE_1_BUTTON16)
- 	STANDARD_CODE_STRING(JOYCODE_1_START)
- 	STANDARD_CODE_STRING(JOYCODE_1_SELECT)
+	STANDARD_CODE_STRING(JOYCODE_1_START)
+	STANDARD_CODE_STRING(JOYCODE_1_SELECT)
 	STANDARD_CODE_STRING(JOYCODE_2_LEFT)
 	STANDARD_CODE_STRING(JOYCODE_2_RIGHT)
 	STANDARD_CODE_STRING(JOYCODE_2_UP)
@@ -190,8 +182,8 @@ static struct
 	STANDARD_CODE_STRING(JOYCODE_2_BUTTON14)
 	STANDARD_CODE_STRING(JOYCODE_2_BUTTON15)
 	STANDARD_CODE_STRING(JOYCODE_2_BUTTON16)
- 	STANDARD_CODE_STRING(JOYCODE_2_START)
- 	STANDARD_CODE_STRING(JOYCODE_2_SELECT)
+	STANDARD_CODE_STRING(JOYCODE_2_START)
+	STANDARD_CODE_STRING(JOYCODE_2_SELECT)
 	STANDARD_CODE_STRING(JOYCODE_3_LEFT)
 	STANDARD_CODE_STRING(JOYCODE_3_RIGHT)
 	STANDARD_CODE_STRING(JOYCODE_3_UP)
@@ -212,8 +204,8 @@ static struct
 	STANDARD_CODE_STRING(JOYCODE_3_BUTTON14)
 	STANDARD_CODE_STRING(JOYCODE_3_BUTTON15)
 	STANDARD_CODE_STRING(JOYCODE_3_BUTTON16)
- 	STANDARD_CODE_STRING(JOYCODE_3_START)
- 	STANDARD_CODE_STRING(JOYCODE_3_SELECT)
+	STANDARD_CODE_STRING(JOYCODE_3_START)
+	STANDARD_CODE_STRING(JOYCODE_3_SELECT)
 	STANDARD_CODE_STRING(JOYCODE_4_LEFT)
 	STANDARD_CODE_STRING(JOYCODE_4_RIGHT)
 	STANDARD_CODE_STRING(JOYCODE_4_UP)
@@ -234,8 +226,8 @@ static struct
 	STANDARD_CODE_STRING(JOYCODE_4_BUTTON14)
 	STANDARD_CODE_STRING(JOYCODE_4_BUTTON15)
 	STANDARD_CODE_STRING(JOYCODE_4_BUTTON16)
- 	STANDARD_CODE_STRING(JOYCODE_4_START)
- 	STANDARD_CODE_STRING(JOYCODE_4_SELECT)
+	STANDARD_CODE_STRING(JOYCODE_4_START)
+	STANDARD_CODE_STRING(JOYCODE_4_SELECT)
 	STANDARD_CODE_STRING(JOYCODE_5_LEFT)
 	STANDARD_CODE_STRING(JOYCODE_5_RIGHT)
 	STANDARD_CODE_STRING(JOYCODE_5_UP)
@@ -256,8 +248,8 @@ static struct
 	STANDARD_CODE_STRING(JOYCODE_5_BUTTON14)
 	STANDARD_CODE_STRING(JOYCODE_5_BUTTON15)
 	STANDARD_CODE_STRING(JOYCODE_5_BUTTON16)
- 	STANDARD_CODE_STRING(JOYCODE_5_START)
- 	STANDARD_CODE_STRING(JOYCODE_5_SELECT)
+	STANDARD_CODE_STRING(JOYCODE_5_START)
+	STANDARD_CODE_STRING(JOYCODE_5_SELECT)
 	STANDARD_CODE_STRING(JOYCODE_6_LEFT)
 	STANDARD_CODE_STRING(JOYCODE_6_RIGHT)
 	STANDARD_CODE_STRING(JOYCODE_6_UP)
@@ -278,8 +270,8 @@ static struct
 	STANDARD_CODE_STRING(JOYCODE_6_BUTTON14)
 	STANDARD_CODE_STRING(JOYCODE_6_BUTTON15)
 	STANDARD_CODE_STRING(JOYCODE_6_BUTTON16)
- 	STANDARD_CODE_STRING(JOYCODE_6_START)
- 	STANDARD_CODE_STRING(JOYCODE_6_SELECT)
+	STANDARD_CODE_STRING(JOYCODE_6_START)
+	STANDARD_CODE_STRING(JOYCODE_6_SELECT)
 	STANDARD_CODE_STRING(JOYCODE_7_LEFT)
 	STANDARD_CODE_STRING(JOYCODE_7_RIGHT)
 	STANDARD_CODE_STRING(JOYCODE_7_UP)
@@ -300,8 +292,8 @@ static struct
 	STANDARD_CODE_STRING(JOYCODE_7_BUTTON14)
 	STANDARD_CODE_STRING(JOYCODE_7_BUTTON15)
 	STANDARD_CODE_STRING(JOYCODE_7_BUTTON16)
- 	STANDARD_CODE_STRING(JOYCODE_7_START)
- 	STANDARD_CODE_STRING(JOYCODE_7_SELECT)
+	STANDARD_CODE_STRING(JOYCODE_7_START)
+	STANDARD_CODE_STRING(JOYCODE_7_SELECT)
 	STANDARD_CODE_STRING(JOYCODE_8_LEFT)
 	STANDARD_CODE_STRING(JOYCODE_8_RIGHT)
 	STANDARD_CODE_STRING(JOYCODE_8_UP)
@@ -322,8 +314,8 @@ static struct
 	STANDARD_CODE_STRING(JOYCODE_8_BUTTON14)
 	STANDARD_CODE_STRING(JOYCODE_8_BUTTON15)
 	STANDARD_CODE_STRING(JOYCODE_8_BUTTON16)
- 	STANDARD_CODE_STRING(JOYCODE_8_START)
- 	STANDARD_CODE_STRING(JOYCODE_8_SELECT)
+	STANDARD_CODE_STRING(JOYCODE_8_START)
+	STANDARD_CODE_STRING(JOYCODE_8_SELECT)
 
 	STANDARD_CODE_STRING(MOUSECODE_1_BUTTON1)
 	STANDARD_CODE_STRING(MOUSECODE_1_BUTTON2)
@@ -465,21 +457,16 @@ static struct
 	STANDARD_CODE_STRING(GUNCODE_8_ANALOG_Y)
 };
 
-
-
 #define ANALOG_TYPE(code) (((code) < code_count) ? code_map[code].analogtype : ANALOG_TYPE_NONE)
 
-
-
-static input_code_info *code_map;
+static input_code_info* code_map;
 static input_code code_count;
 
 /* Static information used in key/joy recording */
-static input_code record_seq[SEQ_MAX];			/* buffer for key recording */
-static int record_count;						/* number of key/joy press recorded */
-static clock_t record_last;						/* time of last key/joy press */
-static UINT8 record_analog;						/* are we recording an analog sequence? */
-
+static input_code record_seq[SEQ_MAX]; /* buffer for key recording */
+static int record_count; /* number of key/joy press recorded */
+static clock_t record_last; /* time of last key/joy press */
+static UINT8 record_analog; /* are we recording an analog sequence? */
 
 os_code code_to_oscode(input_code code)
 {
@@ -493,7 +480,7 @@ input_code oscode_to_code(os_code oscode)
 {
 	unsigned i;
 
-	for(i=0;i<code_count;++i) {
+	for (i = 0; i < code_count; ++i) {
 		if (code_map[i].osinfo != NULL && code_map[i].osinfo->oscode == oscode) {
 			break;
 		}
@@ -505,11 +492,10 @@ input_code oscode_to_code(os_code oscode)
 	return i;
 }
 
-
 int code_init(void)
 {
-	const os_code_info *codelist = osd_get_code_list();
-	const os_code_info *info;
+	const os_code_info* codelist = osd_get_code_list();
+	const os_code_info* info;
 	input_code codenum;
 	int extras;
 
@@ -517,22 +503,19 @@ int code_init(void)
 	extras = 0;
 	for (info = codelist; info->name != NULL; info++)
 		if (info->inputcode == CODE_OTHER_DIGITAL || info->inputcode == CODE_OTHER_ANALOG_ABSOLUTE ||
-			info->inputcode == CODE_OTHER_ANALOG_RELATIVE || info->inputcode >= __code_max)
-		{
+			info->inputcode == CODE_OTHER_ANALOG_RELATIVE || info->inputcode >= __code_max) {
 			extras++;
 		}
 
 	/* allocate the table */
-	code_map = (input_code_info *)auto_malloc((__code_max + extras) * sizeof(code_map[0]));
+	code_map = (input_code_info*)auto_malloc((__code_max + extras) * sizeof(code_map[0]));
 	memset(code_map, 0, (__code_max + extras) * sizeof(code_map[0]));
 
 	/* now go through and match up the OS codes to the standard codes */
 	code_count = __code_max;
-	for (info = codelist; info->name != NULL; info++)
-	{
+	for (info = codelist; info->name != NULL; info++) {
 		if (info->inputcode == CODE_OTHER_DIGITAL || info->inputcode == CODE_OTHER_ANALOG_ABSOLUTE ||
-			info->inputcode == CODE_OTHER_ANALOG_RELATIVE || info->inputcode >= __code_max)
-		{
+			info->inputcode == CODE_OTHER_ANALOG_RELATIVE || info->inputcode >= __code_max) {
 			if (info->inputcode == CODE_OTHER_ANALOG_ABSOLUTE)
 				code_map[code_count].analogtype = ANALOG_TYPE_ABSOLUTE;
 			else if (info->inputcode == CODE_OTHER_ANALOG_RELATIVE)
@@ -540,9 +523,7 @@ int code_init(void)
 			else
 				code_map[code_count].analogtype = ANALOG_TYPE_NONE;
 			code_map[code_count++].osinfo = info;
-		}
-		else
-		{
+		} else {
 			if (info->inputcode >= __code_absolute_analog_start && info->inputcode <= __code_absolute_analog_end)
 				code_map[info->inputcode].analogtype = ANALOG_TYPE_ABSOLUTE;
 			else if (info->inputcode >= __code_relative_analog_start && info->inputcode <= __code_relative_analog_end)
@@ -554,8 +535,7 @@ int code_init(void)
 	}
 
 	/* finally, go through and make tokens for all the codes */
-	for (codenum = 0; codenum < code_count; codenum++)
-	{
+	for (codenum = 0; codenum < code_count; codenum++) {
 		int nameindex;
 
 		/* look up the name in the standard table if we can */
@@ -565,16 +545,14 @@ int code_init(void)
 					strncpy(code_map[codenum].token, standard_code_strings[nameindex].codename, sizeof(code_map[codenum].token) - 1);
 
 		/* otherwise, make one out of the OSD name */
-		if (code_map[codenum].token[0] == 0 && code_map[codenum].osinfo != NULL && code_map[codenum].osinfo->name != NULL)
-		{
+		if (code_map[codenum].token[0] == 0 && code_map[codenum].osinfo != NULL && code_map[codenum].osinfo->name != NULL) {
 			int charindex;
 
 			/* copy the user-friendly string */
 			strncpy(code_map[codenum].token, code_map[codenum].osinfo->name, sizeof(code_map[codenum].token) - 1);
 
 			/* replace spaces with underscores and convert to uppercase */
-			for (charindex = 0; code_map[codenum].token[charindex] != 0; charindex++)
-			{
+			for (charindex = 0; code_map[codenum].token[charindex] != 0; charindex++) {
 				if (code_map[codenum].token[charindex] == ' ')
 					code_map[codenum].token[charindex] = '_';
 				else
@@ -584,8 +562,6 @@ int code_init(void)
 	}
 	return 0;
 }
-
-
 
 /**
  * Return the analog value of a code.
@@ -600,8 +576,6 @@ INT32 code_analog_value(input_code code)
 	profiler_mark(PROFILER_END);
 	return value;
 }
-
-
 
 /**
  * Is a code currently pressed?
@@ -619,8 +593,6 @@ int code_pressed(input_code code)
 	return pressed;
 }
 
-
-
 /**
  * Is a code currently pressed?
  * (Returns 1 only once for each
@@ -636,8 +608,7 @@ int code_pressed_memory(input_code code)
 		pressed = (osd_get_code_value(code_map[code].osinfo->oscode) != 0);
 
 	/* if so, handle it specially */
-	if (pressed)
-	{
+	if (pressed) {
 		/* if this is the first press, leave pressed = 1 */
 		if (code_map[code].memory == 0)
 			code_map[code].memory = 1;
@@ -646,7 +617,6 @@ int code_pressed_memory(input_code code)
 		else
 			pressed = 0;
 	}
-
 	/* if we're not pressed, reset the memory field */
 	else
 		code_map[code].memory = 0;
@@ -654,8 +624,6 @@ int code_pressed_memory(input_code code)
 	profiler_mark(PROFILER_END);
 	return pressed;
 }
-
-
 
 /**
  * Is a code currently pressed?
@@ -675,28 +643,22 @@ int code_pressed_memory_repeat(input_code code, int speed)
 		pressed = (osd_get_code_value(code_map[code].osinfo->oscode) != 0);
 
 	/* if so, handle it specially */
-	if (pressed)
-	{
+	if (pressed) {
 		/* if this is the first press, set a 3x delay and leave pressed = 1 */
-		if (code_map[code].memory == 0)
-		{
+		if (code_map[code].memory == 0) {
 			code_map[code].memory = 1;
 			keydelay = 3;
 			counter = 0;
 		}
-
 		/* if this is an autorepeat case, set a 1x delay and leave pressed = 1 */
-		else if (++counter > keydelay * speed * Machine->refresh_rate / 60)
-		{
+		else if (++counter > keydelay * speed * Machine->refresh_rate / 60) {
 			keydelay = 1;
 			counter = 0;
 		}
-
 		/* otherwise, reset pressed = 0 */
 		else
 			pressed = 0;
 	}
-
 	/* if we're not pressed, reset the memory field */
 	else
 		code_map[code].memory = 0;
@@ -704,8 +666,6 @@ int code_pressed_memory_repeat(input_code code, int speed)
 	profiler_mark(PROFILER_END);
 	return pressed;
 }
-
-
 
 /**
  * Is a code currently pressed?
@@ -724,12 +684,10 @@ static int code_pressed_not_memorized(input_code code)
 		pressed = (osd_get_code_value(code_map[code].osinfo->oscode) != 0);
 
 	/* if so, handle it specially */
-	if (pressed)
-	{
+	if (pressed) {
 		if (code_map[code].memory != 0)
 			pressed = 0;
 	}
-
 	/* if we're not pressed, reset the memory field */
 	else
 		code_map[code].memory = 0;
@@ -737,8 +695,6 @@ static int code_pressed_not_memorized(input_code code)
 	profiler_mark(PROFILER_END);
 	return pressed;
 }
-
-
 
 /**
  * Return the input code if any
@@ -760,8 +716,6 @@ input_code code_read_async(void)
 	return (code == code_count) ? CODE_NONE : code;
 }
 
-
-
 /**
  * Code utilities.
  */
@@ -770,27 +724,24 @@ int code_analog_type(input_code code)
 	return ANALOG_TYPE(code);
 }
 
-
-const char *code_name(input_code code)
+const char* code_name(input_code code)
 {
 	/* in-range codes just return either the OSD name or the standard name */
 	if (code < code_count && code_map[code].osinfo)
 		return code_map[code].osinfo->name;
 
 	/* a few special other codes */
-	switch (code)
-	{
-		case CODE_NONE : return DEF_STR( None );
-		case CODE_NOT : return "not";
-		case CODE_OR : return "or";
+	switch (code) {
+	case CODE_NONE : return DEF_STR(None);
+	case CODE_NOT : return "not";
+	case CODE_OR : return "or";
 	}
 
 	/* everything else is n/a */
 	return "n/a";
 }
 
-
-input_code token_to_code(const char *token)
+input_code token_to_code(const char* token)
 {
 	input_code code;
 
@@ -812,23 +763,20 @@ input_code token_to_code(const char *token)
 	return CODE_NONE;
 }
 
-
-void code_to_token(input_code code, char *token)
+void code_to_token(input_code code, char* token)
 {
 	/* first look in the table if we can */
-	if (code < code_count)
-	{
+	if (code < code_count) {
 		strcpy(token, code_map[code].token);
 		return;
 	}
 
 	/* some extra names */
-	switch (code)
-	{
-		case CODE_OR:		strcpy(token, "OR");		return;
-		case CODE_NOT:		strcpy(token, "NOT");		return;
-		case CODE_NONE:		strcpy(token, "NONE");		return;
-		case CODE_DEFAULT:	strcpy(token, "DEFAULT");	return;
+	switch (code) {
+	case CODE_OR :           strcpy(token, "OR"); return;
+	case CODE_NOT :          strcpy(token, "NOT"); return;
+	case CODE_NONE :         strcpy(token, "NONE"); return;
+	case CODE_DEFAULT :      strcpy(token, "DEFAULT"); return;
 	}
 
 	/* return an empty token */
@@ -836,20 +784,17 @@ void code_to_token(input_code code, char *token)
 	return;
 }
 
-
-
 /**
  * Sequence setting helpers.
  */
-void seq_set_0(input_seq *seq)
+void seq_set_0(input_seq* seq)
 {
 	int codenum;
 	for (codenum = 0; codenum < SEQ_MAX; codenum++)
 		seq->code[codenum] = CODE_NONE;
 }
 
-
-void seq_set_1(input_seq *seq, input_code code)
+void seq_set_1(input_seq* seq, input_code code)
 {
 	int codenum;
 	seq->code[0] = code;
@@ -857,8 +802,7 @@ void seq_set_1(input_seq *seq, input_code code)
 		seq->code[codenum] = CODE_NONE;
 }
 
-
-void seq_set_2(input_seq *seq, input_code code1, input_code code2)
+void seq_set_2(input_seq* seq, input_code code1, input_code code2)
 {
 	int codenum;
 	seq->code[0] = code1;
@@ -867,8 +811,7 @@ void seq_set_2(input_seq *seq, input_code code1, input_code code2)
 		seq->code[codenum] = CODE_NONE;
 }
 
-
-void seq_set_3(input_seq *seq, input_code code1, input_code code2, input_code code3)
+void seq_set_3(input_seq* seq, input_code code1, input_code code2, input_code code3)
 {
 	int codenum;
 	seq->code[0] = code1;
@@ -878,8 +821,7 @@ void seq_set_3(input_seq *seq, input_code code1, input_code code2, input_code co
 		seq->code[codenum] = CODE_NONE;
 }
 
-
-void seq_set_4(input_seq *seq, input_code code1, input_code code2, input_code code3, input_code code4)
+void seq_set_4(input_seq* seq, input_code code1, input_code code2, input_code code3, input_code code4)
 {
 	int codenum;
 	seq->code[0] = code1;
@@ -890,8 +832,7 @@ void seq_set_4(input_seq *seq, input_code code1, input_code code2, input_code co
 		seq->code[codenum] = CODE_NONE;
 }
 
-
-void seq_set_5(input_seq *seq, input_code code1, input_code code2, input_code code3, input_code code4, input_code code5)
+void seq_set_5(input_seq* seq, input_code code1, input_code code2, input_code code3, input_code code4, input_code code5)
 {
 	int codenum;
 	seq->code[0] = code1;
@@ -903,18 +844,15 @@ void seq_set_5(input_seq *seq, input_code code1, input_code code2, input_code co
 		seq->code[codenum] = CODE_NONE;
 }
 
-
-
 /**
  * Copy and compare helpers.
  */
-void seq_copy(input_seq *seqdst, const input_seq *seqsrc)
+void seq_copy(input_seq* seqdst, const input_seq* seqsrc)
 {
 	*seqdst = *seqsrc;
 }
 
-
-int seq_cmp(const input_seq *seqa, const input_seq *seqb)
+int seq_cmp(const input_seq* seqa, const input_seq* seqb)
 {
 	int codenum;
 	for (codenum = 0; codenum < SEQ_MAX; codenum++)
@@ -923,9 +861,7 @@ int seq_cmp(const input_seq *seqa, const input_seq *seqb)
 	return 0;
 }
 
-
-
-int seq_pressed(const input_seq *seq)
+int seq_pressed(const input_seq* seq)
 {
 	int codenum;
 	int result = 1;
@@ -933,50 +869,45 @@ int seq_pressed(const input_seq *seq)
 	int count = 0;
 
 	/* iterate over all of the codes */
-	for (codenum = 0; codenum < SEQ_MAX && seq->code[codenum] != CODE_NONE; codenum++)
-	{
+	for (codenum = 0; codenum < SEQ_MAX && seq->code[codenum] != CODE_NONE; codenum++) {
 		input_code code = seq->code[codenum];
 
-		switch (code)
-		{
-			/* OR: if the preceding result was non-zero after processing at least one code, stop there */
-			/* otherwise, reset the state and continue */
-			case CODE_OR:
-				if (result != 0 && count > 0)
-					return 1;
-				result = 1;
-				invert = 0;
-				count = 0;
-				break;
+		switch (code) {
+		/* OR: if the preceding result was non-zero after processing at least one code, stop there */
+		/* otherwise, reset the state and continue */
+		case CODE_OR :
+			if (result != 0 && count > 0)
+				return 1;
+			result = 1;
+			invert = 0;
+			count = 0;
+			break;
 
-			/* NOT set the invert flag */
-			case CODE_NOT:
-				invert = !invert;
-				break;
+		/* NOT set the invert flag */
+		case CODE_NOT :
+			invert = !invert;
+			break;
 
-			/* default: check the code if we are still live; otherwise just keep going */
-			default:
-				if (result)
-				{
-					int pressed = code_pressed_not_memorized(code);
-					if ((pressed != 0) == invert)
-						result = 0;
-					count++;
-				}
-				invert = 0;
-				break;
+		/* default: check the code if we are still live; otherwise just keep going */
+		default :
+			if (result) {
+				int pressed = code_pressed_not_memorized(code);
+				if ((pressed != 0) == invert)
+					result = 0;
+				count++;
+			}
+			invert = 0;
+			break;
 		}
 	}
-	return (result != 0 && count > 0);
+	return result != 0 && count > 0;
 }
-
-
 
 /**
  * Determine the analog value of
  * a sequence.
  */
-INT32 seq_analog_value(const input_seq *seq, int *analogtype)
+INT32 seq_analog_value(const input_seq* seq, int* analogtype)
 {
 	int codenum, type = ANALOG_TYPE_NONE;
 	INT32 result = 0;
@@ -986,65 +917,55 @@ INT32 seq_analog_value(const input_seq *seq, int *analogtype)
 	int changed = 0;
 
 	/* iterate over all of the codes */
-	for (codenum = 0; codenum < SEQ_MAX && seq->code[codenum] != CODE_NONE; codenum++)
-	{
+	for (codenum = 0; codenum < SEQ_MAX && seq->code[codenum] != CODE_NONE; codenum++) {
 		input_code code = seq->code[codenum];
 
-		switch (code)
-		{
-			/* OR: if the preceding enable was non-zero after processing at least one code, stop there */
-			/* otherwise, reset the state and continue */
-			case CODE_OR:
-				if (enable != 0 && count > 0 && (result != 0 || changed))
-				{
-					*analogtype = type;
-					return result;
-				}
-				enable = 1;
-				invert = 0;
-				count = 0;
-				break;
+		switch (code) {
+		/* OR: if the preceding enable was non-zero after processing at least one code, stop there */
+		/* otherwise, reset the state and continue */
+		case CODE_OR :
+			if (enable != 0 && count > 0 && (result != 0 || changed)) {
+				*analogtype = type;
+				return result;
+			}
+			enable = 1;
+			invert = 0;
+			count = 0;
+			break;
 
-			/* NOT set the invert flag */
-			case CODE_NOT:
-				invert = !invert;
-				break;
+		/* NOT set the invert flag */
+		case CODE_NOT :
+			invert = !invert;
+			break;
 
-			/* default: check the code if we are still live; otherwise just keep going */
-			default:
-				if (enable)
-				{
-					/* for analog codes, that becomes the result (only one analog code per OR section) */
-					if (ANALOG_TYPE(code) != ANALOG_TYPE_NONE)
-					{
-						INT32 value = code_analog_value(code);
-						if (value != ANALOG_VALUE_INVALID)
-						{
-							result = value;
-							type = ANALOG_TYPE(code);
-							count++;
-							if (type == ANALOG_TYPE_ABSOLUTE && result != code_map[code].prev_analog)
-							{
-								changed = 1;
-								code_map[code].prev_analog = result;
-							}
+		/* default: check the code if we are still live; otherwise just keep going */
+		default :
+			if (enable) {
+				/* for analog codes, that becomes the result (only one analog code per OR section) */
+				if (ANALOG_TYPE(code) != ANALOG_TYPE_NONE) {
+					INT32 value = code_analog_value(code);
+					if (value != ANALOG_VALUE_INVALID) {
+						result = value;
+						type = ANALOG_TYPE(code);
+						count++;
+						if (type == ANALOG_TYPE_ABSOLUTE && result != code_map[code].prev_analog) {
+							changed = 1;
+							code_map[code].prev_analog = result;
 						}
 					}
-
-					/* for digital codes, update the enable state */
-					else
-					{
-						int pressed = code_pressed_not_memorized(code);
-						if ((pressed != 0) == invert)
-							enable = 0;
-					}
 				}
-				invert = 0;
-				break;
+				/* for digital codes, update the enable state */
+				else {
+					int pressed = code_pressed_not_memorized(code);
+					if ((pressed != 0) == invert)
+						enable = 0;
+				}
+			}
+			invert = 0;
+			break;
 		}
 	}
-	if (enable != 0 && count > 0 && (result != 0 || changed))
-	{
+	if (enable != 0 && count > 0 && (result != 0 || changed)) {
 		*analogtype = type;
 		return result;
 	}
@@ -1052,31 +973,26 @@ INT32 seq_analog_value(const input_seq *seq, int *analogtype)
 	return 0;
 }
 
-
-
 /**
  * Return the friendly name for a
  * sequence
  */
-void seq_name(const input_seq *seq, char *buffer, unsigned max)
+void seq_name(const input_seq* seq, char* buffer, unsigned max)
 {
-	char *dest = buffer;
+	char* dest = buffer;
 	int codenum;
 
-	for (codenum = 0; codenum < SEQ_MAX && seq->code[codenum] != CODE_NONE; codenum++)
-	{
+	for (codenum = 0; codenum < SEQ_MAX && seq->code[codenum] != CODE_NONE; codenum++) {
 		const char* name;
 
 		/* this reduces those pesky "blah or n/a" constructs */
-		if (seq->code[codenum] == CODE_OR && (codenum + 1 >= SEQ_MAX || !strcmp(code_name(seq->code[codenum + 1]), "n/a")))
-		{
+		if (seq->code[codenum] == CODE_OR && (codenum + 1 >= SEQ_MAX || !strcmp(code_name(seq->code[codenum + 1]), "n/a"))) {
 			codenum++;
 			continue;
 		}
 
 		/* append a space if we are not the first code */
-		if (codenum != 0 && 1 + 1 <= max)
-		{
+		if (codenum != 0 && 1 + 1 <= max) {
 			*dest++ = ' ';
 			max -= 1;
 		}
@@ -1087,8 +1003,7 @@ void seq_name(const input_seq *seq, char *buffer, unsigned max)
 			break;
 
 		/* append it */
-		if (strlen(name) + 1 <= max)
-		{
+		if (strlen(name) + 1 <= max) {
 			strcpy(dest, name);
 			dest += strlen(name);
 			max -= strlen(name);
@@ -1097,14 +1012,12 @@ void seq_name(const input_seq *seq, char *buffer, unsigned max)
 
 	/* if we ended up with nothing, say DEF_STR( None ), otherwise NULL-terminate */
 	if (dest == buffer && 4 + 1 <= max)
-		strcpy(dest, DEF_STR( None ));
+		strcpy(dest, DEF_STR(None));
 	else
 		*dest = 0;
 }
 
-
-
-static int is_seq_valid(const input_seq *seq)
+static int is_seq_valid(const input_seq* seq)
 {
 	int last_code_was_operand = 0;
 	int positive_code_count = 0;
@@ -1112,64 +1025,59 @@ static int is_seq_valid(const input_seq *seq)
 	int analog_count = 0;
 	int seqnum;
 
-	for (seqnum = 0; seqnum < SEQ_MAX && seq->code[seqnum] != CODE_NONE; seqnum++)
-	{
+	for (seqnum = 0; seqnum < SEQ_MAX && seq->code[seqnum] != CODE_NONE; seqnum++) {
 		input_code code = seq->code[seqnum];
 
-		switch (code)
-		{
-			case CODE_OR:
-				/* if the last code was't an operand or if there were no positive codes, this is invalid */
-				if (!last_code_was_operand || positive_code_count == 0)
-					return 0;
+		switch (code) {
+		case CODE_OR :
+			/* if the last code was't an operand or if there were no positive codes, this is invalid */
+			if (!last_code_was_operand || positive_code_count == 0)
+				return 0;
 
-				/* reset the state after an OR */
-				pending_not = 0;
-				positive_code_count = 0;
-				last_code_was_operand = 0;
-				analog_count = 0;
-				break;
+			/* reset the state after an OR */
+			pending_not = 0;
+			positive_code_count = 0;
+			last_code_was_operand = 0;
+			analog_count = 0;
+			break;
 
-			case CODE_NOT:
-				/* disallow a double not */
+		case CODE_NOT :
+			/* disallow a double not */
+			if (pending_not)
+				return 0;
+
+			/* note that there is a pending NOT, and that this was not an operand */
+			pending_not = 1;
+			last_code_was_operand = 0;
+			break;
+
+		default :
+			/* if this code wasn't NOT-ed, increment the number of positive codes */
+			if (!pending_not)
+				positive_code_count++;
+
+			/* some special checks for analog codes */
+			if (ANALOG_TYPE(code) != ANALOG_TYPE_NONE) {
+				/* NOT is invalid before an analog code */
 				if (pending_not)
 					return 0;
 
-				/* note that there is a pending NOT, and that this was not an operand */
-				pending_not = 1;
-				last_code_was_operand = 0;
-				break;
+				/* there can only be one per OR section */
+				analog_count++;
+				if (analog_count > 1)
+					return 0;
+			}
 
-			default:
-				/* if this code wasn't NOT-ed, increment the number of positive codes */
-				if (!pending_not)
-					positive_code_count++;
-
-				/* some special checks for analog codes */
-				if (ANALOG_TYPE(code) != ANALOG_TYPE_NONE)
-				{
-					/* NOT is invalid before an analog code */
-					if (pending_not)
-						return 0;
-
-					/* there can only be one per OR section */
-					analog_count++;
-					if (analog_count > 1)
-						return 0;
-				}
-
-				/* clear any pending NOTs and note that this was an operand */
-				pending_not = 0;
-				last_code_was_operand = 1;
-				break;
+			/* clear any pending NOTs and note that this was an operand */
+			pending_not = 0;
+			last_code_was_operand = 1;
+			break;
 		}
 	}
 
 	/* we must end with an operand, and must have at least one positive code */
 	return (positive_code_count > 0) && last_code_was_operand;
 }
-
-
 
 void seq_read_async_start(int analog)
 {
@@ -1182,8 +1090,7 @@ void seq_read_async_start(int analog)
 
 	/* reset code memory, otherwise this memory may interferes with the input memory */
 	/* for analog codes, get the current value so we can look for changes */
-	for (codenum = 0; codenum < code_count; codenum++)
-	{
+	for (codenum = 0; codenum < code_count; codenum++) {
 		if (code_map[codenum].analogtype == ANALOG_TYPE_NONE)
 			code_map[codenum].memory = 1;
 		else
@@ -1191,8 +1098,7 @@ void seq_read_async_start(int analog)
 	}
 }
 
-
-int seq_read_async(input_seq *seq, int first)
+int seq_read_async(input_seq* seq, int first)
 {
 	input_code newcode;
 
@@ -1201,8 +1107,7 @@ int seq_read_async(input_seq *seq, int first)
 		return 1;
 
 	/* if we're at the end, or if the RECORD_TIME has passed, we're done */
-	if (record_count == SEQ_MAX || (record_count > 0 && clock() > record_last + RECORD_TIME))
-	{
+	if (record_count == SEQ_MAX || (record_count > 0 && clock() > record_last + RECORD_TIME)) {
 		int seqnum = 0;
 
 		/* if this isn't the first code, append it to the end */
@@ -1215,8 +1120,7 @@ int seq_read_async(input_seq *seq, int first)
 			seqnum = 0;
 
 		/* insert at the current location */
-		if (seqnum + record_count + (seqnum != 0) <= SEQ_MAX)
-		{
+		if (seqnum + record_count + (seqnum != 0) <= SEQ_MAX) {
 			int recordnum;
 
 			if (seqnum != 0)
@@ -1238,11 +1142,9 @@ int seq_read_async(input_seq *seq, int first)
 	}
 
 	/* digital case: see if we have a new code to process */
-	if (!record_analog)
-	{
+	if (!record_analog) {
 		newcode = code_read_async();
-		if (newcode != CODE_NONE)
-		{
+		if (newcode != CODE_NONE) {
 			/* if code is duplicate negate the code */
 			if (record_count > 0 && newcode == record_seq[record_count - 1])
 				record_seq[record_count - 1] = CODE_NOT;
@@ -1252,18 +1154,14 @@ int seq_read_async(input_seq *seq, int first)
 			record_last = clock();
 		}
 	}
-
 	/* analog case: see if we have an analog change of sufficient amount */
 	/* Absolute > 25% --- Relative > 5% */
-	else
-	{
+	else {
 		/* scan all the analog codes for change */
 		for (newcode = 0; newcode < code_count; newcode++)
-			if (ANALOG_TYPE(newcode) != ANALOG_TYPE_NONE)
-			{
+			if (ANALOG_TYPE(newcode) != ANALOG_TYPE_NONE) {
 				INT32 diff = code_analog_value(newcode);
-				if (diff != ANALOG_VALUE_INVALID)
-				{
+				if (diff != ANALOG_VALUE_INVALID) {
 					if (ANALOG_TYPE(newcode) == ANALOG_TYPE_ABSOLUTE)
 						diff = code_map[newcode].memory - diff;
 					if (diff < 0) diff = -diff;
@@ -1273,8 +1171,7 @@ int seq_read_async(input_seq *seq, int first)
 			}
 
 		/* if we got one, add it to the sequence and force an update next time round */
-		if (newcode != code_count)
-		{
+		if (newcode != code_count) {
 			record_seq[record_count++] = newcode;
 			record_last = clock() - RECORD_TIME;
 		}
@@ -1284,9 +1181,7 @@ int seq_read_async(input_seq *seq, int first)
 	return -1;
 }
 
-
-
-int string_to_seq(const char *string, input_seq *seq)
+int string_to_seq(const char* string, input_seq* seq)
 {
 	char token[MAX_TOKEN_LEN + 1];
 	int tokenpos, seqnum = 0;
@@ -1295,8 +1190,7 @@ int string_to_seq(const char *string, input_seq *seq)
 	seq_set_0(seq);
 
 	/* loop until we're done */
-	while (1)
-	{
+	while (1) {
 		/* trim any leading spaces */
 		while (*string != 0 && isspace(*string))
 			string++;
@@ -1317,8 +1211,7 @@ int string_to_seq(const char *string, input_seq *seq)
 	return seqnum;
 }
 
-
-void seq_to_string(const input_seq *seq, char *string, int maxlen)
+void seq_to_string(const input_seq* seq, char* string, int maxlen)
 {
 	int seqnum;
 
@@ -1326,19 +1219,18 @@ void seq_to_string(const input_seq *seq, char *string, int maxlen)
 	*string = 0;
 
 	/* loop over each code and translate to a string */
-	for (seqnum = 0; seqnum < SEQ_MAX && seq->code[seqnum] != CODE_NONE; seqnum++)
-	{
+	for (seqnum = 0; seqnum < SEQ_MAX && seq->code[seqnum] != CODE_NONE; seqnum++) {
 		char token[MAX_TOKEN_LEN];
 
 		/* get the token */
 		code_to_token(seq->code[seqnum], token);
 
 		/* if we will fit, append the token to the string */
-		if (strlen(string) + strlen(token) + (seqnum != 0) < maxlen)
-		{
+		if (strlen(string) + strlen(token) + (seqnum != 0) < maxlen) {
 			if (seqnum != 0)
 				strcat(string, " ");
 			strcat(string, token);
 		}
 	}
 }
+

@@ -1097,35 +1097,33 @@
  * (it could be easily converted into an iterative one).
  * It's called shuffle because it mimics the shuffling of a deck of cards.
  */
-static void shuffle(UINT16 *buf,int len)
+static void shuffle(UINT16* buf, int len)
 {
 	int i;
 	UINT16 t;
 
 	if (len == 2) return;
 
-	if (len % 4) fatalerror("shuffle() - not modulo 4");   /* must not happen */
+	if (len % 4) fatalerror("shuffle() - not modulo 4"); /* must not happen */
 
 	len /= 2;
 
-	for (i = 0;i < len/2;i++)
-	{
-		t = buf[len/2 + i];
-		buf[len/2 + i] = buf[len + i];
+	for (i = 0; i < len / 2; i++) {
+		t = buf[len / 2 + i];
+		buf[len / 2 + i] = buf[len + i];
 		buf[len + i] = t;
 	}
 
-	shuffle(buf,len);
-	shuffle(buf + len,len);
+	shuffle(buf, len);
+	shuffle(buf + len, len);
 }
-
 
 /**
  * Helper function to join two 16-bit ROMs and form a 32-bit data stream
  */
 void konami_rom_deinterleave_2(int mem_region)
 {
-	shuffle((UINT16 *)memory_region(mem_region),memory_region_length(mem_region)/2);
+	shuffle((UINT16*)memory_region(mem_region), memory_region_length(mem_region) / 2);
 }
 
 /**
@@ -1133,10 +1131,10 @@ void konami_rom_deinterleave_2(int mem_region)
  */
 void konami_rom_deinterleave_2_half(int mem_region)
 {
-	UINT8 *rgn = memory_region(mem_region);
+	UINT8* rgn = memory_region(mem_region);
 
-	shuffle((UINT16 *)rgn,memory_region_length(mem_region)/4);
-	shuffle((UINT16 *)(rgn+memory_region_length(mem_region)/2),memory_region_length(mem_region)/4);
+	shuffle((UINT16*)rgn, memory_region_length(mem_region) / 4);
+	shuffle((UINT16*)(rgn + memory_region_length(mem_region) / 2), memory_region_length(mem_region) / 4);
 }
 
 /**
@@ -1148,42 +1146,34 @@ void konami_rom_deinterleave_4(int mem_region)
 	konami_rom_deinterleave_2(mem_region);
 }
 
-
-
-
-
-
 /*static*/ unsigned char K007121_ctrlram[MAX_K007121][8];
 /*static*/ int K007121_flipscreen[MAX_K007121];
 
-
-void K007121_ctrl_w(int chip,int offset,int data)
+void K007121_ctrl_w(int chip, int offset, int data)
 {
-	switch (offset)
-	{
-		case 6:
+	switch (offset) {
+	case 6 :
 /* palette bank change */
-if ((K007121_ctrlram[chip][offset] & 0x30) != (data & 0x30))
-	tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
-			break;
-		case 7:
-			K007121_flipscreen[chip] = data & 0x08;
-			break;
+		if ((K007121_ctrlram[chip][offset] & 0x30) != (data & 0x30))
+			tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
+		break;
+	case 7 :
+		K007121_flipscreen[chip] = data & 0x08;
+		break;
 	}
 
 	K007121_ctrlram[chip][offset] = data;
 }
 
-WRITE8_HANDLER( K007121_ctrl_0_w )
+WRITE8_HANDLER(K007121_ctrl_0_w)
 {
-	K007121_ctrl_w(0,offset,data);
+	K007121_ctrl_w(0, offset, data);
 }
 
-WRITE8_HANDLER( K007121_ctrl_1_w )
+WRITE8_HANDLER(K007121_ctrl_1_w)
 {
-	K007121_ctrl_w(1,offset,data);
+	K007121_ctrl_w(1, offset, data);
 }
-
 
 /**
  * Sprite Format
@@ -1217,21 +1207,19 @@ WRITE8_HANDLER( K007121_ctrl_1_w )
  * 3 -> 4
  * 4 -> 8
  */
-void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect,
-		const unsigned char *source,int base_color,int global_x_offset,int bank_base,
-		UINT32 pri_mask)
+void K007121_sprites_draw(int chip, mame_bitmap* bitmap, const rectangle* cliprect,
+	const unsigned char* source, int base_color, int global_x_offset, int bank_base,
+	UINT32 pri_mask)
 {
-	const gfx_element *gfx = Machine->gfx[chip];
+	const gfx_element* gfx = Machine->gfx[chip];
 	int flipscreen = K007121_flipscreen[chip];
-	int i,num,inc,offs[5],trans;
-	int is_flakatck = K007121_ctrlram[chip][0x06] & 0x04;	/* WRONG!!!! */
+	int i, num, inc, offs[5], trans;
+	int is_flakatck = K007121_ctrlram[chip][0x06] & 0x04; /* WRONG!!!! */
 
-
-	if (is_flakatck)
-	{
+	if (is_flakatck) {
 		num = 0x40;
 		inc = -0x20;
-		source += 0x3f*0x20;
+		source += 0x3f * 0x20;
 		offs[0] = 0x0e;
 		offs[1] = 0x0f;
 		offs[2] = 0x06;
@@ -1240,9 +1228,7 @@ void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect
 		/* Flak Attack doesn't use a lookup PROM, it maps the color code directly */
 		/* to a palette entry */
 		trans = TRANSPARENCY_PEN;
-	}
-	else	/* all others */
-	{
+	} else { /* all others */
 		num = 0x40; /* Combasc writes 70 sprites to VRAM at peak but the chip only processes the first 64. */
 
 		inc = 5;
@@ -1253,27 +1239,25 @@ void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect
 		offs[4] = 0x04;
 		trans = TRANSPARENCY_COLOR;
 		/* when using priority buffer, draw front to back */
-		if (pri_mask != -1)
-		{
-			source += (num-1)*inc;
+		if (pri_mask != -1) {
+			source += (num - 1) * inc;
 			inc = -inc;
 		}
 	}
 
-	for (i = 0;i < num;i++)
-	{
-		int number = source[offs[0]];				/* sprite number */
-		int sprite_bank = source[offs[1]] & 0x0f;	/* sprite bank */
-		int sx = source[offs[3]];					/* vertical position */
-		int sy = source[offs[2]];					/* horizontal position */
-		int attr = source[offs[4]];				/* attributes */
-		int xflip = source[offs[4]] & 0x10;		/* flip x */
-		int yflip = source[offs[4]] & 0x20;		/* flip y */
+	for (i = 0; i < num; i++) {
+		int number = source[offs[0]]; /* sprite number */
+		int sprite_bank = source[offs[1]] & 0x0f; /* sprite bank */
+		int sx = source[offs[3]]; /* vertical position */
+		int sy = source[offs[2]]; /* horizontal position */
+		int attr = source[offs[4]]; /* attributes */
+		int xflip = source[offs[4]] & 0x10; /* flip x */
+		int yflip = source[offs[4]] & 0x20; /* flip y */
 		int color = base_color + ((source[offs[1]] & 0xf0) >> 4);
-		int width,height;
-		static int x_offset[4] = {0x0,0x1,0x4,0x5};
-		static int y_offset[4] = {0x0,0x2,0x8,0xa};
-		int x,y, ex, ey;
+		int width, height;
+		static int x_offset[4] = { 0x0, 0x1, 0x4, 0x5 };
+		static int y_offset[4] = { 0x0, 0x2, 0x8, 0xa };
+		int x, y, ex, ey;
 
 		if (attr & 0x01) sx -= 256;
 		if (sy >= 240) sy -= 256;
@@ -1282,62 +1266,55 @@ void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect
 		number = number << 2;
 		number += (sprite_bank >> 2) & 3;
 
-		if (!is_flakatck || source[0x00])	/* Flak Attack needs this */
-		{
+		if (!is_flakatck || source[0x00]) { /* Flak Attack needs this */
 			number += bank_base;
 
-			switch( attr&0xe )
-			{
-				case 0x06: width = height = 1; break;
-				case 0x04: width = 1; height = 2; number &= (~2); break;
-				case 0x02: width = 2; height = 1; number &= (~1); break;
-				case 0x00: width = height = 2; number &= (~3); break;
-				case 0x08: width = height = 4; number &= (~3); break;
-				default: width = 1; height = 1;
+			switch (attr & 0xe) {
+			case 0x06 : width = height = 1; break;
+			case 0x04 : width = 1; height = 2; number &= (~2); break;
+			case 0x02 : width = 2; height = 1; number &= (~1); break;
+			case 0x00 : width = height = 2; number &= (~3); break;
+			case 0x08 : width = height = 4; number &= (~3); break;
+			default : width = 1; height = 1;
 			}
 
-			for (y = 0;y < height;y++)
-			{
-				for (x = 0;x < width;x++)
-				{
-					ex = xflip ? (width-1-x) : x;
-					ey = yflip ? (height-1-y) : y;
+			for (y = 0; y < height; y++) {
+				for (x = 0; x < width; x++) {
+					ex = xflip ? (width - 1 - x) : x;
+					ey = yflip ? (height - 1 - y) : y;
 
-					if (flipscreen)
-					{
+					if (flipscreen) {
 						if (pri_mask != -1)
-							pdrawgfx(bitmap,gfx,
+							pdrawgfx(bitmap, gfx,
 								number + x_offset[ex] + y_offset[ey],
 								color,
-								!xflip,!yflip,
-								248-(sx+x*8),248-(sy+y*8),
-								cliprect,trans,0,
+								!xflip, !yflip,
+								248 - (sx + x * 8), 248 - (sy + y * 8),
+								cliprect, trans, 0,
 								pri_mask);
 						else
-							drawgfx(bitmap,gfx,
+							drawgfx(bitmap, gfx,
 								number + x_offset[ex] + y_offset[ey],
 								color,
-								!xflip,!yflip,
-								248-(sx+x*8),248-(sy+y*8),
-								cliprect,trans,0);
-					}
-					else
-					{
+								!xflip, !yflip,
+								248 - (sx + x * 8), 248 - (sy + y * 8),
+								cliprect, trans, 0);
+					} else {
 						if (pri_mask != -1)
-							pdrawgfx(bitmap,gfx,
+							pdrawgfx(bitmap, gfx,
 								number + x_offset[ex] + y_offset[ey],
 								color,
-								xflip,yflip,
-								global_x_offset+sx+x*8,sy+y*8,
-								cliprect,trans,0,
+								xflip, yflip,
+								global_x_offset + sx + x * 8, sy + y * 8,
+								cliprect, trans, 0,
 								pri_mask);
 						else
-							drawgfx(bitmap,gfx,
+							drawgfx(bitmap, gfx,
 								number + x_offset[ex] + y_offset[ey],
 								color,
-								xflip,yflip,
-								global_x_offset+sx+x*8,sy+y*8,
-								cliprect,trans,0);
+								xflip, yflip,
+								global_x_offset + sx + x * 8, sy + y * 8,
+								cliprect, trans, 0);
 					}
 				}
 			}
@@ -1347,19 +1324,17 @@ void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect
 	}
 }
 
-
-
-static unsigned char *K007342_ram,*K007342_scroll_ram;
+static unsigned char* K007342_ram, * K007342_scroll_ram;
 static int K007342_gfxnum;
 static int K007342_int_enabled;
 static int K007342_flipscreen;
 static int K007342_scrollx[2];
 static int K007342_scrolly[2];
-static unsigned char *K007342_videoram_0,*K007342_colorram_0;
-static unsigned char *K007342_videoram_1,*K007342_colorram_1;
+static unsigned char* K007342_videoram_0, * K007342_colorram_0;
+static unsigned char* K007342_videoram_1, * K007342_colorram_1;
 static int K007342_regs[8];
-static void (*K007342_callback)(int tmap, int bank, int *code, int *color);
-static tilemap *K007342_tilemap[2];
+static void (*K007342_callback)(int tmap, int bank, int* code, int* color);
+static tilemap* K007342_tilemap[2];
 
 /**
  * Data format:
@@ -1370,13 +1345,13 @@ static tilemap *K007342_tilemap[2];
  * color RAM     ---x----    flip X
  * color RAM     ----xxxx    depends on external connections (usually color and banking)
  */
-static UINT32 K007342_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 K007342_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	/* logical (col,row) -> memory offset */
 	return (col & 0x1f) + ((row & 0x1f) << 5) + ((col & 0x20) << 5);
 }
 
-INLINE void K007342_get_tile_info(int tile_index,int layer,UINT8 *cram,UINT8 *vram)
+INLINE void K007342_get_tile_info(int tile_index, int layer, UINT8* cram, UINT8* vram)
 {
 	int color, code;
 
@@ -1389,24 +1364,22 @@ INLINE void K007342_get_tile_info(int tile_index,int layer,UINT8 *cram,UINT8 *vr
 	(*K007342_callback)(layer, K007342_regs[1], &code, &color);
 
 	SET_TILE_INFO(
-			K007342_gfxnum,
-			code,
-			color,
-			tile_info.flags);
+		K007342_gfxnum,
+		code,
+		color,
+		tile_info.flags);
 }
 
-static void K007342_get_tile_info0(int tile_index) { K007342_get_tile_info(tile_index,0,K007342_colorram_0,K007342_videoram_0); }
-static void K007342_get_tile_info1(int tile_index) { K007342_get_tile_info(tile_index,1,K007342_colorram_1,K007342_videoram_1); }
+static void K007342_get_tile_info0(int tile_index) { K007342_get_tile_info(tile_index, 0, K007342_colorram_0, K007342_videoram_0); }
+static void K007342_get_tile_info1(int tile_index) { K007342_get_tile_info(tile_index, 1, K007342_colorram_1, K007342_videoram_1); }
 
-
-
-int K007342_vh_start(int gfx_index, void (*callback)(int tmap, int bank, int *code, int *color))
+int K007342_vh_start(int gfx_index, void (*callback)(int tmap, int bank, int* code, int* color))
 {
 	K007342_gfxnum = gfx_index;
 	K007342_callback = callback;
 
-	K007342_tilemap[0] = tilemap_create(K007342_get_tile_info0,K007342_scan,TILEMAP_TRANSPARENT,8,8,64,32);
-	K007342_tilemap[1] = tilemap_create(K007342_get_tile_info1,K007342_scan,TILEMAP_TRANSPARENT,8,8,64,32);
+	K007342_tilemap[0] = tilemap_create(K007342_get_tile_info0, K007342_scan, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
+	K007342_tilemap[1] = tilemap_create(K007342_get_tile_info1, K007342_scan, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 	K007342_ram = auto_malloc(0x2000);
 	K007342_scroll_ram = auto_malloc(0x0200);
@@ -1414,85 +1387,79 @@ int K007342_vh_start(int gfx_index, void (*callback)(int tmap, int bank, int *co
 	if (!K007342_tilemap[0] || !K007342_tilemap[1])
 		return 1;
 
-	memset(K007342_ram,0,0x2000);
+	memset(K007342_ram, 0, 0x2000);
 
 	K007342_colorram_0 = &K007342_ram[0x0000];
 	K007342_colorram_1 = &K007342_ram[0x1000];
 	K007342_videoram_0 = &K007342_ram[0x0800];
 	K007342_videoram_1 = &K007342_ram[0x1800];
 
-	tilemap_set_transparent_pen(K007342_tilemap[0],0);
-	tilemap_set_transparent_pen(K007342_tilemap[1],0);
+	tilemap_set_transparent_pen(K007342_tilemap[0], 0);
+	tilemap_set_transparent_pen(K007342_tilemap[1], 0);
 
 	return 0;
 }
 
-READ8_HANDLER( K007342_r )
+READ8_HANDLER(K007342_r)
 {
 	return K007342_ram[offset];
 }
 
-WRITE8_HANDLER( K007342_w )
+WRITE8_HANDLER(K007342_w)
 {
-	if (offset < 0x1000)
-	{		/* layer 0 */
-		if (K007342_ram[offset] != data)
-		{
+	if (offset < 0x1000) { /* layer 0 */
+		if (K007342_ram[offset] != data) {
 			K007342_ram[offset] = data;
-			tilemap_mark_tile_dirty(K007342_tilemap[0],offset & 0x7ff);
+			tilemap_mark_tile_dirty(K007342_tilemap[0], offset & 0x7ff);
 		}
-	}
-	else
-	{						/* layer 1 */
-		if (K007342_ram[offset] != data)
-		{
+	} else { /* layer 1 */
+		if (K007342_ram[offset] != data) {
 			K007342_ram[offset] = data;
-			tilemap_mark_tile_dirty(K007342_tilemap[1],offset & 0x7ff);
+			tilemap_mark_tile_dirty(K007342_tilemap[1], offset & 0x7ff);
 		}
 	}
 }
 
-READ8_HANDLER( K007342_scroll_r )
+READ8_HANDLER(K007342_scroll_r)
 {
 	return K007342_scroll_ram[offset];
 }
 
-WRITE8_HANDLER( K007342_scroll_w )
+WRITE8_HANDLER(K007342_scroll_w)
 {
 	K007342_scroll_ram[offset] = data;
 }
 
-WRITE8_HANDLER( K007342_vreg_w )
+WRITE8_HANDLER(K007342_vreg_w)
 {
-	switch(offset)
-	{
-		case 0x00:
-			/* bit 1: INT control */
-			K007342_int_enabled = data & 0x02;
-			K007342_flipscreen = data & 0x10;
-			tilemap_set_flip(K007342_tilemap[0],K007342_flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
-			tilemap_set_flip(K007342_tilemap[1],K007342_flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
-			break;
-		case 0x01:  /* used for banking in Rock'n'Rage */
-			if (data != K007342_regs[1])
-				tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
-		case 0x02:
-			K007342_scrollx[0] = (K007342_scrollx[0] & 0xff) | ((data & 0x01) << 8);
-			K007342_scrollx[1] = (K007342_scrollx[1] & 0xff) | ((data & 0x02) << 7);
-			break;
-		case 0x03:  /* scroll x (register 0) */
-			K007342_scrollx[0] = (K007342_scrollx[0] & 0x100) | data;
-			break;
-		case 0x04:  /* scroll y (register 0) */
-			K007342_scrolly[0] = data;
-			break;
-		case 0x05:  /* scroll x (register 1) */
-			K007342_scrollx[1] = (K007342_scrollx[1] & 0x100) | data;
-			break;
-		case 0x06:  /* scroll y (register 1) */
-			K007342_scrolly[1] = data;
-		case 0x07:  /* unused */
-			break;
+	switch (offset) {
+	case 0x00 :
+		/* bit 1: INT control */
+		K007342_int_enabled = data & 0x02;
+		K007342_flipscreen = data & 0x10;
+		tilemap_set_flip(K007342_tilemap[0], K007342_flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
+		tilemap_set_flip(K007342_tilemap[1], K007342_flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
+		break;
+	case 0x01 : /* used for banking in Rock'n'Rage */
+		if (data != K007342_regs[1])
+			tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
+	case 0x02 :
+		K007342_scrollx[0] = (K007342_scrollx[0] & 0xff) | ((data & 0x01) << 8);
+		K007342_scrollx[1] = (K007342_scrollx[1] & 0xff) | ((data & 0x02) << 7);
+		break;
+	case 0x03 : /* scroll x (register 0) */
+		K007342_scrollx[0] = (K007342_scrollx[0] & 0x100) | data;
+		break;
+	case 0x04 : /* scroll y (register 0) */
+		K007342_scrolly[0] = data;
+		break;
+	case 0x05 : /* scroll x (register 1) */
+		K007342_scrollx[1] = (K007342_scrollx[1] & 0x100) | data;
+		break;
+	case 0x06 : /* scroll y (register 1) */
+		K007342_scrolly[1] = data;
+	case 0x07 : /* unused */
+		break;
 	}
 	K007342_regs[offset] = data;
 }
@@ -1501,42 +1468,40 @@ void K007342_tilemap_update(void)
 {
 	int offs;
 
-
 	/* update scroll */
-	switch (K007342_regs[2] & 0x1c)
-	{
-		case 0x00:
-		case 0x08:	/* unknown, blades of steel shootout between periods */
-			tilemap_set_scroll_rows(K007342_tilemap[0],1);
-			tilemap_set_scroll_cols(K007342_tilemap[0],1);
-			tilemap_set_scrollx(K007342_tilemap[0],0,K007342_scrollx[0]);
-			tilemap_set_scrolly(K007342_tilemap[0],0,K007342_scrolly[0]);
-			break;
+	switch (K007342_regs[2] & 0x1c) {
+	case 0x00 :
+	case 0x08 : /* unknown, blades of steel shootout between periods */
+		tilemap_set_scroll_rows(K007342_tilemap[0], 1);
+		tilemap_set_scroll_cols(K007342_tilemap[0], 1);
+		tilemap_set_scrollx(K007342_tilemap[0], 0, K007342_scrollx[0]);
+		tilemap_set_scrolly(K007342_tilemap[0], 0, K007342_scrolly[0]);
+		break;
 
-		case 0x0c:	/* 32 columns */
-			tilemap_set_scroll_rows(K007342_tilemap[0],1);
-			tilemap_set_scroll_cols(K007342_tilemap[0],512);
-			tilemap_set_scrollx(K007342_tilemap[0],0,K007342_scrollx[0]);
-			for (offs = 0;offs < 256;offs++)
-				tilemap_set_scrolly(K007342_tilemap[0],(offs + K007342_scrollx[0]) & 0x1ff,
-						K007342_scroll_ram[2*(offs/8)] + 256 * K007342_scroll_ram[2*(offs/8)+1]);
-			break;
+	case 0x0c : /* 32 columns */
+		tilemap_set_scroll_rows(K007342_tilemap[0], 1);
+		tilemap_set_scroll_cols(K007342_tilemap[0], 512);
+		tilemap_set_scrollx(K007342_tilemap[0], 0, K007342_scrollx[0]);
+		for (offs = 0; offs < 256; offs++)
+			tilemap_set_scrolly(K007342_tilemap[0], (offs + K007342_scrollx[0]) & 0x1ff,
+				K007342_scroll_ram[2 * (offs / 8)] + 256 * K007342_scroll_ram[2 * (offs / 8) + 1]);
+		break;
 
-		case 0x14:	/* 256 rows */
-			tilemap_set_scroll_rows(K007342_tilemap[0],256);
-			tilemap_set_scroll_cols(K007342_tilemap[0],1);
-			tilemap_set_scrolly(K007342_tilemap[0],0,K007342_scrolly[0]);
-			for (offs = 0;offs < 256;offs++)
-				tilemap_set_scrollx(K007342_tilemap[0],(offs + K007342_scrolly[0]) & 0xff,
-						K007342_scroll_ram[2*offs] + 256 * K007342_scroll_ram[2*offs+1]);
-			break;
+	case 0x14 : /* 256 rows */
+		tilemap_set_scroll_rows(K007342_tilemap[0], 256);
+		tilemap_set_scroll_cols(K007342_tilemap[0], 1);
+		tilemap_set_scrolly(K007342_tilemap[0], 0, K007342_scrolly[0]);
+		for (offs = 0; offs < 256; offs++)
+			tilemap_set_scrollx(K007342_tilemap[0], (offs + K007342_scrolly[0]) & 0xff,
+				K007342_scroll_ram[2 * offs] + 256 * K007342_scroll_ram[2 * offs + 1]);
+		break;
 
-		default:
-			break;
+	default :
+		break;
 	}
 
-	tilemap_set_scrollx(K007342_tilemap[1],0,K007342_scrollx[1]);
-	tilemap_set_scrolly(K007342_tilemap[1],0,K007342_scrolly[1]);
+	tilemap_set_scrollx(K007342_tilemap[1], 0, K007342_scrollx[1]);
+	tilemap_set_scrolly(K007342_tilemap[1], 0, K007342_scrolly[1]);
 
 }
 
@@ -1545,9 +1510,9 @@ void K007342_tilemap_set_enable(int tmap, int enable)
 	tilemap_set_enable(K007342_tilemap[tmap], enable);
 }
 
-void K007342_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,int num,int flags,UINT32 priority)
+void K007342_tilemap_draw(mame_bitmap* bitmap, const rectangle* cliprect, int num, int flags, UINT32 priority)
 {
-	tilemap_draw(bitmap,cliprect,K007342_tilemap[num],flags,priority);
+	tilemap_draw(bitmap, cliprect, K007342_tilemap[num], flags, priority);
 }
 
 int K007342_is_INT_enabled(void)
@@ -1555,32 +1520,30 @@ int K007342_is_INT_enabled(void)
 	return K007342_int_enabled;
 }
 
-
-
-static gfx_element *K007420_gfx;
-static void (*K007420_callback)(int *code,int *color);
-static unsigned char *K007420_ram;
+static gfx_element* K007420_gfx;
+static void (*K007420_callback)(int* code, int* color);
+static unsigned char* K007420_ram;
 static int K007420_banklimit;
 
-int K007420_vh_start(int gfxnum, void (*callback)(int *code,int *color))
+int K007420_vh_start(int gfxnum, void (*callback)(int* code, int* color))
 {
 	K007420_gfx = Machine->gfx[gfxnum];
 	K007420_callback = callback;
 	K007420_ram = auto_malloc(0x200);
 
-	memset(K007420_ram,0,0x200);
+	memset(K007420_ram, 0, 0x200);
 
 	K007420_banklimit = -1;
 
 	return 0;
 }
 
-READ8_HANDLER( K007420_r )
+READ8_HANDLER(K007420_r)
 {
 	return K007420_ram[offset];
 }
 
-WRITE8_HANDLER( K007420_w )
+WRITE8_HANDLER(K007420_w)
 {
 	K007420_ram[offset] = data;
 }
@@ -1603,128 +1566,118 @@ WRITE8_HANDLER( K007420_w )
  *   6  | xxxxxxxx | unused
  *   7  | xxxxxxxx | unused
  */
-void K007420_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
+void K007420_sprites_draw(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 #define K007420_SPRITERAM_SIZE 0x200
 	int offs;
 	int codemask = K007420_banklimit;
 	int bankmask = ~K007420_banklimit;
 
-	for (offs = K007420_SPRITERAM_SIZE - 8; offs >= 0; offs -= 8)
-	{
-		int ox,oy,code,color,flipx,flipy,zoom,w,h,x,y,bank;
+	for (offs = K007420_SPRITERAM_SIZE - 8; offs >= 0; offs -= 8) {
+		int ox, oy, code, color, flipx, flipy, zoom, w, h, x, y, bank;
 		static int xoffset[4] = { 0, 1, 4, 5 };
 		static int yoffset[4] = { 0, 2, 8, 10 };
 
-		code = K007420_ram[offs+1];
-		color = K007420_ram[offs+2];
-		ox = K007420_ram[offs+3] - ((K007420_ram[offs+4] & 0x80) << 1);
-		oy = 256 - K007420_ram[offs+0];
-		flipx = K007420_ram[offs+4] & 0x04;
-		flipy = K007420_ram[offs+4] & 0x08;
+		code = K007420_ram[offs + 1];
+		color = K007420_ram[offs + 2];
+		ox = K007420_ram[offs + 3] - ((K007420_ram[offs + 4] & 0x80) << 1);
+		oy = 256 - K007420_ram[offs + 0];
+		flipx = K007420_ram[offs + 4] & 0x04;
+		flipy = K007420_ram[offs + 4] & 0x08;
 
-		(*K007420_callback)(&code,&color);
+		(*K007420_callback)(&code, &color);
 
 		bank = code & bankmask;
 		code &= codemask;
 
 		/* 0x080 = normal scale, 0x040 = double size, 0x100 half size */
-		zoom = K007420_ram[offs+5] | ((K007420_ram[offs+4] & 0x03) << 8);
+		zoom = K007420_ram[offs + 5] | ((K007420_ram[offs + 4] & 0x03) << 8);
 		if (!zoom) continue;
 		zoom = 0x10000 * 128 / zoom;
 
-		switch (K007420_ram[offs+4] & 0x70)
-		{
-			case 0x30: w = h = 1; break;
-			case 0x20: w = 2; h = 1; code &= (~1); break;
-			case 0x10: w = 1; h = 2; code &= (~2); break;
-			case 0x00: w = h = 2; code &= (~3); break;
-			case 0x40: w = h = 4; code &= (~3); break;
-			default: w = 1; h = 1;
+		switch (K007420_ram[offs + 4] & 0x70) {
+		case 0x30 : w = h = 1; break;
+		case 0x20 : w = 2; h = 1; code &= (~1); break;
+		case 0x10 : w = 1; h = 2; code &= (~2); break;
+		case 0x00 : w = h = 2; code &= (~3); break;
+		case 0x40 : w = h = 4; code &= (~3); break;
+		default : w = 1; h = 1;
 		}
 
-		if (K007342_flipscreen)
-		{
-			ox = 256 - ox - ((zoom * w + (1<<12)) >> 13);
-			oy = 256 - oy - ((zoom * h + (1<<12)) >> 13);
+		if (K007342_flipscreen) {
+			ox = 256 - ox - ((zoom * w + (1 << 12)) >> 13);
+			oy = 256 - oy - ((zoom * h + (1 << 12)) >> 13);
 			flipx = !flipx;
 			flipy = !flipy;
 		}
 
-		if (zoom == 0x10000)
-		{
-			int sx,sy;
+		if (zoom == 0x10000) {
+			int sx, sy;
 
-			for (y = 0;y < h;y++)
-			{
+			for (y = 0; y < h; y++) {
 				sy = oy + 8 * y;
 
-				for (x = 0;x < w;x++)
-				{
+				for (x = 0; x < w; x++) {
 					int c = code;
 
 					sx = ox + 8 * x;
-					if (flipx) c += xoffset[(w-1-x)];
+					if (flipx) c += xoffset[(w - 1 - x)];
 					else c += xoffset[x];
-					if (flipy) c += yoffset[(h-1-y)];
+					if (flipy) c += yoffset[(h - 1 - y)];
 					else c += yoffset[y];
 
 					if (c & bankmask) continue; else c += bank;
 
-					drawgfx(bitmap,K007420_gfx,
+					drawgfx(bitmap, K007420_gfx,
 						c,
 						color,
-						flipx,flipy,
-						sx,sy,
-						cliprect,TRANSPARENCY_PEN,0);
+						flipx, flipy,
+						sx, sy,
+						cliprect, TRANSPARENCY_PEN, 0);
 
 					if (K007342_regs[2] & 0x80)
-						drawgfx(bitmap,K007420_gfx,
+						drawgfx(bitmap, K007420_gfx,
 							c,
 							color,
-							flipx,flipy,
-							sx,sy-256,
-							cliprect,TRANSPARENCY_PEN,0);
+							flipx, flipy,
+							sx, sy - 256,
+							cliprect, TRANSPARENCY_PEN, 0);
 				}
 			}
-		}
-		else
-		{
-			int sx,sy,zw,zh;
-			for (y = 0;y < h;y++)
-			{
-				sy = oy + ((zoom * y + (1<<12)) >> 13);
-				zh = (oy + ((zoom * (y+1) + (1<<12)) >> 13)) - sy;
+		} else {
+			int sx, sy, zw, zh;
+			for (y = 0; y < h; y++) {
+				sy = oy + ((zoom * y + (1 << 12)) >> 13);
+				zh = (oy + ((zoom * (y + 1) + (1 << 12)) >> 13)) - sy;
 
-				for (x = 0;x < w;x++)
-				{
+				for (x = 0; x < w; x++) {
 					int c = code;
 
-					sx = ox + ((zoom * x + (1<<12)) >> 13);
-					zw = (ox + ((zoom * (x+1) + (1<<12)) >> 13)) - sx;
-					if (flipx) c += xoffset[(w-1-x)];
+					sx = ox + ((zoom * x + (1 << 12)) >> 13);
+					zw = (ox + ((zoom * (x + 1) + (1 << 12)) >> 13)) - sx;
+					if (flipx) c += xoffset[(w - 1 - x)];
 					else c += xoffset[x];
-					if (flipy) c += yoffset[(h-1-y)];
+					if (flipy) c += yoffset[(h - 1 - y)];
 					else c += yoffset[y];
 
 					if (c & bankmask) continue; else c += bank;
 
-					drawgfxzoom(bitmap,K007420_gfx,
+					drawgfxzoom(bitmap, K007420_gfx,
 						c,
 						color,
-						flipx,flipy,
-						sx,sy,
-						cliprect,TRANSPARENCY_PEN,0,
-						(zw << 16) / 8,(zh << 16) / 8);
+						flipx, flipy,
+						sx, sy,
+						cliprect, TRANSPARENCY_PEN, 0,
+						(zw << 16) / 8, (zh << 16) / 8);
 
 					if (K007342_regs[2] & 0x80)
-						drawgfxzoom(bitmap,K007420_gfx,
+						drawgfxzoom(bitmap, K007420_gfx,
 							c,
 							color,
-							flipx,flipy,
-							sx,sy-256,
-							cliprect,TRANSPARENCY_PEN,0,
-							(zw << 16) / 8,(zh << 16) / 8);
+							flipx, flipy,
+							sx, sy - 256,
+							cliprect, TRANSPARENCY_PEN, 0,
+							(zw << 16) / 8, (zh << 16) / 8);
 				}
 			}
 		}
@@ -1736,25 +1689,21 @@ void K007420_set_banklimit(int limit)
 	K007420_banklimit = limit;
 }
 
-
-
 static int K052109_memory_region;
 static int K052109_gfxnum;
-static void (*K052109_callback)(int tmap,int bank,int *code,int *color);
-static unsigned char *K052109_ram;
-static unsigned char *K052109_videoram_F,*K052109_videoram2_F,*K052109_colorram_F;
-static unsigned char *K052109_videoram_A,*K052109_videoram2_A,*K052109_colorram_A;
-static unsigned char *K052109_videoram_B,*K052109_videoram2_B,*K052109_colorram_B;
+static void (*K052109_callback)(int tmap, int bank, int* code, int* color);
+static unsigned char* K052109_ram;
+static unsigned char* K052109_videoram_F, * K052109_videoram2_F, * K052109_colorram_F;
+static unsigned char* K052109_videoram_A, * K052109_videoram2_A, * K052109_colorram_A;
+static unsigned char* K052109_videoram_B, * K052109_videoram2_B, * K052109_colorram_B;
 static unsigned char K052109_charrombank[4];
 static UINT8 has_extra_video_ram;
 static INT32 K052109_RMRD_line;
 static int K052109_tileflip_enable;
 static UINT8 K052109_irq_enabled;
 static INT32 K052109_dx[3], K052109_dy[3];
-static unsigned char K052109_romsubbank,K052109_scrollctrl;
-tilemap *K052109_tilemap[3];
-
-
+static unsigned char K052109_romsubbank, K052109_scrollctrl;
+tilemap* K052109_tilemap[3];
 
 /**
  * Data format:
@@ -1766,13 +1715,13 @@ tilemap *K052109_tilemap[3];
  *                        placed on the CAB1 and CAB2 output pins.
  * color RAM    ------xx  depends on external connections (usually banking, flip)
  */
-INLINE void K052109_get_tile_info(int tile_index,int layer,UINT8 *cram,UINT8 *vram1,UINT8 *vram2)
+INLINE void K052109_get_tile_info(int tile_index, int layer, UINT8* cram, UINT8* vram1, UINT8* vram2)
 {
 	int flipy = 0;
 	int code = vram1[tile_index] + 256 * vram2[tile_index];
 	int color = cram[tile_index];
 	int bank = K052109_charrombank[(color & 0x0c) >> 2];
-if (has_extra_video_ram) bank = (color & 0x0c) >> 2;	/* kludge for X-Men */
+	if (has_extra_video_ram) bank = (color & 0x0c) >> 2; /* kludge for X-Men */
 	color = (color & 0xf3) | ((bank & 0x03) << 2);
 	bank >>= 2;
 
@@ -1780,13 +1729,13 @@ if (has_extra_video_ram) bank = (color & 0x0c) >> 2;	/* kludge for X-Men */
 
 	tile_info.flags = 0;
 
-	(*K052109_callback)(layer,bank,&code,&color);
+	(*K052109_callback)(layer, bank, &code, &color);
 
 	SET_TILE_INFO(
-			K052109_gfxnum,
-			code,
-			color,
-			tile_info.flags);
+		K052109_gfxnum,
+		code,
+		color,
+		tile_info.flags);
 
 	/* if the callback set flip X but it is not enabled, turn it off */
 	if (!(K052109_tileflip_enable & 1)) tile_info.flags &= ~TILE_FLIPX;
@@ -1795,36 +1744,33 @@ if (has_extra_video_ram) bank = (color & 0x0c) >> 2;	/* kludge for X-Men */
 	if (flipy && (K052109_tileflip_enable & 2)) tile_info.flags |= TILE_FLIPY;
 }
 
-static void K052109_get_tile_info0(int tile_index) { K052109_get_tile_info(tile_index,0,K052109_colorram_F,K052109_videoram_F,K052109_videoram2_F); }
-static void K052109_get_tile_info1(int tile_index) { K052109_get_tile_info(tile_index,1,K052109_colorram_A,K052109_videoram_A,K052109_videoram2_A); }
-static void K052109_get_tile_info2(int tile_index) { K052109_get_tile_info(tile_index,2,K052109_colorram_B,K052109_videoram_B,K052109_videoram2_B); }
-
+static void K052109_get_tile_info0(int tile_index) { K052109_get_tile_info(tile_index, 0, K052109_colorram_F, K052109_videoram_F, K052109_videoram2_F); }
+static void K052109_get_tile_info1(int tile_index) { K052109_get_tile_info(tile_index, 1, K052109_colorram_A, K052109_videoram_A, K052109_videoram2_A); }
+static void K052109_get_tile_info2(int tile_index) { K052109_get_tile_info(tile_index, 2, K052109_colorram_B, K052109_videoram_B, K052109_videoram2_B); }
 
 static void K052109_tileflip_reset(void)
 {
 	int data = K052109_ram[0x1e80];
-	tilemap_set_flip(K052109_tilemap[0],(data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
-	tilemap_set_flip(K052109_tilemap[1],(data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
-	tilemap_set_flip(K052109_tilemap[2],(data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
+	tilemap_set_flip(K052109_tilemap[0], (data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
+	tilemap_set_flip(K052109_tilemap[1], (data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
+	tilemap_set_flip(K052109_tilemap[2], (data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 	K052109_tileflip_enable = ((data & 0x06) >> 1);
 }
 
-
-int K052109_vh_start(int gfx_memory_region,int plane0,int plane1,int plane2,int plane3,
-		void (*callback)(int tmap,int bank,int *code,int *color))
+int K052109_vh_start(int gfx_memory_region, int plane0, int plane1, int plane2, int plane3,
+	void (*callback)(int tmap, int bank, int* code, int* color))
 {
 	int gfx_index, i;
 	static gfx_layout charlayout =
 	{
-		8,8,
-		0,				/* filled in later */
+		8, 8,
+		0, /* filled in later */
 		4,
-		{ 0, 0, 0, 0 },	/* filled in later */
+		{ 0, 0, 0, 0 }, /* filled in later */
 		{ 0, 1, 2, 3, 4, 5, 6, 7 },
-		{ 0*32, 1*32, 2*32, 3*32, 4*32, 5*32, 6*32, 7*32 },
-		32*8
+		{ 0 * 32, 1 * 32, 2 * 32, 3 * 32, 4 * 32, 5 * 32, 6 * 32, 7 * 32 },
+		32 * 8
 	};
-
 
 	/* find first empty slot to decode gfx */
 	for (gfx_index = 0; gfx_index < MAX_GFX_ELEMENTS; gfx_index++)
@@ -1847,13 +1793,10 @@ int K052109_vh_start(int gfx_memory_region,int plane0,int plane1,int plane2,int 
 	decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
 
 	/* set the color information */
-	if (Machine->drv->color_table_len)
-	{
+	if (Machine->drv->color_table_len) {
 		Machine->gfx[gfx_index]->colortable = Machine->remapped_colortable;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->color_table_len / 16;
-	}
-	else
-	{
+	} else {
 		Machine->gfx[gfx_index]->colortable = Machine->pens;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->total_colors / 16;
 	}
@@ -1866,16 +1809,16 @@ int K052109_vh_start(int gfx_memory_region,int plane0,int plane1,int plane2,int 
 
 	has_extra_video_ram = 0;
 
-	K052109_tilemap[0] = tilemap_create(K052109_get_tile_info0,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,32);
-	K052109_tilemap[1] = tilemap_create(K052109_get_tile_info1,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,32);
-	K052109_tilemap[2] = tilemap_create(K052109_get_tile_info2,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,64,32);
+	K052109_tilemap[0] = tilemap_create(K052109_get_tile_info0, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
+	K052109_tilemap[1] = tilemap_create(K052109_get_tile_info1, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
+	K052109_tilemap[2] = tilemap_create(K052109_get_tile_info2, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 	K052109_ram = auto_malloc(0x6000);
 
 	if (!K052109_tilemap[0] || !K052109_tilemap[1] || !K052109_tilemap[2])
 		return 1;
 
-	memset(K052109_ram,0,0x6000);
+	memset(K052109_ram, 0, 0x6000);
 
 	K052109_colorram_F = &K052109_ram[0x0000];
 	K052109_colorram_A = &K052109_ram[0x0800];
@@ -1887,12 +1830,11 @@ int K052109_vh_start(int gfx_memory_region,int plane0,int plane1,int plane2,int 
 	K052109_videoram2_A = &K052109_ram[0x4800];
 	K052109_videoram2_B = &K052109_ram[0x5000];
 
-	tilemap_set_transparent_pen(K052109_tilemap[0],0);
-	tilemap_set_transparent_pen(K052109_tilemap[1],0);
-	tilemap_set_transparent_pen(K052109_tilemap[2],0);
+	tilemap_set_transparent_pen(K052109_tilemap[0], 0);
+	tilemap_set_transparent_pen(K052109_tilemap[1], 0);
+	tilemap_set_transparent_pen(K052109_tilemap[2], 0);
 
-	for (i = 0; i < 3; i++)
-	{
+	for (i = 0; i < 3; i++) {
 		K052109_dx[i] = K052109_dy[i] = 0;
 	}
 
@@ -1910,160 +1852,123 @@ int K052109_vh_start(int gfx_memory_region,int plane0,int plane1,int plane2,int 
 	return 0;
 }
 
-
-
-READ8_HANDLER( K052109_r )
+READ8_HANDLER(K052109_r)
 {
-	if (K052109_RMRD_line == CLEAR_LINE)
-	{
-		if ((offset & 0x1fff) >= 0x1800)
-		{
-			if (offset >= 0x180c && offset < 0x1834)
-			{	/* A y scroll */	}
-			else if (offset >= 0x1a00 && offset < 0x1c00)
-			{	/* A x scroll */	}
-			else if (offset == 0x1d00)
-			{	/* read for bitwise operations before writing */	}
-			else if (offset >= 0x380c && offset < 0x3834)
-			{	/* B y scroll */	}
-			else if (offset >= 0x3a00 && offset < 0x3c00)
-			{	/* B x scroll */	}
+	if (K052109_RMRD_line == CLEAR_LINE) {
+		if ((offset & 0x1fff) >= 0x1800) {
+			if (offset >= 0x180c && offset < 0x1834) { /* A y scroll */
+			} else if (offset >= 0x1a00 && offset < 0x1c00) { /* A x scroll */
+			} else if (offset == 0x1d00) { /* read for bitwise operations before writing */
+			} else if (offset >= 0x380c && offset < 0x3834) { /* B y scroll */
+			} else if (offset >= 0x3a00 && offset < 0x3c00) { /* B x scroll */
+			}
 		}
 
 		return K052109_ram[offset];
-	}
-	else	/* Punk Shot and TMNT read from 0000-1fff, Aliens from 2000-3fff */
-	{
+	} else { /* Punk Shot and TMNT read from 0000-1fff, Aliens from 2000-3fff */
 		int code = (offset & 0x1fff) >> 5;
 		int color = K052109_romsubbank;
-		int bank = K052109_charrombank[(color & 0x0c) >> 2] >> 2;   /* discard low bits (TMNT) */
+		int bank = K052109_charrombank[(color & 0x0c) >> 2] >> 2; /* discard low bits (TMNT) */
 		int addr;
 
 		if (has_extra_video_ram)
-			code |= color << 8;	/* kludge for X-Men */
+			code |= color << 8; /* kludge for X-Men */
 		else
-			(*K052109_callback)(0,bank,&code,&color);
+			(*K052109_callback)(0, bank, &code, &color);
 
 		addr = (code << 5) + (offset & 0x1f);
-		addr &= memory_region_length(K052109_memory_region)-1;
-
+		addr &= memory_region_length(K052109_memory_region) - 1;
 
 		return memory_region(K052109_memory_region)[addr];
 	}
 }
 
-WRITE8_HANDLER( K052109_w )
+WRITE8_HANDLER(K052109_w)
 {
-	if ((offset & 0x1fff) < 0x1800) /* tilemap RAM */
-	{
-		if (K052109_ram[offset] != data)
-		{
-			if (offset >= 0x4000) has_extra_video_ram = 1;  /* kludge for X-Men */
+	if ((offset & 0x1fff) < 0x1800) { /* tilemap RAM */
+		if (K052109_ram[offset] != data) {
+			if (offset >= 0x4000) has_extra_video_ram = 1; /* kludge for X-Men */
 			K052109_ram[offset] = data;
-			tilemap_mark_tile_dirty(K052109_tilemap[(offset & 0x1800) >> 11],offset & 0x7ff);
+			tilemap_mark_tile_dirty(K052109_tilemap[(offset & 0x1800) >> 11], offset & 0x7ff);
 		}
-	}
-	else	/* control registers */
-	{
+	} else { /* control registers */
 		K052109_ram[offset] = data;
 
-		if (offset >= 0x180c && offset < 0x1834)
-		{	/* A y scroll */	}
-		else if (offset >= 0x1a00 && offset < 0x1c00)
-		{	/* A x scroll */	}
-		else if (offset == 0x1c80)
-		{
-			if (K052109_scrollctrl != data)
-			{
+		if (offset >= 0x180c && offset < 0x1834) { /* A y scroll */
+		} else if (offset >= 0x1a00 && offset < 0x1c00) { /* A x scroll */
+		} else if (offset == 0x1c80) {
+			if (K052109_scrollctrl != data) {
 				K052109_scrollctrl = data;
 			}
-		}
-		else if (offset == 0x1d00)
-		{
+		} else if (offset == 0x1d00) {
 			/* bit 2 = irq enable */
 			/* the custom chip can also generate NMI and FIRQ, for use with a 6809 */
 			K052109_irq_enabled = data & 0x04;
-		}
-		else if (offset == 0x1d80)
-		{
+		} else if (offset == 0x1d80) {
 			int dirty = 0;
 
 			if (K052109_charrombank[0] != (data & 0x0f)) dirty |= 1;
 			if (K052109_charrombank[1] != ((data >> 4) & 0x0f)) dirty |= 2;
-			if (dirty)
-			{
+			if (dirty) {
 				int i;
 
 				K052109_charrombank[0] = data & 0x0f;
 				K052109_charrombank[1] = (data >> 4) & 0x0f;
 
-				for (i = 0;i < 0x1800;i++)
-				{
-					int bank = (K052109_ram[i]&0x0c) >> 2;
-					if ((bank == 0 && (dirty & 1)) || (bank == 1 && dirty & 2))
-					{
-						tilemap_mark_tile_dirty(K052109_tilemap[(i & 0x1800) >> 11],i & 0x7ff);
+				for (i = 0; i < 0x1800; i++) {
+					int bank = (K052109_ram[i] & 0x0c) >> 2;
+					if ((bank == 0 && (dirty & 1)) || (bank == 1 && dirty & 2)) {
+						tilemap_mark_tile_dirty(K052109_tilemap[(i & 0x1800) >> 11], i & 0x7ff);
 					}
 				}
 			}
-		}
-		else if (offset == 0x1e00)
-		{
+		} else if (offset == 0x1e00) {
 			K052109_romsubbank = data;
-		}
-		else if (offset == 0x1e80)
-		{
-			tilemap_set_flip(K052109_tilemap[0],(data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
-			tilemap_set_flip(K052109_tilemap[1],(data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
-			tilemap_set_flip(K052109_tilemap[2],(data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
-			if (K052109_tileflip_enable != ((data & 0x06) >> 1))
-			{
+		} else if (offset == 0x1e80) {
+			tilemap_set_flip(K052109_tilemap[0], (data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
+			tilemap_set_flip(K052109_tilemap[1], (data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
+			tilemap_set_flip(K052109_tilemap[2], (data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
+			if (K052109_tileflip_enable != ((data & 0x06) >> 1)) {
 				K052109_tileflip_enable = ((data & 0x06) >> 1);
 
 				tilemap_mark_all_tiles_dirty(K052109_tilemap[0]);
 				tilemap_mark_all_tiles_dirty(K052109_tilemap[1]);
 				tilemap_mark_all_tiles_dirty(K052109_tilemap[2]);
 			}
-		}
-		else if (offset == 0x1f00)
-		{
+		} else if (offset == 0x1f00) {
 			int dirty = 0;
 
 			if (K052109_charrombank[2] != (data & 0x0f)) dirty |= 1;
 			if (K052109_charrombank[3] != ((data >> 4) & 0x0f)) dirty |= 2;
-			if (dirty)
-			{
+			if (dirty) {
 				int i;
 
 				K052109_charrombank[2] = data & 0x0f;
 				K052109_charrombank[3] = (data >> 4) & 0x0f;
 
-				for (i = 0;i < 0x1800;i++)
-				{
+				for (i = 0; i < 0x1800; i++) {
 					int bank = (K052109_ram[i] & 0x0c) >> 2;
 					if ((bank == 2 && (dirty & 1)) || (bank == 3 && dirty & 2))
-						tilemap_mark_tile_dirty(K052109_tilemap[(i & 0x1800) >> 11],i & 0x7ff);
+						tilemap_mark_tile_dirty(K052109_tilemap[(i & 0x1800) >> 11], i & 0x7ff);
 				}
 			}
+		} else if (offset >= 0x380c && offset < 0x3834) { /* B y scroll */
+		} else if (offset >= 0x3a00 && offset < 0x3c00) { /* B x scroll */
 		}
-		else if (offset >= 0x380c && offset < 0x3834)
-		{	/* B y scroll */	}
-		else if (offset >= 0x3a00 && offset < 0x3c00)
-		{	/* B x scroll */	}
 	}
 }
 
-READ16_HANDLER( K052109_word_r )
+READ16_HANDLER(K052109_word_r)
 {
 	return K052109_r(offset + 0x2000) | (K052109_r(offset) << 8);
 }
 
-WRITE16_HANDLER( K052109_word_w )
+WRITE16_HANDLER(K052109_word_w)
 {
 	if (ACCESSING_MSB)
-		K052109_w(offset,(data >> 8) & 0xff);
+		K052109_w(offset, (data >> 8) & 0xff);
 	if (ACCESSING_LSB)
-		K052109_w(offset + 0x2000,data & 0xff);
+		K052109_w(offset + 0x2000, data & 0xff);
 }
 
 READ16_HANDLER(K052109_lsb_r)
@@ -2073,7 +1978,7 @@ READ16_HANDLER(K052109_lsb_r)
 
 WRITE16_HANDLER(K052109_lsb_w)
 {
-	if(ACCESSING_LSB)
+	if (ACCESSING_LSB)
 		K052109_w(offset, data & 0xff);
 }
 
@@ -2082,139 +1987,110 @@ void K052109_set_RMRD_line(int state)
 	K052109_RMRD_line = state;
 }
 
-
 void K052109_tilemap_update(void)
 {
-	if ((K052109_scrollctrl & 0x03) == 0x02)
-	{
-		int xscroll,yscroll,offs;
-		unsigned char *scrollram = &K052109_ram[0x1a00];
+	if ((K052109_scrollctrl & 0x03) == 0x02) {
+		int xscroll, yscroll, offs;
+		unsigned char* scrollram = &K052109_ram[0x1a00];
 
-
-		tilemap_set_scroll_rows(K052109_tilemap[1],256);
-		tilemap_set_scroll_cols(K052109_tilemap[1],1);
+		tilemap_set_scroll_rows(K052109_tilemap[1], 256);
+		tilemap_set_scroll_cols(K052109_tilemap[1], 1);
 		yscroll = K052109_ram[0x180c];
-		tilemap_set_scrolly(K052109_tilemap[1],0,yscroll+K052109_dy[1]);
-		for (offs = 0;offs < 256;offs++)
-		{
-			xscroll = scrollram[2*(offs&0xfff8)+0] + 256 * scrollram[2*(offs&0xfff8)+1];
+		tilemap_set_scrolly(K052109_tilemap[1], 0, yscroll + K052109_dy[1]);
+		for (offs = 0; offs < 256; offs++) {
+			xscroll = scrollram[2 * (offs & 0xfff8) + 0] + 256 * scrollram[2 * (offs & 0xfff8) + 1];
 			xscroll -= 6;
-			tilemap_set_scrollx(K052109_tilemap[1],(offs+yscroll)&0xff,xscroll+K052109_dx[1]);
+			tilemap_set_scrollx(K052109_tilemap[1], (offs + yscroll) & 0xff, xscroll + K052109_dx[1]);
 		}
-	}
-	else if ((K052109_scrollctrl & 0x03) == 0x03)
-	{
-		int xscroll,yscroll,offs;
-		unsigned char *scrollram = &K052109_ram[0x1a00];
+	} else if ((K052109_scrollctrl & 0x03) == 0x03) {
+		int xscroll, yscroll, offs;
+		unsigned char* scrollram = &K052109_ram[0x1a00];
 
-
-		tilemap_set_scroll_rows(K052109_tilemap[1],256);
-		tilemap_set_scroll_cols(K052109_tilemap[1],1);
+		tilemap_set_scroll_rows(K052109_tilemap[1], 256);
+		tilemap_set_scroll_cols(K052109_tilemap[1], 1);
 		yscroll = K052109_ram[0x180c];
-		tilemap_set_scrolly(K052109_tilemap[1],0,yscroll+K052109_dy[1]);
-		for (offs = 0;offs < 256;offs++)
-		{
-			xscroll = scrollram[2*offs+0] + 256 * scrollram[2*offs+1];
+		tilemap_set_scrolly(K052109_tilemap[1], 0, yscroll + K052109_dy[1]);
+		for (offs = 0; offs < 256; offs++) {
+			xscroll = scrollram[2 * offs + 0] + 256 * scrollram[2 * offs + 1];
 			xscroll -= 6;
-			tilemap_set_scrollx(K052109_tilemap[1],(offs+yscroll)&0xff,xscroll+K052109_dx[1]);
+			tilemap_set_scrollx(K052109_tilemap[1], (offs + yscroll) & 0xff, xscroll + K052109_dx[1]);
 		}
-	}
-	else if ((K052109_scrollctrl & 0x04) == 0x04)
-	{
-		int xscroll,yscroll,offs;
-		unsigned char *scrollram = &K052109_ram[0x1800];
+	} else if ((K052109_scrollctrl & 0x04) == 0x04) {
+		int xscroll, yscroll, offs;
+		unsigned char* scrollram = &K052109_ram[0x1800];
 
-
-		tilemap_set_scroll_rows(K052109_tilemap[1],1);
-		tilemap_set_scroll_cols(K052109_tilemap[1],512);
+		tilemap_set_scroll_rows(K052109_tilemap[1], 1);
+		tilemap_set_scroll_cols(K052109_tilemap[1], 512);
 		xscroll = K052109_ram[0x1a00] + 256 * K052109_ram[0x1a01];
 		xscroll -= 6;
-		tilemap_set_scrollx(K052109_tilemap[1],0,xscroll+K052109_dx[1]);
-		for (offs = 0;offs < 512;offs++)
-		{
-			yscroll = scrollram[offs/8];
-			tilemap_set_scrolly(K052109_tilemap[1],(offs+xscroll)&0x1ff,yscroll+K052109_dy[1]);
+		tilemap_set_scrollx(K052109_tilemap[1], 0, xscroll + K052109_dx[1]);
+		for (offs = 0; offs < 512; offs++) {
+			yscroll = scrollram[offs / 8];
+			tilemap_set_scrolly(K052109_tilemap[1], (offs + xscroll) & 0x1ff, yscroll + K052109_dy[1]);
 		}
-	}
-	else
-	{
-		int xscroll,yscroll;
-		unsigned char *scrollram = &K052109_ram[0x1a00];
+	} else {
+		int xscroll, yscroll;
+		unsigned char* scrollram = &K052109_ram[0x1a00];
 
-
-		tilemap_set_scroll_rows(K052109_tilemap[1],1);
-		tilemap_set_scroll_cols(K052109_tilemap[1],1);
+		tilemap_set_scroll_rows(K052109_tilemap[1], 1);
+		tilemap_set_scroll_cols(K052109_tilemap[1], 1);
 		xscroll = scrollram[0] + 256 * scrollram[1];
 		xscroll -= 6;
 		yscroll = K052109_ram[0x180c];
-		tilemap_set_scrollx(K052109_tilemap[1],0,xscroll+K052109_dx[1]);
-		tilemap_set_scrolly(K052109_tilemap[1],0,yscroll+K052109_dy[1]);
+		tilemap_set_scrollx(K052109_tilemap[1], 0, xscroll + K052109_dx[1]);
+		tilemap_set_scrolly(K052109_tilemap[1], 0, yscroll + K052109_dy[1]);
 	}
 
-	if ((K052109_scrollctrl & 0x18) == 0x10)
-	{
-		int xscroll,yscroll,offs;
-		unsigned char *scrollram = &K052109_ram[0x3a00];
+	if ((K052109_scrollctrl & 0x18) == 0x10) {
+		int xscroll, yscroll, offs;
+		unsigned char* scrollram = &K052109_ram[0x3a00];
 
-
-		tilemap_set_scroll_rows(K052109_tilemap[2],256);
-		tilemap_set_scroll_cols(K052109_tilemap[2],1);
+		tilemap_set_scroll_rows(K052109_tilemap[2], 256);
+		tilemap_set_scroll_cols(K052109_tilemap[2], 1);
 		yscroll = K052109_ram[0x380c];
-		tilemap_set_scrolly(K052109_tilemap[2],0,yscroll+K052109_dy[2]);
-		for (offs = 0;offs < 256;offs++)
-		{
-			xscroll = scrollram[2*(offs&0xfff8)+0] + 256 * scrollram[2*(offs&0xfff8)+1];
+		tilemap_set_scrolly(K052109_tilemap[2], 0, yscroll + K052109_dy[2]);
+		for (offs = 0; offs < 256; offs++) {
+			xscroll = scrollram[2 * (offs & 0xfff8) + 0] + 256 * scrollram[2 * (offs & 0xfff8) + 1];
 			xscroll -= 6;
-			tilemap_set_scrollx(K052109_tilemap[2],(offs+yscroll)&0xff,xscroll+K052109_dx[2]);
+			tilemap_set_scrollx(K052109_tilemap[2], (offs + yscroll) & 0xff, xscroll + K052109_dx[2]);
 		}
-	}
-	else if ((K052109_scrollctrl & 0x18) == 0x18)
-	{
-		int xscroll,yscroll,offs;
-		unsigned char *scrollram = &K052109_ram[0x3a00];
+	} else if ((K052109_scrollctrl & 0x18) == 0x18) {
+		int xscroll, yscroll, offs;
+		unsigned char* scrollram = &K052109_ram[0x3a00];
 
-
-		tilemap_set_scroll_rows(K052109_tilemap[2],256);
-		tilemap_set_scroll_cols(K052109_tilemap[2],1);
+		tilemap_set_scroll_rows(K052109_tilemap[2], 256);
+		tilemap_set_scroll_cols(K052109_tilemap[2], 1);
 		yscroll = K052109_ram[0x380c];
-		tilemap_set_scrolly(K052109_tilemap[2],0,yscroll+K052109_dy[2]);
-		for (offs = 0;offs < 256;offs++)
-		{
-			xscroll = scrollram[2*offs+0] + 256 * scrollram[2*offs+1];
+		tilemap_set_scrolly(K052109_tilemap[2], 0, yscroll + K052109_dy[2]);
+		for (offs = 0; offs < 256; offs++) {
+			xscroll = scrollram[2 * offs + 0] + 256 * scrollram[2 * offs + 1];
 			xscroll -= 6;
-			tilemap_set_scrollx(K052109_tilemap[2],(offs+yscroll)&0xff,xscroll+K052109_dx[2]);
+			tilemap_set_scrollx(K052109_tilemap[2], (offs + yscroll) & 0xff, xscroll + K052109_dx[2]);
 		}
-	}
-	else if ((K052109_scrollctrl & 0x20) == 0x20)
-	{
-		int xscroll,yscroll,offs;
-		unsigned char *scrollram = &K052109_ram[0x3800];
+	} else if ((K052109_scrollctrl & 0x20) == 0x20) {
+		int xscroll, yscroll, offs;
+		unsigned char* scrollram = &K052109_ram[0x3800];
 
-
-		tilemap_set_scroll_rows(K052109_tilemap[2],1);
-		tilemap_set_scroll_cols(K052109_tilemap[2],512);
+		tilemap_set_scroll_rows(K052109_tilemap[2], 1);
+		tilemap_set_scroll_cols(K052109_tilemap[2], 512);
 		xscroll = K052109_ram[0x3a00] + 256 * K052109_ram[0x3a01];
 		xscroll -= 6;
-		tilemap_set_scrollx(K052109_tilemap[2],0,xscroll+K052109_dx[2]);
-		for (offs = 0;offs < 512;offs++)
-		{
-			yscroll = scrollram[offs/8];
-			tilemap_set_scrolly(K052109_tilemap[2],(offs+xscroll)&0x1ff,yscroll+K052109_dy[2]);
+		tilemap_set_scrollx(K052109_tilemap[2], 0, xscroll + K052109_dx[2]);
+		for (offs = 0; offs < 512; offs++) {
+			yscroll = scrollram[offs / 8];
+			tilemap_set_scrolly(K052109_tilemap[2], (offs + xscroll) & 0x1ff, yscroll + K052109_dy[2]);
 		}
-	}
-	else
-	{
-		int xscroll,yscroll;
-		unsigned char *scrollram = &K052109_ram[0x3a00];
+	} else {
+		int xscroll, yscroll;
+		unsigned char* scrollram = &K052109_ram[0x3a00];
 
-
-		tilemap_set_scroll_rows(K052109_tilemap[2],1);
-		tilemap_set_scroll_cols(K052109_tilemap[2],1);
+		tilemap_set_scroll_rows(K052109_tilemap[2], 1);
+		tilemap_set_scroll_cols(K052109_tilemap[2], 1);
 		xscroll = scrollram[0] + 256 * scrollram[1];
 		xscroll -= 6;
 		yscroll = K052109_ram[0x380c];
-		tilemap_set_scrollx(K052109_tilemap[2],0,xscroll+K052109_dx[2]);
-		tilemap_set_scrolly(K052109_tilemap[2],0,yscroll+K052109_dy[2]);
+		tilemap_set_scrollx(K052109_tilemap[2], 0, xscroll + K052109_dx[2]);
+		tilemap_set_scrolly(K052109_tilemap[2], 0, yscroll + K052109_dy[2]);
 	}
 
 }
@@ -2230,34 +2106,31 @@ void K052109_set_layer_offsets(int layer, int dx, int dy)
 	K052109_dy[layer] = dy;
 }
 
-
 static int K051960_memory_region;
-static gfx_element *K051960_gfx;
-static void (*K051960_callback)(int *code,int *color,int *priority,int *shadow);
+static gfx_element* K051960_gfx;
+static void (*K051960_callback)(int* code, int* color, int* priority, int* shadow);
 static int K051960_romoffset;
-static int K051960_spriteflip,K051960_readroms;
+static int K051960_spriteflip, K051960_readroms;
 static unsigned char K051960_spriterombank[3];
-static unsigned char *K051960_ram;
+static unsigned char* K051960_ram;
 static int K051960_irq_enabled, K051960_nmi_enabled;
 
-
-int K051960_vh_start(int gfx_memory_region,int plane0,int plane1,int plane2,int plane3,
-		void (*callback)(int *code,int *color,int *priority,int *shadow))
+int K051960_vh_start(int gfx_memory_region, int plane0, int plane1, int plane2, int plane3,
+	void (*callback)(int* code, int* color, int* priority, int* shadow))
 {
-	int gfx_index,i;
+	int gfx_index, i;
 	static gfx_layout spritelayout =
 	{
-		16,16,
-		0,				/* filled in later */
+		16, 16,
+		0, /* filled in later */
 		4,
-		{ 0, 0, 0, 0 },	/* filled in later */
+		{ 0, 0, 0, 0 }, /* filled in later */
 		{ 0, 1, 2, 3, 4, 5, 6, 7,
-				8*32+0, 8*32+1, 8*32+2, 8*32+3, 8*32+4, 8*32+5, 8*32+6, 8*32+7 },
-		{ 0*32, 1*32, 2*32, 3*32, 4*32, 5*32, 6*32, 7*32,
-				16*32, 17*32, 18*32, 19*32, 20*32, 21*32, 22*32, 23*32 },
-		128*8
+		  8 * 32 + 0, 8 * 32 + 1, 8 * 32 + 2, 8 * 32 + 3, 8 * 32 + 4, 8 * 32 + 5, 8 * 32 + 6, 8 * 32 + 7 },
+		{ 0 * 32, 1 * 32, 2 * 32, 3 * 32, 4 * 32, 5 * 32, 6 * 32, 7 * 32,
+		  16 * 32, 17 * 32, 18 * 32, 19 * 32, 20 * 32, 21 * 32, 22 * 32, 23 * 32 },
+		128 * 8
 	};
-
 
 	/* find first empty slot to decode gfx */
 	for (gfx_index = 0; gfx_index < MAX_GFX_ELEMENTS; gfx_index++)
@@ -2280,13 +2153,10 @@ int K051960_vh_start(int gfx_memory_region,int plane0,int plane1,int plane2,int 
 	decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
 
 	/* set the color information */
-	if (Machine->drv->color_table_len)
-	{
+	if (Machine->drv->color_table_len) {
 		Machine->gfx[gfx_index]->colortable = Machine->remapped_colortable;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->color_table_len / 16;
-	}
-	else
-	{
+	} else {
 		Machine->gfx[gfx_index]->colortable = Machine->pens;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->total_colors / 16;
 	}
@@ -2298,7 +2168,7 @@ int K051960_vh_start(int gfx_memory_region,int plane0,int plane1,int plane2,int 
 
 	/* prepare shadow draw table */
 	gfx_drawmode_table[0] = DRAWMODE_NONE;
-	for (i = 1;i < 15;i++)
+	for (i = 1; i < 15; i++)
 		gfx_drawmode_table[i] = DRAWMODE_SOURCE;
 	gfx_drawmode_table[15] = DRAWMODE_SHADOW;
 
@@ -2306,73 +2176,64 @@ int K051960_vh_start(int gfx_memory_region,int plane0,int plane1,int plane2,int 
 	K051960_gfx = Machine->gfx[gfx_index];
 	K051960_callback = callback;
 	K051960_ram = auto_malloc(0x400);
-	memset(K051960_ram,0,0x400);
+	memset(K051960_ram, 0, 0x400);
 
 	return 0;
 }
 
-
 static int K051960_fetchromdata(int byte)
 {
-	int code,color,pri,shadow,off1,addr;
-
+	int code, color, pri, shadow, off1, addr;
 
 	addr = K051960_romoffset + (K051960_spriterombank[0] << 8) +
-			((K051960_spriterombank[1] & 0x03) << 16);
+		((K051960_spriterombank[1] & 0x03) << 16);
 	code = (addr & 0x3ffe0) >> 5;
 	off1 = addr & 0x1f;
 	color = ((K051960_spriterombank[1] & 0xfc) >> 2) + ((K051960_spriterombank[2] & 0x03) << 6);
 	pri = 0;
 	shadow = color & 0x80;
-	(*K051960_callback)(&code,&color,&pri,&shadow);
+	(*K051960_callback)(&code, &color, &pri, &shadow);
 
 	addr = (code << 7) | (off1 << 2) | byte;
-	addr &= memory_region_length(K051960_memory_region)-1;
-
+	addr &= memory_region_length(K051960_memory_region) - 1;
 
 	return memory_region(K051960_memory_region)[addr];
 }
 
-READ8_HANDLER( K051960_r )
+READ8_HANDLER(K051960_r)
 {
-	if (K051960_readroms)
-	{
+	if (K051960_readroms) {
 		/* the 051960 remembers the last address read and uses it when reading the sprite ROMs */
 		K051960_romoffset = (offset & 0x3fc) >> 2;
-		return K051960_fetchromdata(offset & 3);	/* only 88 Games reads the ROMs from here */
-	}
-	else
+		return K051960_fetchromdata(offset & 3); /* only 88 Games reads the ROMs from here */
+	} else
 		return K051960_ram[offset];
 }
 
-WRITE8_HANDLER( K051960_w )
+WRITE8_HANDLER(K051960_w)
 {
 	K051960_ram[offset] = data;
 }
 
-READ16_HANDLER( K051960_word_r )
+READ16_HANDLER(K051960_word_r)
 {
-	return K051960_r(offset*2 + 1) | (K051960_r(offset*2) << 8);
+	return K051960_r(offset * 2 + 1) | (K051960_r(offset * 2) << 8);
 }
 
-WRITE16_HANDLER( K051960_word_w )
+WRITE16_HANDLER(K051960_word_w)
 {
 	if (ACCESSING_MSB)
-		K051960_w(offset*2,(data >> 8) & 0xff);
+		K051960_w(offset * 2, (data >> 8) & 0xff);
 	if (ACCESSING_LSB)
-		K051960_w(offset*2 + 1,data & 0xff);
+		K051960_w(offset * 2 + 1, data & 0xff);
 }
 
-READ8_HANDLER( K051937_r )
+READ8_HANDLER(K051937_r)
 {
-	if (K051960_readroms && offset >= 4 && offset < 8)
-	{
+	if (K051960_readroms && offset >= 4 && offset < 8) {
 		return K051960_fetchromdata(offset & 3);
-	}
-	else
-	{
-		if (offset == 0)
-		{
+	} else {
+		if (offset == 0) {
 			static int counter;
 
 			/* some games need bit 0 to pulse */
@@ -2382,11 +2243,9 @@ READ8_HANDLER( K051937_r )
 	}
 }
 
-WRITE8_HANDLER( K051937_w )
+WRITE8_HANDLER(K051937_w)
 {
-	if (offset == 0)
-	{
-
+	if (offset == 0) {
 
 		/* bit 0 is IRQ enable */
 		K051960_irq_enabled = (data & 0x01);
@@ -2403,32 +2262,25 @@ WRITE8_HANDLER( K051937_w )
 
 		/* bit 5 = enable gfx ROM reading */
 		K051960_readroms = data & 0x20;
-	}
-	else if (offset == 1)
-	{
-	}
-	else if (offset >= 2 && offset < 5)
-	{
+	} else if (offset == 1) {
+	} else if (offset >= 2 && offset < 5) {
 		K051960_spriterombank[offset - 2] = data;
-	}
-	else
-	{
+	} else {
 	}
 }
 
-READ16_HANDLER( K051937_word_r )
+READ16_HANDLER(K051937_word_r)
 {
-	return K051937_r(offset*2 + 1) | (K051937_r(offset*2) << 8);
+	return K051937_r(offset * 2 + 1) | (K051937_r(offset * 2) << 8);
 }
 
-WRITE16_HANDLER( K051937_word_w )
+WRITE16_HANDLER(K051937_word_w)
 {
 	if (ACCESSING_MSB)
-		K051937_w(offset*2,(data >> 8) & 0xff);
+		K051937_w(offset * 2, (data >> 8) & 0xff);
 	if (ACCESSING_LSB)
-		K051937_w(offset*2 + 1,data & 0xff);
+		K051937_w(offset * 2 + 1, data & 0xff);
 }
-
 
 /**
  * Sprite Format
@@ -2460,30 +2312,27 @@ WRITE16_HANDLER( K051937_word_w )
  * The rest of the sprite remains normal.
  * Note that Aliens also uses the shadow bit to select the second sprite bank.
  */
-void K051960_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect,int min_priority,int max_priority)
+void K051960_sprites_draw(mame_bitmap* bitmap, const rectangle* cliprect, int min_priority, int max_priority)
 {
 #define NUM_SPRITES 128
-	int offs,pri_code;
+	int offs, pri_code;
 	int sortedlist[NUM_SPRITES];
 
-	for (offs = 0;offs < NUM_SPRITES;offs++)
+	for (offs = 0; offs < NUM_SPRITES; offs++)
 		sortedlist[offs] = -1;
 
 	/* prebuild a sorted table */
-	for (offs = 0;offs < 0x400;offs += 8)
-	{
-		if (K051960_ram[offs] & 0x80)
-		{
-			if (max_priority == -1)	/* draw front to back when using priority buffer */
+	for (offs = 0; offs < 0x400; offs += 8) {
+		if (K051960_ram[offs] & 0x80) {
+			if (max_priority == -1) /* draw front to back when using priority buffer */
 				sortedlist[(K051960_ram[offs] & 0x7f) ^ 0x7f] = offs;
 			else
 				sortedlist[K051960_ram[offs] & 0x7f] = offs;
 		}
 	}
 
-	for (pri_code = 0;pri_code < NUM_SPRITES;pri_code++)
-	{
-		int ox,oy,code,color,pri,shadow,size,w,h,x,y,flipx,flipy,zoomx,zoomy;
+	for (pri_code = 0; pri_code < NUM_SPRITES; pri_code++) {
+		int ox, oy, code, color, pri, shadow, size, w, h, x, y, flipx, flipy, zoomx, zoomy;
 		/*
 		 * sprites can be grouped up to 8x8. The draw order is
 		 *   0  1  4  5 16 17 20 21
@@ -2497,23 +2346,22 @@ void K051960_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect,int min_
 		 */
 		static int xoffset[8] = { 0, 1, 4, 5, 16, 17, 20, 21 };
 		static int yoffset[8] = { 0, 2, 8, 10, 32, 34, 40, 42 };
-		static int width[8] =  { 1, 2, 1, 2, 4, 2, 4, 8 };
+		static int width[8] = { 1, 2, 1, 2, 4, 2, 4, 8 };
 		static int height[8] = { 1, 1, 2, 2, 2, 4, 4, 8 };
-
 
 		offs = sortedlist[pri_code];
 		if (offs == -1) continue;
 
-		code = K051960_ram[offs+2] + ((K051960_ram[offs+1] & 0x1f) << 8);
-		color = K051960_ram[offs+3] & 0xff;
+		code = K051960_ram[offs + 2] + ((K051960_ram[offs + 1] & 0x1f) << 8);
+		color = K051960_ram[offs + 3] & 0xff;
 		pri = 0;
 		shadow = color & 0x80;
-		(*K051960_callback)(&code,&color,&pri,&shadow);
+		(*K051960_callback)(&code, &color, &pri, &shadow);
 
 		if (max_priority != -1)
 			if (pri < min_priority || pri > max_priority) continue;
 
-		size = (K051960_ram[offs+1] & 0xe0) >> 5;
+		size = (K051960_ram[offs + 1] & 0xe0) >> 5;
 		w = width[size];
 		h = height[size];
 
@@ -2524,94 +2372,86 @@ void K051960_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect,int min_
 		if (w >= 8) code &= ~0x10;
 		if (h >= 8) code &= ~0x20;
 
-		ox = (256 * K051960_ram[offs+6] + K051960_ram[offs+7]) & 0x01ff;
-		oy = 256 - ((256 * K051960_ram[offs+4] + K051960_ram[offs+5]) & 0x01ff);
-		flipx = K051960_ram[offs+6] & 0x02;
-		flipy = K051960_ram[offs+4] & 0x02;
-		zoomx = (K051960_ram[offs+6] & 0xfc) >> 2;
-		zoomy = (K051960_ram[offs+4] & 0xfc) >> 2;
+		ox = (256 * K051960_ram[offs + 6] + K051960_ram[offs + 7]) & 0x01ff;
+		oy = 256 - ((256 * K051960_ram[offs + 4] + K051960_ram[offs + 5]) & 0x01ff);
+		flipx = K051960_ram[offs + 6] & 0x02;
+		flipy = K051960_ram[offs + 4] & 0x02;
+		zoomx = (K051960_ram[offs + 6] & 0xfc) >> 2;
+		zoomy = (K051960_ram[offs + 4] & 0xfc) >> 2;
 		zoomx = 0x10000 / 128 * (128 - zoomx);
 		zoomy = 0x10000 / 128 * (128 - zoomy);
 
-		if (K051960_spriteflip)
-		{
+		if (K051960_spriteflip) {
 			ox = 512 - (zoomx * w >> 12) - ox;
 			oy = 256 - (zoomy * h >> 12) - oy;
 			flipx = !flipx;
 			flipy = !flipy;
 		}
 
-		if (zoomx == 0x10000 && zoomy == 0x10000)
-		{
-			int sx,sy;
+		if (zoomx == 0x10000 && zoomy == 0x10000) {
+			int sx, sy;
 
-			for (y = 0;y < h;y++)
-			{
+			for (y = 0; y < h; y++) {
 				sy = oy + 16 * y;
 
-				for (x = 0;x < w;x++)
-				{
+				for (x = 0; x < w; x++) {
 					int c = code;
 
 					sx = ox + 16 * x;
-					if (flipx) c += xoffset[(w-1-x)];
+					if (flipx) c += xoffset[(w - 1 - x)];
 					else c += xoffset[x];
-					if (flipy) c += yoffset[(h-1-y)];
+					if (flipy) c += yoffset[(h - 1 - y)];
 					else c += yoffset[y];
 
 					if (max_priority == -1)
-						pdrawgfx(bitmap,K051960_gfx,
-								c,
-								color,
-								flipx,flipy,
-								sx & 0x1ff,sy,
-								cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,pri);
+						pdrawgfx(bitmap, K051960_gfx,
+							c,
+							color,
+							flipx, flipy,
+							sx & 0x1ff, sy,
+							cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0, pri);
 					else
-						drawgfx(bitmap,K051960_gfx,
-								c,
-								color,
-								flipx,flipy,
-								sx & 0x1ff,sy,
-								cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0);
+						drawgfx(bitmap, K051960_gfx,
+							c,
+							color,
+							flipx, flipy,
+							sx & 0x1ff, sy,
+							cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0);
 				}
 			}
-		}
-		else
-		{
-			int sx,sy,zw,zh;
+		} else {
+			int sx, sy, zw, zh;
 
-			for (y = 0;y < h;y++)
-			{
-				sy = oy + ((zoomy * y + (1<<11)) >> 12);
-				zh = (oy + ((zoomy * (y+1) + (1<<11)) >> 12)) - sy;
+			for (y = 0; y < h; y++) {
+				sy = oy + ((zoomy * y + (1 << 11)) >> 12);
+				zh = (oy + ((zoomy * (y + 1) + (1 << 11)) >> 12)) - sy;
 
-				for (x = 0;x < w;x++)
-				{
+				for (x = 0; x < w; x++) {
 					int c = code;
 
-					sx = ox + ((zoomx * x + (1<<11)) >> 12);
-					zw = (ox + ((zoomx * (x+1) + (1<<11)) >> 12)) - sx;
-					if (flipx) c += xoffset[(w-1-x)];
+					sx = ox + ((zoomx * x + (1 << 11)) >> 12);
+					zw = (ox + ((zoomx * (x + 1) + (1 << 11)) >> 12)) - sx;
+					if (flipx) c += xoffset[(w - 1 - x)];
 					else c += xoffset[x];
-					if (flipy) c += yoffset[(h-1-y)];
+					if (flipy) c += yoffset[(h - 1 - y)];
 					else c += yoffset[y];
 
 					if (max_priority == -1)
-						pdrawgfxzoom(bitmap,K051960_gfx,
-								c,
-								color,
-								flipx,flipy,
-								sx & 0x1ff,sy,
-								cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,
-								(zw << 16) / 16,(zh << 16) / 16,pri);
+						pdrawgfxzoom(bitmap, K051960_gfx,
+							c,
+							color,
+							flipx, flipy,
+							sx & 0x1ff, sy,
+							cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0,
+							(zw << 16) / 16, (zh << 16) / 16, pri);
 					else
-						drawgfxzoom(bitmap,K051960_gfx,
-								c,
-								color,
-								flipx,flipy,
-								sx & 0x1ff,sy,
-								cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,
-								(zw << 16) / 16,(zh << 16) / 16);
+						drawgfxzoom(bitmap, K051960_gfx,
+							c,
+							color,
+							flipx, flipy,
+							sx & 0x1ff, sy,
+							cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0,
+							(zw << 16) / 16, (zh << 16) / 16);
 				}
 			}
 		}
@@ -2629,34 +2469,27 @@ int K051960_is_NMI_enabled(void)
 	return K051960_nmi_enabled;
 }
 
-
-
-
-READ8_HANDLER( K052109_051960_r )
+READ8_HANDLER(K052109_051960_r)
 {
-	if (K052109_RMRD_line == CLEAR_LINE)
-	{
+	if (K052109_RMRD_line == CLEAR_LINE) {
 		if (offset >= 0x3800 && offset < 0x3808)
 			return K051937_r(offset - 0x3800);
 		else if (offset < 0x3c00)
 			return K052109_r(offset);
 		else
 			return K051960_r(offset - 0x3c00);
-	}
-	else return K052109_r(offset);
+	} else return K052109_r(offset);
 }
 
-WRITE8_HANDLER( K052109_051960_w )
+WRITE8_HANDLER(K052109_051960_w)
 {
 	if (offset >= 0x3800 && offset < 0x3808)
-		K051937_w(offset - 0x3800,data);
+		K051937_w(offset - 0x3800, data);
 	else if (offset < 0x3c00)
-		K052109_w(offset,data);
+		K052109_w(offset, data);
 	else
-		K051960_w(offset - 0x3c00,data);
+		K051960_w(offset - 0x3c00, data);
 }
-
-
 
 static int K05324x_z_rejection = -1;
 
@@ -2681,45 +2514,40 @@ void K05324x_set_z_rejection(int zcode)
 	K05324x_z_rejection = zcode;
 }
 
-
-
 #define MAX_K053245_CHIPS 2
 
 static int K053245_memory_region[MAX_K053245_CHIPS];
-static gfx_element *K053245_gfx[MAX_K053245_CHIPS];
-static void (*K053245_callback[MAX_K053245_CHIPS])(int *code,int *color,int *priority);
+static gfx_element* K053245_gfx[MAX_K053245_CHIPS];
+static void (*K053245_callback[MAX_K053245_CHIPS])(int* code, int* color, int* priority);
 static int K053244_rombank[MAX_K053245_CHIPS];
 static int K053245_ramsize[MAX_K053245_CHIPS];
-static UINT16 *K053245_ram[MAX_K053245_CHIPS], *K053245_buffer[MAX_K053245_CHIPS];
+static UINT16* K053245_ram[MAX_K053245_CHIPS], * K053245_buffer[MAX_K053245_CHIPS];
 static UINT8 K053244_regs[MAX_K053245_CHIPS][0x10];
 static int K053245_dx[MAX_K053245_CHIPS], K053245_dy[MAX_K053245_CHIPS];
 
-int K053245_vh_start(int chip, int gfx_memory_region,int plane0,int plane1,int plane2,int plane3,
-		void (*callback)(int *code,int *color,int *priority))
+int K053245_vh_start(int chip, int gfx_memory_region, int plane0, int plane1, int plane2, int plane3,
+	void (*callback)(int* code, int* color, int* priority))
 {
-	int gfx_index,i;
+	int gfx_index, i;
 	static gfx_layout spritelayout =
 	{
-		16,16,
-		0,				/* filled in later */
+		16, 16,
+		0, /* filled in later */
 		4,
-  		{ 0, 0, 0, 0 },	/* filled in later */
+		{ 0, 0, 0, 0 }, /* filled in later */
 		{ 0, 1, 2, 3, 4, 5, 6, 7,
-				8*32+0, 8*32+1, 8*32+2, 8*32+3, 8*32+4, 8*32+5, 8*32+6, 8*32+7 },
-		{ 0*32, 1*32, 2*32, 3*32, 4*32, 5*32, 6*32, 7*32,
-				16*32, 17*32, 18*32, 19*32, 20*32, 21*32, 22*32, 23*32 },
-		128*8
+		  8 * 32 + 0, 8 * 32 + 1, 8 * 32 + 2, 8 * 32 + 3, 8 * 32 + 4, 8 * 32 + 5, 8 * 32 + 6, 8 * 32 + 7 },
+		{ 0 * 32, 1 * 32, 2 * 32, 3 * 32, 4 * 32, 5 * 32, 6 * 32, 7 * 32,
+		  16 * 32, 17 * 32, 18 * 32, 19 * 32, 20 * 32, 21 * 32, 22 * 32, 23 * 32 },
+		128 * 8
 	};
 
-	if (chip>=MAX_K053245_CHIPS)
-	{
+	if (chip >= MAX_K053245_CHIPS) {
 		printf("K053245_vh_start chip >= MAX_K053245_CHIPS\n");
 		return 1;
 	}
 
-	K053245_memory_region[chip]=2;
-
-
+	K053245_memory_region[chip] = 2;
 
 	/* find first empty slot to decode gfx */
 	for (gfx_index = 0; gfx_index < MAX_GFX_ELEMENTS; gfx_index++)
@@ -2742,13 +2570,10 @@ int K053245_vh_start(int chip, int gfx_memory_region,int plane0,int plane1,int p
 	decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
 
 	/* set the color information */
-	if (Machine->drv->color_table_len)
-	{
+	if (Machine->drv->color_table_len) {
 		Machine->gfx[gfx_index]->colortable = Machine->remapped_colortable;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->color_table_len / 16;
-	}
-	else
-	{
+	} else {
 		Machine->gfx[gfx_index]->colortable = Machine->pens;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->total_colors / 16;
 	}
@@ -2760,7 +2585,7 @@ int K053245_vh_start(int chip, int gfx_memory_region,int plane0,int plane1,int p
 
 	/* prepare shadow draw table */
 	gfx_drawmode_table[0] = DRAWMODE_NONE;
-	for (i = 1;i < 15;i++)
+	for (i = 1; i < 15; i++)
 		gfx_drawmode_table[i] = DRAWMODE_SOURCE;
 	gfx_drawmode_table[15] = DRAWMODE_SHADOW;
 	K05324x_z_rejection = -1;
@@ -2774,151 +2599,143 @@ int K053245_vh_start(int chip, int gfx_memory_region,int plane0,int plane1,int p
 
 	K053245_buffer[chip] = auto_malloc(K053245_ramsize[chip]);
 
-	memset(K053245_ram[chip],0,K053245_ramsize[chip]);
-	memset(K053245_buffer[chip],0,K053245_ramsize[chip]);
+	memset(K053245_ram[chip], 0, K053245_ramsize[chip]);
+	memset(K053245_buffer[chip], 0, K053245_ramsize[chip]);
 
 	return 0;
 }
 
-void K053245_set_SpriteOffset(int chip,int offsx, int offsy)
+void K053245_set_SpriteOffset(int chip, int offsx, int offsy)
 {
 	K053245_dx[chip] = offsx;
 	K053245_dy[chip] = offsy;
 }
 
-READ16_HANDLER( K053245_word_r )
+READ16_HANDLER(K053245_word_r)
 {
 	return K053245_ram[0][offset];
 }
 
-WRITE16_HANDLER( K053245_word_w )
+WRITE16_HANDLER(K053245_word_w)
 {
-	COMBINE_DATA(K053245_ram[0]+offset);
+	COMBINE_DATA(K053245_ram[0] + offset);
 }
 
-READ8_HANDLER( K053245_r )
+READ8_HANDLER(K053245_r)
 {
-	if(offset & 1)
-		return K053245_ram[0][offset>>1] & 0xff;
+	if (offset & 1)
+		return K053245_ram[0][offset >> 1] & 0xff;
 	else
-		return (K053245_ram[0][offset>>1]>>8) & 0xff;
+		return (K053245_ram[0][offset >> 1] >> 8) & 0xff;
 }
 
-
-void K053245_chip_w(int chip,int offset,int data)
+void K053245_chip_w(int chip, int offset, int data)
 {
-	if(offset & 1)
-		K053245_ram[chip][offset>>1] = (K053245_ram[chip][offset>>1] & 0xff00) | data;
+	if (offset & 1)
+		K053245_ram[chip][offset >> 1] = (K053245_ram[chip][offset >> 1] & 0xff00) | data;
 	else
-		K053245_ram[chip][offset>>1] = (K053245_ram[chip][offset>>1] & 0x00ff) | (data<<8);
+		K053245_ram[chip][offset >> 1] = (K053245_ram[chip][offset >> 1] & 0x00ff) | (data << 8);
 }
 
-WRITE8_HANDLER( K053245_w )
+WRITE8_HANDLER(K053245_w)
 {
-	K053245_chip_w(0,offset,data);
+	K053245_chip_w(0, offset, data);
 }
 
 /**
  * 2nd chip
  */
-WRITE8_HANDLER( K053245_1_w )
+WRITE8_HANDLER(K053245_1_w)
 {
-	K053245_chip_w(1,offset,data);
+	K053245_chip_w(1, offset, data);
 }
 
 void K053245_clear_buffer(int chip)
 {
 	int i, e;
-	for (e=K053245_ramsize[chip]/2, i=0; i<e; i+=8) K053245_buffer[chip][i] = 0;
+	for (e = K053245_ramsize[chip] / 2, i = 0; i < e; i += 8) K053245_buffer[chip][i] = 0;
 }
 
-INLINE void K053245_update_buffer( int chip )
+INLINE void K053245_update_buffer(int chip)
 {
 	memcpy(K053245_buffer[chip], K053245_ram[chip], K053245_ramsize[chip]);
 }
 
-UINT8 K053244_chip_r (int chip, int offset)
+UINT8 K053244_chip_r(int chip, int offset)
 {
-	if ((K053244_regs[chip][5] & 0x10) && offset >= 0x0c && offset < 0x10)
-	{
+	if ((K053244_regs[chip][5] & 0x10) && offset >= 0x0c && offset < 0x10) {
 		int addr;
 
 		addr = (K053244_rombank[chip] << 19) | ((K053244_regs[chip][11] & 0x7) << 18)
 			| (K053244_regs[chip][8] << 10) | (K053244_regs[chip][9] << 2)
 			| ((offset & 3) ^ 1);
-		addr &= memory_region_length(K053245_memory_region[chip])-1;
-
+		addr &= memory_region_length(K053245_memory_region[chip]) - 1;
 
 		return memory_region(K053245_memory_region[chip])[addr];
-	}
-	else if (offset == 0x06)
-	{
+	} else if (offset == 0x06) {
 		K053245_update_buffer(chip);
 		return 0;
-	}
-	else
-	{
+	} else {
 		return 0;
 	}
 }
 
-READ8_HANDLER( K053244_r )
+READ8_HANDLER(K053244_r)
 {
-	return K053244_chip_r(0,offset);
+	return K053244_chip_r(0, offset);
 }
 
 void K053244_chip_w(int chip, int offset, int data)
 {
 	K053244_regs[chip][offset] = data;
 
-	switch(offset) {
-	case 0x05: {
+	switch (offset) {
+	case 0x05 : {
 		/* bit 2 = unknown, Parodius uses it */
 		/* bit 5 = unknown, Rollergames uses it */
 		break;
 	}
-	case 0x06:
+	case 0x06 :
 		K053245_update_buffer(chip);
 		break;
 	}
 }
 
-WRITE8_HANDLER( K053244_w )
+WRITE8_HANDLER(K053244_w)
 {
-	K053244_chip_w(0,offset,data);
+	K053244_chip_w(0, offset, data);
 }
 
 /**
  * 2nd chip
  */
-WRITE8_HANDLER( K053244_1_w )
+WRITE8_HANDLER(K053244_1_w)
 {
-	K053244_chip_w(1,offset,data);
+	K053244_chip_w(1, offset, data);
 }
 
-
-READ16_HANDLER( K053244_lsb_r )
+READ16_HANDLER(K053244_lsb_r)
 {
 	return K053244_r(offset);
 }
 
-WRITE16_HANDLER( K053244_lsb_w )
+WRITE16_HANDLER(K053244_lsb_w)
 {
 	if (ACCESSING_LSB)
 		K053244_w(offset, data & 0xff);
 }
 
-READ16_HANDLER( K053244_word_r )
+READ16_HANDLER(K053244_word_r)
 {
-	return (K053244_r(offset*2)<<8)|K053244_r(offset*2+1);
+	return (K053244_r(offset * 2) << 8) | K053244_r(offset * 2 + 1);
 }
 
-WRITE16_HANDLER( K053244_word_w )
+WRITE16_HANDLER(K053244_word_w)
 {
 	if (ACCESSING_MSB)
-		K053244_w(offset*2, (data >> 8) & 0xff);
+		K053244_w(offset * 2, (data >> 8) & 0xff);
 	if (ACCESSING_LSB)
-		K053244_w(offset*2+1, data & 0xff);
+		K053244_w(offset * 2 + 1, data & 0xff);
 }
 
 void K053244_bankselect(int chip, int bank)
@@ -2952,10 +2769,10 @@ void K053244_bankselect(int chip, int bank)
  * shadow enables transparent shadows. Note that it applies to pen 0x0f ONLY.
  * The rest of the sprite remains normal.
  */
-void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprect)
+void K053245_sprites_draw(int chip, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 #define NUM_SPRITES 128
-	int offs,pri_code,i;
+	int offs, pri_code, i;
 	int sortedlist[NUM_SPRITES];
 	int flipscreenX, flipscreenY, spriteoffsX, spriteoffsY;
 
@@ -2964,15 +2781,13 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 	spriteoffsX = (K053244_regs[chip][0] << 8) | K053244_regs[chip][1];
 	spriteoffsY = (K053244_regs[chip][2] << 8) | K053244_regs[chip][3];
 
-	for (offs = 0;offs < NUM_SPRITES;offs++)
+	for (offs = 0; offs < NUM_SPRITES; offs++)
 		sortedlist[offs] = -1;
 
 	/* prebuild a sorted table */
-	for (i=K053245_ramsize[chip]/2, offs=0; offs<i; offs+=8)
-	{
+	for (i = K053245_ramsize[chip] / 2, offs = 0; offs < i; offs += 8) {
 		pri_code = K053245_buffer[chip][offs];
-		if (pri_code & 0x8000)
-		{
+		if (pri_code & 0x8000) {
 			pri_code &= 0x007f;
 
 			if (offs && pri_code == K05324x_z_rejection) continue;
@@ -2981,9 +2796,8 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 		}
 	}
 
-	for (pri_code = NUM_SPRITES-1;pri_code >= 0;pri_code--)
-	{
-		int ox,oy,color,code,size,w,h,x,y,flipx,flipy,mirrorx,mirrory,shadow,zoomx,zoomy,pri;
+	for (pri_code = NUM_SPRITES - 1; pri_code >= 0; pri_code--) {
+		int ox, oy, color, code, size, w, h, x, y, flipx, flipy, mirrorx, mirrory, shadow, zoomx, zoomy, pri;
 
 		offs = sortedlist[pri_code];
 		if (offs == -1) continue;
@@ -3016,13 +2830,13 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 		/* field to do bank switching. However this applies only to TMNT2, with its */
 		/* protection mcu creating the sprite table, so we don't know where to fetch */
 		/* the bits from. */
-		code = K053245_buffer[chip][offs+1];
+		code = K053245_buffer[chip][offs + 1];
 		code = ((code & 0xffe1) + ((code & 0x0010) >> 2) + ((code & 0x0008) << 1)
-				 + ((code & 0x0004) >> 1) + ((code & 0x0002) << 2));
-		color = K053245_buffer[chip][offs+6] & 0x00ff;
+			+ ((code & 0x0004) >> 1) + ((code & 0x0002) << 2));
+		color = K053245_buffer[chip][offs + 6] & 0x00ff;
 		pri = 0;
 
-		(*K053245_callback[chip])(&code,&color,&pri);
+		(*K053245_callback[chip])(&code, &color, &pri);
 
 		size = (K053245_buffer[chip][offs] & 0x0f00) >> 8;
 
@@ -3035,39 +2849,35 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 		 * <0x40 enlarge (0x20 = double size)
 		 * >0x40 reduce (0x80 = half size)
 		 */
-		zoomy = K053245_buffer[chip][offs+4];
+		zoomy = K053245_buffer[chip][offs + 4];
 		if (zoomy > 0x2000) continue;
-		if (zoomy) zoomy = (0x400000+zoomy/2) / zoomy;
+		if (zoomy) zoomy = (0x400000 + zoomy / 2) / zoomy;
 		else zoomy = 2 * 0x400000;
-		if ((K053245_buffer[chip][offs] & 0x4000) == 0)
-		{
-			zoomx = K053245_buffer[chip][offs+5];
+		if ((K053245_buffer[chip][offs] & 0x4000) == 0) {
+			zoomx = K053245_buffer[chip][offs + 5];
 			if (zoomx > 0x2000) continue;
-			if (zoomx) zoomx = (0x400000+zoomx/2) / zoomx;
+			if (zoomx) zoomx = (0x400000 + zoomx / 2) / zoomx;
 			else zoomx = 2 * 0x400000;
-		}
-		else zoomx = zoomy;
+		} else zoomx = zoomy;
 
-		ox = K053245_buffer[chip][offs+3] + spriteoffsX;
-		oy = K053245_buffer[chip][offs+2];
+		ox = K053245_buffer[chip][offs + 3] + spriteoffsX;
+		oy = K053245_buffer[chip][offs + 2];
 
 		ox += K053245_dx[chip];
 		oy += K053245_dy[chip];
 
 		flipx = K053245_buffer[chip][offs] & 0x1000;
 		flipy = K053245_buffer[chip][offs] & 0x2000;
-		mirrorx = K053245_buffer[chip][offs+6] & 0x0100;
+		mirrorx = K053245_buffer[chip][offs + 6] & 0x0100;
 		if (mirrorx) flipx = 0; /* documented and confirmed */
-		mirrory = K053245_buffer[chip][offs+6] & 0x0200;
-		shadow = K053245_buffer[chip][offs+6] & 0x0080;
+		mirrory = K053245_buffer[chip][offs + 6] & 0x0200;
+		shadow = K053245_buffer[chip][offs + 6] & 0x0080;
 
-		if (flipscreenX)
-		{
+		if (flipscreenX) {
 			ox = 512 - ox;
 			if (!mirrorx) flipx = !flipx;
 		}
-		if (flipscreenY)
-		{
+		if (flipscreenY) {
 			oy = -oy;
 			if (!mirrory) flipy = !flipy;
 		}
@@ -3081,58 +2891,44 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 		ox -= (zoomx * w) >> 13;
 		oy -= (zoomy * h) >> 13;
 
-		for (y = 0;y < h;y++)
-		{
-			int sx,sy,zw,zh;
+		for (y = 0; y < h; y++) {
+			int sx, sy, zw, zh;
 
-			sy = oy + ((zoomy * y + (1<<11)) >> 12);
-			zh = (oy + ((zoomy * (y+1) + (1<<11)) >> 12)) - sy;
+			sy = oy + ((zoomy * y + (1 << 11)) >> 12);
+			zh = (oy + ((zoomy * (y + 1) + (1 << 11)) >> 12)) - sy;
 
-			for (x = 0;x < w;x++)
-			{
-				int c,fx,fy;
+			for (x = 0; x < w; x++) {
+				int c, fx, fy;
 
-				sx = ox + ((zoomx * x + (1<<11)) >> 12);
-				zw = (ox + ((zoomx * (x+1) + (1<<11)) >> 12)) - sx;
+				sx = ox + ((zoomx * x + (1 << 11)) >> 12);
+				zw = (ox + ((zoomx * (x + 1) + (1 << 11)) >> 12)) - sx;
 				c = code;
-				if (mirrorx)
-				{
-					if ((flipx == 0) ^ (2*x < w))
-					{
+				if (mirrorx) {
+					if ((flipx == 0) ^ (2 * x < w)) {
 						/* mirror left/right */
-						c += (w-x-1);
+						c += (w - x - 1);
 						fx = 1;
-					}
-					else
-					{
+					} else {
 						c += x;
 						fx = 0;
 					}
-				}
-				else
-				{
-					if (flipx) c += w-1-x;
+				} else {
+					if (flipx) c += w - 1 - x;
 					else c += x;
 					fx = flipx;
 				}
-				if (mirrory)
-				{
-					if ((flipy == 0) ^ (2*y >= h))
-					{
+				if (mirrory) {
+					if ((flipy == 0) ^ (2 * y >= h)) {
 						/* mirror top/bottom */
-						c += 8*(h-y-1);
+						c += 8 * (h - y - 1);
 						fy = 1;
-					}
-					else
-					{
-						c += 8*y;
+					} else {
+						c += 8 * y;
 						fy = 0;
 					}
-				}
-				else
-				{
-					if (flipy) c += 8*(h-1-y);
-					else c += 8*y;
+				} else {
+					if (flipy) c += 8 * (h - 1 - y);
+					else c += 8 * y;
 					fy = flipy;
 				}
 
@@ -3141,24 +2937,21 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 				/* at the end of the saloon level in Sunset Riders breaks otherwise. */
 				c = (c & 0x3f) | (code & ~0x3f);
 
-				if (zoomx == 0x10000 && zoomy == 0x10000)
-				{
-					pdrawgfx(bitmap,K053245_gfx[chip],
-							c,
-							color,
-							fx,fy,
-							sx,sy,
-							cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,pri);
-				}
-				else
-				{
-					pdrawgfxzoom(bitmap,K053245_gfx[chip],
-							c,
-							color,
-							fx,fy,
-							sx,sy,
-							cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,
-							(zw << 16) / 16,(zh << 16) / 16,pri);
+				if (zoomx == 0x10000 && zoomy == 0x10000) {
+					pdrawgfx(bitmap, K053245_gfx[chip],
+						c,
+						color,
+						fx, fy,
+						sx, sy,
+						cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0, pri);
+				} else {
+					pdrawgfxzoom(bitmap, K053245_gfx[chip],
+						c,
+						color,
+						fx, fy,
+						sx, sy,
+						cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0,
+						(zw << 16) / 16, (zh << 16) / 16, pri);
 
 				}
 			}
@@ -3171,10 +2964,10 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
  * Lethal Enforcers has 2 of these chips hooked up in parallel to give 6bpp gfx.. lets cheat a
  * bit and make emulating it a little less messy by using a custom function instead
  */
-void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *cliprect)
+void K053245_sprites_draw_lethal(int chip, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 #define NUM_SPRITES 128
-	int offs,pri_code,i;
+	int offs, pri_code, i;
 	int sortedlist[NUM_SPRITES];
 	int flipscreenX, flipscreenY, spriteoffsX, spriteoffsY;
 
@@ -3183,15 +2976,13 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 	spriteoffsX = (K053244_regs[chip][0] << 8) | K053244_regs[chip][1];
 	spriteoffsY = (K053244_regs[chip][2] << 8) | K053244_regs[chip][3];
 
-	for (offs = 0;offs < NUM_SPRITES;offs++)
+	for (offs = 0; offs < NUM_SPRITES; offs++)
 		sortedlist[offs] = -1;
 
 	/* prebuild a sorted table */
-	for (i=K053245_ramsize[chip]/2, offs=0; offs<i; offs+=8)
-	{
+	for (i = K053245_ramsize[chip] / 2, offs = 0; offs < i; offs += 8) {
 		pri_code = K053245_buffer[chip][offs];
-		if (pri_code & 0x8000)
-		{
+		if (pri_code & 0x8000) {
 			pri_code &= 0x007f;
 
 			if (offs && pri_code == K05324x_z_rejection) continue;
@@ -3200,9 +2991,8 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 		}
 	}
 
-	for (pri_code = NUM_SPRITES-1;pri_code >= 0;pri_code--)
-	{
-		int ox,oy,color,code,size,w,h,x,y,flipx,flipy,mirrorx,mirrory,shadow,zoomx,zoomy,pri;
+	for (pri_code = NUM_SPRITES - 1; pri_code >= 0; pri_code--) {
+		int ox, oy, color, code, size, w, h, x, y, flipx, flipy, mirrorx, mirrory, shadow, zoomx, zoomy, pri;
 
 		offs = sortedlist[pri_code];
 		if (offs == -1) continue;
@@ -3235,13 +3025,13 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 		/* field to do bank switching. However this applies only to TMNT2, with its */
 		/* protection mcu creating the sprite table, so we don't know where to fetch */
 		/* the bits from. */
-		code = K053245_buffer[chip][offs+1];
+		code = K053245_buffer[chip][offs + 1];
 		code = ((code & 0xffe1) + ((code & 0x0010) >> 2) + ((code & 0x0008) << 1)
-				 + ((code & 0x0004) >> 1) + ((code & 0x0002) << 2));
-		color = K053245_buffer[chip][offs+6] & 0x00ff;
+			+ ((code & 0x0004) >> 1) + ((code & 0x0002) << 2));
+		color = K053245_buffer[chip][offs + 6] & 0x00ff;
 		pri = 0;
 
-		(*K053245_callback[chip])(&code,&color,&pri);
+		(*K053245_callback[chip])(&code, &color, &pri);
 
 		size = (K053245_buffer[chip][offs] & 0x0f00) >> 8;
 
@@ -3254,39 +3044,35 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 		 * <0x40 enlarge (0x20 = double size)
 		 * >0x40 reduce (0x80 = half size)
 		 */
-		zoomy = K053245_buffer[chip][offs+4];
+		zoomy = K053245_buffer[chip][offs + 4];
 		if (zoomy > 0x2000) continue;
-		if (zoomy) zoomy = (0x400000+zoomy/2) / zoomy;
+		if (zoomy) zoomy = (0x400000 + zoomy / 2) / zoomy;
 		else zoomy = 2 * 0x400000;
-		if ((K053245_buffer[chip][offs] & 0x4000) == 0)
-		{
-			zoomx = K053245_buffer[chip][offs+5];
+		if ((K053245_buffer[chip][offs] & 0x4000) == 0) {
+			zoomx = K053245_buffer[chip][offs + 5];
 			if (zoomx > 0x2000) continue;
-			if (zoomx) zoomx = (0x400000+zoomx/2) / zoomx;
+			if (zoomx) zoomx = (0x400000 + zoomx / 2) / zoomx;
 			else zoomx = 2 * 0x400000;
-		}
-		else zoomx = zoomy;
+		} else zoomx = zoomy;
 
-		ox = K053245_buffer[chip][offs+3] + spriteoffsX;
-		oy = K053245_buffer[chip][offs+2];
+		ox = K053245_buffer[chip][offs + 3] + spriteoffsX;
+		oy = K053245_buffer[chip][offs + 2];
 
 		ox += K053245_dx[chip];
 		oy += K053245_dy[chip];
 
 		flipx = K053245_buffer[chip][offs] & 0x1000;
 		flipy = K053245_buffer[chip][offs] & 0x2000;
-		mirrorx = K053245_buffer[chip][offs+6] & 0x0100;
+		mirrorx = K053245_buffer[chip][offs + 6] & 0x0100;
 		if (mirrorx) flipx = 0; /* documented and confirmed */
-		mirrory = K053245_buffer[chip][offs+6] & 0x0200;
-		shadow = K053245_buffer[chip][offs+6] & 0x0080;
+		mirrory = K053245_buffer[chip][offs + 6] & 0x0200;
+		shadow = K053245_buffer[chip][offs + 6] & 0x0080;
 
-		if (flipscreenX)
-		{
+		if (flipscreenX) {
 			ox = 512 - ox;
 			if (!mirrorx) flipx = !flipx;
 		}
-		if (flipscreenY)
-		{
+		if (flipscreenY) {
 			oy = -oy;
 			if (!mirrory) flipy = !flipy;
 		}
@@ -3300,58 +3086,44 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 		ox -= (zoomx * w) >> 13;
 		oy -= (zoomy * h) >> 13;
 
-		for (y = 0;y < h;y++)
-		{
-			int sx,sy,zw,zh;
+		for (y = 0; y < h; y++) {
+			int sx, sy, zw, zh;
 
-			sy = oy + ((zoomy * y + (1<<11)) >> 12);
-			zh = (oy + ((zoomy * (y+1) + (1<<11)) >> 12)) - sy;
+			sy = oy + ((zoomy * y + (1 << 11)) >> 12);
+			zh = (oy + ((zoomy * (y + 1) + (1 << 11)) >> 12)) - sy;
 
-			for (x = 0;x < w;x++)
-			{
-				int c,fx,fy;
+			for (x = 0; x < w; x++) {
+				int c, fx, fy;
 
-				sx = ox + ((zoomx * x + (1<<11)) >> 12);
-				zw = (ox + ((zoomx * (x+1) + (1<<11)) >> 12)) - sx;
+				sx = ox + ((zoomx * x + (1 << 11)) >> 12);
+				zw = (ox + ((zoomx * (x + 1) + (1 << 11)) >> 12)) - sx;
 				c = code;
-				if (mirrorx)
-				{
-					if ((flipx == 0) ^ (2*x < w))
-					{
+				if (mirrorx) {
+					if ((flipx == 0) ^ (2 * x < w)) {
 						/* mirror left/right */
-						c += (w-x-1);
+						c += (w - x - 1);
 						fx = 1;
-					}
-					else
-					{
+					} else {
 						c += x;
 						fx = 0;
 					}
-				}
-				else
-				{
-					if (flipx) c += w-1-x;
+				} else {
+					if (flipx) c += w - 1 - x;
 					else c += x;
 					fx = flipx;
 				}
-				if (mirrory)
-				{
-					if ((flipy == 0) ^ (2*y >= h))
-					{
+				if (mirrory) {
+					if ((flipy == 0) ^ (2 * y >= h)) {
 						/* mirror top/bottom */
-						c += 8*(h-y-1);
+						c += 8 * (h - y - 1);
 						fy = 1;
-					}
-					else
-					{
-						c += 8*y;
+					} else {
+						c += 8 * y;
 						fy = 0;
 					}
-				}
-				else
-				{
-					if (flipy) c += 8*(h-1-y);
-					else c += 8*y;
+				} else {
+					if (flipy) c += 8 * (h - 1 - y);
+					else c += 8 * y;
 					fy = flipy;
 				}
 
@@ -3360,24 +3132,21 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 				/* at the end of the saloon level in Sunset Riders breaks otherwise. */
 				c = (c & 0x3f) | (code & ~0x3f);
 
-				if (zoomx == 0x10000 && zoomy == 0x10000)
-				{
-					pdrawgfx(bitmap,Machine->gfx[0], /* hardcoded to 0 (decoded 6bpp gfx) for le */
-							c,
-							color,
-							fx,fy,
-							sx,sy,
-							cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,pri);
-				}
-				else
-				{
-					pdrawgfxzoom(bitmap,Machine->gfx[0],  /* hardcoded to 0 (decoded 6bpp gfx) for le */
-							c,
-							color,
-							fx,fy,
-							sx,sy,
-							cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,
-							(zw << 16) / 16,(zh << 16) / 16,pri);
+				if (zoomx == 0x10000 && zoomy == 0x10000) {
+					pdrawgfx(bitmap, Machine->gfx[0], /* hardcoded to 0 (decoded 6bpp gfx) for le */
+						c,
+						color,
+						fx, fy,
+						sx, sy,
+						cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0, pri);
+				} else {
+					pdrawgfxzoom(bitmap, Machine->gfx[0], /* hardcoded to 0 (decoded 6bpp gfx) for le */
+						c,
+						color,
+						fx, fy,
+						sx, sy,
+						cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0,
+						(zw << 16) / 16, (zh << 16) / 16, pri);
 
 				}
 			}
@@ -3386,31 +3155,30 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 #undef NUM_SPRITES
 }
 
-
 static int K053247_memory_region, K053247_dx, K053247_dy, K053247_wraparound;
-static UINT8  K053246_regs[8];
+static UINT8 K053246_regs[8];
 static UINT16 K053247_regs[16];
-UINT16 *K053247_ram=0;
-static gfx_element *K053247_gfx;
-static void (*K053247_callback)(int *code,int *color,int *priority);
+UINT16* K053247_ram = 0;
+static gfx_element* K053247_gfx;
+static void (*K053247_callback)(int* code, int* color, int* priority);
 static UINT8 K053246_OBJCHA_line;
 
-void K053247_export_config(UINT16 **ram, gfx_element **gfx, void (**callback)(int *, int *, int *), int *dx, int *dy)
+void K053247_export_config(UINT16** ram, gfx_element** gfx, void(**callback)(int*, int*, int*), int* dx, int* dy)
 {
-	if(ram)
+	if (ram)
 		*ram = K053247_ram;
-	if(gfx)
+	if (gfx)
 		*gfx = K053247_gfx;
-	if(callback)
+	if (callback)
 		*callback = K053247_callback;
-	if(dx)
+	if (dx)
 		*dx = K053247_dx;
-	if(dy)
+	if (dy)
 		*dy = K053247_dy;
 }
 
-int K053246_read_register(int regnum) { return(K053246_regs[regnum]); }
-int K053247_read_register(int regnum) { return(K053247_regs[regnum]); }
+int K053246_read_register(int regnum) { return K053246_regs[regnum]; }
+int K053247_read_register(int regnum) { return K053247_regs[regnum]; }
 
 void K053247_set_SpriteOffset(int offsx, int offsy)
 {
@@ -3423,23 +3191,22 @@ void K053247_wraparound_enable(int status)
 	K053247_wraparound = status;
 }
 
-int K053247_vh_start(int gfx_memory_region, int dx, int dy, int plane0,int plane1,int plane2,int plane3,
-					 void (*callback)(int *code,int *color,int *priority))
+int K053247_vh_start(int gfx_memory_region, int dx, int dy, int plane0, int plane1, int plane2, int plane3,
+	void (*callback)(int* code, int* color, int* priority))
 {
-	int gfx_index,i;
+	int gfx_index, i;
 	static gfx_layout spritelayout =
 	{
-		16,16,
-		0,				/* filled in later */
+		16, 16,
+		0, /* filled in later */
 		4,
-		{ 0, 0, 0, 0 },	/* filled in later */
-		{ 2*4, 3*4, 0*4, 1*4, 6*4, 7*4, 4*4, 5*4,
-				10*4, 11*4, 8*4, 9*4, 14*4, 15*4, 12*4, 13*4 },
-		{ 0*64, 1*64, 2*64, 3*64, 4*64, 5*64, 6*64, 7*64,
-				8*64, 9*64, 10*64, 11*64, 12*64, 13*64, 14*64, 15*64 },
-		128*8
+		{ 0, 0, 0, 0 }, /* filled in later */
+		{ 2 * 4, 3 * 4, 0 * 4, 1 * 4, 6 * 4, 7 * 4, 4 * 4, 5 * 4,
+		  10 * 4, 11 * 4, 8 * 4, 9 * 4, 14 * 4, 15 * 4, 12 * 4, 13 * 4 },
+		{ 0 * 64, 1 * 64, 2 * 64, 3 * 64, 4 * 64, 5 * 64, 6 * 64, 7 * 64,
+		  8 * 64, 9 * 64, 10 * 64, 11 * 64, 12 * 64, 13 * 64, 14 * 64, 15 * 64 },
+		128 * 8
 	};
-
 
 	/* find first empty slot to decode gfx */
 	for (gfx_index = 0; gfx_index < MAX_GFX_ELEMENTS; gfx_index++)
@@ -3462,25 +3229,19 @@ int K053247_vh_start(int gfx_memory_region, int dx, int dy, int plane0,int plane
 	decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
 
 	/* set the color information */
-	if (Machine->drv->color_table_len)
-	{
+	if (Machine->drv->color_table_len) {
 		Machine->gfx[gfx_index]->colortable = Machine->remapped_colortable;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->color_table_len / 16;
-	}
-	else
-	{
+	} else {
 		Machine->gfx[gfx_index]->colortable = Machine->pens;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->total_colors / 16;
 	}
 
 #if VERBOSE
-	if (Machine->color_depth == 32)
-	{
-		if ((Machine->drv->video_attributes & (VIDEO_HAS_SHADOWS|VIDEO_HAS_HIGHLIGHTS)) != VIDEO_HAS_SHADOWS+VIDEO_HAS_HIGHLIGHTS)
+	if (Machine->color_depth == 32) {
+		if ((Machine->drv->video_attributes & (VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS)) != VIDEO_HAS_SHADOWS + VIDEO_HAS_HIGHLIGHTS)
 			ui_popup("driver missing SHADOWS or HIGHLIGHTS flag");
-	}
-	else
-	{
+	} else {
 		if (!(Machine->drv->video_attributes & VIDEO_HAS_SHADOWS))
 			ui_popup("driver should use VIDEO_HAS_SHADOWS");
 	}
@@ -3488,7 +3249,7 @@ int K053247_vh_start(int gfx_memory_region, int dx, int dy, int plane0,int plane
 
 	/* prepare shadow draw table */
 	gfx_drawmode_table[0] = DRAWMODE_NONE;
-	for (i = 1;i < 15;i++)
+	for (i = 1; i < 15; i++)
 		gfx_drawmode_table[i] = DRAWMODE_SOURCE;
 	gfx_drawmode_table[15] = DRAWMODE_SHADOW;
 
@@ -3502,7 +3263,7 @@ int K053247_vh_start(int gfx_memory_region, int dx, int dy, int plane0,int plane
 	K053246_OBJCHA_line = CLEAR_LINE;
 	K053247_ram = auto_malloc(0x1000);
 
-	memset(K053247_ram,  0, 0x1000);
+	memset(K053247_ram, 0, 0x1000);
 	memset(K053246_regs, 0, 8);
 	memset(K053247_regs, 0, 32);
 
@@ -3517,56 +3278,56 @@ int K053247_vh_start(int gfx_memory_region, int dx, int dy, int plane0,int plane
 /**
  * K055673 used with the 54246 in PreGX/Run and Gun/System GX games
  */
-int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*callback)(int *code,int *color,int *priority))
+int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*callback)(int* code, int* color, int* priority))
 {
 	int gfx_index;
 
-	static gfx_layout spritelayout =	/* System GX sprite layout */
+	static gfx_layout spritelayout = /* System GX sprite layout */
 	{
-		16,16,
-		32768,				/* filled in later */
+		16, 16,
+		32768, /* filled in later */
 		5,
 		{ 32, 24, 16, 8, 0 },
 		{ 0, 1, 2, 3, 4, 5, 6, 7, 40, 41, 42, 43, 44, 45, 46, 47 },
-		{ 0, 10*8, 10*8*2, 10*8*3, 10*8*4, 10*8*5, 10*8*6, 10*8*7, 10*8*8,
-		  10*8*9, 10*8*10, 10*8*11, 10*8*12, 10*8*13, 10*8*14, 10*8*15 },
-		16*16*5
+		{ 0, 10 * 8, 10 * 8 * 2, 10 * 8 * 3, 10 * 8 * 4, 10 * 8 * 5, 10 * 8 * 6, 10 * 8 * 7, 10 * 8 * 8,
+		  10 * 8 * 9, 10 * 8 * 10, 10 * 8 * 11, 10 * 8 * 12, 10 * 8 * 13, 10 * 8 * 14, 10 * 8 * 15 },
+		16 * 16 * 5
 	};
-	static gfx_layout spritelayout2 =	/* Run and Gun sprite layout */
+	static gfx_layout spritelayout2 = /* Run and Gun sprite layout */
 	{
-		16,16,
-		32768,				/* filled in later */
+		16, 16,
+		32768, /* filled in later */
 		4,
 		{ 24, 16, 8, 0 },
 		{ 0, 1, 2, 3, 4, 5, 6, 7, 32, 33, 34, 35, 36, 37, 38, 39 },
 		{ 0, 64, 128, 192, 256, 320, 384, 448, 512, 576, 640, 704, 768, 832, 896, 960 },
-		16*16*4
+		16 * 16 * 4
 	};
-	static gfx_layout spritelayout3 =	/* Lethal Enforcers II sprite layout */
+	static gfx_layout spritelayout3 = /* Lethal Enforcers II sprite layout */
 	{
-		16,16,
-		32768,				/* filled in later */
+		16, 16,
+		32768, /* filled in later */
 		8,
-		{ 8*1,8*0,8*3,8*2,8*5,8*4,8*7,8*6 },
-		{  0,1,2,3,4,5,6,7,64+0,64+1,64+2,64+3,64+4,64+5,64+6,64+7 },
-		{ 128*0, 128*1, 128*2,  128*3,  128*4,  128*5,  128*6,  128*7,
-		  128*8, 128*9, 128*10, 128*11, 128*12, 128*13, 128*14, 128*15 },
-		128*16
+		{ 8 * 1, 8 * 0, 8 * 3, 8 * 2, 8 * 5, 8 * 4, 8 * 7, 8 * 6 },
+		{ 0, 1, 2, 3, 4, 5, 6, 7, 64 + 0, 64 + 1, 64 + 2, 64 + 3, 64 + 4, 64 + 5, 64 + 6, 64 + 7 },
+		{ 128 * 0, 128 * 1, 128 * 2, 128 * 3, 128 * 4, 128 * 5, 128 * 6, 128 * 7,
+		  128 * 8, 128 * 9, 128 * 10, 128 * 11, 128 * 12, 128 * 13, 128 * 14, 128 * 15 },
+		128 * 16
 	};
-	static gfx_layout spritelayout4 =	/* System GX 6bpp sprite layout */
+	static gfx_layout spritelayout4 = /* System GX 6bpp sprite layout */
 	{
-		16,16,
-		32768,				/* filled in later */
+		16, 16,
+		32768, /* filled in later */
 		6,
 		{ 40, 32, 24, 16, 8, 0 },
 		{ 0, 1, 2, 3, 4, 5, 6, 7, 48, 49, 50, 51, 52, 53, 54, 55 },
-		{ 0, 12*8, 12*8*2, 12*8*3, 12*8*4, 12*8*5, 12*8*6, 12*8*7, 12*8*8,
-		  12*8*9, 12*8*10, 12*8*11, 12*8*12, 12*8*13, 12*8*14, 12*8*15 },
-		16*16*6
+		{ 0, 12 * 8, 12 * 8 * 2, 12 * 8 * 3, 12 * 8 * 4, 12 * 8 * 5, 12 * 8 * 6, 12 * 8 * 7, 12 * 8 * 8,
+		  12 * 8 * 9, 12 * 8 * 10, 12 * 8 * 11, 12 * 8 * 12, 12 * 8 * 13, 12 * 8 * 14, 12 * 8 * 15 },
+		16 * 16 * 6
 	};
-	unsigned char *s1, *s2, *d;
+	unsigned char* s1, * s2, * d;
 	long i, c;
-	UINT16 *K055673_rom;
+	UINT16* K055673_rom;
 
 	/* find first empty slot to decode gfx */
 	for (gfx_index = 0; gfx_index < MAX_GFX_ELEMENTS; gfx_index++)
@@ -3575,20 +3336,19 @@ int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*c
 	if (gfx_index == MAX_GFX_ELEMENTS)
 		return 1;
 
-	switch(layout) {
-	case K055673_LAYOUT_GX:
+	switch (layout) {
+	case K055673_LAYOUT_GX :
 	{
-		int size4 = (memory_region_length(gfx_memory_region)/(1024*1024))/5;
-		size4 *= 4*1024*1024;
+		int size4 = (memory_region_length(gfx_memory_region) / (1024 * 1024)) / 5;
+		size4 *= 4 * 1024 * 1024;
 		/* set the # of tiles based on the 4bpp section */
 		spritelayout.total = size4 / 128;
 		K055673_rom = auto_malloc(size4 * 5);
-		d = (UINT8 *)K055673_rom;
+		d = (UINT8*)K055673_rom;
 		/* now combine the graphics together to form 5bpp */
 		s1 = memory_region(gfx_memory_region); /* 4bpp area */
-		s2 = s1 + (size4);	 /* 1bpp area */
-		for (i = 0; i < size4; i+= 4)
-		{
+		s2 = s1 + (size4); /* 1bpp area */
+		for (i = 0; i < size4; i += 4) {
 			*d++ = *s1++;
 			*d++ = *s1++;
 			*d++ = *s1++;
@@ -3597,32 +3357,32 @@ int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*c
 		}
 		/* decode the graphics */
 		Machine->gfx[gfx_index] = allocgfx(&spritelayout);
-		decodegfx(Machine->gfx[gfx_index], (UINT8 *)K055673_rom, 0, Machine->gfx[gfx_index]->total_elements);
+		decodegfx(Machine->gfx[gfx_index], (UINT8*)K055673_rom, 0, Machine->gfx[gfx_index]->total_elements);
 		break;
 	}
-	case K055673_LAYOUT_RNG:
-		K055673_rom = (UINT16 *)memory_region(gfx_memory_region);
-		spritelayout2.total = memory_region_length(gfx_memory_region) / (16*16/2);
+	case K055673_LAYOUT_RNG :
+		K055673_rom = (UINT16*)memory_region(gfx_memory_region);
+		spritelayout2.total = memory_region_length(gfx_memory_region) / (16 * 16 / 2);
 
 		/* decode the graphics */
 		Machine->gfx[gfx_index] = allocgfx(&spritelayout2);
-		decodegfx(Machine->gfx[gfx_index], (UINT8 *)K055673_rom, 0, Machine->gfx[gfx_index]->total_elements);
+		decodegfx(Machine->gfx[gfx_index], (UINT8*)K055673_rom, 0, Machine->gfx[gfx_index]->total_elements);
 		break;
-	case K055673_LAYOUT_LE2:
-		K055673_rom = (UINT16 *)memory_region(gfx_memory_region);
-		spritelayout3.total = memory_region_length(gfx_memory_region) / (16*16);
+	case K055673_LAYOUT_LE2 :
+		K055673_rom = (UINT16*)memory_region(gfx_memory_region);
+		spritelayout3.total = memory_region_length(gfx_memory_region) / (16 * 16);
 
 		/* decode the graphics */
 		Machine->gfx[gfx_index] = allocgfx(&spritelayout3);
-		decodegfx(Machine->gfx[gfx_index], (UINT8 *)K055673_rom, 0, Machine->gfx[gfx_index]->total_elements);
+		decodegfx(Machine->gfx[gfx_index], (UINT8*)K055673_rom, 0, Machine->gfx[gfx_index]->total_elements);
 		break;
-	case K055673_LAYOUT_GX6:
-		K055673_rom = (UINT16 *)memory_region(gfx_memory_region);
-		spritelayout4.total = memory_region_length(gfx_memory_region) / (16*16*6/8);
+	case K055673_LAYOUT_GX6 :
+		K055673_rom = (UINT16*)memory_region(gfx_memory_region);
+		spritelayout4.total = memory_region_length(gfx_memory_region) / (16 * 16 * 6 / 8);
 
 		/* decode the graphics */
 		Machine->gfx[gfx_index] = allocgfx(&spritelayout4);
-		decodegfx(Machine->gfx[gfx_index], (UINT8 *)K055673_rom, 0, Machine->gfx[gfx_index]->total_elements);
+		decodegfx(Machine->gfx[gfx_index], (UINT8*)K055673_rom, 0, Machine->gfx[gfx_index]->total_elements);
 		break;
 	}
 
@@ -3630,13 +3390,10 @@ int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*c
 		return 1;
 
 	/* set the color information */
-	if (Machine->drv->color_table_len)
-	{
+	if (Machine->drv->color_table_len) {
 		Machine->gfx[gfx_index]->colortable = Machine->remapped_colortable;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->color_table_len / 16;
-	}
-	else
-	{
+	} else {
 		Machine->gfx[gfx_index]->colortable = Machine->pens;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->total_colors / 16;
 	}
@@ -3647,9 +3404,9 @@ int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*c
 #endif
 
 	/* prepare shadow draw table */
-	c = Machine->gfx[gfx_index]->color_granularity-1;
+	c = Machine->gfx[gfx_index]->color_granularity - 1;
 	gfx_drawmode_table[0] = DRAWMODE_NONE;
-	for (i = 1;i < c;i++)
+	for (i = 1; i < c; i++)
 		gfx_drawmode_table[i] = DRAWMODE_SOURCE;
 	gfx_drawmode_table[c] = DRAWMODE_SHADOW;
 
@@ -3663,7 +3420,7 @@ int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*c
 	K053246_OBJCHA_line = CLEAR_LINE;
 	K053247_ram = auto_malloc(0x1000);
 
-	memset(K053247_ram,  0, 0x1000);
+	memset(K053247_ram, 0, 0x1000);
 	memset(K053246_regs, 0, 8);
 	memset(K053247_regs, 0, 32);
 
@@ -3675,12 +3432,12 @@ int K055673_vh_start(int gfx_memory_region, int layout, int dx, int dy, void (*c
 	return 0;
 }
 
-WRITE16_HANDLER( K053247_reg_word_w ) /* write-only OBJSET2 registers (see p.43 table 6.1) */
+WRITE16_HANDLER(K053247_reg_word_w) /* write-only OBJSET2 registers (see p.43 table 6.1) */
 {
 	COMBINE_DATA(K053247_regs + offset);
 }
 
-WRITE32_HANDLER( K053247_reg_long_w )
+WRITE32_HANDLER(K053247_reg_long_w)
 {
 	offset <<= 1;
 	COMBINE_DATA(K053247_regs + offset + 1);
@@ -3689,22 +3446,22 @@ WRITE32_HANDLER( K053247_reg_long_w )
 	COMBINE_DATA(K053247_regs + offset);
 }
 
-READ16_HANDLER( K053247_word_r )
+READ16_HANDLER(K053247_word_r)
 {
 	return K053247_ram[offset];
 }
 
-WRITE16_HANDLER( K053247_word_w )
+WRITE16_HANDLER(K053247_word_w)
 {
 	COMBINE_DATA(K053247_ram + offset);
 }
 
-READ32_HANDLER( K053247_long_r )
+READ32_HANDLER(K053247_long_r)
 {
-	return K053247_ram[offset*2+1] | (K053247_ram[offset*2]<<16);
+	return K053247_ram[offset * 2 + 1] | (K053247_ram[offset * 2] << 16);
 }
 
-WRITE32_HANDLER( K053247_long_w )
+WRITE32_HANDLER(K053247_long_w)
 {
 	offset <<= 1;
 	COMBINE_DATA(K053247_ram + offset + 1);
@@ -3713,24 +3470,24 @@ WRITE32_HANDLER( K053247_long_w )
 	COMBINE_DATA(K053247_ram + offset);
 }
 
-READ8_HANDLER( K053247_r )
+READ8_HANDLER(K053247_r)
 {
 	int offs = offset >> 1;
 
 	if (offset & 1)
-		return(K053247_ram[offs] & 0xff);
+		return K053247_ram[offs] & 0xff;
 	else
-		return(K053247_ram[offs] >> 8);
+		return K053247_ram[offs] >> 8;
 }
 
-WRITE8_HANDLER( K053247_w )
+WRITE8_HANDLER(K053247_w)
 {
 	int offs = offset >> 1;
 
 	if (offset & 1)
 		K053247_ram[offs] = (K053247_ram[offs] & 0xff00) | data;
 	else
-		K053247_ram[offs] = (K053247_ram[offs] & 0x00ff) | (data<<8);
+		K053247_ram[offs] = (K053247_ram[offs] & 0x00ff) | (data << 8);
 }
 
 /**
@@ -3739,146 +3496,141 @@ WRITE8_HANDLER( K053247_w )
  * window that works without needing an OBJCHA line.
  * in this window, +0 = 32 bits from one set of ROMs, and +8 = 32 bits from another set
  */
-READ16_HANDLER( K055673_rom_word_r )	/* 5bpp */
+READ16_HANDLER(K055673_rom_word_r) /* 5bpp */
 {
-	UINT8 *ROM8 = (UINT8 *)memory_region(K053247_memory_region);
-	UINT16 *ROM = (UINT16 *)memory_region(K053247_memory_region);
-	int size4 = (memory_region_length(K053247_memory_region)/(1024*1024))/5;
+	UINT8* ROM8 = (UINT8*)memory_region(K053247_memory_region);
+	UINT16* ROM = (UINT16*)memory_region(K053247_memory_region);
+	int size4 = (memory_region_length(K053247_memory_region) / (1024 * 1024)) / 5;
 	int romofs;
 
-	size4 *= 4*1024*1024;	/* get offset to 5th bit */
+	size4 *= 4 * 1024 * 1024; /* get offset to 5th bit */
 	ROM8 += size4;
 
-	romofs = K053246_regs[6]<<16 | K053246_regs[7]<<8 | K053246_regs[4];
+	romofs = K053246_regs[6] << 16 | K053246_regs[7] << 8 | K053246_regs[4];
 
-	switch (offset)
-	{
-		case 0:	/* 20k / 36u */
-			return ROM[romofs+2];
-			break;
-		case 1:	/* 17k / 36y */
-			return ROM[romofs+3];
-			break;
-		case 2: /* 10k / 32y */
-		case 3:
-			romofs /= 2;
-		       	return ROM8[romofs+1];
-			break;
-		case 4:	/* 22k / 34u */
-			return ROM[romofs];
-			break;
-		case 5:	/* 19k / 34y */
-			return ROM[romofs+1];
-			break;
-		case 6:	/* 12k / 29y */
-		case 7:
-			romofs /= 2;
-		       	return ROM8[romofs];
-			break;
-		default:
+	switch (offset) {
+	case 0 : /* 20k / 36u */
+		return ROM[romofs + 2];
+		break;
+	case 1 : /* 17k / 36y */
+		return ROM[romofs + 3];
+		break;
+	case 2 : /* 10k / 32y */
+	case 3 :
+		romofs /= 2;
+		return ROM8[romofs + 1];
+		break;
+	case 4 : /* 22k / 34u */
+		return ROM[romofs];
+		break;
+	case 5 : /* 19k / 34y */
+		return ROM[romofs + 1];
+		break;
+	case 6 : /* 12k / 29y */
+	case 7 :
+		romofs /= 2;
+		return ROM8[romofs];
+		break;
+	default :
 #if VERBOSE
-			logerror("55673_rom_word_r: Unknown read offset %x\n", offset);
+		logerror("55673_rom_word_r: Unknown read offset %x\n", offset);
 #endif
-			break;
+		break;
 	}
 
 	return 0;
 }
 
-READ16_HANDLER( K055673_GX6bpp_rom_word_r )
+READ16_HANDLER(K055673_GX6bpp_rom_word_r)
 {
-	UINT16 *ROM = (UINT16 *)memory_region(K053247_memory_region);
+	UINT16* ROM = (UINT16*)memory_region(K053247_memory_region);
 	int romofs;
 
-	romofs = K053246_regs[6]<<16 | K053246_regs[7]<<8 | K053246_regs[4];
+	romofs = K053246_regs[6] << 16 | K053246_regs[7] << 8 | K053246_regs[4];
 
-	romofs /= 4;	/* romofs increments 4 at a time */
-	romofs *= 12/2;	/* each increment of romofs = 12 new bytes (6 new words) */
+	romofs /= 4; /* romofs increments 4 at a time */
+	romofs *= 12 / 2; /* each increment of romofs = 12 new bytes (6 new words) */
 
-	switch (offset)
-	{
-		case 0:
-			return ROM[romofs+3];
-			break;
-		case 1:
-			return ROM[romofs+4];
-			break;
-		case 2:
-		case 3:
-		       	return ROM[romofs+5];
-			break;
-		case 4:
-			return ROM[romofs];
-			break;
-		case 5:
-			return ROM[romofs+1];
-			break;
-		case 6:
-		case 7:
-		       	return ROM[romofs+2];
-			break;
-		default:
+	switch (offset) {
+	case 0 :
+		return ROM[romofs + 3];
+		break;
+	case 1 :
+		return ROM[romofs + 4];
+		break;
+	case 2 :
+	case 3 :
+		return ROM[romofs + 5];
+		break;
+	case 4 :
+		return ROM[romofs];
+		break;
+	case 5 :
+		return ROM[romofs + 1];
+		break;
+	case 6 :
+	case 7 :
+		return ROM[romofs + 2];
+		break;
+	default :
 #if VERBOSE
-			logerror("55673_rom_word_r: Unknown read offset %x (PC=%x)\n", offset, activecpu_get_pc());
+		logerror("55673_rom_word_r: Unknown read offset %x (PC=%x)\n", offset, activecpu_get_pc());
 #endif
-			break;
+		break;
 	}
 
 	return 0;
 }
 
-READ8_HANDLER( K053246_r )
+READ8_HANDLER(K053246_r)
 {
-	if (K053246_OBJCHA_line == ASSERT_LINE)
-	{
+	if (K053246_OBJCHA_line == ASSERT_LINE) {
 		int addr;
 
 		addr = (K053246_regs[6] << 17) | (K053246_regs[7] << 9) | (K053246_regs[4] << 1) | ((offset & 1) ^ 1);
-		addr &= memory_region_length(K053247_memory_region)-1;
+		addr &= memory_region_length(K053247_memory_region) - 1;
 #if VERBOSE
-	ui_popup("%04x: offset %02x addr %06x",activecpu_get_pc(),offset,addr);
+		ui_popup("%04x: offset %02x addr %06x", activecpu_get_pc(), offset, addr);
 #endif
 		return memory_region(K053247_memory_region)[addr];
-	}
-	else
-	{
+	} else {
 #if VERBOSE
-logerror("%04x: read from unknown 053246 address %x\n",activecpu_get_pc(),offset);
+		logerror("%04x: read from unknown 053246 address %x\n", activecpu_get_pc(), offset);
 #endif
 		return 0;
 	}
 }
 
-WRITE8_HANDLER( K053246_w )
+WRITE8_HANDLER(K053246_w)
 {
 	K053246_regs[offset] = data;
 }
 
-READ16_HANDLER( K053246_word_r )
+READ16_HANDLER(K053246_word_r)
 {
 	offset <<= 1;
 	return K053246_r(offset + 1) | (K053246_r(offset) << 8);
 }
 
-WRITE16_HANDLER( K053246_word_w )
+WRITE16_HANDLER(K053246_word_w)
 {
 	if (ACCESSING_MSB)
-		K053246_w(offset<<1,(data >> 8) & 0xff);
+		K053246_w(offset << 1, (data >> 8) & 0xff);
 	if (ACCESSING_LSB)
-		K053246_w((offset<<1) + 1,data & 0xff);
+		K053246_w((offset << 1) + 1, data & 0xff);
 }
 
-READ32_HANDLER( K053246_long_r )
+READ32_HANDLER(K053246_long_r)
 {
 	offset <<= 1;
-	return (K053246_word_r(offset+1, 0xffff) | K053246_word_r(offset, 0xffff)<<16);
+	return K053246_word_r(offset + 1, 0xffff) | K053246_word_r(offset, 0xffff) << 16;
 }
 
-WRITE32_HANDLER( K053246_long_w )
+WRITE32_HANDLER(K053246_long_w)
 {
 	offset <<= 1;
-	K053246_word_w(offset, data>>16, mem_mask >> 16);
-	K053246_word_w(offset+1, data, mem_mask);
+	K053246_word_w(offset, data >> 16, mem_mask >> 16);
+	K053246_word_w(offset + 1, data, mem_mask);
 }
 
 void K053246_set_OBJCHA_line(int state)
@@ -3919,7 +3671,7 @@ int K053246_is_IRQ_enabled(void)
  * shadow enables transparent shadows. Note that it applies to the last sprite pen ONLY.
  * The rest of the sprite remains normal.
  */
-void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
+void K053247_sprites_draw(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 #define NUM_SPRITES 256
 
@@ -3938,9 +3690,9 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 	static int yoffset[8] = { 0, 2, 8, 10, 32, 34, 40, 42 };
 
 	int sortedlist[NUM_SPRITES];
-	int offs,zcode;
-	int ox,oy,color,code,size,w,h,x,y,xa,ya,flipx,flipy,mirrorx,mirrory,shadow,zoomx,zoomy,primask;
-	int shdmask,nozoom,count,temp;
+	int offs, zcode;
+	int ox, oy, color, code, size, w, h, x, y, xa, ya, flipx, flipy, mirrorx, mirrory, shadow, zoomx, zoomy, primask;
+	int shdmask, nozoom, count, temp;
 
 	int flipscreenx = K053246_regs[5] & 0x01;
 	int flipscreeny = K053246_regs[5] & 0x02;
@@ -3955,14 +3707,12 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 	 *
 	 * VIDEO_NEEDS_6BITS_PER_GUN | VIDEO_RGB_DIRECT | VIDEO_HAS_SHADOWS | VIDEO_HAS_HIGHLIGHTS
 	 */
-	if (Machine->drv->video_attributes & VIDEO_HAS_SHADOWS)
-	{
+	if (Machine->drv->video_attributes & VIDEO_HAS_SHADOWS) {
 		if (Machine->color_depth == 32 && (Machine->drv->video_attributes & VIDEO_HAS_HIGHLIGHTS))
 			shdmask = 3; /* enable all shadows and highlights */
 		else
 			shdmask = 0; /* enable default shadows */
-	}
-	else
+	} else
 		shdmask = -1; /* disable everything */
 
 	/*
@@ -3994,14 +3744,11 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 	zcode = K05324x_z_rejection;
 	offs = count = 0;
 
-	if (zcode == -1)
-	{
-		for (; offs<0x800; offs+=8)
+	if (zcode == -1) {
+		for (; offs < 0x800; offs += 8)
 			if (K053247_ram[offs] & 0x8000) sortedlist[count++] = offs;
-	}
-	else
-	{
-		for (; offs<0x800; offs+=8)
+	} else {
+		for (; offs < 0x800; offs += 8)
 			if ((K053247_ram[offs] & 0x8000) && ((K053247_ram[offs] & 0xff) != zcode)) sortedlist[count++] = offs;
 	}
 
@@ -4009,46 +3756,42 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 	count--;
 	h = count;
 
-	if (!(K053247_regs[0xc/2] & 0x10))
-	{
+	if (!(K053247_regs[0xc / 2] & 0x10)) {
 		/* sort objects in decending order(smaller z closer) when OPSET PRI is clear */
-		for (y=0; y<h; y++)
-		{
+		for (y = 0; y < h; y++) {
 			offs = sortedlist[y];
 			zcode = K053247_ram[offs] & 0xff;
-			for (x=y+1; x<w; x++)
-			{
+			for (x = y + 1; x < w; x++) {
 				temp = sortedlist[x];
 				code = K053247_ram[temp] & 0xff;
-				if (zcode <= code) { zcode = code; sortedlist[x] = offs; sortedlist[y] = offs = temp; }
+				if (zcode <= code) {
+					zcode = code; sortedlist[x] = offs; sortedlist[y] = offs = temp;
+				}
 			}
 		}
-	}
-	else
-	{
+	} else {
 		/* sort objects in ascending order(bigger z closer) when OPSET PRI is set */
-		for (y=0; y<h; y++)
-		{
+		for (y = 0; y < h; y++) {
 			offs = sortedlist[y];
 			zcode = K053247_ram[offs] & 0xff;
-			for (x=y+1; x<w; x++)
-			{
+			for (x = y + 1; x < w; x++) {
 				temp = sortedlist[x];
 				code = K053247_ram[temp] & 0xff;
-				if (zcode >= code) { zcode = code; sortedlist[x] = offs; sortedlist[y] = offs = temp; }
+				if (zcode >= code) {
+					zcode = code; sortedlist[x] = offs; sortedlist[y] = offs = temp;
+				}
 			}
 		}
 	}
 
-	for (; count>=0; count--)
-	{
+	for (; count >= 0; count--) {
 		offs = sortedlist[count];
 
-		code = K053247_ram[offs+1];
-		shadow = color = K053247_ram[offs+6];
+		code = K053247_ram[offs + 1];
+		shadow = color = K053247_ram[offs + 6];
 		primask = 0;
 
-		(*K053247_callback)(&code,&color,&primask);
+		(*K053247_callback)(&code, &color, &primask);
 
 		temp = K053247_ram[offs];
 
@@ -4068,11 +3811,10 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 		if (code & 0x20) ya += 4;
 		code &= ~0x3f;
 
-		oy = (short)K053247_ram[offs+2];
-		ox = (short)K053247_ram[offs+3];
+		oy = (short)K053247_ram[offs + 2];
+		ox = (short)K053247_ram[offs + 3];
 
-		if (K053247_wraparound)
-		{
+		if (K053247_wraparound) {
 			offx &= 0x3ff;
 			offy &= 0x3ff;
 			oy &= 0x3ff;
@@ -4085,15 +3827,15 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 		 * <0x40 enlarge (0x20 = double size)
 		 * >0x40 reduce (0x80 = half size)
 		 */
-		y = zoomy = K053247_ram[offs+4] & 0x3ff;
-		if (zoomy) zoomy = (0x400000+(zoomy>>1)) / zoomy; else zoomy = 0x800000;
-		if (!(temp & 0x4000))
-		{
-			x = zoomx = K053247_ram[offs+5] & 0x3ff;
-			if (zoomx) zoomx = (0x400000+(zoomx>>1)) / zoomx;
+		y = zoomy = K053247_ram[offs + 4] & 0x3ff;
+		if (zoomy) zoomy = (0x400000 + (zoomy >> 1)) / zoomy; else zoomy = 0x800000;
+		if (!(temp & 0x4000)) {
+			x = zoomx = K053247_ram[offs + 5] & 0x3ff;
+			if (zoomx) zoomx = (0x400000 + (zoomx >> 1)) / zoomx;
 			else zoomx = 0x800000;
+		} else {
+			zoomx = zoomy; x = y;
 		}
-		else { zoomx = zoomy; x = y; }
 
 /*
  * for Escape Kids (GX975)
@@ -4103,14 +3845,12 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
  *   Below 7 lines supports this 053246's(???) function.
  *   Don't rely on it, Please.  But, Escape Kids works correctly!
  */
-		if ( K053246_regs[5] & 0x08 ) /* Check only "Bit #3 is '1'?" (NOTE: good guess) */
-		{
-			zoomx >>= 1;		/* Fix sprite width to HALF size */
-			ox = (ox >> 1) + 1;	/* Fix sprite draw position */
+		if (K053246_regs[5] & 0x08) { /* Check only "Bit #3 is '1'?" (NOTE: good guess) */
+			zoomx >>= 1; /* Fix sprite width to HALF size */
+			ox = (ox >> 1) + 1; /* Fix sprite draw position */
 			if (flipscreenx) ox += screen_width;
 			nozoom = 0;
-		}
-		else
+		} else
 			nozoom = (x == 0x40 && y == 0x40);
 
 		flipx = temp & 0x1000;
@@ -4119,50 +3859,40 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 		if (mirrorx) flipx = 0; /* documented and confirmed */
 		mirrory = shadow & 0x8000;
 
-		if (color == -1)
-		{
+		if (color == -1) {
 			/* drop the entire sprite to shadow unconditionally */
 			if (shdmask < 0) continue;
 			color = 0;
 			shadow = -1;
-			for (temp=1; temp<solidpens; temp++) gfx_drawmode_table[temp] = DRAWMODE_SHADOW;
+			for (temp = 1; temp < solidpens; temp++) gfx_drawmode_table[temp] = DRAWMODE_SHADOW;
 			palette_set_shadow_mode(0);
-		}
-		else
-		{
-			if (shdmask >= 0)
-			{
-				shadow = (color & K053247_CUSTOMSHADOW) ? (color>>K053247_SHDSHIFT) : (shadow>>10);
-				if (shadow &= 3) palette_set_shadow_mode((shadow-1) & shdmask);
-			}
-			else
+		} else {
+			if (shdmask >= 0) {
+				shadow = (color & K053247_CUSTOMSHADOW) ? (color >> K053247_SHDSHIFT) : (shadow >> 10);
+				if (shadow &= 3) palette_set_shadow_mode((shadow - 1) & shdmask);
+			} else
 				shadow = 0;
 		}
 
 		color &= 0xffff; /* strip attribute flags */
 
-		if (flipscreenx)
-		{
+		if (flipscreenx) {
 			ox = -ox;
 			if (!mirrorx) flipx = !flipx;
 		}
-		if (flipscreeny)
-		{
+		if (flipscreeny) {
 			oy = -oy;
 			if (!mirrory) flipy = !flipy;
 		}
 
 		/* apply wrapping and global offsets */
-		if (K053247_wraparound)
-		{
-			ox = ( ox - offx) & 0x3ff;
+		if (K053247_wraparound) {
+			ox = (ox - offx) & 0x3ff;
 			oy = (-oy - offy) & 0x3ff;
 			if (ox >= 0x300) ox -= 0x400;
 			if (oy >= 0x280) oy -= 0x400;
-		}
-		else
-		{
-			ox =  ox - offx;
+		} else {
+			ox = ox - offx;
 			oy = -oy - offy;
 		}
 		ox += K053247_dx;
@@ -4174,114 +3904,91 @@ void K053247_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 		ox -= (zoomx * w) >> 13;
 		oy -= (zoomy * h) >> 13;
 
-		for (y = 0;y < h;y++)
-		{
-			int sx,sy,zw,zh;
+		for (y = 0; y < h; y++) {
+			int sx, sy, zw, zh;
 
-			sy = oy + ((zoomy * y + (1<<11)) >> 12);
-			zh = (oy + ((zoomy * (y+1) + (1<<11)) >> 12)) - sy;
+			sy = oy + ((zoomy * y + (1 << 11)) >> 12);
+			zh = (oy + ((zoomy * (y + 1) + (1 << 11)) >> 12)) - sy;
 
-			for (x = 0;x < w;x++)
-			{
-				int c,fx,fy;
+			for (x = 0; x < w; x++) {
+				int c, fx, fy;
 
-				sx = ox + ((zoomx * x + (1<<11)) >> 12);
-				zw = (ox + ((zoomx * (x+1) + (1<<11)) >> 12)) - sx;
+				sx = ox + ((zoomx * x + (1 << 11)) >> 12);
+				zw = (ox + ((zoomx * (x + 1) + (1 << 11)) >> 12)) - sx;
 				c = code;
-				if (mirrorx)
-				{
-					if ((flipx == 0) ^ ((x<<1) < w))
-					{
+				if (mirrorx) {
+					if ((flipx == 0) ^ ((x << 1) < w)) {
 						/* mirror left/right */
-						c += xoffset[(w-1-x+xa)&7];
+						c += xoffset[(w - 1 - x + xa) & 7];
 						fx = 1;
-					}
-					else
-					{
-						c += xoffset[(x+xa)&7];
+					} else {
+						c += xoffset[(x + xa) & 7];
 						fx = 0;
 					}
-				}
-				else
-				{
-					if (flipx) c += xoffset[(w-1-x+xa)&7];
-					else c += xoffset[(x+xa)&7];
+				} else {
+					if (flipx) c += xoffset[(w - 1 - x + xa) & 7];
+					else c += xoffset[(x + xa) & 7];
 					fx = flipx;
 				}
-				if (mirrory)
-				{
-					if ((flipy == 0) ^ ((y<<1) >= h))
-					{
+				if (mirrory) {
+					if ((flipy == 0) ^ ((y << 1) >= h)) {
 						/* mirror top/bottom */
-						c += yoffset[(h-1-y+ya)&7];
+						c += yoffset[(h - 1 - y + ya) & 7];
 						fy = 1;
-					}
-					else
-					{
-						c += yoffset[(y+ya)&7];
+					} else {
+						c += yoffset[(y + ya) & 7];
 						fy = 0;
 					}
-				}
-				else
-				{
-					if (flipy) c += yoffset[(h-1-y+ya)&7];
-					else c += yoffset[(y+ya)&7];
+				} else {
+					if (flipy) c += yoffset[(h - 1 - y + ya) & 7];
+					else c += yoffset[(y + ya) & 7];
 					fy = flipy;
 				}
 
-				if (nozoom)
-				{
-					pdrawgfx(bitmap,K053247_gfx,
-							c,
-							color,
-							fx,fy,
-							sx,sy,
-							cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,primask);
-				}
-				else
-				{
-					pdrawgfxzoom(bitmap,K053247_gfx,
-							c,
-							color,
-							fx,fy,
-							sx,sy,
-							cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,
-							(zw << 16) >> 4,(zh << 16) >> 4,primask);
+				if (nozoom) {
+					pdrawgfx(bitmap, K053247_gfx,
+						c,
+						color,
+						fx, fy,
+						sx, sy,
+						cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0, primask);
+				} else {
+					pdrawgfxzoom(bitmap, K053247_gfx,
+						c,
+						color,
+						fx, fy,
+						sx, sy,
+						cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0,
+						(zw << 16) >> 4, (zh << 16) >> 4, primask);
 				}
 
-				if (mirrory && h == 1)  /* Simpsons shadows */
-				{
-					if (nozoom)
-					{
-						pdrawgfx(bitmap,K053247_gfx,
-								c,
-								color,
-								fx,!fy,
-								sx,sy,
-								cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,primask);
-					}
-					else
-					{
-						pdrawgfxzoom(bitmap,K053247_gfx,
-								c,
-								color,
-								fx,!fy,
-								sx,sy,
-								cliprect,shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN,0,
-								(zw << 16) >> 4,(zh << 16) >> 4,primask);
+				if (mirrory && h == 1) { /* Simpsons shadows */
+					if (nozoom) {
+						pdrawgfx(bitmap, K053247_gfx,
+							c,
+							color,
+							fx, !fy,
+							sx, sy,
+							cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0, primask);
+					} else {
+						pdrawgfxzoom(bitmap, K053247_gfx,
+							c,
+							color,
+							fx, !fy,
+							sx, sy,
+							cliprect, shadow ? TRANSPARENCY_PEN_TABLE : TRANSPARENCY_PEN, 0,
+							(zw << 16) >> 4, (zh << 16) >> 4, primask);
 					}
 				}
 			} /* end of X loop */
 		} /* end of Y loop */
 
 		/* reset drawmode_table */
-		if (shadow == -1) for (temp=1; temp<solidpens; temp++) gfx_drawmode_table[temp] = DRAWMODE_SOURCE;
+		if (shadow == -1) for (temp = 1; temp < solidpens; temp++) gfx_drawmode_table[temp] = DRAWMODE_SOURCE;
 
 	} /* end of sprite-list loop */
 #undef NUM_SPRITES
 }
-
-
 
 #define MAX_K051316 3
 
@@ -4290,38 +3997,37 @@ static int K051316_gfxnum[MAX_K051316];
 static int K051316_wraparound[MAX_K051316];
 static int K051316_offset[MAX_K051316][2];
 static int K051316_bpp[MAX_K051316];
-static void (*K051316_callback[MAX_K051316])(int *code,int *color);
-static unsigned char *K051316_ram[MAX_K051316];
+static void (*K051316_callback[MAX_K051316])(int* code, int* color);
+static unsigned char* K051316_ram[MAX_K051316];
 static unsigned char K051316_ctrlram[MAX_K051316][16];
-static tilemap *K051316_tilemap[MAX_K051316];
+static tilemap* K051316_tilemap[MAX_K051316];
 
-INLINE void K051316_get_tile_info(int tile_index,int chip)
+INLINE void K051316_get_tile_info(int tile_index, int chip)
 {
 	int code = K051316_ram[chip][tile_index];
 	int color = K051316_ram[chip][tile_index + 0x400];
 
 	tile_info.flags = 0;
 
-	(*K051316_callback[chip])(&code,&color);
+	(*K051316_callback[chip])(&code, &color);
 
 	SET_TILE_INFO(
-			K051316_gfxnum[chip],
-			code,
-			color,
-			tile_info.flags);
+		K051316_gfxnum[chip],
+		code,
+		color,
+		tile_info.flags);
 }
 
-static void K051316_get_tile_info0(int tile_index) { K051316_get_tile_info(tile_index,0); }
-static void K051316_get_tile_info1(int tile_index) { K051316_get_tile_info(tile_index,1); }
-static void K051316_get_tile_info2(int tile_index) { K051316_get_tile_info(tile_index,2); }
+static void K051316_get_tile_info0(int tile_index) { K051316_get_tile_info(tile_index, 0); }
+static void K051316_get_tile_info1(int tile_index) { K051316_get_tile_info(tile_index, 1); }
+static void K051316_get_tile_info2(int tile_index) { K051316_get_tile_info(tile_index, 2); }
 
-
-int K051316_vh_start(int chip, int gfx_memory_region,int bpp,
-		int tilemap_type,int transparent_pen,
-		void (*callback)(int *code,int *color))
+int K051316_vh_start(int chip, int gfx_memory_region, int bpp,
+	int tilemap_type, int transparent_pen,
+	void (*callback)(int* code, int* color))
 {
 	int gfx_index;
-	static void (*get_tile_info[3])(int tile_index) = { K051316_get_tile_info0,K051316_get_tile_info1,K051316_get_tile_info2 };
+	static void (*get_tile_info[3])(int tile_index) = { K051316_get_tile_info0, K051316_get_tile_info1, K051316_get_tile_info2 };
 
 	/* find first empty slot to decode gfx */
 	for (gfx_index = 0; gfx_index < MAX_GFX_ELEMENTS; gfx_index++)
@@ -4330,21 +4036,19 @@ int K051316_vh_start(int chip, int gfx_memory_region,int bpp,
 	if (gfx_index == MAX_GFX_ELEMENTS)
 		return 1;
 
-	if (bpp == 4)
-	{
+	if (bpp == 4) {
 		static gfx_layout charlayout =
 		{
-			16,16,
-			0,				/* filled in later */
+			16, 16,
+			0, /* filled in later */
 			4,
 			{ 0, 1, 2, 3 },
-			{ 0*4, 1*4, 2*4, 3*4, 4*4, 5*4, 6*4, 7*4,
-					8*4, 9*4, 10*4, 11*4, 12*4, 13*4, 14*4, 15*4 },
-			{ 0*64, 1*64, 2*64, 3*64, 4*64, 5*64, 6*64, 7*64,
-					8*64, 9*64, 10*64, 11*64, 12*64, 13*64, 14*64, 15*64 },
-			128*8
+			{ 0 * 4, 1 * 4, 2 * 4, 3 * 4, 4 * 4, 5 * 4, 6 * 4, 7 * 4,
+			  8 * 4, 9 * 4, 10 * 4, 11 * 4, 12 * 4, 13 * 4, 14 * 4, 15 * 4 },
+			{ 0 * 64, 1 * 64, 2 * 64, 3 * 64, 4 * 64, 5 * 64, 6 * 64, 7 * 64,
+			  8 * 64, 9 * 64, 10 * 64, 11 * 64, 12 * 64, 13 * 64, 14 * 64, 15 * 64 },
+			128 * 8
 		};
-
 
 		/* tweak the structure for the number of tiles we have */
 		charlayout.total = memory_region_length(gfx_memory_region) / 128;
@@ -4352,36 +4056,31 @@ int K051316_vh_start(int chip, int gfx_memory_region,int bpp,
 		/* decode the graphics */
 		Machine->gfx[gfx_index] = allocgfx(&charlayout);
 		decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
-	}
-	else if (bpp == 7 || bpp == 8)
-	{
+	} else if (bpp == 7 || bpp == 8) {
 		static gfx_layout charlayout =
 		{
-			16,16,
-			0,				/* filled in later */
-			0,				/* filled in later */
-			{ 0 },			/* filled in later */
-			{ 0*8, 1*8, 2*8, 3*8, 4*8, 5*8, 6*8, 7*8,
-					8*8, 9*8, 10*8, 11*8, 12*8, 13*8, 14*8, 15*8 },
-			{ 0*128, 1*128, 2*128, 3*128, 4*128, 5*128, 6*128, 7*128,
-					8*128, 9*128, 10*128, 11*128, 12*128, 13*128, 14*128, 15*128 },
-			256*8
+			16, 16,
+			0, /* filled in later */
+			0, /* filled in later */
+			{ 0 }, /* filled in later */
+			{ 0 * 8, 1 * 8, 2 * 8, 3 * 8, 4 * 8, 5 * 8, 6 * 8, 7 * 8,
+			  8 * 8, 9 * 8, 10 * 8, 11 * 8, 12 * 8, 13 * 8, 14 * 8, 15 * 8 },
+			{ 0 * 128, 1 * 128, 2 * 128, 3 * 128, 4 * 128, 5 * 128, 6 * 128, 7 * 128,
+			  8 * 128, 9 * 128, 10 * 128, 11 * 128, 12 * 128, 13 * 128, 14 * 128, 15 * 128 },
+			256 * 8
 		};
 		int i;
-
 
 		/* tweak the structure for the number of tiles we have */
 		charlayout.total = memory_region_length(gfx_memory_region) / 256;
 		charlayout.planes = bpp;
-		if (bpp == 7) for (i = 0;i < 7;i++) charlayout.planeoffset[i] = i+1;
-		else for (i = 0;i < 8;i++) charlayout.planeoffset[i] = i;
+		if (bpp == 7) for (i = 0; i < 7; i++) charlayout.planeoffset[i] = i + 1;
+		else for (i = 0; i < 8; i++) charlayout.planeoffset[i] = i;
 
 		/* decode the graphics */
 		Machine->gfx[gfx_index] = allocgfx(&charlayout);
 		decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
-	}
-	else
-	{
+	} else {
 		return 1;
 	}
 
@@ -4389,13 +4088,10 @@ int K051316_vh_start(int chip, int gfx_memory_region,int bpp,
 		return 1;
 
 	/* set the color information */
-	if (Machine->drv->color_table_len)
-	{
+	if (Machine->drv->color_table_len) {
 		Machine->gfx[gfx_index]->colortable = Machine->remapped_colortable;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->color_table_len / (1 << bpp);
-	}
-	else
-	{
+	} else {
 		Machine->gfx[gfx_index]->colortable = Machine->pens;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->total_colors / (1 << bpp);
 	}
@@ -4405,143 +4101,133 @@ int K051316_vh_start(int chip, int gfx_memory_region,int bpp,
 	K051316_bpp[chip] = bpp;
 	K051316_callback[chip] = callback;
 
-	K051316_tilemap[chip] = tilemap_create(get_tile_info[chip],tilemap_scan_rows,tilemap_type,16,16,32,32);
+	K051316_tilemap[chip] = tilemap_create(get_tile_info[chip], tilemap_scan_rows, tilemap_type, 16, 16, 32, 32);
 
 	K051316_ram[chip] = auto_malloc(0x800);
 
 	if (!K051316_tilemap[chip])
 		return 1;
 
-	tilemap_set_transparent_pen(K051316_tilemap[chip],transparent_pen);
+	tilemap_set_transparent_pen(K051316_tilemap[chip], transparent_pen);
 
-	K051316_wraparound[chip] = 0;	/* default = no wraparound */
+	K051316_wraparound[chip] = 0; /* default = no wraparound */
 	K051316_offset[chip][0] = K051316_offset[chip][1] = 0;
 
 	return 0;
 }
 
-int K051316_vh_start_0(int gfx_memory_region,int bpp,
-		int tilemap_type,int transparent_pen,
-		void (*callback)(int *code,int *color))
+int K051316_vh_start_0(int gfx_memory_region, int bpp,
+	int tilemap_type, int transparent_pen,
+	void (*callback)(int* code, int* color))
 {
-	return K051316_vh_start(0,gfx_memory_region,bpp,tilemap_type,transparent_pen,callback);
+	return K051316_vh_start(0, gfx_memory_region, bpp, tilemap_type, transparent_pen, callback);
 }
 
-int K051316_vh_start_1(int gfx_memory_region,int bpp,
-		int tilemap_type,int transparent_pen,
-		void (*callback)(int *code,int *color))
+int K051316_vh_start_1(int gfx_memory_region, int bpp,
+	int tilemap_type, int transparent_pen,
+	void (*callback)(int* code, int* color))
 {
-	return K051316_vh_start(1,gfx_memory_region,bpp,tilemap_type,transparent_pen,callback);
+	return K051316_vh_start(1, gfx_memory_region, bpp, tilemap_type, transparent_pen, callback);
 }
 
-int K051316_vh_start_2(int gfx_memory_region,int bpp,
-		int tilemap_type,int transparent_pen,
-		void (*callback)(int *code,int *color))
+int K051316_vh_start_2(int gfx_memory_region, int bpp,
+	int tilemap_type, int transparent_pen,
+	void (*callback)(int* code, int* color))
 {
-	return K051316_vh_start(2,gfx_memory_region,bpp,tilemap_type,transparent_pen,callback);
+	return K051316_vh_start(2, gfx_memory_region, bpp, tilemap_type, transparent_pen, callback);
 }
-
 
 int K051316_r(int chip, int offset)
 {
 	return K051316_ram[chip][offset];
 }
 
-READ8_HANDLER( K051316_0_r )
+READ8_HANDLER(K051316_0_r)
 {
 	return K051316_r(0, offset);
 }
 
-READ8_HANDLER( K051316_1_r )
+READ8_HANDLER(K051316_1_r)
 {
 	return K051316_r(1, offset);
 }
 
-READ8_HANDLER( K051316_2_r )
+READ8_HANDLER(K051316_2_r)
 {
 	return K051316_r(2, offset);
 }
 
-
-void K051316_w(int chip,int offset,int data)
+void K051316_w(int chip, int offset, int data)
 {
-	if (K051316_ram[chip][offset] != data)
-	{
+	if (K051316_ram[chip][offset] != data) {
 		K051316_ram[chip][offset] = data;
-		tilemap_mark_tile_dirty(K051316_tilemap[chip],offset & 0x3ff);
+		tilemap_mark_tile_dirty(K051316_tilemap[chip], offset & 0x3ff);
 	}
 }
 
-WRITE8_HANDLER( K051316_0_w )
+WRITE8_HANDLER(K051316_0_w)
 {
-	K051316_w(0,offset,data);
+	K051316_w(0, offset, data);
 }
 
-WRITE8_HANDLER( K051316_1_w )
+WRITE8_HANDLER(K051316_1_w)
 {
-	K051316_w(1,offset,data);
+	K051316_w(1, offset, data);
 }
 
-WRITE8_HANDLER( K051316_2_w )
+WRITE8_HANDLER(K051316_2_w)
 {
-	K051316_w(2,offset,data);
+	K051316_w(2, offset, data);
 }
-
 
 int K051316_rom_r(int chip, int offset)
 {
-	if ((K051316_ctrlram[chip][0x0e] & 0x01) == 0)
-	{
+	if ((K051316_ctrlram[chip][0x0e] & 0x01) == 0) {
 		int addr;
 
 		addr = offset + (K051316_ctrlram[chip][0x0c] << 11) + (K051316_ctrlram[chip][0x0d] << 19);
 		if (K051316_bpp[chip] <= 4) addr /= 2;
-		addr &= memory_region_length(K051316_memory_region[chip])-1;
-
+		addr &= memory_region_length(K051316_memory_region[chip]) - 1;
 
 		return memory_region(K051316_memory_region[chip])[addr];
-	}
-	else
-	{
+	} else {
 		return 0;
 	}
 }
 
-READ8_HANDLER( K051316_rom_0_r )
+READ8_HANDLER(K051316_rom_0_r)
 {
-	return K051316_rom_r(0,offset);
+	return K051316_rom_r(0, offset);
 }
 
-READ8_HANDLER( K051316_rom_1_r )
+READ8_HANDLER(K051316_rom_1_r)
 {
-	return K051316_rom_r(1,offset);
+	return K051316_rom_r(1, offset);
 }
 
-READ8_HANDLER( K051316_rom_2_r )
+READ8_HANDLER(K051316_rom_2_r)
 {
-	return K051316_rom_r(2,offset);
+	return K051316_rom_r(2, offset);
 }
 
-
-
-void K051316_ctrl_w(int chip,int offset,int data)
+void K051316_ctrl_w(int chip, int offset, int data)
 {
 	K051316_ctrlram[chip][offset] = data;
 }
 
-WRITE8_HANDLER( K051316_ctrl_0_w )
+WRITE8_HANDLER(K051316_ctrl_0_w)
 {
-	K051316_ctrl_w(0,offset,data);
+	K051316_ctrl_w(0, offset, data);
 }
 
-WRITE8_HANDLER( K051316_ctrl_1_w )
+WRITE8_HANDLER(K051316_ctrl_1_w)
 {
-	K051316_ctrl_w(1,offset,data);
+	K051316_ctrl_w(1, offset, data);
 }
 
-WRITE8_HANDLER( K051316_ctrl_2_w )
+WRITE8_HANDLER(K051316_ctrl_2_w)
 {
-	K051316_ctrl_w(2,offset,data);
+	K051316_ctrl_w(2, offset, data);
 }
 
 void K051316_wraparound_enable(int chip, int status)
@@ -4555,18 +4241,17 @@ void K051316_set_offset(int chip, int xoffs, int yoffs)
 	K051316_offset[chip][1] = yoffs;
 }
 
-
-void K051316_zoom_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprect,int flags,UINT32 priority)
+void K051316_zoom_draw(int chip, mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority)
 {
-	UINT32 startx,starty;
-	int incxx,incxy,incyx,incyy;
+	UINT32 startx, starty;
+	int incxx, incxy, incyx, incyy;
 
 	startx = 256 * ((INT16)(256 * K051316_ctrlram[chip][0x00] + K051316_ctrlram[chip][0x01]));
-	incxx  =        (INT16)(256 * K051316_ctrlram[chip][0x02] + K051316_ctrlram[chip][0x03]);
-	incyx  =        (INT16)(256 * K051316_ctrlram[chip][0x04] + K051316_ctrlram[chip][0x05]);
+	incxx = (INT16)(256 * K051316_ctrlram[chip][0x02] + K051316_ctrlram[chip][0x03]);
+	incyx = (INT16)(256 * K051316_ctrlram[chip][0x04] + K051316_ctrlram[chip][0x05]);
 	starty = 256 * ((INT16)(256 * K051316_ctrlram[chip][0x06] + K051316_ctrlram[chip][0x07]));
-	incxy  =        (INT16)(256 * K051316_ctrlram[chip][0x08] + K051316_ctrlram[chip][0x09]);
-	incyy  =        (INT16)(256 * K051316_ctrlram[chip][0x0a] + K051316_ctrlram[chip][0x0b]);
+	incxy = (INT16)(256 * K051316_ctrlram[chip][0x08] + K051316_ctrlram[chip][0x09]);
+	incyy = (INT16)(256 * K051316_ctrlram[chip][0x0a] + K051316_ctrlram[chip][0x0b]);
 
 	startx -= (16 + K051316_offset[chip][1]) * incyx;
 	starty -= (16 + K051316_offset[chip][1]) * incyy;
@@ -4574,65 +4259,58 @@ void K051316_zoom_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprect,i
 	startx -= (89 + K051316_offset[chip][0]) * incxx;
 	starty -= (89 + K051316_offset[chip][0]) * incxy;
 
-	tilemap_draw_roz(bitmap,cliprect,K051316_tilemap[chip],startx << 5,starty << 5,
-			incxx << 5,incxy << 5,incyx << 5,incyy << 5,
-			K051316_wraparound[chip],
-			flags,priority);
+	tilemap_draw_roz(bitmap, cliprect, K051316_tilemap[chip], startx << 5, starty << 5,
+		incxx << 5, incxy << 5, incyx << 5, incyy << 5,
+		K051316_wraparound[chip],
+		flags, priority);
 
 }
 
-void K051316_zoom_draw_0(mame_bitmap *bitmap,const rectangle *cliprect,int flags,UINT32 priority)
+void K051316_zoom_draw_0(mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority)
 {
-	K051316_zoom_draw(0,bitmap,cliprect,flags,priority);
+	K051316_zoom_draw(0, bitmap, cliprect, flags, priority);
 }
 
-void K051316_zoom_draw_1(mame_bitmap *bitmap,const rectangle *cliprect,int flags,UINT32 priority)
+void K051316_zoom_draw_1(mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority)
 {
-	K051316_zoom_draw(1,bitmap,cliprect,flags,priority);
+	K051316_zoom_draw(1, bitmap, cliprect, flags, priority);
 }
 
-void K051316_zoom_draw_2(mame_bitmap *bitmap,const rectangle *cliprect,int flags,UINT32 priority)
+void K051316_zoom_draw_2(mame_bitmap* bitmap, const rectangle* cliprect, int flags, UINT32 priority)
 {
-	K051316_zoom_draw(2,bitmap,cliprect,flags,priority);
+	K051316_zoom_draw(2, bitmap, cliprect, flags, priority);
 }
-
-
 
 #define K053936_MAX_CHIPS 2
 
-UINT16 *K053936_0_ctrl,*K053936_0_linectrl;
-UINT16 *K053936_1_ctrl,*K053936_1_linectrl;
+UINT16* K053936_0_ctrl, * K053936_0_linectrl;
+UINT16* K053936_1_ctrl, * K053936_1_linectrl;
 static int K053936_offset[K053936_MAX_CHIPS][2];
 static int K053936_wraparound[K053936_MAX_CHIPS];
 
-
-static void K053936_zoom_draw(int chip,UINT16 *ctrl,UINT16 *linectrl,mame_bitmap *bitmap,const rectangle *cliprect,tilemap *tmap,int flags,UINT32 priority)
+static void K053936_zoom_draw(int chip, UINT16* ctrl, UINT16* linectrl, mame_bitmap* bitmap, const rectangle* cliprect, tilemap* tmap, int flags, UINT32 priority)
 {
-	if (ctrl[0x07] & 0x0040)	/* "super" mode */
-	{
-		UINT32 startx,starty;
-		int incxx,incxy;
+	if (ctrl[0x07] & 0x0040) { /* "super" mode */
+		UINT32 startx, starty;
+		int incxx, incxy;
 		rectangle my_clip;
-		int y,maxy;
+		int y, maxy;
 
-		if ((ctrl[0x07] & 0x0002) && ctrl[0x09])	/* wrong, but fixes glfgreat */
-		{
-			my_clip.min_x = ctrl[0x08] + K053936_offset[chip][0]+2;
-			my_clip.max_x = ctrl[0x09] + K053936_offset[chip][0]+2 - 1;
+		if ((ctrl[0x07] & 0x0002) && ctrl[0x09]) { /* wrong, but fixes glfgreat */
+			my_clip.min_x = ctrl[0x08] + K053936_offset[chip][0] + 2;
+			my_clip.max_x = ctrl[0x09] + K053936_offset[chip][0] + 2 - 1;
 			if (my_clip.min_x < cliprect->min_x)
 				my_clip.min_x = cliprect->min_x;
 			if (my_clip.max_x > cliprect->max_x)
 				my_clip.max_x = cliprect->max_x;
 
-			y = ctrl[0x0a] + K053936_offset[chip][1]-2;
+			y = ctrl[0x0a] + K053936_offset[chip][1] - 2;
 			if (y < cliprect->min_y)
 				y = cliprect->min_y;
-			maxy = ctrl[0x0b] + K053936_offset[chip][1]-2 - 1;
+			maxy = ctrl[0x0b] + K053936_offset[chip][1] - 2 - 1;
 			if (maxy > cliprect->max_y)
 				maxy = cliprect->max_y;
-		}
-		else
-		{
+		} else {
 			my_clip.min_x = cliprect->min_x;
 			my_clip.max_x = cliprect->max_x;
 
@@ -4640,15 +4318,14 @@ static void K053936_zoom_draw(int chip,UINT16 *ctrl,UINT16 *linectrl,mame_bitmap
 			maxy = cliprect->max_y;
 		}
 
-		while (y <= maxy)
-		{
-			UINT16 *lineaddr = linectrl + 4*((y - K053936_offset[chip][1]) & 0x1ff);
+		while (y <= maxy) {
+			UINT16* lineaddr = linectrl + 4 * ((y - K053936_offset[chip][1]) & 0x1ff);
 			my_clip.min_y = my_clip.max_y = y;
 
 			startx = 256 * (INT16)(lineaddr[0] + ctrl[0x00]);
 			starty = 256 * (INT16)(lineaddr[1] + ctrl[0x01]);
-			incxx  =       (INT16)(lineaddr[2]);
-			incxy  =       (INT16)(lineaddr[3]);
+			incxx = (INT16)(lineaddr[2]);
+			incxy = (INT16)(lineaddr[3]);
 
 			if (ctrl[0x06] & 0x8000) incxx *= 256;
 			if (ctrl[0x06] & 0x0080) incxy *= 256;
@@ -4656,28 +4333,30 @@ static void K053936_zoom_draw(int chip,UINT16 *ctrl,UINT16 *linectrl,mame_bitmap
 			startx -= K053936_offset[chip][0] * incxx;
 			starty -= K053936_offset[chip][0] * incxy;
 
-			tilemap_draw_roz(bitmap,&my_clip,tmap,startx << 5,starty << 5,
-					incxx << 5,incxy << 5,0,0,
-					K053936_wraparound[chip],
-					flags,priority);
+			tilemap_draw_roz(bitmap, &my_clip, tmap, startx << 5, starty << 5,
+				incxx << 5, incxy << 5, 0, 0,
+				K053936_wraparound[chip],
+				flags, priority);
 
 			y++;
 		}
-	}
-	else	/* "simple" mode */
-	{
-		UINT32 startx,starty;
-		int incxx,incxy,incyx,incyy;
+	} else { /* "simple" mode */
+		UINT32 startx, starty;
+		int incxx, incxy, incyx, incyy;
 
 		startx = 256 * (INT16)(ctrl[0x00]);
 		starty = 256 * (INT16)(ctrl[0x01]);
-		incyx  =       (INT16)(ctrl[0x02]);
-		incyy  =       (INT16)(ctrl[0x03]);
-		incxx  =       (INT16)(ctrl[0x04]);
-		incxy  =       (INT16)(ctrl[0x05]);
+		incyx = (INT16)(ctrl[0x02]);
+		incyy = (INT16)(ctrl[0x03]);
+		incxx = (INT16)(ctrl[0x04]);
+		incxy = (INT16)(ctrl[0x05]);
 
-		if (ctrl[0x06] & 0x4000) { incyx *= 256; incyy *= 256; }
-		if (ctrl[0x06] & 0x0040) { incxx *= 256; incxy *= 256; }
+		if (ctrl[0x06] & 0x4000) {
+			incyx *= 256; incyy *= 256;
+		}
+		if (ctrl[0x06] & 0x0040) {
+			incxx *= 256; incxy *= 256;
+		}
 
 		startx -= K053936_offset[chip][1] * incyx;
 		starty -= K053936_offset[chip][1] * incyy;
@@ -4685,31 +4364,28 @@ static void K053936_zoom_draw(int chip,UINT16 *ctrl,UINT16 *linectrl,mame_bitmap
 		startx -= K053936_offset[chip][0] * incxx;
 		starty -= K053936_offset[chip][0] * incxy;
 
-		tilemap_draw_roz(bitmap,cliprect,tmap,startx << 5,starty << 5,
-				incxx << 5,incxy << 5,incyx << 5,incyy << 5,
-				K053936_wraparound[chip],
-				flags,priority);
+		tilemap_draw_roz(bitmap, cliprect, tmap, startx << 5, starty << 5,
+			incxx << 5, incxy << 5, incyx << 5, incyy << 5,
+			K053936_wraparound[chip],
+			flags, priority);
 	}
 
 }
 
-
-void K053936_0_zoom_draw(mame_bitmap *bitmap,const rectangle *cliprect,tilemap *tmap,int flags,UINT32 priority)
+void K053936_0_zoom_draw(mame_bitmap* bitmap, const rectangle* cliprect, tilemap* tmap, int flags, UINT32 priority)
 {
-	K053936_zoom_draw(0,K053936_0_ctrl,K053936_0_linectrl,bitmap,cliprect,tmap,flags,priority);
+	K053936_zoom_draw(0, K053936_0_ctrl, K053936_0_linectrl, bitmap, cliprect, tmap, flags, priority);
 }
 
-void K053936_1_zoom_draw(mame_bitmap *bitmap,const rectangle *cliprect,tilemap *tmap,int flags,UINT32 priority)
+void K053936_1_zoom_draw(mame_bitmap* bitmap, const rectangle* cliprect, tilemap* tmap, int flags, UINT32 priority)
 {
-	K053936_zoom_draw(1,K053936_1_ctrl,K053936_1_linectrl,bitmap,cliprect,tmap,flags,priority);
+	K053936_zoom_draw(1, K053936_1_ctrl, K053936_1_linectrl, bitmap, cliprect, tmap, flags, priority);
 }
-
 
 void K053936_wraparound_enable(int chip, int status)
 {
 	K053936_wraparound[chip] = status;
 }
-
 
 void K053936_set_offset(int chip, int xoffs, int yoffs)
 {
@@ -4717,11 +4393,9 @@ void K053936_set_offset(int chip, int xoffs, int yoffs)
 	K053936_offset[chip][1] = yoffs;
 }
 
-
-
 static unsigned char K053251_ram[16];
 static int K053251_palette_index[5];
-static tilemap *K053251_tilemaps[5];
+static tilemap* K053251_tilemaps[5];
 static int K053251_tilemaps_set;
 
 static void K053251_reset_indexes(void)
@@ -4735,7 +4409,7 @@ static void K053251_reset_indexes(void)
 
 int K053251_vh_start(void)
 {
-	K053251_set_tilemaps(NULL,NULL,NULL,NULL,NULL);
+	K053251_set_tilemaps(NULL, NULL, NULL, NULL, NULL);
 
 	state_save_register_global_array(K053251_ram);
 	state_save_register_func_postload(K053251_reset_indexes);
@@ -4743,7 +4417,7 @@ int K053251_vh_start(void)
 	return 0;
 }
 
-void K053251_set_tilemaps(tilemap *ci0,tilemap *ci1,tilemap *ci2,tilemap *ci3,tilemap *ci4)
+void K053251_set_tilemaps(tilemap* ci0, tilemap* ci1, tilemap* ci2, tilemap* ci3, tilemap* ci4)
 {
 	K053251_tilemaps[0] = ci0;
 	K053251_tilemaps[1] = ci1;
@@ -4754,23 +4428,19 @@ void K053251_set_tilemaps(tilemap *ci0,tilemap *ci1,tilemap *ci2,tilemap *ci3,ti
 	K053251_tilemaps_set = (ci0 || ci1 || ci2 || ci3 || ci4) ? 1 : 0;
 }
 
-WRITE8_HANDLER( K053251_w )
+WRITE8_HANDLER(K053251_w)
 {
-	int i,newind;
+	int i, newind;
 
 	data &= 0x3f;
 
-	if (K053251_ram[offset] != data)
-	{
+	if (K053251_ram[offset] != data) {
 		K053251_ram[offset] = data;
-		if (offset == 9)
-		{
+		if (offset == 9) {
 			/* palette base index */
-			for (i = 0;i < 3;i++)
-			{
-				newind = 32 * ((data >> 2*i) & 0x03);
-				if (K053251_palette_index[i] != newind)
-				{
+			for (i = 0; i < 3; i++) {
+				newind = 32 * ((data >> 2 * i) & 0x03);
+				if (K053251_palette_index[i] != newind) {
 					K053251_palette_index[i] = newind;
 					if (K053251_tilemaps[i])
 						tilemap_mark_all_tiles_dirty(K053251_tilemaps[i]);
@@ -4780,18 +4450,14 @@ WRITE8_HANDLER( K053251_w )
 
 			if (!K053251_tilemaps_set)
 				tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
-		}
-		else if (offset == 10)
-		{
+		} else if (offset == 10) {
 			/* palette base index */
-			for (i = 0;i < 2;i++)
-			{
-				newind = 16 * ((data >> 3*i) & 0x07);
-				if (K053251_palette_index[3+i] != newind)
-				{
-					K053251_palette_index[3+i] = newind;
-					if (K053251_tilemaps[3+i])
-						tilemap_mark_all_tiles_dirty(K053251_tilemaps[3+i]);
+			for (i = 0; i < 2; i++) {
+				newind = 16 * ((data >> 3 * i) & 0x07);
+				if (K053251_palette_index[3 + i] != newind) {
+					K053251_palette_index[3 + i] = newind;
+					if (K053251_tilemaps[3 + i])
+						tilemap_mark_all_tiles_dirty(K053251_tilemaps[3 + i]);
 
 				}
 			}
@@ -4802,13 +4468,13 @@ WRITE8_HANDLER( K053251_w )
 	}
 }
 
-WRITE16_HANDLER( K053251_lsb_w )
+WRITE16_HANDLER(K053251_lsb_w)
 {
 	if (ACCESSING_LSB)
 		K053251_w(offset, data & 0xff);
 }
 
-WRITE16_HANDLER( K053251_msb_w )
+WRITE16_HANDLER(K053251_msb_w)
 {
 	if (ACCESSING_MSB)
 		K053251_w(offset, (data >> 8) & 0xff);
@@ -4824,29 +4490,26 @@ int K053251_get_palette_index(int ci)
 	return K053251_palette_index[ci];
 }
 
-
-
 static unsigned char K054000_ram[0x20];
 
-WRITE8_HANDLER( K054000_w )
+WRITE8_HANDLER(K054000_w)
 {
 
 	K054000_ram[offset] = data;
 }
 
-READ8_HANDLER( K054000_r )
+READ8_HANDLER(K054000_r)
 {
-	int Acx,Acy,Aax,Aay;
-	int Bcx,Bcy,Bax,Bay;
-
+	int Acx, Acy, Aax, Aay;
+	int Bcx, Bcy, Bax, Bay;
 
 	if (offset != 0x18) return 0;
 
 	Acx = (K054000_ram[0x01] << 16) | (K054000_ram[0x02] << 8) | K054000_ram[0x03];
 	Acy = (K054000_ram[0x09] << 16) | (K054000_ram[0x0a] << 8) | K054000_ram[0x0b];
 /* TODO: this is a hack to make thndrx2 pass the startup check. It is certainly wrong. */
-if (K054000_ram[0x04] == 0xff) Acx+=3;
-if (K054000_ram[0x0c] == 0xff) Acy+=3;
+	if (K054000_ram[0x04] == 0xff) Acx += 3;
+	if (K054000_ram[0x0c] == 0xff) Acy += 3;
 	Aax = K054000_ram[0x06] + 1;
 	Aay = K054000_ram[0x07] + 1;
 
@@ -4870,45 +4533,41 @@ if (K054000_ram[0x0c] == 0xff) Acy+=3;
 	return 0;
 }
 
-READ16_HANDLER( K054000_lsb_r )
+READ16_HANDLER(K054000_lsb_r)
 {
 	return K054000_r(offset);
 }
 
-WRITE16_HANDLER( K054000_lsb_w )
+WRITE16_HANDLER(K054000_lsb_w)
 {
 	if (ACCESSING_LSB)
 		K054000_w(offset, data & 0xff);
 }
 
-
-
 static unsigned char K051733_ram[0x20];
 
-WRITE8_HANDLER( K051733_w )
+WRITE8_HANDLER(K051733_w)
 {
 
 	K051733_ram[offset] = data;
 }
 
-
 static int int_sqrt(UINT32 op)
 {
-	UINT32 i,step;
+	UINT32 i, step;
 
 	i = 0x8000;
 	step = 0x4000;
-	while (step)
-	{
-		if (i*i == op) return i;
-		else if (i*i > op) i -= step;
+	while (step) {
+		if (i * i == op) return i;
+		else if (i * i > op) i -= step;
 		else i += step;
 		step >>= 1;
 	}
 	return i;
 }
 
-READ8_HANDLER( K051733_r )
+READ8_HANDLER(K051733_r)
 {
 	int op1 = (K051733_ram[0x00] << 8) | K051733_ram[0x01];
 	int op2 = (K051733_ram[0x02] << 8) | K051733_ram[0x03];
@@ -4920,74 +4579,73 @@ READ8_HANDLER( K051733_r )
 	int yobj2c = (K051733_ram[0x0c] << 8) | K051733_ram[0x0d];
 	int xobj2c = (K051733_ram[0x0e] << 8) | K051733_ram[0x0f];
 
+	switch (offset) {
+	case 0x00 :
+		if (op2) return (op1 / op2) >> 8;
+		else return 0xff;
+	case 0x01 :
+		if (op2) return (op1 / op2) & 0xff;
+		else return 0xff;
 
-	switch(offset){
-		case 0x00:
-			if (op2) return	(op1 / op2) >> 8;
-			else return 0xff;
-		case 0x01:
-			if (op2) return	(op1 / op2) & 0xff;
-			else return 0xff;
+	/* this is completely unverified */
+	case 0x02 :
+		if (op2) return (op1 % op2) >> 8;
+		else return 0xff;
+	case 0x03 :
+		if (op2) return (op1 % op2) & 0xff;
+		else return 0xff;
 
-		/* this is completely unverified */
-		case 0x02:
-			if (op2) return	(op1 % op2) >> 8;
-			else return 0xff;
-		case 0x03:
-			if (op2) return	(op1 % op2) & 0xff;
-			else return 0xff;
+	case 0x04 :
+		return int_sqrt(op3 << 16) >> 8;
 
-		case 0x04:
-			return int_sqrt(op3<<16) >> 8;
+	case 0x05 :
+		return int_sqrt(op3 << 16) & 0xff;
 
-		case 0x05:
-			return int_sqrt(op3<<16) & 0xff;
-			
-		case 0x06:
-			return K051733_ram[0x13]; /* RNG read, used by Chequered Flag for differentiate cars, could be wrong */
+	case 0x06 :
+		return K051733_ram[0x13]; /* RNG read, used by Chequered Flag for differentiate cars, could be wrong */
 
-		case 0x07:{ /* note: Chequered Flag definitely wants all these bits to be enabled */
-			if (xobj1c + rad < xobj2c)
-				return 0xff;
+	case 0x07 : { /* note: Chequered Flag definitely wants all these bits to be enabled */
+		if (xobj1c + rad < xobj2c)
+			return 0xff;
 
-			if (xobj2c + rad < xobj1c)
-				return 0xff;
+		if (xobj2c + rad < xobj1c)
+			return 0xff;
 
-			if (yobj1c + rad < yobj2c)
-				return 0xff;
+		if (yobj1c + rad < yobj2c)
+			return 0xff;
 
-			if (yobj2c + rad < yobj1c)
-				return 0xff;
+		if (yobj2c + rad < yobj1c)
+			return 0xff;
 
-			return 0;
-		}
-		case 0x0e: /* best guess */
-			return (xobj2c - xobj1c) >> 8;
-		case 0x0f:
-			return (xobj2c - xobj1c) & 0xff;
-		default:
-			return K051733_ram[offset];
+		return 0;
+	}
+	case 0x0e : /* best guess */
+		return (xobj2c - xobj1c) >> 8;
+	case 0x0f :
+		return (xobj2c - xobj1c) & 0xff;
+	default :
+		return K051733_ram[offset];
 	}
 }
 
 #define K056832_PAGE_COLS 64
 #define K056832_PAGE_ROWS 32
-#define K056832_PAGE_HEIGHT (K056832_PAGE_ROWS*8)
-#define K056832_PAGE_WIDTH  (K056832_PAGE_COLS*8)
+#define K056832_PAGE_HEIGHT (K056832_PAGE_ROWS * 8)
+#define K056832_PAGE_WIDTH (K056832_PAGE_COLS * 8)
 #define K056832_PAGE_COUNT 16
 
-static tilemap *K056832_tilemap[K056832_PAGE_COUNT];
-static mame_bitmap *K056832_pixmap[K056832_PAGE_COUNT];
+static tilemap* K056832_tilemap[K056832_PAGE_COUNT];
+static mame_bitmap* K056832_pixmap[K056832_PAGE_COUNT];
 
-static UINT16 K056832_regs[0x20];	/* 157/832 regs group 1 */
-static UINT16 K056832_regsb[4];	/* 157/832 regs group 2, board dependent */
+static UINT16 K056832_regs[0x20]; /* 157/832 regs group 1 */
+static UINT16 K056832_regsb[4]; /* 157/832 regs group 2, board dependent */
 
-static UINT8 *K056832_rombase;	/* pointer to tile gfx data */
-UINT16 *K056832_videoram;
-static int K056832_NumGfxBanks;		/* depends on size of graphics ROMs */
-static int K056832_CurGfxBank;		/* cached info for K056832_regs[0x1a] */
-static int K056832_gfxnum;			/* graphics element index for unpacked tiles */
-static int K056832_memory_region;	/* memory region for tile gfx data */
+static UINT8* K056832_rombase; /* pointer to tile gfx data */
+UINT16* K056832_videoram;
+static int K056832_NumGfxBanks; /* depends on size of graphics ROMs */
+static int K056832_CurGfxBank; /* cached info for K056832_regs[0x1a] */
+static int K056832_gfxnum; /* graphics element index for unpacked tiles */
+static int K056832_memory_region; /* memory region for tile gfx data */
 static int K056832_bpp;
 
 /*
@@ -5001,12 +4659,12 @@ static int K056832_rom_half;
 static int K056832_LayerAssociatedWithPage[K056832_PAGE_COUNT];
 static int K056832_LayerOffset[4][2];
 static int K056832_LSRAMPage[4][2];
-static INT32 K056832_X[4];	/* 0..3 left */
-static INT32 K056832_Y[4];	/* 0..3 top */
-static INT32 K056832_W[4];	/* 0..3 width  -> 1..4 pages */
-static INT32 K056832_H[4];	/* 0..3 height -> 1..4 pages */
-static INT32 K056832_dx[4];	/* scroll */
-static INT32 K056832_dy[4];	/* scroll */
+static INT32 K056832_X[4]; /* 0..3 left */
+static INT32 K056832_Y[4]; /* 0..3 top */
+static INT32 K056832_W[4]; /* 0..3 width  -> 1..4 pages */
+static INT32 K056832_H[4]; /* 0..3 height -> 1..4 pages */
+static INT32 K056832_dx[4]; /* scroll */
+static INT32 K056832_dy[4]; /* scroll */
 static UINT32 K056832_LineDirty[K056832_PAGE_COUNT][8];
 static UINT8 K056832_AllLinesDirty[K056832_PAGE_COUNT];
 static UINT8 K056832_PageTileMode[K056832_PAGE_COUNT];
@@ -5023,7 +4681,7 @@ static int K056832_uses_tile_banks, K056832_cur_tile_bank;
 
 static int K056832_djmain_hack;
 
-#define K056832_mark_line_dirty(P,L) if (L<0x100) K056832_LineDirty[P][L>>5] |= 1<<(L&0x1f)
+#define K056832_mark_line_dirty(P, L) if (L < 0x100) K056832_LineDirty[P][L >> 5] |= 1 << (L & 0x1f)
 #define K056832_mark_all_lines_dirty(P) K056832_AllLinesDirty[P] = 1
 
 static void K056832_mark_page_dirty(int page)
@@ -5040,10 +4698,8 @@ void K056832_mark_plane_dirty(int layer)
 
 	tilemode = K056832_LayerTileMode[layer];
 
-	for (i=0; i<K056832_PAGE_COUNT; i++)
-	{
-		if (K056832_LayerAssociatedWithPage[i] == layer)
-		{
+	for (i = 0; i < K056832_PAGE_COUNT; i++) {
+		if (K056832_LayerAssociatedWithPage[i] == layer) {
 			K056832_PageTileMode[i] = tilemode;
 			K056832_mark_page_dirty(i);
 		}
@@ -5054,10 +4710,8 @@ void K056832_MarkAllTilemapsDirty(void)
 {
 	int i;
 
-	for (i=0; i<K056832_PAGE_COUNT; i++)
-	{
-		if (K056832_LayerAssociatedWithPage[i] != -1)
-		{
+	for (i = 0; i < K056832_PAGE_COUNT; i++) {
+		if (K056832_LayerAssociatedWithPage[i] != -1) {
 			K056832_PageTileMode[i] = K056832_LayerTileMode[K056832_LayerAssociatedWithPage[i]];
 			K056832_mark_page_dirty(i);
 		}
@@ -5072,37 +4726,31 @@ static void K056832_UpdatePageLayout(void)
 	K056832_LayerAssociation = K056832_DefaultLayerAssociation;
 
 	/* disable association if a layer grabs the entire 4x4 map (happens in Twinbee and Dadandarn) */
-	for (layer=0; layer<4; layer++)
-	{
-		if (!K056832_Y[layer] && !K056832_X[layer] && K056832_H[layer]==3 && K056832_W[layer]==3)
-		{
+	for (layer = 0; layer < 4; layer++) {
+		if (!K056832_Y[layer] && !K056832_X[layer] && K056832_H[layer] == 3 && K056832_W[layer] == 3) {
 			K056832_LayerAssociation = 0;
 			break;
 		}
 	}
 
 	/* disable all tilemaps */
-	for (pageIndex=0; pageIndex<K056832_PAGE_COUNT; pageIndex++)
-	{
+	for (pageIndex = 0; pageIndex < K056832_PAGE_COUNT; pageIndex++) {
 		K056832_LayerAssociatedWithPage[pageIndex] = -1;
 	}
 
 	/* enable associated tilemaps */
-	for (layer=0; layer<4; layer++)
-	{
+	for (layer = 0; layer < 4; layer++) {
 		rowstart = K056832_Y[layer];
 		colstart = K056832_X[layer];
-		rowspan  = K056832_H[layer]+1;
-		colspan  = K056832_W[layer]+1;
+		rowspan = K056832_H[layer] + 1;
+		colspan = K056832_W[layer] + 1;
 
 		setlayer = (K056832_LayerAssociation) ? layer : K056832_ActiveLayer;
 
-		for (r=0; r<rowspan; r++)
-		{
-			for (c=0; c<colspan; c++)
-			{
+		for (r = 0; r < rowspan; r++) {
+			for (c = 0; c < colspan; c++) {
 				pageIndex = (((rowstart + r) & 3) << 2) + ((colstart + c) & 3);
-if (!K056832_djmain_hack || K056832_LayerAssociatedWithPage[pageIndex] == -1)
+				if (!K056832_djmain_hack || K056832_LayerAssociatedWithPage[pageIndex] == -1)
 					K056832_LayerAssociatedWithPage[pageIndex] = setlayer;
 			}
 		}
@@ -5118,80 +4766,77 @@ int K056832_get_lookup(int bits)
 
 	res = (K056832_regs[0x1c] >> (bits << 2)) & 0x0f;
 
-	if (K056832_uses_tile_banks)	/* Asterix */
+	if (K056832_uses_tile_banks) /* Asterix */
 		res |= K056832_cur_tile_bank << 4;
 
 	return res;
 }
 
-static void (*K056832_callback)(int, int *, int *);
+static void (*K056832_callback)(int, int*, int*);
 
-INLINE UINT32 K056832_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+INLINE UINT32 K056832_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
-	return (row<<6) + col;
+	return (row << 6) + col;
 }
 
-INLINE void K056832_get_tile_info( int tile_index, int pageIndex )
+INLINE void K056832_get_tile_info(int tile_index, int pageIndex)
 {
-	static struct K056832_SHIFTMASKS
-	{
+	static struct K056832_SHIFTMASKS {
 		int flips, palm1, pals2, palm2;
 	}
-	K056832_shiftmasks[4] = {{6,0x3f,0,0x00},{4,0x0f,2,0x30},{2,0x03,2,0x3c},{0,0x00,2,0x3f}};
+	K056832_shiftmasks[4] = { { 6, 0x3f, 0, 0x00 }, { 4, 0x0f, 2, 0x30 }, { 2, 0x03, 2, 0x3c }, { 0, 0x00, 2, 0x3f } };
 
-	struct K056832_SHIFTMASKS *smptr;
+	struct K056832_SHIFTMASKS* smptr;
 	int layer, flip, fbits, attr, code;
-	UINT16 *pMem;
+	UINT16* pMem;
 
-	pMem  = &K056832_videoram[(pageIndex<<12)+(tile_index<<1)];
+	pMem = &K056832_videoram[(pageIndex << 12) + (tile_index << 1)];
 
-	if (K056832_LayerAssociation)
-	{
+	if (K056832_LayerAssociation) {
 		layer = K056832_LayerAssociatedWithPage[pageIndex];
-		if (layer == -1) layer = 0;	/* use layer 0's palette info for unmapped pages */
-	}
-	else
+		if (layer == -1) layer = 0; /* use layer 0's palette info for unmapped pages */
+	} else
 		layer = K056832_ActiveLayer;
 
-	fbits = K056832_regs[3]>>6 & 3;
-	flip  = K056832_regs[1]>>(layer<<1) & 0x3; /* tile-flip override (see p.20 3.2.2 "REG2") */
+	fbits = K056832_regs[3] >> 6 & 3;
+	flip = K056832_regs[1] >> (layer << 1) & 0x3; /* tile-flip override (see p.20 3.2.2 "REG2") */
 	smptr = &K056832_shiftmasks[fbits];
-	attr  = pMem[0];
-	code  = pMem[1];
+	attr = pMem[0];
+	code = pMem[1];
 
 	/*
 	 * normalize the flip/palette flags
 	 * see the tables on pages 4 and 10 of the Pt. 2-3 "VRAM" manual
 	 * for a description of these bits "FBIT0" and "FBIT1"
 	 */
-	flip &= attr>>smptr->flips & 3;
-	attr  = (attr & smptr->palm1) | (attr>>smptr->pals2 & smptr->palm2);
+	flip &= attr >> smptr->flips & 3;
+	attr = (attr & smptr->palm1) | (attr >> smptr->pals2 & smptr->palm2);
 	tile_info.flags = TILE_FLIPYX(flip);
 
 	(*K056832_callback)(layer, &code, &attr);
 
 	SET_TILE_INFO(K056832_gfxnum,
-			code,
-			attr,
-			tile_info.flags);
+		code,
+		attr,
+		tile_info.flags);
 }
 
-static void K056832_get_tile_info0(int tile_index) { K056832_get_tile_info(tile_index,0x0); }
-static void K056832_get_tile_info1(int tile_index) { K056832_get_tile_info(tile_index,0x1); }
-static void K056832_get_tile_info2(int tile_index) { K056832_get_tile_info(tile_index,0x2); }
-static void K056832_get_tile_info3(int tile_index) { K056832_get_tile_info(tile_index,0x3); }
-static void K056832_get_tile_info4(int tile_index) { K056832_get_tile_info(tile_index,0x4); }
-static void K056832_get_tile_info5(int tile_index) { K056832_get_tile_info(tile_index,0x5); }
-static void K056832_get_tile_info6(int tile_index) { K056832_get_tile_info(tile_index,0x6); }
-static void K056832_get_tile_info7(int tile_index) { K056832_get_tile_info(tile_index,0x7); }
-static void K056832_get_tile_info8(int tile_index) { K056832_get_tile_info(tile_index,0x8); }
-static void K056832_get_tile_info9(int tile_index) { K056832_get_tile_info(tile_index,0x9); }
-static void K056832_get_tile_infoa(int tile_index) { K056832_get_tile_info(tile_index,0xa); }
-static void K056832_get_tile_infob(int tile_index) { K056832_get_tile_info(tile_index,0xb); }
-static void K056832_get_tile_infoc(int tile_index) { K056832_get_tile_info(tile_index,0xc); }
-static void K056832_get_tile_infod(int tile_index) { K056832_get_tile_info(tile_index,0xd); }
-static void K056832_get_tile_infoe(int tile_index) { K056832_get_tile_info(tile_index,0xe); }
-static void K056832_get_tile_infof(int tile_index) { K056832_get_tile_info(tile_index,0xf); }
+static void K056832_get_tile_info0(int tile_index) { K056832_get_tile_info(tile_index, 0x0); }
+static void K056832_get_tile_info1(int tile_index) { K056832_get_tile_info(tile_index, 0x1); }
+static void K056832_get_tile_info2(int tile_index) { K056832_get_tile_info(tile_index, 0x2); }
+static void K056832_get_tile_info3(int tile_index) { K056832_get_tile_info(tile_index, 0x3); }
+static void K056832_get_tile_info4(int tile_index) { K056832_get_tile_info(tile_index, 0x4); }
+static void K056832_get_tile_info5(int tile_index) { K056832_get_tile_info(tile_index, 0x5); }
+static void K056832_get_tile_info6(int tile_index) { K056832_get_tile_info(tile_index, 0x6); }
+static void K056832_get_tile_info7(int tile_index) { K056832_get_tile_info(tile_index, 0x7); }
+static void K056832_get_tile_info8(int tile_index) { K056832_get_tile_info(tile_index, 0x8); }
+static void K056832_get_tile_info9(int tile_index) { K056832_get_tile_info(tile_index, 0x9); }
+static void K056832_get_tile_infoa(int tile_index) { K056832_get_tile_info(tile_index, 0xa); }
+static void K056832_get_tile_infob(int tile_index) { K056832_get_tile_info(tile_index, 0xb); }
+static void K056832_get_tile_infoc(int tile_index) { K056832_get_tile_info(tile_index, 0xc); }
+static void K056832_get_tile_infod(int tile_index) { K056832_get_tile_info(tile_index, 0xd); }
+static void K056832_get_tile_infoe(int tile_index) { K056832_get_tile_info(tile_index, 0xe); }
+static void K056832_get_tile_infof(int tile_index) { K056832_get_tile_info(tile_index, 0xf); }
 
 static void K056832_change_rambank(void)
 {
@@ -5201,13 +4846,10 @@ static void K056832_change_rambank(void)
 	 */
 	int bank = K056832_regs[0x19];
 
-	if (K056832_regs[0] & 0x02)	/* external linescroll enable */
-	{
+	if (K056832_regs[0] & 0x02) { /* external linescroll enable */
 		K056832_SelectedPage = K056832_PAGE_COUNT;
-	}
-	else
-	{
-		K056832_SelectedPage = ((bank>>1)&0xc)|(bank&3);
+	} else {
+		K056832_SelectedPage = ((bank >> 1) & 0xc) | (bank & 3);
 	}
 	K056832_SelectedPagex4096 = K056832_SelectedPage << 12;
 
@@ -5219,19 +4861,16 @@ int K056832_get_current_rambank(void)
 {
 	int bank = K056832_regs[0x19];
 
-	return ((bank>>1)&0xc)|(bank&3);
+	return ((bank >> 1) & 0xc) | (bank & 3);
 }
 
 static void K056832_change_rombank(void)
 {
 	int bank;
 
-	if (K056832_uses_tile_banks)	/* Asterix */
-	{
+	if (K056832_uses_tile_banks) { /* Asterix */
 		bank = (K056832_regs[0x1a] >> 8) | (K056832_regs[0x1b] << 4) | (K056832_cur_tile_bank << 6);
-	}
-	else
-	{
+	} else {
 		bank = K056832_regs[0x1a] | (K056832_regs[0x1b] << 16);
 	}
 
@@ -5242,8 +4881,7 @@ void K056832_set_tile_bank(int bank)
 {
 	K056832_uses_tile_banks = 1;
 
-	if (K056832_cur_tile_bank != bank)
-	{
+	if (K056832_cur_tile_bank != bank) {
 		K056832_cur_tile_bank = bank;
 
 		K056832_mark_plane_dirty(0);
@@ -5255,9 +4893,9 @@ void K056832_set_tile_bank(int bank)
 	K056832_change_rombank();
 }
 
-int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][2], void (*callback)(int, int *, int *), int djmain_hack)
+int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][2], void (*callback)(int, int*, int*), int djmain_hack)
 {
-	tilemap *tmap;
+	tilemap* tmap;
 	int gfx_index;
 	int i;
 	gfx_layout charlayout8 =
@@ -5265,10 +4903,10 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 		8, 8,
 		0, /* filled in later */
 		8,
-		{ 8*7,8*3,8*5,8*1,8*6,8*2,8*4,8*0 },
+		{ 8 * 7, 8 * 3, 8 * 5, 8 * 1, 8 * 6, 8 * 2, 8 * 4, 8 * 0 },
 		{ 0, 1, 2, 3, 4, 5, 6, 7 },
-		{ 0, 8*8, 8*8*2, 8*8*3, 8*8*4, 8*8*5, 8*8*6, 8*8*7 },
-		8*8*8
+		{ 0, 8 * 8, 8 * 8 * 2, 8 * 8 * 3, 8 * 8 * 4, 8 * 8 * 5, 8 * 8 * 6, 8 * 8 * 7 },
+		8 * 8 * 8
 	};
 	gfx_layout charlayout8le =
 	{
@@ -5276,10 +4914,10 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 		0,
 		8,
 /* { 0, 1, 2, 3, 0+(0x200000*8), 1+(0x200000*8), 2+(0x200000*8), 3+(0x200000*8) }, */
-		{ 0+(0x200000*8), 1+(0x200000*8), 2+(0x200000*8), 3+(0x200000*8), 0, 1, 2, 3 },
-		{ 2*4, 3*4, 0*4, 1*4, 6*4, 7*4, 4*4, 5*4 },
-		{ 0*8*4, 1*8*4, 2*8*4, 3*8*4, 4*8*4, 5*8*4, 6*8*4, 7*8*4 },
-		8*8*4
+		{ 0 + (0x200000 * 8), 1 + (0x200000 * 8), 2 + (0x200000 * 8), 3 + (0x200000 * 8), 0, 1, 2, 3 },
+		{ 2 * 4, 3 * 4, 0 * 4, 1 * 4, 6 * 4, 7 * 4, 4 * 4, 5 * 4 },
+		{ 0 * 8 * 4, 1 * 8 * 4, 2 * 8 * 4, 3 * 8 * 4, 4 * 8 * 4, 5 * 8 * 4, 6 * 8 * 4, 7 * 8 * 4 },
+		8 * 8 * 4
 	};
 	gfx_layout charlayout6 =
 	{
@@ -5288,8 +4926,8 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 		6,
 		{ 40, 32, 24, 8, 16, 0 },
 		{ 0, 1, 2, 3, 4, 5, 6, 7 },
-		{ 0, 6*8, 6*8*2, 6*8*3, 6*8*4, 6*8*5, 6*8*6, 6*8*7 },
-		8*8*6
+		{ 0, 6 * 8, 6 * 8 * 2, 6 * 8 * 3, 6 * 8 * 4, 6 * 8 * 5, 6 * 8 * 6, 6 * 8 * 7 },
+		8 * 8 * 6
 	};
 	gfx_layout charlayout5 =
 	{
@@ -5298,8 +4936,8 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 		5,
 		{ 32, 24, 8, 16, 0 },
 		{ 0, 1, 2, 3, 4, 5, 6, 7 },
-		{ 0, 5*8, 5*8*2, 5*8*3, 5*8*4, 5*8*5, 5*8*6, 5*8*7 },
-		8*8*5
+		{ 0, 5 * 8, 5 * 8 * 2, 5 * 8 * 3, 5 * 8 * 4, 5 * 8 * 5, 5 * 8 * 6, 5 * 8 * 7 },
+		8 * 8 * 5
 	};
 	gfx_layout charlayout4 =
 	{
@@ -5307,26 +4945,25 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 		0,
 		4,
 		{ 0, 1, 2, 3 },
-		{ 2*4, 3*4, 0*4, 1*4, 6*4, 7*4, 4*4, 5*4 },
-		{ 0*8*4, 1*8*4, 2*8*4, 3*8*4, 4*8*4, 5*8*4, 6*8*4, 7*8*4 },
-		8*8*4
+		{ 2 * 4, 3 * 4, 0 * 4, 1 * 4, 6 * 4, 7 * 4, 4 * 4, 5 * 4 },
+		{ 0 * 8 * 4, 1 * 8 * 4, 2 * 8 * 4, 3 * 8 * 4, 4 * 8 * 4, 5 * 8 * 4, 6 * 8 * 4, 7 * 8 * 4 },
+		8 * 8 * 4
 	};
 	static gfx_layout charlayout4dj =
 	{
 		8, 8,
-		0,				/* filled in later */
+		0, /* filled in later */
 		4,
-		{ 8*3,8*1,8*2,8*0 },
+		{ 8 * 3, 8 * 1, 8 * 2, 8 * 0 },
 		{ 0, 1, 2, 3, 4, 5, 6, 7 },
-		{ 0, 8*4, 8*4*2, 8*4*3, 8*4*4, 8*4*5, 8*4*6, 8*4*7 },
-		8*8*4
+		{ 0, 8 * 4, 8 * 4 * 2, 8 * 4 * 3, 8 * 4 * 4, 8 * 4 * 5, 8 * 4 * 6, 8 * 4 * 7 },
+		8 * 8 * 4
 	};
 
 	K056832_bpp = bpp;
 
 	/* find first empty slot to decode gfx */
-	for (gfx_index = 0; gfx_index < MAX_GFX_ELEMENTS; gfx_index++)
-	{
+	for (gfx_index = 0; gfx_index < MAX_GFX_ELEMENTS; gfx_index++) {
 		if (Machine->gfx[gfx_index] == 0) break;
 	}
 	if (gfx_index == MAX_GFX_ELEMENTS) return 1;
@@ -5334,72 +4971,68 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 	/* handle the various graphics formats */
 	i = (big) ? 8 : 16;
 
-	switch (bpp)
-	{
-		case K056832_BPP_4:
-			charlayout4.total = memory_region_length(gfx_memory_region) / (i*4);
+	switch (bpp) {
+	case K056832_BPP_4 :
+		charlayout4.total = memory_region_length(gfx_memory_region) / (i * 4);
 
-			/* decode the graphics */
-			Machine->gfx[gfx_index] = allocgfx(&charlayout4);
-			decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
-			break;
+		/* decode the graphics */
+		Machine->gfx[gfx_index] = allocgfx(&charlayout4);
+		decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
+		break;
 
-		case K056832_BPP_5:
-			/* tweak the structure for the number of tiles we have */
-			charlayout5.total = memory_region_length(gfx_memory_region) / (i*5);
+	case K056832_BPP_5 :
+		/* tweak the structure for the number of tiles we have */
+		charlayout5.total = memory_region_length(gfx_memory_region) / (i * 5);
 
-			/* decode the graphics */
-			Machine->gfx[gfx_index] = allocgfx(&charlayout5);
-			decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
-			break;
+		/* decode the graphics */
+		Machine->gfx[gfx_index] = allocgfx(&charlayout5);
+		decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
+		break;
 
-		case K056832_BPP_6:
-			/* tweak the structure for the number of tiles we have */
-			charlayout6.total = memory_region_length(gfx_memory_region) / (i*6);
+	case K056832_BPP_6 :
+		/* tweak the structure for the number of tiles we have */
+		charlayout6.total = memory_region_length(gfx_memory_region) / (i * 6);
 
-			/* decode the graphics */
-			Machine->gfx[gfx_index] = allocgfx(&charlayout6);
-			decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
-			break;
+		/* decode the graphics */
+		Machine->gfx[gfx_index] = allocgfx(&charlayout6);
+		decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
+		break;
 
-		case K056832_BPP_8:
-			/* tweak the structure for the number of tiles we have */
-			charlayout8.total = memory_region_length(gfx_memory_region) / (i*8);
+	case K056832_BPP_8 :
+		/* tweak the structure for the number of tiles we have */
+		charlayout8.total = memory_region_length(gfx_memory_region) / (i * 8);
 
-			/* decode the graphics */
-			Machine->gfx[gfx_index] = allocgfx(&charlayout8);
-			decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
-			break;
+		/* decode the graphics */
+		Machine->gfx[gfx_index] = allocgfx(&charlayout8);
+		decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
+		break;
 
-		case K056832_BPP_8LE:
-			/* tweak the structure for the number of tiles we have */
-			charlayout8le.total = memory_region_length(gfx_memory_region) / (i*8);
+	case K056832_BPP_8LE :
+		/* tweak the structure for the number of tiles we have */
+		charlayout8le.total = memory_region_length(gfx_memory_region) / (i * 8);
 
-			/* decode the graphics */
-			Machine->gfx[gfx_index] = allocgfx(&charlayout8le);
-			decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
-			break;
+		/* decode the graphics */
+		Machine->gfx[gfx_index] = allocgfx(&charlayout8le);
+		decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
+		break;
 
-		case K056832_BPP_4dj:
-			charlayout4dj.total = memory_region_length(gfx_memory_region) / (i*4);
+	case K056832_BPP_4dj :
+		charlayout4dj.total = memory_region_length(gfx_memory_region) / (i * 4);
 
-			/* decode the graphics */
-			Machine->gfx[gfx_index] = allocgfx(&charlayout4dj);
-			decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
-			break;
+		/* decode the graphics */
+		Machine->gfx[gfx_index] = allocgfx(&charlayout4dj);
+		decodegfx(Machine->gfx[gfx_index], memory_region(gfx_memory_region), 0, Machine->gfx[gfx_index]->total_elements);
+		break;
 	}
 
 	/* make sure the decode went OK */
 	if (!Machine->gfx[gfx_index]) return 1;
 
 	/* set the color information */
-	if (Machine->drv->color_table_len)
-	{
+	if (Machine->drv->color_table_len) {
 		Machine->gfx[gfx_index]->colortable = Machine->remapped_colortable;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->color_table_len / 16;
-	}
-	else
-	{
+	} else {
 		Machine->gfx[gfx_index]->colortable = Machine->pens;
 		Machine->gfx[gfx_index]->total_colors = Machine->drv->total_colors / 16;
 	}
@@ -5417,8 +5050,7 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 
 	K056832_djmain_hack = djmain_hack;
 
-	for (i=0; i<4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		K056832_LayerOffset[i][0] = 0;
 		K056832_LayerOffset[i][1] = 0;
 		K056832_LSRAMPage[i][0] = i;
@@ -5439,13 +5071,12 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 
 	memset(K056832_LineDirty, 0, sizeof(UINT32) * K056832_PAGE_COUNT * 8);
 
-	for (i=0; i<K056832_PAGE_COUNT; i++)
-	{
+	for (i = 0; i < K056832_PAGE_COUNT; i++) {
 		K056832_AllLinesDirty[i] = 0;
 		K056832_PageTileMode[i] = 1;
 	}
 
-	K056832_videoram = auto_malloc(0x2000 * (K056832_PAGE_COUNT+1));
+	K056832_videoram = auto_malloc(0x2000 * (K056832_PAGE_COUNT + 1));
 
 	K056832_tilemap[0x0] = tilemap_create(K056832_get_tile_info0, K056832_scan, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	K056832_tilemap[0x1] = tilemap_create(K056832_get_tile_info1, K056832_scan, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
@@ -5464,8 +5095,7 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 	K056832_tilemap[0xe] = tilemap_create(K056832_get_tile_infoe, K056832_scan, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	K056832_tilemap[0xf] = tilemap_create(K056832_get_tile_infof, K056832_scan, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
-	for (i=0; i<K056832_PAGE_COUNT; i++)
-	{
+	for (i = 0; i < K056832_PAGE_COUNT; i++) {
 		if (!(tmap = K056832_tilemap[i])) return 1;
 
 		K056832_pixmap[i] = tilemap_get_pixmap(tmap);
@@ -5474,8 +5104,8 @@ int K056832_vh_start(int gfx_memory_region, int bpp, int big, int (*scrolld)[4][
 	}
 
 	memset(K056832_videoram, 0x00, 0x20000);
-	memset(K056832_regs,     0x00, sizeof(K056832_regs) );
-	memset(K056832_regsb,    0x00, sizeof(K056832_regsb) );
+	memset(K056832_regs, 0x00, sizeof(K056832_regs));
+	memset(K056832_regsb, 0x00, sizeof(K056832_regsb));
 
 	K056832_UpdatePageLayout();
 
@@ -5513,13 +5143,12 @@ void K056832_SetExtLinescroll(void)
  */
 static int K056832_rom_read_b(int offset, int blksize, int blksize2, int zerosec)
 {
-	UINT8 *rombase;
+	UINT8* rombase;
 	int base, ret;
 
-	rombase = (UINT8 *)memory_region(K056832_memory_region);
+	rombase = (UINT8*)memory_region(K056832_memory_region);
 
-	if ((K056832_rom_half) && (zerosec))
-	{
+	if ((K056832_rom_half) && (zerosec)) {
 		return 0;
 	}
 
@@ -5532,12 +5161,9 @@ static int K056832_rom_read_b(int offset, int blksize, int blksize2, int zerosec
 	/* get the starting offset of the proper word inside the block */
 	base += (offset % blksize) * 2;
 
-	if (K056832_rom_half)
-	{
-		ret = rombase[base+1];
-	}
-	else
-	{
+	if (K056832_rom_half) {
+		ret = rombase[base + 1];
+	} else {
 		ret = rombase[base];
 		K056832_rom_half = 1;
 	}
@@ -5545,18 +5171,13 @@ static int K056832_rom_read_b(int offset, int blksize, int blksize2, int zerosec
 	return ret;
 }
 
-READ16_HANDLER( K056832_5bpp_rom_word_r )
+READ16_HANDLER(K056832_5bpp_rom_word_r)
 {
-	if (mem_mask == 0x00ff)
-	{
-		return K056832_rom_read_b(offset*2, 4, 5, 0)<<8;
-	}
-	else if (mem_mask == 0xff00)
-	{
-		return K056832_rom_read_b(offset*2+1, 4, 5, 0)<<16;
-	}
-	else
-	{
+	if (mem_mask == 0x00ff) {
+		return K056832_rom_read_b(offset * 2, 4, 5, 0) << 8;
+	} else if (mem_mask == 0xff00) {
+		return K056832_rom_read_b(offset * 2 + 1, 4, 5, 0) << 16;
+	} else {
 #if VERBOSE
 		logerror("Non-byte read of tilemap ROM, PC=%x (mask=%x)\n", activecpu_get_pc(), mem_mask);
 #endif
@@ -5564,26 +5185,17 @@ READ16_HANDLER( K056832_5bpp_rom_word_r )
 	return 0;
 }
 
-READ32_HANDLER( K056832_5bpp_rom_long_r )
+READ32_HANDLER(K056832_5bpp_rom_long_r)
 {
-	if (mem_mask == 0x00ffffff)
-	{
-		return K056832_rom_read_b(offset*4, 4, 5, 0)<<24;
-	}
-	else if (mem_mask == 0xff00ffff)
-	{
-		return K056832_rom_read_b(offset*4+1, 4, 5, 0)<<16;
-	}
-	else if (mem_mask == 0xffff00ff)
-	{
-		return K056832_rom_read_b(offset*4+2, 4, 5, 0)<<8;
-	}
-	else if (mem_mask == 0xffffff00)
-	{
-		return K056832_rom_read_b(offset*4+3, 4, 5, 1);
-	}
-	else
-	{
+	if (mem_mask == 0x00ffffff) {
+		return K056832_rom_read_b(offset * 4, 4, 5, 0) << 24;
+	} else if (mem_mask == 0xff00ffff) {
+		return K056832_rom_read_b(offset * 4 + 1, 4, 5, 0) << 16;
+	} else if (mem_mask == 0xffff00ff) {
+		return K056832_rom_read_b(offset * 4 + 2, 4, 5, 0) << 8;
+	} else if (mem_mask == 0xffffff00) {
+		return K056832_rom_read_b(offset * 4 + 3, 4, 5, 1);
+	} else {
 #if VERBOSE
 		logerror("Non-byte read of tilemap ROM, PC=%x (mask=%x)\n", activecpu_get_pc(), mem_mask);
 #endif
@@ -5591,26 +5203,17 @@ READ32_HANDLER( K056832_5bpp_rom_long_r )
 	return 0;
 }
 
-READ32_HANDLER( K056832_6bpp_rom_long_r )
+READ32_HANDLER(K056832_6bpp_rom_long_r)
 {
-	if (mem_mask == 0x00ffffff)
-	{
-		return K056832_rom_read_b(offset*4, 4, 6, 0)<<24;
-	}
-	else if (mem_mask == 0xff00ffff)
-	{
-		return K056832_rom_read_b(offset*4+1, 4, 6, 0)<<16;
-	}
-	else if (mem_mask == 0xffff00ff)
-	{
-		return K056832_rom_read_b(offset*4+2, 4, 6, 0)<<8;
-	}
-	else if (mem_mask == 0xffffff00)
-	{
-		return K056832_rom_read_b(offset*4+3, 4, 6, 0);
-	}
-	else
-	{
+	if (mem_mask == 0x00ffffff) {
+		return K056832_rom_read_b(offset * 4, 4, 6, 0) << 24;
+	} else if (mem_mask == 0xff00ffff) {
+		return K056832_rom_read_b(offset * 4 + 1, 4, 6, 0) << 16;
+	} else if (mem_mask == 0xffff00ff) {
+		return K056832_rom_read_b(offset * 4 + 2, 4, 6, 0) << 8;
+	} else if (mem_mask == 0xffffff00) {
+		return K056832_rom_read_b(offset * 4 + 3, 4, 6, 0);
+	} else {
 #if VERBOSE
 		logerror("Non-byte read of tilemap ROM, PC=%x (mask=%x)\n", activecpu_get_pc(), mem_mask);
 #endif
@@ -5618,32 +5221,28 @@ READ32_HANDLER( K056832_6bpp_rom_long_r )
 	return 0;
 }
 
-READ16_HANDLER( K056832_rom_word_r )
+READ16_HANDLER(K056832_rom_word_r)
 {
 	int ofs16, ofs8;
-	UINT8 *rombase;
+	UINT8* rombase;
 	int ret;
 
-	ofs16 = (offset / 8)*5;
-	ofs8 = (offset / 4)*5;
+	ofs16 = (offset / 8) * 5;
+	ofs8 = (offset / 4) * 5;
 
-	ofs16 += (K056832_CurGfxBank*5*1024);
-	ofs8 += (K056832_CurGfxBank*10*1024);
+	ofs16 += (K056832_CurGfxBank * 5 * 1024);
+	ofs8 += (K056832_CurGfxBank * 10 * 1024);
 
-	if (!K056832_rombase)
-	{
+	if (!K056832_rombase) {
 		K056832_rombase = memory_region(K056832_memory_region);
 	}
-	rombase = (UINT8 *)K056832_rombase;
+	rombase = (UINT8*)K056832_rombase;
 
-	ret = (rombase[ofs8+4]<<8);
-	if ((offset % 8) >= 4)
-	{
-		ret |= (rombase[ofs16+1]<<24) | (rombase[ofs16+3]<<16);
-	}
-	else
-	{
-		ret |= (rombase[ofs16]<<24) | (rombase[ofs16+2]<<16);
+	ret = (rombase[ofs8 + 4] << 8);
+	if ((offset % 8) >= 4) {
+		ret |= (rombase[ofs16 + 1] << 24) | (rombase[ofs16 + 3] << 16);
+	} else {
+		ret |= (rombase[ofs16] << 24) | (rombase[ofs16 + 2] << 16);
 	}
 
 	return ret;
@@ -5653,18 +5252,16 @@ READ16_HANDLER( K056832_rom_word_r )
  * Data is arranged like this:
  * 0000 1111 22 0000 1111 22
  */
-READ16_HANDLER( K056832_mw_rom_word_r )
+READ16_HANDLER(K056832_mw_rom_word_r)
 {
-	int bank = 10240*K056832_CurGfxBank;
+	int bank = 10240 * K056832_CurGfxBank;
 	int addr;
 
-	if (!K056832_rombase)
-	{
+	if (!K056832_rombase) {
 		K056832_rombase = memory_region(K056832_memory_region);
 	}
 
-	if (K056832_regsb[2] & 0x8)
-	{
+	if (K056832_regsb[2] & 0x8) {
 		/* we want only the 2s */
 		int bit;
 		int res, temp;
@@ -5672,161 +5269,153 @@ READ16_HANDLER( K056832_mw_rom_word_r )
 		bit = offset % 4;
 		addr = (offset / 4) * 5;
 
-		temp = K056832_rombase[addr+4+bank];
+		temp = K056832_rombase[addr + 4 + bank];
 
-		switch (bit)
-		{
-			default:
-			case 0:
-				res = (temp & 0x80) << 5;
-				res |= ((temp & 0x40) >> 2);
-				break;
+		switch (bit) {
+		default :
+		case 0 :
+			res = (temp & 0x80) << 5;
+			res |= ((temp & 0x40) >> 2);
+			break;
 
-			case 1:
-				res = (temp & 0x20) << 7;
-				res |= (temp & 0x10);
-				break;
+		case 1 :
+			res = (temp & 0x20) << 7;
+			res |= (temp & 0x10);
+			break;
 
-			case 2:
-				res = (temp & 0x08) << 9;
-				res |= ((temp & 0x04) << 2);
-				break;
+		case 2 :
+			res = (temp & 0x08) << 9;
+			res |= ((temp & 0x04) << 2);
+			break;
 
-			case 3:
-				res = (temp & 0x02) << 11;
-				res |= ((temp & 0x01) << 4);
-				break;
+		case 3 :
+			res = (temp & 0x02) << 11;
+			res |= ((temp & 0x01) << 4);
+			break;
 		}
 
 		return res;
-	}
-	else
-	{
+	} else {
 		/* we want only the 0s and 1s. */
 
-		addr = (offset>>1) * 5;
+		addr = (offset >> 1) * 5;
 
-		if (offset & 1)
-		{
+		if (offset & 1) {
 			addr += 2;
 		}
 
 		addr += bank;
 
-		return K056832_rombase[addr+1] | (K056832_rombase[addr] << 8);
+		return K056832_rombase[addr + 1] | (K056832_rombase[addr] << 8);
 	}
 
 	return 0;
 }
 
-READ16_HANDLER( K056832_bishi_rom_word_r )
+READ16_HANDLER(K056832_bishi_rom_word_r)
 {
-	int addr = 0x4000*K056832_CurGfxBank+offset;
+	int addr = 0x4000 * K056832_CurGfxBank + offset;
 
-	if (!K056832_rombase)
-	{
+	if (!K056832_rombase) {
 		K056832_rombase = memory_region(K056832_memory_region);
 	}
 
-	return K056832_rombase[addr+2] | (K056832_rombase[addr] << 8);
+	return K056832_rombase[addr + 2] | (K056832_rombase[addr] << 8);
 }
 
-READ16_HANDLER( K056832_rom_word_8000_r )
+READ16_HANDLER(K056832_rom_word_8000_r)
 {
-	int addr = 0x8000*K056832_CurGfxBank + 2*offset;
+	int addr = 0x8000 * K056832_CurGfxBank + 2 * offset;
 
-	if (!K056832_rombase)
-	{
+	if (!K056832_rombase) {
 		K056832_rombase = memory_region(K056832_memory_region);
 	}
 
-	return K056832_rombase[addr+2] | (K056832_rombase[addr] << 8);
+	return K056832_rombase[addr + 2] | (K056832_rombase[addr] << 8);
 }
 
-READ16_HANDLER( K056832_old_rom_word_r )
+READ16_HANDLER(K056832_old_rom_word_r)
 {
-	int addr = 0x2000*K056832_CurGfxBank + (2*offset);
+	int addr = 0x2000 * K056832_CurGfxBank + (2 * offset);
 
-	if (!K056832_rombase)
-	{
+	if (!K056832_rombase) {
 		K056832_rombase = memory_region(K056832_memory_region);
 	}
 
-	return K056832_rombase[addr+1] | (K056832_rombase[addr] << 8);
+	return K056832_rombase[addr + 1] | (K056832_rombase[addr] << 8);
 }
 
-READ32_HANDLER( K056832_rom_long_r )
+READ32_HANDLER(K056832_rom_long_r)
 {
 	offset <<= 1;
-	return (K056832_rom_word_r(offset+1, 0xffff) | (K056832_rom_word_r(offset, 0xffff)<<16));
+	return K056832_rom_word_r(offset + 1, 0xffff) | (K056832_rom_word_r(offset, 0xffff) << 16);
 }
 
 /**
  * Only one page is mapped to videoram at a time through a window
  */
-READ16_HANDLER( K056832_ram_word_r )
+READ16_HANDLER(K056832_ram_word_r)
 {
 	/* reading from tile RAM resets the ROM readback "half" offset */
 	K056832_rom_half = 0;
 
-	return K056832_videoram[K056832_SelectedPagex4096+offset];
+	return K056832_videoram[K056832_SelectedPagex4096 + offset];
 }
 
-READ16_HANDLER( K056832_ram_half_word_r )
+READ16_HANDLER(K056832_ram_half_word_r)
 {
-	return K056832_videoram[K056832_SelectedPagex4096+(((offset << 1) & 0xffe) | ((offset >> 11) ^ 1))];
+	return K056832_videoram[K056832_SelectedPagex4096 + (((offset << 1) & 0xffe) | ((offset >> 11) ^ 1))];
 }
 
-READ32_HANDLER( K056832_ram_long_r )
+READ32_HANDLER(K056832_ram_long_r)
 {
-	UINT16 *pMem = &K056832_videoram[K056832_SelectedPagex4096+offset*2];
+	UINT16* pMem = &K056832_videoram[K056832_SelectedPagex4096 + offset * 2];
 
 	/* reading from tile RAM resets the ROM readback "half" offset */
 	K056832_rom_half = 0;
 
-	return(pMem[0]<<16 | pMem[1]);
+	return pMem[0] << 16 | pMem[1];
 }
 
 /**
  * Special 8-bit handlers for Lethal Enforcers
  */
-READ8_HANDLER( K056832_ram_code_lo_r )
+READ8_HANDLER(K056832_ram_code_lo_r)
 {
-	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(offset*2)+1];
+	UINT16* adr = &K056832_videoram[K056832_SelectedPagex4096 + (offset * 2) + 1];
 
 	return *adr & 0xff;
 }
 
-READ8_HANDLER( K056832_ram_code_hi_r )
+READ8_HANDLER(K056832_ram_code_hi_r)
 {
-	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(offset*2)+1];
+	UINT16* adr = &K056832_videoram[K056832_SelectedPagex4096 + (offset * 2) + 1];
 
-	return *adr>>8;
+	return *adr >> 8;
 }
 
-READ8_HANDLER( K056832_ram_attr_lo_r )
+READ8_HANDLER(K056832_ram_attr_lo_r)
 {
-	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(offset*2)];
+	UINT16* adr = &K056832_videoram[K056832_SelectedPagex4096 + (offset * 2)];
 
 	return *adr & 0xff;
 }
 
-READ8_HANDLER( K056832_ram_attr_hi_r )
+READ8_HANDLER(K056832_ram_attr_hi_r)
 {
-	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(offset*2)];
+	UINT16* adr = &K056832_videoram[K056832_SelectedPagex4096 + (offset * 2)];
 
-	return *adr>>8;
+	return *adr >> 8;
 }
 
-WRITE8_HANDLER( K056832_ram_code_lo_w )
+WRITE8_HANDLER(K056832_ram_code_lo_w)
 {
-	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(offset*2)+1];
+	UINT16* adr = &K056832_videoram[K056832_SelectedPagex4096 + (offset * 2) + 1];
 
 	*adr &= 0xff00;
 	*adr |= data;
 
-	if (!(K056832_regs[0] & 0x02))	/* external linescroll enable */
-	{
+	if (!(K056832_regs[0] & 0x02)) { /* external linescroll enable */
 		if (K056832_PageTileMode[K056832_SelectedPage])
 			tilemap_mark_tile_dirty(K056832_tilemap[K056832_SelectedPage], offset);
 		else
@@ -5834,15 +5423,14 @@ WRITE8_HANDLER( K056832_ram_code_lo_w )
 	}
 }
 
-WRITE8_HANDLER( K056832_ram_code_hi_w )
+WRITE8_HANDLER(K056832_ram_code_hi_w)
 {
-	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(offset*2)+1];
+	UINT16* adr = &K056832_videoram[K056832_SelectedPagex4096 + (offset * 2) + 1];
 
 	*adr &= 0x00ff;
-	*adr |= data<<8;
+	*adr |= data << 8;
 
-	if (!(K056832_regs[0] & 0x02))	/* external linescroll enable */
-	{
+	if (!(K056832_regs[0] & 0x02)) { /* external linescroll enable */
 		if (K056832_PageTileMode[K056832_SelectedPage])
 			tilemap_mark_tile_dirty(K056832_tilemap[K056832_SelectedPage], offset);
 		else
@@ -5850,15 +5438,14 @@ WRITE8_HANDLER( K056832_ram_code_hi_w )
 	}
 }
 
-WRITE8_HANDLER( K056832_ram_attr_lo_w )
+WRITE8_HANDLER(K056832_ram_attr_lo_w)
 {
-	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(offset*2)];
+	UINT16* adr = &K056832_videoram[K056832_SelectedPagex4096 + (offset * 2)];
 
 	*adr &= 0xff00;
 	*adr |= data;
 
-	if (!(K056832_regs[0] & 0x02))	/* external linescroll enable */
-	{
+	if (!(K056832_regs[0] & 0x02)) { /* external linescroll enable */
 		if (K056832_PageTileMode[K056832_SelectedPage])
 			tilemap_mark_tile_dirty(K056832_tilemap[K056832_SelectedPage], offset);
 		else
@@ -5866,15 +5453,14 @@ WRITE8_HANDLER( K056832_ram_attr_lo_w )
 	}
 }
 
-WRITE8_HANDLER( K056832_ram_attr_hi_w )
+WRITE8_HANDLER(K056832_ram_attr_hi_w)
 {
-	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(offset*2)];
+	UINT16* adr = &K056832_videoram[K056832_SelectedPagex4096 + (offset * 2)];
 
 	*adr &= 0x00ff;
-	*adr |= data<<8;
+	*adr |= data << 8;
 
-	if (!(K056832_regs[0] & 0x02))	/* external linescroll enable */
-	{
+	if (!(K056832_regs[0] & 0x02)) { /* external linescroll enable */
 		if (K056832_PageTileMode[K056832_SelectedPage])
 			tilemap_mark_tile_dirty(K056832_tilemap[K056832_SelectedPage], offset);
 		else
@@ -5882,19 +5468,18 @@ WRITE8_HANDLER( K056832_ram_attr_hi_w )
 	}
 }
 
-WRITE16_HANDLER( K056832_ram_word_w )
+WRITE16_HANDLER(K056832_ram_word_w)
 {
-	UINT16 *tile_ptr;
+	UINT16* tile_ptr;
 	UINT16 old_mask, old_data;
 
-	tile_ptr = &K056832_videoram[K056832_SelectedPagex4096+offset];
+	tile_ptr = &K056832_videoram[K056832_SelectedPagex4096 + offset];
 	old_mask = mem_mask;
 	mem_mask = ~mem_mask;
 	old_data = *tile_ptr;
 	data = (data & mem_mask) | (old_data & old_mask);
 
-	if(data != old_data)
-	{
+	if (data != old_data) {
 		offset >>= 1;
 		*tile_ptr = data;
 
@@ -5905,14 +5490,13 @@ WRITE16_HANDLER( K056832_ram_word_w )
 	}
 }
 
-WRITE16_HANDLER( K056832_ram_half_word_w )
+WRITE16_HANDLER(K056832_ram_half_word_w)
 {
-	UINT16 *adr = &K056832_videoram[K056832_SelectedPagex4096+(((offset << 1) & 0xffe) | 1)];
+	UINT16* adr = &K056832_videoram[K056832_SelectedPagex4096 + (((offset << 1) & 0xffe) | 1)];
 	UINT16 old = *adr;
 
 	COMBINE_DATA(adr);
-	if(*adr != old)
-	{
+	if (*adr != old) {
 		int dofs = (((offset << 1) & 0xffe) | 1);
 
 		dofs >>= 1;
@@ -5920,24 +5504,23 @@ WRITE16_HANDLER( K056832_ram_half_word_w )
 		if (K056832_PageTileMode[K056832_SelectedPage])
 			tilemap_mark_tile_dirty(K056832_tilemap[K056832_SelectedPage], dofs);
 		else
-       			K056832_mark_line_dirty(K056832_SelectedPage, dofs);
+			K056832_mark_line_dirty(K056832_SelectedPage, dofs);
 	}
 }
 
-WRITE32_HANDLER( K056832_ram_long_w )
+WRITE32_HANDLER(K056832_ram_long_w)
 {
-	UINT16 *tile_ptr;
+	UINT16* tile_ptr;
 	UINT32 old_mask, old_data;
 
-	tile_ptr = &K056832_videoram[K056832_SelectedPagex4096+offset*2];
+	tile_ptr = &K056832_videoram[K056832_SelectedPagex4096 + offset * 2];
 	old_mask = mem_mask;
 	mem_mask = ~mem_mask;
-	old_data = (UINT32)tile_ptr[0]<<16 | (UINT32)tile_ptr[1];
+	old_data = (UINT32)tile_ptr[0] << 16 | (UINT32)tile_ptr[1];
 	data = (data & mem_mask) | (old_data & old_mask);
 
-	if (data != old_data)
-	{
-		tile_ptr[0] = data>>16;
+	if (data != old_data) {
+		tile_ptr[0] = data >> 16;
 		tile_ptr[1] = data;
 
 		if (K056832_PageTileMode[K056832_SelectedPage])
@@ -5947,7 +5530,7 @@ WRITE32_HANDLER( K056832_ram_long_w )
 	}
 }
 
-WRITE16_HANDLER( K056832_word_w )
+WRITE16_HANDLER(K056832_word_w)
 {
 	int layer, flip, mask, i;
 	UINT32 old_data, new_data;
@@ -5956,57 +5539,50 @@ WRITE16_HANDLER( K056832_word_w )
 	COMBINE_DATA(&K056832_regs[offset]);
 	new_data = K056832_regs[offset];
 
-	if (new_data != old_data)
-	{
-		switch(offset)
-		{
-			/*
+	if (new_data != old_data) {
+		switch (offset) {
+		/*
 			 * -x-- ---- dotclock select: 0=8Mhz, 1=6Mhz (not used by GX)
 			 * --x- ---- screen flip y
 			 * ---x ---- screen flip x
 			 * ---- --x- external linescroll RAM page enable
 			 */
-			case 0x00/2:
-				if ((new_data & 0x30) != (old_data & 0x30))
-				{
-					flip = 0;
-					if (new_data & 0x20) flip |= TILEMAP_FLIPY;
-					if (new_data & 0x10) flip |= TILEMAP_FLIPX;
-					for (i=0; i<K056832_PAGE_COUNT; i++)
-					{
-						tilemap_set_flip(K056832_tilemap[i], flip);
-					}
+		case 0x00 / 2 :
+			if ((new_data & 0x30) != (old_data & 0x30)) {
+				flip = 0;
+				if (new_data & 0x20) flip |= TILEMAP_FLIPY;
+				if (new_data & 0x10) flip |= TILEMAP_FLIPX;
+				for (i = 0; i < K056832_PAGE_COUNT; i++) {
+					tilemap_set_flip(K056832_tilemap[i], flip);
 				}
+			}
 
-				if ((new_data & 0x02) != (old_data & 0x02))
-				{
-					K056832_change_rambank();
-				}
+			if ((new_data & 0x02) != (old_data & 0x02)) {
+				K056832_change_rambank();
+			}
 			break;
 
-			/*
+		/*
 			 * -------- -----xxx external irqlines enable (not used by GX)
 			 * -------- xx------ tilemap attribute config (FBIT0 and FBIT1)
 			 */
 
-			/*
+		/*
 			 * -------- ----DCBA tile mode: 0=512x1, 1=8x8
 			 * -------- DCBA---- synchronous scroll: 0=off, 1=on
 			 */
-			case 0x08/2:
-				for (layer=0; layer<4; layer++)
-				{
-					mask = 1<<layer;
-					i = new_data & mask;
-					if (i != (old_data & mask))
-					{
-						K056832_LayerTileMode[layer] = i;
-						K056832_mark_plane_dirty(layer);
-					}
+		case 0x08 / 2 :
+			for (layer = 0; layer < 4; layer++) {
+				mask = 1 << layer;
+				i = new_data & mask;
+				if (i != (old_data & mask)) {
+					K056832_LayerTileMode[layer] = i;
+					K056832_mark_plane_dirty(layer);
 				}
+			}
 			break;
 
-			/*
+		/*
 			 * -------- ------xx layer A linescroll config
 			 * -------- ----xx-- layer B linescroll config
 			 * -------- --xx---- layer C linescroll config
@@ -6017,64 +5593,54 @@ WRITE16_HANDLER( K056832_word_w )
 			 * 3: xy scroll
 			 */
 
-			case 0x32/2:
-				K056832_change_rambank();
+		case 0x32 / 2 :
+			K056832_change_rambank();
 			break;
 
-			case 0x34/2: /* ROM bank select for checksum */
-			case 0x36/2: /* secondary ROM bank select for use with tile banking */
-				K056832_change_rombank();
+		case 0x34 / 2 : /* ROM bank select for checksum */
+		case 0x36 / 2 : /* secondary ROM bank select for use with tile banking */
+			K056832_change_rombank();
 			break;
 
-			/*
+		/*
 			 *  extended tile address
 			 * case 0x38/2: break;
 			 */
 
-			/*
+		/*
 			 *  12 bit (signed) horizontal offset if global HFLIP enabled
 			 * case 0x3a/2: break;
 			 */
 
-			/*
+		/*
 			 *  11 bit (signed) vertical offset if global VFLIP enabled
 			 * case 0x3c/2: break;
 			 */
 
-			default:
-				layer = offset & 3;
+		default :
+			layer = offset & 3;
 
-				if (offset >= 0x10/2 && offset <= 0x16/2)
-				{
-					K056832_Y[layer] = (new_data&0x18)>>3;
-					K056832_H[layer] = (new_data&0x3);
-					K056832_ActiveLayer = layer;
-					K056832_UpdatePageLayout();
-				} else
-
-				if (offset >= 0x18/2 && offset <= 0x1e/2)
-				{
-					K056832_X[layer] = (new_data&0x18)>>3;
-					K056832_W[layer] = (new_data&0x03);
-					K056832_ActiveLayer = layer;
-					K056832_UpdatePageLayout();
-				} else
-
-				if (offset >= 0x20/2 && offset <= 0x26/2)
-				{
-					K056832_dy[layer] = (INT16)new_data;
-				} else
-
-				if (offset >= 0x28/2 && offset <= 0x2e/2)
-				{
-					K056832_dx[layer] = (INT16)new_data;
-				}
+			if (offset >= 0x10 / 2 && offset <= 0x16 / 2) {
+				K056832_Y[layer] = (new_data & 0x18) >> 3;
+				K056832_H[layer] = (new_data & 0x3);
+				K056832_ActiveLayer = layer;
+				K056832_UpdatePageLayout();
+			} else if (offset >= 0x18 / 2 && offset <= 0x1e / 2) {
+				K056832_X[layer] = (new_data & 0x18) >> 3;
+				K056832_W[layer] = (new_data & 0x03);
+				K056832_ActiveLayer = layer;
+				K056832_UpdatePageLayout();
+			} else if (offset >= 0x20 / 2 && offset <= 0x26 / 2) {
+				K056832_dy[layer] = (INT16)new_data;
+			} else if (offset >= 0x28 / 2 && offset <= 0x2e / 2) {
+				K056832_dx[layer] = (INT16)new_data;
+			}
 			break;
 		}
 	}
 }
 
-WRITE32_HANDLER( K056832_long_w )
+WRITE32_HANDLER(K056832_long_w)
 {
 	/*
 	 * GX does access of all 3 widths (8/16/32) so we can't do the
@@ -6082,123 +5648,110 @@ WRITE32_HANDLER( K056832_long_w )
 	 * are used to the tilemap bank register.
 	 */
 	offset <<= 1;
-	K056832_word_w(offset, data>>16, mem_mask >> 16);
-	K056832_word_w(offset+1, data, mem_mask);
+	K056832_word_w(offset, data >> 16, mem_mask >> 16);
+	K056832_word_w(offset + 1, data, mem_mask);
 }
 
-WRITE16_HANDLER( K056832_b_word_w )
+WRITE16_HANDLER(K056832_b_word_w)
 {
-	COMBINE_DATA( &K056832_regsb[offset] );
+	COMBINE_DATA(&K056832_regsb[offset]);
 }
 
-WRITE8_HANDLER( K056832_w )
+WRITE8_HANDLER(K056832_w)
 {
-	if (offset & 1)
-	{
-		K056832_word_w((offset>>1), data, 0xff00);
-	}
-	else
-	{
-		K056832_word_w((offset>>1), data<<8, 0x00ff);
+	if (offset & 1) {
+		K056832_word_w((offset >> 1), data, 0xff00);
+	} else {
+		K056832_word_w((offset >> 1), data << 8, 0x00ff);
 	}
 }
 
-WRITE8_HANDLER( K056832_b_w )
+WRITE8_HANDLER(K056832_b_w)
 {
-	if (offset & 1)
-	{
-		K056832_b_word_w((offset>>1), data, 0xff00);
-	}
-	else
-	{
-		K056832_b_word_w((offset>>1), data<<8, 0x00ff);
+	if (offset & 1) {
+		K056832_b_word_w((offset >> 1), data, 0xff00);
+	} else {
+		K056832_b_word_w((offset >> 1), data << 8, 0x00ff);
 	}
 }
 
-WRITE32_HANDLER( K056832_b_long_w )
+WRITE32_HANDLER(K056832_b_long_w)
 {
-	if (ACCESSING_MSW32)
-	{
-		K056832_b_word_w(offset<<1, data>>16, mem_mask >> 16);
+	if (ACCESSING_MSW32) {
+		K056832_b_word_w(offset << 1, data >> 16, mem_mask >> 16);
 	}
-	if (ACCESSING_LSW32)
-	{
-		K056832_b_word_w((offset<<1)+1, data, mem_mask);
+	if (ACCESSING_LSW32) {
+		K056832_b_word_w((offset << 1) + 1, data, mem_mask);
 	}
 }
 
-static int K056832_update_linemap(mame_bitmap *bitmap, int page, int flags)
+static int K056832_update_linemap(mame_bitmap* bitmap, int page, int flags)
 {
 #define LINE_WIDTH 512
 
 #define DRAW_PIX(N) \
 	if ((pen = src_ptr[N])) \
-	{ pen += basepen; xpr_ptr[count+N] = TILE_FLAG_FG_OPAQUE; dst_ptr[count+N] = pen; } else \
-	{ xpr_ptr[count+N] = 0; }
+	{ pen += basepen; xpr_ptr[count + N] = TILE_FLAG_FG_OPAQUE; dst_ptr[count + N] = pen; } else \
+	{ xpr_ptr[count + N] = 0; }
 
 	rectangle zerorect;
-	tilemap *tmap;
-	mame_bitmap *pixmap, *xprmap;
-	UINT8 *xprdata;
-	const gfx_element *src_gfx;
+	tilemap* tmap;
+	mame_bitmap* pixmap, * xprmap;
+	UINT8* xprdata;
+	const gfx_element* src_gfx;
 
-	UINT32 *dirty;
+	UINT32* dirty;
 	int all_dirty, line;
 	int offs, mask;
 
-	pen_t *pal_ptr;
-	const UINT8  *src_base, *src_ptr;
-	UINT8  *xpr_ptr;
-	UINT16 *dst_ptr;
+	pen_t* pal_ptr;
+	const UINT8* src_base, * src_ptr;
+	UINT8* xpr_ptr;
+	UINT16* dst_ptr;
 	UINT16 pen, basepen;
 	int count, src_pitch, src_modulo;
-	int	dst_pitch;
+	int dst_pitch;
 
 	UINT8 code_transparent, code_opaque;
 
-	if (K056832_PageTileMode[page]) return(0);
-	if (!K056832_linemap_enabled) return(1);
+	if (K056832_PageTileMode[page]) return 0;
+	if (!K056832_linemap_enabled) return 1;
 
 	tmap = K056832_tilemap[page];
-	pixmap  = K056832_pixmap[page];
-	xprmap  = tilemap_get_transparency_bitmap(tmap);
+	pixmap = K056832_pixmap[page];
+	xprmap = tilemap_get_transparency_bitmap(tmap);
 	xprdata = tilemap_get_transparency_data(tmap);
 
 	dirty = K056832_LineDirty[page];
 	all_dirty = K056832_AllLinesDirty[page];
 
-	if (all_dirty)
-	{
-		dirty[7]=dirty[6]=dirty[5]=dirty[4]=dirty[3]=dirty[2]=dirty[1]=dirty[0] = 0;
+	if (all_dirty) {
+		dirty[7] = dirty[6] = dirty[5] = dirty[4] = dirty[3] = dirty[2] = dirty[1] = dirty[0] = 0;
 		K056832_AllLinesDirty[page] = 0;
 
 		/*
 		 * force tilemap into a clean, static state
 		 * really ugly but it minimizes alteration to tilemap.c
 		 */
-		memset (&zerorect, 0, sizeof(rectangle));	/* zero dimension */
-		tilemap_draw(bitmap, &zerorect, tmap, 0, 0);	/* dummy call to reset tile_dirty_map */
-		fillbitmap(xprmap, 0, 0);						/* reset pixel transparency_bitmap; */
-		memset(xprdata, TILE_FLAG_FG_OPAQUE, 0x800);	/* reset tile transparency_data; */
-	}
-	else
-	{
-		if (!(dirty[0]|dirty[1]|dirty[2]|dirty[3]|dirty[4]|dirty[5]|dirty[6]|dirty[7])) return(0);
+		memset(&zerorect, 0, sizeof(rectangle)); /* zero dimension */
+		tilemap_draw(bitmap, &zerorect, tmap, 0, 0); /* dummy call to reset tile_dirty_map */
+		fillbitmap(xprmap, 0, 0); /* reset pixel transparency_bitmap; */
+		memset(xprdata, TILE_FLAG_FG_OPAQUE, 0x800); /* reset tile transparency_data; */
+	} else {
+		if (!(dirty[0] | dirty[1] | dirty[2] | dirty[3] | dirty[4] | dirty[5] | dirty[6] | dirty[7])) return 0;
 	}
 
-	pal_ptr    = Machine->remapped_colortable;
-	src_gfx    = Machine->gfx[K056832_gfxnum];
-	src_base   = src_gfx->gfxdata;
-	src_pitch  = src_gfx->line_modulo;
+	pal_ptr = Machine->remapped_colortable;
+	src_gfx = Machine->gfx[K056832_gfxnum];
+	src_base = src_gfx->gfxdata;
+	src_pitch = src_gfx->line_modulo;
 	src_modulo = src_gfx->char_modulo;
-	xpr_ptr    = (UINT8*)xprmap->base + LINE_WIDTH;
-	dst_ptr    = (UINT16*)pixmap->base + LINE_WIDTH;
-	dst_pitch  = pixmap->rowpixels;
+	xpr_ptr = (UINT8*)xprmap->base + LINE_WIDTH;
+	dst_ptr = (UINT16*)pixmap->base + LINE_WIDTH;
+	dst_pitch = pixmap->rowpixels;
 
-	for (line=0; line<256; xpr_ptr+=dst_pitch, dst_ptr+=dst_pitch, line++)
-	{
-		if (!all_dirty)
-		{
+	for (line = 0; line < 256; xpr_ptr += dst_pitch, dst_ptr += dst_pitch, line++) {
+		if (!all_dirty) {
 			offs = line >> 5;
 			mask = 1 << (line & 0x1f);
 			if (!(dirty[offs] & mask)) continue;
@@ -6212,8 +5765,7 @@ static int K056832_update_linemap(mame_bitmap *bitmap, int page, int flags)
 		code_opaque = code_transparent | TILE_FLAG_FG_OPAQUE;
 		count = -LINE_WIDTH;
 
-		do
-		{
+		do{
 			DRAW_PIX(0)
 			DRAW_PIX(1)
 			DRAW_PIX(2)
@@ -6224,17 +5776,16 @@ static int K056832_update_linemap(mame_bitmap *bitmap, int page, int flags)
 			DRAW_PIX(7)
 
 			src_ptr += 8;
-		}
-		while (count += 8);
+		}while (count += 8);
 	}
 
-	return(0);
+	return 0;
 
 #undef LINE_WIDTH
 #undef DRAW_PIX
 }
 
-void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int layer, int flags, UINT32 priority)
+void K056832_tilemap_draw(mame_bitmap* bitmap, const rectangle* cliprect, int layer, int flags, UINT32 priority)
 {
 	static int last_colorbase[K056832_PAGE_COUNT];
 
@@ -6247,26 +5798,25 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 	int cminy, cmaxy, cminx, cmaxx;
 	int dminy, dmaxy, dminx, dmaxx;
 	rectangle drawrect;
-	tilemap *tmap;
-	UINT16 *pScrollData;
+	tilemap* tmap;
+	UINT16* pScrollData;
 	UINT16 ram16[2];
 
 	int rowstart = K056832_Y[layer];
 	int colstart = K056832_X[layer];
-	int rowspan  = K056832_H[layer]+1;
-	int colspan  = K056832_W[layer]+1;
+	int rowspan = K056832_H[layer] + 1;
+	int colspan = K056832_W[layer] + 1;
 	int dy = K056832_dy[layer];
 	int dx = K056832_dx[layer];
-	int scrollbank = ((K056832_regs[0x18]>>1) & 0xc) | (K056832_regs[0x18] & 3);
-	int scrollmode = K056832_regs[0x05]>>(K056832_LSRAMPage[layer][0]<<1) & 3;
+	int scrollbank = ((K056832_regs[0x18] >> 1) & 0xc) | (K056832_regs[0x18] & 3);
+	int scrollmode = K056832_regs[0x05] >> (K056832_LSRAMPage[layer][0] << 1) & 3;
 
-	if (K056832_use_ext_linescroll)
-	{
+	if (K056832_use_ext_linescroll) {
 		scrollbank = K056832_PAGE_COUNT;
 	}
 
 	height = rowspan * K056832_PAGE_HEIGHT;
-	width  = colspan * K056832_PAGE_WIDTH;
+	width = colspan * K056832_PAGE_WIDTH;
 
 	cminx = cliprect->min_x;
 	cmaxx = cliprect->max_x;
@@ -6274,251 +5824,237 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 	cmaxy = cliprect->max_y;
 
 	/* flip correction registers */
-	if ((flipy = K056832_regs[0] & 0x20))
-	{
-		corr = K056832_regs[0x3c/2];
+	if ((flipy = K056832_regs[0] & 0x20)) {
+		corr = K056832_regs[0x3c / 2];
 		if (corr & 0x400)
 			corr |= 0xfffff800;
 	} else corr = 0;
 	dy += corr;
 	ay = (unsigned)(dy - K056832_LayerOffset[layer][1]) % height;
 
-	if ((flipx = K056832_regs[0] & 0x10))
-	{
-		corr = K056832_regs[0x3a/2];
+	if ((flipx = K056832_regs[0] & 0x10)) {
+		corr = K056832_regs[0x3a / 2];
 		if (corr & 0x800)
 			corr |= 0xfffff000;
 	} else corr = 0;
 	corr -= K056832_LayerOffset[layer][0];
 
-	if (scrollmode == 0 && (flags & TILE_LINE_DISABLED))
-	{
+	if (scrollmode == 0 && (flags & TILE_LINE_DISABLED)) {
 		scrollmode = 3;
 		flags &= ~TILE_LINE_DISABLED;
 	}
 
-	switch( scrollmode )
-	{
-		case 0: /* linescroll */
-			pScrollData = &K056832_videoram[scrollbank<<12] + (K056832_LSRAMPage[layer][1]>>1);
-			line_height = 1;
-			sdat_wrapmask = 0x3ff;
-			sdat_adv = 2;
+	switch (scrollmode) {
+	case 0 : /* linescroll */
+		pScrollData = &K056832_videoram[scrollbank << 12] + (K056832_LSRAMPage[layer][1] >> 1);
+		line_height = 1;
+		sdat_wrapmask = 0x3ff;
+		sdat_adv = 2;
 		break;
-		case 2: /* rowscroll */
+	case 2 : /* rowscroll */
 
-			pScrollData = &K056832_videoram[scrollbank<<12] + (K056832_LSRAMPage[layer][1]>>1);
-			line_height = 8;
-			sdat_wrapmask = 0x3ff;
-			sdat_adv = 16;
+		pScrollData = &K056832_videoram[scrollbank << 12] + (K056832_LSRAMPage[layer][1] >> 1);
+		line_height = 8;
+		sdat_wrapmask = 0x3ff;
+		sdat_adv = 16;
 		break;
-		default: /* xyscroll */
-			pScrollData = ram16;
-			line_height = K056832_PAGE_HEIGHT;
-			sdat_wrapmask = 0;
-			sdat_adv = 0;
-			ram16[0] = 0;
-			ram16[1] = dx;
+	default : /* xyscroll */
+		pScrollData = ram16;
+		line_height = K056832_PAGE_HEIGHT;
+		sdat_wrapmask = 0;
+		sdat_adv = 0;
+		ram16[0] = 0;
+		ram16[1] = dx;
 	}
 	if (flipy) sdat_adv = -sdat_adv;
 
 	last_active = K056832_ActiveLayer;
 	new_colorbase = (K056832_UpdateMode) ? K055555_get_palette_index(layer) : 0;
 
-  for (r=0; r<rowspan; r++)
-  {
-	if (rowspan > 1)
-	{
-		sy = ay;
-		ty = r * K056832_PAGE_HEIGHT;
+	for (r = 0; r < rowspan; r++) {
+		if (rowspan > 1) {
+			sy = ay;
+			ty = r * K056832_PAGE_HEIGHT;
 
-		if (!flipy)
-		{
-			/* handle bottom-edge wraparoundness and cull off-screen tilemaps */
-			if ((r == 0) && (sy > height - K056832_PAGE_HEIGHT)) sy -= height;
-			if ((sy + K056832_PAGE_HEIGHT <= ty) || (sy - K056832_PAGE_HEIGHT >= ty)) continue;
+			if (!flipy) {
+				/* handle bottom-edge wraparoundness and cull off-screen tilemaps */
+				if ((r == 0) && (sy > height - K056832_PAGE_HEIGHT)) sy -= height;
+				if ((sy + K056832_PAGE_HEIGHT <= ty) || (sy - K056832_PAGE_HEIGHT >= ty)) continue;
 
-			/* switch frame of reference and clip y */
-			if ((ty -= sy) >= 0)
-			{
-				cliph = K056832_PAGE_HEIGHT - ty;
-				clipy = line_starty = ty;
-				line_endy = K056832_PAGE_HEIGHT;
-				sdat_start = 0;
-			}
-			else
-			{
-				cliph = K056832_PAGE_HEIGHT + ty;
-				ty = -ty;
-				clipy = line_starty = 0;
-				line_endy = cliph;
-				sdat_start = ty;
-				if (scrollmode == 2) { sdat_start &= ~7; line_starty -= ty & 7; }
-			}
-		}
-		else
-		{
-			ty += K056832_PAGE_HEIGHT;
-
-			/* handle top-edge wraparoundness and cull off-screen tilemaps */
-			if ((r == rowspan-1) && (sy < K056832_PAGE_HEIGHT)) sy += height;
-			if ((sy + K056832_PAGE_HEIGHT <= ty) || (sy - K056832_PAGE_HEIGHT >= ty)) continue;
-
-			/* switch frame of reference and clip y */
-			if ((ty -= sy) <= 0)
-			{
-				cliph = K056832_PAGE_HEIGHT + ty;
-				clipy = line_starty = -ty;
-				line_endy = K056832_PAGE_HEIGHT;
-				sdat_start = K056832_PAGE_HEIGHT-1;
-				if (scrollmode == 2) sdat_start &= ~7;
-			}
-			else
-			{
-				cliph = K056832_PAGE_HEIGHT - ty;
-				clipy = line_starty = 0;
-				line_endy = cliph;
-				sdat_start = cliph-1;
-				if (scrollmode == 2) { sdat_start &= ~7; line_starty -= ty & 7; }
-			}
-		}
-	}
-	else
-	{
-		cliph = line_endy = K056832_PAGE_HEIGHT;
-		clipy = line_starty = 0;
-
-		if (!flipy)
-			sdat_start = dy;
-		else
-			/*
-			 * doesn't work with Metamorphic Force and Martial Champion (software Y-flipped) but
-			 * LE2U (naturally Y-flipped) seems to expect this condition as an override.
-			 *
-			 * sdat_start = K056832_PAGE_HEIGHT-1 -dy;
-			 */
-			sdat_start = K056832_PAGE_HEIGHT-1;
-
-		if (scrollmode == 2) { sdat_start &= ~7; line_starty -= dy & 7; }
-	}
-
-	sdat_start += r * K056832_PAGE_HEIGHT;
-	sdat_start <<= 1;
-
-	clipmaxy = clipy + cliph - 1;
-
-	for (c=0; c<colspan; c++)
-	{
-		pageIndex = (((rowstart + r) & 3) << 2) + ((colstart + c) & 3);
-
-		if (K056832_LayerAssociation)
-		{
-			if (K056832_LayerAssociatedWithPage[pageIndex] != layer) continue;
-		}
-		else
-		{
-			if (K056832_LayerAssociatedWithPage[pageIndex] == -1) continue;
-			K056832_ActiveLayer = layer;
-		}
-
-		if (K056832_UpdateMode)
-		{
-			if (last_colorbase[pageIndex] != new_colorbase)
-			{
-				last_colorbase[pageIndex] = new_colorbase;
-				K056832_mark_page_dirty(pageIndex);
-			}
-		}
-		else
-			if (!pageIndex) K056832_ActiveLayer = 0;
-
-		if (K056832_update_linemap(bitmap, pageIndex, flags)) continue;
-
-		tmap = K056832_tilemap[pageIndex];
-		tilemap_set_scrolly(tmap, 0, ay);
-
-		last_dx = 0x100000;
-		last_visible = 0;
-
-		for (sdat_walk=sdat_start, line_y=line_starty; line_y<line_endy; sdat_walk+=sdat_adv, line_y+=line_height)
-		{
-			dminy = line_y;
-			dmaxy = line_y + line_height - 1;
-
-			if (dminy < clipy) dminy = clipy;
-			if (dmaxy > clipmaxy) dmaxy = clipmaxy;
-			if (dminy > cmaxy || dmaxy < cminy) continue;
-
-			sdat_offs = sdat_walk & sdat_wrapmask;
-
-			if(strcmp(Machine->gamedrv->name, "lethalen") == 0)
-			{
-                           if (scrollmode==2) sdat_offs = sdat_offs + 0x1e0 + 14;
-	                }
-
-			drawrect.min_y = (dminy < cminy ) ? cminy : dminy;
-			drawrect.max_y = (dmaxy > cmaxy ) ? cmaxy : dmaxy;
-
-			dx = ((int)pScrollData[sdat_offs]<<16 | (int)pScrollData[sdat_offs+1]) + corr;
-
-			if (last_dx == dx) { if (last_visible) goto LINE_SHORTCIRCUIT; continue; }
-			last_dx = dx;
-
-			if (colspan > 1)
-			{
-				sx = (unsigned)dx & (width-1);
-
-				tx = c << 9;
-
-				if (!flipx)
-				{
-					/* handle right-edge wraparoundness and cull off-screen tilemaps */
-					if ((c == 0) && (sx > width - K056832_PAGE_WIDTH)) sx -= width;
-					if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx))
-						{ last_visible = 0; continue; }
-
-					/* switch frame of reference and clip x */
-					if ((tx -= sx) <= 0) { clipw = K056832_PAGE_WIDTH + tx; clipx = 0; }
-					else { clipw = K056832_PAGE_WIDTH - tx; clipx = tx; }
+				/* switch frame of reference and clip y */
+				if ((ty -= sy) >= 0) {
+					cliph = K056832_PAGE_HEIGHT - ty;
+					clipy = line_starty = ty;
+					line_endy = K056832_PAGE_HEIGHT;
+					sdat_start = 0;
+				} else {
+					cliph = K056832_PAGE_HEIGHT + ty;
+					ty = -ty;
+					clipy = line_starty = 0;
+					line_endy = cliph;
+					sdat_start = ty;
+					if (scrollmode == 2) {
+						sdat_start &= ~7; line_starty -= ty & 7;
+					}
 				}
-				else
-				{
-					tx += K056832_PAGE_WIDTH;
+			} else {
+				ty += K056832_PAGE_HEIGHT;
 
-					/* handle left-edge wraparoundness and cull off-screen tilemaps */
-					if ((c == colspan-1) && (sx < K056832_PAGE_WIDTH)) sx += width;
-					if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx))
-						{ last_visible = 0; continue; }
+				/* handle top-edge wraparoundness and cull off-screen tilemaps */
+				if ((r == rowspan - 1) && (sy < K056832_PAGE_HEIGHT)) sy += height;
+				if ((sy + K056832_PAGE_HEIGHT <= ty) || (sy - K056832_PAGE_HEIGHT >= ty)) continue;
 
-					/* switch frame of reference and clip y */
-					if ((tx -= sx) >= 0) { clipw = K056832_PAGE_WIDTH - tx; clipx = 0; }
-					else { clipw = K056832_PAGE_WIDTH + tx; clipx = -tx; }
+				/* switch frame of reference and clip y */
+				if ((ty -= sy) <= 0) {
+					cliph = K056832_PAGE_HEIGHT + ty;
+					clipy = line_starty = -ty;
+					line_endy = K056832_PAGE_HEIGHT;
+					sdat_start = K056832_PAGE_HEIGHT - 1;
+					if (scrollmode == 2) sdat_start &= ~7;
+				} else {
+					cliph = K056832_PAGE_HEIGHT - ty;
+					clipy = line_starty = 0;
+					line_endy = cliph;
+					sdat_start = cliph - 1;
+					if (scrollmode == 2) {
+						sdat_start &= ~7; line_starty -= ty & 7;
+					}
 				}
 			}
-			else { clipw = K056832_PAGE_WIDTH; clipx = 0; }
+		} else {
+			cliph = line_endy = K056832_PAGE_HEIGHT;
+			clipy = line_starty = 0;
 
-			last_visible = 1;
+			if (!flipy)
+				sdat_start = dy;
+			else
+				/*
+				 * doesn't work with Metamorphic Force and Martial Champion (software Y-flipped) but
+				 * LE2U (naturally Y-flipped) seems to expect this condition as an override.
+				 *
+				 * sdat_start = K056832_PAGE_HEIGHT-1 -dy;
+				 */
+				sdat_start = K056832_PAGE_HEIGHT - 1;
 
-			dminx = clipx;
-			dmaxx = clipx + clipw - 1;
+			if (scrollmode == 2) {
+				sdat_start &= ~7; line_starty -= dy & 7;
+			}
+		}
 
-			drawrect.min_x = (dminx < cminx ) ? cminx : dminx;
-			drawrect.max_x = (dmaxx > cmaxx ) ? cmaxx : dmaxx;
+		sdat_start += r * K056832_PAGE_HEIGHT;
+		sdat_start <<= 1;
 
-			tilemap_set_scrollx(tmap, 0, dx);
+		clipmaxy = clipy + cliph - 1;
 
-			LINE_SHORTCIRCUIT:
-			tilemap_draw(bitmap, &drawrect, tmap, flags, priority);
+		for (c = 0; c < colspan; c++) {
+			pageIndex = (((rowstart + r) & 3) << 2) + ((colstart + c) & 3);
 
-		} /* end of line loop */
-	} /* end of column loop */
-  } /* end of row loop */
+			if (K056832_LayerAssociation) {
+				if (K056832_LayerAssociatedWithPage[pageIndex] != layer) continue;
+			} else {
+				if (K056832_LayerAssociatedWithPage[pageIndex] == -1) continue;
+				K056832_ActiveLayer = layer;
+			}
+
+			if (K056832_UpdateMode) {
+				if (last_colorbase[pageIndex] != new_colorbase) {
+					last_colorbase[pageIndex] = new_colorbase;
+					K056832_mark_page_dirty(pageIndex);
+				}
+			} else if (!pageIndex) K056832_ActiveLayer = 0;
+
+			if (K056832_update_linemap(bitmap, pageIndex, flags)) continue;
+
+			tmap = K056832_tilemap[pageIndex];
+			tilemap_set_scrolly(tmap, 0, ay);
+
+			last_dx = 0x100000;
+			last_visible = 0;
+
+			for (sdat_walk = sdat_start, line_y = line_starty; line_y < line_endy; sdat_walk += sdat_adv, line_y += line_height) {
+				dminy = line_y;
+				dmaxy = line_y + line_height - 1;
+
+				if (dminy < clipy) dminy = clipy;
+				if (dmaxy > clipmaxy) dmaxy = clipmaxy;
+				if (dminy > cmaxy || dmaxy < cminy) continue;
+
+				sdat_offs = sdat_walk & sdat_wrapmask;
+
+				if (strcmp(Machine->gamedrv->name, "lethalen") == 0) {
+					if (scrollmode == 2) sdat_offs = sdat_offs + 0x1e0 + 14;
+				}
+
+				drawrect.min_y = (dminy < cminy) ? cminy : dminy;
+				drawrect.max_y = (dmaxy > cmaxy) ? cmaxy : dmaxy;
+
+				dx = ((int)pScrollData[sdat_offs] << 16 | (int)pScrollData[sdat_offs + 1]) + corr;
+
+				if (last_dx == dx) {
+					if (last_visible) goto LINE_SHORTCIRCUIT; continue;
+				}
+				last_dx = dx;
+
+				if (colspan > 1) {
+					sx = (unsigned)dx & (width - 1);
+
+					tx = c << 9;
+
+					if (!flipx) {
+						/* handle right-edge wraparoundness and cull off-screen tilemaps */
+						if ((c == 0) && (sx > width - K056832_PAGE_WIDTH)) sx -= width;
+						if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx)) {
+							last_visible = 0; continue;
+						}
+
+						/* switch frame of reference and clip x */
+						if ((tx -= sx) <= 0) {
+							clipw = K056832_PAGE_WIDTH + tx; clipx = 0;
+						} else {
+							clipw = K056832_PAGE_WIDTH - tx; clipx = tx;
+						}
+					} else {
+						tx += K056832_PAGE_WIDTH;
+
+						/* handle left-edge wraparoundness and cull off-screen tilemaps */
+						if ((c == colspan - 1) && (sx < K056832_PAGE_WIDTH)) sx += width;
+						if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx)) {
+							last_visible = 0; continue;
+						}
+
+						/* switch frame of reference and clip y */
+						if ((tx -= sx) >= 0) {
+							clipw = K056832_PAGE_WIDTH - tx; clipx = 0;
+						} else {
+							clipw = K056832_PAGE_WIDTH + tx; clipx = -tx;
+						}
+					}
+				} else {
+					clipw = K056832_PAGE_WIDTH; clipx = 0;
+				}
+
+				last_visible = 1;
+
+				dminx = clipx;
+				dmaxx = clipx + clipw - 1;
+
+				drawrect.min_x = (dminx < cminx) ? cminx : dminx;
+				drawrect.max_x = (dmaxx > cmaxx) ? cmaxx : dmaxx;
+
+				tilemap_set_scrollx(tmap, 0, dx);
+
+LINE_SHORTCIRCUIT:
+				tilemap_draw(bitmap, &drawrect, tmap, flags, priority);
+
+			} /* end of line loop */
+		} /* end of column loop */
+	} /* end of row loop */
 
 	K056832_ActiveLayer = last_active;
 
 } /* end of function */
 
-void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int layer, int flags, UINT32 priority)
+void K056832_tilemap_draw_dj(mame_bitmap* bitmap, const rectangle* cliprect, int layer, int flags, UINT32 priority)
 {
 	static int last_colorbase[K056832_PAGE_COUNT];
 
@@ -6531,22 +6067,22 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 	int cminy, cmaxy, cminx, cmaxx;
 	int dminy, dmaxy, dminx, dmaxx;
 	rectangle drawrect;
-	tilemap *tmap;
-	UINT16 *pScrollData;
+	tilemap* tmap;
+	UINT16* pScrollData;
 	UINT16 ram16[2];
 
 	int rowstart = K056832_Y[layer];
 	int colstart = K056832_X[layer];
-	int rowspan  = K056832_H[layer]+1;
-	int colspan  = K056832_W[layer]+1;
+	int rowspan = K056832_H[layer] + 1;
+	int colspan = K056832_W[layer] + 1;
 	int dy = K056832_dy[layer];
 	int dx = K056832_dx[layer];
-	int scrollbank = ((K056832_regs[0x18]>>1) & 0xc) | (K056832_regs[0x18] & 3);
-	int scrollmode = K056832_regs[0x05]>>(K056832_LSRAMPage[layer][0]<<1) & 3;
+	int scrollbank = ((K056832_regs[0x18] >> 1) & 0xc) | (K056832_regs[0x18] & 3);
+	int scrollmode = K056832_regs[0x05] >> (K056832_LSRAMPage[layer][0] << 1) & 3;
 	int need_wrap = -1;
 
 	height = rowspan * K056832_PAGE_HEIGHT;
-	width  = colspan * K056832_PAGE_WIDTH;
+	width = colspan * K056832_PAGE_WIDTH;
 
 	cminx = cliprect->min_x;
 	cmaxx = cliprect->max_x;
@@ -6554,68 +6090,60 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 	cmaxy = cliprect->max_y;
 
 	/* flip correction registers */
-	if ((flipy = K056832_regs[0] & 0x20))
-	{
-		corr = K056832_regs[0x3c/2];
+	if ((flipy = K056832_regs[0] & 0x20)) {
+		corr = K056832_regs[0x3c / 2];
 		if (corr & 0x400)
 			corr |= 0xfffff800;
 	} else corr = 0;
 	dy += corr;
 	ay = (unsigned)(dy - K056832_LayerOffset[layer][1]) % height;
 
-	if ((flipx = K056832_regs[0] & 0x10))
-	{
-		corr = K056832_regs[0x3a/2];
+	if ((flipx = K056832_regs[0] & 0x10)) {
+		corr = K056832_regs[0x3a / 2];
 		if (corr & 0x800)
 			corr |= 0xfffff000;
 	} else corr = 0;
 	corr -= K056832_LayerOffset[layer][0];
 
-	if (scrollmode == 0 && (flags & TILE_LINE_DISABLED))
-	{
+	if (scrollmode == 0 && (flags & TILE_LINE_DISABLED)) {
 		scrollmode = 3;
 		flags &= ~TILE_LINE_DISABLED;
 	}
 
-	switch( scrollmode )
-	{
-		case 0: /* linescroll */
-			pScrollData = &K056832_videoram[scrollbank<<12] + (K056832_LSRAMPage[layer][1]>>1);
-			line_height = 1;
-			sdat_wrapmask = 0x3ff;
-			sdat_adv = 2;
+	switch (scrollmode) {
+	case 0 : /* linescroll */
+		pScrollData = &K056832_videoram[scrollbank << 12] + (K056832_LSRAMPage[layer][1] >> 1);
+		line_height = 1;
+		sdat_wrapmask = 0x3ff;
+		sdat_adv = 2;
 		break;
-		case 2: /* rowscroll */
-			pScrollData = &K056832_videoram[scrollbank<<12] + (K056832_LSRAMPage[layer][1]>>1);
-			line_height = 8;
-			sdat_wrapmask = 0x3ff;
-			sdat_adv = 16;
+	case 2 : /* rowscroll */
+		pScrollData = &K056832_videoram[scrollbank << 12] + (K056832_LSRAMPage[layer][1] >> 1);
+		line_height = 8;
+		sdat_wrapmask = 0x3ff;
+		sdat_adv = 16;
 		break;
-		default: /* xyscroll */
-			pScrollData = ram16;
-			line_height = K056832_PAGE_HEIGHT;
-			sdat_wrapmask = 0;
-			sdat_adv = 0;
-			ram16[0] = 0;
-			ram16[1] = dx;
+	default : /* xyscroll */
+		pScrollData = ram16;
+		line_height = K056832_PAGE_HEIGHT;
+		sdat_wrapmask = 0;
+		sdat_adv = 0;
+		ram16[0] = 0;
+		ram16[1] = dx;
 	}
 	if (flipy) sdat_adv = -sdat_adv;
 
 	last_active = K056832_ActiveLayer;
 	new_colorbase = (K056832_UpdateMode) ? K055555_get_palette_index(layer) : 0;
 
-  for (r=0; r<=rowspan; r++)
-  {
+	for (r = 0; r <= rowspan; r++) {
 		sy = ay;
-		if (r == rowspan)
-		{
+		if (r == rowspan) {
 			if (need_wrap < 0)
 				continue;
 
 			ty = need_wrap * K056832_PAGE_HEIGHT;
-		}
-		else
-		{
+		} else {
 			ty = r * K056832_PAGE_HEIGHT;
 		}
 
@@ -6625,149 +6153,145 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 		/* switch frame of reference */
 		ty -= sy;
 
-			/* handle top-edge wraparoundness */
-			if (r == rowspan)
-			{
-				cliph = K056832_PAGE_HEIGHT + ty;
-				clipy = line_starty = 0;
-				line_endy = cliph;
-				ty = -ty;
-				sdat_start = ty;
-				if (scrollmode == 2) { sdat_start &= ~7; line_starty -= ty & 7; }
+		/* handle top-edge wraparoundness */
+		if (r == rowspan) {
+			cliph = K056832_PAGE_HEIGHT + ty;
+			clipy = line_starty = 0;
+			line_endy = cliph;
+			ty = -ty;
+			sdat_start = ty;
+			if (scrollmode == 2) {
+				sdat_start &= ~7; line_starty -= ty & 7;
+			}
+		}
+		/* clip y */
+		else {
+			if (ty < 0)
+				ty += height;
+
+			clipy = ty;
+			cliph = K056832_PAGE_HEIGHT;
+
+			if (clipy + cliph > height) {
+				cliph = height - clipy;
+				need_wrap = r;
 			}
 
-			/* clip y */
-			else
-			{
-				if (ty < 0)
-					ty += height;
+			line_starty = ty;
+			line_endy = line_starty + cliph;
+			sdat_start = 0;
+		}
 
-				clipy = ty;
-				cliph = K056832_PAGE_HEIGHT;
-
-				if (clipy + cliph > height)
-				{
-					cliph = height - clipy;
-					need_wrap =r;
-				}
-
-				line_starty = ty;
-				line_endy = line_starty + cliph;
-				sdat_start = 0;
-			}
-
-	if (r == rowspan)
-		sdat_start += need_wrap * K056832_PAGE_HEIGHT;
-	else
-		sdat_start += r * K056832_PAGE_HEIGHT;
-	sdat_start <<= 1;
-
-	clipmaxy = clipy + cliph - 1;
-
-	for (c=0; c<colspan; c++)
-	{
 		if (r == rowspan)
-			pageIndex = (((rowstart + need_wrap) & 3) << 2) + ((colstart + c) & 3);
+			sdat_start += need_wrap * K056832_PAGE_HEIGHT;
 		else
-			pageIndex = (((rowstart + r) & 3) << 2) + ((colstart + c) & 3);
+			sdat_start += r * K056832_PAGE_HEIGHT;
+		sdat_start <<= 1;
 
-		if (K056832_LayerAssociation)
-		{
-			if (K056832_LayerAssociatedWithPage[pageIndex] != layer) continue;
-		}
-		else
-		{
-			if (K056832_LayerAssociatedWithPage[pageIndex] == -1) continue;
-			K056832_ActiveLayer = layer;
-		}
+		clipmaxy = clipy + cliph - 1;
 
-		if (K056832_UpdateMode)
-		{
-			if (last_colorbase[pageIndex] != new_colorbase)
-			{
-				last_colorbase[pageIndex] = new_colorbase;
-				K056832_mark_page_dirty(pageIndex);
+		for (c = 0; c < colspan; c++) {
+			if (r == rowspan)
+				pageIndex = (((rowstart + need_wrap) & 3) << 2) + ((colstart + c) & 3);
+			else
+				pageIndex = (((rowstart + r) & 3) << 2) + ((colstart + c) & 3);
+
+			if (K056832_LayerAssociation) {
+				if (K056832_LayerAssociatedWithPage[pageIndex] != layer) continue;
+			} else {
+				if (K056832_LayerAssociatedWithPage[pageIndex] == -1) continue;
+				K056832_ActiveLayer = layer;
 			}
-		}
-		else
-			if (!pageIndex) K056832_ActiveLayer = 0;
 
-		if (K056832_update_linemap(bitmap, pageIndex, flags)) continue;
-
-		tmap = K056832_tilemap[pageIndex];
-		tilemap_set_scrolly(tmap, 0, ay);
-
-		last_dx = 0x100000;
-		last_visible = 0;
-
-		for (sdat_walk=sdat_start, line_y=line_starty; line_y<line_endy; sdat_walk+=sdat_adv, line_y+=line_height)
-		{
-			dminy = line_y;
-			dmaxy = line_y + line_height - 1;
-
-			if (dminy < clipy) dminy = clipy;
-			if (dmaxy > clipmaxy) dmaxy = clipmaxy;
-			if (dminy > cmaxy || dmaxy < cminy) continue;
-
-			sdat_offs = sdat_walk & sdat_wrapmask;
-
-			drawrect.min_y = (dminy < cminy ) ? cminy : dminy;
-			drawrect.max_y = (dmaxy > cmaxy ) ? cmaxy : dmaxy;
-
-			dx = ((int)pScrollData[sdat_offs]<<16 | (int)pScrollData[sdat_offs+1]) + corr;
-
-			if (last_dx == dx) { if (last_visible) goto LINE_SHORTCIRCUIT; continue; }
-			last_dx = dx;
-
-			if (colspan > 1)
-			{
-				sx = (unsigned)dx & (width-1);
-
-				tx = c << 9;
-
-				if (!flipx)
-				{
-					/* handle right-edge wraparoundness and cull off-screen tilemaps */
-					if ((c == 0) && (sx > width - K056832_PAGE_WIDTH)) sx -= width;
-					if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx))
-						{ last_visible = 0; continue; }
-
-					/* switch frame of reference and clip x */
-					if ((tx -= sx) <= 0) { clipw = K056832_PAGE_WIDTH + tx; clipx = 0; }
-					else { clipw = K056832_PAGE_WIDTH - tx; clipx = tx; }
+			if (K056832_UpdateMode) {
+				if (last_colorbase[pageIndex] != new_colorbase) {
+					last_colorbase[pageIndex] = new_colorbase;
+					K056832_mark_page_dirty(pageIndex);
 				}
-				else
-				{
-					tx += K056832_PAGE_WIDTH;
+			} else if (!pageIndex) K056832_ActiveLayer = 0;
 
-					/* handle left-edge wraparoundness and cull off-screen tilemaps */
-					if ((c == colspan-1) && (sx < K056832_PAGE_WIDTH)) sx += width;
-					if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx))
-						{ last_visible = 0; continue; }
+			if (K056832_update_linemap(bitmap, pageIndex, flags)) continue;
 
-					/* switch frame of reference and clip y */
-					if ((tx -= sx) >= 0) { clipw = K056832_PAGE_WIDTH - tx; clipx = 0; }
-					else { clipw = K056832_PAGE_WIDTH + tx; clipx = -tx; }
+			tmap = K056832_tilemap[pageIndex];
+			tilemap_set_scrolly(tmap, 0, ay);
+
+			last_dx = 0x100000;
+			last_visible = 0;
+
+			for (sdat_walk = sdat_start, line_y = line_starty; line_y < line_endy; sdat_walk += sdat_adv, line_y += line_height) {
+				dminy = line_y;
+				dmaxy = line_y + line_height - 1;
+
+				if (dminy < clipy) dminy = clipy;
+				if (dmaxy > clipmaxy) dmaxy = clipmaxy;
+				if (dminy > cmaxy || dmaxy < cminy) continue;
+
+				sdat_offs = sdat_walk & sdat_wrapmask;
+
+				drawrect.min_y = (dminy < cminy) ? cminy : dminy;
+				drawrect.max_y = (dmaxy > cmaxy) ? cmaxy : dmaxy;
+
+				dx = ((int)pScrollData[sdat_offs] << 16 | (int)pScrollData[sdat_offs + 1]) + corr;
+
+				if (last_dx == dx) {
+					if (last_visible) goto LINE_SHORTCIRCUIT; continue;
 				}
-			}
-			else { clipw = K056832_PAGE_WIDTH; clipx = 0; }
+				last_dx = dx;
 
-			last_visible = 1;
+				if (colspan > 1) {
+					sx = (unsigned)dx & (width - 1);
 
-			dminx = clipx;
-			dmaxx = clipx + clipw - 1;
+					tx = c << 9;
 
-			drawrect.min_x = (dminx < cminx ) ? cminx : dminx;
-			drawrect.max_x = (dmaxx > cmaxx ) ? cmaxx : dmaxx;
+					if (!flipx) {
+						/* handle right-edge wraparoundness and cull off-screen tilemaps */
+						if ((c == 0) && (sx > width - K056832_PAGE_WIDTH)) sx -= width;
+						if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx)) {
+							last_visible = 0; continue;
+						}
 
-			tilemap_set_scrollx(tmap, 0, dx);
+						/* switch frame of reference and clip x */
+						if ((tx -= sx) <= 0) {
+							clipw = K056832_PAGE_WIDTH + tx; clipx = 0;
+						} else {
+							clipw = K056832_PAGE_WIDTH - tx; clipx = tx;
+						}
+					} else {
+						tx += K056832_PAGE_WIDTH;
 
-			LINE_SHORTCIRCUIT:
-			tilemap_draw(bitmap, &drawrect, tmap, flags, priority);
+						/* handle left-edge wraparoundness and cull off-screen tilemaps */
+						if ((c == colspan - 1) && (sx < K056832_PAGE_WIDTH)) sx += width;
+						if ((sx + K056832_PAGE_WIDTH <= tx) || (sx - K056832_PAGE_WIDTH >= tx)) {
+							last_visible = 0; continue;
+						}
 
-		} /* end of line loop */
-	} /* end of column loop */
-  } /* end of row loop */
+						/* switch frame of reference and clip y */
+						if ((tx -= sx) >= 0) {
+							clipw = K056832_PAGE_WIDTH - tx; clipx = 0;
+						} else {
+							clipw = K056832_PAGE_WIDTH + tx; clipx = -tx;
+						}
+					}
+				} else {
+					clipw = K056832_PAGE_WIDTH; clipx = 0;
+				}
+
+				last_visible = 1;
+
+				dminx = clipx;
+				dmaxx = clipx + clipw - 1;
+
+				drawrect.min_x = (dminx < cminx) ? cminx : dminx;
+				drawrect.max_x = (dmaxx > cmaxx) ? cmaxx : dmaxx;
+
+				tilemap_set_scrollx(tmap, 0, dx);
+
+LINE_SHORTCIRCUIT:
+				tilemap_draw(bitmap, &drawrect, tmap, flags, priority);
+
+			} /* end of line loop */
+		} /* end of column loop */
+	} /* end of row loop */
 
 	K056832_ActiveLayer = last_active;
 
@@ -6780,7 +6304,7 @@ void K056832_set_LayerAssociation(int status)
 
 int K056832_get_LayerAssociation(void)
 {
-	return(K056832_LayerAssociation);
+	return K056832_LayerAssociation;
 }
 
 void K056832_set_LayerOffset(int layer, int offsx, int offsy)
@@ -6807,21 +6331,19 @@ void K056832_linemap_enable(int enable)
 
 int K056832_is_IRQ_enabled(int irqline)
 {
-	return(K056832_regs[0x06/2] & (1<<irqline & 7));
+	return K056832_regs[0x06 / 2] & (1 << irqline & 7);
 }
 
-void K056832_read_AVAC(int *mode, int *data)
+void K056832_read_AVAC(int* mode, int* data)
 {
-	*mode = K056832_regs[0x04/2] & 7;
-	*data = K056832_regs[0x38/2];
+	*mode = K056832_regs[0x04 / 2] & 7;
+	*data = K056832_regs[0x38 / 2];
 }
 
 int K056832_read_register(int regnum)
 {
-	return(K056832_regs[regnum]);
+	return K056832_regs[regnum];
 }
-
-
 
 /* K055555 5-bit-per-pixel priority encoder */
 /* This device has 48 8-bit-wide registers */
@@ -6832,13 +6354,13 @@ void K055555_vh_start(void)
 {
 	state_save_register_global_array(k55555_regs);
 
-	memset(k55555_regs, 0, 64*sizeof(UINT8));
+	memset(k55555_regs, 0, 64 * sizeof(UINT8));
 }
 
 void K055555_write_reg(UINT8 regnum, UINT8 regdat)
 {
-	#if VERBOSE
-	static const char *rnames[46] =
+#if VERBOSE
+	static const char* rnames[46] =
 	{
 		"BGC CBLK", "BGC SET", "COLSET0", "COLSET1", "COLSET2", "COLSET3", "COLCHG ON",
 		"A PRI 0", "A PRI 1", "A COLPRI", "B PRI 0", "B PRI 1", "B COLPRI", "C PRI", "D PRI",
@@ -6848,33 +6370,26 @@ void K055555_write_reg(UINT8 regnum, UINT8 regdat)
 		"SHD PRI 2", "SHD PRI 3", "SHD ON", "SHD PRI SEL", "V BRI", "OS INBRI", "OS INBRI ON", "ENABLE"
 	};
 
-	if (regdat != k55555_regs[regnum])
-	{
+	if (regdat != k55555_regs[regnum]) {
 		logerror("5^5: %x to reg %x (%s)\n", regdat, regnum, rnames[regnum]);
 	}
-	#endif
+#endif
 
 	k55555_regs[regnum] = regdat;
 }
 
-WRITE32_HANDLER( K055555_long_w )
+WRITE32_HANDLER(K055555_long_w)
 {
 	UINT8 regnum, regdat;
 
-	if (!(mem_mask & 0xff000000))
-	{
-		regnum = offset<<1;
-		regdat = data>>24;
-	}
-	else
-	{
-		if (!(mem_mask & 0xff00))
-		{
-			regnum = (offset<<1)+1;
-			regdat = data>>8;
-		}
-		else
-		{
+	if (!(mem_mask & 0xff000000)) {
+		regnum = offset << 1;
+		regdat = data >> 24;
+	} else {
+		if (!(mem_mask & 0xff00)) {
+			regnum = (offset << 1) + 1;
+			regdat = data >> 8;
+		} else {
 			return;
 		}
 	}
@@ -6882,34 +6397,28 @@ WRITE32_HANDLER( K055555_long_w )
 	K055555_write_reg(regnum, regdat);
 }
 
-WRITE16_HANDLER( K055555_word_w )
+WRITE16_HANDLER(K055555_word_w)
 {
-	if (mem_mask == 0xff00)
-	{
-		K055555_write_reg(offset, data&0xff);
-	}
-	else
-	{
-		K055555_write_reg(offset, data>>8);
+	if (mem_mask == 0xff00) {
+		K055555_write_reg(offset, data & 0xff);
+	} else {
+		K055555_write_reg(offset, data >> 8);
 	}
 }
 
 int K055555_read_register(int regnum)
 {
-	return(k55555_regs[regnum]);
+	return k55555_regs[regnum];
 }
 
 int K055555_get_palette_index(int idx)
 {
-	return(k55555_regs[K55_PALBASE_A + idx]);
+	return k55555_regs[K55_PALBASE_A + idx];
 }
-
-
 
 static UINT16 k54338_regs[32];
 static int K054338_shdRGB[9];
 static int K054338_alphainverted;
-
 
 /**
  * K054338 alpha blend / final mixer (normally used with the 55555)
@@ -6918,8 +6427,8 @@ static int K054338_alphainverted;
  */
 int K054338_vh_start(void)
 {
-	memset(k54338_regs, 0, sizeof(UINT16)*32);
-	memset(K054338_shdRGB, 0, sizeof(int)*9);
+	memset(k54338_regs, 0, sizeof(UINT16) * 32);
+	memset(K054338_shdRGB, 0, sizeof(int) * 9);
 	K054338_alphainverted = 1;
 
 	state_save_register_global_array(k54338_regs);
@@ -6927,16 +6436,16 @@ int K054338_vh_start(void)
 	return 0;
 }
 
-WRITE16_HANDLER( K054338_word_w )
+WRITE16_HANDLER(K054338_word_w)
 {
 	COMBINE_DATA(k54338_regs + offset);
 }
 
-WRITE32_HANDLER( K054338_long_w )
+WRITE32_HANDLER(K054338_long_w)
 {
 	offset <<= 1;
-	K054338_word_w(offset, data>>16, mem_mask>>16);
-	K054338_word_w(offset+1, data, mem_mask);
+	K054338_word_w(offset, data >> 16, mem_mask >> 16);
+	K054338_word_w(offset + 1, data, mem_mask);
 }
 
 /**
@@ -6952,9 +6461,8 @@ void K054338_update_all_shadows(void)
 	int i, d;
 	int noclip = k54338_regs[K338_REG_CONTROL] & K338_CTL_CLIPSL;
 
-	for (i=0; i<9; i++)
-	{
-		d = k54338_regs[K338_REG_SHAD1R+i] & 0x1ff;
+	for (i = 0; i < 9; i++) {
+		d = k54338_regs[K338_REG_SHAD1R + i] & 0x1ff;
 		if (d >= 0x100) d -= 0x200;
 		K054338_shdRGB[i] = d;
 	}
@@ -6967,20 +6475,19 @@ void K054338_update_all_shadows(void)
 /**
  * K054338 BG color fill
  */
-void K054338_fill_solid_bg(mame_bitmap *bitmap)
+void K054338_fill_solid_bg(mame_bitmap* bitmap)
 {
 	UINT32 bgcolor;
-	UINT32 *pLine;
+	UINT32* pLine;
 	int x, y;
 
-	bgcolor = (K054338_read_register(K338_REG_BGC_R)&0xff)<<16;
+	bgcolor = (K054338_read_register(K338_REG_BGC_R) & 0xff) << 16;
 	bgcolor |= K054338_read_register(K338_REG_BGC_GB);
 
 	/* and fill the screen with it */
-	for (y = 0; y < bitmap->height; y++)
-	{
-		pLine = (UINT32 *)bitmap->base;
-		pLine += ((bitmap->rowbytes / 4)*y);
+	for (y = 0; y < bitmap->height; y++) {
+		pLine = (UINT32*)bitmap->base;
+		pLine += ((bitmap->rowbytes / 4) * y);
 		for (x = 0; x < bitmap->width; x++)
 			*pLine++ = bgcolor;
 	}
@@ -6989,11 +6496,11 @@ void K054338_fill_solid_bg(mame_bitmap *bitmap)
 /**
  * Unified K054338/K055555 BG color fill
  */
-void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) /* (see p.67) */
+void K054338_fill_backcolor(mame_bitmap* bitmap, int mode) /* (see p.67) */
 {
 	int clipx, clipy, clipw, cliph, i, dst_pitch;
 	int BGC_CBLK, BGC_SET;
-	UINT32 *dst_ptr, *pal_ptr;
+	UINT32* dst_ptr, * pal_ptr;
 	register int bgcolor;
 
 	clipx = Machine->visible_area.min_x & ~3;
@@ -7001,70 +6508,61 @@ void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) /* (see p.67) */
 	clipw = (Machine->visible_area.max_x - clipx + 4) & ~3;
 	cliph = Machine->visible_area.max_y - clipy + 1;
 
-	dst_ptr = (UINT32 *)bitmap->line[clipy];
+	dst_ptr = (UINT32*)bitmap->line[clipy];
 	dst_pitch = bitmap->rowpixels;
 	dst_ptr += clipx;
 
 	BGC_SET = 0;
 	pal_ptr = paletteram32;
 
-	if (!mode)
-	{
+	if (!mode) {
 		/* single color output from CLTC */
-		bgcolor = (int)(k54338_regs[K338_REG_BGC_R]&0xff)<<16 | (int)k54338_regs[K338_REG_BGC_GB];
-	}
-	else
-	{
+		bgcolor = (int)(k54338_regs[K338_REG_BGC_R] & 0xff) << 16 | (int)k54338_regs[K338_REG_BGC_GB];
+	} else {
 		BGC_CBLK = K055555_read_register(0);
-		BGC_SET  = K055555_read_register(1);
+		BGC_SET = K055555_read_register(1);
 		pal_ptr += BGC_CBLK << 9;
 
 		/* single color output from PCU2 */
-		if (!(BGC_SET & 2)) { bgcolor = *pal_ptr; mode = 0; } else bgcolor = 0;
+		if (!(BGC_SET & 2)) {
+			bgcolor = *pal_ptr; mode = 0;
+		} else bgcolor = 0;
 	}
 
-	if (!mode)
-	{
+	if (!mode) {
 		/* single color fill */
 		dst_ptr += clipw;
 		i = clipw = -clipw;
-		do
-		{
-			do { dst_ptr[i] = dst_ptr[i+1] = dst_ptr[i+2] = dst_ptr[i+3] = bgcolor; } while (i += 4);
+		do{
+			do {
+				dst_ptr[i] = dst_ptr[i + 1] = dst_ptr[i + 2] = dst_ptr[i + 3] = bgcolor;
+			} while (i += 4);
 			dst_ptr += dst_pitch;
 			i = clipw;
-		}
-		while (--cliph);
-	}
-	else
-	{
-		if (!(BGC_SET & 1))
-		{
+		}while (--cliph);
+	} else {
+		if (!(BGC_SET & 1)) {
 			/* vertical gradient fill */
 			pal_ptr += clipy;
 			dst_ptr += clipw;
 			bgcolor = *pal_ptr++;
 			i = clipw = -clipw;
-			do
-			{
-				do { dst_ptr[i] = dst_ptr[i+1] = dst_ptr[i+2] = dst_ptr[i+3] = bgcolor; } while (i += 4);
+			do{
+				do {
+					dst_ptr[i] = dst_ptr[i + 1] = dst_ptr[i + 2] = dst_ptr[i + 3] = bgcolor;
+				} while (i += 4);
 				dst_ptr += dst_pitch;
 				bgcolor = *pal_ptr++;
 				i = clipw;
-			}
-			while (--cliph);
-		}
-		else
-		{
+			}while (--cliph);
+		} else {
 			/* horizontal gradient fill */
 			pal_ptr += clipx;
 			clipw <<= 2;
-			do
-			{
+			do{
 				memcpy(dst_ptr, pal_ptr, clipw);
 				dst_ptr += dst_pitch;
-			}
-			while (--cliph);
+			}while (--cliph);
 		}
 	}
 }
@@ -7074,50 +6572,43 @@ void K054338_fill_backcolor(mame_bitmap *bitmap, int mode) /* (see p.67) */
  */
 int K054338_set_alpha_level(int pblend)
 {
-	UINT16 *regs;
+	UINT16* regs;
 	int ctrl, mixpri, mixset, mixlv;
 
-	if (pblend <= 0 || pblend > 3)
-	{
+	if (pblend <= 0 || pblend > 3) {
 		alpha_set_level(255);
-		return(255);
+		return 255;
 	}
 
-	regs   = k54338_regs;
-	ctrl   = k54338_regs[K338_REG_CONTROL];
+	regs = k54338_regs;
+	ctrl = k54338_regs[K338_REG_CONTROL];
 	mixpri = ctrl & K338_CTL_MIXPRI;
-	mixset = regs[K338_REG_PBLEND + (pblend>>1 & 1)] >> (~pblend<<3 & 8);
-	mixlv  = mixset & 0x1f;
+	mixset = regs[K338_REG_PBLEND + (pblend >> 1 & 1)] >> (~pblend << 3 & 8);
+	mixlv = mixset & 0x1f;
 
 	if (K054338_alphainverted) mixlv = 0x1f - mixlv;
 
-	if (!(mixset & 0x20))
-	{
-		mixlv = mixlv<<3 | mixlv>>2;
+	if (!(mixset & 0x20)) {
+		mixlv = mixlv << 3 | mixlv >> 2;
 		alpha_set_level(mixlv); /* source x alpha/255  +  target x (255-alpha)/255 */
-    }
-	else
-	{
-		if (!mixpri)
-		{
+	} else {
+		if (!mixpri) {
 			/* source x alpha  +  target (clipped at 255) */
-		}
-		else
-		{
+		} else {
 			/* source  +  target x alpha (clipped at 255) */
 		}
 
 		/* DUMMY */
-		if (mixlv && mixlv<0x1f) mixlv = 0x10;
-		mixlv = mixlv<<3 | mixlv>>2;
+		if (mixlv && mixlv < 0x1f) mixlv = 0x10;
+		mixlv = mixlv << 3 | mixlv >> 2;
 		alpha_set_level(mixlv);
 
-		#if VERBOSE
-			ui_popup("MIXSET%1d %s addition mode: %02x",pblend,(mixpri)?"dst":"src",mixset&0x1f);
-		#endif
+#if VERBOSE
+		ui_popup("MIXSET%1d %s addition mode: %02x", pblend, (mixpri) ? "dst" : "src", mixset & 0x1f);
+#endif
 	}
 
-	return(mixlv);
+	return mixlv;
 }
 
 void K054338_invert_alpha(int invert)
@@ -7125,22 +6616,18 @@ void K054338_invert_alpha(int invert)
 	K054338_alphainverted = invert;
 }
 
-void K054338_export_config(int **shdRGB)
+void K054338_export_config(int** shdRGB)
 {
 	*shdRGB = K054338_shdRGB;
 }
 
-
-
-static struct
-{
+static struct {
 	int chips;
-	struct K053250_CHIPTAG
-	{
+	struct K053250_CHIPTAG {
 		UINT8 regs[8];
-		UINT8 *base;
-		UINT16 *ram, *rammax;
-		UINT16 *buffer[2];
+		UINT8* base;
+		UINT16* ram, * rammax;
+		UINT16* buffer[2];
 		UINT32 rommask;
 		int page[2];
 		int frame, offsx, offsy;
@@ -7159,7 +6646,7 @@ void K053250_set_LayerOffset(int chip, int offsx, int offsy)
  */
 void K053250_dma(int chip, int limiter)
 {
-	struct K053250_CHIPTAG *chip_ptr;
+	struct K053250_CHIPTAG* chip_ptr;
 	int last_frame, current_frame;
 
 	chip_ptr = &K053250_info.chip[chip];
@@ -7179,55 +6666,51 @@ void K053250_dma(int chip, int limiter)
  */
 void K053250_unpack_pixels(int region)
 {
-	UINT8 *src_ptr, *dst_ptr;
+	UINT8* src_ptr, * dst_ptr;
 	int hi_nibble, lo_nibble, offset;
 
 	dst_ptr = src_ptr = memory_region(region);
 	offset = memory_region_length(region) / 2 - 1;
 
-	do
-	{
+	do{
 		lo_nibble = hi_nibble = src_ptr[offset];
 		hi_nibble >>= 4;
 		lo_nibble &= 0xf;
-		dst_ptr[offset*2  ] = hi_nibble;
-		dst_ptr[offset*2+1] = lo_nibble;
-	}
-	while ((--offset) >= 0);
+		dst_ptr[offset * 2  ] = hi_nibble;
+		dst_ptr[offset * 2 + 1] = lo_nibble;
+	}while ((--offset) >= 0);
 }
 
-int K053250_vh_start(int chips, int *region)
+int K053250_vh_start(int chips, int* region)
 {
-	UINT16 *ram;
+	UINT16* ram;
 	int chip;
 
 	K053250_info.chips = chips;
 
-	for(chip=0; chip<chips; chip++)
-	{
+	for (chip = 0; chip < chips; chip++) {
 		K053250_info.chip[chip].base = memory_region(region[chip]);
 		ram = auto_malloc(0x6000);
 		K053250_info.chip[chip].ram = ram;
 		K053250_info.chip[chip].rammax = ram + 0x800;
 		K053250_info.chip[chip].buffer[0] = ram + 0x2000;
 		K053250_info.chip[chip].buffer[1] = ram + 0x2800;
-		memset(ram+0x2000, 0, 0x2000);
+		memset(ram + 0x2000, 0, 0x2000);
 		K053250_info.chip[chip].rommask = memory_region_length(region[chip]);
 		K053250_info.chip[chip].page[1] = K053250_info.chip[chip].page[0] = 0;
 		K053250_info.chip[chip].offsy = K053250_info.chip[chip].offsx = 0;
 		K053250_info.chip[chip].frame = -1;
 
-		state_save_register_item_pointer("K053250", chip, K053250_info.chip[chip].ram,  0x800);
+		state_save_register_item_pointer("K053250", chip, K053250_info.chip[chip].ram, 0x800);
 		state_save_register_item_array("K053250", chip, K053250_info.chip[chip].regs);
 	}
 
 	return 0;
 }
 
-WRITE16_HANDLER( K053250_0_w )
+WRITE16_HANDLER(K053250_0_w)
 {
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		/* start LVC DMA transfer at the falling edge of control register's bit1 */
 		if (offset == 4 && !(data & 2) && (K053250_info.chip[0].regs[4] & 2)) K053250_dma(0, 1);
 
@@ -7235,31 +6718,30 @@ WRITE16_HANDLER( K053250_0_w )
 	}
 }
 
-READ16_HANDLER( K053250_0_r )
+READ16_HANDLER(K053250_0_r)
 {
 	return K053250_info.chip[0].regs[offset];
 }
 
-WRITE16_HANDLER( K053250_0_ram_w )
+WRITE16_HANDLER(K053250_0_ram_w)
 {
-	COMBINE_DATA( K053250_info.chip[0].ram + offset);
+	COMBINE_DATA(K053250_info.chip[0].ram + offset);
 }
 
-READ16_HANDLER( K053250_0_ram_r )
+READ16_HANDLER(K053250_0_ram_r)
 {
 	return K053250_info.chip[0].ram[offset];
 }
 
-READ16_HANDLER( K053250_0_rom_r )
+READ16_HANDLER(K053250_0_rom_r)
 {
 
-	return *(K053250_info.chip[0].base + 0x80000*K053250_info.chip[0].regs[6] + 0x800*K053250_info.chip[0].regs[7] + (offset>>1));
+	return *(K053250_info.chip[0].base + 0x80000 * K053250_info.chip[0].regs[6] + 0x800 * K053250_info.chip[0].regs[7] + (offset >> 1));
 }
 
-WRITE16_HANDLER( K053250_1_w )
+WRITE16_HANDLER(K053250_1_w)
 {
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		/* start LVC DMA transfer at the falling edge of control register's bit1 */
 		if (offset == 4 && !(data & 2) && (K053250_info.chip[1].regs[4] & 2)) K053250_dma(1, 1);
 
@@ -7267,68 +6749,63 @@ WRITE16_HANDLER( K053250_1_w )
 	}
 }
 
-READ16_HANDLER( K053250_1_r )
+READ16_HANDLER(K053250_1_r)
 {
 	return K053250_info.chip[1].regs[offset];
 }
 
-WRITE16_HANDLER( K053250_1_ram_w )
+WRITE16_HANDLER(K053250_1_ram_w)
 {
-	COMBINE_DATA( K053250_info.chip[1].ram + offset);
+	COMBINE_DATA(K053250_info.chip[1].ram + offset);
 }
 
-READ16_HANDLER( K053250_1_ram_r )
+READ16_HANDLER(K053250_1_ram_r)
 {
 	return K053250_info.chip[1].ram[offset];
 }
 
-READ16_HANDLER( K053250_1_rom_r )
+READ16_HANDLER(K053250_1_rom_r)
 {
 
-	return *(K053250_info.chip[1].base + 0x80000*K053250_info.chip[1].regs[6] + 0x800*K053250_info.chip[1].regs[7] + (offset>>1));
+	return *(K053250_info.chip[1].base + 0x80000 * K053250_info.chip[1].regs[6] + 0x800 * K053250_info.chip[1].regs[7] + (offset >> 1));
 }
-
 
 /**
  * Utility function to render a clipped scanline vertically or horizontally
  */
-INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 *source,
-		const rectangle *cliprect, int linepos, int scroll, int zoom,
-		UINT32 clipmask, UINT32 wrapmask, UINT32 orientation, int priority)
+INLINE void K053250_pdraw_scanline32(mame_bitmap* bitmap, pen_t* palette, UINT8* source,
+	const rectangle* cliprect, int linepos, int scroll, int zoom,
+	UINT32 clipmask, UINT32 wrapmask, UINT32 orientation, int priority)
 {
 /* a sixteen-bit fixed point resolution should be adequate to our application */
-#define FIXPOINT_PRECISION		16
-#define FIXPOINT_PRECISION_HALF	(1<<(FIXPOINT_PRECISION-1))
+#define FIXPOINT_PRECISION 16
+#define FIXPOINT_PRECISION_HALF (1 << (FIXPOINT_PRECISION - 1))
 
 	int end_pixel, flip, dst_min, dst_max, dst_start, dst_length;
 
 	UINT32 src_wrapmask;
-	UINT8  *src_base;
+	UINT8* src_base;
 	int src_x;
 	int src_fx, src_fdx;
 	int pix_data, dst_offset;
-	pen_t  *pal_base;
-	UINT8  *pri_base;
-	UINT32 *dst_base;
+	pen_t* pal_base;
+	UINT8* pri_base;
+	UINT32* dst_base;
 	int dst_adv;
 	UINT8 pri;
 
 	/* flip X and flip Y also switch role when the X Y coordinates are swapped */
-	if (!(orientation & ORIENTATION_SWAP_XY))
-	{
+	if (!(orientation & ORIENTATION_SWAP_XY)) {
 		flip = orientation & ORIENTATION_FLIP_X;
 		dst_min = cliprect->min_x;
 		dst_max = cliprect->max_x;
-	}
-	else
-	{
+	} else {
 		flip = orientation & ORIENTATION_FLIP_Y;
 		dst_min = cliprect->min_y;
 		dst_max = cliprect->max_y;
 	}
 
-	if (clipmask)
-	{
+	if (clipmask) {
 		/* reject scanlines that are outside of the target bitmap's right(bottom) clip boundary */
 		dst_start = -scroll;
 		if (dst_start > dst_max) return;
@@ -7348,66 +6825,57 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 
 		if (dst_length <= 0) return;
 
 		/* calculate zoom factor */
-		src_fdx = zoom << (FIXPOINT_PRECISION-6);
+		src_fdx = zoom << (FIXPOINT_PRECISION - 6);
 
 		/* clip scanline head */
 		end_pixel = dst_min;
-		if ((end_pixel -= dst_start) > 0)
-		{
+		if ((end_pixel -= dst_start) > 0) {
 			/* chop scanline to the correct length and move target start location to the left(top) clip boundary */
 			dst_length -= end_pixel;
 			dst_start = dst_min;
 
 			/* and skip the source for the left(top) clip region */
 			src_fx = end_pixel * src_fdx + FIXPOINT_PRECISION_HALF;
-		}
-		else
+		} else
 			/* the point five bias is to ensure even distribution of stretched or shrinked pixels */
 			src_fx = FIXPOINT_PRECISION_HALF;
 
 		/* adjust flipped source */
-		if (flip)
-		{
+		if (flip) {
 			/* start from the target's clipped end if the scanline is flipped */
-			dst_start = dst_max + dst_min - dst_start - (dst_length-1);
+			dst_start = dst_max + dst_min - dst_start - (dst_length - 1);
 
 			/* and move source start location to the opposite end */
-			src_fx += (dst_length-1) * src_fdx - 1;
+			src_fx += (dst_length - 1) * src_fdx - 1;
 			src_fdx = -src_fdx;
 		}
-	}
-	else
-	{
+	} else {
 		/* draw wrapped scanline at virtual bitmap boundary when source clipping is off */
 		dst_start = dst_min;
-		dst_length = dst_max - dst_min + 1;	/* target scanline spans the entire visible area */
-		src_fdx = zoom << (FIXPOINT_PRECISION-6);
+		dst_length = dst_max - dst_min + 1; /* target scanline spans the entire visible area */
+		src_fdx = zoom << (FIXPOINT_PRECISION - 6);
 
 		/* pre-advance source for the clipped region */
 		if (!flip)
 			src_fx = (scroll + dst_min) * src_fdx + FIXPOINT_PRECISION_HALF;
-		else
-		{
-			src_fx = (scroll + dst_max) * src_fdx + FIXPOINT_PRECISION_HALF-1;
+		else {
+			src_fx = (scroll + dst_max) * src_fdx + FIXPOINT_PRECISION_HALF - 1;
 			src_fdx = -src_fdx;
 		}
 	}
 
-	if (!(orientation & ORIENTATION_SWAP_XY))
-	{
+	if (!(orientation & ORIENTATION_SWAP_XY)) {
 		/* calculate target increment for horizontal scanlines which is exactly one */
 		dst_adv = 1;
 		dst_offset = dst_length;
-		pri_base = (UINT8 *)priority_bitmap->line[linepos] + dst_start + dst_offset;
-		dst_base = (UINT32 *)bitmap->line[linepos] + dst_start + dst_length;
-	}
-	else
-	{
+		pri_base = (UINT8*)priority_bitmap->line[linepos] + dst_start + dst_offset;
+		dst_base = (UINT32*)bitmap->line[linepos] + dst_start + dst_length;
+	} else {
 		/* calculate target increment for vertical scanlines which is the bitmap's pitch value */
 		dst_adv = bitmap->rowpixels;
-		dst_offset= dst_length * dst_adv;
-		pri_base = (UINT8 *)priority_bitmap->line[dst_start] + linepos + dst_offset;
-		dst_base = (UINT32 *)bitmap->line[dst_start] + linepos + dst_offset;
+		dst_offset = dst_length * dst_adv;
+		pri_base = (UINT8*)priority_bitmap->line[dst_start] + linepos + dst_offset;
+		dst_base = (UINT32*)bitmap->line[dst_start] + linepos + dst_offset;
 	}
 
 	/* register efficient */
@@ -7424,47 +6892,54 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 
 /* draw non-zero pens but do not update priority bitmap */
 #define DRAWPIXEL_NOPRIORITY { if (pix_data) dst_base[dst_offset] = pal_base[pix_data]; }
 
-	if (clipmask)
-	{
+	if (clipmask) {
 		ADVANCE_SOURCE_OFFSET
-		src_base = source;
+			src_base = source;
 
-		if (dst_adv == 1)
-		{
+		if (dst_adv == 1) {
 			if (pri)
-				do { pix_data= src_base[src_x]; ADVANCE_SOURCE_OFFSET DRAWPIXEL_PRIORITY } while (++dst_offset);
+				do {
+					pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET DRAWPIXEL_PRIORITY
+				} while (++dst_offset);
 			else
-				do { pix_data= src_base[src_x]; ADVANCE_SOURCE_OFFSET DRAWPIXEL_NOPRIORITY } while (++dst_offset);
-		}
-		else
-		{
+				do {
+					pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET DRAWPIXEL_NOPRIORITY
+				} while (++dst_offset);
+		} else {
 			if (pri)
-				do { pix_data= src_base[src_x]; ADVANCE_SOURCE_OFFSET DRAWPIXEL_PRIORITY } while (dst_offset += (512+32));
+				do {
+					pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET DRAWPIXEL_PRIORITY
+				} while (dst_offset += (512 + 32));
 			else
-				do { pix_data= src_base[src_x]; ADVANCE_SOURCE_OFFSET DRAWPIXEL_NOPRIORITY } while (dst_offset += (512+32));
+				do {
+					pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET DRAWPIXEL_NOPRIORITY
+				} while (dst_offset += (512 + 32));
 		}
-	}
-	else
-	{
-		src_wrapmask = wrapmask << FIXPOINT_PRECISION | ((1<<FIXPOINT_PRECISION)-1);
+	} else {
+		src_wrapmask = wrapmask << FIXPOINT_PRECISION | ((1 << FIXPOINT_PRECISION) - 1);
 		src_fx &= src_wrapmask;
 		ADVANCE_SOURCE_OFFSET
-		src_base = source;
+			src_base = source;
 		src_fx &= src_wrapmask;
 
-		if (dst_adv == 1)
-		{
+		if (dst_adv == 1) {
 			if (pri)
-				do { pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET src_fx &= src_wrapmask; DRAWPIXEL_PRIORITY } while (++dst_offset);
+				do {
+					pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET src_fx &= src_wrapmask; DRAWPIXEL_PRIORITY
+				} while (++dst_offset);
 			else
-				do { pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET src_fx &= src_wrapmask; DRAWPIXEL_NOPRIORITY } while (++dst_offset);
-		}
-		else
-		{
+				do {
+					pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET src_fx &= src_wrapmask; DRAWPIXEL_NOPRIORITY
+				} while (++dst_offset);
+		} else {
 			if (pri)
-				do { pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET src_fx &= src_wrapmask; DRAWPIXEL_PRIORITY } while (dst_offset += (512+32));
+				do {
+					pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET src_fx &= src_wrapmask; DRAWPIXEL_PRIORITY
+				} while (dst_offset += (512 + 32));
 			else
-				do { pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET src_fx &= src_wrapmask; DRAWPIXEL_NOPRIORITY } while (dst_offset += (512+32));
+				do {
+					pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET src_fx &= src_wrapmask; DRAWPIXEL_NOPRIORITY
+				} while (dst_offset += (512 + 32));
 		}
 	}
 
@@ -7472,154 +6947,143 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 
 #undef FIXPOINT_PRECISION_HALF
 }
 
-void K053250_draw(mame_bitmap *bitmap, const rectangle *cliprect, int chip, int colorbase, int flags, int priority)
+void K053250_draw(mame_bitmap* bitmap, const rectangle* cliprect, int chip, int colorbase, int flags, int priority)
 {
-	struct K053250_CHIPTAG *chip_ptr;
-	UINT16 *line_ram;
-	UINT8 *pix_base, *pix_ptr, *regs;
-	pen_t *pal_base, *pal_ptr;
+	struct K053250_CHIPTAG* chip_ptr;
+	UINT16* line_ram;
+	UINT8* pix_base, * pix_ptr, * regs;
+	pen_t* pal_base, * pal_ptr;
 	UINT32 rommask, src_clipmask, src_wrapmask, dst_wrapmask;
 	int map_scrollx, map_scrolly, ctrl, orientation;
 	int dst_minx, dst_maxx, dst_miny, dst_maxy;
 	int linedata_offs, linedata_adv, line_pos, line_start, line_end, scroll_corr;
 	int color, offset, zoom, scroll, passes, i, dst_height;
 
-	chip_ptr = &K053250_info.chip[chip];				/* pointer to chip parameters */
-	line_ram = chip_ptr->buffer[chip_ptr->page[chip]];	/* pointer to physical line RAM */
-	pix_base = chip_ptr->base;							/* pointer to source pixel ROM */
-	rommask  = chip_ptr->rommask;						/* source ROM limit */
-	regs     = chip_ptr->regs;							/* pointer to registers group */
+	chip_ptr = &K053250_info.chip[chip]; /* pointer to chip parameters */
+	line_ram = chip_ptr->buffer[chip_ptr->page[chip]]; /* pointer to physical line RAM */
+	pix_base = chip_ptr->base; /* pointer to source pixel ROM */
+	rommask = chip_ptr->rommask; /* source ROM limit */
+	regs = chip_ptr->regs; /* pointer to registers group */
 
-	map_scrollx = (short)(regs[0]<<8 | regs[1]);		/* signed horizontal scroll value */
-	map_scrolly = (short)(regs[2]<<8 | regs[3]);		/* signed vertical scroll value */
-	map_scrollx -= chip_ptr->offsx;						/* add user X offset to horizontal scroll */
-	map_scrolly -= chip_ptr->offsy;						/* add user Y offset to vertical scroll */
-	ctrl = regs[4];										/* register four is the main control register */
+	map_scrollx = (short)(regs[0] << 8 | regs[1]); /* signed horizontal scroll value */
+	map_scrolly = (short)(regs[2] << 8 | regs[3]); /* signed vertical scroll value */
+	map_scrollx -= chip_ptr->offsx; /* add user X offset to horizontal scroll */
+	map_scrolly -= chip_ptr->offsy; /* add user Y offset to vertical scroll */
+	ctrl = regs[4]; /* register four is the main control register */
 
 	/* copy visible boundary values to more accessible locations */
-	dst_minx  = cliprect->min_x;
-	dst_maxx  = cliprect->max_x;
-	dst_miny  = cliprect->min_y;
-	dst_maxy  = cliprect->max_y;
+	dst_minx = cliprect->min_x;
+	dst_maxx = cliprect->max_x;
+	dst_miny = cliprect->min_y;
+	dst_maxy = cliprect->max_y;
 
-	orientation  = 0;	/* orientation defaults to no swapping and no flipping */
-	dst_height   = 512;	/* virtual bitmap height defaults to five hundred and twelve pixels */
-	linedata_adv = 4;	/* line info packets are four words(eight bytes) apart */
+	orientation = 0; /* orientation defaults to no swapping and no flipping */
+	dst_height = 512; /* virtual bitmap height defaults to five hundred and twelve pixels */
+	linedata_adv = 4; /* line info packets are four words(eight bytes) apart */
 
 	{
 		/* switch X and Y parameters when the first bit of the control register is cleared */
 		if (!(ctrl & 0x01)) orientation |= ORIENTATION_SWAP_XY;
 
 		/* invert X parameters when the forth bit of the control register is set */
-		if   (ctrl & 0x08)  orientation |= ORIENTATION_FLIP_X;
+		if (ctrl & 0x08) orientation |= ORIENTATION_FLIP_X;
 
 		/* invert Y parameters when the fifth bit of the control register is set */
-		if   (ctrl & 0x10)  orientation |= ORIENTATION_FLIP_Y;
+		if (ctrl & 0x10) orientation |= ORIENTATION_FLIP_Y;
 
-		switch (ctrl>>5) /* the upper four bits of the control register select source and target dimensions */
-		{
-			case 0 :
-				/*
+		switch (ctrl >> 5) { /* the upper four bits of the control register select source and target dimensions */
+		case 0 :
+			/*
 				 * Xexex: L6 galaxies
 				 * Metam: L4 forest, L5 arena, L6 tower interior, final boss
 				 */
 
-				/*
+			/*
 				 * crop source offset between zero and two hundred and fifty-five inclusive,
 				 * and set virtual bitmap height to two hundred and fifty-six pixels
 				 */
-				src_wrapmask = src_clipmask = 0xff;
-				dst_height = 0x100;
+			src_wrapmask = src_clipmask = 0xff;
+			dst_height = 0x100;
 			break;
-			case 1 :
-				/* Xexex: prologue, L7 nebulae */
+		case 1 :
+			/* Xexex: prologue, L7 nebulae */
 
-				/* the source offset is cropped to zero and five hundred and eleven inclusive */
-				src_wrapmask = src_clipmask = 0x1ff;
+			/* the source offset is cropped to zero and five hundred and eleven inclusive */
+			src_wrapmask = src_clipmask = 0x1ff;
 			break;
-			case 4 :
-				/*
+		case 4 :
+			/*
 				 * Xexex: L1 sky and boss, L3 planet, L5 poly-face, L7 battle ship patches
 				 * Metam: L1 summoning circle, L3 caves, L6 gargoyle towers
 				 */
 
-				/*
+			/*
 				 * crop source offset between zero and two hundred and fifty-five inclusive,
 				 * and allow source offset to wrap back at 500 hexadecimal to minus 300 hexadecimal
 				 */
-				src_wrapmask = src_clipmask = 0xff;
-				flags |= K053250_WRAP500;
+			src_wrapmask = src_clipmask = 0xff;
+			flags |= K053250_WRAP500;
 			break;
-/*
- * case 2 : // Xexex: title
- * case 7 : // Xexex: L4 organic stage
- */
-			default:
+		/*
+		 * case 2 : // Xexex: title
+		 * case 7 : // Xexex: L4 organic stage
+		 */
+		default :
 
-				/*
+			/*
 				 * crop source offset between zero and one thousand and eleven inclusive,
 				 * keep other dimensions to their defaults
 				 */
-				src_wrapmask = src_clipmask = 0x3ff;
+			src_wrapmask = src_clipmask = 0x3ff;
 			break;
 		}
 
 		/* disable source clipping when the third bit of the control register is set */
 		if (ctrl & 0x04) src_clipmask = 0;
 
-		if (!(orientation & ORIENTATION_SWAP_XY))	/* normal orientaion with no X Y switching */
-		{
-			line_start = dst_miny;			/* the first scanline starts at the minimum Y clip location */
-			line_end   = dst_maxy;			/* the last scanline ends at the maximum Y clip location */
-			scroll_corr = map_scrollx;		/* concentrate global X scroll */
-			linedata_offs = map_scrolly;	/* determine where to get info for the first line */
+		if (!(orientation & ORIENTATION_SWAP_XY)) { /* normal orientaion with no X Y switching */
+			line_start = dst_miny; /* the first scanline starts at the minimum Y clip location */
+			line_end = dst_maxy; /* the last scanline ends at the maximum Y clip location */
+			scroll_corr = map_scrollx; /* concentrate global X scroll */
+			linedata_offs = map_scrolly; /* determine where to get info for the first line */
 
-			if (orientation & ORIENTATION_FLIP_X)
-			{
-				scroll_corr = -scroll_corr;	/* X scroll adjustment should be negated in X flipped scenarioes */
+			if (orientation & ORIENTATION_FLIP_X) {
+				scroll_corr = -scroll_corr; /* X scroll adjustment should be negated in X flipped scenarioes */
 			}
 
-			if (orientation & ORIENTATION_FLIP_Y)
-			{
-				linedata_adv = -linedata_adv;			/* traverse line RAM backward in Y flipped scenarioes */
-				linedata_offs += bitmap->height - 1;	/* and get info for the first line from the bottom */
+			if (orientation & ORIENTATION_FLIP_Y) {
+				linedata_adv = -linedata_adv; /* traverse line RAM backward in Y flipped scenarioes */
+				linedata_offs += bitmap->height - 1; /* and get info for the first line from the bottom */
 			}
 
-			dst_wrapmask = ~0;	/* scanlines don't seem to wrap horizontally in normal orientation */
-			passes = 1;			/* draw scanline in a single pass */
-		}
-		else  /* orientaion with X and Y parameters switched */
-		{
-			line_start = dst_minx;			/* the first scanline starts at the minimum X clip location */
-			line_end   = dst_maxx;			/* the last scanline ends at the maximum X clip location */
-			scroll_corr = map_scrolly;		/* concentrate global Y scroll */
-			linedata_offs = map_scrollx;	/* determine where to get info for the first line */
+			dst_wrapmask = ~0; /* scanlines don't seem to wrap horizontally in normal orientation */
+			passes = 1; /* draw scanline in a single pass */
+		} else { /* orientaion with X and Y parameters switched */
+			line_start = dst_minx; /* the first scanline starts at the minimum X clip location */
+			line_end = dst_maxx; /* the last scanline ends at the maximum X clip location */
+			scroll_corr = map_scrolly; /* concentrate global Y scroll */
+			linedata_offs = map_scrollx; /* determine where to get info for the first line */
 
-			if (orientation & ORIENTATION_FLIP_Y)
-			{
-				scroll_corr = 0x100 - scroll_corr;	/* apply common vertical correction */
+			if (orientation & ORIENTATION_FLIP_Y) {
+				scroll_corr = 0x100 - scroll_corr; /* apply common vertical correction */
 
 				/* Y correction (ref: 1st and 5th boss) */
-				scroll_corr -= 2;	/* apply unique vertical correction */
+				scroll_corr -= 2; /* apply unique vertical correction */
 
 				/* X correction (ref: 1st boss, seems to undo non-rotated global X offset) */
-				linedata_offs -= 5;	/* apply unique horizontal correction */
+				linedata_offs -= 5; /* apply unique horizontal correction */
 			}
 
-			if (orientation & ORIENTATION_FLIP_X)
-			{
-				linedata_adv = -linedata_adv;		/* traverse line RAM backward in X flipped scenarioes */
-				linedata_offs += bitmap->width - 1;	/* and get info for the first line from the bottom */
+			if (orientation & ORIENTATION_FLIP_X) {
+				linedata_adv = -linedata_adv; /* traverse line RAM backward in X flipped scenarioes */
+				linedata_offs += bitmap->width - 1; /* and get info for the first line from the bottom */
 			}
 
-			if (src_clipmask)
-			{
+			if (src_clipmask) {
 				/* determine target wrap boundary and draw scanline in two passes if the source is clipped */
 				dst_wrapmask = dst_height - 1;
 				passes = 2;
-			}
-			else
-			{
+			} else {
 				/* otherwise disable target wraparound and draw scanline in a single pass */
 				dst_wrapmask = ~0;
 				passes = 1;
@@ -7627,35 +7091,34 @@ void K053250_draw(mame_bitmap *bitmap, const rectangle *cliprect, int chip, int 
 		}
 	}
 
-	linedata_offs *= 4;								/* each line info packet has four words(eight bytes) */
-	linedata_offs &= 0x7ff;							/* and it should wrap at the four-kilobyte boundary */
-	linedata_offs += line_start * linedata_adv;		/* pre-advance line info offset for the clipped region */
+	linedata_offs *= 4; /* each line info packet has four words(eight bytes) */
+	linedata_offs &= 0x7ff; /* and it should wrap at the four-kilobyte boundary */
+	linedata_offs += line_start * linedata_adv; /* pre-advance line info offset for the clipped region */
 
 	/* load physical palette base */
 	pal_base = Machine->remapped_colortable + (colorbase << 4) % Machine->drv->total_colors;
 
 	/* walk the target bitmap within the visible area vertically or horizontally, one line at a time */
-	for (line_pos=line_start; line_pos<=line_end; linedata_offs+=linedata_adv, line_pos++)
-	{
-		linedata_offs &= 0x7ff;						/* line info data wraps at the four-kilobyte boundary */
+	for (line_pos = line_start; line_pos <= line_end; linedata_offs += linedata_adv, line_pos++) {
+		linedata_offs &= 0x7ff; /* line info data wraps at the four-kilobyte boundary */
 
-		color  = line_ram[linedata_offs];			/* get scanline color code */
-		if (color == 0xffff) continue;				/* reject scanline if color code equals minus one */
+		color = line_ram[linedata_offs]; /* get scanline color code */
+		if (color == 0xffff) continue; /* reject scanline if color code equals minus one */
 
-		offset   = line_ram[linedata_offs+1];		/* get first pixel offset in ROM */
-		if (!(color & 0xff) && !offset) continue;	/* reject scanline if both color and pixel offset are zero */
+		offset = line_ram[linedata_offs + 1]; /* get first pixel offset in ROM */
+		if (!(color & 0xff) && !offset) continue; /* reject scanline if both color and pixel offset are zero */
 
 		/*
 		 * calculate physical palette location
 		 * there can be thirty-two color codes and each code represents sixteen pens
 		 */
-		pal_ptr = pal_base + ((color & 0x1f)<<4);
+		pal_ptr = pal_base + ((color & 0x1f) << 4);
 
 		/*
 		 * calculate physical pixel location
 		 * each offset unit represents two hundred and fifty six pixels and should wrap at ROM boundary for safty
 		 */
-		pix_ptr	= pix_base + (offset<<8) % rommask;
+		pix_ptr = pix_base + (offset << 8) % rommask;
 
 		/*
 		 * get scanline zoom factor
@@ -7663,23 +7126,22 @@ void K053250_draw(mame_bitmap *bitmap, const rectangle *cliprect, int chip, int 
 		 * and 0x80 halves the length. The zoom center is at the beginning of the
 		 * scanline therefore it is not necessary to adjust render start position
 		 */
-		zoom    = line_ram[linedata_offs+2];
+		zoom = line_ram[linedata_offs + 2];
 
-		scroll  = (short)line_ram[linedata_offs+3];	/* get signed local scroll value for the current scanline */
+		scroll = (short)line_ram[linedata_offs + 3]; /* get signed local scroll value for the current scanline */
 
 		/* scavenged from old code; improves Xexex' first level sky */
 		if (flags & K053250_WRAP500 && scroll >= 0x500) scroll -= 0x800;
 
-		scroll += scroll_corr;	/* apply final scroll correction */
-		scroll &= dst_wrapmask;	/* wraparound scroll value if necessary */
+		scroll += scroll_corr; /* apply final scroll correction */
+		scroll &= dst_wrapmask; /* wraparound scroll value if necessary */
 
 		/*
 		 * draw scanlines wrapped at virtual bitmap boundary in two passes
 		 * this should not impose too much overhead due to clipping performed by the render code
 		 */
 		i = passes;
-		do
-		{
+		do{
 			/*
 			 * Parameter descriptions:
 			 *
@@ -7702,65 +7164,86 @@ void K053250_draw(mame_bitmap *bitmap, const rectangle *cliprect, int chip, int 
 
 			/* shift scanline position one virtual screen upward to render the wrapped end if necessary */
 			scroll -= dst_height;
-		}
-		while (--i);
+		}while (--i);
 	}
 }
-
-
-
 
 /* K053252 CRT and interrupt control unit */
 static UINT16 K053252_regs[16];
 
-READ16_HANDLER( K053252_word_r )
+READ16_HANDLER(K053252_word_r)
 {
-	return(K053252_regs[offset]);
+	return K053252_regs[offset];
 }
 
-WRITE16_HANDLER( K053252_word_w )
+WRITE16_HANDLER(K053252_word_w)
 {
 	COMBINE_DATA(K053252_regs + offset);
 }
 
-WRITE32_HANDLER( K053252_long_w )
+WRITE32_HANDLER(K053252_long_w)
 {
 	offset <<= 1;
-	K053252_word_w(offset, data>>16, mem_mask>>16);
-	K053252_word_w(offset+1, data, mem_mask);
+	K053252_word_w(offset, data >> 16, mem_mask >> 16);
+	K053252_word_w(offset + 1, data, mem_mask);
 }
-
-
 
 /**
  * Debug handlers
  */
-READ16_HANDLER( K056832_word_r ) { return(K056832_regs[offset]); }		/* VACSET */
-READ16_HANDLER( K056832_b_word_r ) { return(K056832_regsb[offset]); }	/* VSCCS (board dependent) */
-READ16_HANDLER( K053246_reg_word_r ) { return(K053246_regs[offset*2]<<8|K053246_regs[offset*2+1]); }	/* OBJSET1 */
-READ16_HANDLER( K053247_reg_word_r ) { return(K053247_regs[offset]); }	/* OBJSET2 */
-READ16_HANDLER( K054338_word_r ) { return(k54338_regs[offset]); }		/* CLTC */
-READ16_HANDLER( K053251_lsb_r ) { return(K053251_ram[offset]); }		/* PCU1 */
-READ16_HANDLER( K053251_msb_r ) { return(K053251_ram[offset]<<8); }		/* PCU1 */
-READ16_HANDLER( K055555_word_r ) { return(k55555_regs[offset]<<8); }	/* PCU2 */
+READ16_HANDLER(K056832_word_r)
+{
+	return K056832_regs[offset];
+} /* VACSET */
+READ16_HANDLER(K056832_b_word_r)
+{
+	return K056832_regsb[offset];
+} /* VSCCS (board dependent) */
+READ16_HANDLER(K053246_reg_word_r)
+{
+	return K053246_regs[offset * 2] << 8 | K053246_regs[offset * 2 + 1];
+} /* OBJSET1 */
+READ16_HANDLER(K053247_reg_word_r)
+{
+	return K053247_regs[offset];
+} /* OBJSET2 */
+READ16_HANDLER(K054338_word_r)
+{
+	return k54338_regs[offset];
+} /* CLTC */
+READ16_HANDLER(K053251_lsb_r)
+{
+	return K053251_ram[offset];
+} /* PCU1 */
+READ16_HANDLER(K053251_msb_r)
+{
+	return K053251_ram[offset] << 8;
+} /* PCU1 */
+READ16_HANDLER(K055555_word_r)
+{
+	return k55555_regs[offset] << 8;
+} /* PCU2 */
 
-READ32_HANDLER( K056832_long_r )
+READ32_HANDLER(K056832_long_r)
 {
 	offset <<= 1;
-	return (K056832_word_r(offset+1, 0xffff) | K056832_word_r(offset, 0xffff)<<16);
+	return K056832_word_r(offset + 1, 0xffff) | K056832_word_r(offset, 0xffff) << 16;
 }
 
-READ32_HANDLER( K053247_reg_long_r )
+READ32_HANDLER(K053247_reg_long_r)
 {
 	offset <<= 1;
-	return (K053247_reg_word_r(offset+1, 0xffff) | K053247_reg_word_r(offset, 0xffff)<<16);
+	return K053247_reg_word_r(offset + 1, 0xffff) | K053247_reg_word_r(offset, 0xffff) << 16;
 }
 
-READ32_HANDLER( K055555_long_r )
+READ32_HANDLER(K055555_long_r)
 {
 	offset <<= 1;
-	return (K055555_word_r(offset+1, 0xffff) | K055555_word_r(offset, 0xffff)<<16);
+	return K055555_word_r(offset + 1, 0xffff) | K055555_word_r(offset, 0xffff) << 16;
 }
 
-READ16_HANDLER( K053244_reg_word_r ) { return(K053244_regs[0][offset*2]<<8|K053244_regs[0][offset*2+1]); }
+READ16_HANDLER(K053244_reg_word_r)
+{
+	return K053244_regs[0][offset * 2] << 8 | K053244_regs[0][offset * 2 + 1];
+}
 

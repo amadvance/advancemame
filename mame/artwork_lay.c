@@ -36,57 +36,49 @@
 #define LAY_MAX_DEPTH 24
 #define LAY_MAX_ITEMS 65536
 
-typedef struct
-{
+typedef struct {
 	double x0, y0, x1, y1;
 } lay_box;
 
-typedef struct
-{
+typedef struct {
 	double a, b, c, d, e, f;
 } lay_matrix;
 
-typedef struct
-{
+typedef struct {
 	char name[64];
 	char value[LAY_PARAM_LENGTH];
 } lay_param;
 
-typedef struct
-{
+typedef struct {
 	lay_param params[LAY_PARAM_COUNT];
 	int size;
 	int blend;
 } lay_env;
 
-typedef struct
-{
+typedef struct {
 	char name[256];
-	xml_data_node *node;
+	xml_data_node* node;
 } lay_def;
 
-typedef struct
-{
+typedef struct {
 	char name[512];
-	UINT32 *rgba;
+	UINT32* rgba;
 	int width, height;
 } lay_image;
 
-typedef struct
-{
+typedef struct {
 	int type, category, blend, legacy, front, screen, visible;
 	lay_matrix mat;
 	lay_box bounds;
 	float color[4];
 	char file[256], alphafile[256];
-	lay_image *img;
+	lay_image* img;
 	int px0, py0, width, height;
-	UINT32 *pixels;            /* pre-scaled canonical ARGB */
+	UINT32* pixels; /* pre-scaled canonical ARGB */
 } lay_item;
 
-typedef struct
-{
-	lay_item *items;
+typedef struct {
+	lay_item* items;
 	size_t count, capacity;
 	int screens, art, primary, valid;
 	char name[256];
@@ -96,11 +88,10 @@ typedef struct
 	int has_explicit_bounds;
 } lay_view;
 
-typedef struct
-{
+typedef struct {
 	artwork_package package;
 	lay_view scene;
-	lay_image **images;
+	lay_image** images;
 	size_t image_count, image_cap;
 	int active, external_overlay, backdrop, explicit_screen_only;
 	lay_matrix screen_transform;
@@ -110,18 +101,17 @@ typedef struct
 } lay_state;
 static lay_state L;
 
-typedef struct
-{
-	xml_data_node *root;
-	lay_def *elements;
+typedef struct {
+	xml_data_node* root;
+	lay_def* elements;
 	size_t elements_count;
-	lay_def *groups;
+	lay_def* groups;
 	size_t groups_count;
 	lay_env global;
 	int game_width, game_height;
 } lay_document;
 
-static int lay_equal(const char *a, const char *b)
+static int lay_equal(const char* a, const char* b)
 {
 	return a && b && !strcmp(a, b);
 }
@@ -146,7 +136,7 @@ static double lay_unit(double v)
 	return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
-static char *lay_copy(char *d, size_t cap, const char *s)
+static char* lay_copy(char* d, size_t cap, const char* s)
 {
 	size_t n;
 
@@ -160,12 +150,12 @@ static char *lay_copy(char *d, size_t cap, const char *s)
 	return d;
 }
 
-static const char *lay_raw(xml_data_node *n, const char *name)
+static const char* lay_raw(xml_data_node* n, const char* name)
 {
 	return xml_get_attribute_string(n, name, "");
 }
 
-static const char *lay_param_get(const lay_env *env, const char *name)
+static const char* lay_param_get(const lay_env* env, const char* name)
 {
 	int i;
 
@@ -175,7 +165,7 @@ static const char *lay_param_get(const lay_env *env, const char *name)
 	return NULL;
 }
 
-static void lay_param_set(lay_env *env, const char *name, const char *value)
+static void lay_param_set(lay_env* env, const char* name, const char* value)
 {
 	int i;
 
@@ -184,8 +174,7 @@ static void lay_param_set(lay_env *env, const char *name, const char *value)
 	for (i = env->size - 1; i >= 0; --i)
 		if (!strcmp(name, env->params[i].name))
 			break;
-	if (i < 0)
-	{
+	if (i < 0) {
 		if (env->size >= LAY_PARAM_COUNT)
 			return;
 		i = env->size++;
@@ -197,32 +186,27 @@ static void lay_param_set(lay_env *env, const char *name, const char *value)
 /**
  * Expand MAME ~parameter~ syntax, avoiding eval or allocation during parsing.
  */
-static void lay_expand(const lay_env *env, const char *src, char *dst, size_t size)
+static void lay_expand(const lay_env* env, const char* src, char* dst, size_t size)
 {
 	int passes;
 	char a[2048], b[2048];
 
 	lay_copy(a, sizeof(a), src);
-	for (passes = 0; passes < 5; ++passes)
-	{
-		const char *p = a;
+	for (passes = 0; passes < 5; ++passes) {
+		const char* p = a;
 		size_t used = 0;
 		int substitutions = 0;
-		while (*p && used + 1 < sizeof(b))
-		{
-			if (*p == '~')
-			{
-				const char *end = strchr(p + 1, '~');
-				if (end && end - p - 1 < 64)
-				{
+		while (*p && used + 1 < sizeof(b)) {
+			if (*p == '~') {
+				const char* end = strchr(p + 1, '~');
+				if (end && end - p - 1 < 64) {
 					char key[64];
-					const char *value;
+					const char* value;
 					size_t n = (size_t)(end - p - 1), z;
 					memcpy(key, p + 1, n);
 					key[n] = 0;
 					value = lay_param_get(env, key);
-					if (value)
-					{
+					if (value) {
 						z = strlen(value);
 						if (z > sizeof(b) - 1 - used)
 							z = sizeof(b) - 1 - used;
@@ -244,15 +228,15 @@ static void lay_expand(const lay_env *env, const char *src, char *dst, size_t si
 	lay_copy(dst, size, a);
 }
 
-static void lay_attr(xml_data_node *node, const char *key,
-	const lay_env *env, char *out, size_t cap)
+static void lay_attr(xml_data_node* node, const char* key,
+	const lay_env* env, char* out, size_t cap)
 {
 	lay_expand(env, lay_raw(node, key), out, cap);
 }
 
-static double lay_number_string(const char *str, double fallback)
+static double lay_number_string(const char* str, double fallback)
 {
-	char *end;
+	char* end;
 	double v;
 
 	if (!str || !*str)
@@ -261,7 +245,7 @@ static double lay_number_string(const char *str, double fallback)
 	return (*end || !isfinite(v)) ? fallback : v;
 }
 
-static double lay_num(xml_data_node *n, const char *key, const lay_env *env, double def)
+static double lay_num(xml_data_node* n, const char* key, const lay_env* env, double def)
 {
 	char tmp[2048];
 
@@ -269,16 +253,15 @@ static double lay_num(xml_data_node *n, const char *key, const lay_env *env, dou
 	return lay_number_string(tmp, def);
 }
 
-static long lay_int(xml_data_node *n, const char *key, const lay_env *env, long def)
+static long lay_int(xml_data_node* n, const char* key, const lay_env* env, long def)
 {
-	char tmp[2048], *end;
+	char tmp[2048], * end;
 	long v;
 
 	lay_attr(n, key, env, tmp, sizeof(tmp));
 	if (!tmp[0])
 		return def;
-	if (tmp[0] == '$')
-	{
+	if (tmp[0] == '$') {
 		v = strtol(tmp + 1, &end, 16);
 		return *end ? def : v;
 	}
@@ -286,7 +269,7 @@ static long lay_int(xml_data_node *n, const char *key, const lay_env *env, long 
 	return *end ? def : v;
 }
 
-static int lay_bool(xml_data_node *n, const char *key, const lay_env *env, int def)
+static int lay_bool(xml_data_node* n, const char* key, const lay_env* env, int def)
 {
 	char tmp[128];
 
@@ -296,9 +279,9 @@ static int lay_bool(xml_data_node *n, const char *key, const lay_env *env, int d
 	return !strcmp(tmp, "yes") || !strcmp(tmp, "true") || !strcmp(tmp, "1");
 }
 
-static xml_data_node *lay_child(xml_data_node *node, const char *name)
+static xml_data_node* lay_child(xml_data_node* node, const char* name)
 {
-	xml_data_node *ch;
+	xml_data_node* ch;
 
 	if (!node)
 		return NULL;
@@ -319,16 +302,14 @@ static lay_box lay_box_make(double x, double y, double w, double h)
 	return b;
 }
 
-static lay_box lay_bounds(xml_data_node *node, const lay_env *env, lay_box def)
+static lay_box lay_bounds(xml_data_node* node, const lay_env* env, lay_box def)
 {
-	xml_data_node *b = lay_child(node, "bounds");
+	xml_data_node* b = lay_child(node, "bounds");
 
-	if (b)
-	{
+	if (b) {
 		double x = lay_num(b, "x", env, 0), y = lay_num(b, "y", env, 0);
 		double w = lay_num(b, "width", env, 1), h = lay_num(b, "height", env, 1);
-		if (xml_get_attribute(b, "left"))
-		{
+		if (xml_get_attribute(b, "left")) {
 			double l = lay_num(b, "left", env, 0), t = lay_num(b, "top", env, 0);
 			double r = lay_num(b, "right", env, 1), bt = lay_num(b, "bottom", env, 1);
 			return lay_box_make(l, t, r - l, bt - t);
@@ -380,9 +361,9 @@ static lay_matrix lay_rect_mat(lay_box b)
 	return r;
 }
 
-static lay_matrix lay_orientation(xml_data_node *node, const lay_env *env)
+static lay_matrix lay_orientation(xml_data_node* node, const lay_env* env)
 {
-	xml_data_node *o = lay_child(node, "orientation");
+	xml_data_node* o = lay_child(node, "orientation");
 	lay_matrix mat = lay_identity();
 	int angle, swap, fx, fy;
 
@@ -392,48 +373,42 @@ static lay_matrix lay_orientation(xml_data_node *node, const lay_env *env)
 	swap = lay_bool(o, "swapxy", env, 0);
 	fx = lay_bool(o, "flipx", env, 0);
 	fy = lay_bool(o, "flipy", env, 0);
-	if (angle == 90)
-	{
+	if (angle == 90) {
 		lay_matrix m =
 		{
 			0, -1, 1, 1, 0, 0
 		};
 		mat = lay_mul(m, mat);
 	}
-	if (angle == 180)
-	{
+	if (angle == 180) {
 		lay_matrix m =
 		{
 			-1, 0, 1, 0, -1, 1
 		};
 		mat = lay_mul(m, mat);
 	}
-	if (angle == 270)
-	{
+	if (angle == 270) {
 		lay_matrix m =
 		{
 			0, 1, 0, -1, 0, 1
 		};
 		mat = lay_mul(m, mat);
 	}
-	if (swap)
-	{
+	if (swap) {
 		lay_matrix m =
 		{
 			0, 1, 0, 1, 0, 0
 		};
 		mat = lay_mul(m, mat);
 	}
-	if (fx)
-	{
+	if (fx) {
 		lay_matrix m =
 		{
 			-1, 0, 1, 0, 1, 0
 		};
 		mat = lay_mul(m, mat);
 	}
-	if (fy)
-	{
+	if (fy) {
 		lay_matrix m =
 		{
 			1, 0, 0, 0, -1, 1
@@ -443,7 +418,7 @@ static lay_matrix lay_orientation(xml_data_node *node, const lay_env *env)
 	return mat;
 }
 
-static void lay_point(lay_matrix m, double x, double y, double *ox, double *oy)
+static void lay_point(lay_matrix m, double x, double y, double* ox, double* oy)
 {
 	*ox = m.a * x + m.b * y + m.c;
 	*oy = m.d * x + m.e * y + m.f;
@@ -461,8 +436,7 @@ static lay_box lay_mat_box(lay_matrix m)
 	lay_point(m, 1, 1, &x[3], &y[3]);
 	b.x0 = b.x1 = x[0];
 	b.y0 = b.y1 = y[0];
-	for (i = 1; i < 4; i++)
-	{
+	for (i = 1; i < 4; i++) {
 		b.x0 = lay_min(b.x0, x[i]);
 		b.x1 = lay_max(b.x1, x[i]);
 		b.y0 = lay_min(b.y0, y[i]);
@@ -471,11 +445,11 @@ static lay_box lay_mat_box(lay_matrix m)
 	return b;
 }
 
-static void lay_color(xml_data_node *node, const lay_env *env, float out[4])
+static void lay_color(xml_data_node* node, const lay_env* env, float out[4])
 {
-	xml_data_node *c = lay_child(node, "color");
+	xml_data_node* c = lay_child(node, "color");
 	int i;
-	static const char *names[] =
+	static const char* names[] =
 	{
 		"red", "green", "blue", "alpha"
 	};
@@ -486,7 +460,7 @@ static void lay_color(xml_data_node *node, const lay_env *env, float out[4])
 		out[i] *= (float)lay_unit(lay_num(c, names[i], env, 1));
 }
 
-static int lay_enabled_component(xml_data_node *node, const lay_env *env, long state)
+static int lay_enabled_component(xml_data_node* node, const lay_env* env, long state)
 {
 	int have_state = xml_get_attribute(node, "state") != NULL;
 	int have_mask = xml_get_attribute(node, "statemask") != NULL;
@@ -500,7 +474,7 @@ static int lay_enabled_component(xml_data_node *node, const lay_env *env, long s
 	return !have_state || (unsigned long)state == s;
 }
 
-static void lay_set_param(xml_data_node *node, lay_env *env)
+static void lay_set_param(xml_data_node* node, lay_env* env)
 {
 	char key[64], value[LAY_PARAM_LENGTH];
 
@@ -516,7 +490,7 @@ static void lay_set_param(xml_data_node *node, lay_env *env)
 	lay_param_set(env, key, value);
 }
 
-static xml_data_node *lay_find(lay_def *list, size_t count, const char *name)
+static xml_data_node* lay_find(lay_def* list, size_t count, const char* name)
 {
 	size_t i;
 
@@ -526,10 +500,10 @@ static xml_data_node *lay_find(lay_def *list, size_t count, const char *name)
 	return NULL;
 }
 
-static int lay_register(lay_def **list, size_t *count, xml_data_node *node, const lay_env *env)
+static int lay_register(lay_def** list, size_t* count, xml_data_node* node, const lay_env* env)
 {
 	char name[256];
-	lay_def *items;
+	lay_def* items;
 
 	lay_attr(node, "name", env, name, sizeof(name));
 	if (!*name || lay_find(*list, *count, name))
@@ -546,15 +520,14 @@ static int lay_register(lay_def **list, size_t *count, xml_data_node *node, cons
 	return 1;
 }
 
-static int lay_push(lay_view *v, const lay_item *it)
+static int lay_push(lay_view* v, const lay_item* it)
 {
-	lay_item *newitems;
+	lay_item* newitems;
 	size_t next;
 
 	if (v->count >= LAY_MAX_ITEMS)
 		return 0;
-	if (v->count == v->capacity)
-	{
+	if (v->count == v->capacity) {
 		next = v->capacity ? v->capacity * 2 : 64;
 		if (next > LAY_MAX_ITEMS)
 			next = LAY_MAX_ITEMS;
@@ -568,7 +541,7 @@ static int lay_push(lay_view *v, const lay_item *it)
 	return 1;
 }
 
-static void lay_discard(lay_view *v)
+static void lay_discard(lay_view* v)
 {
 	size_t i;
 
@@ -578,33 +551,30 @@ static void lay_discard(lay_view *v)
 	memset(v, 0, sizeof(*v));
 }
 
-static lay_box lay_element_box(xml_data_node *def, const lay_env *env)
+static lay_box lay_element_box(xml_data_node* def, const lay_env* env)
 {
-	xml_data_node *ch;
+	xml_data_node* ch;
 	lay_box bounds = lay_box_make(0, 0, 1, 1);
 	int found = 0;
 
-	for (ch = def->child; ch; ch = ch->next)
-	{
+	for (ch = def->child; ch; ch = ch->next) {
 		lay_box b;
 		if (!lay_equal(ch->name, "image") && !lay_equal(ch->name, "rect") &&
 			!lay_equal(ch->name, "disk"))
 			continue;
 		b = lay_bounds(ch, env, lay_box_make(0, 0, 1, 1));
-		if (!found)
-		{
+		if (!found) {
 			bounds = b;
 			found = 1;
-		}
-		else
+		} else
 			bounds = lay_box_union(bounds, b);
 	}
 	return bounds;
 }
 
-static int lay_blend(xml_data_node *node, int inherited)
+static int lay_blend(xml_data_node* node, int inherited)
 {
-	const char *blend = lay_raw(node, "blend");
+	const char* blend = lay_raw(node, "blend");
 
 	if (lay_equal(blend, "multiply"))
 		return LAY_MULTIPLY;
@@ -617,10 +587,10 @@ static int lay_blend(xml_data_node *node, int inherited)
 	return inherited;
 }
 
-static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *node, lay_env *env, lay_matrix parent, int legacy, int depth)
+static int lay_emit_element(lay_document* doc, lay_view* view, xml_data_node* node, lay_env* env, lay_matrix parent, int legacy, int depth)
 {
 	char ref[256];
-	xml_data_node *def, *ch;
+	xml_data_node* def, * ch;
 	lay_box instance, defbox;
 	lay_matrix map, orient;
 	float color[4] =
@@ -638,8 +608,7 @@ static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *no
 	if (!*ref)
 		return 1;
 	def = lay_find(doc->elements, doc->elements_count, ref);
-	if (!def)
-	{
+	if (!def) {
 		printf("artwork: unknown element '%s'\n", ref);
 		return 1;
 	}
@@ -653,8 +622,7 @@ static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *no
 	defbox = lay_element_box(def, env);
 	if (defbox.x1 <= defbox.x0 || defbox.y1 <= defbox.y0)
 		return 1;
-	for (ch = def->child; ch; ch = ch->next)
-	{
+	for (ch = def->child; ch; ch = ch->next) {
 		lay_item item;
 		lay_box cb, norm;
 		int primitive;
@@ -683,8 +651,7 @@ static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *no
 		item.visible = 1;
 		memcpy(item.color, color, sizeof(color));
 		lay_color(ch, env, item.color);
-		if (primitive == LAY_IMAGE)
-		{
+		if (primitive == LAY_IMAGE) {
 			lay_attr(ch, "file", env, item.file, sizeof(item.file));
 			lay_attr(ch, "alphafile", env, item.alphafile, sizeof(item.alphafile));
 			if (!*item.file)
@@ -698,16 +665,16 @@ static int lay_emit_element(lay_document *doc, lay_view *view, xml_data_node *no
 	return 1;
 }
 
-static int lay_walk(lay_document *doc, lay_view *view, xml_data_node *parent, lay_env *env, lay_matrix matrix, int depth);
+static int lay_walk(lay_document* doc, lay_view* view, xml_data_node* parent, lay_env* env, lay_matrix matrix, int depth);
 
 /**
  * Groups can request a new bounding rectangle. Determine the natural extent by
  * expanding a temporary group with an identity transform, then mapping it.
  */
-static int lay_group(lay_document *doc, lay_view *view, xml_data_node *node, lay_env *env, lay_matrix parent, int depth)
+static int lay_group(lay_document* doc, lay_view* view, xml_data_node* node, lay_env* env, lay_matrix parent, int depth)
 {
 	char ref[256];
-	xml_data_node *def;
+	xml_data_node* def;
 	lay_env sub = *env;
 	lay_matrix m = parent;
 	lay_box bbox;
@@ -716,36 +683,30 @@ static int lay_group(lay_document *doc, lay_view *view, xml_data_node *node, lay
 
 	lay_attr(node, "ref", env, ref, sizeof(ref));
 	def = lay_find(doc->groups, doc->groups_count, ref);
-	if (!def)
-	{
+	if (!def) {
 		printf("artwork: unknown group '%s'\n", ref);
 		return 1;
 	}
-	if (depth >= LAY_MAX_DEPTH)
-	{
+	if (depth >= LAY_MAX_DEPTH) {
 		printf("artwork: recursive group '%s'\n", ref);
 		return 0;
 	}
-	if (has_bounds)
-	{
+	if (has_bounds) {
 		lay_box target = lay_bounds(node, env, lay_box_make(0, 0, 1, 1));
 		size_t i;
 		memset(&temporary, 0, sizeof(temporary));
-		if (!lay_walk(doc, &temporary, def, &sub, lay_identity(), depth + 1))
-		{
+		if (!lay_walk(doc, &temporary, def, &sub, lay_identity(), depth + 1)) {
 			lay_discard(&temporary);
 			return 0;
 		}
 		bbox = lay_box_make(0, 0, 1, 1);
-		if (temporary.count)
-		{
+		if (temporary.count) {
 			bbox = temporary.items[0].bounds;
 			for (i = 1; i < temporary.count; i++)
 				bbox = lay_box_union(bbox, temporary.items[i].bounds);
 		}
 		lay_discard(&temporary);
-		if (bbox.x1 > bbox.x0 && bbox.y1 > bbox.y0)
-		{
+		if (bbox.x1 > bbox.x0 && bbox.y1 > bbox.y0) {
 			lay_matrix norm =
 			{
 				1 / (bbox.x1 - bbox.x0), 0, -bbox.x0 / (bbox.x1 - bbox.x0),
@@ -753,8 +714,7 @@ static int lay_group(lay_document *doc, lay_view *view, xml_data_node *node, lay
 			};
 			m = lay_mul(parent, lay_mul(lay_rect_mat(target), lay_mul(lay_orientation(node, env), norm)));
 		}
-	}
-	else
+	} else
 		m = lay_mul(parent, lay_orientation(node, env));
 	{
 		size_t first = view->count, i;
@@ -769,8 +729,7 @@ static int lay_group(lay_document *doc, lay_view *view, xml_data_node *node, lay
 			return 0;
 		lay_color(def, env, tint);
 		lay_color(node, env, tint);
-		for (i = first; i < view->count; i++)
-		{
+		for (i = first; i < view->count; i++) {
 			int k;
 			for (k = 0; k < 4; k++)
 				view->items[i].color[k] *= tint[k];
@@ -779,38 +738,33 @@ static int lay_group(lay_document *doc, lay_view *view, xml_data_node *node, lay
 	}
 }
 
-static int lay_repeat(lay_document *doc, lay_view *view, xml_data_node *node, lay_env *env, lay_matrix mat, int depth)
+static int lay_repeat(lay_document* doc, lay_view* view, xml_data_node* node, lay_env* env, lay_matrix mat, int depth)
 {
 	long count = lay_int(node, "count", env, 0), i;
 	lay_env generators = *env;
-	xml_data_node *p;
+	xml_data_node* p;
 
-	if (count <= 0 || count > LAY_MAX_ITEMS)
-	{
+	if (count <= 0 || count > LAY_MAX_ITEMS) {
 		printf("artwork: invalid repeat count %ld\n", count);
 		return 0;
 	}
 	for (p = node->child; p; p = p->next)
 		if (lay_equal(p->name, "param") && xml_get_attribute(p, "start"))
 			lay_set_param(p, &generators);
-	for (i = 0; i < count; i++)
-	{
+	for (i = 0; i < count; i++) {
 		lay_env iteration = generators;
-		for (p = node->child; p; p = p->next)
-		{
+		for (p = node->child; p; p = p->next) {
 			if (lay_equal(p->name, "param") && xml_get_attribute(p, "start"))
 				continue;
-			if (lay_equal(p->name, "param"))
-			{
+			if (lay_equal(p->name, "param")) {
 				lay_set_param(p, &iteration);
 				continue;
 			}
 			if (!lay_walk(doc, view, p, &iteration, mat, depth + 1))
 				return 0;
 		}
-		for (p = node->child; p; p = p->next)
-		{
-			char key[64], text[LAY_PARAM_LENGTH], *end;
+		for (p = node->child; p; p = p->next) {
+			char key[64], text[LAY_PARAM_LENGTH], * end;
 			long long v, shift;
 			double d;
 			if (!lay_equal(p->name, "param") || !xml_get_attribute(p, "start"))
@@ -822,22 +776,18 @@ static int lay_repeat(lay_document *doc, lay_view *view, xml_data_node *node, la
 			d = strtod(text, &end);
 			d += lay_num(p, "increment", &generators, 0);
 			shift = lay_int(p, "lshift", &generators, 0) - lay_int(p, "rshift", &generators, 0);
-			if (shift)
-			{
+			if (shift) {
 				if (!isfinite(d) || fabs(d) > 9.0e15 || shift > 60 || shift < -60)
 					return 0;
 				v = (long long)d;
-				if (shift > 0)
-				{
+				if (shift > 0) {
 					if (v > (LLONG_MAX >> shift) || v < (LLONG_MIN >> shift))
 						return 0;
 					v *= ((long long)1 << shift);
-				}
-				else
+				} else
 					v /= ((long long)1 << (-shift));
 				snprintf(text, sizeof(text), "%lld", v);
-			}
-			else
+			} else
 				snprintf(text, sizeof(text), "%.15g", d);
 			lay_param_set(&generators, key, text);
 		}
@@ -845,9 +795,9 @@ static int lay_repeat(lay_document *doc, lay_view *view, xml_data_node *node, la
 	return 1;
 }
 
-static int lay_walk(lay_document *doc, lay_view *view, xml_data_node *parent, lay_env *env, lay_matrix matrix, int depth)
+static int lay_walk(lay_document* doc, lay_view* view, xml_data_node* parent, lay_env* env, lay_matrix matrix, int depth)
 {
-	xml_data_node *p, *first, *last;
+	xml_data_node* p, * first, * last;
 
 	if (depth >= LAY_MAX_DEPTH)
 		return 0;
@@ -855,48 +805,40 @@ static int lay_walk(lay_document *doc, lay_view *view, xml_data_node *parent, la
 	first = parent;
 	last = parent;
 	if (lay_equal(parent->name, "view") || lay_equal(parent->name, "group") ||
-		lay_equal(parent->name, "collection") || lay_equal(parent->name, "repeat"))
-	{
+		lay_equal(parent->name, "collection") || lay_equal(parent->name, "repeat")) {
 		first = parent->child;
 		last = NULL;
 	}
-	for (p = first; p && (!last || p == last); p = p->next)
-	{
+	for (p = first; p && (!last || p == last); p = p->next) {
 		lay_env sub;
 		lay_item item;
 		lay_box b;
-		if (lay_equal(p->name, "param"))
-		{
+		if (lay_equal(p->name, "param")) {
 			lay_set_param(p, env);
 			continue;
 		}
 		if (lay_equal(p->name, "bounds") || lay_equal(p->name, "color") ||
 			lay_equal(p->name, "orientation") || lay_equal(p->name, "script"))
 			continue;
-		if (lay_equal(p->name, "collection"))
-		{
-			if (lay_bool(p, "visible", env, 1))
-			{
+		if (lay_equal(p->name, "collection")) {
+			if (lay_bool(p, "visible", env, 1)) {
 				sub = *env;
 				if (!lay_walk(doc, view, p, &sub, matrix, depth + 1))
 					return 0;
 			}
 			continue;
 		}
-		if (lay_equal(p->name, "repeat"))
-		{
+		if (lay_equal(p->name, "repeat")) {
 			if (!lay_repeat(doc, view, p, env, matrix, depth + 1))
 				return 0;
 			continue;
 		}
-		if (lay_equal(p->name, "group"))
-		{
+		if (lay_equal(p->name, "group")) {
 			if (!lay_group(doc, view, p, env, matrix, depth + 1))
 				return 0;
 			continue;
 		}
-		if (lay_equal(p->name, "screen"))
-		{
+		if (lay_equal(p->name, "screen")) {
 			memset(&item, 0, sizeof(item));
 			item.type = LAY_SCREEN;
 			item.category = LAY_SCREEN;
@@ -914,8 +856,7 @@ static int lay_walk(lay_document *doc, lay_view *view, xml_data_node *parent, la
 		}
 		if (lay_equal(p->name, "element") || lay_equal(p->name, "backdrop") ||
 			lay_equal(p->name, "overlay") || lay_equal(p->name, "bezel") ||
-			lay_equal(p->name, "cpanel") || lay_equal(p->name, "marquee"))
-		{
+			lay_equal(p->name, "cpanel") || lay_equal(p->name, "marquee")) {
 			int legacy = 0;
 			if (lay_equal(p->name, "backdrop"))
 				legacy = LAY_BACKDROP;
@@ -937,22 +878,20 @@ static UINT32 lay_rgba(unsigned a, unsigned r, unsigned g, unsigned b)
 	return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
-static UINT32 *lay_read_png(const char *file, int *w, int *h)
+static UINT32* lay_read_png(const char* file, int* w, int* h)
 {
-	mame_file *f = artwork_package_open(&L.package, file);
+	mame_file* f = artwork_package_open(&L.package, file);
 	png_info info;
-	UINT32 *rgb = NULL;
+	UINT32* rgb = NULL;
 	size_t pixels, i;
 	int channels = 0;
 
-	if (!f)
-	{
+	if (!f) {
 		printf("artwork: %s: image '%s' not found\n", L.package.game, file);
 		return NULL;
 	}
 	memset(&info, 0, sizeof(info));
-	if (!png_read_file(f, &info))
-	{
+	if (!png_read_file(f, &info)) {
 		printf("artwork: %s: corrupt PNG '%s'\n", L.package.game, file);
 		mame_fclose(f);
 		return NULL;
@@ -962,8 +901,7 @@ static UINT32 *lay_read_png(const char *file, int *w, int *h)
 		(info.color_type != 0 && info.color_type != 2 &&
 		info.color_type != 3 && info.color_type != 6) ||
 		info.width == 0 || info.height == 0 || info.width > INT_MAX || info.height > INT_MAX ||
-		(size_t)info.width > SIZE_MAX / (size_t)info.height / sizeof(UINT32))
-	{
+		(size_t)info.width > SIZE_MAX / (size_t)info.height / sizeof(UINT32)) {
 		printf("artwork: %s: unsupported PNG '%s'\n", L.package.game, file);
 		goto done;
 	}
@@ -974,15 +912,12 @@ static UINT32 *lay_read_png(const char *file, int *w, int *h)
 	if (!rgb)
 		goto done;
 	channels = (info.color_type == 6) ? 4 : (info.color_type == 2) ? 3 : 1;
-	for (i = 0; i < pixels; i++)
-	{
-		const UINT8 *p = info.image + i * channels;
+	for (i = 0; i < pixels; i++) {
+		const UINT8* p = info.image + i * channels;
 		unsigned a = 255, r = 0, g = 0, b = 0;
-		if (info.color_type == 3)
-		{
+		if (info.color_type == 3) {
 			unsigned idx = p[0];
-			if (idx >= info.num_palette || !info.palette)
-			{
+			if (idx >= info.num_palette || !info.palette) {
 				free(rgb);
 				rgb = NULL;
 				break;
@@ -992,13 +927,9 @@ static UINT32 *lay_read_png(const char *file, int *w, int *h)
 			b = info.palette[idx * 3 + 2];
 			if (idx < info.num_trans && info.trans)
 				a = info.trans[idx];
-		}
-		else if (info.color_type == 0)
-		{
+		} else if (info.color_type == 0) {
 			r = g = b = p[0];
-		}
-		else
-		{
+		} else {
 			r = p[0];
 			g = p[1];
 			b = p[2];
@@ -1007,8 +938,7 @@ static UINT32 *lay_read_png(const char *file, int *w, int *h)
 		}
 		rgb[i] = lay_rgba(a, r, g, b);
 	}
-	if (rgb)
-	{
+	if (rgb) {
 		*w = (int)info.width;
 		*h = (int)info.height;
 	}
@@ -1019,38 +949,34 @@ done:
 	return rgb;
 }
 
-static UINT32 *lay_read_jpeg(const char *file, int *w, int *h)
+static UINT32* lay_read_jpeg(const char* file, int* w, int* h)
 {
-	mame_file *f = artwork_package_open(&L.package, file);
-	UINT32 *rgba = NULL;
-	UINT8 *data = NULL;
-	UINT8 *p;
+	mame_file* f = artwork_package_open(&L.package, file);
+	UINT32* rgba = NULL;
+	UINT8* data = NULL;
+	UINT8* p;
 	UINT64 length;
 	int color, width, height;
 	size_t pixels, i;
 
-	if (!f)
-	{
+	if (!f) {
 		printf("artwork: %s: image '%s' not found\n", L.package.game, file);
 		return NULL;
 	}
 	length = mame_fsize(f);
-	if (!length || length > INT_MAX)
-	{
+	if (!length || length > INT_MAX) {
 		mame_fclose(f);
 		return NULL;
 	}
 	data = (UINT8*)malloc((size_t)length);
-	if (!data)
-	{
+	if (!data) {
 		mame_fclose(f);
 		return NULL;
 	}
 	if (mame_fread(f, data, (UINT32)length) != (UINT32)length)
 		goto done;
 	njInit();
-	if (njDecode(data, (int)length) != NJ_OK)
-	{
+	if (njDecode(data, (int)length) != NJ_OK) {
 		printf("artwork: %s: unsupported/corrupt JPEG '%s'\n", L.package.game, file);
 		njDone();
 		goto done;
@@ -1059,18 +985,15 @@ static UINT32 *lay_read_jpeg(const char *file, int *w, int *h)
 	height = njGetHeight();
 	color = njIsColor();
 	if (width <= 0 || height <= 0 || (size_t)width > SIZE_MAX / (size_t)height / 4 ||
-		(size_t)njGetImageSize() < (size_t)width * height * (color ? 3 : 1))
-	{
+		(size_t)njGetImageSize() < (size_t)width * height * (color ? 3 : 1)) {
 		njDone();
 		goto done;
 	}
 	pixels = (size_t)width * height;
 	rgba = (UINT32*)malloc(pixels * sizeof(UINT32));
-	if (rgba)
-	{
+	if (rgba) {
 		p = njGetImage();
-		for (i = 0; i < pixels; i++)
-		{
+		for (i = 0; i < pixels; i++) {
 			if (color)
 				rgba[i] = lay_rgba(255, p[3 * i], p[3 * i + 1], p[3 * i + 2]);
 			else
@@ -1086,14 +1009,13 @@ done:
 	return rgba;
 }
 
-static UINT32 *lay_decode(const char *name, int *w, int *h)
+static UINT32* lay_decode(const char* name, int* w, int* h)
 {
-	mame_file *f = artwork_package_open(&L.package, name);
+	mame_file* f = artwork_package_open(&L.package, name);
 	UINT8 sig[8];
 	UINT32 n = 0;
 
-	if (f)
-	{
+	if (f) {
 		n = mame_fread(f, sig, sizeof(sig));
 		mame_fclose(f);
 	}
@@ -1105,12 +1027,12 @@ static UINT32 *lay_decode(const char *name, int *w, int *h)
 	return NULL;
 }
 
-static lay_image *lay_image_get(const char *file, const char *alpha)
+static lay_image* lay_image_get(const char* file, const char* alpha)
 {
 	size_t k, pixels;
-	lay_image *img, **newimages;
+	lay_image* img, ** newimages;
 	int width = 0, height = 0, aw = 0, ah = 0;
-	UINT32 *rgba, *mask = NULL;
+	UINT32* rgba, * mask = NULL;
 	char key[512];
 
 	if (snprintf(key, sizeof(key), "%s|%s", file, alpha) >= (int)sizeof(key))
@@ -1121,19 +1043,16 @@ static lay_image *lay_image_get(const char *file, const char *alpha)
 	rgba = lay_decode(file, &width, &height);
 	if (!rgba)
 		return NULL;
-	if (*alpha)
-	{
+	if (*alpha) {
 		mask = lay_read_png(alpha, &aw, &ah);
-		if (!mask || aw != width || ah != height)
-		{
+		if (!mask || aw != width || ah != height) {
 			printf("artwork: %s: alphafile '%s' does not match '%s'\n", L.package.game, alpha, file);
 			free(mask);
 			free(rgba);
 			return NULL;
 		}
 		pixels = (size_t)width * height;
-		for (k = 0; k < pixels; k++)
-		{
+		for (k = 0; k < pixels; k++) {
 			UINT32 v = mask[k];
 			unsigned r = (v >> 16) & 255, g = (v >> 8) & 255, b = v & 255;
 			unsigned brightness = (299 * r + 587 * g + 114 * b + 500) / 1000;
@@ -1142,8 +1061,7 @@ static lay_image *lay_image_get(const char *file, const char *alpha)
 		free(mask);
 	}
 	img = (lay_image*)calloc(1, sizeof(*img));
-	if (!img)
-	{
+	if (!img) {
 		free(rgba);
 		return NULL;
 	}
@@ -1151,12 +1069,10 @@ static lay_image *lay_image_get(const char *file, const char *alpha)
 	img->rgba = rgba;
 	img->width = width;
 	img->height = height;
-	if (L.image_count == L.image_cap)
-	{
+	if (L.image_count == L.image_cap) {
 		size_t cap = L.image_cap ? L.image_cap * 2 : 16;
 		newimages = (lay_image**)realloc(L.images, cap * sizeof(*newimages));
-		if (!newimages)
-		{
+		if (!newimages) {
 			free(img->rgba);
 			free(img);
 			return NULL;
@@ -1168,8 +1084,8 @@ static lay_image *lay_image_get(const char *file, const char *alpha)
 	return img;
 }
 
-static int lay_items_for_view(lay_document *doc, xml_data_node *view,
-	lay_view *out)
+static int lay_items_for_view(lay_document* doc, xml_data_node* view,
+	lay_view* out)
 {
 	size_t i;
 	lay_env env = doc->global;
@@ -1180,24 +1096,20 @@ static int lay_items_for_view(lay_document *doc, xml_data_node *view,
 	out->has_explicit_bounds = lay_child(view, "bounds") != NULL;
 	if (out->has_explicit_bounds)
 		out->explicit_bounds = lay_bounds(view, &env, lay_box_make(0, 0, 1, 1));
-	if (!lay_walk(doc, out, view, &env, lay_identity(), 0))
-	{
+	if (!lay_walk(doc, out, view, &env, lay_identity(), 0)) {
 		lay_discard(out);
 		return 0;
 	}
 	out->primary = -1;
-	for (i = 0; i < out->count; i++)
-	{
-		if (out->items[i].type == LAY_SCREEN && out->items[i].screen == 0)
-		{
+	for (i = 0; i < out->count; i++) {
+		if (out->items[i].type == LAY_SCREEN && out->items[i].screen == 0) {
 			out->primary = (int)i;
 			break;
 		}
 	}
 	if (out->primary < 0)
 		for (i = 0; i < out->count; i++)
-			if (out->items[i].type == LAY_SCREEN)
-			{
+			if (out->items[i].type == LAY_SCREEN) {
 				out->primary = (int)i;
 				break;
 			}
@@ -1210,7 +1122,7 @@ static int lay_items_for_view(lay_document *doc, xml_data_node *view,
 	return 1;
 }
 
-static int lay_rank(const lay_view *v)
+static int lay_rank(const lay_view* v)
 {
 	if (!v->valid)
 		return 99;
@@ -1219,69 +1131,58 @@ static int lay_rank(const lay_view *v)
 	return v->art ? 2 : 3;
 }
 
-static int lay_select(lay_document *doc, const char *request)
+static int lay_select(lay_document* doc, const char* request)
 {
-	xml_data_node *root = lay_child(doc->root, "mamelayout"), *v;
+	xml_data_node* root = lay_child(doc->root, "mamelayout"), * v;
 	lay_view chosen;
 	int best = 99, exact = 0;
 	int named = request && *request && strcmp(request, "auto") && strcmp(request, "none");
 
 	memset(&chosen, 0, sizeof(chosen));
-	for (v = root->child; v; v = v->next)
-	{
+	for (v = root->child; v; v = v->next) {
 		lay_view candidate;
 		int rank;
 		if (!lay_equal(v->name, "view"))
 			continue;
-		if (!lay_items_for_view(doc, v, &candidate))
-		{
+		if (!lay_items_for_view(doc, v, &candidate)) {
 			lay_discard(&chosen);
 			return 0;
 		}
 		rank = lay_rank(&candidate);
-		if (named && !strcmp(request, candidate.name) && rank < 99)
-		{
+		if (named && !strcmp(request, candidate.name) && rank < 99) {
 			lay_discard(&chosen);
 			chosen = candidate;
 			exact = 1;
 			break;
 		}
-		if (!named && rank < best)
-		{
+		if (!named && rank < best) {
 			lay_discard(&chosen);
 			chosen = candidate;
 			best = rank;
-		}
-		else
+		} else
 			lay_discard(&candidate);
 	}
-	if (named && !exact)
-	{
+	if (named && !exact) {
 		printf("artwork: %s: view '%s' unavailable, using auto\n", L.package.game, request);
-		for (v = root->child; v; v = v->next)
-		{
+		for (v = root->child; v; v = v->next) {
 			lay_view candidate;
 			int rank;
 			if (!lay_equal(v->name, "view"))
 				continue;
-			if (!lay_items_for_view(doc, v, &candidate))
-			{
+			if (!lay_items_for_view(doc, v, &candidate)) {
 				lay_discard(&chosen);
 				return 0;
 			}
 			rank = lay_rank(&candidate);
-			if (rank < best)
-			{
+			if (rank < best) {
 				lay_discard(&chosen);
 				chosen = candidate;
 				best = rank;
-			}
-			else
+			} else
 				lay_discard(&candidate);
 		}
 	}
-	if (!chosen.valid)
-	{
+	if (!chosen.valid) {
 		lay_discard(&chosen);
 		printf("artwork: %s: no usable view\n", L.package.game);
 		return 0;
@@ -1296,22 +1197,19 @@ static int lay_select(lay_document *doc, const char *request)
 
 static void lay_normalise(void)
 {
-	lay_view *v = &L.scene;
+	lay_view* v = &L.scene;
 	lay_box s = v->screenbox;
 	double w = s.x1 - s.x0, h = s.y1 - s.y0;
 	size_t i;
 
-	if (v->has_explicit_bounds)
-	{
+	if (v->has_explicit_bounds) {
 		lay_box b = v->explicit_bounds;
 		v->extents = lay_box_make((b.x0 - s.x0) / w, (b.y0 - s.y0) / h,
 				(b.x1 - b.x0) / w, (b.y1 - b.y0) / h);
-	}
-	else
+	} else
 		v->extents = lay_box_make(0, 0, 1, 1);
-	for (i = 0; i < v->count; i++)
-	{
-		lay_item *it = &v->items[i];
+	for (i = 0; i < v->count; i++) {
+		lay_item* it = &v->items[i];
 		it->front = ((int)i > v->primary);
 		lay_matrix normalise = { 1 / w, 0, -s.x0 / w, 0, 1 / h, -s.y0 / h };
 		/* Derive both values from the local transform before publishing it. */
@@ -1331,26 +1229,23 @@ static void lay_normalise(void)
  */
 static void lay_native_orientation(int orientation)
 {
-	lay_view *v = &L.scene;
+	lay_view* v = &L.scene;
 	lay_matrix upright = lay_identity(), native;
 	double det;
 	size_t i;
 
 	if (!orientation)
 		return;
-	if (orientation & ORIENTATION_SWAP_XY)
-	{
+	if (orientation & ORIENTATION_SWAP_XY) {
 		upright.a = upright.e = 0;
 		upright.b = upright.d = 1;
 	}
-	if (orientation & ORIENTATION_FLIP_X)
-	{
+	if (orientation & ORIENTATION_FLIP_X) {
 		upright.a = -upright.a;
 		upright.b = -upright.b;
 		upright.c = 1;
 	}
-	if (orientation & ORIENTATION_FLIP_Y)
-	{
+	if (orientation & ORIENTATION_FLIP_Y) {
 		upright.d = -upright.d;
 		upright.e = -upright.e;
 		upright.f = 1;
@@ -1366,9 +1261,8 @@ static void lay_native_orientation(int orientation)
 		v->extents = lay_mat_box(lay_mul(native, lay_rect_mat(v->extents)));
 	else
 		v->extents = lay_box_make(0, 0, 1, 1);
-	for (i = 0; i < v->count; ++i)
-	{
-		lay_item *it = &v->items[i];
+	for (i = 0; i < v->count; ++i) {
+		lay_item* it = &v->items[i];
 		it->mat = lay_mul(native, it->mat);
 		if (it->type == LAY_SCREEN)
 			it->mat = lay_mul(it->mat, upright);
@@ -1383,7 +1277,7 @@ static void lay_native_orientation(int orientation)
  * bezel (opaque areas, or transparent cutout surrounded by a bezel frame) or
  * as an overlay (uniformly translucent color filter across the screen).
  */
-static int lay_front_opaque(const lay_item *it)
+static int lay_front_opaque(const lay_item* it)
 {
 	lay_box b = it->bounds;
 	int i, j;
@@ -1393,15 +1287,13 @@ static int lay_front_opaque(const lay_item *it)
 
 	if (b.x1 <= 0 || b.y1 <= 0 || b.x0 >= 1 || b.y0 >= 1)
 		return 1;
-	if (it->type == LAY_RECT || it->type == LAY_DISK)
-	{
+	if (it->type == LAY_RECT || it->type == LAY_DISK) {
 		return it->color[3] >= 0.999f;
 	}
 	if (!it->img)
 		return 0;
 	for (j = 0; j < 32; j++)
-		for (i = 0; i < 32; i++)
-		{
+		for (i = 0; i < 32; i++) {
 			double x = lay_max(0, b.x0) + (lay_min(1, b.x1) - lay_max(0, b.x0)) * ((i + 0.5) / 32.0);
 			double y = lay_max(0, b.y0) + (lay_min(1, b.y1) - lay_max(0, b.y0)) * ((j + 0.5) / 32.0);
 			double det = it->mat.a * it->mat.e - it->mat.b * it->mat.d;
@@ -1427,12 +1319,10 @@ static int lay_front_opaque(const lay_item *it)
 		}
 	if (has_opaque)
 		return 1;
-	if (has_trans)
-	{
+	if (has_trans) {
 		if (b.x0 < 0 || b.x1 > 1 || b.y0 < 0 || b.y1 > 1)
 			return 1;
-		else
-		{
+		else {
 			static const int sample_coords[8][2] =
 			{
 				{
@@ -1456,8 +1346,7 @@ static int lay_front_opaque(const lay_item *it)
 			};
 			int k;
 			int w = it->img->width, h = it->img->height;
-			for (k = 0; k < 8; k++)
-			{
+			for (k = 0; k < 8; k++) {
 				int px = sample_coords[k][0] == 0 ? 0 : sample_coords[k][0] == 1 ? w - 1 : w / 2;
 				int py = sample_coords[k][1] == 0 ? 0 : sample_coords[k][1] == 1 ? h - 1 : h / 2;
 				if (((it->img->rgba[(size_t)py * w + px] >> 24) & 255) * it->color[3] >= 250.0)
@@ -1491,7 +1380,7 @@ static int lay_front_opaque(const lay_item *it)
  * If this function returns 0, the element does not alter the game screen background
  * and is ignored (dropped from display) in lay_finalize.
  */
-static int lay_backdrop_affects_screen(const lay_item *it)
+static int lay_backdrop_affects_screen(const lay_item* it)
 {
 	lay_box b = it->bounds;
 	int i, j;
@@ -1507,10 +1396,8 @@ static int lay_backdrop_affects_screen(const lay_item *it)
 	if (!it->img)
 		return 0;
 
-	for (j = 0; j < 32; ++j)
-	{
-		for (i = 0; i < 32; ++i)
-		{
+	for (j = 0; j < 32; ++j) {
+		for (i = 0; i < 32; ++i) {
 			double x = lay_max(0, b.x0) + (lay_min(1, b.x1) - lay_max(0, b.x0)) * ((i + 0.5) / 32.0);
 			double y = lay_max(0, b.y0) + (lay_min(1, b.y1) - lay_max(0, b.y0)) * ((j + 0.5) / 32.0);
 			double det = it->mat.a * it->mat.e - it->mat.b * it->mat.d;
@@ -1531,8 +1418,7 @@ static int lay_backdrop_affects_screen(const lay_item *it)
 			iy = (int)(v * it->img->height);
 			px = it->img->rgba[(size_t)iy * it->img->width + ix];
 			alpha = ((px >> 24) & 255) * it->color[3];
-			if (alpha > 10.0f)
-			{
+			if (alpha > 10.0f) {
 				float r = ((px >> 16) & 255) * it->color[0];
 				float g = ((px >> 8) & 255) * it->color[1];
 				float b_comp = (px & 255) * it->color[2];
@@ -1546,22 +1432,19 @@ static int lay_backdrop_affects_screen(const lay_item *it)
 
 static int lay_finalize(int mask)
 {
-	lay_view *v = &L.scene;
+	lay_view* v = &L.scene;
 	size_t read, write = 0;
 
-	for (read = 0; read < v->count; read++)
-	{
+	for (read = 0; read < v->count; read++) {
 		lay_item item = v->items[read];
 		if (item.type == LAY_SCREEN)
 			continue;
-		if (item.type == LAY_IMAGE)
-		{
+		if (item.type == LAY_IMAGE) {
 			item.img = lay_image_get(item.file, item.alphafile);
 			if (!item.img)
 				continue;
 		}
-		if (!item.legacy)
-		{
+		if (!item.legacy) {
 			if (!item.front || item.blend == LAY_ADD)
 				item.category = LAY_BACKDROP;
 			else if (item.blend == LAY_MULTIPLY)
@@ -1602,8 +1485,7 @@ void artwork_lay_close(void)
 	size_t i;
 
 	lay_discard(&L.scene);
-	for (i = 0; i < L.image_count; i++)
-	{
+	for (i = 0; i < L.image_count; i++) {
 		free(L.images[i]->rgba);
 		free(L.images[i]);
 	}
@@ -1611,14 +1493,14 @@ void artwork_lay_close(void)
 	memset(&L, 0, sizeof(L));
 }
 
-void artwork_lay_open(const game_driver *driver, const char *view,
+void artwork_lay_open(const game_driver* driver, const char* view,
 	int game_width, int game_height, int mask)
 {
 	lay_document doc;
 	xml_parse_error error;
 	xml_parse_options opts;
-	mame_file *f;
-	xml_data_node *top, *p;
+	mame_file* f;
+	xml_data_node* top, * p;
 	int status;
 	char tmp[LAY_PARAM_LENGTH];
 
@@ -1626,15 +1508,13 @@ void artwork_lay_open(const game_driver *driver, const char *view,
 	if (view && !strcmp(view, "none"))
 		return;
 	status = artwork_package_find(driver, &L.package);
-	if (status <= 0)
-	{
+	if (status <= 0) {
 		if (status < 0)
 			printf("artwork: unable to locate artwork package\n");
 		return;
 	}
 	f = artwork_package_open(&L.package, "default.lay");
-	if (!f)
-	{
+	if (!f) {
 		printf("artwork: %s: missing/unreadable default.lay\n", L.package.game);
 		return;
 	}
@@ -1644,20 +1524,17 @@ void artwork_lay_open(const game_driver *driver, const char *view,
 	opts.error = &error;
 	doc.root = xml_file_read(f, &opts);
 	mame_fclose(f);
-	if (!doc.root)
-	{
+	if (!doc.root) {
 		printf("artwork: %s: default.lay: %s at %d:%d\n", L.package.game,
 			error.error_message ? error.error_message : "invalid XML", error.error_line, error.error_column);
 		return;
 	}
 	top = lay_child(doc.root, "mamelayout");
-	if (!top)
-	{
+	if (!top) {
 		printf("artwork: %s: missing mamelayout element\n", L.package.game);
 		goto cleanup;
 	}
-	if (xml_get_attribute_int(top, "version", 0) != 2)
-	{
+	if (xml_get_attribute_int(top, "version", 0) != 2) {
 		printf("artwork: %s: warning: layout version %d != 2\n", L.package.game, xml_get_attribute_int(top, "version", 0));
 	}
 	doc.game_width = game_width;
@@ -1673,8 +1550,7 @@ void artwork_lay_open(const game_driver *driver, const char *view,
 	snprintf(tmp, sizeof(tmp), "%d", game_height);
 	lay_param_set(&doc.global, "scr0physicalyaspect", tmp);
 	lay_param_set(&doc.global, "scr0nativeyaspect", tmp);
-	for (p = top->child; p; p = p->next)
-	{
+	for (p = top->child; p; p = p->next) {
 		if (lay_equal(p->name, "param"))
 			lay_set_param(p, &doc.global);
 		if (lay_equal(p->name, "element") && xml_get_attribute(p, "name"))
@@ -1750,7 +1626,7 @@ void artwork_lay_screen_matrix(double m[6])
 	m[5] = L.screen_transform.f;
 }
 
-void artwork_lay_extents(artwork_lay_range *out)
+void artwork_lay_extents(artwork_lay_range* out)
 {
 	out->left = out->top = 0;
 	out->right = out->bottom = 1;
@@ -1767,12 +1643,11 @@ void artwork_lay_extents(artwork_lay_range *out)
  * transparent artwork.  Area average is used for downscaling and bilinear for
  * upscaling, matching the legacy artwork scaler's choice of filter.
  */
-static UINT32 lay_filter_image(const lay_image *img, double u, double v, double footprint_u, double footprint_v)
+static UINT32 lay_filter_image(const lay_image* img, double u, double v, double footprint_u, double footprint_v)
 {
 	double x = u * img->width - 0.5, y = v * img->height - 0.5;
 
-	if (footprint_u > 1.001 / img->width || footprint_v > 1.001 / img->height)
-	{
+	if (footprint_u > 1.001 / img->width || footprint_v > 1.001 / img->height) {
 		double x0 = u * img->width - footprint_u * img->width / 2;
 		double y0 = v * img->height - footprint_v * img->height / 2;
 		double x1 = u * img->width + footprint_u * img->width / 2;
@@ -1780,13 +1655,11 @@ static UINT32 lay_filter_image(const lay_image *img, double u, double v, double 
 		int ix0 = (int)floor(x0), ix1 = (int)ceil(x1), iy0 = (int)floor(y0), iy1 = (int)ceil(y1);
 		int ix, iy;
 		double s = 0, rd = 0, gd = 0, bd = 0, ad = 0;
-		for (iy = iy0; iy < iy1; iy++)
-		{
+		for (iy = iy0; iy < iy1; iy++) {
 			double wy = lay_min(y1, iy + 1) - lay_max(y0, iy);
 			if (wy <= 0)
 				continue;
-			for (ix = ix0; ix < ix1; ix++)
-			{
+			for (ix = ix0; ix < ix1; ix++) {
 				double wx = lay_min(x1, ix + 1) - lay_max(x0, ix), wgt, alpha;
 				UINT32 c;
 				int px, py;
@@ -1807,17 +1680,14 @@ static UINT32 lay_filter_image(const lay_image *img, double u, double v, double 
 		if (s <= 0 || ad <= 0)
 			return 0;
 		return lay_rgba(lay_clamp((int)(255 * ad / s + 0.5)),
-			       lay_clamp((int)(rd / ad + 0.5)),
-			       lay_clamp((int)(gd / ad + 0.5)),
-			       lay_clamp((int)(bd / ad + 0.5)));
-	}
-	else
-	{
+				lay_clamp((int)(rd / ad + 0.5)),
+				lay_clamp((int)(gd / ad + 0.5)),
+				lay_clamp((int)(bd / ad + 0.5)));
+	} else {
 		int x0 = (int)floor(x), y0 = (int)floor(y), i, j;
 		double ax = x - x0, ay = y - y0, rd = 0, gd = 0, bd = 0, ad = 0;
 		for (j = 0; j < 2; j++)
-			for (i = 0; i < 2; i++)
-			{
+			for (i = 0; i < 2; i++) {
 				int px = x0 + i, py = y0 + j;
 				double wgt = (i ? ax : 1 - ax) * (j ? ay : 1 - ay);
 				UINT32 c;
@@ -1834,13 +1704,13 @@ static UINT32 lay_filter_image(const lay_image *img, double u, double v, double 
 		if (ad <= 0)
 			return 0;
 		return lay_rgba(lay_clamp((int)(255 * ad + 0.5)),
-			       lay_clamp((int)(rd / ad + 0.5)),
-			       lay_clamp((int)(gd / ad + 0.5)),
-			       lay_clamp((int)(bd / ad + 0.5)));
+				lay_clamp((int)(rd / ad + 0.5)),
+				lay_clamp((int)(gd / ad + 0.5)),
+				lay_clamp((int)(bd / ad + 0.5)));
 	}
 }
 
-int artwork_lay_prepare(int width, int height, const rectangle *game)
+int artwork_lay_prepare(int width, int height, const rectangle* game)
 {
 	size_t i;
 
@@ -1849,9 +1719,8 @@ int artwork_lay_prepare(int width, int height, const rectangle *game)
 	L.display_width = width;
 	L.display_height = height;
 	L.game_rect = *game;
-	for (i = 0; i < L.scene.count; i++)
-	{
-		lay_item *it = &L.scene.items[i];
+	for (i = 0; i < L.scene.count; i++) {
+		lay_item* it = &L.scene.items[i];
 		double gw = (double)(game->max_x - game->min_x + 1);
 		double gh = (double)(game->max_y - game->min_y + 1);
 		lay_matrix m = it->mat;
@@ -1877,25 +1746,21 @@ int artwork_lay_prepare(int width, int height, const rectangle *game)
 			continue;
 		it->width = (int)(lay_min(width, ceil(b.x1)) - it->px0);
 		it->height = (int)(lay_min(height, ceil(b.y1)) - it->py0);
-		if (it->width <= 0 || it->height <= 0)
-		{
+		if (it->width <= 0 || it->height <= 0) {
 			it->width = it->height = 0;
 			continue;
 		}
-		if ((size_t)it->width > SIZE_MAX / (size_t)it->height / 4)
-		{
+		if ((size_t)it->width > SIZE_MAX / (size_t)it->height / 4) {
 			printf("artwork: image dimensions overflow\n");
 			return 0;
 		}
 		it->pixels = (UINT32*)malloc((size_t)it->width * it->height * sizeof(UINT32));
-		if (!it->pixels)
-		{
+		if (!it->pixels) {
 			printf("artwork: out of memory preparing image\n");
 			return 0;
 		}
 		det = m.a * m.e - m.b * m.d;
-		if (fabs(det) < 1e-15)
-		{
+		if (fabs(det) < 1e-15) {
 			memset(it->pixels, 0, (size_t)it->width * it->height * 4);
 			continue;
 		}
@@ -1906,20 +1771,17 @@ int artwork_lay_prepare(int width, int height, const rectangle *game)
 		fu = fabs(inv_a) + fabs(inv_b);
 		fv = fabs(inv_d) + fabs(inv_e);
 		for (y = 0; y < it->height; y++)
-			for (x = 0; x < it->width; x++)
-			{
+			for (x = 0; x < it->width; x++) {
 				double xx = it->px0 + x + 0.5 - m.c, yy = it->py0 + y + 0.5 - m.f;
 				double u = inv_a * xx + inv_b * yy, v = inv_d * xx + inv_e * yy;
 				UINT32 c = 0;
 				int r, g, bb, a;
-				if (u >= 0 && v >= 0 && u < 1 && v < 1)
-				{
+				if (u >= 0 && v >= 0 && u < 1 && v < 1) {
 					if (it->type == LAY_IMAGE)
 						c = lay_filter_image(it->img, u, v, fu, fv);
 					else if (it->type == LAY_RECT)
 						c = 0xffffffff;
-					else if (it->type == LAY_DISK)
-					{
+					else if (it->type == LAY_DISK) {
 						double dx = 2 * u - 1, dy = 2 * v - 1;
 						double edge = 1 - (dx * dx + dy * dy);
 						int coverage = lay_clamp((int)(255 * lay_unit(edge * lay_max(it->width, it->height) / 4 + 0.5)));
@@ -1936,18 +1798,16 @@ int artwork_lay_prepare(int width, int height, const rectangle *game)
 	return 1;
 }
 
-static void lay_blend_item(mame_bitmap *dest, const lay_item *it, unsigned rsh, unsigned gsh, unsigned bsh, unsigned ash)
+static void lay_blend_item(mame_bitmap* dest, const lay_item* it, unsigned rsh, unsigned gsh, unsigned bsh, unsigned ash)
 {
 	int x, y;
 
 	if (!it->pixels || it->width <= 0 || it->height <= 0)
 		return;
-	for (y = 0; y < it->height; y++)
-	{
-		UINT32 *row = (UINT32*)dest->line[it->py0 + y];
-		const UINT32 *src = it->pixels + (size_t)y * it->width;
-		for (x = 0; x < it->width; x++)
-		{
+	for (y = 0; y < it->height; y++) {
+		UINT32* row = (UINT32*)dest->line[it->py0 + y];
+		const UINT32* src = it->pixels + (size_t)y * it->width;
+		for (x = 0; x < it->width; x++) {
 			unsigned a = (src[x] >> 24) & 255;
 			unsigned sr = (src[x] >> 16) & 255, sg = (src[x] >> 8) & 255, sb = src[x] & 255;
 			unsigned dr, dg, db, da, or_, og, ob, oa;
@@ -1964,26 +1824,19 @@ static void lay_blend_item(mame_bitmap *dest, const lay_item *it, unsigned rsh, 
 			 */
 			da = (d >> ash) & 255;
 			oa = a + (da * (255 - a) + 127) / 255;
-			if (it->blend == LAY_NONE)
-			{
+			if (it->blend == LAY_NONE) {
 				or_ = sr;
 				og = sg;
 				ob = sb;
-			}
-			else if (it->blend == LAY_MULTIPLY)
-			{
+			} else if (it->blend == LAY_MULTIPLY) {
 				or_ = dr * (255 - a) / 255 + (dr * sr / 255) * a / 255;
 				og = dg * (255 - a) / 255 + (dg * sg / 255) * a / 255;
 				ob = db * (255 - a) / 255 + (db * sb / 255) * a / 255;
-			}
-			else if (it->blend == LAY_ADD)
-			{
+			} else if (it->blend == LAY_ADD) {
 				or_ = dr + sr * a / 255;
 				og = dg + sg * a / 255;
 				ob = db + sb * a / 255;
-			}
-			else
-			{
+			} else {
 				or_ = (sr * a + dr * (255 - a) + 127) / 255;
 				og = (sg * a + dg * (255 - a) + 127) / 255;
 				ob = (sb * a + db * (255 - a) + 127) / 255;
@@ -1999,16 +1852,15 @@ static void lay_blend_item(mame_bitmap *dest, const lay_item *it, unsigned rsh, 
 	}
 }
 
-void artwork_lay_draw(mame_bitmap *dest, int pass, unsigned rsh, unsigned gsh, unsigned bsh, unsigned ash)
+void artwork_lay_draw(mame_bitmap* dest, int pass, unsigned rsh, unsigned gsh, unsigned bsh, unsigned ash)
 {
 	size_t i;
 
 	if (!L.active)
 		return;
 	/* Layout items are composed in document order, from back to front. */
-	for (i = 0; i < L.scene.count; ++i)
-	{
-		lay_item *it = &L.scene.items[i];
+	for (i = 0; i < L.scene.count; ++i) {
+		lay_item* it = &L.scene.items[i];
 		if (it->front == pass)
 			lay_blend_item(dest, it, rsh, gsh, bsh, ash);
 	}

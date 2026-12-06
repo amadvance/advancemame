@@ -9,7 +9,7 @@
 
 #include "flopimg.h"
 
-
 FLOPPY_OPTIONS_EXTERN(coco);
 
 #endif /* TRS_DSK_H */
+

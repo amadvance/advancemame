@@ -22,8 +22,8 @@ void m2_te_reset(void);
 void m2_te_end_frame(void);
 UINT32 m2_te_read(offs_t offset);
 void m2_te_write(offs_t offset, UINT32 data);
-READ64_HANDLER( m2_te_tram_r );
-WRITE64_HANDLER( m2_te_tram_w );
+READ64_HANDLER(m2_te_tram_r);
+WRITE64_HANDLER(m2_te_tram_w);
 
 void m2_dspp_init(void);
 void m2_dspp_reset(void);
@@ -31,3 +31,4 @@ UINT32 m2_dspp_read(offs_t offset);
 void m2_dspp_write(offs_t offset, UINT32 data);
 
 #endif
+

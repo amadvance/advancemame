@@ -10,8 +10,7 @@
 
 #include "driver.h"
 
-enum
-{
+enum {
 	MN10200_PC = 1,
 	MN10200_PSW,
 	MN10200_MDR,
@@ -27,9 +26,7 @@ enum
 	MN10200_IAGR
 };
 
-
-enum
-{
+enum {
 	MN10200_IRQ0 = 0,
 	MN10200_IRQ1,
 	MN10200_IRQ2,
@@ -41,9 +38,9 @@ enum
 typedef UINT8 (*mn10200_port_read_func)(int port);
 typedef void (*mn10200_port_write_func)(int port, UINT8 data);
 
-
 void mn10200_set_port_handlers(mn10200_port_read_func readfn, mn10200_port_write_func writefn);
 
-void mn10200_get_info(UINT32 state, union cpuinfo *info);
+void mn10200_get_info(UINT32 state, union cpuinfo* info);
 
 #endif
+

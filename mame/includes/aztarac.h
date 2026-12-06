@@ -4,19 +4,18 @@
  * Centuri Aztarac hardware
  */
 
-READ16_HANDLER( aztarac_sound_r );
-WRITE16_HANDLER( aztarac_sound_w );
+READ16_HANDLER(aztarac_sound_r);
+WRITE16_HANDLER(aztarac_sound_w);
 
-READ8_HANDLER( aztarac_snd_command_r );
-READ8_HANDLER( aztarac_snd_status_r );
-WRITE8_HANDLER( aztarac_snd_status_w );
+READ8_HANDLER(aztarac_snd_command_r);
+READ8_HANDLER(aztarac_snd_status_r);
+WRITE8_HANDLER(aztarac_snd_status_w);
 
-INTERRUPT_GEN( aztarac_snd_timed_irq );
+INTERRUPT_GEN(aztarac_snd_timed_irq);
 
+extern UINT16* aztarac_vectorram;
 
-extern UINT16 *aztarac_vectorram;
+WRITE16_HANDLER(aztarac_ubr_w);
 
-WRITE16_HANDLER( aztarac_ubr_w );
-
-VIDEO_START( aztarac );
+VIDEO_START(aztarac);
 

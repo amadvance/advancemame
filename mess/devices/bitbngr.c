@@ -14,33 +14,32 @@
 
 static void bitbanger_overthreshhold(int id);
 
-struct bitbanger_info
-{
-	const struct bitbanger_config *config;
+struct bitbanger_info {
+	const struct bitbanger_config* config;
 	double last_pulse_time;
-	double *pulses;
-	int *factored_pulses;
+	double* pulses;
+	int* factored_pulses;
 	int recorded_pulses;
 	int value;
-	void *timeout_timer;
+	void* timeout_timer;
 	int over_threshhold;
 };
 
-static struct bitbanger_info *bitbangers[MAX_PRINTER];
+static struct bitbanger_info* bitbangers[MAX_PRINTER];
 
-static int bitbanger_init(mess_image *img)
+static int bitbanger_init(mess_image* img)
 {
 	int id = image_index_in_device(img);
-	struct bitbanger_info *bi;
-	const struct bitbanger_config *config;
-	const struct IODevice *dev;
+	struct bitbanger_info* bi;
+	const struct bitbanger_config* config;
+	const struct IODevice* dev;
 
 	dev = image_device(img);
-	config = (const struct bitbanger_config *) device_get_info_ptr(&dev->devclass, DEVINFO_PTR_BITBANGER_CONFIG);
+	config = (const struct bitbanger_config*)device_get_info_ptr(&dev->devclass, DEVINFO_PTR_BITBANGER_CONFIG);
 
-	bi = (struct bitbanger_info *) auto_malloc(sizeof(struct bitbanger_info));
-	bi->pulses = (double *) auto_malloc(config->maximum_pulses * sizeof(double));
-	bi->factored_pulses = (int *) auto_malloc(config->maximum_pulses * sizeof(int));
+	bi = (struct bitbanger_info*)auto_malloc(sizeof(struct bitbanger_info));
+	bi->pulses = (double*)auto_malloc(config->maximum_pulses * sizeof(double));
+	bi->factored_pulses = (int*)auto_malloc(config->maximum_pulses * sizeof(int));
 	bi->config = config;
 	bi->last_pulse_time = 0.0;
 	bi->recorded_pulses = 0;
@@ -52,9 +51,7 @@ static int bitbanger_init(mess_image *img)
 	return INIT_PASS;
 }
 
-
-
-static void bitbanger_analyze(int id, struct bitbanger_info *bi)
+static void bitbanger_analyze(int id, struct bitbanger_info* bi)
 {
 	int i, factor, total_duration;
 	double smallest_pulse;
@@ -68,24 +65,20 @@ static void bitbanger_analyze(int id, struct bitbanger_info *bi)
 
 	/* figure out what factor the smallest pulse was */
 	factor = 0;
-	do
-	{
+	do{
 		factor++;
 		total_duration = 0;
 
-		for (i = 0; i < bi->recorded_pulses; i++)
-		{
+		for (i = 0; i < bi->recorded_pulses; i++) {
 			d = bi->pulses[i] / smallest_pulse * factor + bi->config->pulse_tolerance;
-			if ((i < (bi->recorded_pulses-1)) && (d - floor(d)) >= (bi->config->pulse_tolerance * 2))
-			{
+			if ((i < (bi->recorded_pulses - 1)) && (d - floor(d)) >= (bi->config->pulse_tolerance * 2)) {
 				i = -1;
 				break;
 			}
-			bi->factored_pulses[i] = (int) d;
-			total_duration += (int) d;
+			bi->factored_pulses[i] = (int)d;
+			total_duration += (int)d;
 		}
-	}
-	while((i == -1) && (factor < bi->config->maximum_pulses));
+	}while ((i == -1) && (factor < bi->config->maximum_pulses));
 	if (i == -1)
 		return;
 
@@ -94,9 +87,7 @@ static void bitbanger_analyze(int id, struct bitbanger_info *bi)
 		bi->recorded_pulses = 0;
 }
 
-
-
-static void bitbanger_addpulse(int id, struct bitbanger_info *bi, double pulse_width)
+static void bitbanger_addpulse(int id, struct bitbanger_info* bi, double pulse_width)
 {
 	/* exceeded total countable pulses? */
 	if (bi->recorded_pulses == bi->config->maximum_pulses)
@@ -110,22 +101,18 @@ static void bitbanger_addpulse(int id, struct bitbanger_info *bi, double pulse_w
 		bitbanger_analyze(id, bi);
 }
 
-
-
 static void bitbanger_overthreshhold(int id)
 {
-	struct bitbanger_info *bi = bitbangers[id];
+	struct bitbanger_info* bi = bitbangers[id];
 	bitbanger_addpulse(id, bi, timer_get_time() - bi->last_pulse_time);
 	bi->over_threshhold = 1;
 	bi->recorded_pulses = 0;
 }
 
-
-
-void bitbanger_output(mess_image *img, int value)
+void bitbanger_output(mess_image* img, int value)
 {
 	int id = image_index_in_device(img);
-	struct bitbanger_info *bi = bitbangers[id];
+	struct bitbanger_info* bi = bitbangers[id];
 	double current_time;
 	double pulse_width;
 
@@ -133,8 +120,7 @@ void bitbanger_output(mess_image *img, int value)
 	value = value ? 1 : 0;
 
 	/* only meaningful if we change */
-	if (bi->value != value)
-	{
+	if (bi->value != value) {
 		current_time = timer_get_time();
 		pulse_width = current_time - bi->last_pulse_time;
 
@@ -153,23 +139,21 @@ void bitbanger_output(mess_image *img, int value)
 	}
 }
 
-
-
-void bitbanger_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+void bitbanger_device_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_TYPE:						info->i = IO_BITBANGER; break;
-		case DEVINFO_INT_READABLE:					info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:					info->i = 1; break;
-		case DEVINFO_INT_CREATABLE:					info->i = 1; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_TYPE :                                          info->i = IO_BITBANGER; break;
+	case DEVINFO_INT_READABLE :                                      info->i = 1; break;
+	case DEVINFO_INT_WRITEABLE :                                     info->i = 1; break;
+	case DEVINFO_INT_CREATABLE :                                     info->i = 1; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_INIT:						info->init = bitbanger_init; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_INIT :                                          info->init = bitbanger_init; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_DEV_FILE:					strcpy(info->s = device_temp_str(), __FILE__); break;
-		case DEVINFO_STR_FILE_EXTENSIONS:			strcpy(info->s = device_temp_str(), "prn"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_DEV_FILE :                                      strcpy(info->s = device_temp_str(), __FILE__); break;
+	case DEVINFO_STR_FILE_EXTENSIONS :                       strcpy(info->s = device_temp_str(), "prn"); break;
 	}
 }
+

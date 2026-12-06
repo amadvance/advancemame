@@ -7,54 +7,50 @@
 #include "driver.h"
 #include "turbo.h"
 
-
 /* constants */
-#define VIEW_WIDTH					(32*8)
-#define VIEW_HEIGHT					(28*8)
-#define END_OF_ROW_VALUE			0x12345678
+#define VIEW_WIDTH (32 * 8)
+#define VIEW_HEIGHT (28 * 8)
+#define END_OF_ROW_VALUE 0x12345678
 
 /* globals definitions */
-UINT8 *sega_sprite_position;
+UINT8* sega_sprite_position;
 UINT8 turbo_collision;
 
 /* internal data */
-static UINT8 *sprite_priority, *sprite_expanded_priority;
-static UINT8 *road_gfxdata, *road_palette, *road_enable_collide;
-static UINT16 *road_expanded_palette;
-static UINT8 *fore_palette, *fore_priority;
-static UINT16 *fore_expanded_data;
-static UINT8 *back_data;
-static UINT8 *overall_priority, *collision_map;
+static UINT8* sprite_priority, * sprite_expanded_priority;
+static UINT8* road_gfxdata, * road_palette, * road_enable_collide;
+static UINT16* road_expanded_palette;
+static UINT8* fore_palette, * fore_priority;
+static UINT16* fore_expanded_data;
+static UINT8* back_data;
+static UINT8* overall_priority, * collision_map;
 
 /* sprite tracking */
-struct sprite_params_data
-{
-	UINT32 *base;
-	UINT8 *enable;
+struct sprite_params_data {
+	UINT32* base;
+	UINT8* enable;
 	int offset, rowbytes;
 	int yscale, miny, maxy;
 	int xscale, xoffs;
 	int flip;
 };
 static struct sprite_params_data sprite_params[16];
-static UINT32 *sprite_expanded_data;
-static UINT8 *sprite_expanded_enable;
+static UINT32* sprite_expanded_data;
+static UINT8* sprite_expanded_enable;
 
 /* misc other stuff */
-static UINT8 *buckrog_bitmap_ram;
+static UINT8* buckrog_bitmap_ram;
 static UINT8 drew_frame;
 static UINT32 sprite_mask;
-
 
 /**
  * Convert the color PROMs into a more useable format.
  */
-PALETTE_INIT( turbo )
+PALETTE_INIT(turbo)
 {
 	int i;
 
-	for (i = 0; i < 512; i++, color_prom++)
-	{
+	for (i = 0; i < 512; i++, color_prom++) {
 		int bit0, bit1, bit2, r, g, b;
 
 		/* bits 4,5,6 of the index are inverted before being used as addresses */
@@ -80,18 +76,16 @@ PALETTE_INIT( turbo )
 		bit2 = (*color_prom >> 7) & 1;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(adjusted_index,r,g,b);
+		palette_set_color(adjusted_index, r, g, b);
 	}
 }
 
-
-PALETTE_INIT( subroc3d )
+PALETTE_INIT(subroc3d)
 {
 	int i;
 
 	/* Subroc3D uses a common final color PROM with 512 entries */
-	for (i = 0; i < 512; i++, color_prom++)
-	{
+	for (i = 0; i < 512; i++, color_prom++) {
 		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
@@ -112,18 +106,16 @@ PALETTE_INIT( subroc3d )
 		bit2 = (*color_prom >> 7) & 1;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 }
 
-
-PALETTE_INIT( buckrog )
+PALETTE_INIT(buckrog)
 {
 	int i;
 
 	/* Buck Rogers uses 1024 entries for the sprite color PROM */
-	for (i = 0; i < 1024; i++, color_prom++)
-	{
+	for (i = 0; i < 1024; i++, color_prom++) {
 		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
@@ -144,23 +136,22 @@ PALETTE_INIT( buckrog )
 		bit2 = (*color_prom >> 7) & 1;
 		b = 34 * bit0 + 68 * bit1 + 137 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
 	/* then another 512 entries for the character color PROM */
-	for (i = 0; i < 512; i++, color_prom++)
-	{
+	for (i = 0; i < 512; i++, color_prom++) {
 		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 =
-		bit1 = (*color_prom >> 0) & 1;
+			bit1 = (*color_prom >> 0) & 1;
 		bit2 = (*color_prom >> 1) & 1;
 		r = 34 * bit0 + 68 * bit1 + 137 * bit2;
 
 		/* green component */
 		bit0 =
-		bit1 = (*color_prom >> 2) & 1;
+			bit1 = (*color_prom >> 2) & 1;
 		bit2 = (*color_prom >> 3) & 1;
 		g = 34 * bit0 + 68 * bit1 + 137 * bit2;
 
@@ -170,12 +161,11 @@ PALETTE_INIT( buckrog )
 		bit2 = (*color_prom >> 5) & 1;
 		b = 34 * bit0 + 68 * bit1 + 137 * bit2;
 
-		palette_set_color(i+1024,r,g,b);
+		palette_set_color(i + 1024, r, g, b);
 	}
 
 	/* finally, the gradient foreground gets its own set of 256 colors */
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		int bit0, bit1, bit2, bit3, r, g, b;
 
 		/* red component */
@@ -197,19 +187,17 @@ PALETTE_INIT( buckrog )
 		bit3 = (i >> 7) & 1;
 		b = 16 * bit0 + 34 * bit1 + 68 * bit2 + 137 * bit3;
 
-		palette_set_color(i+1024+512,r,g,b);
+		palette_set_color(i + 1024 + 512, r, g, b);
 	}
 }
 
-
-
 static int init_sprites(UINT32 sprite_expand[16], UINT8 sprite_enable[16], int expand_shift)
 {
-	UINT8 *sprite_gfxdata = memory_region(REGION_GFX1);
+	UINT8* sprite_gfxdata = memory_region(REGION_GFX1);
 	int sprite_length = memory_region_length(REGION_GFX1);
 	int sprite_bank_size = sprite_length / 8;
-	UINT8 *src, *edst;
-	UINT32 *dst;
+	UINT8* src, * edst;
+	UINT32* dst;
 	int i, j;
 
 	/* allocate the expanded sprite data */
@@ -222,11 +210,9 @@ static int init_sprites(UINT32 sprite_expand[16], UINT8 sprite_enable[16], int e
 	src = sprite_gfxdata;
 	dst = sprite_expanded_data;
 	edst = sprite_expanded_enable;
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		/* expand this bank */
-		for (j = 0; j < sprite_bank_size; j++)
-		{
+		for (j = 0; j < sprite_bank_size; j++) {
 			int bits = *src++;
 			*dst++ = sprite_expand[bits >> 4];
 			*dst++ = sprite_expand[bits & 15];
@@ -235,8 +221,7 @@ static int init_sprites(UINT32 sprite_expand[16], UINT8 sprite_enable[16], int e
 		}
 
 		/* shift for the next bank */
-		for (j = 0; j < 16; j++)
-		{
+		for (j = 0; j < 16; j++) {
 			if (sprite_expand[j] != END_OF_ROW_VALUE)
 				sprite_expand[j] <<= expand_shift;
 			sprite_enable[j] <<= 1;
@@ -247,14 +232,12 @@ static int init_sprites(UINT32 sprite_expand[16], UINT8 sprite_enable[16], int e
 	return 0;
 }
 
-
-
 static int init_fore(void)
 {
-	UINT8 *fore_gfxdata = memory_region(REGION_GFX2);
+	UINT8* fore_gfxdata = memory_region(REGION_GFX2);
 	int fore_length = memory_region_length(REGION_GFX2);
-	UINT16 *dst;
-	UINT8 *src;
+	UINT16* dst;
+	UINT8* src;
 	int i, j;
 
 	/* allocate the expanded foreground data */
@@ -263,14 +246,12 @@ static int init_fore(void)
 	/* expand the foreground ROMs */
 	src = fore_gfxdata;
 	dst = fore_expanded_data;
-	for (i = 0; i < fore_length / 2; i++, src++)
-	{
+	for (i = 0; i < fore_length / 2; i++, src++) {
 		int bits1 = src[0];
 		int bits2 = src[fore_length / 2];
 		int newbits = 0;
 
-		for (j = 0; j < 8; j++)
-		{
+		for (j = 0; j < 8; j++) {
 			newbits |= ((bits1 >> (j ^ 7)) & 1) << (j * 2);
 			newbits |= ((bits2 >> (j ^ 7)) & 1) << (j * 2 + 1);
 		}
@@ -280,14 +261,12 @@ static int init_fore(void)
 	return 0;
 }
 
-
-
-VIDEO_START( turbo )
+VIDEO_START(turbo)
 {
 	UINT32 sprite_expand[16];
 	UINT8 sprite_enable[16];
-	UINT16 *dst;
-	UINT8 *src;
+	UINT16* dst;
+	UINT8* src;
 	int i;
 
 	/* determine ROM/PROM addresses */
@@ -303,8 +282,7 @@ VIDEO_START( turbo )
 	collision_map = memory_region(REGION_PROMS) + 0x0b60;
 
 	/* compute the sprite expansion array */
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		UINT32 value = 0;
 		if (i & 1) value |= 0x00000001;
 		if (i & 2) value |= 0x00000100;
@@ -342,8 +320,7 @@ VIDEO_START( turbo )
 	return 0;
 }
 
-
-VIDEO_START( subroc3d )
+VIDEO_START(subroc3d)
 {
 	UINT32 sprite_expand[16];
 	UINT8 sprite_enable[16];
@@ -354,8 +331,7 @@ VIDEO_START( subroc3d )
 	fore_palette = memory_region(REGION_PROMS) + 0x0200;
 
 	/* compute the sprite expansion array */
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		sprite_expand[i] = (i == 0x03 || i == 0x0f) ? END_OF_ROW_VALUE : i;
 		sprite_enable[i] = (i == 0x00 || i == 0x03 || i == 0x0c || i == 0x0f) ? 0 : 1;
 	}
@@ -372,8 +348,7 @@ VIDEO_START( subroc3d )
 	sprite_expanded_priority = auto_malloc(1 << 12);
 
 	/* expand the sprite priority map */
-	for (i = 0; i < (1 << 12); i++)
-	{
+	for (i = 0; i < (1 << 12); i++) {
 		int plb = ~i & 0xff;
 		int ply = i >> 8;
 		int byteval = sprite_priority[(plb | ((ply & 0x0e) << 7)) & 0x1ff];
@@ -388,8 +363,7 @@ VIDEO_START( subroc3d )
 	return 0;
 }
 
-
-VIDEO_START( buckrog )
+VIDEO_START(buckrog)
 {
 	UINT32 sprite_expand[16];
 	UINT8 sprite_enable[16];
@@ -400,8 +374,7 @@ VIDEO_START( buckrog )
 	back_data = memory_region(REGION_GFX3);
 
 	/* compute the sprite expansion array */
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		sprite_expand[i] = (i == 0x0f) ? END_OF_ROW_VALUE : i;
 		sprite_enable[i] = (i == 0x00 || i == 0x0f) ? 0 : 1;
 	}
@@ -418,8 +391,7 @@ VIDEO_START( buckrog )
 	sprite_expanded_priority = auto_malloc(1 << 8);
 
 	/* expand the sprite priority map */
-	for (i = 0; i < (1 << 8); i++)
-	{
+	for (i = 0; i < (1 << 8); i++) {
 		if (i & 0x01) sprite_expanded_priority[i] = 0 | 8;
 		else if (i & 0x02) sprite_expanded_priority[i] = 1 | 8;
 		else if (i & 0x04) sprite_expanded_priority[i] = 2 | 8;
@@ -442,17 +414,14 @@ VIDEO_START( buckrog )
 	return 0;
 }
 
-
-
 static void turbo_update_sprite_info(void)
 {
-	struct sprite_params_data *data = sprite_params;
+	struct sprite_params_data* data = sprite_params;
 	int i;
 
 	/* first loop over all sprites and update those whose scanlines intersect ours */
-	for (i = 0; i < 16; i++, data++)
-	{
-		UINT8 *sprite_base = spriteram + 16 * i;
+	for (i = 0; i < 16; i++, data++) {
+		UINT8* sprite_base = spriteram + 16 * i;
 
 		/* snarf all the data */
 		data->base = sprite_expanded_data + (i & 7) * 0x8000;
@@ -468,11 +437,9 @@ static void turbo_update_sprite_info(void)
 	}
 
 	/* now find the X positions */
-	for (i = 0; i < 0x200; i++)
-	{
+	for (i = 0; i < 0x200; i++) {
 		int value = sega_sprite_position[i];
-		if (value)
-		{
+		if (value) {
 			int base = (i & 0x100) >> 5;
 			int which;
 			for (which = 0; which < 8; which++)
@@ -482,16 +449,14 @@ static void turbo_update_sprite_info(void)
 	}
 }
 
-
 static void subroc3d_update_sprite_info(void)
 {
-	struct sprite_params_data *data = sprite_params;
+	struct sprite_params_data* data = sprite_params;
 	int i;
 
 	/* first loop over all sprites and update those whose scanlines intersect ours */
-	for (i = 0; i < 16; i++, data++)
-	{
-		UINT8 *sprite_base = spriteram + 8 * i;
+	for (i = 0; i < 16; i++, data++) {
+		UINT8* sprite_base = spriteram + 8 * i;
 
 		/* snarf all the data */
 		data->base = sprite_expanded_data + (i & 7) * 0x10000;
@@ -503,15 +468,13 @@ static void subroc3d_update_sprite_info(void)
 		data->xscale = 65536.0 * (1.0 - 0.004 * (double)(sprite_base[2] - 0x40));
 		data->yscale = (4 << 16) / (sprite_base[3] + 4);
 		data->xoffs = -1;
-		data->flip = sprite_base[7]>>7;
+		data->flip = sprite_base[7] >> 7;
 	}
 
 	/* now find the X positions */
-	for (i = 0; i < 0x200; i++)
-	{
+	for (i = 0; i < 0x200; i++) {
 		int value = sega_sprite_position[i];
-		if (value)
-		{
+		if (value) {
 			int base = (i & 0x01) << 3;
 			int which;
 			for (which = 0; which < 8; which++)
@@ -521,15 +484,13 @@ static void subroc3d_update_sprite_info(void)
 	}
 }
 
-
-
-static void draw_one_sprite(const struct sprite_params_data *data, UINT32 *dest, UINT8 *edest, int xclip, int scanline)
+static void draw_one_sprite(const struct sprite_params_data* data, UINT32* dest, UINT8* edest, int xclip, int scanline)
 {
 	int xstep = data->flip ? -data->xscale : data->xscale;
 	int xoffs = data->xoffs;
 	UINT32 xcurr;
-	UINT32 *src;
-	UINT8 *esrc;
+	UINT32* src;
+	UINT8* esrc;
 	int offset;
 
 	/* xoffs of -1 means don't draw */
@@ -541,8 +502,7 @@ static void draw_one_sprite(const struct sprite_params_data *data, UINT32 *dest,
 
 	/* clip to the road */
 	xcurr = offset << 16;
-	if (xoffs < xclip)
-	{
+	if (xoffs < xclip) {
 		/* the pixel clock starts on xoffs regardless of clipping; take this into account */
 		xcurr += ((xclip - xoffs) * xstep) & 0xffff;
 		xoffs = xclip;
@@ -553,11 +513,9 @@ static void draw_one_sprite(const struct sprite_params_data *data, UINT32 *dest,
 	esrc = data->enable;
 
 	/* two cases: easy case is with xstep <= 0x10000 */
-	if (xstep >= -0x10000 && xstep <= 0x10000)
-	{
+	if (xstep >= -0x10000 && xstep <= 0x10000) {
 		/* loop over columns */
-		while (xoffs < VIEW_WIDTH)
-		{
+		while (xoffs < VIEW_WIDTH) {
 			UINT32 srcval = src[(xcurr >> 16) & sprite_mask];
 			UINT8 srcenable = esrc[(xcurr >> 16) & sprite_mask];
 
@@ -571,15 +529,12 @@ static void draw_one_sprite(const struct sprite_params_data *data, UINT32 *dest,
 			xcurr += xstep;
 		}
 	}
-
 	/* otherwise, we need to make sure we don't skip the end of row */
-	else
-	{
+	else {
 		int xdir = (xstep < 0) ? -1 : 1;
 
 		/* loop over columns */
-		while (xoffs < VIEW_WIDTH)
-		{
+		while (xoffs < VIEW_WIDTH) {
 			int xint = (xcurr >> 16) & sprite_mask, newxint;
 			UINT32 srcval = src[xint];
 			UINT8 srcenable = esrc[xint];
@@ -602,18 +557,15 @@ static void draw_one_sprite(const struct sprite_params_data *data, UINT32 *dest,
 	}
 }
 
-
-static void draw_sprites(UINT32 *dest, UINT8 *edest, int scanline, UINT8 mask, int xclip)
+static void draw_sprites(UINT32* dest, UINT8* edest, int scanline, UINT8 mask, int xclip)
 {
 	int i;
 
-	for (i = 0; i < 8; i++)
-	{
-		const struct sprite_params_data *data;
+	for (i = 0; i < 8; i++) {
+		const struct sprite_params_data* data;
 
 		/* check the mask */
-		if (mask & (1 << i))
-		{
+		if (mask & (1 << i)) {
 			/* if the sprite intersects this scanline, draw it */
 			data = &sprite_params[i];
 			if (scanline >= data->miny && scanline < data->maxy)
@@ -627,15 +579,13 @@ static void draw_sprites(UINT32 *dest, UINT8 *edest, int scanline, UINT8 mask, i
 	}
 }
 
-
-
-static void turbo_render(mame_bitmap *bitmap)
+static void turbo_render(mame_bitmap* bitmap)
 {
-	UINT8 *overall_priority_base = &overall_priority[(turbo_fbpla & 8) << 6];
-	UINT8 *sprite_priority_base = &sprite_priority[(turbo_fbpla & 7) << 7];
-	UINT8 *road_gfxdata_base = &road_gfxdata[(turbo_opc << 5) & 0x7e0];
-	UINT16 *road_palette_base = &road_expanded_palette[(turbo_fbcol & 1) << 4];
-	pen_t *colortable;
+	UINT8* overall_priority_base = &overall_priority[(turbo_fbpla & 8) << 6];
+	UINT8* sprite_priority_base = &sprite_priority[(turbo_fbpla & 7) << 7];
+	UINT8* road_gfxdata_base = &road_gfxdata[(turbo_opc << 5) & 0x7e0];
+	UINT16* road_palette_base = &road_expanded_palette[(turbo_fbcol & 1) << 4];
+	pen_t* colortable;
 	int x, y, i;
 
 	/* suck up the sprite parameter data */
@@ -645,8 +595,7 @@ static void turbo_render(mame_bitmap *bitmap)
 	colortable = &Machine->pens[(turbo_fbcol & 6) << 6];
 
 	/* loop over rows */
-	for (y = 4; y < VIEW_HEIGHT - 4; y++)
-	{
+	for (y = 4; y < VIEW_HEIGHT - 4; y++) {
 		int sel, coch, babit, slipar_acciar, area, area1, area2, area3, area4, area5, road = 0;
 		UINT32 sprite_buffer[VIEW_WIDTH];
 		UINT8 sprite_enable[VIEW_WIDTH];
@@ -664,15 +613,13 @@ static void turbo_render(mame_bitmap *bitmap)
 		draw_sprites(sprite_buffer, sprite_enable, y, 0x07, 0);
 
 		/* loop over 8-pixel chunks */
-		for (x = 8; x < VIEW_WIDTH; x += 8)
-		{
+		for (x = 8; x < VIEW_WIDTH; x += 8) {
 			int area5_buffer = road_gfxdata_base[0x4000 + (x >> 3)];
 			UINT8 fore_data = videoram[(y / 8) * 32 + (x / 8) - 33];
 			UINT16 forebits_buffer = fore_expanded_data[(fore_data << 3) | (y & 7)];
 
 			/* loop over columns */
-			for (i = 0; i < 8; i++)
-			{
+			for (i = 0; i < 8; i++) {
 				UINT32 sprite = sprite_buffer[x + i];
 				UINT8 enable = sprite_enable[x + i];
 
@@ -680,14 +627,11 @@ static void turbo_render(mame_bitmap *bitmap)
 				int carry = (x + i + turbo_opb) >> 8;
 
 				/* the carry selects which inputs to use (p. 141) */
-				if (carry)
-				{
-					sel	 = turbo_ipb;
+				if (carry) {
+					sel = turbo_ipb;
 					coch = turbo_ipc >> 4;
-				}
-				else
-				{
-					sel	 = turbo_ipa;
+				} else {
+					sel = turbo_ipa;
 					coch = turbo_ipc & 15;
 				}
 
@@ -712,8 +656,7 @@ static void turbo_render(mame_bitmap *bitmap)
 				/* note: SLIPAR is 0 on the road surface only */
 				/* ACCIAR is 0 on the road surface and the striped edges only */
 				slipar_acciar = road_enable_collide[area] & 0x30;
-				if (!road && (slipar_acciar & 0x20))
-				{
+				if (!road && (slipar_acciar & 0x20)) {
 					road = 1;
 					draw_sprites(sprite_buffer, sprite_enable, y, 0xf8, x + i + 2);
 				}
@@ -722,8 +665,7 @@ static void turbo_render(mame_bitmap *bitmap)
 				turbo_collision |= collision_map[(enable & 7) | (slipar_acciar >> 1)];
 
 				/* we only need to continue if we're actually drawing */
-				if (bitmap)
-				{
+				if (bitmap) {
 					int bacol, red, grn, blu, priority, forebits, mx;
 
 					/* also use the coch value to look up color info in IC13/PR1114 and IC21/PR1117 (p. 144) */
@@ -741,9 +683,9 @@ static void turbo_render(mame_bitmap *bitmap)
 					mx = overall_priority_base[(priority & 7) | ((enable << 3) & 8) | ((fore_data >> 3) & 0x10) | ((forebits << 2) & 0x20) | (babit << 6)];
 
 					/* the input colors consist of a mix of sprite, road and 1's & 0's */
-					red = 0x040000 | ((bacol & 0x001f) << 13) | ((forebits & 1) << 12) | ((sprite <<  4) & 0x0ff0);
-					grn = 0x080000 | ((bacol & 0x03e0) <<  9) | ((forebits & 2) << 12) | ((sprite >>  3) & 0x1fe0);
-					blu = 0x100000 | ((bacol & 0x7c00) <<  5) | ((forebits & 4) << 12) | ((sprite >> 10) & 0x3fc0);
+					red = 0x040000 | ((bacol & 0x001f) << 13) | ((forebits & 1) << 12) | ((sprite << 4) & 0x0ff0);
+					grn = 0x080000 | ((bacol & 0x03e0) << 9) | ((forebits & 2) << 12) | ((sprite >> 3) & 0x1fe0);
+					blu = 0x100000 | ((bacol & 0x7c00) << 5) | ((forebits & 4) << 12) | ((sprite >> 10) & 0x3fc0);
 
 					/* we then go through a muxer; normally these values are inverted, but */
 					/* we've already taken care of that when we generated the palette */
@@ -761,11 +703,10 @@ static void turbo_render(mame_bitmap *bitmap)
 	}
 }
 
-
-static void subroc3d_render(mame_bitmap *bitmap)
+static void subroc3d_render(mame_bitmap* bitmap)
 {
-	UINT8 *sprite_priority_base = &sprite_expanded_priority[(subroc3d_ply & 15) << 8];
-	pen_t *colortable;
+	UINT8* sprite_priority_base = &sprite_expanded_priority[(subroc3d_ply & 15) << 8];
+	pen_t* colortable;
 	int y;
 
 	/* suck up the sprite parameter data */
@@ -775,8 +716,7 @@ static void subroc3d_render(mame_bitmap *bitmap)
 	colortable = &Machine->pens[(subroc3d_col & 15) << 5];
 
 	/* loop over rows */
-	for (y = 0; y < VIEW_HEIGHT; y++)
-	{
+	for (y = 0; y < VIEW_HEIGHT; y++) {
 		UINT32 sprite_buffer[VIEW_WIDTH];
 		UINT8 sprite_enable[VIEW_WIDTH];
 		UINT8 scanline[VIEW_WIDTH];
@@ -788,15 +728,13 @@ static void subroc3d_render(mame_bitmap *bitmap)
 		draw_sprites(sprite_buffer, sprite_enable, y, 0xff, 0);
 
 		/* loop over 8-pixel chunks */
-		for (x = 0; x < VIEW_WIDTH; x += 8)
-		{
+		for (x = 0; x < VIEW_WIDTH; x += 8) {
 			UINT8 fore_data = videoram[(y / 8) * 32 + (((x / 8) + subroc3d_chofs) % 32)];
 			UINT16 forebits_buffer = fore_expanded_data[(fore_data << 3) | (y & 7)];
 			int i;
 
 			/* loop over columns */
-			for (i = 0; i < 8; i++)
-			{
+			for (i = 0; i < 8; i++) {
 				int bits, forebits, mux, mplb;
 
 				/* at this point, do the character lookup */
@@ -825,8 +763,7 @@ static void subroc3d_render(mame_bitmap *bitmap)
 	}
 }
 
-
-static void buckrog_render(mame_bitmap *bitmap)
+static void buckrog_render(mame_bitmap* bitmap)
 {
 	int y;
 
@@ -834,8 +771,7 @@ static void buckrog_render(mame_bitmap *bitmap)
 	subroc3d_update_sprite_info();
 
 	/* loop over rows */
-	for (y = 0; y < VIEW_HEIGHT; y++)
-	{
+	for (y = 0; y < VIEW_HEIGHT; y++) {
 		UINT32 sprite_buffer[VIEW_WIDTH];
 		UINT8 sprite_enable[VIEW_WIDTH];
 		UINT16 scanline[VIEW_WIDTH];
@@ -851,17 +787,15 @@ static void buckrog_render(mame_bitmap *bitmap)
 		draw_sprites(sprite_buffer, sprite_enable, y, 0xff, 0);
 
 		/* loop over 8-pixel chunks */
-		for (x = 0; x < VIEW_WIDTH; x += 8)
-		{
+		for (x = 0; x < VIEW_WIDTH; x += 8) {
 			UINT8 fore_data = videoram[(y / 8) * 32 + (x / 8)];
 			UINT16 forebits_buffer = fore_expanded_data[(fore_data << 3) | (y & 7)];
 			UINT16 forebits_upper = ((buckrog_fchg << 7) & 0x180) | ((fore_data >> 1) & 0x7c);
-			UINT8 *stars = &buckrog_bitmap_ram[y * 256];
+			UINT8* stars = &buckrog_bitmap_ram[y * 256];
 			int i;
 
 			/* loop over columns */
-			for (i = 0; i < 8; i++)
-			{
+			for (i = 0; i < 8; i++) {
 				int bits, forebits, forepri, mux;
 
 				/* at this point, do the character lookup */
@@ -895,9 +829,7 @@ static void buckrog_render(mame_bitmap *bitmap)
 	}
 }
 
-
-
-VIDEO_EOF( turbo )
+VIDEO_EOF(turbo)
 {
 	/* only do collision checking if we didn't draw */
 	if (!drew_frame)
@@ -905,8 +837,7 @@ VIDEO_EOF( turbo )
 	drew_frame = 0;
 }
 
-
-VIDEO_UPDATE( turbo )
+VIDEO_UPDATE(turbo)
 {
 	/* perform the actual drawing */
 	turbo_render(bitmap);
@@ -918,8 +849,7 @@ VIDEO_UPDATE( turbo )
 	drew_frame = 1;
 }
 
-
-VIDEO_UPDATE( subroc3d )
+VIDEO_UPDATE(subroc3d)
 {
 	/* perform the actual drawing */
 	subroc3d_render(bitmap);
@@ -928,8 +858,7 @@ VIDEO_UPDATE( subroc3d )
 	turbo_update_segments();
 }
 
-
-VIDEO_UPDATE( buckrog )
+VIDEO_UPDATE(buckrog)
 {
 	/* perform the actual drawing */
 	buckrog_render(bitmap);
@@ -938,9 +867,8 @@ VIDEO_UPDATE( buckrog )
 	turbo_update_segments();
 }
 
-
-
-WRITE8_HANDLER( buckrog_bitmap_w )
+WRITE8_HANDLER(buckrog_bitmap_w)
 {
 	buckrog_bitmap_ram[offset] = data & 1;
 }
+

@@ -19,3 +19,4 @@
 extern struct discrete_sound_block destroyr_sound[];
 
 #endif
+

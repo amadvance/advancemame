@@ -10,13 +10,13 @@
 #ifndef OKIM9810_H
 #define OKIM9810_H
 
-struct OKIM9810interface
-{
-	int region;		/* memory region where the sample ROM lives */
+struct OKIM9810interface {
+	int region; /* memory region where the sample ROM lives */
 };
 
-READ8_HANDLER( OKIM9810_status_0_r );
-WRITE8_HANDLER( OKIM9810_data_0_w );
-WRITE8_HANDLER( OKIM9810_tmp_0_w );
+READ8_HANDLER(OKIM9810_status_0_r);
+WRITE8_HANDLER(OKIM9810_data_0_w);
+WRITE8_HANDLER(OKIM9810_tmp_0_w);
 
 #endif
+

@@ -4,5 +4,6 @@
  * Atari "Round" hardware
  */
 
-VIDEO_START( offtwall );
-VIDEO_UPDATE( offtwall );
+VIDEO_START(offtwall);
+VIDEO_UPDATE(offtwall);
+

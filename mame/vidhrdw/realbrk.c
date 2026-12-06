@@ -21,29 +21,26 @@
 #include "driver.h"
 #include "realbrk.h"
 
-UINT16 *realbrk_vram_0, *realbrk_vram_1, *realbrk_vram_2, *realbrk_vregs;
+UINT16* realbrk_vram_0, * realbrk_vram_1, * realbrk_vram_2, * realbrk_vregs;
 
 static int disable_video;
 
-WRITE16_HANDLER( realbrk_flipscreen_w )
+WRITE16_HANDLER(realbrk_flipscreen_w)
 {
-	if (ACCESSING_LSB)
-	{
-		coin_counter_w(0,	data & 0x0001);
-		coin_counter_w(1,	data & 0x0004);
+	if (ACCESSING_LSB) {
+		coin_counter_w(0, data & 0x0001);
+		coin_counter_w(1, data & 0x0004);
 
-		flip_screen_set(	data & 0x0080);
+		flip_screen_set(data & 0x0080);
 	}
 
-	if (ACCESSING_MSB)
-	{
-		disable_video	=	data & 0x8000;
+	if (ACCESSING_MSB) {
+		disable_video = data & 0x8000;
 	}
 }
 
-static tilemap	*tilemap_0,*tilemap_1,	/* Backgrounds */
-						*tilemap_2;				/* Text */
-
+static tilemap* tilemap_0, * tilemap_1, /* Backgrounds */
+	* tilemap_2; /* Text */
 
 /**
  *                         Background Tilemaps
@@ -62,10 +59,10 @@ static void get_tile_info_0(int tile_index)
 	UINT16 attr = realbrk_vram_0[tile_index * 2 + 0];
 	UINT16 code = realbrk_vram_0[tile_index * 2 + 1];
 	SET_TILE_INFO(
-			0,
-			code,
-			attr & 0x7f,
-			TILE_FLIPYX( attr >> 14 ));
+		0,
+		code,
+		attr & 0x7f,
+		TILE_FLIPYX(attr >> 14));
 }
 
 static void get_tile_info_1(int tile_index)
@@ -73,24 +70,24 @@ static void get_tile_info_1(int tile_index)
 	UINT16 attr = realbrk_vram_1[tile_index * 2 + 0];
 	UINT16 code = realbrk_vram_1[tile_index * 2 + 1];
 	SET_TILE_INFO(
-			0,
-			code,
-			attr & 0x7f,
-			TILE_FLIPYX( attr >> 14 ));
+		0,
+		code,
+		attr & 0x7f,
+		TILE_FLIPYX(attr >> 14));
 }
 
-WRITE16_HANDLER( realbrk_vram_0_w )
+WRITE16_HANDLER(realbrk_vram_0_w)
 {
-	UINT16 old_data	=	realbrk_vram_0[offset];
-	UINT16 new_data	=	COMBINE_DATA(&realbrk_vram_0[offset]);
-	if (old_data != new_data)	tilemap_mark_tile_dirty(tilemap_0,offset/2);
+	UINT16 old_data = realbrk_vram_0[offset];
+	UINT16 new_data = COMBINE_DATA(&realbrk_vram_0[offset]);
+	if (old_data != new_data) tilemap_mark_tile_dirty(tilemap_0, offset / 2);
 }
 
-WRITE16_HANDLER( realbrk_vram_1_w )
+WRITE16_HANDLER(realbrk_vram_1_w)
 {
-	UINT16 old_data	=	realbrk_vram_1[offset];
-	UINT16 new_data	=	COMBINE_DATA(&realbrk_vram_1[offset]);
-	if (old_data != new_data)	tilemap_mark_tile_dirty(tilemap_1,offset/2);
+	UINT16 old_data = realbrk_vram_1[offset];
+	UINT16 new_data = COMBINE_DATA(&realbrk_vram_1[offset]);
+	if (old_data != new_data) tilemap_mark_tile_dirty(tilemap_1, offset / 2);
 }
 
 /**
@@ -108,46 +105,44 @@ static void get_tile_info_2(int tile_index)
 {
 	UINT16 code = realbrk_vram_2[tile_index];
 	SET_TILE_INFO(
-			1,
-			code & 0x0fff,
-			((code & 0xf000) >> 12) | ((realbrk_vregs[0xa/2] & 0x7f) << 4),
-			0);
+		1,
+		code & 0x0fff,
+		((code & 0xf000) >> 12) | ((realbrk_vregs[0xa / 2] & 0x7f) << 4),
+		0);
 }
 
-WRITE16_HANDLER( realbrk_vram_2_w )
+WRITE16_HANDLER(realbrk_vram_2_w)
 {
-	UINT16 old_data	=	realbrk_vram_2[offset];
-	UINT16 new_data	=	COMBINE_DATA(&realbrk_vram_2[offset]);
-	if (old_data != new_data)	tilemap_mark_tile_dirty(tilemap_2,offset);
+	UINT16 old_data = realbrk_vram_2[offset];
+	UINT16 new_data = COMBINE_DATA(&realbrk_vram_2[offset]);
+	if (old_data != new_data) tilemap_mark_tile_dirty(tilemap_2, offset);
 }
-
-
 
 VIDEO_START(realbrk)
 {
 	/* Backgrounds */
-	tilemap_0 = tilemap_create(	get_tile_info_0, tilemap_scan_rows,
-								TILEMAP_TRANSPARENT,
-								16,16,
-								0x40, 0x20);
+	tilemap_0 = tilemap_create(get_tile_info_0, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT,
+			16, 16,
+			0x40, 0x20);
 
-	tilemap_1 = tilemap_create(	get_tile_info_1, tilemap_scan_rows,
-								TILEMAP_TRANSPARENT,
-								16,16,
-								0x40, 0x20);
+	tilemap_1 = tilemap_create(get_tile_info_1, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT,
+			16, 16,
+			0x40, 0x20);
 
 	/* Text */
-	tilemap_2 = tilemap_create(	get_tile_info_2, tilemap_scan_rows,
-								TILEMAP_TRANSPARENT,
-								8,8,
-								0x40, 0x20);
+	tilemap_2 = tilemap_create(get_tile_info_2, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT,
+			8, 8,
+			0x40, 0x20);
 
-	if ( !tilemap_0 || !tilemap_1 || !tilemap_2 )
+	if (!tilemap_0 || !tilemap_1 || !tilemap_2)
 		return 1;
 
-	tilemap_set_transparent_pen(tilemap_0,0);
-	tilemap_set_transparent_pen(tilemap_1,0);
-	tilemap_set_transparent_pen(tilemap_2,0);
+	tilemap_set_transparent_pen(tilemap_0, 0);
+	tilemap_set_transparent_pen(tilemap_1, 0);
+	tilemap_set_transparent_pen(tilemap_2, 0);
 
 	return 0;
 }
@@ -193,80 +188,86 @@ VIDEO_START(realbrk)
  *
  *     E.w                             Code
  */
-static void realbrk_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
+static void realbrk_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	int max_x		=	Machine->drv->screen_width;
-	int max_y		=	Machine->drv->screen_height;
+	int max_x = Machine->drv->screen_width;
+	int max_y = Machine->drv->screen_height;
 
-	for ( offs = 0x3000/2; offs < 0x3600/2; offs += 2/2 )
-	{
+	for ( offs = 0x3000 / 2; offs < 0x3600 / 2; offs += 2 / 2 ) {
 		int sx, sy, dim, zoom, flip, color, attr, code, flipx, flipy, gfx;
 
 		int x, xdim, xnum, xstart, xend, xinc;
 		int y, ydim, ynum, ystart, yend, yinc;
 
-		UINT16 *s;
+		UINT16* s;
 
-		if (spriteram16[offs] & 0x8000)	continue;
+		if (spriteram16[offs] & 0x8000) continue;
 
-		s		=		&spriteram16[(spriteram16[offs] & 0x3ff) * 16/2];
+		s = &spriteram16[(spriteram16[offs] & 0x3ff) * 16 / 2];
 
-		sy		=		s[ 0 ];
-		sx		=		s[ 1 ];
-		dim		=		s[ 2 ];
-		zoom	=		s[ 3 ];
-		flip	=		s[ 4 ];
-		color	=		s[ 5 ];
-		attr	=		s[ 6 ];
-		code	=		s[ 7 ];
+		sy = s[ 0 ];
+		sx = s[ 1 ];
+		dim = s[ 2 ];
+		zoom = s[ 3 ];
+		flip = s[ 4 ];
+		color = s[ 5 ];
+		attr = s[ 6 ];
+		code = s[ 7 ];
 
-		xnum	=		((dim >> 0) & 0x1f) + 1;
-		ynum	=		((dim >> 8) & 0x1f) + 1;
+		xnum = ((dim >> 0) & 0x1f) + 1;
+		ynum = ((dim >> 8) & 0x1f) + 1;
 
-		flipx	=		flip & 0x0100;
-		flipy	=		flip & 0x0200;
+		flipx = flip & 0x0100;
+		flipy = flip & 0x0200;
 
-		gfx		=		(attr & 0x0001) + 2;
+		gfx = (attr & 0x0001) + 2;
 
-		sx		=		((sx & 0x1ff) - (sx & 0x200)) << 16;
-		sy		=		((sy & 0x0ff) - (sy & 0x100)) << 16;
+		sx = ((sx & 0x1ff) - (sx & 0x200)) << 16;
+		sy = ((sy & 0x0ff) - (sy & 0x100)) << 16;
 
-		xdim	=		((zoom & 0x00ff) >> 0) << (16-6+4);
-		ydim	=		((zoom & 0xff00) >> 8) << (16-6+4);
+		xdim = ((zoom & 0x00ff) >> 0) << (16 - 6 + 4);
+		ydim = ((zoom & 0xff00) >> 8) << (16 - 6 + 4);
 
-		if (flip_screen_x)	{	flipx = !flipx;		sx = (max_x << 16) - sx - xnum * xdim;	}
-		if (flip_screen_y)	{	flipy = !flipy;		sy = (max_y << 16) - sy - ynum * ydim;	}
+		if (flip_screen_x) {
+			flipx = !flipx; sx = (max_x << 16) - sx - xnum * xdim;
+		}
+		if (flip_screen_y) {
+			flipy = !flipy; sy = (max_y << 16) - sy - ynum * ydim;
+		}
 
-		if (flipx)	{ xstart = xnum-1;  xend = -1;    xinc = -1; }
-		else		{ xstart = 0;       xend = xnum;  xinc = +1; }
+		if (flipx) {
+			xstart = xnum - 1; xend = -1; xinc = -1;
+		} else {
+			xstart = 0; xend = xnum; xinc = +1;
+		}
 
-		if (flipy)	{ ystart = ynum-1;  yend = -1;    yinc = -1; }
-		else		{ ystart = 0;       yend = ynum;  yinc = +1; }
+		if (flipy) {
+			ystart = ynum - 1; yend = -1; yinc = -1;
+		} else {
+			ystart = 0; yend = ynum; yinc = +1;
+		}
 
-		for (y = ystart; y != yend; y += yinc)
-		{
-			for (x = xstart; x != xend; x += xinc)
-			{
+		for (y = ystart; y != yend; y += yinc) {
+			for (x = xstart; x != xend; x += xinc) {
 				int currx = (sx + x * xdim) / 0x10000;
 				int curry = (sy + y * ydim) / 0x10000;
 
 				int scalex = (sx + (x + 1) * xdim) / 0x10000 - currx;
 				int scaley = (sy + (y + 1) * ydim) / 0x10000 - curry;
 
-				drawgfxzoom(	bitmap,Machine->gfx[gfx],
-								code++,
-								color,
-								flipx, flipy,
-								currx, curry,
-								cliprect,TRANSPARENCY_PEN,0,
-								scalex << 12, scaley << 12);
+				drawgfxzoom(bitmap, Machine->gfx[gfx],
+					code++,
+					color,
+					flipx, flipy,
+					currx, curry,
+					cliprect, TRANSPARENCY_PEN, 0,
+					scalex << 12, scaley << 12);
 			}
 		}
 	}
 }
-
 
 /**
  *                             Screen Drawing
@@ -292,13 +293,12 @@ static void realbrk_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
  * C.w         f--- ---- ---- ----
  *             -edc ba98 7654 3210     Index of the background color
  */
-WRITE16_HANDLER( realbrk_vregs_w )
+WRITE16_HANDLER(realbrk_vregs_w)
 {
 	UINT16 old_data = realbrk_vregs[offset];
 	UINT16 new_data = COMBINE_DATA(&realbrk_vregs[offset]);
-	if (new_data != old_data)
-	{
-		if (offset == 0xa/2)
+	if (new_data != old_data) {
+		if (offset == 0xa / 2)
 			tilemap_mark_all_tiles_dirty(tilemap_0);
 	}
 }
@@ -307,35 +307,35 @@ VIDEO_UPDATE(realbrk)
 {
 	int layers_ctrl = -1;
 
-	tilemap_set_scrolly(tilemap_0, 0, realbrk_vregs[0x0/2]);
-	tilemap_set_scrollx(tilemap_0, 0, realbrk_vregs[0x2/2]);
+	tilemap_set_scrolly(tilemap_0, 0, realbrk_vregs[0x0 / 2]);
+	tilemap_set_scrollx(tilemap_0, 0, realbrk_vregs[0x2 / 2]);
 
-	tilemap_set_scrolly(tilemap_1, 0, realbrk_vregs[0x4/2]);
-	tilemap_set_scrollx(tilemap_1, 0, realbrk_vregs[0x6/2]);
+	tilemap_set_scrolly(tilemap_1, 0, realbrk_vregs[0x4 / 2]);
+	tilemap_set_scrollx(tilemap_1, 0, realbrk_vregs[0x6 / 2]);
 
 #ifdef MAME_DEBUG
-if ( code_pressed(KEYCODE_Z) )
-{	int msk = 0;
-	if (code_pressed(KEYCODE_Q))	msk |= 1;
-	if (code_pressed(KEYCODE_W))	msk |= 2;
-	if (code_pressed(KEYCODE_E))	msk |= 4;
-	if (code_pressed(KEYCODE_A))	msk |= 8;
-	if (msk != 0) layers_ctrl &= msk;	}
+	if (code_pressed(KEYCODE_Z)) {
+		int msk = 0;
+		if (code_pressed(KEYCODE_Q)) msk |= 1;
+		if (code_pressed(KEYCODE_W)) msk |= 2;
+		if (code_pressed(KEYCODE_E)) msk |= 4;
+		if (code_pressed(KEYCODE_A)) msk |= 8;
+		if (msk != 0) layers_ctrl &= msk;
+	}
 #endif
 
-	if (disable_video)
-	{
-		fillbitmap(bitmap,get_black_pen(),cliprect);
+	if (disable_video) {
+		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
-	}
-	else
-		fillbitmap(bitmap,Machine->pens[realbrk_vregs[0xc/2] & 0x7fff],cliprect);
+	} else
+		fillbitmap(bitmap, Machine->pens[realbrk_vregs[0xc / 2] & 0x7fff], cliprect);
 
-	if (layers_ctrl & 2)	tilemap_draw(bitmap,cliprect,tilemap_1,0,0);
-	if (layers_ctrl & 1)	tilemap_draw(bitmap,cliprect,tilemap_0,0,0);
+	if (layers_ctrl & 2) tilemap_draw(bitmap, cliprect, tilemap_1, 0, 0);
+	if (layers_ctrl & 1) tilemap_draw(bitmap, cliprect, tilemap_0, 0, 0);
 
-	if (layers_ctrl & 8)	realbrk_draw_sprites(bitmap,cliprect);
+	if (layers_ctrl & 8) realbrk_draw_sprites(bitmap, cliprect);
 
-	if (layers_ctrl & 4)	tilemap_draw(bitmap,cliprect,tilemap_2,0,0);
+	if (layers_ctrl & 4) tilemap_draw(bitmap, cliprect, tilemap_2, 0, 0);
 
 }
+

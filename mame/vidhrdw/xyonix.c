@@ -3,19 +3,16 @@
 
 #include "driver.h"
 
-extern UINT8 *xyonix_vidram;
+extern UINT8* xyonix_vidram;
 
-static tilemap *xyonix_tilemap;
+static tilemap* xyonix_tilemap;
 
-
-PALETTE_INIT( xyonix )
+PALETTE_INIT(xyonix)
 {
 	int i;
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
@@ -32,35 +29,35 @@ PALETTE_INIT( xyonix )
 		bit1 = (color_prom[i] >> 4) & 0x01;
 		b = 0x4f * bit0 + 0xa8 * bit1;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 }
-
 
 static void get_xyonix_tile_info(int tile_index)
 {
 	int tileno;
-	int attr = xyonix_vidram[tile_index+0x1000+1];
+	int attr = xyonix_vidram[tile_index + 0x1000 + 1];
 
-	tileno = (xyonix_vidram[tile_index+1] << 0) | ((attr & 0x0f) << 8);
+	tileno = (xyonix_vidram[tile_index + 1] << 0) | ((attr & 0x0f) << 8);
 
-	SET_TILE_INFO(0,tileno,attr >> 4,0);
+	SET_TILE_INFO(0, tileno, attr >> 4, 0);
 }
 
-WRITE8_HANDLER( xyonix_vidram_w )
+WRITE8_HANDLER(xyonix_vidram_w)
 {
 	xyonix_vidram[offset] = data;
-	tilemap_mark_tile_dirty(xyonix_tilemap,(offset-1)&0x0fff);
+	tilemap_mark_tile_dirty(xyonix_tilemap, (offset - 1) & 0x0fff);
 }
 
 VIDEO_START(xyonix)
 {
-	xyonix_tilemap = tilemap_create(get_xyonix_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE, 4, 8,80,32);
+	xyonix_tilemap = tilemap_create(get_xyonix_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 4, 8, 80, 32);
 
 	return 0;
 }
 
 VIDEO_UPDATE(xyonix)
 {
-	tilemap_draw(bitmap,cliprect,xyonix_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, xyonix_tilemap, 0, 0);
 }
+

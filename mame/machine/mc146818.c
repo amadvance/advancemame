@@ -72,13 +72,10 @@
 #include "machine/mc146818.h"
 #include "memconv.h"
 
+#define LOG_MC146818 0
+#define MC146818_DATA_SIZE 0x80
 
-
-#define LOG_MC146818		0
-#define MC146818_DATA_SIZE	0x80
-
-struct mc146818_chip
-{
+struct mc146818_chip {
 	MC146818_TYPE type;
 
 	UINT8 index;
@@ -90,59 +87,47 @@ struct mc146818_chip
 	double last_refresh;
 };
 
-static struct mc146818_chip *mc146818;
+static struct mc146818_chip* mc146818;
 
-
-
-#define HOURS_24	(mc146818->data[0xb]&2)
-#define BCD_MODE	!(mc146818->data[0xb]&4) /* book has other description! */
-#define CENTURY		mc146818->data[50]
-#define YEAR		mc146818->data[9]
-#define MONTH		mc146818->data[8]
-#define DAY			mc146818->data[7]
-#define WEEK_DAY	mc146818->data[6]
-
-
+#define HOURS_24 (mc146818->data[0xb] & 2)
+#define BCD_MODE !(mc146818->data[0xb] & 4) /* book has other description! */
+#define CENTURY mc146818->data[50]
+#define YEAR mc146818->data[9]
+#define MONTH mc146818->data[8]
+#define DAY mc146818->data[7]
+#define WEEK_DAY mc146818->data[6]
 
 static void mc146818_timer(int param)
 {
 	int year, month;
 
-	if (BCD_MODE)
-	{
-		mc146818->data[0]=bcd_adjust(mc146818->data[0]+1);
-		if (mc146818->data[0]>=0x60)
-		{
-			mc146818->data[0]=0;
-			mc146818->data[2]=bcd_adjust(mc146818->data[2]+1);
-			if (mc146818->data[2]>=0x60)
-			{
-				mc146818->data[2]=0;
-				mc146818->data[4]=bcd_adjust(mc146818->data[4]+1);
+	if (BCD_MODE) {
+		mc146818->data[0] = bcd_adjust(mc146818->data[0] + 1);
+		if (mc146818->data[0] >= 0x60) {
+			mc146818->data[0] = 0;
+			mc146818->data[2] = bcd_adjust(mc146818->data[2] + 1);
+			if (mc146818->data[2] >= 0x60) {
+				mc146818->data[2] = 0;
+				mc146818->data[4] = bcd_adjust(mc146818->data[4] + 1);
 				/* different handling of hours */
-				if (mc146818->data[4]>=0x24)
-				{
-					mc146818->data[4]=0;
-					WEEK_DAY=bcd_adjust(WEEK_DAY+1)%7;
-					DAY=bcd_adjust(DAY+1);
-					month=bcd_2_dec(MONTH);
-					year=bcd_2_dec(YEAR);
-					if (mc146818->type!=MC146818_IGNORE_CENTURY) year+=bcd_2_dec(CENTURY)*100;
-					else year+=2000; /* save for julian_days_in_month calculation */
-					DAY=bcd_adjust(DAY+1);
-					if (DAY>gregorian_days_in_month(MONTH, year))
-					{
-						DAY=1;
-						MONTH=bcd_adjust(MONTH+1);
-						if (MONTH>0x12)
-						{
-							MONTH=1;
-							YEAR=year=bcd_adjust(YEAR+1);
-							if (mc146818->type!=MC146818_IGNORE_CENTURY)
-							{
-								if (year>=0x100)
-								{
-									CENTURY=bcd_adjust(CENTURY+1);
+				if (mc146818->data[4] >= 0x24) {
+					mc146818->data[4] = 0;
+					WEEK_DAY = bcd_adjust(WEEK_DAY + 1) % 7;
+					DAY = bcd_adjust(DAY + 1);
+					month = bcd_2_dec(MONTH);
+					year = bcd_2_dec(YEAR);
+					if (mc146818->type != MC146818_IGNORE_CENTURY) year += bcd_2_dec(CENTURY) * 100;
+					else year += 2000; /* save for julian_days_in_month calculation */
+					DAY = bcd_adjust(DAY + 1);
+					if (DAY > gregorian_days_in_month(MONTH, year)) {
+						DAY = 1;
+						MONTH = bcd_adjust(MONTH + 1);
+						if (MONTH > 0x12) {
+							MONTH = 1;
+							YEAR = year = bcd_adjust(YEAR + 1);
+							if (mc146818->type != MC146818_IGNORE_CENTURY) {
+								if (year >= 0x100) {
+									CENTURY = bcd_adjust(CENTURY + 1);
 								}
 							}
 						}
@@ -150,35 +135,34 @@ static void mc146818_timer(int param)
 				}
 			}
 		}
-	}
-	else
-	{
-		mc146818->data[0]=mc146818->data[0]+1;
-		if (mc146818->data[0]>=60)
-		{
-			mc146818->data[0]=0;
-			mc146818->data[2]=mc146818->data[2]+1;
-			if (mc146818->data[2]>=60) {
-				mc146818->data[2]=0;
-				mc146818->data[4]=mc146818->data[4]+1;
+	} else {
+		mc146818->data[0] = mc146818->data[0] + 1;
+		if (mc146818->data[0] >= 60) {
+			mc146818->data[0] = 0;
+			mc146818->data[2] = mc146818->data[2] + 1;
+			if (mc146818->data[2] >= 60) {
+				mc146818->data[2] = 0;
+				mc146818->data[4] = mc146818->data[4] + 1;
 				/* different handling of hours //? */
-				if (mc146818->data[4]>=24) {
-					mc146818->data[4]=0;
-					WEEK_DAY=(WEEK_DAY+1)%7;
-					year=YEAR;
-					if (mc146818->type!=MC146818_IGNORE_CENTURY) year+=CENTURY*100;
-					else year+=2000; /* save for julian_days_in_month calculation */
-					if (++DAY>gregorian_days_in_month(MONTH, year)) {
-						DAY=1;
-						if (++MONTH>12) {
-							MONTH=1;
+				if (mc146818->data[4] >= 24) {
+					mc146818->data[4] = 0;
+					WEEK_DAY = (WEEK_DAY + 1) % 7;
+					year = YEAR;
+					if (mc146818->type != MC146818_IGNORE_CENTURY) year += CENTURY * 100;
+					else year += 2000; /* save for julian_days_in_month calculation */
+					if (++DAY > gregorian_days_in_month(MONTH, year)) {
+						DAY = 1;
+						if (++MONTH > 12) {
+							MONTH = 1;
 							YEAR++;
-							if (mc146818->type!=MC146818_IGNORE_CENTURY) {
-								if (YEAR>=100) { CENTURY++;YEAR=0; }
+							if (mc146818->type != MC146818_IGNORE_CENTURY) {
+								if (YEAR >= 100) {
+									CENTURY++; YEAR = 0;
+								}
 							} else {
-								YEAR%=100;
+								YEAR %= 100;
 							}
-                       }
+						}
 					}
 				}
 			}
@@ -188,76 +172,64 @@ static void mc146818_timer(int param)
 	mc146818->last_refresh = timer_get_time();
 }
 
-
-
 void mc146818_init(MC146818_TYPE type)
 {
 	mc146818 = auto_malloc(sizeof(*mc146818));
 	memset(mc146818, 0, sizeof(*mc146818));
 	mc146818->type = type;
 	mc146818->last_refresh = timer_get_time();
-    timer_pulse(TIME_IN_HZ(1.0), 0, mc146818_timer);
+	timer_pulse(TIME_IN_HZ(1.0), 0, mc146818_timer);
 }
-
-
 
 void mc146818_load(void)
 {
-	mame_file *file;
+	mame_file* file;
 
 	file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 0);
-	if (file)
-	{
+	if (file) {
 		mc146818_load_stream(file);
 		mame_fclose(file);
 	}
 }
 
-
-
-void mc146818_load_stream(mame_file *file)
+void mc146818_load_stream(mame_file* file)
 {
 	mame_fread(file, mc146818->data, sizeof(mc146818->data));
 }
 
-
-
-void mc146818_set_gmtime(struct tm *tmtime)
+void mc146818_set_gmtime(struct tm* tmtime)
 {
 	int second, minute, day, month, year;
 
-	if (BCD_MODE)
-	{
-		if (HOURS_24||(tmtime->tm_hour<12))
-			mc146818->data[4]=dec_2_bcd(tmtime->tm_hour);
+	if (BCD_MODE) {
+		if (HOURS_24 || (tmtime->tm_hour < 12))
+			mc146818->data[4] = dec_2_bcd(tmtime->tm_hour);
 		else
-			mc146818->data[4]=dec_2_bcd(tmtime->tm_hour-12)|0x80;
+			mc146818->data[4] = dec_2_bcd(tmtime->tm_hour - 12) | 0x80;
 
-		if (mc146818->type!=MC146818_IGNORE_CENTURY)
-			CENTURY=dec_2_bcd((tmtime->tm_year+1900)/100);
-	}
-	else
-	{
-		if (HOURS_24||(tmtime->tm_hour<12))
-			mc146818->data[4]=tmtime->tm_hour;
+		if (mc146818->type != MC146818_IGNORE_CENTURY)
+			CENTURY = dec_2_bcd((tmtime->tm_year + 1900) / 100);
+	} else {
+		if (HOURS_24 || (tmtime->tm_hour < 12))
+			mc146818->data[4] = tmtime->tm_hour;
 		else
-			mc146818->data[4]=(tmtime->tm_hour-12)|0x80;
+			mc146818->data[4] = (tmtime->tm_hour - 12) | 0x80;
 
-		if (mc146818->type!=MC146818_IGNORE_CENTURY)
-			CENTURY=(tmtime->tm_year+1900)/100;
+		if (mc146818->type != MC146818_IGNORE_CENTURY)
+			CENTURY = (tmtime->tm_year + 1900) / 100;
 	}
 
-	second	= tmtime->tm_sec;
-	minute	= tmtime->tm_min;
-	day		= tmtime->tm_mday;
-	month	= tmtime->tm_mon + 1;
-	year	= tmtime->tm_year % 100;
+	second = tmtime->tm_sec;
+	minute = tmtime->tm_min;
+	day = tmtime->tm_mday;
+	month = tmtime->tm_mon + 1;
+	year = tmtime->tm_year % 100;
 
-	mc146818->data[0]	= BCD_MODE ? dec_2_bcd(second)	: second;
-	mc146818->data[2]	= BCD_MODE ? dec_2_bcd(minute)	: minute;
-	DAY					= BCD_MODE ? dec_2_bcd(day)		: day;
-	MONTH				= BCD_MODE ? dec_2_bcd(month)	: month;
-	YEAR				= BCD_MODE ? dec_2_bcd(year)	: year;
+	mc146818->data[0] = BCD_MODE ? dec_2_bcd(second) : second;
+	mc146818->data[2] = BCD_MODE ? dec_2_bcd(minute) : minute;
+	DAY = BCD_MODE ? dec_2_bcd(day) : day;
+	MONTH = BCD_MODE ? dec_2_bcd(month) : month;
+	YEAR = BCD_MODE ? dec_2_bcd(year) : year;
 
 	WEEK_DAY = tmtime->tm_wday;
 	if (tmtime->tm_isdst)
@@ -266,48 +238,39 @@ void mc146818_set_gmtime(struct tm *tmtime)
 		mc146818->data[0xb] &= ~1;
 }
 
-
-
 void mc146818_set_time(void)
 {
 	time_t t;
-	struct tm *tmtime;
+	struct tm* tmtime;
 
-	t=mame_get_time(NULL);
-	if (t==-1) return;
+	t = mame_get_time(NULL);
+	if (t == -1) return;
 
-	tmtime=gmtime(&t);
+	tmtime = gmtime(&t);
 
 	mc146818_set_gmtime(tmtime);
 	/* freeing of gmtime?? */
 }
 
-
-
 void mc146818_save(void)
 {
-	mame_file *file;
+	mame_file* file;
 
 	file = mame_fopen(Machine->gamedrv->name, 0, FILETYPE_NVRAM, 1);
-	if (file)
-	{
+	if (file) {
 		mame_fwrite(file, mc146818->data, sizeof(mc146818->data));
 		mame_fclose(file);
 	}
 }
 
-
-
-void mc146818_save_stream(mame_file *file)
+void mc146818_save_stream(mame_file* file)
 {
 	mame_fwrite(file, mc146818->data, sizeof(mc146818->data));
 }
 
-
-
-NVRAM_HANDLER( mc146818 )
+NVRAM_HANDLER(mc146818)
 {
-	if (file==NULL) {
+	if (file == NULL) {
 		mc146818_set_time();
 		/* init only */
 	} else if (read_or_write) {
@@ -317,30 +280,28 @@ NVRAM_HANDLER( mc146818 )
 	}
 }
 
-
-
 READ8_HANDLER(mc146818_port_r)
 {
 	UINT8 data = 0;
 	switch (offset) {
-	case 0:
+	case 0 :
 		data = mc146818->index;
 		break;
 
-	case 1:
+	case 1 :
 		switch (mc146818->index % MC146818_DATA_SIZE) {
-		case 0xa:
-			data = mc146818->data[mc146818->index  % MC146818_DATA_SIZE];
-			if (timer_get_time()-mc146818->last_refresh<TIME_IN_SEC(1.0/32768.0f))
+		case 0xa :
+			data = mc146818->data[mc146818->index % MC146818_DATA_SIZE];
+			if (timer_get_time() - mc146818->last_refresh < TIME_IN_SEC(1.0 / 32768.0f))
 				data |= 0x80;
 			break;
 
-		case 0xd:
+		case 0xd :
 			/* battery ok */
 			data = mc146818->data[mc146818->index % MC146818_DATA_SIZE] | 0x80;
 			break;
 
-		default:
+		default :
 			data = mc146818->data[mc146818->index % MC146818_DATA_SIZE];
 			break;
 		}
@@ -352,25 +313,21 @@ READ8_HANDLER(mc146818_port_r)
 	return data;
 }
 
-
-
 WRITE8_HANDLER(mc146818_port_w)
 {
 	if (LOG_MC146818)
 		logerror("mc146818_port_w(): index=0x%02x data=0x%02x\n", mc146818->index, data);
 
 	switch (offset) {
-	case 0:
+	case 0 :
 		mc146818->index = data;
 		break;
 
-	case 1:
+	case 1 :
 		mc146818->data[mc146818->index % MC146818_DATA_SIZE] = data;
 		break;
 	}
 }
-
-
 
 READ32_HANDLER(mc146818_port32le_r)
 {
@@ -391,3 +348,4 @@ WRITE64_HANDLER(mc146818_port64be_w)
 {
 	write64be_with_write8_handler(mc146818_port_w, offset, data, mem_mask);
 }
+

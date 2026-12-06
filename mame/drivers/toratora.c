@@ -38,55 +38,52 @@ static void pia_irq_w(int state)
 	update_irq();
 }
 
-static WRITE8_HANDLER( toratora_videoram_w )
+static WRITE8_HANDLER(toratora_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		int i;
 		int y = offset / 32;
 		int x = 8 * (offset % 32);
 		videoram[offset] = data;
-		for (i = 0; i < 8; i++)
-		{
+		for (i = 0; i < 8; i++) {
 			plot_pixel(tmpbitmap, x + i, y, Machine->pens[(data >> (7 - i)) & 1]);
 		}
 	}
 }
 
-static WRITE8_HANDLER( toratora_clear_tv_w )
+static WRITE8_HANDLER(toratora_clear_tv_w)
 {
 	clear_tv = 1;
 }
 
-static VIDEO_EOF( toratora )
+static VIDEO_EOF(toratora)
 {
-	if (clear_tv)
-	{
+	if (clear_tv) {
 		memset(videoram, 0, 0x2000);
 		fillbitmap(tmpbitmap, Machine->pens[0], NULL);
 		clear_tv = 0;
 	}
 }
 
-static READ8_HANDLER( porta_0_r )
+static READ8_HANDLER(porta_0_r)
 {
 	return readinputport(0);
 }
-static READ8_HANDLER( ca1_0_r )
+static READ8_HANDLER(ca1_0_r)
 {
 	return (readinputport(1) >> 1) & 1;
 }
-static READ8_HANDLER( ca2_0_r )
+static READ8_HANDLER(ca2_0_r)
 {
 	return readinputport(1) & 1;
 }
 
-static WRITE8_HANDLER( portb_0_w )
+static WRITE8_HANDLER(portb_0_w)
 {
 	coin_counter_w(0, (data | ~pia_get_ddr_b(0)) & 0x20);
 }
 
-static READ8_HANDLER( portb_1_r )
+static READ8_HANDLER(portb_1_r)
 {
 	return dsw_enable ? readinputport(2) : 0;
 }
@@ -103,8 +100,7 @@ static void sn_update(int chip)
 	int fixed_slf = res == 7;
 
 	/* Approximate the fixed-high SLF input with the available mixer modes. */
-	if (fixed_slf)
-	{
+	if (fixed_slf) {
 		if (mixer == 4) mixer = 2;
 		if (mixer == 5) mixer = 3;
 		if (mixer == 6) mixer = 0;
@@ -125,36 +121,36 @@ static void sn_voltage_w(int chip, int data)
 	sn_update(chip);
 }
 
-static WRITE8_HANDLER( sn1_voltage_w )
+static WRITE8_HANDLER(sn1_voltage_w)
 {
 	sn_voltage_w(0, data);
 }
-static WRITE8_HANDLER( sn2_voltage_w )
+static WRITE8_HANDLER(sn2_voltage_w)
 {
 	sn_voltage_w(1, data);
 }
-static WRITE8_HANDLER( sn1_w )
+static WRITE8_HANDLER(sn1_w)
 {
 	sn_data[0] = data;
 	sn_update(0);
 }
-static WRITE8_HANDLER( sn2_w )
+static WRITE8_HANDLER(sn2_w)
 {
 	sn_data[1] = data;
 	sn_update(1);
 }
-static WRITE8_HANDLER( sn1_vco_w )
+static WRITE8_HANDLER(sn1_vco_w)
 {
 	sn_vco[0] = data & 1;
 	sn_update(0);
 }
-static WRITE8_HANDLER( sn2_vco_w )
+static WRITE8_HANDLER(sn2_vco_w)
 {
 	sn_vco[1] = data & 1;
 	sn_update(1);
 }
 
-static WRITE8_HANDLER( dsw_enable_w )
+static WRITE8_HANDLER(dsw_enable_w)
 {
 	dsw_enable = !(data & 1);
 }
@@ -180,7 +176,7 @@ static const pia6821_interface pia2_intf =
 	NULL, NULL
 };
 
-static MACHINE_START( toratora )
+static MACHINE_START(toratora)
 {
 	pia_config(0, PIA_STANDARD_ORDERING, &pia0_intf);
 	pia_config(1, PIA_STANDARD_ORDERING, &pia1_intf);
@@ -188,7 +184,7 @@ static MACHINE_START( toratora )
 	return 0;
 }
 
-static MACHINE_RESET( toratora )
+static MACHINE_RESET(toratora)
 {
 	int i;
 	timer_count = 0;
@@ -200,22 +196,20 @@ static MACHINE_RESET( toratora )
 	pia_reset();
 	pia_set_input_ca1(0, 0);
 	pia_set_input_ca2(0, 0);
-	for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		SN76477_enable_w(i, 1);
 		sn_update(i);
 	}
 	update_irq();
 }
 
-static INTERRUPT_GEN( toratora_timer )
+static INTERRUPT_GEN(toratora_timer)
 {
 	activecpu_adjust_icount(-64);
 	pia_set_input_ca2(0, readinputport(1) & 1);
 	pia_set_input_ca1(0, (readinputport(1) >> 1) & 1);
 	timer_clk = !timer_clk;
-	if (timer_clk)
-	{
+	if (timer_clk) {
 		timer_count++;
 		update_irq();
 		if (!timer_count)
@@ -223,18 +217,18 @@ static INTERRUPT_GEN( toratora_timer )
 	}
 }
 
-static READ8_HANDLER( toratora_timer_r )
+static READ8_HANDLER(toratora_timer_r)
 {
 	return timer_count;
 }
 
-static WRITE8_HANDLER( toratora_clear_timer_w )
+static WRITE8_HANDLER(toratora_clear_timer_w)
 {
 	timer_count = 0;
 	update_irq();
 }
 
-static ADDRESS_MAP_START( mem, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(mem, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x0fff) AM_RAM
 	AM_RANGE(0x1000, 0x7fff) AM_ROM
 	AM_RANGE(0x8000, 0x9fff) AM_READWRITE(MRA8_RAM, toratora_videoram_w) AM_BASE(&videoram)
@@ -249,37 +243,37 @@ static ADDRESS_MAP_START( mem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf800, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-static INPUT_PORTS_START( toratora )
+static INPUT_PORTS_START(toratora)
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT ) PORT_2WAY
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT ) PORT_2WAY
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON1 )
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_START1 )
-	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_UNUSED )
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_JOYSTICK_LEFT) PORT_2WAY
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_JOYSTICK_RIGHT) PORT_2WAY
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON1)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_START1)
+	PORT_BIT(0xf0, IP_ACTIVE_HIGH, IPT_UNUSED)
 
 	PORT_START
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_COIN2 )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_COIN2)
 
 	PORT_START
-	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Coin_A ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(    0x02, DEF_STR( 1C_3C ) )
-	PORT_DIPSETTING(    0x03, DEF_STR( 1C_5C ) )
-	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Coin_B ) )
-	PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(    0x08, DEF_STR( 1C_3C ) )
-	PORT_DIPSETTING(    0x0c, DEF_STR( 1C_5C ) )
-	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x10, DEF_STR( On ) )
-	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Lives ) )
-	PORT_DIPSETTING(    0x00, "3" )
-	PORT_DIPSETTING(    0x20, "4" )
-	PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNUSED )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNUSED )
+	PORT_DIPNAME(0x03, 0x00, DEF_STR( Coin_A ))
+	PORT_DIPSETTING(0x01, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x00, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x02, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x03, DEF_STR(1C_5C))
+	PORT_DIPNAME(0x0c, 0x00, DEF_STR(Coin_B))
+	PORT_DIPSETTING(0x04, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x00, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x08, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x0c, DEF_STR(1C_5C))
+	PORT_DIPNAME(0x10, 0x00, DEF_STR(Unused))
+	PORT_DIPSETTING(0x00, DEF_STR(Off))
+	PORT_DIPSETTING(0x10, DEF_STR(On))
+	PORT_DIPNAME(0x20, 0x00, DEF_STR(Lives))
+	PORT_DIPSETTING(0x00, "3")
+	PORT_DIPSETTING(0x20, "4")
+	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_UNUSED)
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_UNUSED)
 INPUT_PORTS_END
 
 static struct SN76477interface sn76477_intf =
@@ -290,17 +284,17 @@ static struct SN76477interface sn76477_intf =
 	RES_K(10), CAP_U(1.0), CAP_U(0.1), RES_K(100)
 };
 
-static MACHINE_DRIVER_START( toratora )
-	MDRV_CPU_ADD(M6800, 5185000/8)
-	MDRV_CPU_PROGRAM_MAP(mem,0)
-	MDRV_CPU_PERIODIC_INT(toratora_timer,TIME_IN_HZ(500))
+static MACHINE_DRIVER_START(toratora)
+	MDRV_CPU_ADD(M6800, 5185000 / 8)
+	MDRV_CPU_PROGRAM_MAP(mem, 0)
+	MDRV_CPU_PERIODIC_INT(toratora_timer, TIME_IN_HZ(500))
 	MDRV_MACHINE_START(toratora)
 	MDRV_MACHINE_RESET(toratora)
-	MDRV_FRAMES_PER_SECOND(5185000.0/296/291)
+	MDRV_FRAMES_PER_SECOND(5185000.0 / 296 / 291)
 	MDRV_VBLANK_DURATION(1000000.0 * 51 * 296 / 5185000)
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 291)
-	MDRV_VISIBLE_AREA(0,255,8,247)
+	MDRV_VISIBLE_AREA(0, 255, 8, 247)
 	MDRV_PALETTE_LENGTH(2)
 	MDRV_PALETTE_INIT(black_and_white)
 	MDRV_VIDEO_START(generic_bitmapped)
@@ -315,13 +309,14 @@ static MACHINE_DRIVER_START( toratora )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.5)
 MACHINE_DRIVER_END
 
-ROM_START( toratora )
-	ROM_REGION( 0x10000, REGION_CPU1, 0 )
-	ROM_LOAD( "tora.u1",      0x1000, 0x0800, CRC(413c743a) SHA1(a887dfaaee557327a1699bb424488b934dab8612) )
-	ROM_LOAD( "tora.u10",     0x1800, 0x0800, CRC(dc771b1c) SHA1(1bd81decb4d0a854878227c52d45ac0eea0602ec) )
-	ROM_LOAD( "tora.u2",      0x2000, 0x0800, CRC(c574c664) SHA1(9f41a53ca51d04e5bec7525fe83c5f4bdfcf128d) )
-	ROM_LOAD( "tora.u9",      0x2800, 0x0800, CRC(b67aa11f) SHA1(da9e77255640a4b32eed2be89b686b98a248bd72) )
-	ROM_LOAD( "tora.u11",     0xf800, 0x0800, CRC(55135d6f) SHA1(c48f180a9d6e894aafe87b2daf74e9a082f4600e) )
+ROM_START(toratora)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
+	ROM_LOAD("tora.u1", 0x1000, 0x0800, CRC(413c743a) SHA1(a887dfaaee557327a1699bb424488b934dab8612))
+	ROM_LOAD("tora.u10", 0x1800, 0x0800, CRC(dc771b1c) SHA1(1bd81decb4d0a854878227c52d45ac0eea0602ec))
+	ROM_LOAD("tora.u2", 0x2000, 0x0800, CRC(c574c664) SHA1(9f41a53ca51d04e5bec7525fe83c5f4bdfcf128d))
+	ROM_LOAD("tora.u9", 0x2800, 0x0800, CRC(b67aa11f) SHA1(da9e77255640a4b32eed2be89b686b98a248bd72))
+	ROM_LOAD("tora.u11", 0xf800, 0x0800, CRC(55135d6f) SHA1(c48f180a9d6e894aafe87b2daf74e9a082f4600e))
 ROM_END
 
-GAME( 1980, toratora, 0, toratora, toratora, 0, ROT90, "Game Plan", "Tora Tora (prototype?)", GAME_IMPERFECT_SOUND )
+GAME(1980, toratora, 0, toratora, toratora, 0, ROT90, "Game Plan", "Tora Tora (prototype?)", GAME_IMPERFECT_SOUND)
+

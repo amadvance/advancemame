@@ -14,7 +14,6 @@ static mame_bitmap* helper;
 
 static int collision[2];
 
-
 static void get_tile_info(int tile_index)
 {
 	UINT8 code = sprint2_video_ram[tile_index];
@@ -22,57 +21,49 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code & 0x3f, code >> 7, 0);
 }
 
-
-VIDEO_START( sprint2 )
+VIDEO_START(sprint2)
 {
 	helper = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 
-	if (helper == NULL)
-	{
+	if (helper == NULL) {
 		return 1;
 	}
 
 	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 8, 32, 32);
 
-	if (bg_tilemap == NULL)
-	{
+	if (bg_tilemap == NULL) {
 		return 1;
 	}
 
 	return 0;
 }
 
-
-READ8_HANDLER( sprint2_collision1_r )
+READ8_HANDLER(sprint2_collision1_r)
 {
 	return collision[0];
 }
-READ8_HANDLER( sprint2_collision2_r )
+READ8_HANDLER(sprint2_collision2_r)
 {
 	return collision[1];
 }
 
-
-WRITE8_HANDLER( sprint2_collision_reset1_w )
+WRITE8_HANDLER(sprint2_collision_reset1_w)
 {
 	collision[0] = 0;
 }
-WRITE8_HANDLER( sprint2_collision_reset2_w )
+WRITE8_HANDLER(sprint2_collision_reset2_w)
 {
 	collision[1] = 0;
 }
 
-
-WRITE8_HANDLER( sprint2_video_ram_w )
+WRITE8_HANDLER(sprint2_video_ram_w)
 {
-	if (data != sprint2_video_ram[offset])
-	{
+	if (data != sprint2_video_ram[offset]) {
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 
 	sprint2_video_ram[offset] = data;
 }
-
 
 static UINT8 collision_check(rectangle* rect)
 {
@@ -81,18 +72,14 @@ static UINT8 collision_check(rectangle* rect)
 	int x;
 	int y;
 
-	for (y = rect->min_y; y <= rect->max_y; y++)
-	{
-		for (x = rect->min_x; x <= rect->max_x; x++)
-		{
+	for (y = rect->min_y; y <= rect->max_y; y++) {
+		for (x = rect->min_x; x <= rect->max_x; x++) {
 			pen_t a = read_pixel(helper, x, y);
 
-			if (a == 0)
-			{
+			if (a == 0) {
 				data |= 0x40;
 			}
-			if (a == 3)
-			{
+			if (a == 3) {
 				data |= 0x80;
 			}
 		}
@@ -100,7 +87,6 @@ static UINT8 collision_check(rectangle* rect)
 
 	return data;
 }
-
 
 static int get_sprite_code(int n)
 {
@@ -115,8 +101,7 @@ static int get_sprite_y(int n)
 	return 1 * (248 - sprint2_video_ram[0x398 + 2 * n]);
 }
 
-
-VIDEO_UPDATE( sprint2 )
+VIDEO_UPDATE(sprint2)
 {
 	int i;
 
@@ -124,8 +109,7 @@ VIDEO_UPDATE( sprint2 )
 
 	/* draw the sprites */
 
-	for (i = 0; i < 4; i++)
-	{
+	for (i = 0; i < 4; i++) {
 		drawgfx(bitmap, Machine->gfx[1],
 			get_sprite_code(i),
 			i,
@@ -136,8 +120,7 @@ VIDEO_UPDATE( sprint2 )
 	}
 }
 
-
-VIDEO_EOF( sprint2 )
+VIDEO_EOF(sprint2)
 {
 	int i;
 	int j;
@@ -149,8 +132,7 @@ VIDEO_EOF( sprint2 )
 	 * D6 => collision w/ black playfield or another car
 	 */
 
-	for (i = 0; i < 2; i++)
-	{
+	for (i = 0; i < 2; i++) {
 		rectangle rect;
 
 		rect.min_x = get_sprite_x(i);
@@ -183,10 +165,8 @@ VIDEO_EOF( sprint2 )
 
 		/* check for sprite-sprite collisions */
 
-		for (j = 0; j < 4; j++)
-		{
-			if (j != i)
-			{
+		for (j = 0; j < 4; j++) {
+			if (j != i) {
 				drawgfx(helper, Machine->gfx[1],
 					get_sprite_code(j),
 					1,
@@ -208,3 +188,4 @@ VIDEO_EOF( sprint2 )
 		collision[i] |= collision_check(&rect);
 	}
 }
+

@@ -11,5 +11,5 @@
 
 unsigned g65816_disassemble(char* buff, unsigned int pc, unsigned int pb, int m_flag, int x_flag);
 
-
 #endif /* HEADER__G65816DS */
+

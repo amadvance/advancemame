@@ -3,21 +3,17 @@
 #ifndef cem3394_h
 #define cem3394_h
 
-
-#define CEM3394_SAMPLE_RATE		(44100*4)
-
+#define CEM3394_SAMPLE_RATE (44100 * 4)
 
 /* interface */
-struct cem3394_interface
-{
-	double vco_zero_freq;				/* frequency at 0V for VCO */
-	double filter_zero_freq;			/* frequency at 0V for filter */
-	void (*external)(int, int, short *);/* external input source (at Machine->sample_rate) */
+struct cem3394_interface {
+	double vco_zero_freq; /* frequency at 0V for VCO */
+	double filter_zero_freq; /* frequency at 0V for filter */
+	void (*external)(int, int, short*); /* external input source (at Machine->sample_rate) */
 };
 
 /* inputs */
-enum
-{
+enum {
 	CEM3394_VCO_FREQUENCY = 0,
 	CEM3394_MODULATION_AMOUNT,
 	CEM3394_WAVE_SELECT,
@@ -43,7 +39,6 @@ void cem3394_set_voltage(int chip, int input, double voltage);
  *  CEM3394_FINAL_GAIN:         gain, in dB
  */
 double cem3394_get_parameter(int chip, int input);
-
 
 #endif
 

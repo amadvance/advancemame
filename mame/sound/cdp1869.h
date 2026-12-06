@@ -16,3 +16,4 @@ void cdp1869_set_wnfreq(int which, int value);
 void cdp1869_set_wnoff(int which, int value);
 
 #endif
+

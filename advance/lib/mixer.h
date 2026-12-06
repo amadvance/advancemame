@@ -38,9 +38,11 @@
 #include "conf.h"
 #include "fz.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \addtogroup Mixer */
 /*@{*/
@@ -68,9 +70,11 @@ adv_bool mixer_is_playing(unsigned channel);
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

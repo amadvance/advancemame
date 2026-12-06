@@ -50,14 +50,14 @@ struct TTL74123_interface {
 	void (*output_changed_cb)(void);
 };
 
-
 void TTL74123_unconfig(void);
-void TTL74123_config(int which, const struct TTL74123_interface *intf);
+void TTL74123_config(int which, const struct TTL74123_interface* intf);
 
 void TTL74123_trigger_w(int which, int data);
 void TTL74123_trigger_comp_w(int which, int data);
 void TTL74123_reset_comp_w(int which, int data);
-int  TTL74123_output_r(int which);
-int  TTL74123_output_comp_r(int which);
+int TTL74123_output_r(int which);
+int TTL74123_output_comp_r(int which);
 
 #endif
+

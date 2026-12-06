@@ -4,7 +4,8 @@
  * Atari Bad Lands hardware
  */
 
-WRITE16_HANDLER( badlands_pf_bank_w );
+WRITE16_HANDLER(badlands_pf_bank_w);
 
-VIDEO_START( badlands );
-VIDEO_UPDATE( badlands );
+VIDEO_START(badlands);
+VIDEO_UPDATE(badlands);
+

@@ -39,9 +39,11 @@
 #include "fz.h"
 #include "rgb.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 adv_error adv_png_write_raw_def(
 	unsigned pix_width, unsigned pix_height, adv_color_def pix_def,
@@ -65,9 +67,11 @@ adv_error adv_png_write_def(
 );
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

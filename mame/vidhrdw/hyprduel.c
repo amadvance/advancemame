@@ -61,33 +61,31 @@
 
 /* Variables that driver has access to: */
 
-UINT16 *hyprduel_videoregs;
-UINT16 *hyprduel_screenctrl;
-UINT16 *hyprduel_tiletable;
+UINT16* hyprduel_videoregs;
+UINT16* hyprduel_screenctrl;
+UINT16* hyprduel_tiletable;
 size_t hyprduel_tiletable_size;
-UINT16 *hyprduel_vram_0,*hyprduel_vram_1,*hyprduel_vram_2;
-UINT16 *hyprduel_window;
+UINT16* hyprduel_vram_0, * hyprduel_vram_1, * hyprduel_vram_2;
+UINT16* hyprduel_window;
 
-UINT16 hyprduel_scrollx[3][RASTER_LINES+1];
-UINT16 hyprduel_scrolly[3][RASTER_LINES+1];
+UINT16 hyprduel_scrollx[3][RASTER_LINES + 1];
+UINT16 hyprduel_scrolly[3][RASTER_LINES + 1];
 
-static UINT16 *hypr_tiletable_old;
+static UINT16* hypr_tiletable_old;
 
-
-WRITE16_HANDLER( hyprduel_paletteram_w )
+WRITE16_HANDLER(hyprduel_paletteram_w)
 {
-	int r,g,b;
+	int r, g, b;
 
 	data = COMBINE_DATA(&paletteram16[offset]);
 
-	b = (data >>  1) & 0x1f;
-	r = (data >>  6) & 0x1f;
+	b = (data >> 1) & 0x1f;
+	r = (data >> 6) & 0x1f;
 	g = (data >> 11) & 0x1f;
 
 	/* We need the ^0xff because we had to invert the pens in the gfx */
-	palette_set_color(offset^0xff,(r << 3) | (r >> 2),(g << 3) | (g >> 2),(b << 3) | (b >> 2));
+	palette_set_color(offset ^ 0xff, (r << 3) | (r >> 2), (g << 3) | (g >> 2), (b << 3) | (b >> 2));
 }
-
 
 /*
  *                     Tilemaps: Tiles Set & Window
@@ -105,201 +103,193 @@ WRITE16_HANDLER( hyprduel_paletteram_w )
  *     2.w                                 Code Low Bits
  */
 
-
 /* Tilemaps: Rendering */
 
-static tilemap *bg_tilemap[3];
-static UINT8 *empty_tiles;
+static tilemap* bg_tilemap[3];
+static UINT8* empty_tiles;
 
 /* A 2048 x 2048 virtual tilemap */
 
-#define BIG_NX		(0x100)
-#define BIG_NY		(0x100)
+#define BIG_NX (0x100)
+#define BIG_NY (0x100)
 
 /* A smaller 512 x 256 window defines the actual tilemap */
 
-#define WIN_NX		(0x40)
-#define WIN_NY		(0x20)
+#define WIN_NX (0x40)
+#define WIN_NY (0x20)
 /*
  * #define WIN_NX        (0x40+1)
  * #define WIN_NY        (0x20+1)
  */
 
-
 /**
  * 8x8x4 tiles only
  */
-INLINE void get_tile_info(int tile_index,int layer,UINT16 *vram)
+INLINE void get_tile_info(int tile_index, int layer, UINT16* vram)
 {
 	UINT16 code;
-	int      table_index;
-	UINT32   tile;
+	int table_index;
+	UINT32 tile;
 
 	/* The actual tile index depends on the window */
-	tile_index	=	((tile_index / WIN_NX + hyprduel_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
-					((tile_index % WIN_NX + hyprduel_window[layer * 2 + 1] / 8) % BIG_NX);
+	tile_index = ((tile_index / WIN_NX + hyprduel_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
+		((tile_index % WIN_NX + hyprduel_window[layer * 2 + 1] / 8) % BIG_NX);
 
 	/* Fetch the code */
-	code			=	vram[ tile_index ];
+	code = vram[ tile_index ];
 
 	/* Use it as an index into the tiles set table */
-	table_index		=	( (code & 0x1ff0) >> 4 ) * 2;
-	tile			=	(hyprduel_tiletable[table_index + 0] << 16 ) +
-						 hyprduel_tiletable[table_index + 1];
+	table_index = ((code & 0x1ff0) >> 4) * 2;
+	tile = (hyprduel_tiletable[table_index + 0] << 16) +
+		hyprduel_tiletable[table_index + 1];
 
-	if (code & 0x8000) /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
-	{
+	if (code & 0x8000) { /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
 		int _code = code & 0x000f;
 		tile_info.tile_number = _code;
-		tile_info.pen_data = empty_tiles + _code*16*16;
+		tile_info.pen_data = empty_tiles + _code * 16 * 16;
 		tile_info.pal_data = &Machine->remapped_colortable[(((code & 0x0ff0) ^ 0x0f0) + 0x1000)];
 		tile_info.pen_usage = 0;
 		tile_info.flags = 0;
-	}
-	else
+	} else
 		SET_TILE_INFO(
-				0,
-				(tile & 0xfffff) + (code & 0xf),
-				(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			0,
+			(tile & 0xfffff) + (code & 0xf),
+			(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 }
-
 
 /**
  * 8x8x4 or 8x8x8 tiles. It's the tile's color that decides: if its low 4
  * bits are high ($f,$1f,$2f etc) the tile is 8bpp, otherwise it's 4bpp
  */
-INLINE void get_tile_info_8bit(int tile_index,int layer,UINT16 *vram)
+INLINE void get_tile_info_8bit(int tile_index, int layer, UINT16* vram)
 {
 	UINT16 code;
-	int      table_index;
-	UINT32   tile;
+	int table_index;
+	UINT32 tile;
 
 	/* The actual tile index depends on the window */
-	tile_index	=	((tile_index / WIN_NX + hyprduel_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
-					((tile_index % WIN_NX + hyprduel_window[layer * 2 + 1] / 8) % BIG_NX);
+	tile_index = ((tile_index / WIN_NX + hyprduel_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
+		((tile_index % WIN_NX + hyprduel_window[layer * 2 + 1] / 8) % BIG_NX);
 
 	/* Fetch the code */
-	code			=	vram[ tile_index ];
+	code = vram[ tile_index ];
 
 	/* Use it as an index into the tiles set table */
-	table_index		=	( (code & 0x1ff0) >> 4 ) * 2;
-	tile			=	(hyprduel_tiletable[table_index + 0] << 16 ) +
-						 hyprduel_tiletable[table_index + 1];
+	table_index = ((code & 0x1ff0) >> 4) * 2;
+	tile = (hyprduel_tiletable[table_index + 0] << 16) +
+		hyprduel_tiletable[table_index + 1];
 
-	if (code & 0x8000) /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
-	{
+	if (code & 0x8000) { /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
 		int _code = code & 0x000f;
 		tile_info.tile_number = _code;
-		tile_info.pen_data = empty_tiles + _code*16*16;
+		tile_info.pen_data = empty_tiles + _code * 16 * 16;
 		tile_info.pal_data = &Machine->remapped_colortable[(((code & 0x0ff0) ^ 0x0f0) + 0x1000)];
 		tile_info.pen_usage = 0;
 		tile_info.flags = 0;
-	}
-	else if ((tile & 0x00f00000)==0x00f00000)	/* draw tile as 8bpp */
+	} else if ((tile & 0x00f00000) == 0x00f00000) /* draw tile as 8bpp */
 		SET_TILE_INFO(
-				1,
-				(tile & 0xfffff) + 2*(code & 0xf),
-				((tile & 0x0f000000) >> 24) + 0x10,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			1,
+			(tile & 0xfffff) + 2 * (code & 0xf),
+			((tile & 0x0f000000) >> 24) + 0x10,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 	else
 		SET_TILE_INFO(
-				0,
-				(tile & 0xfffff) + (code & 0xf),
-				(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			0,
+			(tile & 0xfffff) + (code & 0xf),
+			(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 }
 
 /**
  * 16x16x4 or 16x16x8 tiles. It's the tile's color that decides: if its low 4
  * bits are high ($f,$1f,$2f etc) the tile is 8bpp, otherwise it's 4bpp
  */
-INLINE void get_tile_info_16x16_8bit(int tile_index,int layer,UINT16 *vram)
+INLINE void get_tile_info_16x16_8bit(int tile_index, int layer, UINT16* vram)
 {
 	UINT16 code;
-	int      table_index;
-	UINT32   tile;
+	int table_index;
+	UINT32 tile;
 
 	/* The actual tile index depends on the window */
-	tile_index	=	((tile_index / WIN_NX + hyprduel_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
-					((tile_index % WIN_NX + hyprduel_window[layer * 2 + 1] / 8) % BIG_NX);
+	tile_index = ((tile_index / WIN_NX + hyprduel_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX +
+		((tile_index % WIN_NX + hyprduel_window[layer * 2 + 1] / 8) % BIG_NX);
 
 	/* Fetch the code */
-	code			=	vram[ tile_index ];
+	code = vram[ tile_index ];
 
 	/* Use it as an index into the tiles set table */
-	table_index		=	( (code & 0x1ff0) >> 4 ) * 2;
-	tile			=	(hyprduel_tiletable[table_index + 0] << 16 ) +
-						 hyprduel_tiletable[table_index + 1];
+	table_index = ((code & 0x1ff0) >> 4) * 2;
+	tile = (hyprduel_tiletable[table_index + 0] << 16) +
+		hyprduel_tiletable[table_index + 1];
 
-	if (code & 0x8000) /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
-	{
+	if (code & 0x8000) { /* Special: draw a tile of a single color (i.e. not from the gfx ROMs) */
 		int _code = code & 0x000f;
 		tile_info.tile_number = _code;
-		tile_info.pen_data = empty_tiles + _code*16*16;
+		tile_info.pen_data = empty_tiles + _code * 16 * 16;
 		tile_info.pal_data = &Machine->remapped_colortable[(((code & 0x0ff0) ^ 0x0f0) + 0x1000)];
 		tile_info.pen_usage = 0;
 		tile_info.flags = 0;
-	}
-	else if ((tile & 0x00f00000)==0x00f00000)	/* draw tile as 8bpp */
+	} else if ((tile & 0x00f00000) == 0x00f00000) /* draw tile as 8bpp */
 		SET_TILE_INFO(
-				3,
-				(tile & 0xfffff) + 8*(code & 0xf),
-				((tile & 0x0f000000) >> 24) + 0x10,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			3,
+			(tile & 0xfffff) + 8 * (code & 0xf),
+			((tile & 0x0f000000) >> 24) + 0x10,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 	else
 		SET_TILE_INFO(
-				2,
-				(tile & 0xfffff) + 4*(code & 0xf),
-				(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
-				TILE_FLIPXY((code & 0x6000) >> 13));
+			2,
+			(tile & 0xfffff) + 4 * (code & 0xf),
+			(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
+			TILE_FLIPXY((code & 0x6000) >> 13));
 }
 
-
-INLINE void hyprduel_vram_w(offs_t offset,UINT16 data,UINT16 mem_mask,int layer,UINT16 *vram)
+INLINE void hyprduel_vram_w(offs_t offset, UINT16 data, UINT16 mem_mask, int layer, UINT16* vram)
 {
 	UINT16 olddata = vram[offset];
 	UINT16 newdata = COMBINE_DATA(&vram[offset]);
-	if ( newdata != olddata )
-	{
+	if (newdata != olddata) {
 		/* Account for the window */
-		int col		=	(offset % BIG_NX) - ((hyprduel_window[layer * 2 + 1] / 8) % BIG_NX);
-		int row		=	(offset / BIG_NX) - ((hyprduel_window[layer * 2 + 0] / 8) % BIG_NY);
-		if (col < -(BIG_NX-WIN_NX))	col += (BIG_NX-WIN_NX) + WIN_NX;
-		if (row < -(BIG_NY-WIN_NY))	row += (BIG_NY-WIN_NY) + WIN_NY;
-		if	( (col >= 0) && (col < WIN_NX) &&
-			  (row >= 0) && (row < WIN_NY) )
-		{
-			tilemap_mark_tile_dirty(bg_tilemap[layer], row * WIN_NX + col );
+		int col = (offset % BIG_NX) - ((hyprduel_window[layer * 2 + 1] / 8) % BIG_NX);
+		int row = (offset / BIG_NX) - ((hyprduel_window[layer * 2 + 0] / 8) % BIG_NY);
+		if (col < -(BIG_NX - WIN_NX)) col += (BIG_NX - WIN_NX) + WIN_NX;
+		if (row < -(BIG_NY - WIN_NY)) row += (BIG_NY - WIN_NY) + WIN_NY;
+		if ((col >= 0) && (col < WIN_NX) &&
+			(row >= 0) && (row < WIN_NY)) {
+			tilemap_mark_tile_dirty(bg_tilemap[layer], row * WIN_NX + col);
 		}
 	}
 }
 
+static void get_tile_info_0_8bit(int tile_index) { get_tile_info_8bit(tile_index, 0, hyprduel_vram_0); }
+static void get_tile_info_1_8bit(int tile_index) { get_tile_info_8bit(tile_index, 1, hyprduel_vram_1); }
+static void get_tile_info_2_8bit(int tile_index) { get_tile_info_8bit(tile_index, 2, hyprduel_vram_2); }
 
-
-static void get_tile_info_0_8bit(int tile_index) { get_tile_info_8bit(tile_index,0,hyprduel_vram_0); }
-static void get_tile_info_1_8bit(int tile_index) { get_tile_info_8bit(tile_index,1,hyprduel_vram_1); }
-static void get_tile_info_2_8bit(int tile_index) { get_tile_info_8bit(tile_index,2,hyprduel_vram_2); }
-
-WRITE16_HANDLER( hyprduel_vram_0_w ) { hyprduel_vram_w(offset,data,mem_mask,0,hyprduel_vram_0); }
-WRITE16_HANDLER( hyprduel_vram_1_w ) { hyprduel_vram_w(offset,data,mem_mask,1,hyprduel_vram_1); }
-WRITE16_HANDLER( hyprduel_vram_2_w ) { hyprduel_vram_w(offset,data,mem_mask,2,hyprduel_vram_2); }
-
+WRITE16_HANDLER(hyprduel_vram_0_w)
+{
+	hyprduel_vram_w(offset, data, mem_mask, 0, hyprduel_vram_0);
+}
+WRITE16_HANDLER(hyprduel_vram_1_w)
+{
+	hyprduel_vram_w(offset, data, mem_mask, 1, hyprduel_vram_1);
+}
+WRITE16_HANDLER(hyprduel_vram_2_w)
+{
+	hyprduel_vram_w(offset, data, mem_mask, 2, hyprduel_vram_2);
+}
 
 /**
  * Dirty the relevant tilemap when its window changes
  */
-WRITE16_HANDLER( hyprduel_window_w )
+WRITE16_HANDLER(hyprduel_window_w)
 {
 	UINT16 olddata = hyprduel_window[offset];
-	UINT16 newdata = COMBINE_DATA( &hyprduel_window[offset] );
-	if ( newdata != olddata )
-	{
+	UINT16 newdata = COMBINE_DATA(&hyprduel_window[offset]);
+	if (newdata != olddata) {
 		offset /= 2;
 		tilemap_mark_all_tiles_dirty(bg_tilemap[offset]);
 	}
 }
-
 
 /*
  * Sprites are not tile based, so we decode their graphics at runtime.
@@ -311,33 +301,32 @@ WRITE16_HANDLER( hyprduel_window_w )
 
 int hyprduel_sprite_xoffs, hyprduel_sprite_yoffs;
 
-
 static void alloc_empty_tiles(void)
 {
-	int code,i;
+	int code, i;
 
-	empty_tiles = auto_malloc(16*16*16);
+	empty_tiles = auto_malloc(16 * 16 * 16);
 
-	for (code = 0;code < 0x10;code++)
-		for (i = 0;i < 16*16;i++)
-			empty_tiles[16*16*code + i] = code ^ 0x0f;
+	for (code = 0; code < 0x10; code++)
+		for (i = 0; i < 16 * 16; i++)
+			empty_tiles[16 * 16 * code + i] = code ^ 0x0f;
 }
 
-VIDEO_START( hyprduel_14220 )
+VIDEO_START(hyprduel_14220)
 {
 	alloc_empty_tiles();
 	hypr_tiletable_old = auto_malloc(hyprduel_tiletable_size);
 
-	bg_tilemap[0] = tilemap_create(get_tile_info_0_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
-	bg_tilemap[1] = tilemap_create(get_tile_info_1_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
-	bg_tilemap[2] = tilemap_create(get_tile_info_2_8bit,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,WIN_NX,WIN_NY);
+	bg_tilemap[0] = tilemap_create(get_tile_info_0_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
+	bg_tilemap[1] = tilemap_create(get_tile_info_1_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
+	bg_tilemap[2] = tilemap_create(get_tile_info_2_8bit, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, WIN_NX, WIN_NY);
 
 	if (!bg_tilemap[0] || !bg_tilemap[1] || !bg_tilemap[2])
 		return 1;
 
-	tilemap_set_transparent_pen(bg_tilemap[0],0);
-	tilemap_set_transparent_pen(bg_tilemap[1],0);
-	tilemap_set_transparent_pen(bg_tilemap[2],0);
+	tilemap_set_transparent_pen(bg_tilemap[0], 0);
+	tilemap_set_transparent_pen(bg_tilemap[1], 0);
+	tilemap_set_transparent_pen(bg_tilemap[2], 0);
 
 	tilemap_set_scrolldx(bg_tilemap[0], 0, 0);
 	tilemap_set_scrolldx(bg_tilemap[1], 0, 0);
@@ -372,8 +361,6 @@ VIDEO_START( hyprduel_14220 )
  * 12.w                                Backround Color
  */
 
-
-
 /*
  *                                 Sprites Drawing
  *
@@ -401,83 +388,78 @@ VIDEO_START( hyprduel_14220 )
 /**
  * Draw sprites
  */
-static void hypr_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
+static void hypr_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	const int region		=	REGION_GFX1;
+	const int region = REGION_GFX1;
 
-	unsigned char *base_gfx	=	memory_region(region);
-	unsigned char *gfx_max	=	base_gfx + memory_region_length(region);
+	unsigned char* base_gfx = memory_region(region);
+	unsigned char* gfx_max = base_gfx + memory_region_length(region);
 
-	int max_x				=	Machine->drv->screen_width;
-	int max_y				=	Machine->drv->screen_height;
+	int max_x = Machine->drv->screen_width;
+	int max_y = Machine->drv->screen_height;
 
-	int max_sprites			=	spriteram_size / 8;
-	int sprites				=	hyprduel_videoregs[0x00/2] % max_sprites;
+	int max_sprites = spriteram_size / 8;
+	int sprites = hyprduel_videoregs[0x00 / 2] % max_sprites;
 
-	int color_start			=	((hyprduel_videoregs[0x08/2] & 0xf) << 4 ) + 0x100;
+	int color_start = ((hyprduel_videoregs[0x08 / 2] & 0xf) << 4) + 0x100;
 
 	int i, pri;
-	static const int primask[4] = { 0x0000, 0xff00, 0xff00|0xf0f0, 0xff00|0xf0f0|0xcccc };
+	static const int primask[4] = { 0x0000, 0xff00, 0xff00 | 0xf0f0, 0xff00 | 0xf0f0 | 0xcccc };
 
-	for (i=0; i<0x20; i++)
-	{
-		UINT16 *src			=	spriteram16 + (sprites - 1) * (8/2);
-		UINT16 *end			=	spriteram16;
+	for (i = 0; i < 0x20; i++) {
+		UINT16* src = spriteram16 + (sprites - 1) * (8 / 2);
+		UINT16* end = spriteram16;
 
-		for ( ; src >= end; src -= 8/2 )
-		{
-			int x,y, attr,code,color,flipx,flipy, zoom, curr_pri,width,height;
-			unsigned char *gfxdata;
+		for ( ; src >= end; src -= 8 / 2 ) {
+			int x, y, attr, code, color, flipx, flipy, zoom, curr_pri, width, height;
+			unsigned char* gfxdata;
 
 			/* Exponential zoom table extracted from daitoride */
 			static const int zoomtable[0x40] =
-			{	0xAAC,0x800,0x668,0x554,0x494,0x400,0x390,0x334,
-				0x2E8,0x2AC,0x278,0x248,0x224,0x200,0x1E0,0x1C8,
-				0x1B0,0x198,0x188,0x174,0x164,0x154,0x148,0x13C,
-				0x130,0x124,0x11C,0x110,0x108,0x100,0x0F8,0x0F0,
-				0x0EC,0x0E4,0x0DC,0x0D8,0x0D4,0x0CC,0x0C8,0x0C4,
-				0x0C0,0x0BC,0x0B8,0x0B4,0x0B0,0x0AC,0x0A8,0x0A4,
-				0x0A0,0x09C,0x098,0x094,0x090,0x08C,0x088,0x080,
-				0x078,0x070,0x068,0x060,0x058,0x050,0x048,0x040	};
+			{ 0xAAC, 0x800, 0x668, 0x554, 0x494, 0x400, 0x390, 0x334,
+			  0x2E8, 0x2AC, 0x278, 0x248, 0x224, 0x200, 0x1E0, 0x1C8,
+			  0x1B0, 0x198, 0x188, 0x174, 0x164, 0x154, 0x148, 0x13C,
+			  0x130, 0x124, 0x11C, 0x110, 0x108, 0x100, 0x0F8, 0x0F0,
+			  0x0EC, 0x0E4, 0x0DC, 0x0D8, 0x0D4, 0x0CC, 0x0C8, 0x0C4,
+			  0x0C0, 0x0BC, 0x0B8, 0x0B4, 0x0B0, 0x0AC, 0x0A8, 0x0A4,
+			  0x0A0, 0x09C, 0x098, 0x094, 0x090, 0x08C, 0x088, 0x080,
+			  0x078, 0x070, 0x068, 0x060, 0x058, 0x050, 0x048, 0x040 };
 
-			x					=	src[ 0 ];
-			curr_pri			=	(x & 0xf800) >> 11;
+			x = src[ 0 ];
+			curr_pri = (x & 0xf800) >> 11;
 			if ((curr_pri == 0x1f) || (curr_pri != i)) continue;
 
-			pri = (hyprduel_videoregs[0x02/2] & 0x0300) >> 8;
+			pri = (hyprduel_videoregs[0x02 / 2] & 0x0300) >> 8;
 
-			if (!(hyprduel_videoregs[0x02/2] & 0x8000))
-			{
-				if (curr_pri > (hyprduel_videoregs[0x02/2] & 0x1f))
-					pri = (hyprduel_videoregs[0x02/2] & 0x0c00) >> 10;
+			if (!(hyprduel_videoregs[0x02 / 2] & 0x8000)) {
+				if (curr_pri > (hyprduel_videoregs[0x02 / 2] & 0x1f))
+					pri = (hyprduel_videoregs[0x02 / 2] & 0x0c00) >> 10;
 			}
 
-			y					=	src[ 1 ];
-			attr				=	src[ 2 ];
-			code				=	src[ 3 ];
+			y = src[ 1 ];
+			attr = src[ 2 ];
+			code = src[ 3 ];
 
-			flipx				=	attr & 0x8000;
-			flipy				=	attr & 0x4000;
-			color				=   (attr & 0xf0) >> 4;
+			flipx = attr & 0x8000;
+			flipy = attr & 0x4000;
+			color = (attr & 0xf0) >> 4;
 
-			zoom				=	zoomtable[(y & 0xfc00) >> 10] << (16-8);
+			zoom = zoomtable[(y & 0xfc00) >> 10] << (16 - 8);
 
-			x					=	(x & 0x07ff) - hyprduel_sprite_xoffs;
-			y					=	(y & 0x03ff) - hyprduel_sprite_yoffs +2;
+			x = (x & 0x07ff) - hyprduel_sprite_xoffs;
+			y = (y & 0x03ff) - hyprduel_sprite_yoffs + 2;
 
-			width				= (( (attr >> 11) & 0x7 ) + 1 ) * 8;
-			height				= (( (attr >>  8) & 0x7 ) + 1 ) * 8;
+			width = (((attr >> 11) & 0x7) + 1) * 8;
+			height = (((attr >> 8) & 0x7) + 1) * 8;
 
-			gfxdata		=	base_gfx + (8*8*4/8) * (((attr & 0x000f) << 16) + code);
+			gfxdata = base_gfx + (8 * 8 * 4 / 8) * (((attr & 0x000f) << 16) + code);
 
-			if (flip_screen)
-			{
-				flipx = !flipx;		x = max_x - x - width;
-				flipy = !flipy;		y = max_y - y - height;
+			if (flip_screen) {
+				flipx = !flipx; x = max_x - x - width;
+				flipy = !flipy; y = max_y - y - height;
 			}
 
-			if (color == 0xf)	/* 8bpp */
-			{
+			if (color == 0xf) { /* 8bpp */
 				/* prepare GfxElement on the fly */
 				gfx_element gfx;
 				gfx.width = width;
@@ -489,24 +471,22 @@ static void hypr_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 				gfx.pen_usage = NULL;
 				gfx.gfxdata = gfxdata;
 				gfx.line_modulo = width;
-				gfx.char_modulo = 0;	/* doesn't matter */
+				gfx.char_modulo = 0; /* doesn't matter */
 				gfx.flags = 0;
 
 				/* Bounds checking */
-				if ( (gfxdata + width * height - 1) >= gfx_max )
+				if ((gfxdata + width * height - 1) >= gfx_max)
 					continue;
 
-				pdrawgfxzoom(	bitmap,&gfx,
-								0,
-								color_start >> 4,
-								flipx, flipy,
-								x, y,
-								cliprect, TRANSPARENCY_PEN, 0,
-								zoom, zoom,
-								primask[pri]);
-			}
-			else
-			{
+				pdrawgfxzoom(bitmap, &gfx,
+					0,
+					color_start >> 4,
+					flipx, flipy,
+					x, y,
+					cliprect, TRANSPARENCY_PEN, 0,
+					zoom, zoom,
+					primask[pri]);
+			} else {
 				/* prepare GfxElement on the fly */
 				gfx_element gfx;
 				gfx.width = width;
@@ -517,34 +497,33 @@ static void hypr_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 				gfx.total_colors = 0x200;
 				gfx.pen_usage = NULL;
 				gfx.gfxdata = gfxdata;
-				gfx.line_modulo = width/2;
-				gfx.char_modulo = 0;	/* doesn't matter */
+				gfx.line_modulo = width / 2;
+				gfx.char_modulo = 0; /* doesn't matter */
 				gfx.flags = GFX_PACKED;
 
 				/* Bounds checking */
-				if ( (gfxdata + width/2 * height - 1) >= gfx_max )
+				if ((gfxdata + width / 2 * height - 1) >= gfx_max)
 					continue;
 
-				pdrawgfxzoom(	bitmap,&gfx,
-								0,
-								(color ^ 0x0f) + color_start,
-								flipx, flipy,
-								x, y,
-								cliprect, TRANSPARENCY_PEN, 0,
-								zoom, zoom,
-								primask[pri]);
+				pdrawgfxzoom(bitmap, &gfx,
+					0,
+					(color ^ 0x0f) + color_start,
+					flipx, flipy,
+					x, y,
+					cliprect, TRANSPARENCY_PEN, 0,
+					zoom, zoom,
+					primask[pri]);
 			}
 		}
 	}
 }
 
-
 /**
  * Draw all the layers that match the given priority
  */
-static void draw_layers(mame_bitmap *bitmap, const rectangle *cliprect, int pri, int layers_ctrl)
+static void draw_layers(mame_bitmap* bitmap, const rectangle* cliprect, int pri, int layers_ctrl)
 {
-	UINT16 layers_pri = hyprduel_videoregs[0x10/2];
+	UINT16 layers_pri = hyprduel_videoregs[0x10 / 2];
 	int layer;
 	int offs;
 	rectangle clip;
@@ -553,95 +532,83 @@ static void draw_layers(mame_bitmap *bitmap, const rectangle *cliprect, int pri,
 	clip.max_x = 319;
 
 	/* Draw all the layers with priority == pri */
-	for (layer = 2; layer >= 0; layer--)	/* tilemap[2] below? */
-	{
-		if ( pri == ((layers_pri >> (layer*2)) & 3) )
-		{
+	for (layer = 2; layer >= 0; layer--) { /* tilemap[2] below? */
+		if (pri == ((layers_pri >> (layer * 2)) & 3)) {
 			/* Scroll and Window values */
 			UINT16 wx = hyprduel_window[layer * 2 + 1];
 			UINT16 wy = hyprduel_window[layer * 2 + 0];
 			wx = wx - (wx & 7);
 			wy = wy - (wy & 7);
 
-			if (layers_ctrl & (1<<layer))
-			{
-				for (offs = cliprect->min_y; offs <= cliprect->max_y; offs++)
-				{
+			if (layers_ctrl & (1 << layer)) {
+				for (offs = cliprect->min_y; offs <= cliprect->max_y; offs++) {
 					clip.min_y = offs;
 					clip.max_y = offs;
 
-					tilemap_set_scrollx(bg_tilemap[layer], 0, hyprduel_scrollx[layer][offs+RASTER_LINES-(LAST_VISIBLE_LINE+1)] - wx);
-					tilemap_set_scrolly(bg_tilemap[layer], 0, hyprduel_scrolly[layer][offs+RASTER_LINES-(LAST_VISIBLE_LINE+1)] - wy);
-					tilemap_draw(bitmap,&clip,bg_tilemap[layer], 0, 1<<(3-pri));
+					tilemap_set_scrollx(bg_tilemap[layer], 0, hyprduel_scrollx[layer][offs + RASTER_LINES - (LAST_VISIBLE_LINE + 1)] - wx);
+					tilemap_set_scrolly(bg_tilemap[layer], 0, hyprduel_scrolly[layer][offs + RASTER_LINES - (LAST_VISIBLE_LINE + 1)] - wy);
+					tilemap_draw(bitmap, &clip, bg_tilemap[layer], 0, 1 << (3 - pri));
 				}
 			}
 		}
 	}
 }
 
-
 /**
  * Dirty tilemaps when the tiles set changes
  */
-static void dirty_tiles(int layer,UINT16 *vram,UINT8 *dirtyindex)
+static void dirty_tiles(int layer, UINT16* vram, UINT8* dirtyindex)
 {
-	int col,row;
+	int col, row;
 
-	for (row = 0;row < WIN_NY;row++)
-	{
-		for (col = 0;col < WIN_NX;col++)
-		{
+	for (row = 0; row < WIN_NY; row++) {
+		for (col = 0; col < WIN_NX; col++) {
 			int offset = (col + hyprduel_window[layer * 2 + 1] / 8) % BIG_NX +
-						((row + hyprduel_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX;
+				((row + hyprduel_window[layer * 2 + 0] / 8) % BIG_NY) * BIG_NX;
 			UINT16 code = vram[offset];
 
 			if (!(code & 0x8000) && dirtyindex[(code & 0x1ff0) >> 4])
-				tilemap_mark_tile_dirty(bg_tilemap[layer], row * WIN_NX + col );
+				tilemap_mark_tile_dirty(bg_tilemap[layer], row * WIN_NX + col);
 		}
 	}
 }
 
-
-VIDEO_UPDATE( hyprduel )
+VIDEO_UPDATE(hyprduel)
 {
-	int i,pri,layers_ctrl = -1;
-	UINT8 *dirtyindex;
+	int i, pri, layers_ctrl = -1;
+	UINT8* dirtyindex;
 	UINT16 screenctrl = *hyprduel_screenctrl;
 
-	dirtyindex = malloc(hyprduel_tiletable_size/4);
-	if (dirtyindex)
-	{
+	dirtyindex = malloc(hyprduel_tiletable_size / 4);
+	if (dirtyindex) {
 		int dirty = 0;
 
-		memset(dirtyindex,0,hyprduel_tiletable_size/4);
-		for (i = 0;i < hyprduel_tiletable_size/4;i++)
-		{
-			UINT32 tile_new = (hyprduel_tiletable[2*i + 0] << 16 ) + hyprduel_tiletable[2*i + 1];
-			UINT32 tile_old = (hypr_tiletable_old[2*i + 0] << 16 ) + hypr_tiletable_old[2*i + 1];
+		memset(dirtyindex, 0, hyprduel_tiletable_size / 4);
+		for (i = 0; i < hyprduel_tiletable_size / 4; i++) {
+			UINT32 tile_new = (hyprduel_tiletable[2 * i + 0] << 16) + hyprduel_tiletable[2 * i + 1];
+			UINT32 tile_old = (hypr_tiletable_old[2 * i + 0] << 16) + hypr_tiletable_old[2 * i + 1];
 
-			if ((tile_new ^ tile_old) & 0x0fffffff)
-			{
+			if ((tile_new ^ tile_old) & 0x0fffffff) {
 				dirtyindex[i] = 1;
 				dirty = 1;
 			}
 		}
-		memcpy(hypr_tiletable_old,hyprduel_tiletable,hyprduel_tiletable_size);
+		memcpy(hypr_tiletable_old, hyprduel_tiletable, hyprduel_tiletable_size);
 
-		if (dirty)
-		{
-			dirty_tiles(0,hyprduel_vram_0,dirtyindex);
-			dirty_tiles(1,hyprduel_vram_1,dirtyindex);
-			dirty_tiles(2,hyprduel_vram_2,dirtyindex);
+		if (dirty) {
+			dirty_tiles(0, hyprduel_vram_0, dirtyindex);
+			dirty_tiles(1, hyprduel_vram_1, dirtyindex);
+			dirty_tiles(2, hyprduel_vram_2, dirtyindex);
 		}
 		free(dirtyindex);
 	}
 
-	hyprduel_sprite_xoffs	=	hyprduel_videoregs[0x06/2] - Machine->drv->screen_width  / 2;
-	hyprduel_sprite_yoffs	=	hyprduel_videoregs[0x04/2] - Machine->drv->screen_height / 2;
+	hyprduel_sprite_xoffs = hyprduel_videoregs[0x06 / 2] - Machine->drv->screen_width / 2;
+	hyprduel_sprite_yoffs = hyprduel_videoregs[0x04 / 2] - Machine->drv->screen_height / 2;
 
 	/* The background color is selected by a register */
-	fillbitmap(priority_bitmap,0,cliprect);
-	fillbitmap(bitmap,Machine->pens[((hyprduel_videoregs[0x12/2] & 0x0fff) ^ 0x0ff) + 0x1000],cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
+	fillbitmap(bitmap, Machine->pens[((hyprduel_videoregs[0x12 / 2] & 0x0fff) ^ 0x0ff) + 0x1000], cliprect);
 
 	/*
 	 * Screen Control Register:
@@ -656,7 +623,7 @@ VIDEO_UPDATE( hyprduel )
 	 * ---- ---- ---- --1-     ? Blank Screen
 	 * ---- ---- ---- ---0     Flip  Screen
 	 */
-	if (screenctrl & 2)	return;
+	if (screenctrl & 2) return;
 	flip_screen_set(screenctrl & 1);
 
 	/*
@@ -665,10 +632,10 @@ VIDEO_UPDATE( hyprduel )
 	 * enabled!
 	 */
 
-
-	for (pri=3; pri>=0; pri--)
-		draw_layers(bitmap,cliprect,pri,layers_ctrl);
+	for (pri = 3; pri >= 0; pri--)
+		draw_layers(bitmap, cliprect, pri, layers_ctrl);
 
 	if (layers_ctrl & 0x08)
-		hypr_draw_sprites(bitmap,cliprect);
+		hypr_draw_sprites(bitmap, cliprect);
 }
+

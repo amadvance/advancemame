@@ -10,7 +10,6 @@ static UINT8* cball_video_ram;
 
 static tilemap* bg_tilemap;
 
-
 static void get_tile_info(int tile_index)
 {
 	UINT8 code = cball_video_ram[tile_index];
@@ -18,27 +17,23 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, code >> 7, 0);
 }
 
-
-static WRITE8_HANDLER( cball_vram_w )
+static WRITE8_HANDLER(cball_vram_w)
 {
-	if (cball_video_ram[offset] != data)
-	{
+	if (cball_video_ram[offset] != data) {
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 
 	cball_video_ram[offset] = data;
 }
 
-
-static VIDEO_START( cball )
+static VIDEO_START(cball)
 {
 	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
 
 	return bg_tilemap == NULL;
 }
 
-
-static VIDEO_UPDATE( cball )
+static VIDEO_UPDATE(cball)
 {
 	/* draw playfield */
 
@@ -55,29 +50,25 @@ static VIDEO_UPDATE( cball )
 		cliprect, TRANSPARENCY_PEN, 0);
 }
 
-
 static void interrupt_callback(int scanline)
 {
 	cpunum_set_input_line(0, 0, PULSE_LINE);
 
 	scanline = scanline + 32;
 
-	if (scanline >= 262)
-	{
+	if (scanline >= 262) {
 		scanline = 16;
 	}
 
 	timer_set(cpu_getscanlinetime(scanline), scanline, interrupt_callback);
 }
 
-
-static MACHINE_RESET( cball )
+static MACHINE_RESET(cball)
 {
 	timer_set(cpu_getscanlinetime(16), 16, interrupt_callback);
 }
 
-
-static PALETTE_INIT( cball )
+static PALETTE_INIT(cball)
 {
 	palette_set_color(0, 0x80, 0x80, 0x80);
 	palette_set_color(1, 0x00, 0x00, 0x00);
@@ -87,22 +78,18 @@ static PALETTE_INIT( cball )
 	palette_set_color(5, 0xc0, 0xc0, 0xc0);
 }
 
-
-static READ8_HANDLER( cball_wram_r )
+static READ8_HANDLER(cball_wram_r)
 {
 	return cball_video_ram[0x380 + offset];
 }
 
-
-static WRITE8_HANDLER( cball_wram_w )
+static WRITE8_HANDLER(cball_wram_w)
 {
 	cball_video_ram[0x380 + offset] = data;
 }
 
-
-
-static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(15) )
+static ADDRESS_MAP_START(cpu_map, ADDRESS_SPACE_PROGRAM, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(15))
 
 	AM_RANGE(0x0000, 0x03ff) AM_READ(cball_wram_r) AM_MASK(0x7f)
 	AM_RANGE(0x0400, 0x07ff) AM_READ(MRA8_RAM)
@@ -127,40 +114,38 @@ static ADDRESS_MAP_START( cpu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7000, 0x7fff) AM_ROM
 ADDRESS_MAP_END
 
-
-INPUT_PORTS_START( cball )
+INPUT_PORTS_START(cball)
 
 	PORT_START /* 1001 */
-	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Coinage ))
-	PORT_DIPSETTING(    0x00, "2 Coins each" )
-	PORT_DIPSETTING(    0xc0, "1 Coin each" )
-	PORT_DIPSETTING(    0x80, "1 Coin 1 Game" )
-	PORT_DIPSETTING(    0x40, "1 Coin 2 Games" )
+	PORT_DIPNAME(0xc0, 0xc0, DEF_STR( Coinage ))
+	PORT_DIPSETTING(0x00, "2 Coins each")
+	PORT_DIPSETTING(0xc0, "1 Coin each")
+	PORT_DIPSETTING(0x80, "1 Coin 1 Game")
+	PORT_DIPSETTING(0x40, "1 Coin 2 Games")
 
 	PORT_START /* 1003 */
-	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Lives ))
-	PORT_DIPSETTING(    0xc0, "3" )
-	PORT_DIPSETTING(    0x80, "5" )
-	PORT_DIPSETTING(    0x40, "7" )
-	PORT_DIPSETTING(    0x00, "9" )
+	PORT_DIPNAME(0xc0, 0xc0, DEF_STR( Lives ))
+	PORT_DIPSETTING(0xc0, "3")
+	PORT_DIPSETTING(0x80, "5")
+	PORT_DIPSETTING(0x40, "7")
+	PORT_DIPSETTING(0x00, "9")
 
 	PORT_START /* 1020 */
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_START1 )
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START1)
 
 	PORT_START /* 1040 */
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 )
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_COIN1)
 
 	PORT_START /* 1060 */
-	PORT_SERVICE( 0x80, IP_ACTIVE_LOW )
+	PORT_SERVICE(0x80, IP_ACTIVE_LOW)
 
 	PORT_START /* 2800 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON2 )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_BUTTON1)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_BUTTON2)
 
 INPUT_PORTS_END
-
 
 static const gfx_layout tile_layout =
 {
@@ -176,7 +161,6 @@ static const gfx_layout tile_layout =
 	},
 	0x40
 };
-
 
 static const gfx_layout sprite_layout =
 {
@@ -195,7 +179,6 @@ static const gfx_layout sprite_layout =
 	0x100
 };
 
-
 static const gfx_decode gfxdecodeinfo[] =
 {
 	{ REGION_GFX1, 0, &tile_layout, 0, 2 },
@@ -203,8 +186,7 @@ static const gfx_decode gfxdecodeinfo[] =
 	{ -1 }
 };
 
-
-static MACHINE_DRIVER_START( cball )
+static MACHINE_DRIVER_START(cball)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6800, 12096000 / 16) /* ? */
@@ -228,27 +210,26 @@ static MACHINE_DRIVER_START( cball )
 	/* sound hardware */
 MACHINE_DRIVER_END
 
+ROM_START(cball)
+	ROM_REGION(0x8000, REGION_CPU1, 0)
+	ROM_LOAD_NIB_LOW("canball.1e", 0x7400, 0x0400, CRC(0b34823b) SHA1(0db6b9f78f7c07ee7d35f2bf048ba61fe43b1e26))
+	ROM_LOAD_NIB_HIGH("canball.1l", 0x7400, 0x0400, CRC(b43ca275) SHA1(a03e03f6366877cfdcec71030a5fb2c5171c8d8a))
+	ROM_LOAD_NIB_LOW("canball.1f", 0x7800, 0x0400, CRC(29b4e1f7) SHA1(8cef944b6e0153c304aa2d4cfdc530b8a4eef021))
+	ROM_LOAD_NIB_HIGH("canball.1k", 0x7800, 0x0400, CRC(a4d1cf12) SHA1(99de6470efd16e57d72019e065f55bc740f3c7fc))
+	ROM_LOAD_NIB_LOW("canball.1h", 0x7c00, 0x0400, CRC(13f55937) SHA1(7514c27e60944c4e00992c8ecbc5115f8ff948bb))
+	ROM_LOAD_NIB_HIGH("canball.1j", 0x7c00, 0x0400, CRC(5b905d69) SHA1(2408dd6e44c51c0c9bdb82d2d33826c03f8308c4))
 
-ROM_START( cball )
-	ROM_REGION( 0x8000, REGION_CPU1, 0 )
-	ROM_LOAD_NIB_LOW ( "canball.1e", 0x7400, 0x0400, CRC(0b34823b) SHA1(0db6b9f78f7c07ee7d35f2bf048ba61fe43b1e26) )
-	ROM_LOAD_NIB_HIGH( "canball.1l", 0x7400, 0x0400, CRC(b43ca275) SHA1(a03e03f6366877cfdcec71030a5fb2c5171c8d8a) )
-	ROM_LOAD_NIB_LOW ( "canball.1f", 0x7800, 0x0400, CRC(29b4e1f7) SHA1(8cef944b6e0153c304aa2d4cfdc530b8a4eef021) )
-	ROM_LOAD_NIB_HIGH( "canball.1k", 0x7800, 0x0400, CRC(a4d1cf12) SHA1(99de6470efd16e57d72019e065f55bc740f3c7fc) )
-	ROM_LOAD_NIB_LOW ( "canball.1h", 0x7c00, 0x0400, CRC(13f55937) SHA1(7514c27e60944c4e00992c8ecbc5115f8ff948bb) )
-	ROM_LOAD_NIB_HIGH( "canball.1j", 0x7c00, 0x0400, CRC(5b905d69) SHA1(2408dd6e44c51c0c9bdb82d2d33826c03f8308c4) )
+	ROM_REGION(0x0200, REGION_GFX1, ROMREGION_DISPOSE) /* tiles */
+	ROM_LOAD_NIB_LOW("canball.6m", 0x0000, 0x0200, NO_DUMP)
+	ROM_LOAD_NIB_HIGH("canball.6l", 0x0000, 0x0200, CRC(5b1c9e88) SHA1(6e9630db9907170c53942a21302bcf8b721590a3))
 
-	ROM_REGION( 0x0200, REGION_GFX1, ROMREGION_DISPOSE ) /* tiles */
-	ROM_LOAD_NIB_LOW ( "canball.6m", 0x0000, 0x0200, NO_DUMP )
-	ROM_LOAD_NIB_HIGH( "canball.6l", 0x0000, 0x0200, CRC(5b1c9e88) SHA1(6e9630db9907170c53942a21302bcf8b721590a3) )
+	ROM_REGION(0x0200, REGION_GFX2, ROMREGION_DISPOSE) /* sprites */
+	ROM_LOAD_NIB_LOW("canball.5l", 0x0000, 0x0200, CRC(3d0d1569) SHA1(1dfcf5cf9468d476c4b7d76a261c6fec87a99f93))
+	ROM_LOAD_NIB_HIGH("canball.5k", 0x0000, 0x0200, CRC(c5fdd3c8) SHA1(5aae148439683ff1cf0005a810c81fdcbed525c3))
 
-	ROM_REGION( 0x0200, REGION_GFX2, ROMREGION_DISPOSE ) /* sprites */
-	ROM_LOAD_NIB_LOW ( "canball.5l", 0x0000, 0x0200, CRC(3d0d1569) SHA1(1dfcf5cf9468d476c4b7d76a261c6fec87a99f93) )
-	ROM_LOAD_NIB_HIGH( "canball.5k", 0x0000, 0x0200, CRC(c5fdd3c8) SHA1(5aae148439683ff1cf0005a810c81fdcbed525c3) )
-
-	ROM_REGION( 0x0100, REGION_PROMS, ROMREGION_DISPOSE )
-	ROM_LOAD( "canball.6h", 0x0000, 0x0100, CRC(b8094b4c) SHA1(82dc6799a19984f3b204ee3aeeb007e55afc8be3) ) /* sync */
+	ROM_REGION(0x0100, REGION_PROMS, ROMREGION_DISPOSE)
+	ROM_LOAD("canball.6h", 0x0000, 0x0100, CRC(b8094b4c) SHA1(82dc6799a19984f3b204ee3aeeb007e55afc8be3)) /* sync */
 ROM_END
 
+GAME(1976, cball, 0, cball, cball, 0, ROT0, "Atari", "Cannonball (Atari, prototype)", GAME_NO_SOUND | GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS)
 
-GAME( 1976, cball, 0, cball, cball, 0, ROT0, "Atari", "Cannonball (Atari, prototype)", GAME_NO_SOUND | GAME_WRONG_COLORS | GAME_IMPERFECT_GRAPHICS )

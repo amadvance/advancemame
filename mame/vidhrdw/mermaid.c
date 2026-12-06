@@ -2,43 +2,42 @@
 // copyright-holders:Zsolt Vasvari
 #include "driver.h"
 
-static tilemap *bg_tilemap, *fg_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap;
 
 UINT8* mermaid_videoram2;
 UINT8* mermaid_bg_scrollram;
 UINT8* mermaid_fg_scrollram;
 
-static mame_bitmap *helper;
-static mame_bitmap *helper2;
+static mame_bitmap* helper;
+static mame_bitmap* helper2;
 static int collision_sprite_background, collision_sprite_foreground, collision_sprite_sprite_boat, collision_sprite_sprite_wind;
 
 static int rougien_gfxbank1, rougien_gfxbank2;
 
 static rectangle spritevisiblearea =
 {
-	0*8, 26*8-1,
-	2*8, 30*8-1
+	0 * 8, 26 * 8 - 1,
+	2 * 8, 30 * 8 - 1
 };
 
 static rectangle flip_spritevisiblearea =
 {
-	6*8, 31*8-1,
-	2*8, 30*8-1
+	6 * 8, 31 * 8 - 1,
+	2 * 8, 30 * 8 - 1
 };
 
-PALETTE_INIT( mermaid )
+PALETTE_INIT(mermaid)
 {
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
 	/* first, the char actor/sprite palette */
 	int i;
 
-	for (i = 0; i < TOTAL_COLORS(0); i++)
-	{
+	for (i = 0; i < TOTAL_COLORS(0); i++) {
 		int r = 0x21 * BIT(*color_prom, 0) + 0x47 * BIT(*color_prom, 1) + 0x97 * BIT(*color_prom, 2);
 		int g = 0x21 * BIT(*color_prom, 3) + 0x47 * BIT(*color_prom, 4) + 0x97 * BIT(*color_prom, 5);
-		int b =                              0x47 * BIT(*color_prom, 6) + 0x97 * BIT(*color_prom, 7);
+		int b = 0x47 * BIT(*color_prom, 6) + 0x97 * BIT(*color_prom, 7);
 
 		palette_set_color(i, r, g, b);
 
@@ -49,73 +48,70 @@ PALETTE_INIT( mermaid )
 	palette_set_color(TOTAL_COLORS(0), 0, 0, 0xff);
 
 	/* set up background palette */
-    COLOR(2,0) = 32;
-    COLOR(2,1) = 33;
+	COLOR(2, 0) = 32;
+	COLOR(2, 1) = 33;
 
-    COLOR(2,2) = 64;
-    COLOR(2,3) = 33;
+	COLOR(2, 2) = 64;
+	COLOR(2, 3) = 33;
 }
 
-WRITE8_HANDLER( mermaid_videoram2_w )
+WRITE8_HANDLER(mermaid_videoram2_w)
 {
-	if (mermaid_videoram2[offset] != data)
-	{
+	if (mermaid_videoram2[offset] != data) {
 		mermaid_videoram2[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( mermaid_videoram_w )
+WRITE8_HANDLER(mermaid_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( mermaid_colorram_w )
+WRITE8_HANDLER(mermaid_colorram_w)
 {
-	if (colorram[offset] != data)
-	{
+	if (colorram[offset] != data) {
 		colorram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( mermaid_flip_screen_x_w )
+WRITE8_HANDLER(mermaid_flip_screen_x_w)
 {
 	flip_screen_x_set(data & 0x01);
 }
 
-WRITE8_HANDLER( mermaid_flip_screen_y_w )
+WRITE8_HANDLER(mermaid_flip_screen_y_w)
 {
 	flip_screen_y_set(data & 0x01);
 }
 
-WRITE8_HANDLER( mermaid_bg_scroll_w )
+WRITE8_HANDLER(mermaid_bg_scroll_w)
 {
 	mermaid_bg_scrollram[offset] = data;
 	tilemap_set_scrolly(bg_tilemap, offset, data);
 }
 
-WRITE8_HANDLER( mermaid_fg_scroll_w )
+WRITE8_HANDLER(mermaid_fg_scroll_w)
 {
 	mermaid_fg_scrollram[offset] = data;
 	tilemap_set_scrolly(fg_tilemap, offset, data);
 }
 
-WRITE8_HANDLER( rougien_gfxbankswitch1_w )
+WRITE8_HANDLER(rougien_gfxbankswitch1_w)
 {
 	rougien_gfxbank1 = data & 0x01;
 }
 
-WRITE8_HANDLER( rougien_gfxbankswitch2_w )
+WRITE8_HANDLER(rougien_gfxbankswitch2_w)
 {
 	rougien_gfxbank2 = data & 0x01;
 }
 
-READ8_HANDLER( mermaid_collision_r )
+READ8_HANDLER(mermaid_collision_r)
 {
 	/*
 	 * collision register active LO
@@ -162,18 +158,18 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, flags);
 }
 
-VIDEO_START( mermaid )
+VIDEO_START(mermaid)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_scroll_cols(bg_tilemap, 32);
@@ -186,12 +182,11 @@ VIDEO_START( mermaid )
 	return 0;
 }
 
-static void mermaid_draw_sprites( mame_bitmap *bitmap )
+static void mermaid_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = spriteram_size - 4; offs >= 0; offs -= 4)
-	{
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
 		int attr = spriteram[offs + 2];
 		int bank = (attr & 0x30) >> 4;
 		int code = (spriteram[offs] & 0x3f) | (bank << 6);
@@ -204,14 +199,12 @@ static void mermaid_draw_sprites( mame_bitmap *bitmap )
 		code |= rougien_gfxbank1 * 0x2800;
 		code |= rougien_gfxbank2 * 0x2400;
 
-		if (flip_screen_x)
-		{
+		if (flip_screen_x) {
 			flipx = !flipx;
 			sx = 240 - sx;
 		}
 
-		if (flip_screen_y)
-		{
+		if (flip_screen_y) {
 			flipy = !flipy;
 			sy = 240 - sy;
 		}
@@ -222,7 +215,7 @@ static void mermaid_draw_sprites( mame_bitmap *bitmap )
 	}
 }
 
-VIDEO_UPDATE( mermaid )
+VIDEO_UPDATE(mermaid)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
@@ -234,10 +227,8 @@ static UINT8 collision_check(rectangle* rect)
 	UINT8 data = 0;
 	int x, y;
 
-	for (y = rect->min_y; y <= rect->max_y; y++)
-	{
-		for (x = rect->min_x; x <= rect->max_x; x++)
-		{
+	for (y = rect->min_y; y <= rect->max_y; y++) {
+		for (x = rect->min_x; x <= rect->max_x; x++) {
 			UINT16 a = read_pixel(helper, x, y);
 			UINT16 b = read_pixel(helper2, x, y);
 
@@ -249,9 +240,9 @@ static UINT8 collision_check(rectangle* rect)
 	return data;
 }
 
-VIDEO_EOF( mermaid )
+VIDEO_EOF(mermaid)
 {
-	const rectangle *visarea = &Machine->visible_area;
+	const rectangle* visarea = &Machine->visible_area;
 	int offs, offs2;
 
 	collision_sprite_background = 0;
@@ -260,8 +251,7 @@ VIDEO_EOF( mermaid )
 	collision_sprite_sprite_wind = 0;
 
 	/* check for "boat" sprite */
-	for (offs = spriteram_size - 4; offs >= spriteram_size - (4 * 2); offs -= 4)
-	{
+	for (offs = spriteram_size - 4; offs >= spriteram_size - (4 * 2); offs -= 4) {
 		int attr = spriteram[offs + 2];
 		int bank = (attr & 0x30) >> 4;
 		int code = (spriteram[offs] & 0x3f) | (bank << 6);
@@ -274,14 +264,12 @@ VIDEO_EOF( mermaid )
 		code |= rougien_gfxbank1 * 0x2800;
 		code |= rougien_gfxbank2 * 0x2400;
 
-		if (flip_screen_x)
-		{
+		if (flip_screen_x) {
 			flipx = !flipx;
 			sx = 240 - sx;
 		}
 
-		if (flip_screen_y)
-		{
+		if (flip_screen_y) {
 			flipy = !flipy;
 			sy = 240 - sy;
 		}
@@ -324,10 +312,8 @@ VIDEO_EOF( mermaid )
 		fillbitmap(helper, 0, &rect);
 		fillbitmap(helper2, 0, &rect);
 
-		for (offs2 = spriteram_size - (4 * 6) - 4; offs2 >= 0; offs2 -= 4)
-		{
-			if (offs != offs2)
-			{
+		for (offs2 = spriteram_size - (4 * 6) - 4; offs2 >= 0; offs2 -= 4) {
+			if (offs != offs2) {
 				int attr2 = spriteram[offs2 + 2];
 				int bank2 = (attr2 & 0x30) >> 4;
 				int code2 = (spriteram[offs2] & 0x3f) | (bank2 << 6);
@@ -339,14 +325,12 @@ VIDEO_EOF( mermaid )
 				code2 |= rougien_gfxbank1 * 0x2800;
 				code2 |= rougien_gfxbank2 * 0x2400;
 
-				if (flip_screen_x)
-				{
+				if (flip_screen_x) {
 					flipx2 = !flipx2;
 					sx2 = 240 - sx2;
 				}
 
-				if (flip_screen_y)
-				{
+				if (flip_screen_y) {
 					flipy2 = !flipy2;
 					sy2 = 240 - sy2;
 				}
@@ -363,8 +347,7 @@ VIDEO_EOF( mermaid )
 	}
 
 	/* check for "sail" sprite */
-	for (offs = spriteram_size - 4 * 3; offs >= spriteram_size - (4 * 4); offs -= 4)
-	{
+	for (offs = spriteram_size - 4 * 3; offs >= spriteram_size - (4 * 4); offs -= 4) {
 		int attr = spriteram[offs + 2];
 		int bank = (attr & 0x30) >> 4;
 		int code = (spriteram[offs] & 0x3f) | (bank << 6);
@@ -377,14 +360,12 @@ VIDEO_EOF( mermaid )
 		code |= rougien_gfxbank1 * 0x2800;
 		code |= rougien_gfxbank2 * 0x2400;
 
-		if (flip_screen_x)
-		{
+		if (flip_screen_x) {
 			flipx = !flipx;
 			sx = 240 - sx;
 		}
 
-		if (flip_screen_y)
-		{
+		if (flip_screen_y) {
 			flipy = !flipy;
 			sy = 240 - sy;
 		}
@@ -407,10 +388,8 @@ VIDEO_EOF( mermaid )
 		fillbitmap(helper, 0, &rect);
 		fillbitmap(helper2, 0, &rect);
 
-		for (offs2 = spriteram_size - (4 * 6) - 4; offs2 >= 0; offs2 -= 4)
-		{
-			if (offs != offs2)
-			{
+		for (offs2 = spriteram_size - (4 * 6) - 4; offs2 >= 0; offs2 -= 4) {
+			if (offs != offs2) {
 				int attr2 = spriteram[offs2 + 2];
 				int bank2 = (attr2 & 0x30) >> 4;
 				int code2 = (spriteram[offs2] & 0x3f) | (bank2 << 6);
@@ -422,14 +401,12 @@ VIDEO_EOF( mermaid )
 				code2 |= rougien_gfxbank1 * 0x2800;
 				code2 |= rougien_gfxbank2 * 0x2400;
 
-				if (flip_screen_x)
-				{
+				if (flip_screen_x) {
 					flipx2 = !flipx2;
 					sx2 = 240 - sx2;
 				}
 
-				if (flip_screen_y)
-				{
+				if (flip_screen_y) {
 					flipy2 = !flipy2;
 					sy2 = 240 - sy2;
 				}
@@ -445,3 +422,4 @@ VIDEO_EOF( mermaid )
 		collision_sprite_sprite_wind |= collision_check(&rect);
 	}
 }
+

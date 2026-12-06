@@ -136,7 +136,6 @@ inline bool sort_by_emulator_func(const game* A, const game* B)
 	return pgame_combine_less(A, B, pgame_by_emulator_less, pgame_by_leveldesc_less, pgame_by_desc_less);
 }
 
-
 typedef bool (*pgame_sort_func)(const game*, const game*);
 
 typedef std::set<const game*, pgame_sort_func> pgame_sort_set;
@@ -200,7 +199,9 @@ struct script {
 	std::string name;
 	std::string text;
 
-	script(const std::string& Aname, const std::string& Atext) : name(Aname), text(Atext) { }
+	script(const std::string& Aname, const std::string& Atext) : name(Aname), text(Atext)
+	{
+	}
 };
 
 typedef std::list<script> script_container;
@@ -272,7 +273,7 @@ public:
 class config_state {
 	bool load_game(const std::string& name, const std::string& group, const std::string& type, const std::string& time, const std::string& session, const std::string& desc);
 	bool load_iterator_game(adv_conf* config_context, const std::string& tag);
-	bool load_iterator_import(adv_conf* config_context, const std::string & tag, void (config_state::*set)(const game&, const std::string&), bool opt_verbose);
+	bool load_iterator_import(adv_conf * config_context, const std::string & tag, void (config_state::*set)(const game&, const std::string&), bool opt_verbose);
 	bool load_iterator_rename_import(adv_conf* config_context, const std::string& tag, bool opt_verbose);
 	bool load_iterator_script(adv_conf* config_context, const std::string& tag);
 

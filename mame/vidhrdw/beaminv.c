@@ -7,23 +7,21 @@
 #include "driver.h"
 #include "includes/beaminv.h"
 
-
-WRITE8_HANDLER( beaminv_videoram_w )
+WRITE8_HANDLER(beaminv_videoram_w)
 {
-	UINT8 x,y;
+	UINT8 x, y;
 	int i;
-
 
 	videoram[offset] = data;
 
 	y = ~(offset >> 8 << 3);
 	x = offset;
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		plot_pixel(tmpbitmap, x, y, data & 0x01);
 
 		y--;
 		data >>= 1;
 	}
 }
+

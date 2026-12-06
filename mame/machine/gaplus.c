@@ -9,53 +9,48 @@
 #include "machine/namcoio.h"
 #include "sound/samples.h"
 
-UINT8 *gaplus_customio_3;
+UINT8* gaplus_customio_3;
 
-WRITE8_HANDLER( gaplus_customio_3_w )
+WRITE8_HANDLER(gaplus_customio_3_w)
 {
 	if ((offset == 0x09) && (data >= 0x0f))
-		sample_start(0,0,0);
-    gaplus_customio_3[offset] = data;
+		sample_start(0, 0, 0);
+	gaplus_customio_3[offset] = data;
 }
 
-
-READ8_HANDLER( gaplus_customio_3_r )
+READ8_HANDLER(gaplus_customio_3_r)
 {
-    int mode;
+	int mode;
 
-    mode = gaplus_customio_3[8];
-    if (mode == 2)
-    {
-        switch (offset)
-        {
-            case 0:
-                return readinputport( 4 ); /* cabinet & test mode */
-                break;
-            case 2:
-                return 0x0f;
-                break;
-            default:
-                return gaplus_customio_3[offset];
-        }
-    }
-    else
-    {
-        switch (offset)
-        {
-            case 0:
-                return readinputport( 4 ); /* cabinet & test mode */
-                break;
-            case 1:
-                return 0x0f;
-                break;
-            case 2:
-                return 0x0e;
-                break;
-            case 3:
-                return 0x01;
-                break;
-            default:
-                return gaplus_customio_3[offset];
-        }
-    }
+	mode = gaplus_customio_3[8];
+	if (mode == 2) {
+		switch (offset) {
+		case 0 :
+			return readinputport(4); /* cabinet & test mode */
+			break;
+		case 2 :
+			return 0x0f;
+			break;
+		default :
+			return gaplus_customio_3[offset];
+		}
+	} else {
+		switch (offset) {
+		case 0 :
+			return readinputport(4); /* cabinet & test mode */
+			break;
+		case 1 :
+			return 0x0f;
+			break;
+		case 2 :
+			return 0x0e;
+			break;
+		case 3 :
+			return 0x01;
+			break;
+		default :
+			return gaplus_customio_3[offset];
+		}
+	}
 }
+

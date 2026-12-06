@@ -4,7 +4,6 @@
  * PeT mess@utanet.at November 2000
  */
 
-
 /*
  * chess champion super system III
  * (germany chess champion mk III)
@@ -29,8 +28,6 @@
 #include "machine/6522via.h"
 #include "cpu/m6502/m6502.h"
 
-
-
 /*
  * port b
  *  bit 0: ??
@@ -42,7 +39,7 @@
  *   bit 6: input clocks!?
  */
 
-struct via6522_interface config=
+struct via6522_interface config =
 {
 	0,
 	0,
@@ -57,60 +54,58 @@ struct via6522_interface config=
 	0,
 };
 
-static DRIVER_INIT( ssystem3 )
+static DRIVER_INIT(ssystem3)
 {
-	via_config(0,&config);
+	via_config(0, &config);
 }
 
-static INTERRUPT_GEN( ssystem3_frame_int )
+static INTERRUPT_GEN(ssystem3_frame_int)
 {
-	static int toggle=0;
-	via_set_input_b(0,toggle?0x40:0);
-	toggle^=0;
+	static int toggle = 0;
+	via_set_input_b(0, toggle ? 0x40 : 0);
+	toggle ^= 0;
 }
 
-static MACHINE_RESET( ssystem3 )
+static MACHINE_RESET(ssystem3)
 {
 	via_reset();
 }
 
-static ADDRESS_MAP_START( ssystem3_map , ADDRESS_SPACE_PROGRAM, 8)
-	AM_RANGE( 0x0000, 0x03ff) AM_RAM
-	AM_RANGE( 0x6000, 0x600f) AM_READWRITE( via_0_r, via_0_w )
-	AM_RANGE( 0xc000, 0xffff) AM_ROM
+static ADDRESS_MAP_START(ssystem3_map, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x03ff) AM_RAM
+	AM_RANGE(0x6000, 0x600f) AM_READWRITE(via_0_r, via_0_w)
+	AM_RANGE(0xc000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
 #define DIPS_HELPER(bit, name, keycode, r) \
-   PORT_BIT(bit, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME(name) PORT_CODE(keycode) PORT_CODE(r)
+	PORT_BIT(bit, IP_ACTIVE_HIGH, IPT_KEYBOARD) PORT_NAME(name) PORT_CODE(keycode) PORT_CODE(r)
 
-INPUT_PORTS_START( ssystem3 )
+INPUT_PORTS_START(ssystem3)
 	PORT_START
-DIPS_HELPER( 0x001, "NEW GAME", KEYCODE_F3, CODE_NONE) /* seams to be direct wired to reset */
-	DIPS_HELPER( 0x002, "CLEAR", KEYCODE_F1, CODE_NONE)
-	DIPS_HELPER( 0x004, "ENTER", KEYCODE_ENTER, CODE_NONE)
+	DIPS_HELPER(0x001, "NEW GAME", KEYCODE_F3, CODE_NONE) /* seams to be direct wired to reset */
+	DIPS_HELPER(0x002, "CLEAR", KEYCODE_F1, CODE_NONE)
+	DIPS_HELPER(0x004, "ENTER", KEYCODE_ENTER, CODE_NONE)
 	PORT_START
-	DIPS_HELPER( 0x001, "Black A    Black", KEYCODE_A, CODE_NONE)
-	DIPS_HELPER( 0x002, "Black B    Field", KEYCODE_B, CODE_NONE)
-	DIPS_HELPER( 0x004, "Black C    Time?", KEYCODE_C, CODE_NONE)
-	DIPS_HELPER( 0x008, "Black D    Time?", KEYCODE_D, CODE_NONE)
-	DIPS_HELPER( 0x010, "Black E    Time off?", KEYCODE_E, CODE_NONE)
-	DIPS_HELPER( 0x020, "Black F    LEVEL", KEYCODE_F, CODE_NONE)
-	DIPS_HELPER( 0x040, "Black G    Swap", KEYCODE_G, CODE_NONE)
-	DIPS_HELPER( 0x080, "Black H    White", KEYCODE_H, CODE_NONE)
+	DIPS_HELPER(0x001, "Black A    Black", KEYCODE_A, CODE_NONE)
+	DIPS_HELPER(0x002, "Black B    Field", KEYCODE_B, CODE_NONE)
+	DIPS_HELPER(0x004, "Black C    Time?", KEYCODE_C, CODE_NONE)
+	DIPS_HELPER(0x008, "Black D    Time?", KEYCODE_D, CODE_NONE)
+	DIPS_HELPER(0x010, "Black E    Time off?", KEYCODE_E, CODE_NONE)
+	DIPS_HELPER(0x020, "Black F    LEVEL", KEYCODE_F, CODE_NONE)
+	DIPS_HELPER(0x040, "Black G    Swap", KEYCODE_G, CODE_NONE)
+	DIPS_HELPER(0x080, "Black H    White", KEYCODE_H, CODE_NONE)
 	PORT_START
-	DIPS_HELPER( 0x001, "White 1", KEYCODE_1, CODE_NONE)
-	DIPS_HELPER( 0x002, "White 2", KEYCODE_2, CODE_NONE)
-	DIPS_HELPER( 0x004, "White 3", KEYCODE_3, CODE_NONE)
-	DIPS_HELPER( 0x008, "White 4", KEYCODE_4, CODE_NONE)
-	DIPS_HELPER( 0x010, "White 5", KEYCODE_5, CODE_NONE)
-	DIPS_HELPER( 0x020, "White 6", KEYCODE_6, CODE_NONE)
-	DIPS_HELPER( 0x040, "White 7", KEYCODE_7, CODE_NONE)
-	DIPS_HELPER( 0x080, "White 8", KEYCODE_8, CODE_NONE)
+	DIPS_HELPER(0x001, "White 1", KEYCODE_1, CODE_NONE)
+	DIPS_HELPER(0x002, "White 2", KEYCODE_2, CODE_NONE)
+	DIPS_HELPER(0x004, "White 3", KEYCODE_3, CODE_NONE)
+	DIPS_HELPER(0x008, "White 4", KEYCODE_4, CODE_NONE)
+	DIPS_HELPER(0x010, "White 5", KEYCODE_5, CODE_NONE)
+	DIPS_HELPER(0x020, "White 6", KEYCODE_6, CODE_NONE)
+	DIPS_HELPER(0x040, "White 7", KEYCODE_7, CODE_NONE)
+	DIPS_HELPER(0x080, "White 8", KEYCODE_8, CODE_NONE)
 INPUT_PORTS_END
 
-
-
-static MACHINE_DRIVER_START( ssystem3 )
+static MACHINE_DRIVER_START(ssystem3)
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6502, 1000000)
 	MDRV_CPU_PROGRAM_MAP(ssystem3_map, 0)
@@ -119,18 +114,18 @@ static MACHINE_DRIVER_START( ssystem3 )
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(1)
 
-	MDRV_MACHINE_RESET( ssystem3 )
+	MDRV_MACHINE_RESET(ssystem3)
 
-    /* video hardware */
+	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(728, 437)
-	MDRV_VISIBLE_AREA(0, 728-1, 0, 437-1)
+	MDRV_VISIBLE_AREA(0, 728 - 1, 0, 437 - 1)
 	MDRV_PALETTE_LENGTH(242 + 32768)
 	MDRV_COLORTABLE_LENGTH(2)
-	MDRV_PALETTE_INIT( ssystem3 )
+	MDRV_PALETTE_INIT(ssystem3)
 
-	MDRV_VIDEO_START( ssystem3 )
-	MDRV_VIDEO_UPDATE( ssystem3 )
+	MDRV_VIDEO_START(ssystem3)
+	MDRV_VIDEO_UPDATE(ssystem3)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
@@ -139,9 +134,8 @@ static MACHINE_DRIVER_START( ssystem3 )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.80)
 MACHINE_DRIVER_END
 
-
 ROM_START(ssystem3)
-	ROM_REGION(0x10000,REGION_CPU1,0)
+	ROM_REGION(0x10000, REGION_CPU1, 0)
 	ROM_LOAD("ss3lrom", 0xc000, 0x1000, CRC(9ea46ed3))
 	ROM_LOAD("ss3hrom", 0xf000, 0x1000, CRC(52741e0b))
 	ROM_RELOAD(0xd000, 0x1000)
@@ -154,5 +148,6 @@ ROM_START(ssystem3)
 ROM_END
 
 /* YEAR	NAME	  PARENT	COMPAT	MACHINE   INPUT		INIT		CONFIG		COMPANY		FULLNAME */
-CONS( 1979,	ssystem3, 0, 		0,		ssystem3, ssystem3,	ssystem3,	NULL,		"NOVAG Industries Ltd.",  "Chess Champion Super System III", 0) 
+CONS(1979, ssystem3, 0, 0, ssystem3, ssystem3, ssystem3, NULL, "NOVAG Industries Ltd.", "Chess Champion Super System III", 0)
 /* chess champion MK III in germany */
+

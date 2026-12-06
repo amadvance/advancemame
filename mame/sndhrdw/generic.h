@@ -9,35 +9,33 @@
 
 #include "memory.h"
 
-
-
 int generic_sound_init(void);
 
 /* latch readers */
-READ8_HANDLER( soundlatch_r );
-READ8_HANDLER( soundlatch2_r );
-READ8_HANDLER( soundlatch3_r );
-READ8_HANDLER( soundlatch4_r );
-READ16_HANDLER( soundlatch_word_r );
-READ16_HANDLER( soundlatch2_word_r );
-READ16_HANDLER( soundlatch3_word_r );
-READ16_HANDLER( soundlatch4_word_r );
+READ8_HANDLER(soundlatch_r);
+READ8_HANDLER(soundlatch2_r);
+READ8_HANDLER(soundlatch3_r);
+READ8_HANDLER(soundlatch4_r);
+READ16_HANDLER(soundlatch_word_r);
+READ16_HANDLER(soundlatch2_word_r);
+READ16_HANDLER(soundlatch3_word_r);
+READ16_HANDLER(soundlatch4_word_r);
 
 /* latch writers */
-WRITE8_HANDLER( soundlatch_w );
-WRITE8_HANDLER( soundlatch2_w );
-WRITE8_HANDLER( soundlatch3_w );
-WRITE8_HANDLER( soundlatch4_w );
-WRITE16_HANDLER( soundlatch_word_w );
-WRITE16_HANDLER( soundlatch2_word_w );
-WRITE16_HANDLER( soundlatch3_word_w );
-WRITE16_HANDLER( soundlatch4_word_w );
+WRITE8_HANDLER(soundlatch_w);
+WRITE8_HANDLER(soundlatch2_w);
+WRITE8_HANDLER(soundlatch3_w);
+WRITE8_HANDLER(soundlatch4_w);
+WRITE16_HANDLER(soundlatch_word_w);
+WRITE16_HANDLER(soundlatch2_word_w);
+WRITE16_HANDLER(soundlatch3_word_w);
+WRITE16_HANDLER(soundlatch4_word_w);
 
 /* latch clearers */
-WRITE8_HANDLER( soundlatch_clear_w );
-WRITE8_HANDLER( soundlatch2_clear_w );
-WRITE8_HANDLER( soundlatch3_clear_w );
-WRITE8_HANDLER( soundlatch4_clear_w );
+WRITE8_HANDLER(soundlatch_clear_w);
+WRITE8_HANDLER(soundlatch2_clear_w);
+WRITE8_HANDLER(soundlatch3_clear_w);
+WRITE8_HANDLER(soundlatch4_clear_w);
 
 /*
  * If you're going to use soundlatchX_clear_w, and the cleared value is
@@ -46,5 +44,5 @@ WRITE8_HANDLER( soundlatch4_clear_w );
  */
 void soundlatch_setclearedvalue(int value);
 
+#endif  /* __SOUND_GENERIC_H__ */
 
-#endif	/* __SOUND_GENERIC_H__ */

@@ -37,9 +37,11 @@
 
 #include "complex.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** Max filter order. */
 #define FILTER_ORDER_IIR_MAX 10
@@ -220,9 +222,11 @@ static inline adv_filter_real adv_filter_extract(adv_filter* f, adv_filter_state
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

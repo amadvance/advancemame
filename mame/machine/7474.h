@@ -38,15 +38,12 @@
 #ifndef TTL7474_H
 #define TTL7474_H
 
-
 /* The interface structure */
-struct TTL7474_interface
-{
+struct TTL7474_interface {
 	void (*output_cb)(void);
 };
 
-
-void TTL7474_config(int which, const struct TTL7474_interface *intf);
+void TTL7474_config(int which, const struct TTL7474_interface* intf);
 
 /* must call TTL7474_update() after setting the inputs */
 void TTL7474_update(int which);
@@ -55,7 +52,8 @@ void TTL7474_clear_w(int which, int data);
 void TTL7474_preset_w(int which, int data);
 void TTL7474_clock_w(int which, int data);
 void TTL7474_d_w(int which, int data);
-int  TTL7474_output_r(int which);
-int  TTL7474_output_comp_r(int which);	/* NOT strictly the same as !TTL7474_output_r() */
+int TTL7474_output_r(int which);
+int TTL7474_output_comp_r(int which); /* NOT strictly the same as !TTL7474_output_r() */
 
 #endif
+

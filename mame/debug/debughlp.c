@@ -7,25 +7,14 @@
 #include "driver.h"
 #include <ctype.h>
 
+#define CONSOLE_HISTORY (10000)
+#define CONSOLE_LINE_CHARS (100)
 
-
-#define CONSOLE_HISTORY		(10000)
-#define CONSOLE_LINE_CHARS	(100)
-
-
-
-struct _help_item
-{
-	const char *		tag;
-	const char *		help;
+struct _help_item {
+	const char* tag;
+	const char* help;
 };
 typedef struct _help_item help_item;
-
-
-
-
-
-
 
 static help_item static_help_list[] =
 {
@@ -976,12 +965,10 @@ static help_item static_help_list[] =
 	}
 };
 
-
-
-const char *debug_get_help(const char *tag)
+const char* debug_get_help(const char* tag)
 {
 	static char ambig_message[1024];
-	help_item *found = NULL;
+	help_item* found = NULL;
 	int i, msglen, foundcount = 0;
 	int taglen = strlen(tag);
 	char tagcopy[256];
@@ -992,12 +979,10 @@ const char *debug_get_help(const char *tag)
 
 	/* find a match */
 	for (i = 0; i < sizeof(static_help_list) / sizeof(static_help_list[0]); i++)
-		if (!strncmp(static_help_list[i].tag, tagcopy, taglen))
-		{
+		if (!strncmp(static_help_list[i].tag, tagcopy, taglen)) {
 			foundcount++;
 			found = &static_help_list[i];
-			if (strlen(found->tag) == taglen)
-			{
+			if (strlen(found->tag) == taglen) {
 				foundcount = 1;
 				break;
 			}

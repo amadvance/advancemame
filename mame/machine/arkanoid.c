@@ -8,8 +8,6 @@
 #include "driver.h"
 #include "cpu/m6805/m6805.h"
 
-
-
 UINT8 arkanoid_paddle_select;
 
 #define MCU_CPU 1
@@ -23,7 +21,7 @@ static UINT8 latch_driven, reset_input;
 static UINT8 portA_latch, portA_in, portA_out, ddrA;
 static UINT8 portC_latch, portC_out, ddrC;
 
-MACHINE_START( arkanoid )
+MACHINE_START(arkanoid)
 {
 	state_save_register_global(arkanoid_paddle_select);
 	state_save_register_global(host_flag);
@@ -45,7 +43,7 @@ MACHINE_START( arkanoid )
 	return 0;
 }
 
-MACHINE_RESET( arkanoid )
+MACHINE_RESET(arkanoid)
 {
 	host_flag = mcu_flag = 0;
 	host_latch = mcu_latch = 0xff;
@@ -71,27 +69,24 @@ static void update_irq(void)
 void arkanoid_mcu_reset_w(int run)
 {
 	reset_input = !run;
-	if (run)
-	{
+	if (run) {
 		host_flag = mcu_flag = 0;
 		update_irq();
-	}
-	else
-	{
+	} else {
 		/* the ports are inputs after a reset */
 		ddrA = ddrC = 0;
 	}
 	cpunum_set_input_line(MCU_CPU, INPUT_LINE_RESET, run ? CLEAR_LINE : ASSERT_LINE);
 }
 
-READ8_HANDLER( arkanoid_Z80_mcu_r )
+READ8_HANDLER(arkanoid_Z80_mcu_r)
 {
 	/* return the last value the 68705 wrote, and clear its semaphore */
 	mcu_flag = 0;
 	return mcu_latch;
 }
 
-WRITE8_HANDLER( arkanoid_Z80_mcu_w )
+WRITE8_HANDLER(arkanoid_Z80_mcu_w)
 {
 	if (!reset_input)
 		host_flag = 1;
@@ -103,12 +98,12 @@ WRITE8_HANDLER( arkanoid_Z80_mcu_w )
 	cpu_boost_interleave(0, TIME_IN_USEC(10));
 }
 
-READ8_HANDLER( arkanoid_68705_portA_r )
+READ8_HANDLER(arkanoid_68705_portA_r)
 {
 	return (portA_latch & ddrA) | (portA_in & ~ddrA);
 }
 
-WRITE8_HANDLER( arkanoid_68705_portA_w )
+WRITE8_HANDLER(arkanoid_68705_portA_w)
 {
 	UINT8 diff = portA_latch ^ data;
 	portA_latch = data;
@@ -116,16 +111,15 @@ WRITE8_HANDLER( arkanoid_68705_portA_w )
 		portA_out = data;
 }
 
-WRITE8_HANDLER( arkanoid_68705_ddrA_w )
+WRITE8_HANDLER(arkanoid_68705_ddrA_w)
 {
-	if (data != ddrA)
-	{
+	if (data != ddrA) {
 		ddrA = data;
 		portA_out = portA_latch;
 	}
 }
 
-READ8_HANDLER( arkanoid_68705_portC_r )
+READ8_HANDLER(arkanoid_68705_portC_r)
 {
 	/* bit 0 is the host semaphore flag (active high), bit 1 is the MCU semaphore flag (active low) */
 	UINT8 res = (host_flag ? 0x01 : 0x00) | (mcu_flag ? 0x00 : 0x02) | 0xfc;
@@ -139,25 +133,20 @@ static void portC_update(void)
 	UINT8 old_pa = pa_value();
 
 	/* PC2 rising edge clears the host semaphore flag, when low the latch drives port A */
-	if (data & 0x04)
-	{
+	if (data & 0x04) {
 		latch_driven = 0;
 		portA_in = 0xff;
-		if (!(portC_out & 0x04))
-		{
+		if (!(portC_out & 0x04)) {
 			host_flag = 0;
 			update_irq();
 		}
-	}
-	else
-	{
+	} else {
 		latch_driven = 1;
 		portA_in = host_latch;
 	}
 
 	/* PC3 low sets the MCU semaphore flag, the data is latched on the falling edge */
-	if (!(data & 0x08))
-	{
+	if (!(data & 0x08)) {
 		if (!reset_input)
 			mcu_flag = 1;
 		if (portC_out & 0x08)
@@ -167,7 +156,7 @@ static void portC_update(void)
 	portC_out = data;
 }
 
-WRITE8_HANDLER( arkanoid_68705_portC_w )
+WRITE8_HANDLER(arkanoid_68705_portC_w)
 {
 	UINT8 diff = portC_latch ^ data;
 	portC_latch = data;
@@ -175,16 +164,15 @@ WRITE8_HANDLER( arkanoid_68705_portC_w )
 		portC_update();
 }
 
-WRITE8_HANDLER( arkanoid_68705_ddrC_w )
+WRITE8_HANDLER(arkanoid_68705_ddrC_w)
 {
-	if (data != ddrC)
-	{
+	if (data != ddrC) {
 		ddrC = data;
 		portC_update();
 	}
 }
 
-READ8_HANDLER( arkanoid_68705_input_0_r )
+READ8_HANDLER(arkanoid_68705_input_0_r)
 {
 	int res = input_port_0_r(offset) & 0x3f;
 
@@ -195,14 +183,11 @@ READ8_HANDLER( arkanoid_68705_input_0_r )
 	return res;
 }
 
-READ8_HANDLER( arkanoid_input_2_r )
+READ8_HANDLER(arkanoid_input_2_r)
 {
-	if (arkanoid_paddle_select)
-	{
+	if (arkanoid_paddle_select) {
 		return input_port_3_r(offset);
-	}
-	else
-	{
+	} else {
 		return input_port_2_r(offset);
 	}
 }
@@ -225,61 +210,61 @@ READ8_HANDLER( arkanoid_input_2_r )
 
 static int paddle2_prot;
 
-READ8_HANDLER( paddle2_prot_r )
+READ8_HANDLER(paddle2_prot_r)
 {
 	static UINT8 level_table_a[] =
 	{
-		0xf3,0xf7,0xf9,0xfb,0xfd,0xff,0xf5,0xe3, /* 1- 8*/
-		0xe5,0xe7,0xe9,0xeb,0xed,0xef,0xf1,0xf7, /* 9-16*/
-		0xf9,0xfb,0xfd,0xff,0x00,0x00,0x00,0x00, /*17-24*/
-		0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00  /*25-32*/
+		0xf3, 0xf7, 0xf9, 0xfb, 0xfd, 0xff, 0xf5, 0xe3, /* 1- 8*/
+		0xe5, 0xe7, 0xe9, 0xeb, 0xed, 0xef, 0xf1, 0xf7, /* 9-16*/
+		0xf9, 0xfb, 0xfd, 0xff, 0x00, 0x00, 0x00, 0x00, /*17-24*/
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 /*25-32*/
 	};
 	static UINT8 level_table_b[] =
 	{
-		0x52,0x52,0x52,0x52,0x52,0x52,0x0e,0x0e, /* 1- 8*/
-		0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e,0x0e, /* 9-16*/
-		0x0e,0x0e,0x0e,0x0e,0x00,0x00,0x00,0x00, /*17-24*/
-		0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00  /*25-32*/
+		0x52, 0x52, 0x52, 0x52, 0x52, 0x52, 0x0e, 0x0e, /* 1- 8*/
+		0x0e, 0x0e, 0x0e, 0x0e, 0x0e, 0x0e, 0x0e, 0x0e, /* 9-16*/
+		0x0e, 0x0e, 0x0e, 0x0e, 0x00, 0x00, 0x00, 0x00, /*17-24*/
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 /*25-32*/
 	};
-	UINT8 *RAM = memory_region(REGION_CPU1);
+	UINT8* RAM = memory_region(REGION_CPU1);
 
-	switch (paddle2_prot)
-	{
-		case 0xc3: return 0x1d;
-		case 0x24: return 0x9b;
-		/* Level pointer table */
-		case 0x38:
-		if(RAM[0xed83] == 0)    return level_table_a[RAM[0xed72]];
-		else					return RAM[0xed83];
-		case 0xff:
-		if(RAM[0xed83] == 0)	return level_table_b[RAM[0xed72]];
-		else 					return RAM[0xed83];
-		/* Guess this is used for building level */
-		/* pointers too,but I haven't tested yet... */
-		case 0x8a: return 0x0a;
-		/* Goes into sub-routine $2050,controls level finishing(WRONG!!!) */
-		case 0xe3:
-		if(RAM[0xed83] != 0)	return 0xff;
-		else					return 0;
-		/* Gives BAD HW message otherwise */
-		case 0x36: return 0x2d;
-		case 0xf7: return 0;
-		default: return paddle2_prot;
+	switch (paddle2_prot) {
+	case 0xc3 : return 0x1d;
+	case 0x24 : return 0x9b;
+	/* Level pointer table */
+	case 0x38 :
+		if (RAM[0xed83] == 0) return level_table_a[RAM[0xed72]];
+		else return RAM[0xed83];
+	case 0xff :
+		if (RAM[0xed83] == 0) return level_table_b[RAM[0xed72]];
+		else return RAM[0xed83];
+	/* Guess this is used for building level */
+	/* pointers too,but I haven't tested yet... */
+	case 0x8a : return 0x0a;
+	/* Goes into sub-routine $2050,controls level finishing(WRONG!!!) */
+	case 0xe3 :
+		if (RAM[0xed83] != 0) return 0xff;
+		else return 0;
+	/* Gives BAD HW message otherwise */
+	case 0x36 : return 0x2d;
+	case 0xf7 : return 0;
+	default : return paddle2_prot;
 	}
 }
 
-WRITE8_HANDLER( paddle2_prot_w )
+WRITE8_HANDLER(paddle2_prot_w)
 {
-	logerror("%04x: prot_w %02x\n",activecpu_get_pc(),data);
+	logerror("%04x: prot_w %02x\n", activecpu_get_pc(), data);
 	paddle2_prot = data;
 }
 
-READ8_HANDLER( paddle2_track_kludge_r )
+READ8_HANDLER(paddle2_track_kludge_r)
 {
 	int track = readinputport(2);
 
 	/* temp kludge,needed to get the right side of the screen */
-	if(track < 0x44)
+	if (track < 0x44)
 		return 0x23;
 	return 0x03;
 }
+

@@ -7,33 +7,31 @@
 #include "driver.h"
 
 #ifndef MIN
-#define MIN(x,y) (x)<(y)?(x):(y)
+#define MIN(x, y) (x) < (y) ? (x) : (y)
 #endif
 
-
-unsigned char *taitosj_videoram2,*taitosj_videoram3;
-unsigned char *taitosj_characterram;
-unsigned char *taitosj_scroll;
-unsigned char *taitosj_colscrolly;
-unsigned char *taitosj_gfxpointer;
-unsigned char *taitosj_colorbank,*taitosj_video_priority;
-unsigned char *kikstart_scrollram;
-unsigned char *taitosj_spritebank;
+unsigned char* taitosj_videoram2, * taitosj_videoram3;
+unsigned char* taitosj_characterram;
+unsigned char* taitosj_scroll;
+unsigned char* taitosj_colscrolly;
+unsigned char* taitosj_gfxpointer;
+unsigned char* taitosj_colorbank, * taitosj_video_priority;
+unsigned char* kikstart_scrollram;
+unsigned char* taitosj_spritebank;
 static UINT8 taitosj_collision_reg[4];
-static UINT8 *dirtybuffer2,*dirtybuffer3;
-static mame_bitmap *taitosj_tmpbitmap[3];
-static mame_bitmap *sprite_sprite_collbitmap1,*sprite_sprite_collbitmap2;
-static mame_bitmap *sprite_plane_collbitmap1;
-static mame_bitmap *sprite_plane_collbitmap2[3];
-static UINT8 dirtycharacter1[256],dirtycharacter2[256];
-static UINT8 dirtysprite1[64],dirtysprite2[64];
+static UINT8* dirtybuffer2, * dirtybuffer3;
+static mame_bitmap* taitosj_tmpbitmap[3];
+static mame_bitmap* sprite_sprite_collbitmap1, * sprite_sprite_collbitmap2;
+static mame_bitmap* sprite_plane_collbitmap1;
+static mame_bitmap* sprite_plane_collbitmap2[3];
+static UINT8 dirtycharacter1[256], dirtycharacter2[256];
+static UINT8 dirtysprite1[64], dirtysprite2[64];
 static UINT8 taitosj_video_enable;
 static UINT8 flipscreen[2];
 static rectangle spritearea[32]; /*areas on bitmap (sprite locations)*/
 static UINT8 spriteon[32]; /* 1 if sprite is active */
 
 static int playfield_enable_mask[3] = { 0x10, 0x20, 0x40 };
-
 
 /*
  * I call the three planes with the conventional names "front", "middle" and
@@ -77,7 +75,6 @@ static int playfield_enable_mask[3] = { 0x10, 0x20, 0x40 };
 
 static int draworder[32][4];
 
-
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -96,54 +93,47 @@ static int draworder[32][4];
  *       -- inverter -- 470 ohm resistor  -- BLUE
  * bit 0 -- inverter -- 1  kohm resistor  -- BLUE
  */
-PALETTE_INIT( taitosj )
+PALETTE_INIT(taitosj)
 {
 	int i;
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
 	/* all gfx elements use the same palette */
-	for (i = 0;i < 64;i++)
-	{
-		COLOR(0,i) = i;
+	for (i = 0; i < 64; i++) {
+		COLOR(0, i) = i;
 		/* we create both a "normal" lookup table and one where pen 0 is */
 		/* always mapped to color 0. This is needed for transparency. */
-		if (i % 8 == 0) COLOR(0,i + 64) = 0;
-		else COLOR(0,i + 64) = i;
+		if (i % 8 == 0) COLOR(0, i + 64) = 0;
+		else COLOR(0, i + 64) = i;
 	}
-
 
 	/* do a simple conversion of the PROM into layer priority order. Note that */
 	/* this is a simplification, which assumes the PROM encodes a sensible priority */
 	/* scheme. */
 	color_prom = memory_region(REGION_PROMS);
-	for (i = 0;i < 32;i++)
-	{
-		int j,mask;
+	for (i = 0; i < 32; i++) {
+		int j, mask;
 
-		mask = 0;	/* start with all four layers active, so we'll get the highest */
-					/* priority one in the first loop */
+		mask = 0; /* start with all four layers active, so we'll get the highest */
+		/* priority one in the first loop */
 
-		for (j = 3;j >= 0;j--)
-		{
+		for (j = 3; j >= 0; j--) {
 			int data;
 
 			data = color_prom[0x10 * (i & 0x0f) + mask];
 			if (i & 0x10) data >>= 2;
 			data &= 0x03;
-			mask |= (1 << data);	/* in next loop, we'll see which of the remaining */
-									/* layers has top priority when this one is transparent */
+			mask |= (1 << data); /* in next loop, we'll see which of the remaining */
+			/* layers has top priority when this one is transparent */
 			draworder[i][j] = data;
 		}
 	}
 }
 
-
-
-WRITE8_HANDLER( taitosj_paletteram_w )
+WRITE8_HANDLER(taitosj_paletteram_w)
 {
-	int bit0,bit1,bit2;
-	int r,g,b,val;
-
+	int bit0, bit1, bit2;
+	int r, g, b, val;
 
 	paletteram[offset] = data;
 
@@ -169,7 +159,7 @@ WRITE8_HANDLER( taitosj_paletteram_w )
 	bit2 = (~val >> 2) & 0x01;
 	b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-	palette_set_color(offset / 2,r,g,b);
+	palette_set_color(offset / 2, r, g, b);
 }
 
 static void taitosj_postload(void)
@@ -186,43 +176,40 @@ static void taitosj_postload(void)
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( taitosj )
+VIDEO_START(taitosj)
 {
 	int i;
-
 
 	taitosj_tmpbitmap[0] = taitosj_tmpbitmap[1] = taitosj_tmpbitmap[2] = 0;
 	sprite_sprite_collbitmap2 = sprite_sprite_collbitmap1 = 0;
 	sprite_plane_collbitmap1 = 0;
 	sprite_plane_collbitmap2[0] = sprite_plane_collbitmap2[1] = sprite_plane_collbitmap2[2] = 0;
-	dirtybuffer3  = dirtybuffer2 = 0;
-
+	dirtybuffer3 = dirtybuffer2 = 0;
 
 	if (video_start_generic() != 0)
 		return 1;
 
 	dirtybuffer2 = auto_malloc(videoram_size);
-	memset(dirtybuffer2,1,videoram_size);
+	memset(dirtybuffer2, 1, videoram_size);
 
 	dirtybuffer3 = auto_malloc(videoram_size);
-	memset(dirtybuffer3,1,videoram_size);
+	memset(dirtybuffer3, 1, videoram_size);
 
-	if ((sprite_plane_collbitmap1 = auto_bitmap_alloc(16,16)) == 0)
+	if ((sprite_plane_collbitmap1 = auto_bitmap_alloc(16, 16)) == 0)
 		return 1;
 
-	for (i = 0; i < 3; i++)
-	{
-		if ((taitosj_tmpbitmap[i] = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	for (i = 0; i < 3; i++) {
+		if ((taitosj_tmpbitmap[i] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 			return 1;
 
-		if ((sprite_plane_collbitmap2[i] = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+		if ((sprite_plane_collbitmap2[i] = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 			return 1;
 	}
 
-	if ((sprite_sprite_collbitmap1 = auto_bitmap_alloc(32,32)) == 0)
+	if ((sprite_sprite_collbitmap1 = auto_bitmap_alloc(32, 32)) == 0)
 		return 1;
 
-	if ((sprite_sprite_collbitmap2 = auto_bitmap_alloc(32,32)) == 0)
+	if ((sprite_sprite_collbitmap2 = auto_bitmap_alloc(32, 32)) == 0)
 		return 1;
 
 	flipscreen[0] = flipscreen[1] = 0;
@@ -242,14 +229,11 @@ VIDEO_START( taitosj )
 	return 0;
 }
 
-
-
-READ8_HANDLER( taitosj_gfxrom_r )
+READ8_HANDLER(taitosj_gfxrom_r)
 {
 	int offs;
 
-
-	offs = taitosj_gfxpointer[0]+taitosj_gfxpointer[1]*256;
+	offs = taitosj_gfxpointer[0] + taitosj_gfxpointer[1] * 256;
 
 	taitosj_gfxpointer[0]++;
 	if (taitosj_gfxpointer[0] == 0) taitosj_gfxpointer[1]++;
@@ -259,88 +243,70 @@ READ8_HANDLER( taitosj_gfxrom_r )
 	else return 0;
 }
 
-
-WRITE8_HANDLER( taitosj_videoram2_w )
+WRITE8_HANDLER(taitosj_videoram2_w)
 {
-	if (taitosj_videoram2[offset] != data)
-	{
+	if (taitosj_videoram2[offset] != data) {
 		dirtybuffer2[offset] = 1;
 
 		taitosj_videoram2[offset] = data;
 	}
 }
 
-
-
-WRITE8_HANDLER( taitosj_videoram3_w )
+WRITE8_HANDLER(taitosj_videoram3_w)
 {
-	if (taitosj_videoram3[offset] != data)
-	{
+	if (taitosj_videoram3[offset] != data) {
 		dirtybuffer3[offset] = 1;
 
 		taitosj_videoram3[offset] = data;
 	}
 }
 
-
-
-WRITE8_HANDLER( taitosj_colorbank_w )
+WRITE8_HANDLER(taitosj_colorbank_w)
 {
-	if (taitosj_colorbank[offset] != data)
-	{
-logerror("colorbank %d = %02x\n",offset,data);
-		memset(dirtybuffer,1,videoram_size);
-		memset(dirtybuffer2,1,videoram_size);
-		memset(dirtybuffer3,1,videoram_size);
+	if (taitosj_colorbank[offset] != data) {
+		logerror("colorbank %d = %02x\n", offset, data);
+		memset(dirtybuffer, 1, videoram_size);
+		memset(dirtybuffer2, 1, videoram_size);
+		memset(dirtybuffer3, 1, videoram_size);
 
 		taitosj_colorbank[offset] = data;
 	}
 }
 
-
-
-WRITE8_HANDLER( taitosj_videoenable_w )
+WRITE8_HANDLER(taitosj_videoenable_w)
 {
-	if (taitosj_video_enable != data)
-	{
-logerror("videoenable = %02x\n",data);
+	if (taitosj_video_enable != data) {
+		logerror("videoenable = %02x\n", data);
 
-		if ((taitosj_video_enable & 3) != (data & 3))
-		{
+		if ((taitosj_video_enable & 3) != (data & 3)) {
 			flipscreen[0] = data & 1;
 			flipscreen[1] = data & 2;
 
-			memset(dirtybuffer,1,videoram_size);
-			memset(dirtybuffer2,1,videoram_size);
-			memset(dirtybuffer3,1,videoram_size);
+			memset(dirtybuffer, 1, videoram_size);
+			memset(dirtybuffer2, 1, videoram_size);
+			memset(dirtybuffer3, 1, videoram_size);
 		}
 
 		/* OBJEX sprite bank select */
-		if( data & 4 )
+		if (data & 4)
 			taitosj_spritebank = spriteram_2;
 		else
 			taitosj_spritebank = spriteram;
 
 		if ((taitosj_video_enable & 4) != (data & 4))
-			logerror( "sprite bank[%d]\n", (data & 4) >> 2 );
+			logerror("sprite bank[%d]\n", (data & 4) >> 2);
 
 		taitosj_video_enable = data;
 	}
 }
 
-
-
-WRITE8_HANDLER( taitosj_characterram_w )
+WRITE8_HANDLER(taitosj_characterram_w)
 {
-	if (taitosj_characterram[offset] != data)
-	{
-		if (offset < 0x1800)
-		{
+	if (taitosj_characterram[offset] != data) {
+		if (offset < 0x1800) {
 			dirtycharacter1[(offset / 8) & 0xff] = 1;
 			dirtysprite1[(offset / 32) & 0x3f] = 1;
-		}
-		else
-		{
+		} else {
 			dirtycharacter2[(offset / 8) & 0xff] = 1;
 			dirtysprite2[(offset / 32) & 0x3f] = 1;
 		}
@@ -349,7 +315,7 @@ WRITE8_HANDLER( taitosj_characterram_w )
 	}
 }
 
-WRITE8_HANDLER( junglhbr_characterram_w )
+WRITE8_HANDLER(junglhbr_characterram_w)
 {
 	taitosj_characterram_w(offset, data ^ 0xfc);
 }
@@ -358,12 +324,12 @@ WRITE8_HANDLER( junglhbr_characterram_w )
  * As if the hardware weren't complicated enough, it also has built-in
  * collision detection.
  */
-READ8_HANDLER( taitosj_collision_reg_r )
+READ8_HANDLER(taitosj_collision_reg_r)
 {
 	return taitosj_collision_reg[offset];
 }
 
-WRITE8_HANDLER( taitosj_collision_reg_clear_w )
+WRITE8_HANDLER(taitosj_collision_reg_clear_w)
 {
 	taitosj_collision_reg[0] = 0;
 	taitosj_collision_reg[1] = 0;
@@ -375,70 +341,59 @@ INLINE int get_sprite_xy(UINT8 num, UINT8* sx, UINT8* sy)
 {
 	int offs = num * 4;
 
-
 	*sx = taitosj_spritebank[offs] - 1;
 	*sy = 240 - taitosj_spritebank[offs + 1];
-	return (*sy < 240);
+	return *sy < 240;
 }
 
-
 static int check_sprite_sprite_bitpattern(int sx1, int sy1, int num1,
-                                          int sx2, int sy2, int num2)
+	int sx2, int sy2, int num2)
 {
-	int x,y,minx,miny,maxx = 16,maxy = 16;
+	int x, y, minx, miny, maxx = 16, maxy = 16;
 	int offs1 = num1 * 4;
 	int offs2 = num2 * 4;
 
 	/* normalize coordinates to (0,0) and compute overlap */
-	if (sx1 < sx2)
-	{
+	if (sx1 < sx2) {
 		sx2 -= sx1;
 		sx1 = 0;
 		minx = sx2;
-	}
-	else
-	{
+	} else {
 		sx1 -= sx2;
 		sx2 = 0;
 		minx = sx1;
 	}
 
-	if (sy1 < sy2)
-	{
+	if (sy1 < sy2) {
 		sy2 -= sy1;
 		sy1 = 0;
 		miny = sy2;
-	}
-	else
-	{
+	} else {
 		sy1 -= sy2;
 		sy2 = 0;
 		miny = sy1;
 	}
 
 	/* draw the sprites into seperate bitmaps and check overlapping region */
-	drawgfx(sprite_sprite_collbitmap1,Machine->gfx[(taitosj_spritebank[offs1 + 3] & 0x40) ? 3 : 1],
-			taitosj_spritebank[offs1 + 3] & 0x3f,
-			0,
-			taitosj_spritebank[offs1 + 2] & 1, taitosj_spritebank[offs1 + 2] & 2,
-			sx1,sy1,
-			0,TRANSPARENCY_NONE,0);
+	drawgfx(sprite_sprite_collbitmap1, Machine->gfx[(taitosj_spritebank[offs1 + 3] & 0x40) ? 3 : 1],
+		taitosj_spritebank[offs1 + 3] & 0x3f,
+		0,
+		taitosj_spritebank[offs1 + 2] & 1, taitosj_spritebank[offs1 + 2] & 2,
+		sx1, sy1,
+		0, TRANSPARENCY_NONE, 0);
 
-	drawgfx(sprite_sprite_collbitmap2,Machine->gfx[(taitosj_spritebank[offs2 + 3] & 0x40) ? 3 : 1],
-			taitosj_spritebank[offs2 + 3] & 0x3f,
-			0,
-			taitosj_spritebank[offs2 + 2] & 1, taitosj_spritebank[offs2 + 2] & 2,
-			sx2,sy2,
-			0,TRANSPARENCY_NONE,0);
+	drawgfx(sprite_sprite_collbitmap2, Machine->gfx[(taitosj_spritebank[offs2 + 3] & 0x40) ? 3 : 1],
+		taitosj_spritebank[offs2 + 3] & 0x3f,
+		0,
+		taitosj_spritebank[offs2 + 2] & 1, taitosj_spritebank[offs2 + 2] & 2,
+		sx2, sy2,
+		0, TRANSPARENCY_NONE, 0);
 
-	for (y = miny;y < maxy;y++)
-	{
-		for(x = minx;x < maxx;x++)
-		{
+	for (y = miny; y < maxy; y++) {
+		for (x = minx; x < maxx; x++) {
 			if ((read_pixel(sprite_sprite_collbitmap1, x, y) != Machine->pens[0]) &&
-			    (read_pixel(sprite_sprite_collbitmap2, x, y) != Machine->pens[0]))
-			{
-				return 1;  /* collided */
+				(read_pixel(sprite_sprite_collbitmap2, x, y) != Machine->pens[0])) {
+				return 1; /* collided */
 			}
 		}
 	}
@@ -446,33 +401,24 @@ static int check_sprite_sprite_bitpattern(int sx1, int sy1, int num1,
 	return 0;
 }
 
-
 static void check_sprite_sprite_collision(void)
 {
-	UINT8 i,j,sx1,sx2,sy1,sy2;
+	UINT8 i, j, sx1, sx2, sy1, sy2;
 
-
-	if (taitosj_video_enable & 0x80)	/* check OBJOFF */
-	{
+	if (taitosj_video_enable & 0x80) { /* check OBJOFF */
 		/* chech each pair of sprites */
-		for (i = 0x00; i < 0x20; i++)
-		{
-			if ((i >= 0x10) && (i <= 0x17)) continue;	/* no sprites here */
+		for (i = 0x00; i < 0x20; i++) {
+			if ((i >= 0x10) && (i <= 0x17)) continue; /* no sprites here */
 
-			if (get_sprite_xy(i, &sx1, &sy1))
-			{
-				for (j = i+1; j < 0x20; j++)
-				{
-					if ((j >= 0x10) && (j <= 0x17)) continue;	  /* no sprites here */
+			if (get_sprite_xy(i, &sx1, &sy1)) {
+				for (j = i + 1; j < 0x20; j++) {
+					if ((j >= 0x10) && (j <= 0x17)) continue; /* no sprites here */
 
-					if (get_sprite_xy(j, &sx2, &sy2))
-					{
+					if (get_sprite_xy(j, &sx2, &sy2)) {
 						/* rule out any pairs that cannot be touching */
 						if ((abs((INT8)sx1 - (INT8)sx2) < 16) &&
-							(abs((INT8)sy1 - (INT8)sy2) < 16))
-						{
-							if (check_sprite_sprite_bitpattern(sx1, sy1, i, sx2, sy2, j))
-							{
+							(abs((INT8)sy1 - (INT8)sy2) < 16)) {
+							if (check_sprite_sprite_bitpattern(sx1, sy1, i, sx2, sy2, j)) {
 								/* mark sprite as collided */
 								/* note that only the sprite with the higher number is marked */
 								/* as collided. This is how the hardware works and required */
@@ -481,17 +427,14 @@ static void check_sprite_sprite_collision(void)
 
 								/* Here I am mimicking what I do in the sprite drawing code. */
 								/* The last sprite has to be moved at the start of the list. */
-								if (j == 0x1f)
-								{
+								if (j == 0x1f) {
 									reg = i >> 3;
-									if (reg == 3)  reg = 2;
+									if (reg == 3) reg = 2;
 
 									taitosj_collision_reg[reg] |= (1 << (i & 0x07));
-								}
-								else
-								{
+								} else {
 									reg = j >> 3;
-									if (reg == 3)  reg = 2;
+									if (reg == 3) reg = 2;
 
 									taitosj_collision_reg[reg] |= (1 << (j & 0x07));
 								}
@@ -504,18 +447,15 @@ static void check_sprite_sprite_collision(void)
 	}
 }
 
-
 static void calculate_sprites_areas(void)
 {
-	UINT8 sx,sy;
-	int i,minx,miny,maxx,maxy;
+	UINT8 sx, sy;
+	int i, minx, miny, maxx, maxy;
 
-	for (i = 0x00; i < 0x20; i++)
-	{
-		if ((i >= 0x10) && (i <= 0x17)) continue;	/* no sprites here */
+	for (i = 0x00; i < 0x20; i++) {
+		if ((i >= 0x10) && (i <= 0x17)) continue; /* no sprites here */
 
-		if (get_sprite_xy(i, &sx, &sy))
-		{
+		if (get_sprite_xy(i, &sx, &sy)) {
 			if (flipscreen[0])
 				sx = 238 - sx;
 			if (flipscreen[1])
@@ -524,8 +464,8 @@ static void calculate_sprites_areas(void)
 			minx = sx;
 			miny = sy;
 
-			maxx = minx+15;
-			maxy = miny+15;
+			maxx = minx + 15;
+			maxy = miny + 15;
 
 			/* check for bitmap bounds to avoid illegal memory access */
 			if (minx < 0) minx = 0;
@@ -540,9 +480,7 @@ static void calculate_sprites_areas(void)
 			spritearea[i].min_y = miny;
 			spritearea[i].max_y = maxy;
 			spriteon[i] = 1;
-		}
-		else /* sprite is off */
-		{
+		} else { /* sprite is off */
 			spriteon[i] = 0;
 		}
 	}
@@ -550,19 +488,18 @@ static void calculate_sprites_areas(void)
 
 static int check_sprite_plane_bitpattern(int num)
 {
-	int x,y,flipx,flipy,minx,miny,maxx,maxy;
+	int x, y, flipx, flipy, minx, miny, maxx, maxy;
 	int offs = num * 4;
-	int result = 0;  /* no collisions */
+	int result = 0; /* no collisions */
 
-	int	check_playfield1 = taitosj_video_enable & playfield_enable_mask[0];
-	int	check_playfield2 = taitosj_video_enable & playfield_enable_mask[1];
-	int	check_playfield3 = taitosj_video_enable & playfield_enable_mask[2];
+	int check_playfield1 = taitosj_video_enable & playfield_enable_mask[0];
+	int check_playfield2 = taitosj_video_enable & playfield_enable_mask[1];
+	int check_playfield3 = taitosj_video_enable & playfield_enable_mask[2];
 
 	minx = spritearea[num].min_x;
 	miny = spritearea[num].min_y;
 	maxx = spritearea[num].max_x + 1;
 	maxy = spritearea[num].max_y + 1;
-
 
 	flipx = taitosj_spritebank[offs + 2] & 1;
 	flipy = taitosj_spritebank[offs + 2] & 2;
@@ -574,35 +511,29 @@ static int check_sprite_plane_bitpattern(int num)
 
 	/* draw sprite into a bitmap and check if playfields collide */
 	drawgfx(sprite_plane_collbitmap1, Machine->gfx[(taitosj_spritebank[offs + 3] & 0x40) ? 3 : 1],
-			taitosj_spritebank[offs + 3] & 0x3f,
-			0,
-			flipx, flipy,
-			0,0,
-			0,TRANSPARENCY_NONE,0);
+		taitosj_spritebank[offs + 3] & 0x3f,
+		0,
+		flipx, flipy,
+		0, 0,
+		0, TRANSPARENCY_NONE, 0);
 
-	for (y = miny;y < maxy;y++)
-	{
-		for (x = minx;x < maxx;x++)
-		{
-			if (read_pixel(sprite_plane_collbitmap1, x-minx, y-miny) != Machine->pens[0]) /* is there anything to check for ? */
-			{
-				if (check_playfield1 && (read_pixel(sprite_plane_collbitmap2[0], x, y) != Machine->pens[0]))
-				{
-					result |= 1;  /* collided */
-					if (result == 7)  goto done;
+	for (y = miny; y < maxy; y++) {
+		for (x = minx; x < maxx; x++) {
+			if (read_pixel(sprite_plane_collbitmap1, x - minx, y - miny) != Machine->pens[0]) { /* is there anything to check for ? */
+				if (check_playfield1 && (read_pixel(sprite_plane_collbitmap2[0], x, y) != Machine->pens[0])) {
+					result |= 1; /* collided */
+					if (result == 7) goto done;
 					check_playfield1 = 0;
 				}
-				if (check_playfield2 && (read_pixel(sprite_plane_collbitmap2[1], x, y) != Machine->pens[0]))
-				{
-					result |= 2;  /* collided */
-					if (result == 7)  goto done;
+				if (check_playfield2 && (read_pixel(sprite_plane_collbitmap2[1], x, y) != Machine->pens[0])) {
+					result |= 2; /* collided */
+					if (result == 7) goto done;
 					check_playfield2 = 0;
 
 				}
-				if (check_playfield3 && (read_pixel(sprite_plane_collbitmap2[2], x, y) != Machine->pens[0]))
-				{
-					result |= 4;  /* collided */
-					if (result == 7)  goto done;
+				if (check_playfield3 && (read_pixel(sprite_plane_collbitmap2[2], x, y) != Machine->pens[0])) {
+					result |= 4; /* collided */
+					if (result == 7) goto done;
 					check_playfield3 = 0;
 				}
 			}
@@ -617,24 +548,19 @@ static void check_sprite_plane_collision(void)
 {
 	UINT8 i;
 
-
-	if (taitosj_video_enable & 0x80)	/* check OBJOFF */
-	{
+	if (taitosj_video_enable & 0x80) { /* check OBJOFF */
 		/* check each sprite */
-		for (i = 0x00; i < 0x20; i++)
-		{
-			if ((i >= 0x10) && (i <= 0x17)) continue;	/* no sprites here */
+		for (i = 0x00; i < 0x20; i++) {
+			if ((i >= 0x10) && (i <= 0x17)) continue; /* no sprites here */
 
-			if (spriteon[i])
-			{
+			if (spriteon[i]) {
 				taitosj_collision_reg[3] |= check_sprite_plane_bitpattern(i);
 			}
 		}
 	}
 }
 
-
-static void drawsprites(mame_bitmap *bitmap)
+static void drawsprites(mame_bitmap* bitmap)
 {
 	/*
 	 * sprite visibility area is missing 4 pixels from the sides, surely to reduce
@@ -644,217 +570,179 @@ static void drawsprites(mame_bitmap *bitmap)
 	 */
 	static rectangle spritevisiblearea =
 	{
-		0*8+3, 32*8-1-1,
-		2*8, 30*8-1
+		0 * 8 + 3, 32 * 8 - 1 - 1,
+		2 * 8, 30 * 8 - 1
 	};
 	static rectangle spritevisibleareaflip =
 	{
-		0*8+1, 32*8-3-1,
-		2*8, 30*8-1
+		0 * 8 + 1, 32 * 8 - 3 - 1,
+		2 * 8, 30 * 8 - 1
 	};
 
-	if (taitosj_video_enable & 0x80)	/* check OBJOFF */
-	{
+	if (taitosj_video_enable & 0x80) { /* check OBJOFF */
 		int sprite;
 
-
 		/* drawing order is a bit strange. The last sprite has to be moved at the start of the list. */
-		for (sprite = 0x1f;sprite >= 0;sprite--)
-		{
-			UINT8 sx,sy,flipx,flipy;
-			int offs = ((sprite - 1) & 0x1f) * 4;	/* move last sprite at the head of the list */
+		for (sprite = 0x1f; sprite >= 0; sprite--) {
+			UINT8 sx, sy, flipx, flipy;
+			int offs = ((sprite - 1) & 0x1f) * 4; /* move last sprite at the head of the list */
 
+			if ((offs >= 0x40) && (offs <= 0x5f)) continue; /* no sprites here */
 
-			if ((offs >= 0x40) && (offs <= 0x5f))  continue;	/* no sprites here */
-
-
-			if (get_sprite_xy(offs / 4, &sx, &sy))
-			{
+			if (get_sprite_xy(offs / 4, &sx, &sy)) {
 				flipx = taitosj_spritebank[offs + 2] & 1;
 				flipy = taitosj_spritebank[offs + 2] & 2;
-				if (flipscreen[0])
-				{
+				if (flipscreen[0]) {
 					sx = 238 - sx;
 					flipx = !flipx;
 				}
-				if (flipscreen[1])
-				{
+				if (flipscreen[1]) {
 					sy = 242 - sy;
 					flipy = !flipy;
 				}
 
-				drawgfx(bitmap,Machine->gfx[(taitosj_spritebank[offs + 3] & 0x40) ? 3 : 1],
-						taitosj_spritebank[offs + 3] & 0x3f,
-						2 * ((taitosj_colorbank[1] >> 4) & 0x03) + ((taitosj_spritebank[offs + 2] >> 2) & 1),
-						flipx,flipy,
-						sx,sy,
-						flipscreen[0] ? &spritevisibleareaflip : &spritevisiblearea,TRANSPARENCY_PEN,0);
+				drawgfx(bitmap, Machine->gfx[(taitosj_spritebank[offs + 3] & 0x40) ? 3 : 1],
+					taitosj_spritebank[offs + 3] & 0x3f,
+					2 * ((taitosj_colorbank[1] >> 4) & 0x03) + ((taitosj_spritebank[offs + 2] >> 2) & 1),
+					flipx, flipy,
+					sx, sy,
+					flipscreen[0] ? &spritevisibleareaflip : &spritevisiblearea, TRANSPARENCY_PEN, 0);
 
 				/* draw with wrap around. The horizontal games (eg. sfposeid) need this */
-				drawgfx(bitmap,Machine->gfx[(taitosj_spritebank[offs + 3] & 0x40) ? 3 : 1],
-						taitosj_spritebank[offs + 3] & 0x3f,
-						2 * ((taitosj_colorbank[1] >> 4) & 0x03) + ((taitosj_spritebank[offs + 2] >> 2) & 1),
-						flipx,flipy,
-						sx - 0x100,sy,
-						flipscreen[0] ? &spritevisibleareaflip : &spritevisiblearea,TRANSPARENCY_PEN,0);
+				drawgfx(bitmap, Machine->gfx[(taitosj_spritebank[offs + 3] & 0x40) ? 3 : 1],
+					taitosj_spritebank[offs + 3] & 0x3f,
+					2 * ((taitosj_colorbank[1] >> 4) & 0x03) + ((taitosj_spritebank[offs + 2] >> 2) & 1),
+					flipx, flipy,
+					sx - 0x100, sy,
+					flipscreen[0] ? &spritevisibleareaflip : &spritevisiblearea, TRANSPARENCY_PEN, 0);
 			}
 		}
 	}
 }
 
-
-static void drawplayfield(int n, mame_bitmap *bitmap)
+static void drawplayfield(int n, mame_bitmap* bitmap)
 {
-	static int fudge1[3] = { 3,  1, -1 };
+	static int fudge1[3] = { 3, 1, -1 };
 	static int fudge2[3] = { 8, 10, 12 };
 
-	if (taitosj_video_enable & playfield_enable_mask[n])
-	{
-		int i,scrollx,scrolly[32];
+	if (taitosj_video_enable & playfield_enable_mask[n]) {
+		int i, scrollx, scrolly[32];
 
-
-		scrollx = taitosj_scroll[2*n];
+		scrollx = taitosj_scroll[2 * n];
 		if (flipscreen[0])
-			scrollx =  (scrollx & 0xf8) + ((scrollx + fudge1[n]) & 7) + fudge2[n];
+			scrollx = (scrollx & 0xf8) + ((scrollx + fudge1[n]) & 7) + fudge2[n];
 		else
 			scrollx = -(scrollx & 0xf8) + ((scrollx + fudge1[n]) & 7) + fudge2[n];
 
-		if (flipscreen[1])
-		{
-			for (i = 0;i < 32;i++)
-				scrolly[31-i] =  taitosj_colscrolly[32*n+i] + taitosj_scroll[2*n+1];
-		}
-		else
-		{
-			for (i = 0;i < 32;i++)
-				scrolly[i]    = -taitosj_colscrolly[32*n+i] - taitosj_scroll[2*n+1];
+		if (flipscreen[1]) {
+			for (i = 0; i < 32; i++)
+				scrolly[31 - i] = taitosj_colscrolly[32 * n + i] + taitosj_scroll[2 * n + 1];
+		} else {
+			for (i = 0; i < 32; i++)
+				scrolly[i] = -taitosj_colscrolly[32 * n + i] - taitosj_scroll[2 * n + 1];
 		}
 
-		copyscrollbitmap(bitmap,taitosj_tmpbitmap[n],1,&scrollx,32,scrolly,&Machine->visible_area,TRANSPARENCY_COLOR,0);
+		copyscrollbitmap(bitmap, taitosj_tmpbitmap[n], 1, &scrollx, 32, scrolly, &Machine->visible_area, TRANSPARENCY_COLOR, 0);
 
 		/* store parts covered with sprites for sprites/playfields collision detection */
-		for (i=0x00; i<0x20; i++)
-		{
+		for (i = 0x00; i < 0x20; i++) {
 			if ((i >= 0x10) && (i <= 0x17)) continue; /* no sprites here */
 			if (spriteon[i])
-				copyscrollbitmap( sprite_plane_collbitmap2[n],taitosj_tmpbitmap[n],1,&scrollx,32,scrolly,&spritearea[i],TRANSPARENCY_NONE,0);
+				copyscrollbitmap(sprite_plane_collbitmap2[n], taitosj_tmpbitmap[n], 1, &scrollx, 32, scrolly, &spritearea[i], TRANSPARENCY_NONE, 0);
 		}
 	}
 }
 
-static void kikstart_drawplayfield(int n, mame_bitmap *bitmap)
+static void kikstart_drawplayfield(int n, mame_bitmap* bitmap)
 {
-	if (taitosj_video_enable & playfield_enable_mask[n])
-	{
-		int i,scrolly,scrollx[32*8];
+	if (taitosj_video_enable & playfield_enable_mask[n]) {
+		int i, scrolly, scrollx[32 * 8];
 
-		for (i = 1;i < 32*8;i++) /* 1-255 ! */
-		{
-			if(flipscreen[1])
-			{
-				switch(n)
-				{
-					case 0:	scrollx[32*8-i] = 0 ;break;
-					case 1:	scrollx[32*8-i] = kikstart_scrollram[i]+((taitosj_scroll[2*n]+0xa)&0xff);break;
-					case 2:	scrollx[32*8-i] = kikstart_scrollram[0x100+i]+((taitosj_scroll[2*n]+0xc)&0xff);break;
+		for (i = 1; i < 32 * 8; i++) { /* 1-255 ! */
+			if (flipscreen[1]) {
+				switch (n) {
+				case 0 : scrollx[32 * 8 - i] = 0; break;
+				case 1 : scrollx[32 * 8 - i] = kikstart_scrollram[i] + ((taitosj_scroll[2 * n] + 0xa) & 0xff); break;
+				case 2 : scrollx[32 * 8 - i] = kikstart_scrollram[0x100 + i] + ((taitosj_scroll[2 * n] + 0xc) & 0xff); break;
 				}
-			}
-			else
-			{
-				switch(n)
-				{
-					case 0:	scrollx[i] = 0 ;break;
-					case 1:	scrollx[i] = 0xff-kikstart_scrollram[i-1]-((taitosj_scroll[2*n]-0x10)&0xff);break;
-					case 2:	scrollx[i] = 0xff-kikstart_scrollram[0x100+i-1]-((taitosj_scroll[2*n]-0x12)&0xff);break;
+			} else {
+				switch (n) {
+				case 0 : scrollx[i] = 0; break;
+				case 1 : scrollx[i] = 0xff - kikstart_scrollram[i - 1] - ((taitosj_scroll[2 * n] - 0x10) & 0xff); break;
+				case 2 : scrollx[i] = 0xff - kikstart_scrollram[0x100 + i - 1] - ((taitosj_scroll[2 * n] - 0x12) & 0xff); break;
 				}
 			}
 		}
-		scrolly=taitosj_scroll[2*n+1]; /* always 0 ? */
-		copyscrollbitmap(bitmap,taitosj_tmpbitmap[n],32*8,scrollx,1,&scrolly,&Machine->visible_area,TRANSPARENCY_COLOR,0);
+		scrolly = taitosj_scroll[2 * n + 1]; /* always 0 ? */
+		copyscrollbitmap(bitmap, taitosj_tmpbitmap[n], 32 * 8, scrollx, 1, &scrolly, &Machine->visible_area, TRANSPARENCY_COLOR, 0);
 		/* store parts covered with sprites for sprites/playfields collision detection */
-		for (i=0x00; i<0x20; i++)
-		{
+		for (i = 0x00; i < 0x20; i++) {
 			if ((i >= 0x10) && (i <= 0x17)) continue; /* no sprites here */
 			if (spriteon[i])
-				copyscrollbitmap( sprite_plane_collbitmap2[n],taitosj_tmpbitmap[n],32*8,scrollx,1,&scrolly,&spritearea[i],TRANSPARENCY_NONE,0);
+				copyscrollbitmap(sprite_plane_collbitmap2[n], taitosj_tmpbitmap[n], 32 * 8, scrollx, 1, &scrolly, &spritearea[i], TRANSPARENCY_NONE, 0);
 		}
 	}
 }
 
-
-static void drawplane(int n,mame_bitmap *bitmap)
+static void drawplane(int n, mame_bitmap* bitmap)
 {
-	switch (n)
-	{
-	case 0:
+	switch (n) {
+	case 0 :
 		drawsprites(bitmap);
 		break;
-	case 1:
-	case 2:
-	case 3:
-		if(!strcmp(Machine->gamedrv->name,"kikstart"))
-			kikstart_drawplayfield(n-1,bitmap); /* line scroll */
+	case 1 :
+	case 2 :
+	case 3 :
+		if (!strcmp(Machine->gamedrv->name, "kikstart"))
+			kikstart_drawplayfield(n - 1, bitmap); /* line scroll */
 		else
-			drawplayfield(n-1,bitmap); /* tile scroll */
+			drawplayfield(n - 1, bitmap); /* tile scroll */
 		break;
 	}
 }
 
-
-VIDEO_UPDATE( taitosj )
+VIDEO_UPDATE(taitosj)
 {
-	int offs,i,alldirty = 0;
-
+	int offs, i, alldirty = 0;
 
 	/* decode modified characters */
-	for (offs = 0;offs < 256;offs++)
-	{
-		if (dirtycharacter1[offs] == 1)
-		{
-			decodechar(Machine->gfx[0],offs,taitosj_characterram,Machine->drv->gfxdecodeinfo[0].gfxlayout);
+	for (offs = 0; offs < 256; offs++) {
+		if (dirtycharacter1[offs] == 1) {
+			decodechar(Machine->gfx[0], offs, taitosj_characterram, Machine->drv->gfxdecodeinfo[0].gfxlayout);
 			dirtycharacter1[offs] = 0;
 			alldirty = 1;
 		}
-		if (dirtycharacter2[offs] == 1)
-		{
-			decodechar(Machine->gfx[2],offs,taitosj_characterram + 0x1800,Machine->drv->gfxdecodeinfo[2].gfxlayout);
+		if (dirtycharacter2[offs] == 1) {
+			decodechar(Machine->gfx[2], offs, taitosj_characterram + 0x1800, Machine->drv->gfxdecodeinfo[2].gfxlayout);
 			dirtycharacter2[offs] = 0;
 			alldirty = 1;
 		}
 	}
 
 	/* if characters changed, redraw everything */
-	if (alldirty)
-	{
-		memset(dirtybuffer, 1,videoram_size);
-		memset(dirtybuffer2,1,videoram_size);
-		memset(dirtybuffer3,1,videoram_size);
+	if (alldirty) {
+		memset(dirtybuffer, 1, videoram_size);
+		memset(dirtybuffer2, 1, videoram_size);
+		memset(dirtybuffer3, 1, videoram_size);
 	}
 
 	/* decode modified sprites */
-	for (offs = 0;offs < 64;offs++)
-	{
-		if (dirtysprite1[offs] == 1)
-		{
-			decodechar(Machine->gfx[1],offs,taitosj_characterram,Machine->drv->gfxdecodeinfo[1].gfxlayout);
+	for (offs = 0; offs < 64; offs++) {
+		if (dirtysprite1[offs] == 1) {
+			decodechar(Machine->gfx[1], offs, taitosj_characterram, Machine->drv->gfxdecodeinfo[1].gfxlayout);
 			dirtysprite1[offs] = 0;
 		}
-		if (dirtysprite2[offs] == 1)
-		{
-			decodechar(Machine->gfx[3],offs,taitosj_characterram + 0x1800,Machine->drv->gfxdecodeinfo[3].gfxlayout);
+		if (dirtysprite2[offs] == 1) {
+			decodechar(Machine->gfx[3], offs, taitosj_characterram + 0x1800, Machine->drv->gfxdecodeinfo[3].gfxlayout);
 			dirtysprite2[offs] = 0;
 		}
 	}
 
-
 	/* for every character in the Video RAM, check if it has been modified */
 	/* since last time and update it accordingly. */
-	for (offs = videoram_size - 1;offs >= 0;offs--)
-	{
-		if (dirtybuffer[offs])
-		{
-			int sx,sy;
-
+	for (offs = videoram_size - 1; offs >= 0; offs--) {
+		if (dirtybuffer[offs]) {
+			int sx, sy;
 
 			dirtybuffer[offs] = 0;
 
@@ -863,18 +751,16 @@ VIDEO_UPDATE( taitosj )
 			if (flipscreen[0]) sx = 31 - sx;
 			if (flipscreen[1]) sy = 31 - sy;
 
-			drawgfx(taitosj_tmpbitmap[0],Machine->gfx[taitosj_colorbank[0] & 0x08 ? 2 : 0],
-					videoram[offs],
-					(taitosj_colorbank[0] & 0x07) + 8,	/* use transparent pen 0 */
-					flipscreen[0],flipscreen[1],
-					8*sx,8*sy,
-					0,TRANSPARENCY_NONE,0);
+			drawgfx(taitosj_tmpbitmap[0], Machine->gfx[taitosj_colorbank[0] & 0x08 ? 2 : 0],
+				videoram[offs],
+				(taitosj_colorbank[0] & 0x07) + 8, /* use transparent pen 0 */
+				flipscreen[0], flipscreen[1],
+				8 * sx, 8 * sy,
+				0, TRANSPARENCY_NONE, 0);
 		}
 
-		if (dirtybuffer2[offs])
-		{
-			int sx,sy;
-
+		if (dirtybuffer2[offs]) {
+			int sx, sy;
 
 			dirtybuffer2[offs] = 0;
 
@@ -883,18 +769,16 @@ VIDEO_UPDATE( taitosj )
 			if (flipscreen[0]) sx = 31 - sx;
 			if (flipscreen[1]) sy = 31 - sy;
 
-			drawgfx(taitosj_tmpbitmap[1],Machine->gfx[taitosj_colorbank[0] & 0x80 ? 2 : 0],
-					taitosj_videoram2[offs],
-					((taitosj_colorbank[0] >> 4) & 0x07) + 8,	/* use transparent pen 0 */
-					flipscreen[0],flipscreen[1],
-					8*sx,8*sy,
-					0,TRANSPARENCY_NONE,0);
+			drawgfx(taitosj_tmpbitmap[1], Machine->gfx[taitosj_colorbank[0] & 0x80 ? 2 : 0],
+				taitosj_videoram2[offs],
+				((taitosj_colorbank[0] >> 4) & 0x07) + 8, /* use transparent pen 0 */
+				flipscreen[0], flipscreen[1],
+				8 * sx, 8 * sy,
+				0, TRANSPARENCY_NONE, 0);
 		}
 
-		if (dirtybuffer3[offs])
-		{
-			int sx,sy;
-
+		if (dirtybuffer3[offs]) {
+			int sx, sy;
 
 			dirtybuffer3[offs] = 0;
 
@@ -903,26 +787,24 @@ VIDEO_UPDATE( taitosj )
 			if (flipscreen[0]) sx = 31 - sx;
 			if (flipscreen[1]) sy = 31 - sy;
 
-			drawgfx(taitosj_tmpbitmap[2],Machine->gfx[taitosj_colorbank[1] & 0x08 ? 2 : 0],
-					taitosj_videoram3[offs],
-					(taitosj_colorbank[1] & 0x07) + 8,	/* use transparent pen 0 */
-					flipscreen[0],flipscreen[1],
-					8*sx,8*sy,
-					0,TRANSPARENCY_NONE,0);
+			drawgfx(taitosj_tmpbitmap[2], Machine->gfx[taitosj_colorbank[1] & 0x08 ? 2 : 0],
+				taitosj_videoram3[offs],
+				(taitosj_colorbank[1] & 0x07) + 8, /* use transparent pen 0 */
+				flipscreen[0], flipscreen[1],
+				8 * sx, 8 * sy,
+				0, TRANSPARENCY_NONE, 0);
 		}
 	}
-
 
 	/* called here because drawplayfield() uses its output (spritearea[32]) */
 	calculate_sprites_areas();
 
 	/* first of all, fill the screen with the background color */
-	fillbitmap(bitmap,Machine->pens[8 * (taitosj_colorbank[1] & 0x07)],
-			&Machine->visible_area);
+	fillbitmap(bitmap, Machine->pens[8 * (taitosj_colorbank[1] & 0x07)],
+		&Machine->visible_area);
 
-	for (i = 0;i < 4;i++)
-		drawplane(draworder[*taitosj_video_priority & 0x1f][i],bitmap);
-
+	for (i = 0; i < 4; i++)
+		drawplane(draworder[*taitosj_video_priority & 0x1f][i], bitmap);
 
 	check_sprite_sprite_collision();
 
@@ -931,3 +813,4 @@ VIDEO_UPDATE( taitosj )
 
 	/* not implemented !!! */
 }
+

@@ -7,28 +7,24 @@
 #include "driver.h"
 #include "crgolf.h"
 
-
 /* globals */
-UINT8 *crgolf_color_select;
-UINT8 *crgolf_screen_flip;
-UINT8 *crgolf_screen_select;
-UINT8 *crgolf_screenb_enable;
-UINT8 *crgolf_screena_enable;
-
+UINT8* crgolf_color_select;
+UINT8* crgolf_screen_flip;
+UINT8* crgolf_screen_select;
+UINT8* crgolf_screenb_enable;
+UINT8* crgolf_screena_enable;
 
 /* local variables */
-static mame_bitmap *screena;
-static mame_bitmap *screenb;
-static mame_bitmap *highbit;
+static mame_bitmap* screena;
+static mame_bitmap* screenb;
+static mame_bitmap* highbit;
 
-
-
-WRITE8_HANDLER( crgolf_videoram_bit0_w )
+WRITE8_HANDLER(crgolf_videoram_bit0_w)
 {
-	mame_bitmap *screen = (*crgolf_screen_select & 1) ? screenb : screena;
+	mame_bitmap* screen = (*crgolf_screen_select & 1) ? screenb : screena;
 	int x = (offset % 32) * 8;
 	int y = offset / 32;
-	UINT16 *dest = (UINT16 *)screen->base + screen->rowpixels * y + x;
+	UINT16* dest = (UINT16*)screen->base + screen->rowpixels * y + x;
 
 	dest[0] = (dest[0] & ~0x01) | ((data >> 7) & 0x01);
 	dest[1] = (dest[1] & ~0x01) | ((data >> 6) & 0x01);
@@ -40,13 +36,12 @@ WRITE8_HANDLER( crgolf_videoram_bit0_w )
 	dest[7] = (dest[7] & ~0x01) | ((data >> 0) & 0x01);
 }
 
-
-WRITE8_HANDLER( crgolf_videoram_bit1_w )
+WRITE8_HANDLER(crgolf_videoram_bit1_w)
 {
-	mame_bitmap *screen = (*crgolf_screen_select & 1) ? screenb : screena;
+	mame_bitmap* screen = (*crgolf_screen_select & 1) ? screenb : screena;
 	int x = (offset % 32) * 8;
 	int y = offset / 32;
-	UINT16 *dest = (UINT16 *)screen->base + screen->rowpixels * y + x;
+	UINT16* dest = (UINT16*)screen->base + screen->rowpixels * y + x;
 
 	dest[0] = (dest[0] & ~0x02) | ((data >> 6) & 0x02);
 	dest[1] = (dest[1] & ~0x02) | ((data >> 5) & 0x02);
@@ -58,13 +53,12 @@ WRITE8_HANDLER( crgolf_videoram_bit1_w )
 	dest[7] = (dest[7] & ~0x02) | ((data << 1) & 0x02);
 }
 
-
-WRITE8_HANDLER( crgolf_videoram_bit2_w )
+WRITE8_HANDLER(crgolf_videoram_bit2_w)
 {
-	mame_bitmap *screen = (*crgolf_screen_select & 1) ? screenb : screena;
+	mame_bitmap* screen = (*crgolf_screen_select & 1) ? screenb : screena;
 	int x = (offset % 32) * 8;
 	int y = offset / 32;
-	UINT16 *dest = (UINT16 *)screen->base + screen->rowpixels * y + x;
+	UINT16* dest = (UINT16*)screen->base + screen->rowpixels * y + x;
 
 	dest[0] = (dest[0] & ~0x04) | ((data >> 5) & 0x04);
 	dest[1] = (dest[1] & ~0x04) | ((data >> 4) & 0x04);
@@ -76,69 +70,62 @@ WRITE8_HANDLER( crgolf_videoram_bit2_w )
 	dest[7] = (dest[7] & ~0x04) | ((data << 2) & 0x04);
 }
 
-
-
-READ8_HANDLER( crgolf_videoram_bit0_r )
+READ8_HANDLER(crgolf_videoram_bit0_r)
 {
-	mame_bitmap *screen = (*crgolf_screen_select & 1) ? screenb : screena;
+	mame_bitmap* screen = (*crgolf_screen_select & 1) ? screenb : screena;
 	int x = (offset % 32) * 8;
 	int y = offset / 32;
-	UINT16 *source = (UINT16 *)screen->base + screen->rowpixels * y + x;
+	UINT16* source = (UINT16*)screen->base + screen->rowpixels * y + x;
 
-	return	((source[0] & 0x01) << 7) |
-			((source[1] & 0x01) << 6) |
-			((source[2] & 0x01) << 5) |
-			((source[3] & 0x01) << 4) |
-			((source[4] & 0x01) << 3) |
-			((source[5] & 0x01) << 2) |
-			((source[6] & 0x01) << 1) |
-			((source[7] & 0x01) << 0);
+	return ((source[0] & 0x01) << 7) |
+		((source[1] & 0x01) << 6) |
+		((source[2] & 0x01) << 5) |
+		((source[3] & 0x01) << 4) |
+		((source[4] & 0x01) << 3) |
+		((source[5] & 0x01) << 2) |
+		((source[6] & 0x01) << 1) |
+		((source[7] & 0x01) << 0);
 }
 
-
-READ8_HANDLER( crgolf_videoram_bit1_r )
+READ8_HANDLER(crgolf_videoram_bit1_r)
 {
-	mame_bitmap *screen = (*crgolf_screen_select & 1) ? screenb : screena;
+	mame_bitmap* screen = (*crgolf_screen_select & 1) ? screenb : screena;
 	int x = (offset % 32) * 8;
 	int y = offset / 32;
-	UINT16 *source = (UINT16 *)screen->base + screen->rowpixels * y + x;
+	UINT16* source = (UINT16*)screen->base + screen->rowpixels * y + x;
 
-	return	((source[0] & 0x02) << 6) |
-			((source[1] & 0x02) << 5) |
-			((source[2] & 0x02) << 4) |
-			((source[3] & 0x02) << 3) |
-			((source[4] & 0x02) << 2) |
-			((source[5] & 0x02) << 1) |
-			((source[6] & 0x02) << 0) |
-			((source[7] & 0x02) >> 1);
+	return ((source[0] & 0x02) << 6) |
+		((source[1] & 0x02) << 5) |
+		((source[2] & 0x02) << 4) |
+		((source[3] & 0x02) << 3) |
+		((source[4] & 0x02) << 2) |
+		((source[5] & 0x02) << 1) |
+		((source[6] & 0x02) << 0) |
+		((source[7] & 0x02) >> 1);
 }
 
-
-READ8_HANDLER( crgolf_videoram_bit2_r )
+READ8_HANDLER(crgolf_videoram_bit2_r)
 {
-	mame_bitmap *screen = (*crgolf_screen_select & 1) ? screenb : screena;
+	mame_bitmap* screen = (*crgolf_screen_select & 1) ? screenb : screena;
 	int x = (offset % 32) * 8;
 	int y = offset / 32;
-	UINT16 *source = (UINT16 *)screen->base + screen->rowpixels * y + x;
+	UINT16* source = (UINT16*)screen->base + screen->rowpixels * y + x;
 
-	return	((source[0] & 0x04) << 5) |
-			((source[1] & 0x04) << 4) |
-			((source[2] & 0x04) << 3) |
-			((source[3] & 0x04) << 2) |
-			((source[4] & 0x04) << 1) |
-			((source[5] & 0x04) << 0) |
-			((source[6] & 0x04) >> 1) |
-			((source[7] & 0x04) >> 2);
+	return ((source[0] & 0x04) << 5) |
+		((source[1] & 0x04) << 4) |
+		((source[2] & 0x04) << 3) |
+		((source[3] & 0x04) << 2) |
+		((source[4] & 0x04) << 1) |
+		((source[5] & 0x04) << 0) |
+		((source[6] & 0x04) >> 1) |
+		((source[7] & 0x04) >> 2);
 }
 
-
-
-PALETTE_INIT( crgolf )
+PALETTE_INIT(crgolf)
 {
 	int i;
 
-	for (i = 0; i < 32; i++)
-	{
+	for (i = 0; i < 32; i++) {
 		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
@@ -163,9 +150,7 @@ PALETTE_INIT( crgolf )
 	}
 }
 
-
-
-VIDEO_START( crgolf )
+VIDEO_START(crgolf)
 {
 	/* allocate temporary bitmaps */
 	screena = auto_bitmap_alloc(256, 256);
@@ -187,9 +172,7 @@ VIDEO_START( crgolf )
 	return 0;
 }
 
-
-
-VIDEO_UPDATE( crgolf )
+VIDEO_UPDATE(crgolf)
 {
 	int flip = *crgolf_screen_flip & 1;
 
@@ -207,3 +190,4 @@ VIDEO_UPDATE( crgolf )
 	if (*crgolf_color_select)
 		copybitmap(bitmap, highbit, 0, 0, 0, 0, cliprect, TRANSPARENCY_BLEND, 0);
 }
+

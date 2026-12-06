@@ -10,7 +10,7 @@ static int star_speed;
 static int gfxbank;
 static int background;
 
-static tilemap *fg_tilemap;
+static tilemap* fg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -18,14 +18,12 @@ static tilemap *fg_tilemap;
  * I'm using the same palette conversion as Lady Bug, but the Zero Hour
  * schematics show a different resistor network.
  */
-PALETTE_INIT( redclash )
+PALETTE_INIT(redclash)
 {
 	int i;
 
-	for (i = 0;i < 32;i++)
-	{
-		int bit1,bit2,r,g,b;
-
+	for (i = 0; i < 32; i++) {
+		int bit1, bit2, r, g, b;
 
 		bit1 = (color_prom[i] >> 0) & 0x01;
 		bit2 = (color_prom[i] >> 5) & 0x01;
@@ -36,13 +34,12 @@ PALETTE_INIT( redclash )
 		bit1 = (color_prom[i] >> 4) & 0x01;
 		bit2 = (color_prom[i] >> 7) & 0x01;
 		b = 0x47 * bit1 + 0x97 * bit2;
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
 	/* This is for the stars colors */
-	for (i = 32;i < 64;i++)
-	{
-		int bit1,bit2,r,g,b;
+	for (i = 32; i < 64; i++) {
+		int bit1, bit2, r, g, b;
 
 		bit1 = (i >> 4) & 0x01;
 		bit2 = (i >> 3) & 0x01;
@@ -51,18 +48,16 @@ PALETTE_INIT( redclash )
 		bit2 = (i >> 1) & 0x01;
 		g = 0x47 * bit1 + 0x97 * bit2;
 		r = 0x97 * (i & 0x01);
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
 	/* characters */
-	for (i = 0;i < 4 * 8;i++)
+	for (i = 0; i < 4 * 8; i++)
 		colortable[i] = ((i << 3) & 0x18) | ((i >> 2) & 0x07);
 
 	/* sprites */
-	for (i = 0;i < 4 * 8;i++)
-	{
-		int bit0,bit1,bit2,bit3;
-
+	for (i = 0; i < 4 * 8; i++) {
+		int bit0, bit1, bit2, bit3;
 
 		/* low 4 bits are for sprite n */
 		bit0 = (color_prom[i + 32] >> 3) & 0x01;
@@ -80,37 +75,36 @@ PALETTE_INIT( redclash )
 	}
 
 	/* stars */
-	for (i = 0;i < 32;i++)
+	for (i = 0; i < 32; i++)
 		colortable[i + 4 * 24] = i + 32;
 }
 
-WRITE8_HANDLER( redclash_videoram_w )
+WRITE8_HANDLER(redclash_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( redclash_gfxbank_w )
+WRITE8_HANDLER(redclash_gfxbank_w)
 {
 	gfxbank = data & 0x01;
 }
 
-WRITE8_HANDLER( redclash_background_w )
+WRITE8_HANDLER(redclash_background_w)
 {
 	/* 0x70: normal, 0xc3: white, 0x92: white+green, 0xf4: white+red/black */
 	background = data;
 }
 
-WRITE8_HANDLER( redclash_flipscreen_w )
+WRITE8_HANDLER(redclash_flipscreen_w)
 {
 	flip_screen_set(data & 0x01);
 }
 
-void redclash_set_stars_enable( UINT8 on ); /* temp */
-void redclash_set_stars_speed( UINT8 speed );  /* temp */
+void redclash_set_stars_enable(UINT8 on); /* temp */
+void redclash_set_stars_speed(UINT8 speed); /* temp */
 
 /**
  * star_speed:
@@ -123,23 +117,23 @@ void redclash_set_stars_speed( UINT8 speed );  /* temp */
  * 6 = backwards medium
  * 7 = backwards fast
  */
-WRITE8_HANDLER( redclash_star0_w )
+WRITE8_HANDLER(redclash_star0_w)
 {
 	star_speed = (star_speed & ~1) | ((data & 1) << 0);
 	redclash_set_stars_speed(star_speed);
 }
 
-WRITE8_HANDLER( redclash_star1_w )
+WRITE8_HANDLER(redclash_star1_w)
 {
 	star_speed = (star_speed & ~2) | ((data & 1) << 1);
 	redclash_set_stars_speed(star_speed);
 }
-WRITE8_HANDLER( redclash_star2_w )
+WRITE8_HANDLER(redclash_star2_w)
 {
 	star_speed = (star_speed & ~4) | ((data & 1) << 2);
 	redclash_set_stars_speed(star_speed);
 }
-WRITE8_HANDLER( redclash_star_reset_w )
+WRITE8_HANDLER(redclash_star_reset_w)
 {
 	redclash_set_stars_enable(1);
 }
@@ -156,12 +150,12 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0);
 }
 
-VIDEO_START( redclash )
+VIDEO_START(redclash)
 {
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+			TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -169,22 +163,19 @@ VIDEO_START( redclash )
 	return 0;
 }
 
-static void redclash_draw_sprites( mame_bitmap *bitmap )
+static void redclash_draw_sprites(mame_bitmap* bitmap)
 {
 	int i, offs;
 
-	for (offs = spriteram_size - 0x20;offs >= 0;offs -= 0x20)
-	{
+	for (offs = spriteram_size - 0x20; offs >= 0; offs -= 0x20) {
 		i = 0;
 		while (i < 0x20 && spriteram[offs + i] != 0)
 			i += 4;
 
-		while (i > 0)
-		{
+		while (i > 0) {
 			i -= 4;
 
-			if (spriteram[offs + i] & 0x80)
-			{
+			if (spriteram[offs + i] & 0x80) {
 				int attr = spriteram[offs + i + 2];
 				int color = ((attr >> 2) & 0x08) | (attr & 0x07);
 				int sx = spriteram[offs + i + 3];
@@ -192,59 +183,53 @@ static void redclash_draw_sprites( mame_bitmap *bitmap )
 				int bank = 0;
 				int code = 0;
 
-				switch ((spriteram[offs + i] & 0x18) >> 3)
-				{
-					case 1:	/* 8x8 */
-						bank = 1;
-						code = spriteram[offs + i + 1] + ((gfxbank & 1) << 8);
-						break;
+				switch ((spriteram[offs + i] & 0x18) >> 3) {
+				case 1 : /* 8x8 */
+					bank = 1;
+					code = spriteram[offs + i + 1] + ((gfxbank & 1) << 8);
+					break;
 
-					case 2:	/* 16x16 */
-						if (spriteram[offs + i] & 0x20)	/* zero hour spaceships */
-						{
-							bank = 4 + ((spriteram[offs + i + 1] & 0x02) >> 1);
-							code = ((spriteram[offs + i + 1] & 0xf8) >> 3) + ((gfxbank & 1) << 5);
-						}
-						else
-						{
-							bank = 2;
-							code = ((spriteram[offs + i + 1] & 0xf0) >> 4) + ((gfxbank & 1) << 4);
-						}
-						break;
-
-					case 3:	/* 24x24 */
-						bank = 3;
+				case 2 : /* 16x16 */
+					if (spriteram[offs + i] & 0x20) { /* zero hour spaceships */
+						bank = 4 + ((spriteram[offs + i + 1] & 0x02) >> 1);
+						code = ((spriteram[offs + i + 1] & 0xf8) >> 3) + ((gfxbank & 1) << 5);
+					} else {
+						bank = 2;
 						code = ((spriteram[offs + i + 1] & 0xf0) >> 4) + ((gfxbank & 1) << 4);
-						break;
+					}
+					break;
+
+				case 3 : /* 24x24 */
+					bank = 3;
+					code = ((spriteram[offs + i + 1] & 0xf0) >> 4) + ((gfxbank & 1) << 4);
+					break;
 				}
 
-				if (bank)
-				{
-					drawgfx(bitmap,Machine->gfx[bank],
-							code,
-							color,
-							0,0,
-							sx,sy,
-							&Machine->visible_area,TRANSPARENCY_PEN,0);
+				if (bank) {
+					drawgfx(bitmap, Machine->gfx[bank],
+						code,
+						color,
+						0, 0,
+						sx, sy,
+						&Machine->visible_area, TRANSPARENCY_PEN, 0);
 					/* wraparound */
-					drawgfx(bitmap,Machine->gfx[bank],
-							code,
-							color,
-							0,0,
-							sx - 256,sy,
-							&Machine->visible_area,TRANSPARENCY_PEN,0);
+					drawgfx(bitmap, Machine->gfx[bank],
+						code,
+						color,
+						0, 0,
+						sx - 256, sy,
+						&Machine->visible_area, TRANSPARENCY_PEN, 0);
 				}
 			}
 		}
 	}
 }
 
-static void redclash_draw_bullets( mame_bitmap *bitmap )
+static void redclash_draw_bullets(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = 0; offs < 0x20; offs++)
-	{
+	for (offs = 0; offs < 0x20; offs++) {
 		int sx = 8 * offs + 8;
 		int sy = 0xff - videoram[offs + 0x20];
 		int x, y;
@@ -259,13 +244,12 @@ static void redclash_draw_bullets( mame_bitmap *bitmap )
 		sx -= (videoram[offs] >> 3) & 7;
 
 		for (y = 0; y < 2; y++)
-			for (x = 0; x < width; x++)
-			{
+			for (x = 0; x < width; x++) {
 				int px = sx + x;
 				int py = sy - y;
 
 				if (px >= Machine->visible_area.min_x && px <= Machine->visible_area.max_x &&
-						py >= Machine->visible_area.min_y && py <= Machine->visible_area.max_y)
+					py >= Machine->visible_area.min_y && py <= Machine->visible_area.max_y)
 					plot_pixel(bitmap, px, py, Machine->pens[color]);
 			}
 	}
@@ -292,10 +276,9 @@ static UINT16 stars_offset = 0;
 /**
  * This line can reset the LFSR to zero and disables the star generator
  */
-void redclash_set_stars_enable( UINT8 on )
+void redclash_set_stars_enable(UINT8 on)
 {
-	if ((stars_enable == 0) && (on == 1))
-	{
+	if ((stars_enable == 0) && (on == 1)) {
 		stars_offset = 0;
 	}
 	stars_enable = on;
@@ -313,16 +296,13 @@ void redclash_update_stars_state(void)
 		return;
 
 	count++;
-	count%=2;
+	count %= 2;
 
-	if (count == 0)
-	{
-		stars_offset += ((stars_speed*2) - 0x09);
-		stars_offset %= 256*256;
+	if (count == 0) {
+		stars_offset += ((stars_speed * 2) - 0x09);
+		stars_offset %= 256 * 256;
 		stars_state = 0;
-	}
-	else
-	{
+	} else {
 		stars_state = 0x1fc71;
 	}
 }
@@ -339,7 +319,7 @@ void redclash_update_stars_state(void)
  * 6 right/up medium   (+3/2 pix per frame)
  * 7 right/up fast     (+5/2 pix per frame)
  */
-void redclash_set_stars_speed( UINT8 speed )
+void redclash_set_stars_speed(UINT8 speed)
 {
 	stars_speed = speed;
 }
@@ -350,22 +330,21 @@ void redclash_set_stars_speed( UINT8 speed )
 /**
  * Window the stars to a certain x range
  */
-void redclash_draw_stars( mame_bitmap *bitmap, UINT8 palette_offset, UINT8 sraider, UINT8 firstx, UINT8 lastx)
+void redclash_draw_stars(mame_bitmap* bitmap, UINT8 palette_offset, UINT8 sraider, UINT8 firstx, UINT8 lastx)
 {
 	int i;
 	UINT8 tempbit, feedback, star_color, xloc, yloc;
 	UINT32 state;
-	UINT8 hcond,vcond;
+	UINT8 hcond, vcond;
 
 	if (stars_enable == 0)
 		return;
 
 	state = stars_state;
 
-	for(i=0;i<256*256;i++)
-	{
-		xloc = (stars_offset+i)%256;
-		yloc = ((stars_offset+i)/256)%256;
+	for (i = 0; i < 256 * 256; i++) {
+		xloc = (stars_offset + i) % 256;
+		yloc = ((stars_offset + i) / 256) % 256;
 
 		if ((state & 0x10000) == 0)
 			tempbit = 1;
@@ -376,7 +355,7 @@ void redclash_draw_stars( mame_bitmap *bitmap, UINT8 palette_offset, UINT8 sraid
 		else
 			feedback = tempbit ^ 0;
 
-		hcond = ((xloc+8) & 0x10) >> 4;
+		hcond = ((xloc + 8) & 0x10) >> 4;
 
 		/* sraider doesn't have Va hooked up */
 		if (sraider)
@@ -384,31 +363,28 @@ void redclash_draw_stars( mame_bitmap *bitmap, UINT8 palette_offset, UINT8 sraid
 		else
 			vcond = yloc & 0x01;
 
-		if ((hcond ^ vcond) == 0)
-		{
+		if ((hcond ^ vcond) == 0) {
 			/* enable condition */
-			if (((state & 0x000ff) == 0x000ff) && (feedback == 0))
-			{
+			if (((state & 0x000ff) == 0x000ff) && (feedback == 0)) {
 				/* used by space raider */
-				if ((xloc>=firstx) && (xloc<=lastx))
-				{
+				if ((xloc >= firstx) && (xloc <= lastx)) {
 					star_color = (state >> 9) & 0x1f;
-					plot_pixel(bitmap,xloc,yloc,Machine->pens[palette_offset+star_color]);
+					plot_pixel(bitmap, xloc, yloc, Machine->pens[palette_offset + star_color]);
 				}
 			}
 		}
 
 		/* update LFSR state */
-		state = ((state<<1) & 0x1fffe) | feedback;
+		state = ((state << 1) & 0x1fffe) | feedback;
 	}
 }
 
-VIDEO_EOF( redclash )
+VIDEO_EOF(redclash)
 {
 	redclash_update_stars_state();
 }
 
-VIDEO_UPDATE( zerohour )
+VIDEO_UPDATE(zerohour)
 {
 	fillbitmap(bitmap, get_black_pen(), &Machine->visible_area);
 	redclash_draw_stars(bitmap, 4 * 24, 0, 0x00, 0xff);
@@ -417,7 +393,7 @@ VIDEO_UPDATE( zerohour )
 	tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
 }
 
-VIDEO_UPDATE( redclash )
+VIDEO_UPDATE(redclash)
 {
 	fillbitmap(bitmap, get_black_pen(), &Machine->visible_area);
 	redclash_draw_stars(bitmap, 4 * 24, 1, 0x00, 0xff);
@@ -430,3 +406,4 @@ VIDEO_UPDATE( redclash )
 	redclash_draw_sprites(bitmap);
 	tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
 }
+

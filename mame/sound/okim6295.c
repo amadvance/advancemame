@@ -20,45 +20,41 @@
  * Also added some error trapping for MAME_DEBUG builds
  */
 
-
 #include <math.h>
 
 #include "sndintrf.h"
 #include "streams.h"
 #include "okim6295.h"
 
-#define MAX_SAMPLE_CHUNK	10000
-
+#define MAX_SAMPLE_CHUNK 10000
 
 /* struct describing a single playing ADPCM voice */
-struct ADPCMVoice
-{
-	UINT8 playing;			/* 1 if we are actively playing */
+struct ADPCMVoice {
+	UINT8 playing; /* 1 if we are actively playing */
 
-	UINT32 base_offset;		/* pointer to the base memory location */
-	UINT32 sample;			/* current sample number */
-	UINT32 count;			/* total samples to play */
-	double end_time;		/* emulated time at which the voice ends */
+	UINT32 base_offset; /* pointer to the base memory location */
+	UINT32 sample; /* current sample number */
+	UINT32 count; /* total samples to play */
+	double end_time; /* emulated time at which the voice ends */
 
-	struct adpcm_state adpcm;/* current ADPCM state */
-	UINT32 volume;			/* output volume */
+	struct adpcm_state adpcm; /* current ADPCM state */
+	UINT32 volume; /* output volume */
 };
 
-struct okim6295
-{
-	#define OKIM6295_VOICES		4
+struct okim6295 {
+#define OKIM6295_VOICES 4
 	struct ADPCMVoice voice[OKIM6295_VOICES];
 	INT32 command;
 	INT32 bank_offset;
-	UINT8 *region_base;		/* pointer to the base of the region */
-	int frequency;			/* sample rate of the chip */
-	sound_stream *stream;	/* which stream are we playing on? */
+	UINT8* region_base; /* pointer to the base of the region */
+	int frequency; /* sample rate of the chip */
+	sound_stream* stream; /* which stream are we playing on? */
 };
 
 /**
  * Check if a voice is still playing
  */
-static int voice_is_playing(struct ADPCMVoice *voice)
+static int voice_is_playing(struct ADPCMVoice* voice)
 {
 	/* the status is derived from the emulated time and not from the samples generated */
 	/* by the stream. The number of samples requested for each frame is arbitrary, and */
@@ -74,7 +70,7 @@ static int voice_is_playing(struct ADPCMVoice *voice)
 static const int index_shift[8] = { -1, -1, -1, -1, 2, 4, 6, 8 };
 
 /* lookup table for the precomputed difference */
-static int diff_lookup[49*16];
+static int diff_lookup[49 * 16];
 
 /* volume lookup table */
 static UINT32 volume_table[16];
@@ -88,7 +84,6 @@ const struct OKIM6295interface okim6295_interface_region_2 = { REGION_SOUND2 };
 const struct OKIM6295interface okim6295_interface_region_3 = { REGION_SOUND3 };
 const struct OKIM6295interface okim6295_interface_region_4 = { REGION_SOUND4 };
 
-
 /**
  * Compute the difference tables
  */
@@ -97,52 +92,47 @@ static void compute_tables(void)
 	/* nibble to bit map */
 	static int nbl2bit[16][4] =
 	{
-		{ 1, 0, 0, 0}, { 1, 0, 0, 1}, { 1, 0, 1, 0}, { 1, 0, 1, 1},
-		{ 1, 1, 0, 0}, { 1, 1, 0, 1}, { 1, 1, 1, 0}, { 1, 1, 1, 1},
-		{-1, 0, 0, 0}, {-1, 0, 0, 1}, {-1, 0, 1, 0}, {-1, 0, 1, 1},
-		{-1, 1, 0, 0}, {-1, 1, 0, 1}, {-1, 1, 1, 0}, {-1, 1, 1, 1}
+		{ 1, 0, 0, 0 }, { 1, 0, 0, 1 }, { 1, 0, 1, 0 }, { 1, 0, 1, 1 },
+		{ 1, 1, 0, 0 }, { 1, 1, 0, 1 }, { 1, 1, 1, 0 }, { 1, 1, 1, 1 },
+		{ -1, 0, 0, 0 }, { -1, 0, 0, 1 }, { -1, 0, 1, 0 }, { -1, 0, 1, 1 },
+		{ -1, 1, 0, 0 }, { -1, 1, 0, 1 }, { -1, 1, 1, 0 }, { -1, 1, 1, 1 }
 	};
 
 	int step, nib;
 
 	/* loop over all possible steps */
-	for (step = 0; step <= 48; step++)
-	{
+	for (step = 0; step <= 48; step++) {
 		/* compute the step value */
 		int stepval = floor(16.0 * pow(11.0 / 10.0, (double)step));
 
 		/* loop over all nibbles and compute the difference */
-		for (nib = 0; nib < 16; nib++)
-		{
-			diff_lookup[step*16 + nib] = nbl2bit[nib][0] *
-				(stepval   * nbl2bit[nib][1] +
-				 stepval/2 * nbl2bit[nib][2] +
-				 stepval/4 * nbl2bit[nib][3] +
-				 stepval/8);
+		for (nib = 0; nib < 16; nib++) {
+			diff_lookup[step * 16 + nib] = nbl2bit[nib][0] *
+				(stepval * nbl2bit[nib][1] +
+				stepval / 2 * nbl2bit[nib][2] +
+				stepval / 4 * nbl2bit[nib][3] +
+				stepval / 8);
 		}
 	}
 
 	/* generate the OKI6295 volume table */
-	for (step = 0; step < 16; step++)
-	{
+	for (step = 0; step < 16; step++) {
 		double out = 256.0;
 		int vol = step;
 
 		/* 3dB per step */
 		while (vol-- > 0)
-			out /= 1.412537545;	/* = 10 ^ (3/20) = 3dB */
+			out /= 1.412537545; /* = 10 ^ (3/20) = 3dB */
 		volume_table[step] = (UINT32)out;
 	}
 
 	tables_computed = 1;
 }
 
-
-
 /**
  * Reset the ADPCM stream
  */
-void reset_adpcm(struct adpcm_state *state)
+void reset_adpcm(struct adpcm_state* state)
 {
 	/* make sure we have our tables */
 	if (!tables_computed)
@@ -153,12 +143,10 @@ void reset_adpcm(struct adpcm_state *state)
 	state->step = 0;
 }
 
-
-
 /**
  * Clock the next ADPCM byte
  */
-INT16 clock_adpcm(struct adpcm_state *state, UINT8 nibble)
+INT16 clock_adpcm(struct adpcm_state* state, UINT8 nibble)
 {
 	state->signal += diff_lookup[state->step * 16 + (nibble & 15)];
 
@@ -179,23 +167,19 @@ INT16 clock_adpcm(struct adpcm_state *state, UINT8 nibble)
 	return state->signal << 4;
 }
 
-
-
 /**
  * General ADPCM decoding routine
  */
-static void generate_adpcm(struct okim6295 *chip, struct ADPCMVoice *voice, INT16 *buffer, int samples)
+static void generate_adpcm(struct okim6295* chip, struct ADPCMVoice* voice, INT16* buffer, int samples)
 {
 	/* if this voice is active */
-	if (voice->playing)
-	{
-		UINT8 *base = chip->region_base + chip->bank_offset + voice->base_offset;
+	if (voice->playing) {
+		UINT8* base = chip->region_base + chip->bank_offset + voice->base_offset;
 		int sample = voice->sample;
 		int count = voice->count;
 
 		/* loop while we still have samples to generate */
-		while (samples)
-		{
+		while (samples) {
 			/* compute the new amplitude and update the current step */
 			int nibble = base[sample / 2] >> (((sample & 1) << 2) ^ 4);
 
@@ -204,8 +188,7 @@ static void generate_adpcm(struct okim6295 *chip, struct ADPCMVoice *voice, INT1
 			samples--;
 
 			/* next! */
-			if (++sample >= count)
-			{
+			if (++sample >= count) {
 				voice->playing = 0;
 				break;
 			}
@@ -219,8 +202,6 @@ static void generate_adpcm(struct okim6295 *chip, struct ADPCMVoice *voice, INT1
 	while (samples--)
 		*buffer++ = 0;
 }
-
-
 
 /*
  * OKIM 6295 ADPCM chip:
@@ -238,27 +219,24 @@ static void generate_adpcm(struct okim6295 *chip, struct ADPCMVoice *voice, INT1
  *     ???? abcd = one bit per voice, set to 0 if nothing is playing, or 1 if it is active
  */
 
-
 /**
  * Update the sound chip so that it is in sync with CPU execution
  */
-static void okim6295_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
+static void okim6295_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
-	struct okim6295 *chip = param;
+	struct okim6295* chip = param;
 	int i;
 
 	memset(outputs[0], 0, samples * sizeof(*outputs[0]));
 
-	for (i = 0; i < OKIM6295_VOICES; i++)
-	{
-		struct ADPCMVoice *voice = &chip->voice[i];
-		stream_sample_t *buffer = outputs[0];
+	for (i = 0; i < OKIM6295_VOICES; i++) {
+		struct ADPCMVoice* voice = &chip->voice[i];
+		stream_sample_t* buffer = outputs[0];
 		INT16 sample_data[MAX_SAMPLE_CHUNK];
 		int remaining = samples;
 
 		/* loop while we have samples remaining */
-		while (remaining)
-		{
+		while (remaining) {
 			int samples = (remaining > MAX_SAMPLE_CHUNK) ? MAX_SAMPLE_CHUNK : remaining;
 			int samp;
 
@@ -271,13 +249,11 @@ static void okim6295_update(void *param, stream_sample_t **inputs, stream_sample
 	}
 }
 
-
-
-static void adpcm_state_save_register(struct ADPCMVoice *voice, int i)
+static void adpcm_state_save_register(struct ADPCMVoice* voice, int i)
 {
 	char buf[20];
 
-	sprintf(buf,"ADPCM");
+	sprintf(buf, "ADPCM");
 
 	state_save_register_item(buf, i, voice->playing);
 	state_save_register_item(buf, i, voice->sample);
@@ -289,12 +265,12 @@ static void adpcm_state_save_register(struct ADPCMVoice *voice, int i)
 	state_save_register_item(buf, i, voice->base_offset);
 }
 
-static void okim6295_state_save_register(struct okim6295 *info, int sndindex)
+static void okim6295_state_save_register(struct okim6295* info, int sndindex)
 {
 	int j;
 	char buf[20];
 
-	sprintf(buf,"OKIM6295");
+	sprintf(buf, "OKIM6295");
 
 	state_save_register_item(buf, sndindex, info->command);
 	state_save_register_item(buf, sndindex, info->bank_offset);
@@ -302,15 +278,13 @@ static void okim6295_state_save_register(struct okim6295 *info, int sndindex)
 		adpcm_state_save_register(&info->voice[j], sndindex * 4 + j);
 }
 
-
-
 /**
  * OKIM6295_start -- start emulation of an OKIM6295-compatible chip
  */
-static void *okim6295_start(int sndindex, int clock, const void *config)
+static void* okim6295_start(int sndindex, int clock, const void* config)
 {
-	const struct OKIM6295interface *intf = config;
-	struct okim6295 *info;
+	const struct OKIM6295interface* intf = config;
+	struct okim6295* info;
 	int voice;
 
 	info = auto_malloc(sizeof(*info));
@@ -327,8 +301,7 @@ static void *okim6295_start(int sndindex, int clock, const void *config)
 	info->stream = stream_create(0, 1, clock, info, okim6295_update);
 
 	/* initialize the voices */
-	for (voice = 0; voice < OKIM6295_VOICES; voice++)
-	{
+	for (voice = 0; voice < OKIM6295_VOICES; voice++) {
 		/* initialize the rest of the structure */
 		info->voice[voice].volume = 255;
 		reset_adpcm(&info->voice[voice].adpcm);
@@ -340,14 +313,12 @@ static void *okim6295_start(int sndindex, int clock, const void *config)
 	return info;
 }
 
-
-
 /**
  * OKIM6295_stop -- stop emulation of an OKIM6295-compatible chip
  */
-static void okim6295_reset(void *chip)
+static void okim6295_reset(void* chip)
 {
-	struct okim6295 *info = chip;
+	struct okim6295* info = chip;
 	int i;
 
 	stream_update(info->stream, 0);
@@ -355,46 +326,40 @@ static void okim6295_reset(void *chip)
 		info->voice[i].playing = 0;
 }
 
-
-
 /**
  * Set the base of the bank for a given voice on a given chip
  */
 void OKIM6295_set_bank_base(int which, int base)
 {
-	struct okim6295 *info = sndti_token(SOUND_OKIM6295, which);
+	struct okim6295* info = sndti_token(SOUND_OKIM6295, which);
 	stream_update(info->stream, 0);
 	info->bank_offset = base;
 }
-
-
 
 /**
  * Dynamically adjusts the frequency of a given ADPCM voice
  */
 void OKIM6295_set_frequency(int which, int frequency)
 {
-	struct okim6295 *info = sndti_token(SOUND_OKIM6295, which);
+	struct okim6295* info = sndti_token(SOUND_OKIM6295, which);
 	info->frequency = frequency;
 	stream_set_sample_rate(info->stream, frequency);
 }
-
 
 /**
  * Read the status port of an OKIM6295-compatible chip
  */
 static int OKIM6295_status_r(int num)
 {
-	struct okim6295 *info = sndti_token(SOUND_OKIM6295, num);
+	struct okim6295* info = sndti_token(SOUND_OKIM6295, num);
 	int i, result;
 
-	result = 0xf0;	/* naname expects bits 4-7 to be 1 */
+	result = 0xf0; /* naname expects bits 4-7 to be 1 */
 
 	/* set the bit to 1 if something is playing on a given channel */
 	stream_update(info->stream, 0);
-	for (i = 0; i < OKIM6295_VOICES; i++)
-	{
-		struct ADPCMVoice *voice = &info->voice[i];
+	for (i = 0; i < OKIM6295_VOICES; i++) {
+		struct ADPCMVoice* voice = &info->voice[i];
 
 		/* set the bit if it's playing */
 		if (voice_is_playing(voice))
@@ -404,41 +369,34 @@ static int OKIM6295_status_r(int num)
 	return result;
 }
 
-
-
 /**
  * Write to the data port of an OKIM6295-compatible chip
  */
 static void OKIM6295_data_w(int num, int data)
 {
-	struct okim6295 *info = sndti_token(SOUND_OKIM6295, num);
+	struct okim6295* info = sndti_token(SOUND_OKIM6295, num);
 
 	/* if a command is pending, process the second half */
-	if (info->command != -1)
-	{
+	if (info->command != -1) {
 		int temp = data >> 4, i, start, stop;
-		unsigned char *base;
+		unsigned char* base;
 
 		/* update the stream */
 		stream_update(info->stream, 0);
 
 		/* determine which voice(s) (voice is set by a 1 bit in the upper 4 bits of the second byte) */
-		for (i = 0; i < OKIM6295_VOICES; i++, temp >>= 1)
-		{
-			if (temp & 1)
-			{
-				struct ADPCMVoice *voice = &info->voice[i];
+		for (i = 0; i < OKIM6295_VOICES; i++, temp >>= 1) {
+			if (temp & 1) {
+				struct ADPCMVoice* voice = &info->voice[i];
 
 				/* determine the start/stop positions */
 				base = &info->region_base[info->bank_offset + info->command * 8];
 				start = ((base[0] << 16) + (base[1] << 8) + base[2]) & 0x3ffff;
-				stop  = ((base[3] << 16) + (base[4] << 8) + base[5]) & 0x3ffff;
+				stop = ((base[3] << 16) + (base[4] << 8) + base[5]) & 0x3ffff;
 
 				/* set up the voice to play this sample */
-				if (start < stop)
-				{
-					if (!voice_is_playing(voice)) /* fixes Got-cha and Steel Force */
-					{
+				if (start < stop) {
+					if (!voice_is_playing(voice)) { /* fixes Got-cha and Steel Force */
 						voice->playing = 1;
 						voice->base_offset = start;
 						voice->sample = 0;
@@ -448,16 +406,13 @@ static void OKIM6295_data_w(int num, int data)
 						/* also reset the ADPCM parameters */
 						reset_adpcm(&voice->adpcm);
 						voice->volume = volume_table[data & 0x0f];
-					}
-					else
-					{
-						logerror("OKIM6295:%d requested to play sample %02x on non-stopped voice\n",num,info->command);
+					} else {
+						logerror("OKIM6295:%d requested to play sample %02x on non-stopped voice\n", num, info->command);
 					}
 				}
 				/* invalid samples go here */
-				else
-				{
-					logerror("OKIM6295:%d requested to play invalid sample %02x\n",num,info->command);
+				else {
+					logerror("OKIM6295:%d requested to play invalid sample %02x\n", num, info->command);
 					voice->playing = 0;
 				}
 			}
@@ -466,27 +421,21 @@ static void OKIM6295_data_w(int num, int data)
 		/* reset the command */
 		info->command = -1;
 	}
-
 	/* if this is the start of a command, remember the sample number for next time */
-	else if (data & 0x80)
-	{
+	else if (data & 0x80) {
 		info->command = data & 0x7f;
 	}
-
 	/* otherwise, see if this is a silence command */
-	else
-	{
+	else {
 		int temp = data >> 3, i;
 
 		/* update the stream, then turn it off */
 		stream_update(info->stream, 0);
 
 		/* determine which voice(s) (voice is set by a 1 bit in bits 3-6 of the command */
-		for (i = 0; i < 4; i++, temp >>= 1)
-		{
-			if (temp & 1)
-			{
-				struct ADPCMVoice *voice = &info->voice[i];
+		for (i = 0; i < 4; i++, temp >>= 1) {
+			if (temp & 1) {
+				struct ADPCMVoice* voice = &info->voice[i];
 
 				voice->playing = 0;
 			}
@@ -494,153 +443,142 @@ static void OKIM6295_data_w(int num, int data)
 	}
 }
 
-
-
 /**
  * Generic status read functions OKIM6295_status_1_r
  */
-READ8_HANDLER( OKIM6295_status_0_r )
+READ8_HANDLER(OKIM6295_status_0_r)
 {
 	return OKIM6295_status_r(0);
 }
 
-READ8_HANDLER( OKIM6295_status_1_r )
+READ8_HANDLER(OKIM6295_status_1_r)
 {
 	return OKIM6295_status_r(1);
 }
 
-READ8_HANDLER( OKIM6295_status_2_r )
+READ8_HANDLER(OKIM6295_status_2_r)
 {
 	return OKIM6295_status_r(2);
 }
 
-READ8_HANDLER( OKIM6295_status_3_r )
+READ8_HANDLER(OKIM6295_status_3_r)
 {
 	return OKIM6295_status_r(3);
 }
 
-
-READ16_HANDLER( OKIM6295_status_0_lsb_r )
+READ16_HANDLER(OKIM6295_status_0_lsb_r)
 {
 	return OKIM6295_status_r(0);
 }
 
-READ16_HANDLER( OKIM6295_status_1_lsb_r )
+READ16_HANDLER(OKIM6295_status_1_lsb_r)
 {
 	return OKIM6295_status_r(1);
 }
 
-READ16_HANDLER( OKIM6295_status_2_lsb_r )
+READ16_HANDLER(OKIM6295_status_2_lsb_r)
 {
 	return OKIM6295_status_r(2);
 }
 
-READ16_HANDLER( OKIM6295_status_0_msb_r )
+READ16_HANDLER(OKIM6295_status_0_msb_r)
 {
 	return OKIM6295_status_r(0) << 8;
 }
 
-READ16_HANDLER( OKIM6295_status_1_msb_r )
+READ16_HANDLER(OKIM6295_status_1_msb_r)
 {
 	return OKIM6295_status_r(1) << 8;
 }
 
-READ16_HANDLER( OKIM6295_status_2_msb_r )
+READ16_HANDLER(OKIM6295_status_2_msb_r)
 {
 	return OKIM6295_status_r(2) << 8;
 }
 
-
-
 /**
  * Generic data write functions OKIM6295_data_1_w
  */
-WRITE8_HANDLER( OKIM6295_data_0_w )
+WRITE8_HANDLER(OKIM6295_data_0_w)
 {
 	OKIM6295_data_w(0, data);
 }
 
-WRITE8_HANDLER( OKIM6295_data_1_w )
+WRITE8_HANDLER(OKIM6295_data_1_w)
 {
 	OKIM6295_data_w(1, data);
 }
 
-WRITE8_HANDLER( OKIM6295_data_2_w )
+WRITE8_HANDLER(OKIM6295_data_2_w)
 {
 	OKIM6295_data_w(2, data);
 }
 
-WRITE8_HANDLER( OKIM6295_data_3_w )
+WRITE8_HANDLER(OKIM6295_data_3_w)
 {
 	OKIM6295_data_w(3, data);
 }
 
-
-WRITE16_HANDLER( OKIM6295_data_0_lsb_w )
+WRITE16_HANDLER(OKIM6295_data_0_lsb_w)
 {
 	if (ACCESSING_LSB)
 		OKIM6295_data_w(0, data & 0xff);
 }
 
-WRITE16_HANDLER( OKIM6295_data_1_lsb_w )
+WRITE16_HANDLER(OKIM6295_data_1_lsb_w)
 {
 	if (ACCESSING_LSB)
 		OKIM6295_data_w(1, data & 0xff);
 }
 
-WRITE16_HANDLER( OKIM6295_data_2_lsb_w )
+WRITE16_HANDLER(OKIM6295_data_2_lsb_w)
 {
 	if (ACCESSING_LSB)
 		OKIM6295_data_w(2, data & 0xff);
 }
 
-WRITE16_HANDLER( OKIM6295_data_0_msb_w )
+WRITE16_HANDLER(OKIM6295_data_0_msb_w)
 {
 	if (ACCESSING_MSB)
 		OKIM6295_data_w(0, data >> 8);
 }
 
-WRITE16_HANDLER( OKIM6295_data_1_msb_w )
+WRITE16_HANDLER(OKIM6295_data_1_msb_w)
 {
 	if (ACCESSING_MSB)
 		OKIM6295_data_w(1, data >> 8);
 }
 
-WRITE16_HANDLER( OKIM6295_data_2_msb_w )
+WRITE16_HANDLER(OKIM6295_data_2_msb_w)
 {
 	if (ACCESSING_MSB)
 		OKIM6295_data_w(2, data >> 8);
 }
 
-
-
-static void okim6295_set_info(void *token, UINT32 state, sndinfo *info)
+static void okim6295_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void okim6295_get_info(void *token, UINT32 state, sndinfo *info)
+void okim6295_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = okim6295_set_info;		break;
-		case SNDINFO_PTR_START:							info->start = okim6295_start;			break;
-		case SNDINFO_PTR_STOP:							/* nothing */							break;
-		case SNDINFO_PTR_RESET:							info->reset = okim6295_reset;			break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = okim6295_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = okim6295_start; break;
+	case SNDINFO_PTR_STOP : /* nothing */ break;
+	case SNDINFO_PTR_RESET :                                                 info->reset = okim6295_reset; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "OKI6295";					break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "OKI ADPCM";					break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "OKI6295"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "OKI ADPCM"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
 

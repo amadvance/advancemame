@@ -6,7 +6,7 @@
 #include "streams.h"
 #include "includes/channelf.h"
 
-static sound_stream *channel;
+static sound_stream* channel;
 static int sound_mode;
 static int incr;
 static float decay_mult;
@@ -20,52 +20,47 @@ void channelf_sound_w(int mode)
 	if (mode == sound_mode)
 		return;
 
-    stream_update(channel, 0);
+	stream_update(channel, 0);
 	sound_mode = mode;
 
-    switch(mode)
-    {
-		case 0:
-			envelope = 0;
-			break;
-		case 1:
-		case 2:
-		case 3:
-			envelope = max_amplitude;
-			break;
+	switch (mode) {
+	case 0 :
+		envelope = 0;
+		break;
+	case 1 :
+	case 2 :
+	case 3 :
+		envelope = max_amplitude;
+		break;
 	}
 }
 
-
-
-static void channelf_sh_update(void *param,stream_sample_t **inputs, stream_sample_t **_buffer,int length)
+static void channelf_sh_update(void* param, stream_sample_t** inputs, stream_sample_t** _buffer, int length)
 {
 	UINT32 mask = 0, target = 0;
-	stream_sample_t *buffer = _buffer[0];
-	stream_sample_t *sample = buffer;
+	stream_sample_t* buffer = _buffer[0];
+	stream_sample_t* sample = buffer;
 
-	switch( sound_mode )
-	{
-		case 0: /* sound off */
-			memset(buffer,0,sizeof(*buffer)*length);
-			return;
+	switch (sound_mode) {
+	case 0 : /* sound off */
+		memset(buffer, 0, sizeof(*buffer) * length);
+		return;
 
-		case 1: /* high tone (2V) - 1000Hz */
-			mask   = 0x00010000;
-			target = 0x00010000;
-			break;
-		case 2: /* medium tone (4V) - 500Hz */
-			mask   = 0x00020000;
-			target = 0x00020000;
-			break;
-		case 3: /* low (weird) tone (32V & 8V) */
-			mask   = 0x00140000;
-			target = 0x00140000;
-			break;
+	case 1 : /* high tone (2V) - 1000Hz */
+		mask = 0x00010000;
+		target = 0x00010000;
+		break;
+	case 2 : /* medium tone (4V) - 500Hz */
+		mask = 0x00020000;
+		target = 0x00020000;
+		break;
+	case 3 : /* low (weird) tone (32V & 8V) */
+		mask = 0x00140000;
+		target = 0x00140000;
+		break;
 	}
 
-	while (length-- > 0)
-	{
+	while (length-- > 0) {
 		if ((sample_counter & mask) == target)
 			*sample++ = envelope;
 		else
@@ -75,9 +70,7 @@ static void channelf_sh_update(void *param,stream_sample_t **inputs, stream_samp
 	}
 }
 
-
-
-void *channelf_sh_custom_start(int clock, const struct CustomSound_interface *config)
+void* channelf_sh_custom_start(int clock, const struct CustomSound_interface* config)
 {
 	int rate;
 
@@ -102,14 +95,15 @@ void *channelf_sh_custom_start(int clock, const struct CustomSound_interface *co
 	 */
 
 	/* This is the proper value to add per sample */
-	incr = 65536.0/(rate/1000.0/2.0);
+	incr = 65536.0 / (rate / 1000.0 / 2.0);
 
 	/* This was measured, decay envelope with half life of ~9ms */
 	/* (this is decay multiplier per sample) */
-	decay_mult = exp((-0.693/9e-3)/rate);
+	decay_mult = exp((-0.693 / 9e-3) / rate);
 
 	/* initial conditions */
 	envelope = 0;
 
-	return (void *) ~0;
+	return (void*)~0;
 }
+

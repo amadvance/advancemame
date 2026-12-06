@@ -58,7 +58,6 @@ static MACHINE_RESET(ti990_4)
 	fd800_machine_init(ti990_set_int7);
 }
 
-
 static void ti990_4_line_interrupt(void)
 {
 #if VIDEO_911
@@ -70,8 +69,7 @@ static void ti990_4_line_interrupt(void)
 	ti990_line_interrupt();
 }
 
-
-static WRITE8_HANDLER ( rset_callback )
+static WRITE8_HANDLER(rset_callback)
 {
 	ti990_cpuboard_reset();
 
@@ -83,12 +81,12 @@ static WRITE8_HANDLER ( rset_callback )
 	/* clear controller panel and smi fault LEDs */
 }
 
-static WRITE8_HANDLER ( ckon_ckof_callback )
+static WRITE8_HANDLER(ckon_ckof_callback)
 {
 	ti990_ckon_ckof_callback((offset & 0x1000) ? 1 : 0);
 }
 
-static WRITE8_HANDLER ( lrex_callback )
+static WRITE8_HANDLER(lrex_callback)
 {
 	/* right??? */
 	ti990_hold_load();
@@ -110,22 +108,22 @@ static int video_start_ti990_4(void)
 		ti990_set_int3
 	};
 
-	return vdt911_init_term(0, & params);
+	return vdt911_init_term(0, &params);
 }
 
-static VIDEO_UPDATE( ti990_4 )
+static VIDEO_UPDATE(ti990_4)
 {
 	vdt911_refresh(bitmap, 0, 0, 0);
 }
 
 #else
 
-static VIDEO_START( ti990_4 )
+static VIDEO_START(ti990_4)
 {
 	return asr733_init_term(0, ti990_set_int6);
 }
 
-static VIDEO_UPDATE( ti990_4 )
+static VIDEO_UPDATE(ti990_4)
 {
 	asr733_refresh(bitmap, 0, 0, 0);
 }
@@ -136,13 +134,12 @@ static VIDEO_UPDATE( ti990_4 )
 
 static ADDRESS_MAP_START(ti990_4_memmap, ADDRESS_SPACE_PROGRAM, 16)
 
-	AM_RANGE(0x0000, 0x7fff) AM_READWRITE(MRA16_RAM, MWA16_RAM)	/* dynamic RAM */
-	AM_RANGE(0x8000, 0xf7ff) AM_READWRITE(MRA16_NOP, MWA16_NOP)	/* reserved for expansion */
-	AM_RANGE(0xf800, 0xfbff) AM_READWRITE(MRA16_RAM, MWA16_RAM)	/* static RAM? */
-	AM_RANGE(0xfc00, 0xffff) AM_READWRITE(MRA16_ROM, MWA16_ROM)	/* LOAD ROM */
+	AM_RANGE(0x0000, 0x7fff) AM_READWRITE(MRA16_RAM, MWA16_RAM) /* dynamic RAM */
+	AM_RANGE(0x8000, 0xf7ff) AM_READWRITE(MRA16_NOP, MWA16_NOP) /* reserved for expansion */
+	AM_RANGE(0xf800, 0xfbff) AM_READWRITE(MRA16_RAM, MWA16_RAM) /* static RAM? */
+	AM_RANGE(0xfc00, 0xffff) AM_READWRITE(MRA16_ROM, MWA16_ROM) /* LOAD ROM */
 
 ADDRESS_MAP_END
-
 
 /*
  * CRU map
@@ -199,7 +196,6 @@ static ADDRESS_MAP_START(ti990_4_readcru, ADDRESS_SPACE_IO, 8)
 
 ADDRESS_MAP_END
 
-
 static MACHINE_DRIVER_START(ti990_4)
 
 	/* basic machine hardware */
@@ -207,21 +203,21 @@ static MACHINE_DRIVER_START(ti990_4)
 	MDRV_CPU_ADD(TMS9900, 3000000)
 	MDRV_CPU_PROGRAM_MAP(ti990_4_memmap, 0)
 	MDRV_CPU_IO_MAP(ti990_4_readcru, ti990_4_writecru)
-	MDRV_CPU_PERIODIC_INT(ti990_4_line_interrupt, TIME_IN_HZ(120)/*or TIME_IN_HZ(100) in Europe*/)
+	MDRV_CPU_PERIODIC_INT(ti990_4_line_interrupt, TIME_IN_HZ(120) /*or TIME_IN_HZ(100) in Europe*/)
 
 	/* video hardware - we emulate a single 911 vdt display */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 
-	MDRV_MACHINE_RESET( ti990_4 )
+	MDRV_MACHINE_RESET(ti990_4)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 #if VIDEO_911
 	MDRV_SCREEN_SIZE(560, 280)
-	MDRV_VISIBLE_AREA(0, 560-1, 0, /*250*/280-1)
+	MDRV_VISIBLE_AREA(0, 560 - 1, 0, /*250*/ 280 - 1)
 #else
 	MDRV_SCREEN_SIZE(640, 480)
-	MDRV_VISIBLE_AREA(0, 640-1, 0, 480-1)
+	MDRV_VISIBLE_AREA(0, 640 - 1, 0, 480 - 1)
 #endif
 
 #if VIDEO_911
@@ -251,11 +247,10 @@ static MACHINE_DRIVER_START(ti990_4)
 
 MACHINE_DRIVER_END
 
-
 /* ROM loading */
 ROM_START(ti990_4)
 	/* CPU memory space */
-	ROM_REGION16_BE(0x10000, REGION_CPU1,0)
+	ROM_REGION16_BE(0x10000, REGION_CPU1, 0)
 
 	/*
 	 * ROM set 945121-4(?): "Floppy disc loader with self test" (cf 945401-9701
@@ -263,7 +258,6 @@ ROM_START(ti990_4)
 	 */
 
 	ROM_LOAD16_WORD("ti9904.rom", 0xFC00, 0x400, CRC(691e7d19) SHA1(58d9bed80490fdf71c743bfd3077c70840b7df8c))
-
 
 #if VIDEO_911
 	/* VDT911 character definitions */
@@ -291,24 +285,24 @@ INPUT_PORTS_START(ti990_4)
 #endif
 INPUT_PORTS_END
 
-static void ti990_4_floppy_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+static void ti990_4_floppy_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
 	/* floppy */
-	switch(state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
-		case DEVINFO_INT_COUNT:							info->i = 4; break;
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
+	case DEVINFO_INT_COUNT :                                                 info->i = 4; break;
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_FLOPPY_OPTIONS:				info->p = (void *) floppyoptions_fd800; break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_FLOPPY_OPTIONS :                                info->p = (void*)floppyoptions_fd800; break;
 
-		default:										floppy_device_getinfo(devclass, state, info); break;
+	default :                                                                                floppy_device_getinfo(devclass, state, info); break;
 	}
 }
 
 SYSTEM_CONFIG_START(ti990_4)
-	CONFIG_DEVICE(ti990_4_floppy_getinfo)
+CONFIG_DEVICE(ti990_4_floppy_getinfo)
 SYSTEM_CONFIG_END
 
 /* YEAR	NAME		PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG		COMPANY					FULLNAME */
-COMP( 1976,	ti990_4,	0,		0,		ti990_4,	ti990_4,	ti990_4,	ti990_4,	"Texas Instruments",	"TI Model 990/4 Microcomputer System" , 0)
+COMP(1976, ti990_4, 0, 0, ti990_4, ti990_4, ti990_4, ti990_4, "Texas Instruments", "TI Model 990/4 Microcomputer System", 0)
+

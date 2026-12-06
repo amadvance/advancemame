@@ -159,9 +159,9 @@ int mouseb_allegro_axe_get(unsigned mouse, unsigned axe)
 	log_debug(("mouseb:allegro: mouseb_allegro_pos_get()\n"));
 
 	switch (axe) {
-	case 0: r = allegro_state.mouse[mouse].x; allegro_state.mouse[mouse].x = 0; break;
-	case 1: r = allegro_state.mouse[mouse].y; allegro_state.mouse[mouse].y = 0; break;
-	default: r = 0;
+	case 0 : r = allegro_state.mouse[mouse].x; allegro_state.mouse[mouse].x = 0; break;
+	case 1 : r = allegro_state.mouse[mouse].y; allegro_state.mouse[mouse].y = 0; break;
+	default : r = 0;
 	}
 
 	return r;

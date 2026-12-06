@@ -88,11 +88,9 @@
 #include "driver.h"
 #include "8255ppi.h"
 
-
 static int num;
 
-typedef struct
-{
+typedef struct {
 	read8_handler port_read[3];
 	write8_handler port_write[3];
 
@@ -112,28 +110,26 @@ typedef struct
 	UINT8 inte_a;
 	UINT8 inte_b;
 
-	UINT8 in_mask[3];		/* input mask */
-	UINT8 out_mask[3];	/* output mask */
-	UINT8 read[3];		/* data read from ports */
-	UINT8 latch[3];		/* data written to ports */
-	UINT8 output[3];	/* actual output data */
+	UINT8 in_mask[3]; /* input mask */
+	UINT8 out_mask[3]; /* output mask */
+	UINT8 read[3]; /* data read from ports */
+	UINT8 latch[3]; /* data written to ports */
+	UINT8 output[3]; /* actual output data */
 } ppi8255;
 
 static ppi8255 chips[MAX_8255];
 
 static void set_mode(int which, int data, int call_handlers);
-static void ppi8255_write_port(ppi8255 *chip, int port);
+static void ppi8255_write_port(ppi8255* chip, int port);
 
-
-void ppi8255_init( const ppi8255_interface *intfce )
+void ppi8255_init(const ppi8255_interface* intfce)
 {
 	int i;
 
 	num = intfce->num;
 
-	for (i = 0; i < num; i++)
-	{
-		ppi8255 *chip = &chips[i];
+	for (i = 0; i < num; i++) {
+		ppi8255* chip = &chips[i];
 
 		memset(chip, 0, sizeof(*chip));
 
@@ -144,7 +140,7 @@ void ppi8255_init( const ppi8255_interface *intfce )
 		chip->port_write[1] = intfce->portBwrite[i];
 		chip->port_write[2] = intfce->portCwrite[i];
 
-		set_mode(i, 0x1b, 0);	/* Mode 0, all ports set to input */
+		set_mode(i, 0x1b, 0); /* Mode 0, all ports set to input */
 
 		state_save_register_item("ppi8255", i, chip->groupA_mode);
 		state_save_register_item("ppi8255", i, chip->groupB_mode);
@@ -165,31 +161,23 @@ void ppi8255_init( const ppi8255_interface *intfce )
 	}
 }
 
-
-
-static void ppi8255_get_handshake_signals(ppi8255 *chip, int is_read, UINT8 *result)
+static void ppi8255_get_handshake_signals(ppi8255* chip, int is_read, UINT8* result)
 {
 	UINT8 handshake = 0x00;
 	UINT8 mask = 0x00;
 
 	/* group A */
-	if (chip->groupA_mode == 1)
-	{
-		if (chip->portA_dir)
-		{
+	if (chip->groupA_mode == 1) {
+		if (chip->portA_dir) {
 			handshake |= chip->ibf_a ? 0x20 : 0x00;
 			handshake |= (chip->ibf_a && chip->inte_a) ? 0x08 : 0x00;
 			mask |= 0x28;
-		}
-		else
-		{
+		} else {
 			handshake |= chip->obf_a ? 0x00 : 0x80;
 			handshake |= (chip->obf_a && chip->inte_a) ? 0x08 : 0x00;
 			mask |= 0x88;
 		}
-	}
-	else if (chip->groupA_mode == 2)
-  	{
+	} else if (chip->groupA_mode == 2) {
 		handshake |= chip->inte_a ? 0x08 : 0x00;
 		handshake |= chip->obf_a ? 0x00 : 0x80;
 		handshake |= chip->ibf_a ? 0x20 : 0x00;
@@ -197,54 +185,42 @@ static void ppi8255_get_handshake_signals(ppi8255 *chip, int is_read, UINT8 *res
 	}
 
 	/* group B */
-	if (chip->groupB_mode == 1)
-  	{
-		if (chip->portA_dir)
-		{
+	if (chip->groupB_mode == 1) {
+		if (chip->portA_dir) {
 			handshake |= chip->ibf_b ? 0x02 : 0x00;
 			handshake |= (chip->ibf_b && chip->inte_b) ? 0x01 : 0x00;
 			mask |= 0x03;
-  		}
-		else
-  		{
+		} else {
 			handshake |= chip->obf_b ? 0x00 : 0x02;
 			handshake |= (chip->obf_b && chip->inte_b) ? 0x01 : 0x00;
 			mask |= 0x03;
 		}
-  	}
+	}
 
 	*result &= ~mask;
 	*result |= handshake & mask;
 }
 
-
-
-static void ppi8255_input(ppi8255 *chip, int port, UINT8 data)
+static void ppi8255_input(ppi8255* chip, int port, UINT8 data)
 {
 	int changed = 0;
 
-	if (chip->read[port] != data)
-	{
+	if (chip->read[port] != data) {
 		chip->read[port] = data;
 
 		/* port C is special */
-		if (port == 2)
-		{
-			if (((chip->groupA_mode == 1) && (chip->portA_dir == 0)) || (chip->groupA_mode == 2))
-			{
+		if (port == 2) {
+			if (((chip->groupA_mode == 1) && (chip->portA_dir == 0)) || (chip->groupA_mode == 2)) {
 				/* is !ACKA asserted? */
-				if ((data & 0x40) == 0x00)
-				{
+				if ((data & 0x40) == 0x00) {
 					chip->obf_a = 0;
 					changed = 1;
 				}
 			}
 
-			if ((chip->groupB_mode == 1) && (chip->portB_dir == 0))
-			{
+			if ((chip->groupB_mode == 1) && (chip->portB_dir == 0)) {
 				/* is !ACKB asserted? */
-				if ((data & 0x04) == 0x00)
-				{
+				if ((data & 0x04) == 0x00) {
 					chip->obf_b = 0;
 					changed = 1;
 				}
@@ -256,14 +232,11 @@ static void ppi8255_input(ppi8255 *chip, int port, UINT8 data)
 	}
 }
 
-
-
-static UINT8 ppi8255_read_port(ppi8255 *chip, int port)
+static UINT8 ppi8255_read_port(ppi8255* chip, int port)
 {
 	UINT8 result = 0x00;
 
-	if (chip->in_mask[port])
-	{
+	if (chip->in_mask[port]) {
 		if (chip->port_read[port])
 			ppi8255_input(chip, port, chip->port_read[port](0));
 
@@ -278,41 +251,35 @@ static UINT8 ppi8255_read_port(ppi8255 *chip, int port)
 	return result;
 }
 
-
-
 UINT8 ppi8255_r(int which, offs_t offset)
 {
-	ppi8255 *chip = &chips[which];
+	ppi8255* chip = &chips[which];
 	UINT8 result = 0;
 
 	/* some bounds checking */
-	if (which > num)
-	{
+	if (which > num) {
 		logerror("Attempting to access an unmapped 8255 chip.  PC: %04X\n", activecpu_get_pc());
 		return 0xff;
 	}
 
 	offset %= 4;
 
-	switch(offset)
-	{
-		case 0: /* Port A read */
-		case 1: /* Port B read */
-		case 2: /* Port C read */
-			result = ppi8255_read_port(chip, offset);
-			break;
+	switch (offset) {
+	case 0 : /* Port A read */
+	case 1 : /* Port B read */
+	case 2 : /* Port C read */
+		result = ppi8255_read_port(chip, offset);
+		break;
 
-		case 3: /* Control word */
-			result = 0xFF;
-			break;
+	case 3 : /* Control word */
+		result = 0xFF;
+		break;
 	}
 
 	return result;
 }
 
-
-
-static void ppi8255_write_port(ppi8255 *chip, int port)
+static void ppi8255_write_port(ppi8255* chip, int port)
 {
 	UINT8 write_data;
 
@@ -328,101 +295,85 @@ static void ppi8255_write_port(ppi8255 *chip, int port)
 		chip->port_write[port](0, write_data);
 }
 
-
-
 void ppi8255_w(int which, offs_t offset, UINT8 data)
 {
-	ppi8255	*chip = &chips[which];
+	ppi8255* chip = &chips[which];
 
 	/* Some bounds checking */
-	if (which > num)
-	{
+	if (which > num) {
 		logerror("Attempting to access an unmapped 8255 chip.  PC: %04X\n", activecpu_get_pc());
 		return;
 	}
 
 	offset %= 4;
 
-  	switch( offset )
-  	{
-	  	case 0: /* Port A write */
-		case 1: /* Port B write */
-  		case 2: /* Port C write */
-			chip->latch[offset] = data;
-			ppi8255_write_port(chip, offset);
+	switch (offset) {
+	case 0 : /* Port A write */
+	case 1 : /* Port B write */
+	case 2 : /* Port C write */
+		chip->latch[offset] = data;
+		ppi8255_write_port(chip, offset);
 
-			switch(offset)
-			{
-				case 0:
-					if (!chip->portA_dir && (chip->groupA_mode != 0))
-					{
-						chip->obf_a = 1;
-						ppi8255_write_port(chip, 2);
-					}
-					break;
-
-				case 1:
-					if (!chip->portB_dir && (chip->groupB_mode != 0))
-					{
-						chip->obf_b = 1;
-						ppi8255_write_port(chip, 2);
-					}
-					break;
-			}
-		  	break;
-
-		case 3: /* Control word */
-			if (data & 0x80)
-			{
-				set_mode(which, data & 0x7f, 1);
-			}
-			else
-			{
-	  			/* bit set/reset */
-	  			int bit;
-
-	  			bit = (data >> 1) & 0x07;
-
-	  			if (data & 1)
-					chip->latch[2] |= (1<<bit);		/* set bit */
-	  			else
-					chip->latch[2] &= ~(1<<bit);	/* reset bit */
-
+		switch (offset) {
+		case 0 :
+			if (!chip->portA_dir && (chip->groupA_mode != 0)) {
+				chip->obf_a = 1;
 				ppi8255_write_port(chip, 2);
 			}
 			break;
+
+		case 1 :
+			if (!chip->portB_dir && (chip->groupB_mode != 0)) {
+				chip->obf_b = 1;
+				ppi8255_write_port(chip, 2);
+			}
+			break;
+		}
+		break;
+
+	case 3 : /* Control word */
+		if (data & 0x80) {
+			set_mode(which, data & 0x7f, 1);
+		} else {
+			/* bit set/reset */
+			int bit;
+
+			bit = (data >> 1) & 0x07;
+
+			if (data & 1)
+				chip->latch[2] |= (1 << bit); /* set bit */
+			else
+				chip->latch[2] &= ~(1 << bit); /* reset bit */
+
+			ppi8255_write_port(chip, 2);
+		}
+		break;
 	}
 }
 
 #ifdef MESS
-UINT8 ppi8255_peek( int which, offs_t offset )
+UINT8 ppi8255_peek(int which, offs_t offset)
 {
-	ppi8255 *chip;
-
+	ppi8255* chip;
 
 	/* Some bounds checking */
-	if (which > num)
-	{
+	if (which > num) {
 		logerror("Attempting to access an unmapped 8255 chip.  PC: %04X\n", activecpu_get_pc());
 		return 0xff;
 	}
 
 	chip = &chips[which];
 
-
-	if (offset > 2)
-	{
+	if (offset > 2) {
 		logerror("Attempting to access an invalid 8255 port.  PC: %04X\n", activecpu_get_pc());
 		return 0xff;
 	}
-
 
 	chip = &chips[which];
 
 	return chip->latch[offset];
 }
 #endif
-
 
 void ppi8255_set_portAread(int which, read8_handler portAread)
 {
@@ -439,7 +390,6 @@ void ppi8255_set_portCread(int which, read8_handler portCread)
 	chips[which].port_read[2] = portCread;
 }
 
-
 void ppi8255_set_portAwrite(int which, write8_handler portAwrite)
 {
 	chips[which].port_write[0] = portAwrite;
@@ -455,10 +405,9 @@ void ppi8255_set_portCwrite(int which, write8_handler portCwrite)
 	chips[which].port_write[2] = portCwrite;
 }
 
-
 static void set_mode(int which, int data, int call_handlers)
 {
-	ppi8255 *chip = &chips[which];
+	ppi8255* chip = &chips[which];
 	int i;
 
 	/* parse out mode */
@@ -473,101 +422,146 @@ static void set_mode(int which, int data, int call_handlers)
 	if (chip->groupA_mode == 3)
 		chip->groupA_mode = 2;
 
-  	/* Port A direction */
+	/* Port A direction */
 	if (chip->portA_dir)
-		chip->in_mask[0] = 0xFF, chip->out_mask[0] = 0x00;	/* input */
-    else
-		chip->in_mask[0] = 0x00, chip->out_mask[0] = 0xFF; 	/* output */
-
-  	/* Port B direction */
-	if (chip->portB_dir)
-		chip->in_mask[1] = 0xFF, chip->out_mask[1] = 0x00;	/* input */
+		chip->in_mask[0] = 0xFF, chip->out_mask[0] = 0x00; /* input */
 	else
-		chip->in_mask[1] = 0x00, chip->out_mask[1] = 0xFF; 	/* output */
+		chip->in_mask[0] = 0x00, chip->out_mask[0] = 0xFF; /* output */
+
+	/* Port B direction */
+	if (chip->portB_dir)
+		chip->in_mask[1] = 0xFF, chip->out_mask[1] = 0x00; /* input */
+	else
+		chip->in_mask[1] = 0x00, chip->out_mask[1] = 0xFF; /* output */
 
 	/* Port C upper direction */
 	if (chip->portCH_dir)
-		chip->in_mask[2] = 0xF0, chip->out_mask[2] = 0x00;	/* input */
+		chip->in_mask[2] = 0xF0, chip->out_mask[2] = 0x00; /* input */
 	else
-		chip->in_mask[2] = 0x00, chip->out_mask[2] = 0xF0;	/* output */
+		chip->in_mask[2] = 0x00, chip->out_mask[2] = 0xF0; /* output */
 
-  	/* Port C lower direction */
+	/* Port C lower direction */
 	if (chip->portCL_dir)
-		chip->in_mask[2] |= 0x0F;	/* input */
+		chip->in_mask[2] |= 0x0F; /* input */
 	else
-		chip->out_mask[2] |= 0x0F;	/* output */
+		chip->out_mask[2] |= 0x0F; /* output */
 
 	/*
 	 * now depending on the group modes, certain Port C lines may be replaced
 	 * with varying control signals
 	 */
-	switch(chip->groupA_mode)
-	{
-		case 0:	/* Group A mode 0 */
-			/* no changes */
-			break;
+	switch (chip->groupA_mode) {
+	case 0 : /* Group A mode 0 */
+		 /* no changes */
+		break;
 
-		case 1:	/* Group A mode 1 */
-			/* bits 5-3 are reserved by Group A mode 1 */
-			chip->in_mask[2] &= ~0x38;
-			chip->out_mask[2] &= ~0x38;
-			break;
+	case 1 : /* Group A mode 1 */
+		 /* bits 5-3 are reserved by Group A mode 1 */
+		chip->in_mask[2] &= ~0x38;
+		chip->out_mask[2] &= ~0x38;
+		break;
 
-		case 2: /* Group A mode 2 */
-			/* bits 7-3 are reserved by Group A mode 2 */
-			chip->in_mask[2] &= ~0xF8;
-			chip->out_mask[2] &= ~0xF8;
-			break;
+	case 2 : /* Group A mode 2 */
+		 /* bits 7-3 are reserved by Group A mode 2 */
+		chip->in_mask[2] &= ~0xF8;
+		chip->out_mask[2] &= ~0xF8;
+		break;
 	}
 
-	switch(chip->groupB_mode)
-	{
-		case 0:	/* Group B mode 0 */
-			/* no changes */
-			break;
+	switch (chip->groupB_mode) {
+	case 0 : /* Group B mode 0 */
+		 /* no changes */
+		break;
 
-		case 1:	/* Group B mode 1 */
-			/* bits 2-0 are reserved by Group B mode 1 */
-			chip->in_mask[2] &= ~0x07;
-			chip->out_mask[2] &= ~0x07;
-			break;
-		}
+	case 1 : /* Group B mode 1 */
+		 /* bits 2-0 are reserved by Group B mode 1 */
+		chip->in_mask[2] &= ~0x07;
+		chip->out_mask[2] &= ~0x07;
+		break;
+	}
 
 	/* KT: 25-Dec-99 - 8255 resets latches when mode set */
 	chip->latch[0] = chip->latch[1] = chip->latch[2] = 0;
 
-	if (call_handlers)
-	{
+	if (call_handlers) {
 		for (i = 0; i < 3; i++)
 			ppi8255_write_port(chip, i);
 	}
 }
 
+void ppi8255_set_portA(int which, UINT8 data) { ppi8255_input(&chips[which], 0, data); }
+void ppi8255_set_portB(int which, UINT8 data) { ppi8255_input(&chips[which], 1, data); }
+void ppi8255_set_portC(int which, UINT8 data) { ppi8255_input(&chips[which], 2, data); }
 
-void ppi8255_set_portA( int which, UINT8 data ) { ppi8255_input(&chips[which], 0, data); }
-void ppi8255_set_portB( int which, UINT8 data ) { ppi8255_input(&chips[which], 1, data); }
-void ppi8255_set_portC( int which, UINT8 data ) { ppi8255_input(&chips[which], 2, data); }
-
-UINT8 ppi8255_get_portA( int which ) { return chips[which].output[0]; }
-UINT8 ppi8255_get_portB( int which ) { return chips[which].output[1]; }
-UINT8 ppi8255_get_portC( int which ) { return chips[which].output[2]; }
+UINT8 ppi8255_get_portA(int which) { return chips[which].output[0]; }
+UINT8 ppi8255_get_portB(int which) { return chips[which].output[1]; }
+UINT8 ppi8255_get_portC(int which) { return chips[which].output[2]; }
 
 /**
  * Helpers
  */
-READ8_HANDLER( ppi8255_0_r ) { return ppi8255_r( 0, offset ); }
-READ8_HANDLER( ppi8255_1_r ) { return ppi8255_r( 1, offset ); }
-READ8_HANDLER( ppi8255_2_r ) { return ppi8255_r( 2, offset ); }
-READ8_HANDLER( ppi8255_3_r ) { return ppi8255_r( 3, offset ); }
-READ8_HANDLER( ppi8255_4_r ) { return ppi8255_r( 4, offset ); }
-READ8_HANDLER( ppi8255_5_r ) { return ppi8255_r( 5, offset ); }
-READ8_HANDLER( ppi8255_6_r ) { return ppi8255_r( 6, offset ); }
-READ8_HANDLER( ppi8255_7_r ) { return ppi8255_r( 7, offset ); }
-WRITE8_HANDLER( ppi8255_0_w ) { ppi8255_w( 0, offset, data ); }
-WRITE8_HANDLER( ppi8255_1_w ) { ppi8255_w( 1, offset, data ); }
-WRITE8_HANDLER( ppi8255_2_w ) { ppi8255_w( 2, offset, data ); }
-WRITE8_HANDLER( ppi8255_3_w ) { ppi8255_w( 3, offset, data ); }
-WRITE8_HANDLER( ppi8255_4_w ) { ppi8255_w( 4, offset, data ); }
-WRITE8_HANDLER( ppi8255_5_w ) { ppi8255_w( 5, offset, data ); }
-WRITE8_HANDLER( ppi8255_6_w ) { ppi8255_w( 6, offset, data ); }
-WRITE8_HANDLER( ppi8255_7_w ) { ppi8255_w( 7, offset, data ); }
+READ8_HANDLER(ppi8255_0_r)
+{
+	return ppi8255_r(0, offset);
+}
+READ8_HANDLER(ppi8255_1_r)
+{
+	return ppi8255_r(1, offset);
+}
+READ8_HANDLER(ppi8255_2_r)
+{
+	return ppi8255_r(2, offset);
+}
+READ8_HANDLER(ppi8255_3_r)
+{
+	return ppi8255_r(3, offset);
+}
+READ8_HANDLER(ppi8255_4_r)
+{
+	return ppi8255_r(4, offset);
+}
+READ8_HANDLER(ppi8255_5_r)
+{
+	return ppi8255_r(5, offset);
+}
+READ8_HANDLER(ppi8255_6_r)
+{
+	return ppi8255_r(6, offset);
+}
+READ8_HANDLER(ppi8255_7_r)
+{
+	return ppi8255_r(7, offset);
+}
+WRITE8_HANDLER(ppi8255_0_w)
+{
+	ppi8255_w(0, offset, data);
+}
+WRITE8_HANDLER(ppi8255_1_w)
+{
+	ppi8255_w(1, offset, data);
+}
+WRITE8_HANDLER(ppi8255_2_w)
+{
+	ppi8255_w(2, offset, data);
+}
+WRITE8_HANDLER(ppi8255_3_w)
+{
+	ppi8255_w(3, offset, data);
+}
+WRITE8_HANDLER(ppi8255_4_w)
+{
+	ppi8255_w(4, offset, data);
+}
+WRITE8_HANDLER(ppi8255_5_w)
+{
+	ppi8255_w(5, offset, data);
+}
+WRITE8_HANDLER(ppi8255_6_w)
+{
+	ppi8255_w(6, offset, data);
+}
+WRITE8_HANDLER(ppi8255_7_w)
+{
+	ppi8255_w(7, offset, data);
+}
+

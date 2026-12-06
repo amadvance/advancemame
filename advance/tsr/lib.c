@@ -11,7 +11,7 @@
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details. 
+ * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
  * along with this program; if not, write to the Free Software
@@ -26,7 +26,7 @@
 #ifdef LIB_TOUPPER
 char _pascal toupper(char c)
 {
-	if (c>='a' && c<='z')
+	if (c >= 'a' && c <= 'z')
 		return c - 'a' + 'A';
 	else
 		return c;
@@ -36,7 +36,7 @@ char _pascal toupper(char c)
 #ifdef LIB_TOLOWER
 char _pascal tolower(char c)
 {
-	if (c>='A' && c<='Z')
+	if (c >= 'A' && c <= 'Z')
 		return c - 'A' + 'a';
 	else
 		return c;
@@ -46,7 +46,7 @@ char _pascal tolower(char c)
 #ifdef LIB_ABS
 int abs(int v)
 {
-	if (v<0)
+	if (v < 0)
 		return -v;
 	else
 		return v;
@@ -56,7 +56,7 @@ int abs(int v)
 #ifdef LIB_LABS
 long labs(long v)
 {
-	if (v<0)
+	if (v < 0)
 		return -v;
 	else
 		return v;
@@ -64,7 +64,7 @@ long labs(long v)
 #endif
 
 #ifdef LIB_MEMCPY
-void _pascal memcpy(void far * dst, const void far * src, unsigned count)
+void _pascal memcpy(void far* dst, const void far* src, unsigned count)
 {
 	asm push ds
 	asm cld
@@ -77,7 +77,7 @@ void _pascal memcpy(void far * dst, const void far * src, unsigned count)
 #endif
 
 #ifdef LIB_MEMSET
-void _pascal memset(void far * dst, unsigned src, unsigned count)
+void _pascal memset(void far* dst, unsigned src, unsigned count)
 {
 	asm push ds
 	asm cld
@@ -90,49 +90,49 @@ void _pascal memset(void far * dst, unsigned src, unsigned count)
 #endif
 
 #ifdef LIB_MEMCMP
-int _pascal memcmp(const void far * s1, const void far * s2, unsigned count)
+int _pascal memcmp(const void far* s1, const void far* s2, unsigned count)
 {
 	unsigned i;
-	for(i=0;i<count;++i) {
-		if ((((unsigned char far *)s1)[i])<(((unsigned char far *)s2)[i])) return -1;
-		if ((((unsigned char far *)s1)[i])>(((unsigned char far *)s2)[i])) return 1;
+	for (i = 0; i < count; ++i) {
+		if ((((unsigned char far*)s1)[i]) < (((unsigned char far*)s2)[i])) return -1;
+		if ((((unsigned char far*)s1)[i]) > (((unsigned char far*)s2)[i])) return 1;
 	}
 	return 0;
 }
 #endif
 
 #ifdef LIB_STRCMP
-int _pascal strcmp(const char far * s1, const char far * s2)
+int _pascal strcmp(const char far* s1, const char far* s2)
 {
 	unsigned char c1, c2;
 	c1 = *s1;
 	c2 = *s2;
-	while (c1 && c1==c2) {
+	while (c1 && c1 == c2) {
 		++s1;
 		++s2;
 		c1 = *s1;
 		c2 = *s2;
 	}
-	if (c1<c2) return -1;
-	if (c1>c2) return 1;
+	if (c1 < c2) return -1;
+	if (c1 > c2) return 1;
 	return 0;
 }
 #endif
 
 #ifdef LIB_STRCASECMP
-int _pascal strcasecmp(const char far * s1, const char far * s2)
+int _pascal strcasecmp(const char far* s1, const char far* s2)
 {
 	unsigned char c1, c2;
 	c1 = toupper(*s1);
 	c2 = toupper(*s2);
-	while (c1 && c1==c2) {
+	while (c1 && c1 == c2) {
 		++s1;
 		++s2;
 		c1 = toupper(*s1);
 		c2 = toupper(*s2);
 	}
-	if (c1<c2) return -1;
-	if (c1>c2) return 1;
+	if (c1 < c2) return -1;
+	if (c1 > c2) return 1;
 	return 0;
 }
 #endif
@@ -140,25 +140,25 @@ int _pascal strcasecmp(const char far * s1, const char far * s2)
 #ifdef LIB_OPTIONMATCH
 int optionmatch(const char far* arg, const char far* opt)
 {
-	return (arg[0] == '-' || arg[0] == '/') && strcasecmp(arg+1, opt) == 0;
+	return (arg[0] == '-' || arg[0] == '/') && strcasecmp(arg + 1, opt) == 0;
 }
 #endif
 
 #ifdef LIB_STRNCPY
-void _pascal strncpy(char far *s1, const char far *s2, unsigned maxlen)
+void _pascal strncpy(char far* s1, const char far* s2, unsigned maxlen)
 {
 	unsigned i = 0;
-	while (i<maxlen && s2[i]) {
+	while (i < maxlen && s2[i]) {
 		s1[i] = s2[i];
 		++i;
 	}
-	if (i<maxlen)
+	if (i < maxlen)
 		s1[i] = 0;
 }
 #endif
 
 #ifdef LIB_STRLEN
-unsigned _pascal strlen(const char far * s1)
+unsigned _pascal strlen(const char far* s1)
 {
 	unsigned i = 0;
 	while (s1[i]) {
@@ -203,7 +203,7 @@ char far* _pascal strtok(char far* str, const char far* sep)
 		strtok_ptr = str;
 
 	/* skip separator */
-	while (*strtok_ptr && strchr(sep, *strtok_ptr)!=0)
+	while (*strtok_ptr && strchr(sep, *strtok_ptr) != 0)
 		++strtok_ptr;
 
 	/* check for the end */
@@ -214,7 +214,7 @@ char far* _pascal strtok(char far* str, const char far* sep)
 	start = strtok_ptr;
 
 	/* scan */
-	while (*strtok_ptr && strchr(sep, *strtok_ptr)==0)
+	while (*strtok_ptr && strchr(sep, *strtok_ptr) == 0)
 		++strtok_ptr;
 
 	if (*strtok_ptr) {
@@ -231,15 +231,15 @@ long _pascal strtol(const char far* s, unsigned radix)
 {
 	long v = 0;
 	int sign = 0;
-	if (*s=='-') {
+	if (*s == '-') {
 		++s;
 		sign = 1;
 	}
-	while (*s>='0' && *s<='9' || *s>='a' && *s<='f' || *s>='A' && *s<='F') {
+	while (*s >= '0' && *s <= '9' || *s >= 'a' && *s <= 'f' || *s >= 'A' && *s <= 'F') {
 		v *= radix;
-		if (*s>='0' && *s<='9')
+		if (*s >= '0' && *s <= '9')
 			v += *s - '0';
-		else if (*s>='a' && *s<='f')
+		else if (*s >= 'a' && *s <= 'f')
 			v += *s - 'a' + 10;
 		else
 			v += *s - 'A' + 10;
@@ -255,11 +255,11 @@ long _pascal strtol(const char far* s, unsigned radix)
 unsigned _pascal strtou(const char far* s, unsigned radix)
 {
 	unsigned v = 0;
-	while (*s>='0' && *s<='9' || *s>='a' && *s<='f' || *s>='A' && *s<='F') {
+	while (*s >= '0' && *s <= '9' || *s >= 'a' && *s <= 'f' || *s >= 'A' && *s <= 'F') {
 		v *= radix;
-		if (*s>='0' && *s<='9')
+		if (*s >= '0' && *s <= '9')
 			v += *s - '0';
-		else if (*s>='a' && *s<='f')
+		else if (*s >= 'a' && *s <= 'f')
 			v += *s - 'a' + 10;
 		else
 			v += *s - 'A' + 10;
@@ -274,21 +274,21 @@ long _pascal strtold(const char far* s, long multiplier)
 {
 	long v = 0;
 	int sign = 0;
-	if (*s=='-') {
+	if (*s == '-') {
 		++s;
 		sign = 1;
 	}
-	while (*s>='0' && *s<='9') {
+	while (*s >= '0' && *s <= '9') {
 		v *= 10;
 		v += *s - '0';
 		++s;
 	}
 	v *= multiplier;
-	if (*s=='.') {
+	if (*s == '.') {
 		++s;
-		while (*s>='0' && *s<='9') {
+		while (*s >= '0' && *s <= '9') {
 			multiplier /= 10;
-			v += (*s - '0')*multiplier;
+			v += (*s - '0') * multiplier;
 			++s;
 		}
 	}
@@ -303,21 +303,21 @@ double _pascal strtod(const char far* s)
 {
 	double v = 0;
 	int sign = 0;
-	if (*s=='-') {
+	if (*s == '-') {
 		++s;
 		sign = 1;
 	}
-	while (*s>='0' && *s<='9') {
+	while (*s >= '0' && *s <= '9') {
 		v *= 10;
 		v += *s - '0';
 		++s;
 	}
-	if (*s=='.') {
+	if (*s == '.') {
 		double b = 1;
 		++s;
-		while (*s>='0' && *s<='9') {
+		while (*s >= '0' && *s <= '9') {
 			b /= 10;
-			v += (*s - '0')*b;
+			v += (*s - '0') * b;
 			++s;
 		}
 	}
@@ -469,25 +469,25 @@ uint32 _pascal inportl(int port)
 /* Timer */
 
 #ifdef LIB_DELAY
-static unsigned near readtimer()
+static unsigned near readtimer(void)
 {
 	asm cli
-	asm mov  al, 0h
-	asm out  43h, al
+	asm mov al, 0
+	asm out 43h, al
 	asm nop
-	asm in   al, 40h
-	asm mov  bl, al
+	asm in al, 40h
+	asm mov bl, al
 	asm nop
-	asm in   al, 40h
-	asm mov  bh, al
-	asm not  bx
+	asm in al, 40h
+	asm mov bh, al
+	asm not bx
 	asm sti
 	return _BX;
 }
 
 #define DELAY_MULTIPLIER 1193UL
 
-void _pascal delay( unsigned milliseconds )
+void _pascal delay(unsigned milliseconds)
 {
 	unsigned long stop;
 	unsigned cur, prev;
@@ -505,7 +505,6 @@ void _pascal delay( unsigned milliseconds )
 }
 #endif
 
-
 /***************************************************************************/
 /* Sound */
 
@@ -513,26 +512,26 @@ void _pascal delay( unsigned milliseconds )
 /* Outputs a sound of a specified frequency to the speaker */
 void _pascal sound(unsigned frequency)
 {
-	asm     mov     bx,  frequency
-	asm     mov     ax,  34DDh
-	asm     mov     dx,  0012h
-	asm     cmp     dx,  bx
-	asm     jnb     stop
-	asm     div     bx
-	asm     mov     bx,  ax
-	asm     in      al,  61h
-	asm     test    al,  3
-	asm     jne     j1
-	asm     or      al,  3
+	asm     mov bx, frequency
+	asm     mov ax, 34DDh
+	asm     mov dx, 0012h
+	asm     cmp dx, bx
+	asm     jnb stop
+	asm     div bx
+	asm     mov bx, ax
+	asm     in al, 61h
+	asm     test al, 3
+	asm     jne j1
+	asm     or al, 3
 	asm     out     61h, al
-	asm     mov     al,  0B6h
+	asm     mov al, 0B6h
 	asm     out     43h, al
-	j1:
-	asm     mov     al,  bl
+j1:
+	asm     mov al, bl
 	asm     out     42h, al
-	asm     mov     al,  bh
+	asm     mov al, bh
 	asm     out     42h, al
-	stop: ;
+stop:   ;
 }
 #endif
 
@@ -540,8 +539,8 @@ void _pascal sound(unsigned frequency)
 /* Turns the speaker off */
 void _pascal nosound()
 {
-	asm     in      al, 61H
-	asm     and     al, 0fcH
+	asm     in al, 61H
+	asm     and al, 0fcH
 	asm     out     61H, al
 }
 #endif
@@ -560,7 +559,7 @@ void _pascal cputc(unsigned char c)
 #endif
 
 #ifdef LIB_CPUTS
-void _pascal cputs(const char far * s)
+void _pascal cputs(const char far* s)
 {
 	while (*s) cputc(*s++);
 }
@@ -573,11 +572,11 @@ void _pascal cputul(unsigned long n, unsigned w, char pad, unsigned base)
 	unsigned l = 0;
 	while (n) {
 		unsigned d = (unsigned)(n % base);
-		s[l++] = d < 10 ? '0'+d : 'a'+d-10;
+		s[l++] = d < 10 ? '0' + d : 'a' + d - 10;
 		n /= base;
 	}
 	if (!l) s[l++] = '0';
-	while (l<w) s[l++] = pad;
+	while (l < w) s[l++] = pad;
 	while (l) cputc(s[--l]);
 }
 #endif
@@ -589,11 +588,11 @@ void _pascal cputu(unsigned n, unsigned w, char pad, unsigned base)
 	unsigned l = 0;
 	while (n) {
 		unsigned d = (unsigned)(n % base);
-		s[l++] = d < 10 ? '0'+d : 'a'+d-10;
+		s[l++] = d < 10 ? '0' + d : 'a' + d - 10;
 		n /= base;
 	}
 	if (!l) s[l++] = '0';
-	while (l<w) s[l++] = pad;
+	while (l < w) s[l++] = pad;
 	while (l) cputc(s[--l]);
 }
 #endif
@@ -603,16 +602,16 @@ void _pascal cputi(int n, unsigned w, char pad, unsigned base)
 {
 	char s[32];
 	unsigned l = 0;
-	int sign = n<0;
+	int sign = n < 0;
 	if (sign) n = -n;
 	while (n) {
 		unsigned d = n % base;
-		s[l++] = d < 10 ? '0'+d : 'a'+d-10;
+		s[l++] = d < 10 ? '0' + d : 'a' + d - 10;
 		n /= base;
 	}
 	if (!l) s[l++] = '0';
 	if (sign) s[l++] = '-';
-	while (l<w) s[l++] = pad;
+	while (l < w) s[l++] = pad;
 	while (l) cputc(s[--l]);
 }
 #endif
@@ -670,18 +669,18 @@ uint16 _pascal pspseg()
 #endif
 
 /*
-Format of environment block:
-Offset  Size  Description (Table 0604)
-	00h  N BYTEs first environment variable, ASCIZ string of form "var=value"
-		N BYTEs second environment variable, ASCIZ string
-	...
-		N BYTEs last environment variable, ASCIZ string of form "var=value"
-	BYTE  00h
----DOS 3.0+ ---
-	uint16  number of strings following environment (normally 1)
-		N BYTEs ASCIZ full pathname of program owning this environment
-		other strings may follow
-*/
+   Format of environment block:
+   Offset  Size  Description (Table 0604)
+        00h  N BYTEs first environment variable, ASCIZ string of form "var=value"
+                N BYTEs second environment variable, ASCIZ string
+        ...
+                N BYTEs last environment variable, ASCIZ string of form "var=value"
+        BYTE  00h
+   ---DOS 3.0+ ---
+        uint16  number of strings following environment (normally 1)
+                N BYTEs ASCIZ full pathname of program owning this environment
+                other strings may follow
+ */
 
 #ifdef LIB_ENVSEG
 // Return the environment segment
@@ -689,7 +688,7 @@ Offset  Size  Description (Table 0604)
 //   On old DOS can be 0
 uint16 _pascal envseg()
 {
-	return *((uint16 far *)MK_FP(pspseg(), 0x2C));
+	return *((uint16 far*)MK_FP(pspseg(), 0x2C));
 }
 #endif
 
@@ -698,7 +697,7 @@ const char far* _pascal env()
 {
 	uint16 seg = envseg();
 	if (seg)
-		return (const char far *)MK_FP(seg, 0);
+		return (const char far*)MK_FP(seg, 0);
 	else
 		return 0;
 }
@@ -708,7 +707,7 @@ const char far* _pascal env()
 /* Release the environment segment */
 int _pascal freeenv()
 {
-	return freemem( envseg() );
+	return freemem(envseg());
 }
 #endif
 
@@ -719,17 +718,17 @@ int _pascal freeenv()
 unsigned _pascal envsize()
 {
 	unsigned i;
-	const char far * e = env();
+	const char far* e = env();
 	if (!e) return 0;
 	i = 0;
-	while (i<=32767 && e[i]!=0) {
-		while (i<=32767 && e[i]!=0) {
+	while (i <= 32767 && e[i] != 0) {
+		while (i <= 32767 && e[i] != 0) {
 			++i;
 		}
 		++i;
 	}
 	++i;
-	if (i>32767) return 0; // environment is limited to 32K
+	if (i > 32767) return 0; // environment is limited to 32K
 	return i;
 }
 #endif
@@ -740,8 +739,8 @@ const char far* _pascal exec_pathname()
 {
 	unsigned size = envsize();
 	if (!size) return 0;
-	const char far * e = env();
-	return e+size+2;
+	const char far* e = env();
+	return e + size + 2;
 }
 #endif
 
@@ -788,7 +787,7 @@ void _pascal putc(char c)
 
 #ifdef LIB_PUTS
 /* dos put string */
-void _pascal puts(const char * s)
+void _pascal puts(const char* s)
 {
 	while (*s) putc(*(s++));
 }
@@ -847,7 +846,7 @@ error:
 #endif
 
 #ifdef LIB_READ
-int _pascal read(int handle, void far * buf, int len)
+int _pascal read(int handle, void far* buf, int len)
 {
 	asm mov ah, 3Fh
 	asm mov bx, [handle]
@@ -868,7 +867,7 @@ error:
 int _pascal fgetc(int handle)
 {
 	char c;
-	if (read(handle, &c, 1)<=0)
+	if (read(handle, &c, 1) <= 0)
 		return EOF;
 	else
 		return c;
@@ -876,22 +875,22 @@ int _pascal fgetc(int handle)
 #endif
 
 #ifdef LIB_GETS
-char far* _pascal gets(int handle, char far * buf, int len)
+char far* _pascal gets(int handle, char far* buf, int len)
 {
-	char far * p = buf;
+	char far* p = buf;
 	if (!len)
 		return 0;
-	while (len>1) {
+	while (len > 1) {
 		int c = fgetc(handle);
-		if (c==EOF) {
-			if (p==buf)
+		if (c == EOF) {
+			if (p == buf)
 				return 0;
 			else
 				break;
 		}
-		if (c=='\n')
+		if (c == '\n')
 			break;
-		if (c!='\r') {
+		if (c != '\r') {
 			*p = c;
 			++p;
 			--len;
@@ -903,7 +902,7 @@ char far* _pascal gets(int handle, char far * buf, int len)
 #endif
 
 #ifdef LIB_WRITE
-int _pascal write(int handle, const void far * buf, int len)
+int _pascal write(int handle, const void far* buf, int len)
 {
 	asm mov ah, 40h
 	asm mov bx, [handle]
@@ -927,10 +926,10 @@ long _pascal lseek(int handle, long off, int fromwhere)
 	asm mov al, [byte ptr fromwhere]
 	asm mov bx, [word ptr handle]
 	asm mov dx, [word ptr off]
-	asm mov cx, [word ptr off+2]
+	asm mov cx, [word ptr off + 2]
 	asm int 21h
 	asm jc error
-	return (long)((void _seg *)(_DX) + (void near *)(_AX));
+	return (long)((void _seg*)(_DX) + (void near*)(_AX));
 error:
 	asm mov [errno], ax
 	return -1;
@@ -941,10 +940,10 @@ error:
 long _pascal filelength(int handle)
 {
 	long pos = lseek(handle, 0, SEEK_CUR);
-	if (pos>=0) {
+	if (pos >= 0) {
 		long end = lseek(handle, 0, SEEK_END);
-		if (end>=0)
-			if (lseek(handle, pos, SEEK_SET)>=0)
+		if (end >= 0)
+			if (lseek(handle, pos, SEEK_SET) >= 0)
 				return end;
 	}
 	return -1;
@@ -960,7 +959,7 @@ int _pascal getftime(int handle, ftime far* ftimep)
 	asm jc error
 	asm les bx, [ftimep]
 	asm mov [es:bx], cx
-	asm mov [es:bx+2], dx
+	asm mov [es:bx + 2], dx
 	return 0;
 error:
 	asm mov [errno], ax
@@ -974,7 +973,7 @@ int _pascal setftime(int handle, const ftime far* ftimep)
 	asm mov ax, 5701h
 	asm les bx, [ftimep]
 	asm mov cx, [es:bx]
-	asm mov dx, [es:bx+2]
+	asm mov dx, [es:bx + 2]
 	asm mov bx, [handle]
 	asm int 21h
 	asm jc error
@@ -986,7 +985,7 @@ error:
 #endif
 
 #ifdef LIB_GEFATTR
-int _pascal getfattr(const char far *path, unsigned far *attribp)
+int _pascal getfattr(const char far* path, unsigned far* attribp)
 {
 	asm mov ax, 4300h
 	asm push ds
@@ -1004,7 +1003,7 @@ error:
 #endif
 
 #ifdef LIB_SETFATTR
-int _pascal setfattr(const char far *path, unsigned attrib)
+int _pascal setfattr(const char far* path, unsigned attrib)
 {
 	asm mov ax, 4301h
 	asm mov cx, [attrib]
@@ -1029,24 +1028,24 @@ void _pascal jul2date(long jul, date far* datep)
 {
 	long day, month, year, tmp;
 
-	tmp = jul-1721119L;
-	year = (4*tmp-1)/146097L;
-	tmp = 4*tmp-1-146097L*year;
-	day = tmp/4;
-	tmp = (4*day+3)/1461;
-	day = 4*day+3-1461*tmp;
-	day = (day+4)/4;
-	month = (5*day-3)/153;
-	day = 5*day-3-153*month;
-	day = (day+5)/5;
-	year = 100*year+tmp;
+	tmp = jul - 1721119L;
+	year = (4 * tmp - 1) / 146097L;
+	tmp = 4 * tmp - 1 - 146097L * year;
+	day = tmp / 4;
+	tmp = (4 * day + 3) / 1461;
+	day = 4 * day + 3 - 1461 * tmp;
+	day = (day + 4) / 4;
+	month = (5 * day - 3) / 153;
+	day = 5 * day - 3 - 153 * month;
+	day = (day + 5) / 5;
+	year = 100 * year + tmp;
 	datep->da_day = (int)day;
 	datep->da_year = (int)year;
 
 	if ((int)month < 10)
-		datep->da_mon = (int)month+3;
+		datep->da_mon = (int)month + 3;
 	else {
-		datep->da_mon = (int)month-9;
+		datep->da_mon = (int)month - 9;
 		datep->da_year++;
 	}
 }
@@ -1063,42 +1062,42 @@ long _pascal date2jul(const date far* datep)
 	long cent, day, month, year;
 
 	if (datep->da_mon > 2) {
-		month = (long)(datep->da_mon-3);
+		month = (long)(datep->da_mon - 3);
 		year = (long)datep->da_year;
 	} else {
-		month = (long)(datep->da_mon+9);
-		year = (long)(datep->da_year-1);
+		month = (long)(datep->da_mon + 9);
+		year = (long)(datep->da_year - 1);
 	}
 
-	cent = (year/100);
-	day = year-(100*cent);
+	cent = (year / 100);
+	day = year - (100 * cent);
 
-	return ((146097L*cent)/4L+(1461L*day)/4L+(153L*month+2)/5L+1721119L+(long)datep->da_day);
+	return (146097L * cent) / 4L + (1461L * day) / 4L + (153L * month + 2) / 5L + 1721119L + (long)datep->da_day;
 }
 #endif
 
 #ifdef LIB_GETTIME
-void _pascal gettime(time far *timep)
+void _pascal gettime(time far* timep)
 {
 	asm mov ah, 2Ch
 	asm int 21h
 	asm les bx, [timep]
 	asm mov [byte ptr es:bx], cl
-	asm mov [byte ptr es:bx+1], ch
-	asm mov [byte ptr es:bx+2], dl
-	asm mov [byte ptr es:bx+3], dh
+	asm mov [byte ptr es:bx + 1], ch
+	asm mov [byte ptr es:bx + 2], dl
+	asm mov [byte ptr es:bx + 3], dh
 }
 #endif
 
 #ifdef LIB_GETDATE
-void _pascal getdate(date far *datep)
+void _pascal getdate(date far* datep)
 {
 	asm mov ah, 2Ah
 	asm int 21h
 	asm les bx, [datep]
 	asm mov [word ptr es:bx], cx
-	asm mov [byte ptr es:bx+2], dl
-	asm mov [byte ptr es:bx+3], dh
+	asm mov [byte ptr es:bx + 2], dl
+	asm mov [byte ptr es:bx + 3], dh
 }
 #endif
 
@@ -1107,7 +1106,7 @@ void _pascal getdate(date far *datep)
 
 #ifdef LIB_IRQ_ADDR_CALL
 /* Call an IRQ */
-void _pascal irq_addr_call(void far * addr)
+void _pascal irq_addr_call(void far* addr)
 {
 	asm pushf
 	asm call [dword ptr addr]
@@ -1127,7 +1126,7 @@ void far* _pascal getvect(int intr)
 #endif
 
 #ifdef LIB_SETVECT
-void _pascal setvect(int intr, void far * func)
+void _pascal setvect(int intr, void far* func)
 {
 	asm mov ah, 025h
 	asm mov al, [byte ptr intr]
@@ -1168,16 +1167,16 @@ void _pascal int_32_addr_call(void far* addr, regs_32 far* regs)
 	asm mov [dword ptr int_addr], eax
 
 	asm lfs bp, [regs]
-	asm mov ax, [fs:bp+6*4+2]
+	asm mov ax, [fs:bp + 6 * 4 + 2]
 	asm push ax
 	asm popf
-	asm mov eax, [fs:bp+0*4]
-	asm mov ebx, [fs:bp+1*4]
-	asm mov ecx, [fs:bp+2*4]
-	asm mov edx, [fs:bp+3*4]
-	asm mov esi, [fs:bp+4*4]
-	asm mov edi, [fs:bp+5*4]
-	asm mov es, [fs:bp+6*4]
+	asm mov eax, [fs:bp + 0 * 4]
+	asm mov ebx, [fs:bp + 1 * 4]
+	asm mov ecx, [fs:bp + 2 * 4]
+	asm mov edx, [fs:bp + 3 * 4]
+	asm mov esi, [fs:bp + 4 * 4]
+	asm mov edi, [fs:bp + 5 * 4]
+	asm mov es, [fs:bp + 6 * 4]
 
 	asm push fs
 	asm push bp
@@ -1186,16 +1185,16 @@ void _pascal int_32_addr_call(void far* addr, regs_32 far* regs)
 	asm pop bp
 	asm pop fs
 
-	asm mov [fs:bp+0*4], eax
-	asm mov [fs:bp+1*4], ebx
-	asm mov [fs:bp+2*4], ecx
-	asm mov [fs:bp+3*4], edx
-	asm mov [fs:bp+4*4], esi
-	asm mov [fs:bp+5*4], edi
-	asm mov [fs:bp+6*4], es
+	asm mov [fs:bp + 0 * 4], eax
+	asm mov [fs:bp + 1 * 4], ebx
+	asm mov [fs:bp + 2 * 4], ecx
+	asm mov [fs:bp + 3 * 4], edx
+	asm mov [fs:bp + 4 * 4], esi
+	asm mov [fs:bp + 5 * 4], edi
+	asm mov [fs:bp + 6 * 4], es
 	asm pushf
 	asm pop ax
-	asm mov [fs:bp+6*4+2], ax
+	asm mov [fs:bp + 6 * 4 + 2], ax
 
 	asm pop fs
 	asm pop ds
@@ -1211,3 +1210,4 @@ void _pascal int_32_call(unsigned num, regs_32 far* regs)
 	int_32_addr_call(getvect(num), regs);
 }
 #endif
+

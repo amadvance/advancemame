@@ -29,7 +29,7 @@ static UINT8 keyline[10] =
 	0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
 };
 
-static mame_file *rom_fp[2] = {0};
+static mame_file* rom_fp[2] = { 0 };
 
 /*
  * tia6523
@@ -48,16 +48,16 @@ static UINT8 port6529;
 
 static int lowrom = 0, highrom = 0;
 
-static UINT8 *c16_memory_10000;
-static UINT8 *c16_memory_14000;
-static UINT8 *c16_memory_18000;
-static UINT8 *c16_memory_1c000;
-static UINT8 *c16_memory_20000;
-static UINT8 *c16_memory_24000;
-static UINT8 *c16_memory_28000;
-static UINT8 *c16_memory_2c000;
+static UINT8* c16_memory_10000;
+static UINT8* c16_memory_14000;
+static UINT8* c16_memory_18000;
+static UINT8* c16_memory_1c000;
+static UINT8* c16_memory_20000;
+static UINT8* c16_memory_24000;
+static UINT8* c16_memory_28000;
+static UINT8* c16_memory_2c000;
 
-static int c16_rom_load(mess_image *img);
+static int c16_rom_load(mess_image* img);
 
 /**
  * Ddr bit 1 port line is output
@@ -86,17 +86,17 @@ void c16_m7501_port_write(UINT8 data)
 	int dat, atn, clk;
 
 	/* bit zero then output 0 */
-	cbm_serial_atn_write (atn = !(data & 4));
-	cbm_serial_clock_write (clk = !(data & 2));
-	cbm_serial_data_write (dat = !(data & 1));
-	vc20_tape_write (!(data & 2));
-	vc20_tape_motor (data & 8);
+	cbm_serial_atn_write(atn = !(data & 4));
+	cbm_serial_clock_write(clk = !(data & 2));
+	cbm_serial_data_write(dat = !(data & 1));
+	vc20_tape_write(!(data & 2));
+	vc20_tape_motor(data & 8);
 }
 
 UINT8 c16_m7501_port_read(void)
 {
 	UINT8 data = 0xFF;
-	UINT8 c16_port7501 = (UINT8) cpunum_get_info_int(0, CPUINFO_INT_M6510_PORT);
+	UINT8 c16_port7501 = (UINT8)cpunum_get_info_int(0, CPUINFO_INT_M6510_PORT);
 
 	if ((c16_port7501 & 0x01) || !cbm_serial_data_read())
 		data &= ~0x80;
@@ -111,51 +111,49 @@ UINT8 c16_m7501_port_read(void)
 	return data;
 }
 
-static void c16_bankswitch (void)
+static void c16_bankswitch(void)
 {
 	memory_set_bankptr(9, mess_ram);
 
-	switch (lowrom)
-	{
-	case 0:
-		memory_set_bankptr (2, memory_region(REGION_CPU1) + 0x10000);
+	switch (lowrom) {
+	case 0 :
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x10000);
 		break;
-	case 1:
-		memory_set_bankptr (2, memory_region(REGION_CPU1) + 0x18000);
+	case 1 :
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x18000);
 		break;
-	case 2:
-		memory_set_bankptr (2, memory_region(REGION_CPU1) + 0x20000);
+	case 2 :
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x20000);
 		break;
-	case 3:
-		memory_set_bankptr (2, memory_region(REGION_CPU1) + 0x28000);
-		break;
-	}
-	switch (highrom)
-	{
-	case 0:
-		memory_set_bankptr (3, memory_region(REGION_CPU1) + 0x14000);
-		memory_set_bankptr (8, memory_region(REGION_CPU1) + 0x17f20);
-		break;
-	case 1:
-		memory_set_bankptr (3, memory_region(REGION_CPU1) + 0x1c000);
-		memory_set_bankptr (8, memory_region(REGION_CPU1) + 0x1ff20);
-		break;
-	case 2:
-		memory_set_bankptr (3, memory_region(REGION_CPU1) + 0x24000);
-		memory_set_bankptr (8, memory_region(REGION_CPU1) + 0x27f20);
-		break;
-	case 3:
-		memory_set_bankptr (3, memory_region(REGION_CPU1) + 0x2c000);
-		memory_set_bankptr (8, memory_region(REGION_CPU1) + 0x2ff20);
+	case 3 :
+		memory_set_bankptr(2, memory_region(REGION_CPU1) + 0x28000);
 		break;
 	}
-	memory_set_bankptr (4, memory_region(REGION_CPU1) + 0x17c00);
+	switch (highrom) {
+	case 0 :
+		memory_set_bankptr(3, memory_region(REGION_CPU1) + 0x14000);
+		memory_set_bankptr(8, memory_region(REGION_CPU1) + 0x17f20);
+		break;
+	case 1 :
+		memory_set_bankptr(3, memory_region(REGION_CPU1) + 0x1c000);
+		memory_set_bankptr(8, memory_region(REGION_CPU1) + 0x1ff20);
+		break;
+	case 2 :
+		memory_set_bankptr(3, memory_region(REGION_CPU1) + 0x24000);
+		memory_set_bankptr(8, memory_region(REGION_CPU1) + 0x27f20);
+		break;
+	case 3 :
+		memory_set_bankptr(3, memory_region(REGION_CPU1) + 0x2c000);
+		memory_set_bankptr(8, memory_region(REGION_CPU1) + 0x2ff20);
+		break;
+	}
+	memory_set_bankptr(4, memory_region(REGION_CPU1) + 0x17c00);
 }
 
 WRITE8_HANDLER(c16_switch_to_rom)
 {
 	ted7360_rom = 1;
-	c16_bankswitch ();
+	c16_bankswitch();
 }
 
 /**
@@ -178,19 +176,19 @@ WRITE8_HANDLER(c16_select_roms)
 	lowrom = offset & 3;
 	highrom = (offset & 0xc) >> 2;
 	if (ted7360_rom)
-		c16_bankswitch ();
+		c16_bankswitch();
 }
 
 WRITE8_HANDLER(c16_switch_to_ram)
 {
 	ted7360_rom = 0;
-	memory_set_bankptr (2, mess_ram + (0x8000 % mess_ram_size));
-	memory_set_bankptr (3, mess_ram + (0xc000 % mess_ram_size));
-	memory_set_bankptr (4, mess_ram + (0xfc00 % mess_ram_size));
-	memory_set_bankptr (8, mess_ram + (0xff20 % mess_ram_size));
+	memory_set_bankptr(2, mess_ram + (0x8000 % mess_ram_size));
+	memory_set_bankptr(3, mess_ram + (0xc000 % mess_ram_size));
+	memory_set_bankptr(4, mess_ram + (0xfc00 % mess_ram_size));
+	memory_set_bankptr(8, mess_ram + (0xff20 % mess_ram_size));
 }
 
-int c16_read_keyboard (int databus)
+int c16_read_keyboard(int databus)
 {
 	int value = 0xff;
 
@@ -241,9 +239,9 @@ WRITE8_HANDLER(c16_6529_port_w)
 	port6529 = data;
 }
 
- READ8_HANDLER(c16_6529_port_r)
+READ8_HANDLER(c16_6529_port_r)
 {
-	return port6529 & (c16_read_keyboard (0xff /*databus */ ) | (port6529 ^ 0xff));
+	return port6529 & (c16_read_keyboard(0xff /*databus */) | (port6529 ^ 0xff));
 }
 
 /**
@@ -260,20 +258,20 @@ WRITE8_HANDLER(plus4_6529_port_w)
 {
 }
 
- READ8_HANDLER(plus4_6529_port_r)
+READ8_HANDLER(plus4_6529_port_r)
 {
 	int data = 0;
 
-	if (vc20_tape_switch ())
+	if (vc20_tape_switch())
 		data |= 4;
 	return data;
 }
 
- READ8_HANDLER(c16_fd1x_r)
+READ8_HANDLER(c16_fd1x_r)
 {
 	int data = 0;
 
-	if (vc20_tape_switch ())
+	if (vc20_tape_switch())
 		data |= 4;
 	return data;
 }
@@ -318,16 +316,16 @@ WRITE8_HANDLER(plus4_6529_port_w)
 WRITE8_HANDLER(c16_6551_port_w)
 {
 	offset &= 3;
-	DBG_LOG (3, "6551", ("port write %.2x %.2x\n", offset, data));
+	DBG_LOG(3, "6551", ("port write %.2x %.2x\n", offset, data));
 	port6529 = data;
 }
 
- READ8_HANDLER(c16_6551_port_r)
+READ8_HANDLER(c16_6551_port_r)
 {
 	int data = 0;
 
 	offset &= 3;
-	DBG_LOG (3, "6551", ("port read %.2x %.2x\n", offset, data));
+	DBG_LOG(3, "6551", ("port read %.2x %.2x\n", offset, data));
 	return data;
 }
 
@@ -336,36 +334,32 @@ static READ8_HANDLER(ted7360_dma_read)
 	return mess_ram[offset % mess_ram_size];
 }
 
-static  READ8_HANDLER(ted7360_dma_read_rom)
+static READ8_HANDLER(ted7360_dma_read_rom)
 {
 	/* should read real c16 system bus from 0xfd00 -ff1f */
-	if (offset >= 0xc000)
-	{								   /* rom address in rom */
+	if (offset >= 0xc000) { /* rom address in rom */
 		if ((offset >= 0xfc00) && (offset < 0xfd00))
 			return c16_memory_10000[offset];
-		switch (highrom)
-		{
-		case 0:
+		switch (highrom) {
+		case 0 :
 			return c16_memory_10000[offset & 0x7fff];
-		case 1:
+		case 1 :
 			return c16_memory_18000[offset & 0x7fff];
-		case 2:
+		case 2 :
 			return c16_memory_20000[offset & 0x7fff];
-		case 3:
+		case 3 :
 			return c16_memory_28000[offset & 0x7fff];
 		}
 	}
-	if (offset >= 0x8000)
-	{								   /* rom address in rom */
-		switch (lowrom)
-		{
-		case 0:
+	if (offset >= 0x8000) { /* rom address in rom */
+		switch (lowrom) {
+		case 0 :
 			return c16_memory_10000[offset & 0x7fff];
-		case 1:
+		case 1 :
 			return c16_memory_18000[offset & 0x7fff];
-		case 2:
+		case 2 :
 			return c16_memory_20000[offset & 0x7fff];
-		case 3:
+		case 3 :
 			return c16_memory_28000[offset & 0x7fff];
 		}
 	}
@@ -373,51 +367,50 @@ static  READ8_HANDLER(ted7360_dma_read_rom)
 	return mess_ram[offset % mess_ram_size];
 }
 
-void c16_interrupt (int level)
+void c16_interrupt(int level)
 {
 	static int old_level;
 
-	if (level != old_level)
-	{
-		DBG_LOG (3, "mos7501", ("irq %s\n", level ? "start" : "end"));
-		cpunum_set_input_line (0, M6510_IRQ_LINE, level);
+	if (level != old_level) {
+		DBG_LOG(3, "mos7501", ("irq %s\n", level ? "start" : "end"));
+		cpunum_set_input_line(0, M6510_IRQ_LINE, level);
 		old_level = level;
 	}
 }
 
-static void c16_common_driver_init (void)
+static void c16_common_driver_init(void)
 {
 #ifdef VC1541
-	VC1541_CONFIG vc1541= { 1, 8 };
+	VC1541_CONFIG vc1541 = { 1, 8 };
 #endif
-	C1551_CONFIG config= { 1 };
+	C1551_CONFIG config = { 1 };
 
 	/* configure the M7501 port */
-	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTREAD, (genf *) c16_m7501_port_read);
-	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTWRITE, (genf *) c16_m7501_port_write);
+	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTREAD, (genf*)c16_m7501_port_read);
+	cpunum_set_info_fct(0, CPUINFO_PTR_M6510_PORTWRITE, (genf*)c16_m7501_port_write);
 
-	c16_select_roms (0, 0);
-	c16_switch_to_rom (0, 0);
+	c16_select_roms(0, 0);
+	c16_switch_to_rom(0, 0);
 
 	if (REAL_C1551) {
-		tpi6525[2].a.read=c1551x_0_read_data;
-		tpi6525[2].a.output=c1551x_0_write_data;
-		tpi6525[2].b.read=c1551x_0_read_status;
-		tpi6525[2].c.read=c1551x_0_read_handshake;
-		tpi6525[2].c.output=c1551x_0_write_handshake;
+		tpi6525[2].a.read = c1551x_0_read_data;
+		tpi6525[2].a.output = c1551x_0_write_data;
+		tpi6525[2].b.read = c1551x_0_read_status;
+		tpi6525[2].c.read = c1551x_0_read_handshake;
+		tpi6525[2].c.output = c1551x_0_write_handshake;
 	} else {
-		tpi6525[2].a.read=c1551_0_read_data;
-		tpi6525[2].a.output=c1551_0_write_data;
-		tpi6525[2].b.read=c1551_0_read_status;
-		tpi6525[2].c.read=c1551_0_read_handshake;
-		tpi6525[2].c.output=c1551_0_write_handshake;
+		tpi6525[2].a.read = c1551_0_read_data;
+		tpi6525[2].a.output = c1551_0_write_data;
+		tpi6525[2].b.read = c1551_0_read_status;
+		tpi6525[2].c.read = c1551_0_read_handshake;
+		tpi6525[2].c.output = c1551_0_write_handshake;
 	}
 
-	tpi6525[3].a.read=c1551_1_read_data;
-	tpi6525[3].a.output=c1551_1_write_data;
-	tpi6525[3].b.read=c1551_1_read_status;
-	tpi6525[3].c.read=c1551_1_read_handshake;
-	tpi6525[3].c.output=c1551_1_write_handshake;
+	tpi6525[3].a.read = c1551_1_read_data;
+	tpi6525[3].a.output = c1551_1_write_data;
+	tpi6525[3].b.read = c1551_1_read_status;
+	tpi6525[3].c.read = c1551_1_read_handshake;
+	tpi6525[3].c.output = c1551_1_write_handshake;
 
 	c16_memory_10000 = memory_region(REGION_CPU1) + 0x10000;
 	c16_memory_14000 = memory_region(REGION_CPU1) + 0x14000;
@@ -431,55 +424,54 @@ static void c16_common_driver_init (void)
 	/* need to recognice non available tia6523's (iec8/9) */
 	memset(mess_ram + 0xfdc0, 0xff, 0x40);
 
-
 	memset(mess_ram + 0xfd40, 0xff, 0x20);
 
-	c16_tape_open ();
+	c16_tape_open();
 
 	if (REAL_C1551)
-		c1551_config (0, 0, &config);
+		c1551_config(0, 0, &config);
 
 #ifdef VC1541
 	if (REAL_VC1541)
-		vc1541_config (0, 0, &vc1541);
+		vc1541_config(0, 0, &vc1541);
 #endif
 }
 
-void c16_driver_init (void)
+void c16_driver_init(void)
 {
-	c16_common_driver_init ();
-	ted7360_init (C16_PAL);
-	ted7360_set_dma (ted7360_dma_read, ted7360_dma_read_rom);
+	c16_common_driver_init();
+	ted7360_init(C16_PAL);
+	ted7360_set_dma(ted7360_dma_read, ted7360_dma_read_rom);
 }
 
-void c16_driver_shutdown (void)
+void c16_driver_shutdown(void)
 {
-	vc20_tape_close ();
+	vc20_tape_close();
 }
 
 static WRITE8_HANDLER(c16_sidcart_16k)
 {
-	mess_ram[0x1400 + offset]=data;
-	mess_ram[0x5400 + offset]=data;
-	mess_ram[0x9400 + offset]=data;
-	mess_ram[0xd400 + offset]=data;
-	sid6581_0_port_w(offset,data);
+	mess_ram[0x1400 + offset] = data;
+	mess_ram[0x5400 + offset] = data;
+	mess_ram[0x9400 + offset] = data;
+	mess_ram[0xd400 + offset] = data;
+	sid6581_0_port_w(offset, data);
 }
 
 static WRITE8_HANDLER(c16_sidcart_32k)
 {
-	mess_ram[0x5400 + offset]=data;
-	mess_ram[0xd400 + offset]=data;
-	sid6581_0_port_w(offset,data);
+	mess_ram[0x5400 + offset] = data;
+	mess_ram[0xd400 + offset] = data;
+	sid6581_0_port_w(offset, data);
 }
 
 static WRITE8_HANDLER(c16_sidcart_64k)
 {
-	mess_ram[0xd400 + offset]=data;
-	sid6581_0_port_w(offset,data);
+	mess_ram[0xd400 + offset] = data;
+	sid6581_0_port_w(offset, data);
 }
 
-MACHINE_RESET( c16 )
+MACHINE_RESET(c16)
 {
 	int i;
 
@@ -489,119 +481,104 @@ MACHINE_RESET( c16 )
 
 	sndti_reset(SOUND_SID8580, 0);
 
-	if (SIDCARD)
-	{
-		memory_install_read8_handler (0, ADDRESS_SPACE_PROGRAM, 0xfd40, 0xfd5f, 0, 0, sid6581_0_port_r);
-		memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM,  0xfd40, 0xfd5f, 0, 0, sid6581_0_port_w);
-		memory_install_read8_handler (0, ADDRESS_SPACE_PROGRAM, 0xfe80, 0xfe9f, 0, 0, sid6581_0_port_r);
-		memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM,  0xfe80, 0xfe9f, 0, 0, sid6581_0_port_w);
-	}
-	else
-	{
-		memory_install_read8_handler (0, ADDRESS_SPACE_PROGRAM, 0xfd40, 0xfd5f, 0, 0, MRA8_NOP);
-		memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM,  0xfd40, 0xfd5f, 0, 0, MWA8_NOP);
-		memory_install_read8_handler (0, ADDRESS_SPACE_PROGRAM, 0xfe80, 0xfe9f, 0, 0, MRA8_NOP);
-		memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM,  0xfe80, 0xfe9f, 0, 0, MWA8_NOP);
+	if (SIDCARD) {
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfd40, 0xfd5f, 0, 0, sid6581_0_port_r);
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfd40, 0xfd5f, 0, 0, sid6581_0_port_w);
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfe80, 0xfe9f, 0, 0, sid6581_0_port_r);
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfe80, 0xfe9f, 0, 0, sid6581_0_port_w);
+	} else {
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfd40, 0xfd5f, 0, 0, MRA8_NOP);
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfd40, 0xfd5f, 0, 0, MWA8_NOP);
+		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfe80, 0xfe9f, 0, 0, MRA8_NOP);
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfe80, 0xfe9f, 0, 0, MWA8_NOP);
 	}
 
-	if (TYPE_C16)
-	{
+	if (TYPE_C16) {
 		memory_set_bankptr(1, mess_ram + (0x4000 % mess_ram_size));
 
 		memory_set_bankptr(5, mess_ram + (0x4000 % mess_ram_size));
 		memory_set_bankptr(6, mess_ram + (0x8000 % mess_ram_size));
 		memory_set_bankptr(7, mess_ram + (0xc000 % mess_ram_size));
 
-		memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM, 0xff20, 0xff3d, 0, 0, MWA8_BANK10);
-		memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM, 0xff40, 0xffff, 0, 0, MWA8_BANK11);
-		memory_set_bankptr(10, mess_ram + (0xff20 % mess_ram_size)); 
-		memory_set_bankptr(11, mess_ram + (0xff40 % mess_ram_size)); 
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xff20, 0xff3d, 0, 0, MWA8_BANK10);
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xff40, 0xffff, 0, 0, MWA8_BANK11);
+		memory_set_bankptr(10, mess_ram + (0xff20 % mess_ram_size));
+		memory_set_bankptr(11, mess_ram + (0xff40 % mess_ram_size));
 
 		if (SIDCARD_HACK)
-			memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM,  0xd400, 0xd41f, 0, 0, c16_sidcart_16k);
+			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd400, 0xd41f, 0, 0, c16_sidcart_16k);
 
-		ted7360_set_dma (ted7360_dma_read, ted7360_dma_read_rom);
-	}
-	else
-	{
-		memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM, 0x4000, 0xfcff, 0, 0, MWA8_BANK10);
+		ted7360_set_dma(ted7360_dma_read, ted7360_dma_read_rom);
+	} else {
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x4000, 0xfcff, 0, 0, MWA8_BANK10);
 		memory_set_bankptr(10, mess_ram + 0x4000);
 
 		if (SIDCARD_HACK)
-			memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM,  0xd400, 0xd41f, 0, 0, c16_sidcart_64k);
+			memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd400, 0xd41f, 0, 0, c16_sidcart_64k);
 
-		ted7360_set_dma (ted7360_dma_read, ted7360_dma_read_rom);
+		ted7360_set_dma(ted7360_dma_read, ted7360_dma_read_rom);
 	}
 
-	if (IEC8ON || REAL_C1551)
-	{
-		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM,  0xfee0, 0xfeff, 0, 0, tpi6525_2_port_w);
+	if (IEC8ON || REAL_C1551) {
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee0, 0xfeff, 0, 0, tpi6525_2_port_w);
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee0, 0xfeff, 0, 0, tpi6525_2_port_r);
-	}
-	else
-	{
-		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM,  0xfee0, 0xfeff, 0, 0, MWA8_NOP);
+	} else {
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee0, 0xfeff, 0, 0, MWA8_NOP);
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfee0, 0xfeff, 0, 0, MRA8_NOP);
 	}
-	if (IEC9ON)
-	{
-		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM,  0xfec0, 0xfedf, 0, 0, tpi6525_3_port_w);
+	if (IEC9ON) {
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec0, 0xfedf, 0, 0, tpi6525_3_port_w);
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec0, 0xfedf, 0, 0, tpi6525_3_port_r);
-	}
-	else
-	{
-		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM,  0xfec0, 0xfedf, 0, 0, MWA8_NOP);
+	} else {
+		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec0, 0xfedf, 0, 0, MWA8_NOP);
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xfec0, 0xfedf, 0, 0, MRA8_NOP);
 	}
 
-	cbm_drive_0_config (SERIAL, 8);
-	cbm_drive_1_config (SERIAL, 9);
+	cbm_drive_0_config(SERIAL, 8);
+	cbm_drive_1_config(SERIAL, 9);
 
 	if (REAL_C1551)
-		c1551_reset ();
+		c1551_reset();
 
 #ifdef VC1541
 	if (REAL_VC1541)
-		vc1541_reset ();
+		vc1541_reset();
 #endif
 
-	cbm_serial_reset_write (0);
+	cbm_serial_reset_write(0);
 
-	for (i = 0;  (i < sizeof (rom_fp) / sizeof (rom_fp[0])) && rom_fp[i]; i++)
+	for (i = 0; (i < sizeof(rom_fp) / sizeof(rom_fp[0])) && rom_fp[i]; i++)
 		c16_rom_load(image_from_devtype_and_index(IO_CARTSLOT, i));
 }
 
-static int c16_rom_id(mess_image *img, mame_file *romfile)
+static int c16_rom_id(mess_image* img, mame_file* romfile)
 {
-    /* magic lowrom at offset 7: $43 $42 $4d */
+	/* magic lowrom at offset 7: $43 $42 $4d */
 	/* if at offset 6 stands 1 it will immediatly jumped to offset 0 (0x8000) */
 	int retval = 0;
-	char magic[] = {0x43, 0x42, 0x4d}, buffer[sizeof (magic)];
-	const char *name = image_filename(img);
-	char *cp;
+	char magic[] = { 0x43, 0x42, 0x4d }, buffer[sizeof(magic)];
+	const char* name = image_filename(img);
+	char* cp;
 
 	logerror("c16_rom_id %s\n", name);
 	retval = 0;
 
-	mame_fseek (romfile, 7, SEEK_SET);
-	mame_fread (romfile, buffer, sizeof (magic));
+	mame_fseek(romfile, 7, SEEK_SET);
+	mame_fread(romfile, buffer, sizeof(magic));
 
-	if (memcmp (magic, buffer, sizeof (magic)) == 0)
-	{
+	if (memcmp(magic, buffer, sizeof(magic)) == 0) {
 		retval = 1;
-	}
-	else if ((cp = strrchr (name, '.')) != NULL)
-	{
-		if ((mame_stricmp (cp + 1, "rom") == 0) || (mame_stricmp (cp + 1, "prg") == 0)
-			|| (mame_stricmp (cp + 1, "bin") == 0)
-			|| (mame_stricmp (cp + 1, "lo") == 0) || (mame_stricmp (cp + 1, "hi") == 0))
+	} else if ((cp = strrchr(name, '.')) != NULL) {
+		if ((mame_stricmp(cp + 1, "rom") == 0) || (mame_stricmp(cp + 1, "prg") == 0)
+			|| (mame_stricmp(cp + 1, "bin") == 0)
+			|| (mame_stricmp(cp + 1, "lo") == 0) || (mame_stricmp(cp + 1, "hi") == 0))
 			retval = 1;
 	}
 
-		if (retval)
-			logerror("rom %s recognized\n", name);
-		else
-			logerror("rom %s not recognized\n", name);
+	if (retval)
+		logerror("rom %s recognized\n", name);
+	else
+		logerror("rom %s not recognized\n", name);
 	return retval;
 }
 
@@ -618,12 +595,12 @@ DEVICE_UNLOAD(c16_rom)
 	rom_fp[id] = NULL;
 }
 
-static int c16_rom_load(mess_image *img)
+static int c16_rom_load(mess_image* img)
 {
-	UINT8 *mem = memory_region (REGION_CPU1);
-	mame_file *fp = image_fp(img);
+	UINT8* mem = memory_region(REGION_CPU1);
+	mame_file* fp = image_fp(img);
 	int size, read_;
-	const char *filetype;
+	const char* filetype;
 	static unsigned int addr = 0;
 
 	if (fp == NULL)
@@ -631,11 +608,10 @@ static int c16_rom_load(mess_image *img)
 	if (!c16_rom_id(img, fp))
 		return 1;
 
-	size = mame_fsize (fp);
+	size = mame_fsize(fp);
 
-	filetype = image_filetype(img);	
-	if (filetype && !mame_stricmp (filetype, "prg"))
-	{
+	filetype = image_filetype(img);
+	if (filetype && !mame_stricmp(filetype, "prg")) {
 		unsigned short in;
 
 		mame_fread_lsbfirst(fp, &in, 2);
@@ -643,19 +619,18 @@ static int c16_rom_load(mess_image *img)
 		addr = in + 0x20000;
 		size -= 2;
 	}
-	if (addr == 0)
-	{
+	if (addr == 0) {
 		addr = 0x20000;
 	}
 	logerror("loading rom at %.5x size:%.4x\n", addr, size);
-	read_ = mame_fread (fp, mem + addr, size);
+	read_ = mame_fread(fp, mem + addr, size);
 	addr += size;
 	if (read_ != size)
 		return 1;
 	return 0;
 }
 
-INTERRUPT_GEN( c16_frame_interrupt )
+INTERRUPT_GEN(c16_frame_interrupt)
 {
 	int value;
 
@@ -813,13 +788,12 @@ INTERRUPT_GEN( c16_frame_interrupt )
 
 	if (JOYSTICK1_PORT) {
 		value = 0xff;
-		if (JOYSTICK_1_BUTTON)
-			{
-				if (JOYSTICK_SWAP)
-					value &= ~0x80;
-				else
-					value &= ~0x40;
-			}
+		if (JOYSTICK_1_BUTTON) {
+			if (JOYSTICK_SWAP)
+				value &= ~0x80;
+			else
+				value &= ~0x40;
+		}
 		if (JOYSTICK_1_RIGHT)
 			value &= ~8;
 		if (JOYSTICK_1_LEFT)
@@ -836,13 +810,12 @@ INTERRUPT_GEN( c16_frame_interrupt )
 
 	if (JOYSTICK2_PORT) {
 		value = 0xff;
-		if (JOYSTICK_2_BUTTON)
-			{
-				if (JOYSTICK_SWAP)
-					value &= ~0x40;
-				else
-					value &= ~0x80;
-			}
+		if (JOYSTICK_2_BUTTON) {
+			if (JOYSTICK_SWAP)
+				value &= ~0x40;
+			else
+				value &= ~0x80;
+		}
 		if (JOYSTICK_2_RIGHT)
 			value &= ~8;
 		if (JOYSTICK_2_LEFT)
@@ -857,10 +830,11 @@ INTERRUPT_GEN( c16_frame_interrupt )
 			keyline[9] = value;
 	}
 
-	ted7360_frame_interrupt ();
+	ted7360_frame_interrupt();
 
-	vc20_tape_config (DATASSETTE, DATASSETTE_TONE);
-	vc20_tape_buttons (DATASSETTE_PLAY, DATASSETTE_RECORD, DATASSETTE_STOP);
-	set_led_status (1 /*KB_CAPSLOCK_FLAG */ , KEY_SHIFTLOCK ? 1 : 0);
-	set_led_status (0 /*KB_NUMLOCK_FLAG */ , JOYSTICK_SWAP ? 1 : 0);
+	vc20_tape_config(DATASSETTE, DATASSETTE_TONE);
+	vc20_tape_buttons(DATASSETTE_PLAY, DATASSETTE_RECORD, DATASSETTE_STOP);
+	set_led_status(1 /*KB_CAPSLOCK_FLAG */, KEY_SHIFTLOCK ? 1 : 0);
+	set_led_status(0 /*KB_NUMLOCK_FLAG */, JOYSTICK_SWAP ? 1 : 0);
 }
+

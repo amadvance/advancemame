@@ -7,16 +7,13 @@
  * and as 11 for bit field instructions
  */
 
-
-
 /* Output variables for ReadAMAddress() */
 static UINT8 amFlag;
 static UINT32 amOut;
 static UINT32 bamOffset;
 
 /* Appo temp var */
-static UINT32 amLength1,amLength2;
-
+static UINT32 amLength1, amLength2;
 
 /* Global vars used by AM functions */
 static UINT32 modAdd;
@@ -44,19 +41,17 @@ static UINT8 modDim;
  */
 static UINT32 ReadAM(void)
 {
-	modM=modM?1:0;
-	modVal=OpRead8(modAdd);
-	return AMTable1[modM][modVal>>5]();
+	modM = modM ? 1 : 0;
+	modVal = OpRead8(modAdd);
+	return AMTable1[modM][modVal >> 5]();
 }
 
 static UINT32 BitReadAM(void)
 {
-	modM=modM?1:0;
-	modVal=OpRead8(modAdd);
-	return BAMTable1[modM][modVal>>5]();
+	modM = modM ? 1 : 0;
+	modVal = OpRead8(modAdd);
+	return BAMTable1[modM][modVal >> 5]();
 }
-
-
 
 /**
  * Input:
@@ -70,16 +65,16 @@ static UINT32 BitReadAM(void)
  */
 static UINT32 ReadAMAddress(void)
 {
-	modM=modM?1:0;
-	modVal=OpRead8(modAdd);
-	return AMTable2[modM][modVal>>5]();
+	modM = modM ? 1 : 0;
+	modVal = OpRead8(modAdd);
+	return AMTable2[modM][modVal >> 5]();
 }
 
 static UINT32 BitReadAMAddress(void)
 {
-	modM=modM?1:0;
-	modVal=OpRead8(modAdd);
-	return BAMTable2[modM][modVal>>5]();
+	modM = modM ? 1 : 0;
+	modVal = OpRead8(modAdd);
+	return BAMTable2[modM][modVal >> 5]();
 }
 
 /**
@@ -94,9 +89,8 @@ static UINT32 BitReadAMAddress(void)
  */
 static UINT32 WriteAM(void)
 {
-	modM=modM?1:0;
-	modVal=OpRead8(modAdd);
-	return AMTable3[modM][modVal>>5]();
+	modM = modM ? 1 : 0;
+	modVal = OpRead8(modAdd);
+	return AMTable3[modM][modVal >> 5]();
 }
-
 

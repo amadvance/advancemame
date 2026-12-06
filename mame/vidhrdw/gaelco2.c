@@ -77,12 +77,12 @@
 
 #include "driver.h"
 
-UINT16 *gaelco2_vregs;
-static UINT16 *gaelco2_videoram;
+UINT16* gaelco2_vregs;
+static UINT16* gaelco2_videoram;
 static int gaelco2_sprite_xoffset;
 
 /* tilemaps */
-static tilemap *pant[2];
+static tilemap* pant[2];
 
 int dual_monitor;
 
@@ -108,8 +108,8 @@ int dual_monitor;
  */
 static void get_tile_info_gaelco2_screen0(int tile_index)
 {
-	int data = gaelco2_videoram[(((gaelco2_vregs[0] >> 9) & 0x07)*0x2000/2) + (tile_index << 1)];
-	int data2 = gaelco2_videoram[(((gaelco2_vregs[0] >> 9) & 0x07)*0x2000/2) + ((tile_index << 1) + 1)];
+	int data = gaelco2_videoram[(((gaelco2_vregs[0] >> 9) & 0x07) * 0x2000 / 2) + (tile_index << 1)];
+	int data2 = gaelco2_videoram[(((gaelco2_vregs[0] >> 9) & 0x07) * 0x2000 / 2) + ((tile_index << 1) + 1)];
 	int code = ((data & 0x07) << 16) | (data2 & 0xffff);
 
 	SET_TILE_INFO(0, code, ((data >> 9) & 0x7f), TILE_FLIPXY((data >> 6) & 0x03));
@@ -117,13 +117,12 @@ static void get_tile_info_gaelco2_screen0(int tile_index)
 
 static void get_tile_info_gaelco2_screen1(int tile_index)
 {
-	int data = gaelco2_videoram[(((gaelco2_vregs[1] >> 9) & 0x07)*0x2000/2) + (tile_index << 1)];
-	int data2 = gaelco2_videoram[(((gaelco2_vregs[1] >> 9) & 0x07)*0x2000/2) + ((tile_index << 1) + 1)];
+	int data = gaelco2_videoram[(((gaelco2_vregs[1] >> 9) & 0x07) * 0x2000 / 2) + (tile_index << 1)];
+	int data2 = gaelco2_videoram[(((gaelco2_vregs[1] >> 9) & 0x07) * 0x2000 / 2) + ((tile_index << 1) + 1)];
 	int code = ((data & 0x07) << 16) | (data2 & 0xffff);
 
 	SET_TILE_INFO(0, code, ((data >> 9) & 0x7f), TILE_FLIPXY((data >> 6) & 0x03));
 }
-
 
 /**
  * Callbacks for the TileMap code (dual monitor games)
@@ -145,8 +144,8 @@ static void get_tile_info_gaelco2_screen1(int tile_index)
  */
 static void get_tile_info_gaelco2_screen0_dual(int tile_index)
 {
-	int data = gaelco2_videoram[(((gaelco2_vregs[0] >> 9) & 0x07)*0x2000/2) + (tile_index << 1)];
-	int data2 = gaelco2_videoram[(((gaelco2_vregs[0] >> 9) & 0x07)*0x2000/2) + ((tile_index << 1) + 1)];
+	int data = gaelco2_videoram[(((gaelco2_vregs[0] >> 9) & 0x07) * 0x2000 / 2) + (tile_index << 1)];
+	int data2 = gaelco2_videoram[(((gaelco2_vregs[0] >> 9) & 0x07) * 0x2000 / 2) + ((tile_index << 1) + 1)];
 	int code = ((data & 0x07) << 16) | (data2 & 0xffff);
 
 	SET_TILE_INFO(0, code, ((data >> 9) & 0x3f), TILE_FLIPXY((data >> 6) & 0x03));
@@ -154,34 +153,33 @@ static void get_tile_info_gaelco2_screen0_dual(int tile_index)
 
 static void get_tile_info_gaelco2_screen1_dual(int tile_index)
 {
-	int data = gaelco2_videoram[(((gaelco2_vregs[1] >> 9) & 0x07)*0x2000/2) + (tile_index << 1)];
-	int data2 = gaelco2_videoram[(((gaelco2_vregs[1] >> 9) & 0x07)*0x2000/2) + ((tile_index << 1) + 1)];
+	int data = gaelco2_videoram[(((gaelco2_vregs[1] >> 9) & 0x07) * 0x2000 / 2) + (tile_index << 1)];
+	int data2 = gaelco2_videoram[(((gaelco2_vregs[1] >> 9) & 0x07) * 0x2000 / 2) + ((tile_index << 1) + 1)];
 	int code = ((data & 0x07) << 16) | (data2 & 0xffff);
 
 	SET_TILE_INFO(0, code, 0x40 + ((data >> 9) & 0x3f), TILE_FLIPXY((data >> 6) & 0x03));
 }
 
-
-WRITE16_HANDLER( gaelco2_vram_w )
+WRITE16_HANDLER(gaelco2_vram_w)
 {
-	int pant0_start = ((gaelco2_vregs[0] >> 9) & 0x07)*0x1000;
+	int pant0_start = ((gaelco2_vregs[0] >> 9) & 0x07) * 0x1000;
 	int pant0_end = pant0_start + 0x1000;
-	int pant1_start = ((gaelco2_vregs[1] >> 9) & 0x07)*0x1000;
+	int pant1_start = ((gaelco2_vregs[1] >> 9) & 0x07) * 0x1000;
 	int pant1_end = pant1_start + 0x1000;
 
 	int oldword = gaelco2_videoram[offset];
 	COMBINE_DATA(&gaelco2_videoram[offset]);
 
 	/* tilemap 0 writes */
-	if ((offset >= pant0_start) && (offset < pant0_end)){
-		if (oldword != gaelco2_videoram[offset]){
+	if ((offset >= pant0_start) && (offset < pant0_end)) {
+		if (oldword != gaelco2_videoram[offset]) {
 			tilemap_mark_tile_dirty(pant[0], ((offset << 1) & 0x1fff) >> 2);
 		}
 	}
 
 	/* tilemap 1 writes */
-	if ((offset >= pant1_start) && (offset < pant1_end)){
-		if (oldword != gaelco2_videoram[offset]){
+	if ((offset >= pant1_start) && (offset < pant1_end)) {
+		if (oldword != gaelco2_videoram[offset]) {
 			tilemap_mark_tile_dirty(pant[1], ((offset << 1) & 0x1fff) >> 2);
 		}
 	}
@@ -205,17 +203,16 @@ WRITE16_HANDLER( gaelco2_vram_w )
  * 0x10-0x1f -> not used?
  */
 
-#define RGB_CHG		0x08
+#define RGB_CHG 0x08
 #define ADJUST_COLOR(c) ((c < 0) ? 0 : ((c > 255) ? 255 : c))
 
 /* table used for color adjustment */
 static int pen_color_adjust[16] = {
-	+RGB_CHG*0, -RGB_CHG*1, -RGB_CHG*2, -RGB_CHG*3, -RGB_CHG*4, -RGB_CHG*5, -RGB_CHG*6, -RGB_CHG*7,
-	+RGB_CHG*8, +RGB_CHG*7, +RGB_CHG*6, +RGB_CHG*5, +RGB_CHG*4, +RGB_CHG*3, +RGB_CHG*2, +RGB_CHG*1
+	+RGB_CHG * 0, -RGB_CHG * 1, -RGB_CHG * 2, -RGB_CHG * 3, -RGB_CHG * 4, -RGB_CHG * 5, -RGB_CHG * 6, -RGB_CHG * 7,
+	+RGB_CHG * 8, +RGB_CHG * 7, +RGB_CHG * 6, +RGB_CHG * 5, +RGB_CHG * 4, +RGB_CHG * 3, +RGB_CHG * 2, +RGB_CHG * 1
 };
 
-
-WRITE16_HANDLER( gaelco2_palette_w )
+WRITE16_HANDLER(gaelco2_palette_w)
 {
 	int i, color, r, g, b, auxr, auxg, auxb;
 
@@ -224,44 +221,44 @@ WRITE16_HANDLER( gaelco2_palette_w )
 
 	/* extract RGB components */
 	r = (color >> 10) & 0x1f;
-	g = (color >>  5) & 0x1f;
-	b = (color >>  0) & 0x1f;
+	g = (color >> 5) & 0x1f;
+	b = (color >> 0) & 0x1f;
 
 	r = (r << 3) | (r >> 2);
 	g = (g << 3) | (g >> 2);
 	b = (b << 3) | (b >> 2);
 
 	/* update game palette */
-	palette_set_color(4096*0 + offset, r, g, b);
+	palette_set_color(4096 * 0 + offset, r, g, b);
 
 	/* update shadow/highligh palettes */
-	for (i = 1; i < 16; i++){
+	for (i = 1; i < 16; i++) {
 
 		auxr = ADJUST_COLOR(r + pen_color_adjust[i]);
 		auxg = ADJUST_COLOR(g + pen_color_adjust[i]);
 		auxb = ADJUST_COLOR(b + pen_color_adjust[i]);
 
-		palette_set_color(4096*i + offset, auxr, auxg, auxb);
+		palette_set_color(4096 * i + offset, auxr, auxg, auxb);
 	}
 }
 
 /**
  * Start/Stop the video hardware emulation.
  */
-VIDEO_START( gaelco2 )
+VIDEO_START(gaelco2)
 {
 	gaelco2_sprite_xoffset = 0;
 	gaelco2_videoram = spriteram16;
 
 	/* create tilemaps */
-	pant[0] = tilemap_create(get_tile_info_gaelco2_screen0,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
-	pant[1] = tilemap_create(get_tile_info_gaelco2_screen1,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
+	pant[0] = tilemap_create(get_tile_info_gaelco2_screen0, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 32);
+	pant[1] = tilemap_create(get_tile_info_gaelco2_screen1, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 32);
 
 	if (!pant[0] || !pant[1]) return 1;
 
 	/* set tilemap properties */
-	tilemap_set_transparent_pen(pant[0],0);
-	tilemap_set_transparent_pen(pant[1],0);
+	tilemap_set_transparent_pen(pant[0], 0);
+	tilemap_set_transparent_pen(pant[1], 0);
 
 	tilemap_set_scroll_rows(pant[0], 512);
 	tilemap_set_scroll_cols(pant[0], 1);
@@ -275,14 +272,14 @@ VIDEO_START( gaelco2 )
 
 #ifdef ONE_MONITOR
 
-VIDEO_START( gaelco2_dual )
+VIDEO_START(gaelco2_dual)
 {
 	gaelco2_sprite_xoffset = 0;
 	gaelco2_videoram = spriteram16;
 
 	/* create tilemaps */
-	pant[0] = tilemap_create(get_tile_info_gaelco2_screen0_dual,tilemap_scan_rows,TILEMAP_OPAQUE,16,16,64,32);
-	pant[1] = tilemap_create(get_tile_info_gaelco2_screen1_dual,tilemap_scan_rows,TILEMAP_OPAQUE,16,16,64,32);
+	pant[0] = tilemap_create(get_tile_info_gaelco2_screen0_dual, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 64, 32);
+	pant[1] = tilemap_create(get_tile_info_gaelco2_screen1_dual, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 64, 32);
 
 	if (!pant[0] || !pant[1]) return 1;
 
@@ -299,20 +296,20 @@ VIDEO_START( gaelco2_dual )
 
 #else
 
-VIDEO_START( gaelco2_dual )
+VIDEO_START(gaelco2_dual)
 {
 	gaelco2_sprite_xoffset = 0;
 	gaelco2_videoram = spriteram16;
 
 	/* create tilemaps */
-	pant[0] = tilemap_create(get_tile_info_gaelco2_screen0_dual,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
-	pant[1] = tilemap_create(get_tile_info_gaelco2_screen1_dual,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
+	pant[0] = tilemap_create(get_tile_info_gaelco2_screen0_dual, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 32);
+	pant[1] = tilemap_create(get_tile_info_gaelco2_screen1_dual, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 32);
 
 	if (!pant[0] || !pant[1]) return 1;
 
 	/* set tilemap properties */
-	tilemap_set_transparent_pen(pant[0],0);
-	tilemap_set_transparent_pen(pant[1],0);
+	tilemap_set_transparent_pen(pant[0], 0);
+	tilemap_set_transparent_pen(pant[1], 0);
 
 	tilemap_set_scroll_rows(pant[0], 512);
 	tilemap_set_scroll_cols(pant[0], 1);
@@ -357,29 +354,29 @@ VIDEO_START( gaelco2_dual )
  *
  *   Last sprite color entry is used for shadows/highlights
  */
-static void gaelco2_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int mask, int xoffs)
+static void gaelco2_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int mask, int xoffs)
 {
 	int j, x, y, ex, ey, px, py;
-	const gfx_element *gfx = Machine->gfx[0];
+	const gfx_element* gfx = Machine->gfx[0];
 
 	/* get sprite ram start and end offsets */
-	int start_offset = (gaelco2_vregs[1] & 0x10)*0x100;
+	int start_offset = (gaelco2_vregs[1] & 0x10) * 0x100;
 	int end_offset = start_offset + 0x1000;
 
 	/* sprite offset is based on the visible area */
 	int spr_x_adjust = (Machine->visible_area.max_x - 320 + 1) - (511 - 320 - 1) - ((gaelco2_vregs[0] >> 4) & 0x01) + xoffs;
 
 #ifndef ONE_MONITOR
-	if (dual_monitor){
-		spr_x_adjust = ((Machine->visible_area.max_x/2) - 320 + 1) - (511 - 320 - 1) - ((gaelco2_vregs[0] >> 4) & 0x01) + xoffs;
+	if (dual_monitor) {
+		spr_x_adjust = ((Machine->visible_area.max_x / 2) - 320 + 1) - (511 - 320 - 1) - ((gaelco2_vregs[0] >> 4) & 0x01) + xoffs;
 	}
 #endif
 
-	for (j = start_offset; j < end_offset; j += 8){
-		int data = buffered_spriteram16[(j/2) + 0];
-		int data2 = buffered_spriteram16[(j/2) + 1];
-		int data3 = buffered_spriteram16[(j/2) + 2];
-		int data4 = buffered_spriteram16[(j/2) + 3];
+	for (j = start_offset; j < end_offset; j += 8) {
+		int data = buffered_spriteram16[(j / 2) + 0];
+		int data2 = buffered_spriteram16[(j / 2) + 1];
+		int data3 = buffered_spriteram16[(j / 2) + 2];
+		int data4 = buffered_spriteram16[(j / 2) + 3];
 
 		int sx = (data3 & 0x3ff) + gaelco2_sprite_xoffset;
 		int sy = data2 & 0x1ff;
@@ -393,11 +390,11 @@ static void gaelco2_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,
 		if (dual_monitor && ((data & 0x8000) != mask)) continue;
 
 		/* if it's enabled, draw it */
-		if ((data2 & 0x0200) != 0){
-			for (y = 0; y < ysize; y++){
-				for (x = 0; x < xsize; x++){
+		if ((data2 & 0x0200) != 0) {
+			for (y = 0; y < ysize; y++) {
+				for (x = 0; x < xsize; x++) {
 					/* for each x,y of the sprite, fetch the sprite data */
-					int data5 = buffered_spriteram16[((data4/2) + (y*xsize + x)) & 0x7fff];
+					int data5 = buffered_spriteram16[((data4 / 2) + (y * xsize + x)) & 0x7fff];
 					int number = ((data & 0x1ff) << 10) + (data5 & 0x0fff);
 					int color = ((data >> 9) & 0x7f) + ((data5 >> 12) & 0x0f);
 					int color_effect = dual_monitor ? ((color & 0x3f) == 0x3f) : (color == 0x7f);
@@ -406,37 +403,37 @@ static void gaelco2_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,
 					ey = yflip ? (ysize - 1 - y) : y;
 
 					/* normal sprite, pen 0 transparent */
-					if (color_effect == 0){
+					if (color_effect == 0) {
 						drawgfx(bitmap, gfx, number,
 							color, xflip, yflip,
-							((sx + ex*16) & 0x3ff) + spr_x_adjust,
-							((sy + ey*16) & 0x1ff),
+							((sx + ex * 16) & 0x3ff) + spr_x_adjust,
+							((sy + ey * 16) & 0x1ff),
 							cliprect, TRANSPARENCY_PEN, 0);
 
 					} else { /* last palette entry is reserved for shadows and highlights */
 
 						/* get a pointer to the current sprite's gfx data */
-						UINT8 *gfx_src = gfx->gfxdata + (number % gfx->total_elements)*gfx->char_modulo;
+						UINT8* gfx_src = gfx->gfxdata + (number % gfx->total_elements) * gfx->char_modulo;
 
-						for (py = 0; py < gfx->height; py++){
+						for (py = 0; py < gfx->height; py++) {
 							/* get a pointer to the current line in the screen bitmap */
-							int ypos = ((sy + ey*16 + py) & 0x1ff);
-							UINT16 *srcy = ((UINT16 *)bitmap->line[ypos]);
+							int ypos = ((sy + ey * 16 + py) & 0x1ff);
+							UINT16* srcy = ((UINT16*)bitmap->line[ypos]);
 
 							int gfx_py = yflip ? (gfx->height - 1 - py) : py;
 
 							if ((ypos < cliprect->min_y) || (ypos > cliprect->max_y)) continue;
 
-							for (px = 0; px < gfx->width; px++){
+							for (px = 0; px < gfx->width; px++) {
 								/* get current pixel */
-								int xpos = (((sx + ex*16 + px) & 0x3ff) + spr_x_adjust) & 0x3ff;
-								UINT16 *pixel = srcy + xpos;
+								int xpos = (((sx + ex * 16 + px) & 0x3ff) + spr_x_adjust) & 0x3ff;
+								UINT16* pixel = srcy + xpos;
 								int src_color = *pixel;
 
 								int gfx_px = xflip ? (gfx->width - 1 - px) : px;
 
 								/* get asociated pen for the current sprite pixel */
-								int gfx_pen = gfx_src[gfx->line_modulo*gfx_py + gfx_px];
+								int gfx_pen = gfx_src[gfx->line_modulo * gfx_py + gfx_px];
 
 								if ((gfx_pen == 0) || (gfx_pen >= 16)) continue;
 
@@ -453,24 +450,24 @@ static void gaelco2_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect,
 	}
 }
 
-VIDEO_UPDATE( gaelco2 )
+VIDEO_UPDATE(gaelco2)
 {
 	int i;
 
 	/* read scroll values */
- 	int scroll0x = gaelco2_videoram[0x2802/2] + 0x14;
-	int scroll1x = gaelco2_videoram[0x2806/2] + 0x10;
-	int scroll0y = gaelco2_videoram[0x2800/2] + 0x01;
-	int scroll1y = gaelco2_videoram[0x2804/2] + 0x01;
+	int scroll0x = gaelco2_videoram[0x2802 / 2] + 0x14;
+	int scroll1x = gaelco2_videoram[0x2806 / 2] + 0x10;
+	int scroll0y = gaelco2_videoram[0x2800 / 2] + 0x01;
+	int scroll1y = gaelco2_videoram[0x2804 / 2] + 0x01;
 
 	/* set y scroll registers */
 	tilemap_set_scrolly(pant[0], 0, scroll0y & 0x1ff);
 	tilemap_set_scrolly(pant[1], 0, scroll1y & 0x1ff);
 
 	/* set x linescroll registers */
-	for (i = 0; i < 512; i++){
-		tilemap_set_scrollx(pant[0], i & 0x1ff, (gaelco2_vregs[0] & 0x8000) ? (gaelco2_videoram[(0x2000/2) + i] + 0x14) & 0x3ff : scroll0x & 0x3ff);
-		tilemap_set_scrollx(pant[1], i & 0x1ff, (gaelco2_vregs[1] & 0x8000) ? (gaelco2_videoram[(0x2400/2) + i] + 0x10) & 0x3ff : scroll1x & 0x3ff);
+	for (i = 0; i < 512; i++) {
+		tilemap_set_scrollx(pant[0], i & 0x1ff, (gaelco2_vregs[0] & 0x8000) ? (gaelco2_videoram[(0x2000 / 2) + i] + 0x14) & 0x3ff : scroll0x & 0x3ff);
+		tilemap_set_scrollx(pant[1], i & 0x1ff, (gaelco2_vregs[1] & 0x8000) ? (gaelco2_videoram[(0x2400 / 2) + i] + 0x10) & 0x3ff : scroll1x & 0x3ff);
 	}
 
 	/* draw screen */
@@ -481,27 +478,26 @@ VIDEO_UPDATE( gaelco2 )
 	gaelco2_draw_sprites(bitmap, cliprect, 0, 0);
 }
 
-VIDEO_UPDATE( bang )
+VIDEO_UPDATE(bang)
 {
-    /* standard rendering on this hardware */
-    video_update_gaelco2(screen, bitmap, cliprect);
+	/* standard rendering on this hardware */
+	video_update_gaelco2(screen, bitmap, cliprect);
 
-    /* draw crosshairs */
-    {
-        int posx, posy;
+	/* draw crosshairs */
+	{
+		int posx, posy;
 
-        /* 1P Gun */
-        posx = readinputport(3)*320/256;
-        posy = readinputport(5)*240/256;
-        draw_crosshair(bitmap, posx, posy + 0x0c, cliprect, 0);
+		/* 1P Gun */
+		posx = readinputport(3) * 320 / 256;
+		posy = readinputport(5) * 240 / 256;
+		draw_crosshair(bitmap, posx, posy + 0x0c, cliprect, 0);
 
-        /* 2P Gun */
-        posx = readinputport(4)*320/256;
-        posy = readinputport(6)*240/256;
-        draw_crosshair(bitmap, posx, posy + 0x0c, cliprect, 1);
-    }
+		/* 2P Gun */
+		posx = readinputport(4) * 320 / 256;
+		posy = readinputport(6) * 240 / 256;
+		draw_crosshair(bitmap, posx, posy + 0x0c, cliprect, 1);
+	}
 }
-
 
 static int gaelco2_rowscroll_y(int first_screen)
 {
@@ -511,15 +507,14 @@ static int gaelco2_rowscroll_y(int first_screen)
 		0x02, 0x0e, 0x0a, 0x1b, 0x15, 0x13, 0x04, 0x19,
 		0x0c, 0x1f, 0x08, 0x1d, 0x11, 0x06, 0x17, 0x10,
 		0x01, 0x0d, 0x16, 0x09, 0x1a, 0x05, 0x1e, 0x00,
-		0x12, 0x0b, 0x14, 0x03, 0x1c, 0x18, 0x07, 0x0f };
+		0x12, 0x0b, 0x14, 0x03, 0x1c, 0x18, 0x07, 0x0f
+	};
 
 	int i, usescroll = 0;
-	for (i = 31; i >= 0; i--)
-	{
+	for (i = 31; i >= 0; i--) {
 		const int checkoffset = (0x80 / 2) + ((checkoffsets[i] * 3) + 1);
 
-		if ((gaelco2_videoram[base + checkoffset] & 0x1000))
-		{
+		if ((gaelco2_videoram[base + checkoffset] & 0x1000)) {
 			usescroll = 31 - i;
 		}
 	}
@@ -527,10 +522,9 @@ static int gaelco2_rowscroll_y(int first_screen)
 	return usescroll;
 }
 
-
 #ifdef ONE_MONITOR
 
-VIDEO_UPDATE( gaelco2_dual )
+VIDEO_UPDATE(gaelco2_dual)
 {
 	int i;
 
@@ -539,81 +533,74 @@ VIDEO_UPDATE( gaelco2_dual )
 	int yoff0 = 0x01;
 	int yoff1 = 0x01;
 
-	
 	/* read scroll values */
-	int scroll0x = gaelco2_videoram[0x2802/2] + xoff0;
-	int scroll1x = gaelco2_videoram[0x2806/2] + xoff1;
-	int scroll0y = gaelco2_videoram[0x2800/2] + yoff0;
-	int scroll1y = gaelco2_videoram[0x2804/2] + yoff1;
+	int scroll0x = gaelco2_videoram[0x2802 / 2] + xoff0;
+	int scroll1x = gaelco2_videoram[0x2806 / 2] + xoff1;
+	int scroll0y = gaelco2_videoram[0x2800 / 2] + yoff0;
+	int scroll1y = gaelco2_videoram[0x2804 / 2] + yoff1;
 
-	if (gaelco2_vregs[0] & 0x8000)
-	{
+	if (gaelco2_vregs[0] & 0x8000) {
 		scroll0y += gaelco2_rowscroll_y(1);
 	}
 
-	if (gaelco2_vregs[1] & 0x8000)
-	{
+	if (gaelco2_vregs[1] & 0x8000) {
 		scroll1y += gaelco2_rowscroll_y(0);
 	}
- 
 
 	/* set y scroll registers */
 	tilemap_set_scrolly(pant[0], 0, scroll0y & 0x1ff);
 	tilemap_set_scrolly(pant[1], 0, scroll1y & 0x1ff);
 
 	/* set x linescroll registers */
-	for (i = 0; i < 512; i++){
-		tilemap_set_scrollx(pant[0], i & 0x1ff, (gaelco2_vregs[0] & 0x8000) ? (gaelco2_videoram[(0x2000/2) + i] + xoff0) & 0x3ff : scroll0x & 0x3ff);
-		tilemap_set_scrollx(pant[1], i & 0x1ff, (gaelco2_vregs[1] & 0x8000) ? (gaelco2_videoram[(0x2400/2) + i] + xoff1) & 0x3ff : scroll1x & 0x3ff);
+	for (i = 0; i < 512; i++) {
+		tilemap_set_scrollx(pant[0], i & 0x1ff, (gaelco2_vregs[0] & 0x8000) ? (gaelco2_videoram[(0x2000 / 2) + i] + xoff0) & 0x3ff : scroll0x & 0x3ff);
+		tilemap_set_scrollx(pant[1], i & 0x1ff, (gaelco2_vregs[1] & 0x8000) ? (gaelco2_videoram[(0x2400 / 2) + i] + xoff1) & 0x3ff : scroll1x & 0x3ff);
 	}
 
-	if (readinputport(4) & 0x01){
+	if (readinputport(4) & 0x01) {
 		/* monitor 2 output */
-		tilemap_draw(bitmap,cliprect,pant[1], 0, 0);
-		gaelco2_draw_sprites(bitmap,cliprect, 0x8000, 0);
+		tilemap_draw(bitmap, cliprect, pant[1], 0, 0);
+		gaelco2_draw_sprites(bitmap, cliprect, 0x8000, 0);
 	} else {
 		/* monitor 1 output */
-		tilemap_draw(bitmap,cliprect,pant[0], 0, 0);
-		gaelco2_draw_sprites(bitmap,cliprect, 0x0000, 0);
+		tilemap_draw(bitmap, cliprect, pant[0], 0, 0);
+		gaelco2_draw_sprites(bitmap, cliprect, 0x0000, 0);
 	}
 }
 
 #else
 
-VIDEO_UPDATE( gaelco2_dual )
+VIDEO_UPDATE(gaelco2_dual)
 {
 	int i;
-	
+
 	int xoff0 = 0x14; /* intro scenes align better with 0x13, but test screen is definitely 0x14 */
 	int xoff1 = xoff0 - 4;
 	int yoff0 = 0x01;
 	int yoff1 = 0x01;
 
 	/* read scroll values */
-	int scroll0x = gaelco2_videoram[0x2802/2] + xoff0;
-	int scroll1x = gaelco2_videoram[0x2806/2] + xoff1 - ((Machine->visible_area.max_x/2) + 1);
-	int scroll0y = gaelco2_videoram[0x2800/2] + yoff0;
-	int scroll1y = gaelco2_videoram[0x2804/2] + yoff1;
+	int scroll0x = gaelco2_videoram[0x2802 / 2] + xoff0;
+	int scroll1x = gaelco2_videoram[0x2806 / 2] + xoff1 - ((Machine->visible_area.max_x / 2) + 1);
+	int scroll0y = gaelco2_videoram[0x2800 / 2] + yoff0;
+	int scroll1y = gaelco2_videoram[0x2804 / 2] + yoff1;
 
-	if (gaelco2_vregs[0] & 0x8000)
-	{
+	if (gaelco2_vregs[0] & 0x8000) {
 		scroll0y += gaelco2_rowscroll_y(1);
 	}
 
-	if (gaelco2_vregs[1] & 0x8000)
-	{
+	if (gaelco2_vregs[1] & 0x8000) {
 		scroll1y += gaelco2_rowscroll_y(0);
 	}
- 
 
 	/* set y scroll registers */
 	tilemap_set_scrolly(pant[0], 0, scroll0y & 0x1ff);
 	tilemap_set_scrolly(pant[1], 0, scroll1y & 0x1ff);
 
 	/* set x linescroll registers */
-	for (i = 0; i < 512; i++){
-		tilemap_set_scrollx(pant[0], i & 0x1ff, (gaelco2_vregs[0] & 0x8000) ? (gaelco2_videoram[(0x2000/2) + i] + xoff0) & 0x3ff : scroll0x & 0x3ff);
-		tilemap_set_scrollx(pant[1], i & 0x1ff, (gaelco2_vregs[1] & 0x8000) ? (gaelco2_videoram[(0x2400/2) + i] + xoff1) & 0x3ff : scroll1x & 0x3ff);
+	for (i = 0; i < 512; i++) {
+		tilemap_set_scrollx(pant[0], i & 0x1ff, (gaelco2_vregs[0] & 0x8000) ? (gaelco2_videoram[(0x2000 / 2) + i] + xoff0) & 0x3ff : scroll0x & 0x3ff);
+		tilemap_set_scrollx(pant[1], i & 0x1ff, (gaelco2_vregs[1] & 0x8000) ? (gaelco2_videoram[(0x2400 / 2) + i] + xoff1) & 0x3ff : scroll1x & 0x3ff);
 	}
 
 	/* draw screen */
@@ -621,36 +608,37 @@ VIDEO_UPDATE( gaelco2_dual )
 	{
 		rectangle cliprect1, cliprect2;
 		cliprect1.min_x = 0;
-		cliprect1.max_x = Machine->visible_area.max_x/2;
+		cliprect1.max_x = Machine->visible_area.max_x / 2;
 		cliprect1.min_y = 16;
-		cliprect1.max_y = 256-1;
+		cliprect1.max_y = 256 - 1;
 
-		cliprect2.min_x = (Machine->visible_area.max_x/2) + 1;
+		cliprect2.min_x = (Machine->visible_area.max_x / 2) + 1;
 		cliprect2.max_x = Machine->visible_area.max_x;
 		cliprect2.min_y = 16;
-		cliprect2.max_y = 256-1;
+		cliprect2.max_y = 256 - 1;
 
 		/* monitor 2 output */
-		tilemap_draw(bitmap,&cliprect2,pant[1], 0, 0);
-		gaelco2_draw_sprites(bitmap,&cliprect2, 0x8000, (Machine->visible_area.max_x/2) + 1);
+		tilemap_draw(bitmap, &cliprect2, pant[1], 0, 0);
+		gaelco2_draw_sprites(bitmap, &cliprect2, 0x8000, (Machine->visible_area.max_x / 2) + 1);
 
 		/* monitor 1 output */
-		tilemap_draw(bitmap,&cliprect1,pant[0], 0, 0);
-		gaelco2_draw_sprites(bitmap,&cliprect1, 0x0000, 0);
+		tilemap_draw(bitmap, &cliprect1, pant[0], 0, 0);
+		gaelco2_draw_sprites(bitmap, &cliprect1, 0x0000, 0);
 	}
 }
 
 #endif
 
-VIDEO_EOF( gaelco2 )
+VIDEO_EOF(gaelco2)
 {
 	/* sprites are one frame ahead */
 	buffer_spriteram16_w(0, 0, 0);
 }
 
-VIDEO_START( saltcrdi )
+VIDEO_START(saltcrdi)
 {
 	int result = video_start_gaelco2();
 	gaelco2_sprite_xoffset = 1;
 	return result;
 }
+

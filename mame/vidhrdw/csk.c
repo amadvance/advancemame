@@ -6,38 +6,36 @@
 
 #include "driver.h"
 
-#define CPK_VIDEO_SIZE	0x800
+#define CPK_VIDEO_SIZE 0x800
 
-unsigned char * cpk_colorram;
-unsigned char * cpk_videoram;
-unsigned char * cpk_palette;
-unsigned char * cpk_palette2;
-unsigned char * cpk_expram;
+unsigned char* cpk_colorram;
+unsigned char* cpk_videoram;
+unsigned char* cpk_palette;
+unsigned char* cpk_palette2;
+unsigned char* cpk_expram;
 
-static unsigned char * dirtybuffer1;
-static mame_bitmap *tmpbitmap2;
+static unsigned char* dirtybuffer1;
+static mame_bitmap* tmpbitmap2;
 
 static int hopperOK = 0;
-static int intstate1 = 0;	/* unknown */
-static int intstate2 = 0;	/* unknown */
+static int intstate1 = 0; /* unknown */
+static int intstate2 = 0; /* unknown */
 static int oldstate = 0;
 static int machinestate = 0;
 static int abilityflag = 0;
 static int sleepcountdown = 0;
 
-
-
 /**
  * Palette handling
  */
-WRITE8_HANDLER( cpk_palette_w )
+WRITE8_HANDLER(cpk_palette_w)
 {
 	cpk_palette[offset] = data;
 }
 
-WRITE8_HANDLER( cpk_palette2_w )
+WRITE8_HANDLER(cpk_palette2_w)
 {
-	int r,g,b,newword;
+	int r, g, b, newword;
 
 	cpk_palette2[offset] = data;
 
@@ -52,51 +50,47 @@ WRITE8_HANDLER( cpk_palette2_w )
 	g = (g << 3) | (g >> 2);
 	b = (b << 3) | (b >> 2);
 
-	palette_set_color(offset,r,g,b);
+	palette_set_color(offset, r, g, b);
 }
 
 /**
  * Video handling
  */
-READ8_HANDLER( cpk_videoram_r )
+READ8_HANDLER(cpk_videoram_r)
 {
 	return cpk_videoram[offset];
 }
 
-WRITE8_HANDLER( cpk_videoram_w )
+WRITE8_HANDLER(cpk_videoram_w)
 {
-	if (cpk_videoram[offset] != data)
-	{
+	if (cpk_videoram[offset] != data) {
 		cpk_videoram[offset] = data;
 		dirtybuffer[offset] = 1;
 	}
 }
 
-READ8_HANDLER( cpk_colorram_r )
+READ8_HANDLER(cpk_colorram_r)
 {
 	return cpk_colorram[offset];
 }
 
-WRITE8_HANDLER( cpk_colorram_w )
+WRITE8_HANDLER(cpk_colorram_w)
 {
-	if (cpk_colorram[offset] != data)
-	{
+	if (cpk_colorram[offset] != data) {
 		cpk_colorram[offset] = data;
 		dirtybuffer[offset] = 1;
 	}
 }
 
-READ8_HANDLER( cpk_expansion_r )
+READ8_HANDLER(cpk_expansion_r)
 {
-	unsigned char * RAM = memory_region(REGION_GFX3);
+	unsigned char* RAM = memory_region(REGION_GFX3);
 	return RAM[offset];
 }
 
-
-WRITE8_HANDLER( cpk_expansion_w )
+WRITE8_HANDLER(cpk_expansion_w)
 {
-	if (cpk_expram[offset] != data)
-	{
+	if (cpk_expram[offset] != data) {
 		cpk_expram[offset] = data;
 		dirtybuffer1[offset] = 1;
 	}
@@ -105,36 +99,32 @@ WRITE8_HANDLER( cpk_expansion_w )
 /**
  * Machine init/deinit
  */
-VIDEO_START( cska )
+VIDEO_START(cska)
 {
 	int i;
 
-	dirtybuffer  = auto_malloc(CPK_VIDEO_SIZE * sizeof(unsigned char));
+	dirtybuffer = auto_malloc(CPK_VIDEO_SIZE * sizeof(unsigned char));
 	dirtybuffer1 = auto_malloc(CPK_VIDEO_SIZE * sizeof(unsigned char));
 	cpk_colorram = auto_malloc(CPK_VIDEO_SIZE * sizeof(unsigned char));
 	cpk_videoram = auto_malloc(CPK_VIDEO_SIZE * sizeof(unsigned char));
-	cpk_expram   = auto_malloc(CPK_VIDEO_SIZE * sizeof(unsigned char));
+	cpk_expram = auto_malloc(CPK_VIDEO_SIZE * sizeof(unsigned char));
 
-	cpk_palette  = auto_malloc(0x800 * sizeof(unsigned char));
+	cpk_palette = auto_malloc(0x800 * sizeof(unsigned char));
 	cpk_palette2 = auto_malloc(0x800 * sizeof(unsigned char));
 
-	tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height);
-	tmpbitmap2 = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height);
+	tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
+	tmpbitmap2 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 
-	if (!tmpbitmap || !tmpbitmap2)
-	{
+	if (!tmpbitmap || !tmpbitmap2) {
 		return 1;
 	}
 
 	/* leave everything at the default, but map all foreground 0 pens as transparent */
-	for (i = 0;i < 16;i++)
-        {
-        }
+	for (i = 0; i < 16; i++) {
+	}
 
 	return 0;
 }
-
-
 
 static void init_csk227_internals(void)
 {
@@ -154,7 +144,7 @@ static void init_csk234_internals(void)
 	sleepcountdown = 0xf98e;
 }
 
-MACHINE_RESET (cpk)
+MACHINE_RESET(cpk)
 {
 	static int initonce = 0;
 
@@ -166,29 +156,26 @@ MACHINE_RESET (cpk)
 	memset(cpk_palette, 0, 0x800);
 	memset(cpk_palette2, 0, 0x800);
 
-	if (!initonce)
-	{
+	if (!initonce) {
 		initonce = 1;
 
-		if (strcmp(Machine->gamedrv->name,"csk227it") == 0)
+		if (strcmp(Machine->gamedrv->name, "csk227it") == 0)
 			init_csk227_internals();
-		else if (strcmp(Machine->gamedrv->name,"csk234it") == 0)
+		else if (strcmp(Machine->gamedrv->name, "csk234it") == 0)
 			init_csk234_internals();
 	}
 }
 
-INTERRUPT_GEN( cska_interrupt )
+INTERRUPT_GEN(cska_interrupt)
 {
-	unsigned char * RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 
-	RAM[ hopperOK ] = 1;	/* simulate hopper working! */
+	RAM[ hopperOK ] = 1; /* simulate hopper working! */
 
-	if (oldstate == 5)
-	{
-		if (RAM[sleepcountdown] == 0 && RAM[sleepcountdown+1] == 0)
+	if (oldstate == 5) {
+		if (RAM[sleepcountdown] == 0 && RAM[sleepcountdown + 1] == 0)
 			oldstate = RAM[ machinestate ];
-	}
-	else oldstate = RAM[ machinestate ];
+	} else oldstate = RAM[ machinestate ];
 
 	abilityflag = (oldstate == 5 || (RAM[ intstate1 ] == 1 && RAM[ intstate2 ] == 5)) ? 1 : 0;
 
@@ -199,74 +186,62 @@ INTERRUPT_GEN( cska_interrupt )
 
 }
 
-
-
 /**
  * Screen refresh section
  */
-VIDEO_UPDATE( cska )
+VIDEO_UPDATE(cska)
 {
 	int offs;
 
-
-	for (offs = CPK_VIDEO_SIZE-1; offs >= 0; offs--)
-	{
+	for (offs = CPK_VIDEO_SIZE - 1; offs >= 0; offs--) {
 	}
 
-	if (abilityflag)
-	{
+	if (abilityflag) {
 		memset(dirtybuffer, 1, CPK_VIDEO_SIZE);
 	}
 
-
-	if (abilityflag)
-	{
-		for (offs = (CPK_VIDEO_SIZE)-1; offs >= 0; offs--)
-		{
-			if (dirtybuffer1[offs] || dirtybuffer[offs])
-			{
-				int sx,sy;
-
+	if (abilityflag) {
+		for (offs = (CPK_VIDEO_SIZE)-1; offs >= 0; offs--) {
+			if (dirtybuffer1[offs] || dirtybuffer[offs]) {
+				int sx, sy;
 
 				dirtybuffer1[offs] = 0;
 
 				sx = offs % 64;
 				sy = offs / 64;
 
-				drawgfx(tmpbitmap2,Machine->gfx[1+(offs % 4)],
-						cpk_expram[offs],
-						0,
-						0,0,
-						8*sx,32*sy,
-						0,TRANSPARENCY_NONE,0);
+				drawgfx(tmpbitmap2, Machine->gfx[1 + (offs % 4)],
+					cpk_expram[offs],
+					0,
+					0, 0,
+					8 * sx, 32 * sy,
+					0, TRANSPARENCY_NONE, 0);
 			}
 		}
-		copybitmap(bitmap,tmpbitmap2,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
+		copybitmap(bitmap, tmpbitmap2, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 	}
 
-	for (offs = CPK_VIDEO_SIZE-1; offs >= 0; offs--)
-	{
+	for (offs = CPK_VIDEO_SIZE - 1; offs >= 0; offs--) {
 		int tile = cpk_videoram[offs] + ((cpk_colorram[offs] & 0x1f) << 8);
 		int color = (tile != 0x1fff) ? (((cpk_colorram[offs] & 0xe0) >> 4) + 1) : 0;
 
-		if (dirtybuffer[offs])
-		{
-			int sx,sy;
-
+		if (dirtybuffer[offs]) {
+			int sx, sy;
 
 			dirtybuffer[offs] = 0;
 
 			sx = offs % 64;
 			sy = offs / 64;
 
-			drawgfx(tmpbitmap,Machine->gfx[0],
-					tile,
-					color,
-					0,0,
-					8*sx,8*sy,
-					0, TRANSPARENCY_NONE, 0);
+			drawgfx(tmpbitmap, Machine->gfx[0],
+				tile,
+				color,
+				0, 0,
+				8 * sx, 8 * sy,
+				0, TRANSPARENCY_NONE, 0);
 		}
 	}
 
-	copybitmap(bitmap,tmpbitmap,0,0,0,0,&Machine->visible_area, (abilityflag) ? TRANSPARENCY_COLOR : TRANSPARENCY_NONE, 0);
+	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, (abilityflag) ? TRANSPARENCY_COLOR : TRANSPARENCY_NONE, 0);
 }
+

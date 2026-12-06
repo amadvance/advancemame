@@ -7,22 +7,18 @@
 #include "driver.h"
 #include "jedi.h"
 
-
 /* globals */
-UINT8 *jedi_backgroundram;
+UINT8* jedi_backgroundram;
 size_t jedi_backgroundram_size;
-UINT8 *jedi_PIXIRAM;
-
+UINT8* jedi_PIXIRAM;
 
 /* local variables */
 static UINT32 jedi_vscroll;
 static UINT32 jedi_hscroll;
 static UINT32 jedi_alpha_bank;
 static UINT8 video_off, smooth_table;
-static UINT8 *fgdirty, *bgdirty;
-static mame_bitmap *fgbitmap, *mobitmap, *bgbitmap, *bgexbitmap;
-
-
+static UINT8* fgdirty, * bgdirty;
+static mame_bitmap* fgbitmap, * mobitmap, * bgbitmap, * bgexbitmap;
 
 static void jedi_postload(void)
 {
@@ -30,8 +26,7 @@ static void jedi_postload(void)
 	memset(bgdirty, 1, jedi_backgroundram_size);
 }
 
-
-VIDEO_START( jedi )
+VIDEO_START(jedi)
 {
 	/* allocate dirty buffer for the foreground characters */
 	fgdirty = dirtybuffer = auto_malloc(videoram_size);
@@ -76,8 +71,6 @@ VIDEO_START( jedi )
 	return 0;
 }
 
-
-
 /**
  * Palette RAM
  *
@@ -99,10 +92,10 @@ VIDEO_START( jedi )
  *     bit 1 = 10K
  *     bit 2 = 4.7K
  */
-WRITE8_HANDLER( jedi_paletteram_w )
+WRITE8_HANDLER(jedi_paletteram_w)
 {
-    int r, g, b, bits, intensity;
-    UINT32 color;
+	int r, g, b, bits, intensity;
+	UINT32 color;
 
 	paletteram[offset] = data;
 	color = paletteram[offset & 0x3FF] | (paletteram[offset | 0x400] << 8);
@@ -118,62 +111,48 @@ WRITE8_HANDLER( jedi_paletteram_w )
 	palette_set_color(offset & 0x3ff, r, g, b);
 }
 
-
-
-WRITE8_HANDLER( jedi_backgroundram_w )
+WRITE8_HANDLER(jedi_backgroundram_w)
 {
-	if (jedi_backgroundram[offset] != data)
-	{
+	if (jedi_backgroundram[offset] != data) {
 		bgdirty[offset] = 1;
 		jedi_backgroundram[offset] = data;
 	}
 }
 
-
-
-WRITE8_HANDLER( jedi_alpha_banksel_w )
+WRITE8_HANDLER(jedi_alpha_banksel_w)
 {
-	if (jedi_alpha_bank != 2 * (data & 0x80))
-	{
+	if (jedi_alpha_bank != 2 * (data & 0x80)) {
 		jedi_alpha_bank = 2 * (data & 0x80);
 		memset(fgdirty, 1, videoram_size);
 	}
 }
 
-
-
-WRITE8_HANDLER( jedi_vscroll_w )
+WRITE8_HANDLER(jedi_vscroll_w)
 {
-    jedi_vscroll = data | (offset << 8);
+	jedi_vscroll = data | (offset << 8);
 }
 
-
-WRITE8_HANDLER( jedi_hscroll_w )
+WRITE8_HANDLER(jedi_hscroll_w)
 {
-    jedi_hscroll = data | (offset << 8);
+	jedi_hscroll = data | (offset << 8);
 }
 
-
-
-WRITE8_HANDLER( jedi_video_off_w )
+WRITE8_HANDLER(jedi_video_off_w)
 {
 	video_off = data;
 }
 
-
-WRITE8_HANDLER( jedi_PIXIRAM_w )
+WRITE8_HANDLER(jedi_PIXIRAM_w)
 {
 	smooth_table = data & 0x03;
 	memset(bgdirty, 1, jedi_backgroundram_size);
 }
 
-
-
 static void update_smoothing(int bgtilerow, int first, int last)
 {
-	UINT8 *prom = memory_region(REGION_PROMS) + smooth_table * 0x100;
+	UINT8* prom = memory_region(REGION_PROMS) + smooth_table * 0x100;
 	UINT8 bgscan[2][256];
-	UINT8 *bgcurr = bgscan[0], *bglast = bgscan[1];
+	UINT8* bgcurr = bgscan[0], * bglast = bgscan[1];
 	int xstart, xstop, x, y;
 
 	/*
@@ -195,12 +174,11 @@ static void update_smoothing(int bgtilerow, int first, int last)
 	extract_scanline8(bgbitmap, 0, ((bgtilerow * 16 - 1) & 0x1ff) / 2, 256, bgcurr);
 
 	/* loop over height */
-	for (y = 0; y <= 16; y++)
-	{
+	for (y = 0; y <= 16; y++) {
 		int curry = (bgtilerow * 16 + y) & 0x1ff;
 
 		/* swap background buffers */
-		UINT8 *bgtemp = bgcurr;
+		UINT8* bgtemp = bgcurr;
 		bgcurr = bglast;
 		bglast = bgtemp;
 
@@ -208,37 +186,30 @@ static void update_smoothing(int bgtilerow, int first, int last)
 		extract_scanline8(bgbitmap, 0, curry / 2, 256, bgcurr);
 
 		/* loop over columns */
-		for (x = xstart; x <= xstop; x++)
-		{
+		for (x = xstart; x <= xstop; x++) {
 			int tr = bglast[((x + 1) & 0x1ff) / 2];
 			int br = bgcurr[((x + 1) & 0x1ff) / 2];
 
 			/* smooth pixels */
-			if (x & 1)
-			{
+			if (x & 1) {
 				int tl = bglast[(x & 0x1ff) / 2];
 				int bl = bgcurr[(x & 0x1ff) / 2];
 				int mixt = prom[16 * tl + tr];
 				int mixb = prom[16 * bl + br];
 				plot_pixel(bgexbitmap, x & 0x1ff, curry, prom[0x400 + 16 * mixt + mixb]);
-			}
-			else
+			} else
 				plot_pixel(bgexbitmap, x & 0x1ff, curry, prom[0x400 + 16 * tr + br]);
 		}
 	}
 }
 
-
-
-VIDEO_UPDATE( jedi )
+VIDEO_UPDATE(jedi)
 {
 	int bgexdirty[32][2];
 	int offs;
 
-
 	/* if no video, clear it all to black */
-	if (video_off)
-	{
+	if (video_off) {
 		fillbitmap(bitmap, Machine->pens[1024], &Machine->visible_area);
 		return;
 	}
@@ -250,27 +221,25 @@ VIDEO_UPDATE( jedi )
 	/* priority system, but it can also be used to display completely different */
 	/* colors (see the palette test in service mode) */
 
-    /* update foreground bitmap as a raw bitmap */
-    for (offs = videoram_size - 1; offs >= 0; offs--)
-		if (fgdirty[offs])
-		{
+	/* update foreground bitmap as a raw bitmap */
+	for (offs = videoram_size - 1; offs >= 0; offs--)
+		if (fgdirty[offs]) {
 			int sx = offs % 64;
 			int sy = offs / 64;
 
 			fgdirty[offs] = 0;
 
 			drawgfx(fgbitmap, Machine->gfx[0], videoram[offs] + jedi_alpha_bank,
-					0, 0, 0, 8*sx, 8*sy, &Machine->visible_area, TRANSPARENCY_NONE_RAW, 0);
+				0, 0, 0, 8 * sx, 8 * sy, &Machine->visible_area, TRANSPARENCY_NONE_RAW, 0);
 		}
 
 	/* reset the expanded dirty array */
 	for (offs = 0; offs < 32; offs++)
 		bgexdirty[offs][0] = bgexdirty[offs][1] = -1;
 
-    /* update background bitmap as a raw bitmap */
+	/* update background bitmap as a raw bitmap */
 	for (offs = jedi_backgroundram_size / 2 - 1; offs >= 0; offs--)
-		if (bgdirty[offs] || bgdirty[offs + 0x400])
-		{
+		if (bgdirty[offs] || bgdirty[offs + 0x400]) {
 			int sx = offs % 32;
 			int sy = offs / 32;
 			int code = (jedi_backgroundram[offs] & 0xFF);
@@ -289,7 +258,7 @@ VIDEO_UPDATE( jedi )
 			bgexdirty[sy][0] = sx;
 
 			drawgfx(bgbitmap, Machine->gfx[1], code,
-					0, bank & 0x04, 0, 8*sx, 8*sy, 0, TRANSPARENCY_NONE_RAW, 0);
+				0, bank & 0x04, 0, 8 * sx, 8 * sy, 0, TRANSPARENCY_NONE_RAW, 0);
 		}
 
 	/* update smoothed version of background */
@@ -298,8 +267,7 @@ VIDEO_UPDATE( jedi )
 			update_smoothing(offs, bgexdirty[offs][0], bgexdirty[offs][1]);
 
 	/* draw the motion objects */
-    for (offs = 0; offs < 0x30; offs++)
-	{
+	for (offs = 0; offs < 0x30; offs++) {
 		/* coordinates adjustments made to match screenshot */
 		int x = spriteram[offs + 0x100] + ((spriteram[offs + 0x40] & 0x01) << 8) - 2;
 		int y = 240 - spriteram[offs + 0x80] + 1;
@@ -309,9 +277,9 @@ VIDEO_UPDATE( jedi )
 		int code, bank;
 
 		/* shuffle the bank bits in */
-		bank  = ((spriteram[offs + 0x40] & 0x02) >> 1);
+		bank = ((spriteram[offs + 0x40] & 0x02) >> 1);
 		bank |= ((spriteram[offs + 0x40] & 0x40) >> 5);
-		bank |=  (spriteram[offs + 0x40] & 0x04);
+		bank |= (spriteram[offs + 0x40] & 0x04);
 		code = spriteram[offs] + (bank * 256);
 
 		/* adjust for double-height */
@@ -320,13 +288,13 @@ VIDEO_UPDATE( jedi )
 
 		/* draw motion object */
 		drawgfx(mobitmap, Machine->gfx[2], code,
-				0, flipx, flipy, x, y, &Machine->visible_area, TRANSPARENCY_PEN_RAW, 0);
+			0, flipx, flipy, x, y, &Machine->visible_area, TRANSPARENCY_PEN_RAW, 0);
 
 		/* handle double-height */
 		if (tall)
 			drawgfx(mobitmap, Machine->gfx[2], code - 1,
-					0, flipx, flipy, x, y - 16, &Machine->visible_area, TRANSPARENCY_PEN_RAW, 0);
-    }
+				0, flipx, flipy, x, y - 16, &Machine->visible_area, TRANSPARENCY_PEN_RAW, 0);
+	}
 
 	/* compose the three layers */
 	{
@@ -338,8 +306,7 @@ VIDEO_UPDATE( jedi )
 	}
 
 	/* erase the motion objects */
-    for (offs = 0; offs < 0x30; offs++)
-	{
+	for (offs = 0; offs < 0x30; offs++) {
 		/* coordinates adjustments made to match screenshot */
 		int x = spriteram[offs + 0x100] + ((spriteram[offs + 0x40] & 0x01) << 8) - 2;
 		int y = 240 - spriteram[offs + 0x80] + 1;
@@ -352,5 +319,6 @@ VIDEO_UPDATE( jedi )
 		bounds.min_y = tall ? (y - 16) : y;
 		bounds.max_y = y + (tall ? 31 : 15);
 		fillbitmap(mobitmap, 0, &bounds);
-    }
+	}
 }
+

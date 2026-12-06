@@ -28,6 +28,7 @@ typedef struct {
  * This function takes a set of bytes, interprets a PAK trailer and
  * extracts the interesting information
  */
-int pak_decode_trailer(UINT8 *rawtrailer, int rawtrailerlen, pak_decodedtrailer *trailer);
+int pak_decode_trailer(UINT8* rawtrailer, int rawtrailerlen, pak_decodedtrailer* trailer);
 
 #endif /* COCOPAK_H */
+

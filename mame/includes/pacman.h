@@ -4,62 +4,55 @@
  * Namco PuckMan
  */
 
-PALETTE_INIT( pacman );
-VIDEO_START( pacman );
-VIDEO_START( birdiy );
-VIDEO_UPDATE( pacman );
-VIDEO_UPDATE( alibaba );
+PALETTE_INIT(pacman);
+VIDEO_START(pacman);
+VIDEO_START(birdiy);
+VIDEO_UPDATE(pacman);
+VIDEO_UPDATE(alibaba);
 extern UINT8 alibaba_mystery_control, alibaba_mystery_clock;
 
-WRITE8_HANDLER( pacman_videoram_w );
-WRITE8_HANDLER( mspactwin_videoram_w );
-WRITE8_HANDLER( pacman_colorram_w );
-WRITE8_HANDLER( pacman_flipscreen_w );
+WRITE8_HANDLER(pacman_videoram_w);
+WRITE8_HANDLER(mspactwin_videoram_w);
+WRITE8_HANDLER(pacman_colorram_w);
+WRITE8_HANDLER(pacman_flipscreen_w);
 
+VIDEO_START(pengo);
 
-VIDEO_START( pengo );
+WRITE8_HANDLER(pengo_palettebank_w);
+WRITE8_HANDLER(pengo_colortablebank_w);
+WRITE8_HANDLER(pengo_gfxbank_w);
 
-WRITE8_HANDLER( pengo_palettebank_w );
-WRITE8_HANDLER( pengo_colortablebank_w );
-WRITE8_HANDLER( pengo_gfxbank_w );
+WRITE8_HANDLER(vanvan_bgcolor_w);
 
+VIDEO_START(s2650games);
+VIDEO_UPDATE(s2650games);
 
-WRITE8_HANDLER( vanvan_bgcolor_w );
+extern UINT8* s2650games_spriteram;
+extern UINT8* s2650games_tileram;
 
+WRITE8_HANDLER(s2650games_videoram_w);
+WRITE8_HANDLER(s2650games_colorram_w);
+WRITE8_HANDLER(s2650games_scroll_w);
+WRITE8_HANDLER(s2650games_tilesbank_w);
 
-VIDEO_START( s2650games );
-VIDEO_UPDATE( s2650games );
+VIDEO_START(jrpacman);
 
-extern UINT8 *s2650games_spriteram;
-extern UINT8 *s2650games_tileram;
-
-WRITE8_HANDLER( s2650games_videoram_w );
-WRITE8_HANDLER( s2650games_colorram_w );
-WRITE8_HANDLER( s2650games_scroll_w );
-WRITE8_HANDLER( s2650games_tilesbank_w );
-
-
-VIDEO_START( jrpacman );
-
-WRITE8_HANDLER( jrpacman_videoram_w );
-WRITE8_HANDLER( jrpacman_charbank_w );
-WRITE8_HANDLER( jrpacman_spritebank_w );
-WRITE8_HANDLER( jrpacman_scroll_w );
-WRITE8_HANDLER( jrpacman_bgpriority_w );
-
+WRITE8_HANDLER(jrpacman_videoram_w);
+WRITE8_HANDLER(jrpacman_charbank_w);
+WRITE8_HANDLER(jrpacman_spritebank_w);
+WRITE8_HANDLER(jrpacman_scroll_w);
+WRITE8_HANDLER(jrpacman_bgpriority_w);
 
 void pacplus_decode(void);
 
-
 void jumpshot_decode(void);
 
+MACHINE_RESET(theglobp);
+READ8_HANDLER(theglobp_decrypt_rom);
 
-MACHINE_RESET( theglobp );
-READ8_HANDLER( theglobp_decrypt_rom );
+MACHINE_RESET(mspacman);
+WRITE8_HANDLER(mspacman_activate_rom);
 
+MACHINE_RESET(acitya);
+READ8_HANDLER(acitya_decrypt_rom);
 
-MACHINE_RESET( mspacman );
-WRITE8_HANDLER( mspacman_activate_rom );
-
-MACHINE_RESET( acitya );
-READ8_HANDLER( acitya_decrypt_rom );

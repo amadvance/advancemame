@@ -3,83 +3,89 @@
 #include "driver.h"
 #include "sound/ay8910.h"
 
-static tilemap *bg_tilemap, *fg_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap;
 static UINT8 flipscreen;
-static UINT8 ninjakun_xscroll,ninjakun_yscroll;
+static UINT8 ninjakun_xscroll, ninjakun_yscroll;
 
 UINT8 ninjakun_io_8000_ctrl[4];
 
-static void get_fg_tile_info(int tile_index){
+static void get_fg_tile_info(int tile_index)
+{
 	unsigned int tile_number = videoram[tile_index] & 0xFF;
-	unsigned char attr  = videoram[tile_index+0x400];
+	unsigned char attr = videoram[tile_index + 0x400];
 	tile_number += (attr & 0x20) << 3; /* bank */
 	SET_TILE_INFO(
-			0,
-			tile_number,
-			(attr&0xf),
-			0);
+		0,
+		tile_number,
+		(attr & 0xf),
+		0);
 }
 
-static void get_bg_tile_info(int tile_index){
-	unsigned int tile_number = videoram[tile_index+0x800] & 0xFF;
-	unsigned char attr  = videoram[tile_index+0xc00];
+static void get_bg_tile_info(int tile_index)
+{
+	unsigned int tile_number = videoram[tile_index + 0x800] & 0xFF;
+	unsigned char attr = videoram[tile_index + 0xc00];
 	tile_number += (attr & 0xC0) << 2; /* bank */
 	SET_TILE_INFO(
-			1,
-			tile_number,
-			(attr&0xf),
-			0);
+		1,
+		tile_number,
+		(attr & 0xf),
+		0);
 }
 
-WRITE8_HANDLER( ninjakid_fg_videoram_w ){
-	videoram[offset] = data;
-	tilemap_mark_tile_dirty(fg_tilemap,offset&0x3ff);
-}
-
-WRITE8_HANDLER( ninjakid_bg_videoram_w ){
-
-	int y = (offset + ((ninjakun_yscroll & 0xf8) << 2) ) & 0x3e0;
-	int x = (offset + (ninjakun_xscroll >> 3) ) & 0x1f;
-	int offs = x+y+(offset & 0x400);
-
-	videoram[0x800+offs] = data;
-	tilemap_mark_tile_dirty(bg_tilemap,x+y);
-}
-
-READ8_HANDLER( ninjakid_bg_videoram_r )
+WRITE8_HANDLER(ninjakid_fg_videoram_w)
 {
-	int y = (offset + ((ninjakun_yscroll & 0xf8) << 2) ) & 0x3e0;
-	int x = (offset + (ninjakun_xscroll >> 3) ) & 0x1f;
-	int offs = x+y+(offset & 0x400);
-
-	return videoram[0x800+offs];
+	videoram[offset] = data;
+	tilemap_mark_tile_dirty(fg_tilemap, offset & 0x3ff);
 }
 
-WRITE8_HANDLER( ninjakun_flipscreen_w ){
-	flipscreen = data?(TILEMAP_FLIPX|TILEMAP_FLIPY):0;
-	tilemap_set_flip( ALL_TILEMAPS,flipscreen );
+WRITE8_HANDLER(ninjakid_bg_videoram_w)
+{
+
+	int y = (offset + ((ninjakun_yscroll & 0xf8) << 2)) & 0x3e0;
+	int x = (offset + (ninjakun_xscroll >> 3)) & 0x1f;
+	int offs = x + y + (offset & 0x400);
+
+	videoram[0x800 + offs] = data;
+	tilemap_mark_tile_dirty(bg_tilemap, x + y);
 }
 
-READ8_HANDLER( ninjakun_io_8000_r ){
-	switch( offset ){
-	case 0: /* control */
-		return AY8910_read_port_0_r( 0 );
+READ8_HANDLER(ninjakid_bg_videoram_r)
+{
+	int y = (offset + ((ninjakun_yscroll & 0xf8) << 2)) & 0x3e0;
+	int x = (offset + (ninjakun_xscroll >> 3)) & 0x1f;
+	int offs = x + y + (offset & 0x400);
 
-	case 1: /* input read */
-		switch( ninjakun_io_8000_ctrl[0] ){
-		case 0xf:
+	return videoram[0x800 + offs];
+}
+
+WRITE8_HANDLER(ninjakun_flipscreen_w)
+{
+	flipscreen = data ? (TILEMAP_FLIPX | TILEMAP_FLIPY) : 0;
+	tilemap_set_flip(ALL_TILEMAPS, flipscreen);
+}
+
+READ8_HANDLER(ninjakun_io_8000_r)
+{
+	switch (offset) {
+	case 0 : /* control */
+		return AY8910_read_port_0_r(0);
+
+	case 1 : /* input read */
+		switch (ninjakun_io_8000_ctrl[0]) {
+		case 0xf :
 			return readinputport(4);
-		case 0xe:
+		case 0xe :
 			return readinputport(3);
-		default:
+		default :
 			return ninjakun_io_8000_ctrl[1];
 		}
 		break;
 
-	case 2: /* control */
-		return AY8910_read_port_1_r( 0 );
+	case 2 : /* control */
+		return AY8910_read_port_1_r(0);
 
-	case 3: /* data */
+	case 3 : /* data */
 		return ninjakun_io_8000_ctrl[3];
 	}
 
@@ -97,75 +103,75 @@ READ8_HANDLER( ninjakun_io_8000_r ){
  * *  I don't know how this is handled by the actual NinjaKun hardware, but the
  * *  following is a crude approximation, yielding a playable game.
  */
-WRITE8_HANDLER( ninjakun_io_8000_w ){
-	switch( offset ){
-	case 0x0: /* control#1 */
+WRITE8_HANDLER(ninjakun_io_8000_w)
+{
+	switch (offset) {
+	case 0x0 : /* control#1 */
 		ninjakun_io_8000_ctrl[0] = data;
-		AY8910_control_port_0_w( 0, data );
+		AY8910_control_port_0_w(0, data);
 		break;
 
-	case 0x1: /* data#1 */
+	case 0x1 : /* data#1 */
 		ninjakun_io_8000_ctrl[1] = data;
-		switch( ninjakun_io_8000_ctrl[0] ){
-		default:
-			AY8910_write_port_0_w( 0,data );
+		switch (ninjakun_io_8000_ctrl[0]) {
+		default :
+			AY8910_write_port_0_w(0, data);
 			break;
 		}
 		break;
 
-	case 0x2: /* control#2 */
+	case 0x2 : /* control#2 */
 		ninjakun_io_8000_ctrl[2] = data;
-		AY8910_control_port_1_w( 0, data );
+		AY8910_control_port_1_w(0, data);
 		break;
 
-	case 0x3: /* data#2 */
+	case 0x3 : /* data#2 */
 		ninjakun_io_8000_ctrl[3] = data;
-		switch( ninjakun_io_8000_ctrl[2] ){
-		case 0xf:
-				tilemap_set_scrolly( bg_tilemap, 0, data );
-				ninjakun_yscroll = data;
+		switch (ninjakun_io_8000_ctrl[2]) {
+		case 0xf :
+			tilemap_set_scrolly(bg_tilemap, 0, data);
+			ninjakun_yscroll = data;
 			break;
-		case 0xe:
+		case 0xe :
 			if (flipscreen == 0)
-				tilemap_set_scrollx( bg_tilemap, 0, data-7 );
+				tilemap_set_scrollx(bg_tilemap, 0, data - 7);
 			else
-				tilemap_set_scrollx( bg_tilemap, 0, data );
+				tilemap_set_scrollx(bg_tilemap, 0, data);
 			ninjakun_xscroll = data;
 			break;
-		default:
-			AY8910_write_port_1_w( 0,data );
+		default :
+			AY8910_write_port_1_w(0, data);
 		}
 		break;
 	}
 }
 
-WRITE8_HANDLER( ninjakun_paletteram_w )
+WRITE8_HANDLER(ninjakun_paletteram_w)
 {
 	int i;
 
-	paletteram_BBGGRRII_w(offset,data);
+	paletteram_BBGGRRII_w(offset, data);
 
 	if (offset > 15)
 		return;
 
-	if (offset != 1)
-	{
-		for (i=0; i<16; i++)
-		{
-			paletteram_BBGGRRII_w(0x200+offset+i*16,data);
+	if (offset != 1) {
+		for (i = 0; i < 16; i++) {
+			paletteram_BBGGRRII_w(0x200 + offset + i * 16, data);
 		}
 	}
-	paletteram_BBGGRRII_w(0x200+offset*16+1,data);
+	paletteram_BBGGRRII_w(0x200 + offset * 16 + 1, data);
 }
 
 /**
  * Video Hardware Functions
  * vh_start / vh_refresh
  */
-VIDEO_START( ninjakid ){
-    fg_tilemap = tilemap_create( get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32 );
-	bg_tilemap = tilemap_create( get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32,32 );
-	tilemap_set_transparent_pen( fg_tilemap,0 );
+VIDEO_START(ninjakid)
+{
+	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32, 32);
+	tilemap_set_transparent_pen(fg_tilemap, 0);
 
 	/* Save State Support */
 
@@ -175,24 +181,25 @@ VIDEO_START( ninjakid ){
 	return 0;
 }
 
-static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect ){
-	const UINT8 *source = spriteram;
-	const UINT8 *finish = source+0x800;
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
+{
+	const UINT8* source = spriteram;
+	const UINT8* finish = source + 0x800;
 
-	const gfx_element *gfx = Machine->gfx[2];
+	const gfx_element* gfx = Machine->gfx[2];
 
-	while( source<finish ){
+	while (source < finish) {
 		int tile_number = source[0];
 		int sx = source[1];
 		int sy = source[2];
 		int attr = source[3];
-		int flipx = attr&0x10;
-		int flipy = attr&0x20;
-		int color = attr&0x0f;
+		int flipx = attr & 0x10;
+		int flipy = attr & 0x20;
+		int color = attr & 0x0f;
 
-		if( flipscreen ){
-			sx = 240-sx;
-			sy = 240-sy;
+		if (flipscreen) {
+			sx = 240 - sx;
+			sy = 240 - sy;
 			flipx = !flipx;
 			flipy = !flipy;
 		}
@@ -202,67 +209,61 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect ){
 			gfx,
 			tile_number,
 			color,
-			flipx,flipy,
-			sx,sy,
+			flipx, flipy,
+			sx, sy,
 			cliprect,
-			TRANSPARENCY_PEN,0
+			TRANSPARENCY_PEN, 0
 		);
-		if (sx>240)
+		if (sx > 240)
 			drawgfx(
 				bitmap,
 				gfx,
 				tile_number,
 				color,
-				flipx,flipy,
-				sx-256,sy,
+				flipx, flipy,
+				sx - 256, sy,
 				cliprect,
-				TRANSPARENCY_PEN,0
+				TRANSPARENCY_PEN, 0
 			);
 
-		source+=0x20;
+		source += 0x20;
 	}
 }
 
-VIDEO_UPDATE( ninjakid )
+VIDEO_UPDATE(ninjakid)
 {
-	int offs,chr,col,px,py,x,y;
+	int offs, chr, col, px, py, x, y;
 
-	tilemap_draw( bitmap,cliprect,bg_tilemap,0,0 );
-	tilemap_draw( bitmap,cliprect,fg_tilemap,0,0 );
-	draw_sprites( bitmap,cliprect );
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 0);
+	draw_sprites(bitmap, cliprect);
 
-	for (y=4; y<28; y++)
-	{
-		for (x=0; x<32; x++)
-		{
-			offs = y*32+x;
+	for (y = 4; y < 28; y++) {
+		for (x = 0; x < 32; x++) {
+			offs = y * 32 + x;
 			chr = videoram[offs];
 			col = videoram[offs + 0x400];
-			chr +=  (col & 0x20) << 3;
+			chr += (col & 0x20) << 3;
 
-			if ((col & 0x10) == 0)
-			{
+			if ((col & 0x10) == 0) {
 
-				if (flipscreen==0)
-				{
-					px = 8*x;
-					py = 8*y;
-				}
-				else
-				{
-					px = 248-8*x;
-					py = 248-8*y;
+				if (flipscreen == 0) {
+					px = 8 * x;
+					py = 8 * y;
+				} else {
+					px = 248 - 8 * x;
+					py = 248 - 8 * y;
 				}
 
-				drawgfx(bitmap,Machine->gfx[0],
+				drawgfx(bitmap, Machine->gfx[0],
 					chr,
 					col & 0x0f,
-					flipscreen,flipscreen,
-					px,py,
-					cliprect,TRANSPARENCY_PEN,0);
+					flipscreen, flipscreen,
+					px, py,
+					cliprect, TRANSPARENCY_PEN, 0);
 			}
 		}
 	}
 
-
 }
+

@@ -6,17 +6,16 @@
 
 #include "driver.h"
 
-UINT16 *legionna_back_data,*legionna_fore_data,*legionna_mid_data,*legionna_scrollram16,*legionna_textram;
+UINT16* legionna_back_data, * legionna_fore_data, * legionna_mid_data, * legionna_scrollram16, * legionna_textram;
 
-static tilemap *background_layer,*foreground_layer,*midground_layer,*text_layer;
+static tilemap* background_layer, * foreground_layer, * midground_layer, * text_layer;
 
 static UINT16 gfx_bank = 0;
 
 void heatbrl_setgfxbank(UINT16 data)
 {
-	UINT16 bank = (data &0x4000) >> 2;
-	if (bank != gfx_bank)
-	{
+	UINT16 bank = (data & 0x4000) >> 2;
+	if (bank != gfx_bank) {
 		gfx_bank = bank;
 		tilemap_mark_all_tiles_dirty(background_layer);
 	}
@@ -30,117 +29,115 @@ void godzilla_text_scroll_base_w(UINT16 data)
 	tilemap_set_scrolldy(text_layer, 0x1ef - data, 0x1ef - data);
 }
 
-
-WRITE16_HANDLER( legionna_control_w )
+WRITE16_HANDLER(legionna_control_w)
 {
 }
 
-WRITE16_HANDLER( legionna_background_w )
+WRITE16_HANDLER(legionna_background_w)
 {
 	int oldword = legionna_back_data[offset];
 	COMBINE_DATA(&legionna_back_data[offset]);
 	if (oldword != legionna_back_data[offset])
-		tilemap_mark_tile_dirty(background_layer,offset);
+		tilemap_mark_tile_dirty(background_layer, offset);
 }
 
-WRITE16_HANDLER( legionna_midground_w )
+WRITE16_HANDLER(legionna_midground_w)
 {
 	int oldword = legionna_mid_data[offset];
 	COMBINE_DATA(&legionna_mid_data[offset]);
 	if (oldword != legionna_mid_data[offset])
-		tilemap_mark_tile_dirty(midground_layer,offset);
+		tilemap_mark_tile_dirty(midground_layer, offset);
 }
 
-WRITE16_HANDLER( legionna_foreground_w )
+WRITE16_HANDLER(legionna_foreground_w)
 {
 	int oldword = legionna_fore_data[offset];
 	COMBINE_DATA(&legionna_fore_data[offset]);
 	if (oldword != legionna_fore_data[offset])
-		tilemap_mark_tile_dirty(foreground_layer,offset);
+		tilemap_mark_tile_dirty(foreground_layer, offset);
 }
 
-WRITE16_HANDLER( legionna_text_w )
+WRITE16_HANDLER(legionna_text_w)
 {
 	int oldword = legionna_textram[offset];
 	COMBINE_DATA(&legionna_textram[offset]);
 	if (oldword != legionna_textram[offset])
-		tilemap_mark_tile_dirty(text_layer,offset);
+		tilemap_mark_tile_dirty(text_layer, offset);
 }
 
 static void get_back_tile_info(int tile_index)
 {
-	int tile=legionna_back_data[tile_index];
-	int color=(tile>>12)&0xf;
+	int tile = legionna_back_data[tile_index];
+	int color = (tile >> 12) & 0xf;
 
 	tile &= 0xfff;
-	tile |= gfx_bank;		/* Heatbrl uses banking */
+	tile |= gfx_bank; /* Heatbrl uses banking */
 
-	SET_TILE_INFO(1,tile,color,0);
+	SET_TILE_INFO(1, tile, color, 0);
 }
 
 static void get_mid_tile_info(int tile_index)
 {
-	int tile=legionna_mid_data[tile_index];
-	int color=(tile>>12)&0xf;
+	int tile = legionna_mid_data[tile_index];
+	int color = (tile >> 12) & 0xf;
 
 	tile &= 0xfff;
 
-	SET_TILE_INFO(4,tile,color,0);
+	SET_TILE_INFO(4, tile, color, 0);
 }
 
 static void get_mid_tile_info_cupsoc(int tile_index)
 {
-	int tile=legionna_mid_data[tile_index];
-	int color=(tile>>12)&0xf;
+	int tile = legionna_mid_data[tile_index];
+	int color = (tile >> 12) & 0xf;
 
 	tile &= 0xfff;
 
 	tile |= 0x1000;
 
-	SET_TILE_INFO(1,tile,color,0);
+	SET_TILE_INFO(1, tile, color, 0);
 }
 
-static void get_fore_tile_info(int tile_index)	/* this is giving bad tiles... */
+static void get_fore_tile_info(int tile_index) /* this is giving bad tiles... */
 {
-	int tile=legionna_fore_data[tile_index];
-	int color=(tile>>12)&0xf;
+	int tile = legionna_fore_data[tile_index];
+	int color = (tile >> 12) & 0xf;
 
 	/* legionnaire tile numbers / gfx set wrong, see screen after coin insertion */
 	tile &= 0xfff;
 
-	SET_TILE_INFO(4,tile,color,0);
+	SET_TILE_INFO(4, tile, color, 0);
 }
 
 static void get_text_tile_info(int tile_index)
 {
 	int tile = legionna_textram[tile_index];
-	int color=(tile>>12)&0xf;
+	int color = (tile >> 12) & 0xf;
 
 	tile &= 0xfff;
 
-	SET_TILE_INFO(0,tile,color,0);
+	SET_TILE_INFO(0, tile, color, 0);
 }
 
-VIDEO_START( cupsoc )
+VIDEO_START(cupsoc)
 {
-	background_layer = tilemap_create(get_back_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,32,32);
-	foreground_layer = tilemap_create(get_fore_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,32,32);
-	midground_layer =  tilemap_create(get_mid_tile_info_cupsoc, tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,32,32);
-	text_layer =       tilemap_create(get_text_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,  8,8,64,32);
+	background_layer = tilemap_create(get_back_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+	foreground_layer = tilemap_create(get_fore_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+	midground_layer = tilemap_create(get_mid_tile_info_cupsoc, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+	text_layer = tilemap_create(get_text_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 
 	if (!background_layer || !foreground_layer || !midground_layer || !text_layer)
 		return 1;
 
 	legionna_scrollram16 = auto_malloc(0x60);
 
-	tilemap_set_transparent_pen(background_layer,15);
-	tilemap_set_transparent_pen(midground_layer,15);
-	tilemap_set_transparent_pen(foreground_layer,15);
-	tilemap_set_transparent_pen(text_layer,15);
+	tilemap_set_transparent_pen(background_layer, 15);
+	tilemap_set_transparent_pen(midground_layer, 15);
+	tilemap_set_transparent_pen(foreground_layer, 15);
+	tilemap_set_transparent_pen(text_layer, 15);
 
 	return 0;
 }
-
 
 /**
  * Legionnaire Spriteram (similar to Dcon)
@@ -161,88 +158,80 @@ VIDEO_START( cupsoc )
  * +2   xxxxxxxx xxxxxxxx  X coordinate (signed)
  * +3   xxxxxxxx xxxxxxxx  Y coordinate (signed)
  */
-static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int pri)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int pri)
 {
-	int offs,fx,fy,x,y,color,sprite;
-	int dx,dy,ax,ay;
+	int offs, fx, fy, x, y, color, sprite;
+	int dx, dy, ax, ay;
 
-	for (offs = 0x400-4;offs >= 0;offs -= 4)
-	{
+	for (offs = 0x400 - 4; offs >= 0; offs -= 4) {
 		UINT16 data = spriteram16[offs];
-		if (!(data &0x8000)) continue;
+		if (!(data & 0x8000)) continue;
 
-		sprite = spriteram16[offs+1];
-		if ((sprite>>14)!=pri) continue;
+		sprite = spriteram16[offs + 1];
+		if ((sprite >> 14) != pri) continue;
 
 		sprite &= 0x3fff;
 
-		y = spriteram16[offs+3];
-		x = spriteram16[offs+2];
+		y = spriteram16[offs + 3];
+		x = spriteram16[offs + 2];
 
-		if (x &0x8000)	x = -(0x200-(x &0x1ff));
-		else	x &= 0x1ff;
-		if (y &0x8000)	y = -(0x200-(y &0x1ff));
-		else	y &= 0x1ff;
+		if (x & 0x8000) x = -(0x200 - (x & 0x1ff));
+		else x &= 0x1ff;
+		if (y & 0x8000) y = -(0x200 - (y & 0x1ff));
+		else y &= 0x1ff;
 
-		color = (data &0x3f) + 0x40;
-		fx =  (data &0x4000) >> 14;
-		fy =  (data &0x2000) >> 13;	/* ??? */
-		dy = ((data &0x0380) >> 7)  + 1;
-		dx = ((data &0x1c00) >> 10) + 1;
+		color = (data & 0x3f) + 0x40;
+		fx = (data & 0x4000) >> 14;
+		fy = (data & 0x2000) >> 13; /* ??? */
+		dy = ((data & 0x0380) >> 7) + 1;
+		dx = ((data & 0x1c00) >> 10) + 1;
 
-		if (!fx)
-		{
-			for (ax=0; ax<dx; ax++)
-				for (ay=0; ay<dy; ay++)
-				{
-					drawgfx(bitmap,Machine->gfx[3],
-					sprite++,
-					color,fx,fy,x+ax*16,y+ay*16,
-					cliprect,TRANSPARENCY_PEN,15);
+		if (!fx) {
+			for (ax = 0; ax < dx; ax++)
+				for (ay = 0; ay < dy; ay++) {
+					drawgfx(bitmap, Machine->gfx[3],
+						sprite++,
+						color, fx, fy, x + ax * 16, y + ay * 16,
+						cliprect, TRANSPARENCY_PEN, 15);
 				}
-		}
-		else
-		{
-			for (ax=0; ax<dx; ax++)
-				for (ay=0; ay<dy; ay++)
-				{
-					drawgfx(bitmap,Machine->gfx[3],
-					sprite++,
-					color,fx,fy,x+(dx-ax-1)*16,y+ay*16,
-					cliprect,TRANSPARENCY_PEN,15);
+		} else {
+			for (ax = 0; ax < dx; ax++)
+				for (ay = 0; ay < dy; ay++) {
+					drawgfx(bitmap, Machine->gfx[3],
+						sprite++,
+						color, fx, fy, x + (dx - ax - 1) * 16, y + ay * 16,
+						cliprect, TRANSPARENCY_PEN, 15);
 				}
 		}
 	}
 }
 
-
-VIDEO_UPDATE( sdgndmrb )
+VIDEO_UPDATE(sdgndmrb)
 {
 	/* Setup the tilemaps */
-	tilemap_set_scrollx( background_layer, 0, legionna_scrollram16[0] );
-	tilemap_set_scrolly( background_layer, 0, legionna_scrollram16[1] );
-	tilemap_set_scrollx( midground_layer,  0, legionna_scrollram16[2] );
-	tilemap_set_scrolly( midground_layer,  0, legionna_scrollram16[3] );
-	tilemap_set_scrollx( foreground_layer, 0, legionna_scrollram16[4] );
-	tilemap_set_scrolly( foreground_layer, 0, legionna_scrollram16[5] );
+	tilemap_set_scrollx(background_layer, 0, legionna_scrollram16[0]);
+	tilemap_set_scrolly(background_layer, 0, legionna_scrollram16[1]);
+	tilemap_set_scrollx(midground_layer, 0, legionna_scrollram16[2]);
+	tilemap_set_scrolly(midground_layer, 0, legionna_scrollram16[3]);
+	tilemap_set_scrollx(foreground_layer, 0, legionna_scrollram16[4]);
+	tilemap_set_scrolly(foreground_layer, 0, legionna_scrollram16[5]);
 
-	fillbitmap(bitmap,get_black_pen(),cliprect);
+	fillbitmap(bitmap, get_black_pen(), cliprect);
 
-	tilemap_draw(bitmap,cliprect,background_layer,0,0);
-	draw_sprites(bitmap,cliprect,2);
-	tilemap_draw(bitmap,cliprect,midground_layer,0,0);
-	draw_sprites(bitmap,cliprect,1);
-	tilemap_draw(bitmap,cliprect,foreground_layer,0,0);
-	draw_sprites(bitmap,cliprect,0);
-	draw_sprites(bitmap,cliprect,3);
-	tilemap_draw(bitmap,cliprect,text_layer,0,0);
+	tilemap_draw(bitmap, cliprect, background_layer, 0, 0);
+	draw_sprites(bitmap, cliprect, 2);
+	tilemap_draw(bitmap, cliprect, midground_layer, 0, 0);
+	draw_sprites(bitmap, cliprect, 1);
+	tilemap_draw(bitmap, cliprect, foreground_layer, 0, 0);
+	draw_sprites(bitmap, cliprect, 0);
+	draw_sprites(bitmap, cliprect, 3);
+	tilemap_draw(bitmap, cliprect, text_layer, 0, 0);
 }
 
-
 UINT16 legionna_layer_disable;
-static UINT16 *legionna_dma_palette;
+static UINT16* legionna_dma_palette;
 
-WRITE16_HANDLER( legionna_dma_video_w )
+WRITE16_HANDLER(legionna_dma_video_w)
 {
 	if (offset < 0x400)
 		legionna_background_w(offset, data, mem_mask);
@@ -254,7 +243,7 @@ WRITE16_HANDLER( legionna_dma_video_w )
 		legionna_text_w(offset - 0xc00, data, mem_mask);
 }
 
-WRITE16_HANDLER( legionna_dma_palette_w )
+WRITE16_HANDLER(legionna_dma_palette_w)
 {
 	int val, r, g, b;
 	COMBINE_DATA(&legionna_dma_palette[offset]);
@@ -291,10 +280,10 @@ static int cop_video_start(void (*mid_tile_info)(int))
 	memset(legionna_textram, 0, 0x1000);
 	memset(legionna_dma_palette, 0, 0x1000);
 	gfx_bank = 0;
-	background_layer = tilemap_create(get_back_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16,16,32,32);
-	foreground_layer = tilemap_create(cop_get_fore_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16,16,32,32);
-	midground_layer = tilemap_create(mid_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16,16,32,32);
-	text_layer = tilemap_create(get_text_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,8,64,32);
+	background_layer = tilemap_create(get_back_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+	foreground_layer = tilemap_create(cop_get_fore_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+	midground_layer = tilemap_create(mid_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 32);
+	text_layer = tilemap_create(get_text_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	if (!background_layer || !foreground_layer || !midground_layer || !text_layer)
 		return 1;
 	tilemap_set_transparent_pen(background_layer, 15);
@@ -304,12 +293,12 @@ static int cop_video_start(void (*mid_tile_info)(int))
 	return 0;
 }
 
-VIDEO_START( legioncop )
+VIDEO_START(legioncop)
 {
 	return cop_video_start(cop_get_mid_tile_info);
 }
 
-VIDEO_START( heatbrl )
+VIDEO_START(heatbrl)
 {
 	return cop_video_start(get_mid_tile_info);
 }
@@ -319,20 +308,19 @@ VIDEO_START( heatbrl )
 #define COP_GODZILLA 2
 #define COP_HEATBRL 3
 
-static void cop_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int variant)
+static void cop_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int variant)
 {
 	static const UINT32 legionna_mask[4] = { 0, 0xfff0, 0xfffc, 0xfffe };
 	static const UINT32 grainbow_mask[4] = { 0xfff0, 0xfffc, 0xfffe, 0 };
 	/* Godzilla and Heated Barrel, priority 3 is never shown */
 	static const UINT32 godzilla_mask[4] = { 0xfff0, 0xfffc, 0xfffe, 0xffff };
 	int offs;
-	for (offs = 0; offs < spriteram_size/2; offs += 4)
-	{
+	for (offs = 0; offs < spriteram_size / 2; offs += 4) {
 		int attr = spriteram16[offs];
-		int code = spriteram16[offs+1] & 0x3fff;
-		int pri = spriteram16[offs+1] >> 14;
-		int x = spriteram16[offs+2] & 0x1ff;
-		int y = spriteram16[offs+3] & 0x1ff;
+		int code = spriteram16[offs + 1] & 0x3fff;
+		int pri = spriteram16[offs + 1] >> 14;
+		int x = spriteram16[offs + 2] & 0x1ff;
+		int y = spriteram16[offs + 3] & 0x1ff;
 		int fx = (attr >> 14) & 1, fy = (attr >> 13) & 1;
 		int dx = ((attr >> 10) & 7) + 1, dy = ((attr >> 7) & 7) + 1;
 		int ax, ay;
@@ -349,7 +337,7 @@ static void cop_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int
 			/* the sprite ROMs exceed 0x4000 tiles, the extra code bits are in attribute bit 6 and Y bit 15 */
 			if (attr & 0x0040)
 				code |= 0x4000;
-			if (spriteram16[offs+3] & 0x8000)
+			if (spriteram16[offs + 3] & 0x8000)
 				code |= 0x8000;
 			mask = godzilla_mask[pri];
 		} else if (variant == COP_HEATBRL) {
@@ -360,12 +348,12 @@ static void cop_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int
 		for (ax = 0; ax < dx; ax++)
 			for (ay = 0; ay < dy; ay++)
 				pdrawgfx(bitmap, Machine->gfx[3], code++, attr & 63, fx, fy,
-					x + 16 * (fx ? dx-ax-1 : ax), y + 16 * (fy ? dy-ay-1 : ay),
+					x + 16 * (fx ? dx - ax - 1 : ax), y + 16 * (fy ? dy - ay - 1 : ay),
 					cliprect, TRANSPARENCY_PEN, 15, mask);
 	}
 }
 
-static void cop_video_update(mame_bitmap *bitmap, const rectangle *cliprect, int variant)
+static void cop_video_update(mame_bitmap* bitmap, const rectangle* cliprect, int variant)
 {
 	tilemap_set_scrollx(background_layer, 0, legionna_scrollram16[0]);
 	tilemap_set_scrolly(background_layer, 0, legionna_scrollram16[1]);
@@ -395,22 +383,23 @@ static void cop_video_update(mame_bitmap *bitmap, const rectangle *cliprect, int
 	if (!(legionna_layer_disable & 16)) cop_draw_sprites(bitmap, cliprect, variant);
 }
 
-VIDEO_UPDATE( legioncop )
+VIDEO_UPDATE(legioncop)
 {
 	cop_video_update(bitmap, cliprect, COP_LEGIONNA);
 }
 
-VIDEO_UPDATE( grainbow )
+VIDEO_UPDATE(grainbow)
 {
 	cop_video_update(bitmap, cliprect, COP_GRAINBOW);
 }
 
-VIDEO_UPDATE( godzilla )
+VIDEO_UPDATE(godzilla)
 {
 	cop_video_update(bitmap, cliprect, COP_GODZILLA);
 }
 
-VIDEO_UPDATE( heatbrl )
+VIDEO_UPDATE(heatbrl)
 {
 	cop_video_update(bitmap, cliprect, COP_HEATBRL);
 }
+

@@ -92,21 +92,18 @@
 #include "vidhrdw/res_net.h"
 
 /* vidhrdw/segac2.c */
-extern void update_system18_vdp( mame_bitmap *bitmap, const rectangle *cliprect );
+extern void update_system18_vdp(mame_bitmap* bitmap, const rectangle* cliprect);
 extern void start_system18_vdp(void);
-extern READ16_HANDLER( segac2_vdp_r );
-extern WRITE16_HANDLER( segac2_vdp_w );
+extern READ16_HANDLER(segac2_vdp_r);
+extern WRITE16_HANDLER(segac2_vdp_w);
 UINT16 sys18_ddcrew_bankregs[0x20];
 
-
-
-
 /* callback to poll video registers */
-void (* sys16_update_proc)( void );
+void (*sys16_update_proc)(void);
 
-UINT16 *sys16_tileram;
-UINT16 *sys16_textram;
-UINT16 *sys16_spriteram;
+UINT16* sys16_tileram;
+UINT16* sys16_textram;
+UINT16* sys16_spriteram;
 
 static int num_sprites;
 
@@ -117,8 +114,8 @@ int sys16_MaxShadowColors;
 
 /* video driver constants (potentially different for each game) */
 int sys16_gr_bitmap_width;
-int (*sys16_spritesystem)( struct sys16_sprite_attributes *sprite, const UINT16 *source, int bJustGetColor );
-int *sys16_obj_bank;
+int (*sys16_spritesystem)(struct sys16_sprite_attributes* sprite, const UINT16* source, int bJustGetColor);
+int* sys16_obj_bank;
 int sys16_sprxoffset;
 int sys16_bgxoffset;
 int sys16_fgxoffset;
@@ -153,30 +150,32 @@ int sys16_fg2_page[4];
 
 int sys18_bg2_active;
 int sys18_fg2_active;
-UINT16 *sys18_splittab_bg_x;
-UINT16 *sys18_splittab_bg_y;
-UINT16 *sys18_splittab_fg_x;
-UINT16 *sys18_splittab_fg_y;
+UINT16* sys18_splittab_bg_x;
+UINT16* sys18_splittab_bg_y;
+UINT16* sys18_splittab_fg_x;
+UINT16* sys18_splittab_fg_y;
 
-UINT16 *sys16_gr_ver;
-UINT16 *sys16_gr_hor;
-UINT16 *sys16_gr_pal;
-UINT16 *sys16_gr_flip;
+UINT16* sys16_gr_ver;
+UINT16* sys16_gr_hor;
+UINT16* sys16_gr_pal;
+UINT16* sys16_gr_flip;
 int sys16_gr_palette;
 int sys16_gr_palette_default;
 unsigned char sys16_gr_colorflip[2][4];
-UINT16 *sys16_gr_second_road;
+UINT16* sys16_gr_second_road;
 
-static tilemap *background, *foreground, *text_layer;
-static tilemap *background2, *foreground2;
-static int old_bg_page[4],old_fg_page[4], old_tile_bank1, old_tile_bank0;
-static int old_bg2_page[4],old_fg2_page[4];
+static tilemap* background, * foreground, * text_layer;
+static tilemap* background2, * foreground2;
+static int old_bg_page[4], old_fg_page[4], old_tile_bank1, old_tile_bank0;
+static int old_bg2_page[4], old_fg2_page[4];
 
-READ16_HANDLER( sys16_textram_r ){
+READ16_HANDLER(sys16_textram_r)
+{
 	return sys16_textram[offset];
 }
 
-READ16_HANDLER( sys16_tileram_r ){
+READ16_HANDLER(sys16_tileram_r)
+{
 	return sys16_tileram[offset];
 }
 
@@ -192,152 +191,143 @@ READ16_HANDLER( sys16_tileram_r ){
  */
 
 static void draw_sprite(
-	mame_bitmap *bitmap,
-	const rectangle *cliprect,
-	const unsigned char *addr, int pitch,
-	const pen_t *paldata,
+	mame_bitmap* bitmap,
+	const rectangle* cliprect,
+	const unsigned char* addr, int pitch,
+	const pen_t* paldata,
 	int x0, int y0, int screen_width, int screen_height,
 	int width, int height,
 	int flipx, int flipy,
 	int priority,
 	int shadow,
-	int shadow_pen, int eos )
+	int shadow_pen, int eos)
 {
-	const pen_t *shadow_base = Machine->gfx[0]->colortable + (Machine->drv->total_colors/2);
-	const UINT8 *source;
-	int full_shadow=shadow&SYS16_SPR_SHADOW;
-	int partial_shadow=shadow&SYS16_SPR_PARTIAL_SHADOW;
-	int shadow_mask=(Machine->drv->total_colors/2)-1;
+	const pen_t* shadow_base = Machine->gfx[0]->colortable + (Machine->drv->total_colors / 2);
+	const UINT8* source;
+	int full_shadow = shadow & SYS16_SPR_SHADOW;
+	int partial_shadow = shadow & SYS16_SPR_PARTIAL_SHADOW;
+	int shadow_mask = (Machine->drv->total_colors / 2) - 1;
 	int sx, x, xcount;
 	int sy, y, ycount = 0;
-	int dx,dy;
-	UINT16 *dest;
-	UINT8 *pri;
+	int dx, dy;
+	UINT16* dest;
+	UINT8* pri;
 	unsigned pen, data;
 
-	priority = 1<<priority;
+	priority = 1 << priority;
 
-	if( flipy ){
+	if (flipy) {
 		dy = -1;
-		y0 += screen_height-1;
-	}
-	else {
+		y0 += screen_height - 1;
+	} else {
 		dy = 1;
 	}
 
-	if( flipx ){
+	if (flipx) {
 		dx = -1;
-		x0 += screen_width-1;
-	}
-	else {
+		x0 += screen_width - 1;
+	} else {
 		dx = 1;
 	}
 
-	if (!eos)
-	{
+	if (!eos) {
 		sy = y0;
-		for( y=height; y; y-- ){
+		for ( y = height; y; y-- ) {
 			ycount += screen_height;
-			while( ycount>=height ){
-				if( sy>=cliprect->min_y && sy<=cliprect->max_y ){
+			while (ycount >= height) {
+				if (sy >= cliprect->min_y && sy <= cliprect->max_y) {
 					source = addr;
-					dest = (UINT16 *)bitmap->line[sy];
+					dest = (UINT16*)bitmap->line[sy];
 					pri = priority_bitmap->line[sy];
 					sx = x0;
 					xcount = 0;
-					for( x=width; x; x-=2 ){
+					for ( x = width; x; x -= 2 ) {
 						data = (unsigned)*source++; /* next 2 pixels */
-						pen = data>>4;
+						pen = data >> 4;
 						xcount += screen_width;
-						while( xcount>=width )
-						{
-							if( pen && pen!=0xf && sx>=cliprect->min_x && sx<=cliprect->max_x ){
-								if(!(pri[sx]&priority)){
+						while (xcount >= width) {
+							if (pen && pen != 0xf && sx >= cliprect->min_x && sx <= cliprect->max_x) {
+								if (!(pri[sx] & priority)) {
 									if (full_shadow)
-										dest[sx] = shadow_base[dest[sx]&shadow_mask];
-									else if (partial_shadow && pen==shadow_pen)
-										dest[sx] = shadow_base[dest[sx]&shadow_mask];
+										dest[sx] = shadow_base[dest[sx] & shadow_mask];
+									else if (partial_shadow && pen == shadow_pen)
+										dest[sx] = shadow_base[dest[sx] & shadow_mask];
 									else
 										dest[sx] = paldata[pen];
 								}
 							}
 							xcount -= width;
-							sx+=dx;
+							sx += dx;
 						}
-						pen = data&0xf;
+						pen = data & 0xf;
 						xcount += screen_width;
-						while( xcount>=width )
-						{
-							if( pen && pen!=0xf && sx>=cliprect->min_x && sx<=cliprect->max_x ){
-								if(!(pri[sx]&priority)){
+						while (xcount >= width) {
+							if (pen && pen != 0xf && sx >= cliprect->min_x && sx <= cliprect->max_x) {
+								if (!(pri[sx] & priority)) {
 									if (full_shadow)
-										dest[sx] = shadow_base[dest[sx]&shadow_mask];
-									else if (partial_shadow && pen==shadow_pen)
-										dest[sx] = shadow_base[dest[sx]&shadow_mask];
+										dest[sx] = shadow_base[dest[sx] & shadow_mask];
+									else if (partial_shadow && pen == shadow_pen)
+										dest[sx] = shadow_base[dest[sx] & shadow_mask];
 									else
 										dest[sx] = paldata[pen];
 								}
 							}
 							xcount -= width;
-							sx+=dx;
+							sx += dx;
 						}
 					}
 				}
 				ycount -= height;
-				sy+=dy;
+				sy += dy;
 			}
 			addr += pitch;
 		}
-	}
-	else
-	{
+	} else {
 		sy = y0;
-		for( y=height; y; y-- ){
+		for ( y = height; y; y-- ) {
 			ycount += screen_height;
-			while( ycount>=height ){
-				if( sy>=cliprect->min_y && sy<=cliprect->max_y ){
+			while (ycount >= height) {
+				if (sy >= cliprect->min_y && sy <= cliprect->max_y) {
 					source = addr;
-					dest = (UINT16 *)bitmap->line[sy];
+					dest = (UINT16*)bitmap->line[sy];
 					pri = priority_bitmap->line[sy];
 					sx = x0;
 					xcount = 0;
-					for( x=width; x; x-=2 ){
+					for ( x = width; x; x -= 2 ) {
 						data = (unsigned)*source++; /* next 2 pixels */
-						pen = data>>4;
-						if (pen==0xf) break;
+						pen = data >> 4;
+						if (pen == 0xf) break;
 						xcount += screen_width;
-						while( xcount>=width )
-						{
-							if( pen && pen!=0xf && sx>=cliprect->min_x && sx<=cliprect->max_x )
-								if(!(pri[sx]&priority)) dest[sx] = paldata[pen];
+						while (xcount >= width) {
+							if (pen && pen != 0xf && sx >= cliprect->min_x && sx <= cliprect->max_x)
+								if (!(pri[sx] & priority)) dest[sx] = paldata[pen];
 							xcount -= width;
-							sx+=dx;
+							sx += dx;
 						}
-						pen = data&0xf;
+						pen = data & 0xf;
 						xcount += screen_width;
-						while( xcount>=width )
-						{
-							if( pen && pen!=0xf && sx>=cliprect->min_x && sx<=cliprect->max_x )
-								if(!(pri[sx]&priority)) dest[sx] = paldata[pen];
+						while (xcount >= width) {
+							if (pen && pen != 0xf && sx >= cliprect->min_x && sx <= cliprect->max_x)
+								if (!(pri[sx] & priority)) dest[sx] = paldata[pen];
 							xcount -= width;
-							sx+=dx;
+							sx += dx;
 						}
 					}
 				}
 				ycount -= height;
-				sy+=dy;
+				sy += dy;
 			}
 			addr += pitch;
 		}
 	}
 }
 
-static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int b3d )
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int b3d)
 {
-	const pen_t *base_pal = Machine->gfx[0]->colortable;
-	const unsigned char *base_gfx = memory_region(REGION_GFX2);
+	const pen_t* base_pal = Machine->gfx[0]->colortable;
+	const unsigned char* base_gfx = memory_region(REGION_GFX2);
 	const int gfx_rom_size = memory_region_length(REGION_GFX2);
-	const UINT16 *source = sys16_spriteram;
+	const UINT16* source = sys16_spriteram;
 	struct sys16_sprite_attributes sprite;
 	int xpos, ypos, screen_width, width, logical_height, pitch, flipy, flipx;
 	int i, mod_h, mod_x, eos;
@@ -345,14 +335,12 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int b3
 
 	memset(&sprite, 0x00, sizeof(sprite));
 
-	for(i=0; i<num_sprites; i++)
-	{
+	for (i = 0; i < num_sprites; i++) {
 		sprite.flags = 0;
 		if (sys16_spritesystem(&sprite, source, 0)) return; /* end-of-spritelist */
 		source += 8;
 
-		if( sprite.flags & SYS16_SPR_VISIBLE )
-		{
+		if (sprite.flags & SYS16_SPR_VISIBLE) {
 			xpos = sprite.x;
 			flipx = sprite.flags & SYS16_SPR_FLIPX;
 			ypos = sprite.y;
@@ -364,46 +352,52 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int b3
 			width <<= 2;
 			eos = 0;
 
-			if( b3d ) /* outrun/aburner */
-			{
+			if (b3d) { /* outrun/aburner */
 				if (b3d == 2) eos = 1;
 				if (xpos < 0 && flipx) continue;
 				if (ypos >= 240) ypos -= 256;
 				sprite.screen_height++;
-				logical_height = (sprite.screen_height<<4)*sprite.zoomy/0x2000;
-				screen_width = width*0x200/sprite.zoomx;
+				logical_height = (sprite.screen_height << 4) * sprite.zoomy / 0x2000;
+				screen_width = width * 0x200 / sprite.zoomx;
 
-				if (flipx && flipy) { mod_h = -logical_height;   mod_x = 4; }
-				else if     (flipx) { mod_h = -1; xpos++;        mod_x = 4; }
-				else if     (flipy) { mod_h = -logical_height;   mod_x = 0; }
-				else                { mod_h = 0;                 mod_x = 0; }
+				if (flipx && flipy) {
+					mod_h = -logical_height; mod_x = 4;
+				} else if (flipx) {
+					mod_h = -1; xpos++; mod_x = 4;
+				} else if (flipy) {
+					mod_h = -logical_height; mod_x = 0;
+				} else {
+					mod_h = 0; mod_x = 0;
+				}
 
-				if( sprite.flags & SYS16_SPR_DRAW_TO_TOP )
-				{
+				if (sprite.flags & SYS16_SPR_DRAW_TO_TOP) {
 					ypos -= sprite.screen_height;
 					flipy = !flipy;
 				}
 
-				if( sprite.flags & SYS16_SPR_DRAW_TO_LEFT )
-				{
+				if (sprite.flags & SYS16_SPR_DRAW_TO_LEFT) {
 					xpos -= screen_width;
 					flipx = !flipx;
 				}
-			}
-			else
-			{
-				if (!width) { width = 512; eos = 1; } /* used by fantasy zone for laser */
+			} else {
+				if (!width) {
+					width = 512; eos = 1;
+				} /* used by fantasy zone for laser */
 				screen_width = width;
 				logical_height = sprite.screen_height;
 
-				if (sprite.zoomy) logical_height = logical_height*(0x400 + sprite.zoomy)/0x400 - 1;
-				if (sprite.zoomx) screen_width = screen_width*(0x800 - sprite.zoomx)/0x800 + 2;
+				if (sprite.zoomy) logical_height = logical_height * (0x400 + sprite.zoomy) / 0x400 - 1;
+				if (sprite.zoomx) screen_width = screen_width * (0x800 - sprite.zoomx) / 0x800 + 2;
 
-
-				if (flipx && flipy) { mod_h = -logical_height-1; mod_x = 2; }
-				else if     (flipx) { mod_h = 0;                 mod_x = 2; }
-				else if     (flipy) { mod_h = -logical_height;   mod_x = 0; }
-				else                { mod_h = 1;                 mod_x = 0; }
+				if (flipx && flipy) {
+					mod_h = -logical_height - 1; mod_x = 2;
+				} else if (flipx) {
+					mod_h = 0; mod_x = 2;
+				} else if (flipy) {
+					mod_h = -logical_height; mod_x = 0;
+				} else {
+					mod_h = 1; mod_x = 0;
+				}
 			}
 
 			gfx = sprite.gfx + pitch * mod_h + mod_x;
@@ -412,9 +406,9 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int b3
 			gfx &= 0x1fffff; /* temp kludge to stop line of fire crashing */
 
 			draw_sprite(
-				bitmap,cliprect,
+				bitmap, cliprect,
 				base_gfx + gfx, pitch,
-				base_pal + (sprite.color<<4),
+				base_pal + (sprite.color << 4),
 				xpos, ypos, screen_width, sprite.screen_height,
 				width, logical_height,
 				flipx, flipy,
@@ -425,21 +419,22 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int b3
 	}
 }
 
-UINT32 sys16_bg_map( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows ){
+UINT32 sys16_bg_map(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
+{
 	int page = 0;
-	if( row<32 ){ /* top */
-		if( col<64 ) page = 0; else page = 1;
+	if (row < 32) { /* top */
+		if (col < 64) page = 0; else page = 1;
+	} else { /* bottom */
+		if (col < 64) page = 2; else page = 3;
 	}
-	else { /* bottom */
-		if( col<64 ) page = 2; else page = 3;
-	}
-	row = row%32;
-	col = col%64;
-	return page*64*32+row*64+col;
+	row = row % 32;
+	col = col % 64;
+	return page * 64 * 32 + row * 64 + col;
 }
 
-UINT32 sys16_text_map( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows ){
-	return row*64+col+(64-40);
+UINT32 sys16_text_map(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
+{
+	return row * 64 + col + (64 - 40);
 }
 
 /*
@@ -459,19 +454,18 @@ UINT32 sys16_text_map( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows 
  * color RAM entry (Space Harrier, System 16B and most later boards).
  */
 
-static const int resistances_normal[6] = {3900, 2000, 1000, 1000/2, 1000/4, 0};
-static const int resistances_sh[6] = {3900, 2000, 1000, 1000/2, 1000/4, 470};
+static const int resistances_normal[6] = { 3900, 2000, 1000, 1000 / 2, 1000 / 4, 0 };
+static const int resistances_sh[6] = { 3900, 2000, 1000, 1000 / 2, 1000 / 4, 470 };
 static double weights[2][3][6];
 
-WRITE16_HANDLER( sys16_paletteram_w )
+WRITE16_HANDLER(sys16_paletteram_w)
 {
 	UINT16 oldword = paletteram16[offset];
 	UINT16 newword;
-	COMBINE_DATA( &paletteram16[offset] );
+	COMBINE_DATA(&paletteram16[offset]);
 	newword = paletteram16[offset];
 
-	if( oldword!=newword )
-	{
+	if (oldword != newword) {
 		/* we can do this, because we initialize palette RAM to all black in vh_start */
 		/* byte 0    byte 1 */
 		/* sBGR BBBB GGGG RRRR */
@@ -479,18 +473,18 @@ WRITE16_HANDLER( sys16_paletteram_w )
 
 		int r, g, b, rs, gs, bs, rh, gh, bh;
 		int r0 = (newword >> 12) & 1;
-		int r1 = (newword >>  0) & 1;
-		int r2 = (newword >>  1) & 1;
-		int r3 = (newword >>  2) & 1;
-		int r4 = (newword >>  3) & 1;
+		int r1 = (newword >> 0) & 1;
+		int r2 = (newword >> 1) & 1;
+		int r3 = (newword >> 2) & 1;
+		int r4 = (newword >> 3) & 1;
 		int g0 = (newword >> 13) & 1;
-		int g1 = (newword >>  4) & 1;
-		int g2 = (newword >>  5) & 1;
-		int g3 = (newword >>  6) & 1;
-		int g4 = (newword >>  7) & 1;
+		int g1 = (newword >> 4) & 1;
+		int g2 = (newword >> 5) & 1;
+		int g3 = (newword >> 6) & 1;
+		int g4 = (newword >> 7) & 1;
 		int b0 = (newword >> 14) & 1;
-		int b1 = (newword >>  8) & 1;
-		int b2 = (newword >>  9) & 1;
+		int b1 = (newword >> 8) & 1;
+		int b2 = (newword >> 9) & 1;
 		int b3 = (newword >> 10) & 1;
 		int b4 = (newword >> 11) & 1;
 
@@ -509,59 +503,58 @@ WRITE16_HANDLER( sys16_paletteram_w )
 		gh = combine_6_weights(weights[1][1], g0, g1, g2, g3, g4, 1);
 		bh = combine_6_weights(weights[1][2], b0, b1, b2, b3, b4, 1);
 
-		palette_set_color( offset, r, g, b );
+		palette_set_color(offset, r, g, b);
 
-		palette_set_color( offset+Machine->drv->total_colors/2,rs,gs,bs);
+		palette_set_color(offset + Machine->drv->total_colors / 2, rs, gs, bs);
 	}
 }
 
-
-static void update_page( void ){
+static void update_page(void)
+{
 	int all_dirty = 0;
-	int i,offset;
-	if( old_tile_bank1 != sys16_tile_bank1 ){
+	int i, offset;
+	if (old_tile_bank1 != sys16_tile_bank1) {
 		all_dirty = 1;
 		old_tile_bank1 = sys16_tile_bank1;
 	}
-	if( old_tile_bank0 != sys16_tile_bank0 ){
+	if (old_tile_bank0 != sys16_tile_bank0) {
 		all_dirty = 1;
 		old_tile_bank0 = sys16_tile_bank0;
-		tilemap_mark_all_tiles_dirty( text_layer );
+		tilemap_mark_all_tiles_dirty(text_layer);
 	}
-	if( all_dirty ){
-		tilemap_mark_all_tiles_dirty( background );
-		tilemap_mark_all_tiles_dirty( foreground );
-		if( sys16_18_mode ){
-			tilemap_mark_all_tiles_dirty( background2 );
-			tilemap_mark_all_tiles_dirty( foreground2 );
+	if (all_dirty) {
+		tilemap_mark_all_tiles_dirty(background);
+		tilemap_mark_all_tiles_dirty(foreground);
+		if (sys16_18_mode) {
+			tilemap_mark_all_tiles_dirty(background2);
+			tilemap_mark_all_tiles_dirty(foreground2);
 		}
-	}
-	else {
-		for(i=0;i<4;i++){
-			int page0 = 64*32*i;
-			if( old_bg_page[i]!=sys16_bg_page[i] ){
+	} else {
+		for (i = 0; i < 4; i++) {
+			int page0 = 64 * 32 * i;
+			if (old_bg_page[i] != sys16_bg_page[i]) {
 				old_bg_page[i] = sys16_bg_page[i];
-				for( offset = page0; offset<page0+64*32; offset++ ){
-					tilemap_mark_tile_dirty( background, offset );
+				for ( offset = page0; offset < page0 + 64 * 32; offset++ ) {
+					tilemap_mark_tile_dirty(background, offset);
 				}
 			}
-			if( old_fg_page[i]!=sys16_fg_page[i] ){
+			if (old_fg_page[i] != sys16_fg_page[i]) {
 				old_fg_page[i] = sys16_fg_page[i];
-				for( offset = page0; offset<page0+64*32; offset++ ){
-					tilemap_mark_tile_dirty( foreground, offset );
+				for ( offset = page0; offset < page0 + 64 * 32; offset++ ) {
+					tilemap_mark_tile_dirty(foreground, offset);
 				}
 			}
-			if( sys16_18_mode ){
-				if( old_bg2_page[i]!=sys16_bg2_page[i] ){
+			if (sys16_18_mode) {
+				if (old_bg2_page[i] != sys16_bg2_page[i]) {
 					old_bg2_page[i] = sys16_bg2_page[i];
-					for( offset = page0; offset<page0+64*32; offset++ ){
-						tilemap_mark_tile_dirty( background2, offset );
+					for ( offset = page0; offset < page0 + 64 * 32; offset++ ) {
+						tilemap_mark_tile_dirty(background2, offset);
 					}
 				}
-				if( old_fg2_page[i]!=sys16_fg2_page[i] ){
+				if (old_fg2_page[i] != sys16_fg2_page[i]) {
 					old_fg2_page[i] = sys16_fg2_page[i];
-					for( offset = page0; offset<page0+64*32; offset++ ){
-						tilemap_mark_tile_dirty( foreground2, offset );
+					for ( offset = page0; offset < page0 + 64 * 32; offset++ ) {
+						tilemap_mark_tile_dirty(foreground2, offset);
 					}
 				}
 			}
@@ -569,159 +562,166 @@ static void update_page( void ){
 	}
 }
 
-static void get_bg_tile_info( int offset ){
-	const UINT16 *source = 64*32*sys16_bg_page[offset/(64*32)] + sys16_tileram;
-	int data = source[offset%(64*32)];
-	int tile_number = (data&0xfff) + 0x1000*((data&sys16_tilebank_switch)?sys16_tile_bank1:sys16_tile_bank0);
+static void get_bg_tile_info(int offset)
+{
+	const UINT16* source = 64 * 32 * sys16_bg_page[offset / (64 * 32)] + sys16_tileram;
+	int data = source[offset % (64 * 32)];
+	int tile_number = (data & 0xfff) + 0x1000 * ((data & sys16_tilebank_switch) ? sys16_tile_bank1 : sys16_tile_bank0);
 
 	{
 		SET_TILE_INFO(
-				0,
-				tile_number,
-				(data>>sys16_tile_color_shift)&0x7f,
-				0);
+			0,
+			tile_number,
+			(data >> sys16_tile_color_shift) & 0x7f,
+			0);
 	}
 
-	switch(sys16_bg_priority_mode) {
-	case 1: /* Alien Syndrome */
-		tile_info.priority = (data&0x8000)?1:0;
+	switch (sys16_bg_priority_mode) {
+	case 1 : /* Alien Syndrome */
+		tile_info.priority = (data & 0x8000) ? 1 : 0;
 		break;
-	case 2: /* Body Slam / wrestwar */
-		tile_info.priority = ((data&0xff00) >= sys16_bg_priority_value)?1:0;
+	case 2 : /* Body Slam / wrestwar */
+		tile_info.priority = ((data & 0xff00) >= sys16_bg_priority_value) ? 1 : 0;
 		break;
-	case 3: /* sys18 games */
-		if( data&0x8000 ){
+	case 3 : /* sys18 games */
+		if (data & 0x8000) {
 			tile_info.priority = 2;
-		}
-		else {
-			tile_info.priority = ((data&0xff00) >= sys16_bg_priority_value)?1:0;
-		}
-		break;
-	}
-}
-
-static void get_fg_tile_info( int offset ){
-	const UINT16 *source = 64*32*sys16_fg_page[offset/(64*32)] + sys16_tileram;
-	int data = source[offset%(64*32)];
-	int tile_number = (data&0xfff) + 0x1000*((data&sys16_tilebank_switch)?sys16_tile_bank1:sys16_tile_bank0);
-
-	{
-		SET_TILE_INFO(
-				0,
-				tile_number,
-				(data>>sys16_tile_color_shift)&0x7f,
-				0);
-	}
-	switch(sys16_fg_priority_mode){
-	case 1: /* alien syndrome */
-		tile_info.priority = (data&0x8000)?1:0;
-		break;
-
-	case 3:
-		tile_info.priority = ((data&0xff00) >= sys16_fg_priority_value)?1:0;
-		break;
-
-	default:
-		if( sys16_fg_priority_mode>=0 ){
-			tile_info.priority = (data&0x8000)?1:0;
+		} else {
+			tile_info.priority = ((data & 0xff00) >= sys16_bg_priority_value) ? 1 : 0;
 		}
 		break;
 	}
 }
 
-static void get_bg2_tile_info( int offset ){
-	const UINT16 *source = 64*32*sys16_bg2_page[offset/(64*32)] + sys16_tileram;
-	int data = source[offset%(64*32)];
-	int tile_number = (data&0xfff) + 0x1000*((data&0x1000)?sys16_tile_bank1:sys16_tile_bank0);
+static void get_fg_tile_info(int offset)
+{
+	const UINT16* source = 64 * 32 * sys16_fg_page[offset / (64 * 32)] + sys16_tileram;
+	int data = source[offset % (64 * 32)];
+	int tile_number = (data & 0xfff) + 0x1000 * ((data & sys16_tilebank_switch) ? sys16_tile_bank1 : sys16_tile_bank0);
 
 	{
 		SET_TILE_INFO(
-				0,
-				tile_number,
-				(data>>5)&0x7f,
-				0);
+			0,
+			tile_number,
+			(data >> sys16_tile_color_shift) & 0x7f,
+			0);
+	}
+	switch (sys16_fg_priority_mode) {
+	case 1 : /* alien syndrome */
+		tile_info.priority = (data & 0x8000) ? 1 : 0;
+		break;
+
+	case 3 :
+		tile_info.priority = ((data & 0xff00) >= sys16_fg_priority_value) ? 1 : 0;
+		break;
+
+	default :
+		if (sys16_fg_priority_mode >= 0) {
+			tile_info.priority = (data & 0x8000) ? 1 : 0;
+		}
+		break;
+	}
+}
+
+static void get_bg2_tile_info(int offset)
+{
+	const UINT16* source = 64 * 32 * sys16_bg2_page[offset / (64 * 32)] + sys16_tileram;
+	int data = source[offset % (64 * 32)];
+	int tile_number = (data & 0xfff) + 0x1000 * ((data & 0x1000) ? sys16_tile_bank1 : sys16_tile_bank0);
+
+	{
+		SET_TILE_INFO(
+			0,
+			tile_number,
+			(data >> 5) & 0x7f,
+			0);
 	}
 	tile_info.priority = 0;
 }
 
-static void get_fg2_tile_info( int offset ){
-	const UINT16 *source = 64*32*sys16_fg2_page[offset/(64*32)] + sys16_tileram;
-	int data = source[offset%(64*32)];
-	int tile_number = (data&0xfff) + 0x1000*((data&0x1000)?sys16_tile_bank1:sys16_tile_bank0);
+static void get_fg2_tile_info(int offset)
+{
+	const UINT16* source = 64 * 32 * sys16_fg2_page[offset / (64 * 32)] + sys16_tileram;
+	int data = source[offset % (64 * 32)];
+	int tile_number = (data & 0xfff) + 0x1000 * ((data & 0x1000) ? sys16_tile_bank1 : sys16_tile_bank0);
 
 	{
 		SET_TILE_INFO(
-				0,
-				tile_number,
-				(data>>5)&0x7f,
-				0);
+			0,
+			tile_number,
+			(data >> 5) & 0x7f,
+			0);
 	}
-	if((data&0xff00) >= sys16_fg_priority_value) tile_info.priority = 1;
+	if ((data & 0xff00) >= sys16_fg_priority_value) tile_info.priority = 1;
 	else tile_info.priority = 0;
 }
 
-WRITE16_HANDLER( sys16_tileram_w ){
+WRITE16_HANDLER(sys16_tileram_w)
+{
 	UINT16 oldword = sys16_tileram[offset];
-	COMBINE_DATA( &sys16_tileram[offset] );
-	if( oldword != sys16_tileram[offset] ){
-		int page = offset/(64*32);
-		offset = offset%(64*32);
+	COMBINE_DATA(&sys16_tileram[offset]);
+	if (oldword != sys16_tileram[offset]) {
+		int page = offset / (64 * 32);
+		offset = offset % (64 * 32);
 
-		if( sys16_bg_page[0]==page ) tilemap_mark_tile_dirty( background, offset+64*32*0 );
-		if( sys16_bg_page[1]==page ) tilemap_mark_tile_dirty( background, offset+64*32*1 );
-		if( sys16_bg_page[2]==page ) tilemap_mark_tile_dirty( background, offset+64*32*2 );
-		if( sys16_bg_page[3]==page ) tilemap_mark_tile_dirty( background, offset+64*32*3 );
+		if (sys16_bg_page[0] == page) tilemap_mark_tile_dirty(background, offset + 64 * 32 * 0);
+		if (sys16_bg_page[1] == page) tilemap_mark_tile_dirty(background, offset + 64 * 32 * 1);
+		if (sys16_bg_page[2] == page) tilemap_mark_tile_dirty(background, offset + 64 * 32 * 2);
+		if (sys16_bg_page[3] == page) tilemap_mark_tile_dirty(background, offset + 64 * 32 * 3);
 
-		if( sys16_fg_page[0]==page ) tilemap_mark_tile_dirty( foreground, offset+64*32*0 );
-		if( sys16_fg_page[1]==page ) tilemap_mark_tile_dirty( foreground, offset+64*32*1 );
-		if( sys16_fg_page[2]==page ) tilemap_mark_tile_dirty( foreground, offset+64*32*2 );
-		if( sys16_fg_page[3]==page ) tilemap_mark_tile_dirty( foreground, offset+64*32*3 );
+		if (sys16_fg_page[0] == page) tilemap_mark_tile_dirty(foreground, offset + 64 * 32 * 0);
+		if (sys16_fg_page[1] == page) tilemap_mark_tile_dirty(foreground, offset + 64 * 32 * 1);
+		if (sys16_fg_page[2] == page) tilemap_mark_tile_dirty(foreground, offset + 64 * 32 * 2);
+		if (sys16_fg_page[3] == page) tilemap_mark_tile_dirty(foreground, offset + 64 * 32 * 3);
 
-		if( sys16_18_mode ){
-			if( sys16_bg2_page[0]==page ) tilemap_mark_tile_dirty( background2, offset+64*32*0 );
-			if( sys16_bg2_page[1]==page ) tilemap_mark_tile_dirty( background2, offset+64*32*1 );
-			if( sys16_bg2_page[2]==page ) tilemap_mark_tile_dirty( background2, offset+64*32*2 );
-			if( sys16_bg2_page[3]==page ) tilemap_mark_tile_dirty( background2, offset+64*32*3 );
+		if (sys16_18_mode) {
+			if (sys16_bg2_page[0] == page) tilemap_mark_tile_dirty(background2, offset + 64 * 32 * 0);
+			if (sys16_bg2_page[1] == page) tilemap_mark_tile_dirty(background2, offset + 64 * 32 * 1);
+			if (sys16_bg2_page[2] == page) tilemap_mark_tile_dirty(background2, offset + 64 * 32 * 2);
+			if (sys16_bg2_page[3] == page) tilemap_mark_tile_dirty(background2, offset + 64 * 32 * 3);
 
-			if( sys16_fg2_page[0]==page ) tilemap_mark_tile_dirty( foreground2, offset+64*32*0 );
-			if( sys16_fg2_page[1]==page ) tilemap_mark_tile_dirty( foreground2, offset+64*32*1 );
-			if( sys16_fg2_page[2]==page ) tilemap_mark_tile_dirty( foreground2, offset+64*32*2 );
-			if( sys16_fg2_page[3]==page ) tilemap_mark_tile_dirty( foreground2, offset+64*32*3 );
+			if (sys16_fg2_page[0] == page) tilemap_mark_tile_dirty(foreground2, offset + 64 * 32 * 0);
+			if (sys16_fg2_page[1] == page) tilemap_mark_tile_dirty(foreground2, offset + 64 * 32 * 1);
+			if (sys16_fg2_page[2] == page) tilemap_mark_tile_dirty(foreground2, offset + 64 * 32 * 2);
+			if (sys16_fg2_page[3] == page) tilemap_mark_tile_dirty(foreground2, offset + 64 * 32 * 3);
 		}
 	}
 }
 
-static void get_text_tile_info( int offset ){
-	const UINT16 *source = sys16_textram;
+static void get_text_tile_info(int offset)
+{
+	const UINT16* source = sys16_textram;
 	int tile_number = source[offset];
 	int pri = tile_number >> 8;
 	{
 		SET_TILE_INFO(
-				0,
-				(tile_number&0xff)  + sys16_tile_bank0 * 0x1000,
-				(tile_number>>8)%8,
-				0);
+			0,
+			(tile_number & 0xff) + sys16_tile_bank0 * 0x1000,
+			(tile_number >> 8) % 8,
+			0);
 	}
-	if(pri>=sys16_textlayer_lo_min && pri<=sys16_textlayer_lo_max)
+	if (pri >= sys16_textlayer_lo_min && pri <= sys16_textlayer_lo_max)
 		tile_info.priority = 1;
-	if(pri>=sys16_textlayer_hi_min && pri<=sys16_textlayer_hi_max)
+	if (pri >= sys16_textlayer_hi_min && pri <= sys16_textlayer_hi_max)
 		tile_info.priority = 0;
 }
 
-WRITE16_HANDLER( sys16_textram_w ){
+WRITE16_HANDLER(sys16_textram_w)
+{
 	int oldword = sys16_textram[offset];
-	COMBINE_DATA( &sys16_textram[offset] );
-	if( oldword!=sys16_textram[offset] ){
-		tilemap_mark_tile_dirty( text_layer, offset );
+	COMBINE_DATA(&sys16_textram[offset]);
+	if (oldword != sys16_textram[offset]) {
+		tilemap_mark_tile_dirty(text_layer, offset);
 	}
 }
 
-VIDEO_START( system16 ){
+VIDEO_START(system16)
+{
 	static int bank_default[16] = {
-		0x0,0x1,0x2,0x3,
-		0x4,0x5,0x6,0x7,
-		0x8,0x9,0xa,0xb,
-		0xc,0xd,0xe,0xf
+		0x0, 0x1, 0x2, 0x3,
+		0x4, 0x5, 0x6, 0x7,
+		0x8, 0x9, 0xa, 0xb,
+		0xc, 0xd, 0xe, 0xf
 	};
 	if (!sys16_obj_bank)
 		sys16_obj_bank = bank_default;
@@ -731,59 +731,59 @@ VIDEO_START( system16 ){
 		6, resistances_normal, weights[0][0], 0, 0,
 		6, resistances_normal, weights[0][1], 0, 0,
 		6, resistances_normal, weights[0][2], 0, 0
-		);
+	);
 
 	/* Shadow/Highlight colors */
 	compute_resistor_weights(0, 255, -1.0,
 		6, resistances_sh, weights[1][0], 0, 0,
 		6, resistances_sh, weights[1][1], 0, 0,
 		6, resistances_sh, weights[1][2], 0, 0
-		);
+	);
 
-	if( !sys16_bg1_trans )
+	if (!sys16_bg1_trans)
 		background = tilemap_create(
 			get_bg_tile_info,
 			sys16_bg_map,
 			TILEMAP_OPAQUE,
-			8,8,
-			64*2,32*2 );
+			8, 8,
+			64 * 2, 32 * 2);
 	else
 		background = tilemap_create(
 			get_bg_tile_info,
 			sys16_bg_map,
 			TILEMAP_TRANSPARENT,
-			8,8,
-			64*2,32*2 );
+			8, 8,
+			64 * 2, 32 * 2);
 
 	foreground = tilemap_create(
 		get_fg_tile_info,
 		sys16_bg_map,
 		TILEMAP_TRANSPARENT,
-		8,8,
-		64*2,32*2 );
+		8, 8,
+		64 * 2, 32 * 2);
 
 	text_layer = tilemap_create(
 		get_text_tile_info,
 		sys16_text_map,
 		TILEMAP_TRANSPARENT,
-		8,8,
-		40,28 );
+		8, 8,
+		40, 28);
 
-	num_sprites = 128*2; /* only 128 for most games; aburner uses 256 */
+	num_sprites = 128 * 2; /* only 128 for most games; aburner uses 256 */
 
-	if(!strcmp(Machine->gamedrv->name, "hangon"))
+	if (!strcmp(Machine->gamedrv->name, "hangon"))
 		num_sprites = 128;
 
-	if( background && foreground && text_layer ){
+	if (background && foreground && text_layer) {
 		/* initialize all entries to black - needed for Golden Axe */
 		int i;
-		for( i=0; i<Machine->drv->total_colors; i++ ){
-			palette_set_color( i, 0,0,0 );
+		for ( i = 0; i < Machine->drv->total_colors; i++ ) {
+			palette_set_color(i, 0, 0, 0);
 		}
 
-		if(sys16_bg1_trans) tilemap_set_transparent_pen( background, 0 );
-		tilemap_set_transparent_pen( foreground, 0 );
-		tilemap_set_transparent_pen( text_layer, 0 );
+		if (sys16_bg1_trans) tilemap_set_transparent_pen(background, 0);
+		tilemap_set_transparent_pen(foreground, 0);
+		tilemap_set_transparent_pen(text_layer, 0);
 
 		sys16_tile_bank0 = 0;
 		sys16_tile_bank1 = 1;
@@ -801,78 +801,74 @@ VIDEO_START( system16 ){
 		if (!sys16_sprxoffset)
 			sys16_sprxoffset = -0xb8;
 		sys16_bgxoffset = 0;
-		sys16_bg_priority_mode=0;
-		sys16_fg_priority_mode=0;
-		sys16_tilebank_switch=0x1000;
-		sys16_tile_color_shift=5;
+		sys16_bg_priority_mode = 0;
+		sys16_fg_priority_mode = 0;
+		sys16_tilebank_switch = 0x1000;
+		sys16_tile_color_shift = 5;
 
 		/* Defaults for sys16 games */
-		sys16_textlayer_lo_min=0;
-		sys16_textlayer_lo_max=0x7f;
-		sys16_textlayer_hi_min=0x80;
-		sys16_textlayer_hi_max=0xff;
+		sys16_textlayer_lo_min = 0;
+		sys16_textlayer_lo_max = 0x7f;
+		sys16_textlayer_hi_min = 0x80;
+		sys16_textlayer_hi_max = 0xff;
 
-		sys16_18_mode=0;
+		sys16_18_mode = 0;
 
 		return 0;
 	}
 	return 1;
 }
 
-VIDEO_START( system18old ){
+VIDEO_START(system18old)
+{
 	int i;
 
-	sys16_bg1_trans=1;
+	sys16_bg1_trans = 1;
 
 	start_system18_vdp();
 
 	/* clear these registers to -1 so that writes of 0 get picked up */
-	for (i=0;i<0x20;i++)
-	{
-		sys18_ddcrew_bankregs[i]=-1;
+	for (i = 0; i < 0x20; i++) {
+		sys18_ddcrew_bankregs[i] = -1;
 	}
 
 	background2 = tilemap_create(
 		get_bg2_tile_info,
 		sys16_bg_map,
 		TILEMAP_OPAQUE,
-		8,8,
-		64*2,32*2 );
+		8, 8,
+		64 * 2, 32 * 2);
 
 	foreground2 = tilemap_create(
 		get_fg2_tile_info,
 		sys16_bg_map,
 		TILEMAP_TRANSPARENT,
-		8,8,
-		64*2,32*2 );
+		8, 8,
+		64 * 2, 32 * 2);
 
+	if (background2 && foreground2) {
+		if (video_start_system16() == 0) {
+			tilemap_set_transparent_pen(foreground2, 0);
 
-
-
-
-	if( background2 && foreground2 ){
-		if( video_start_system16()==0 ){
-			tilemap_set_transparent_pen( foreground2, 0 );
-
-			if(sys18_splittab_fg_x){
-				tilemap_set_scroll_rows( foreground , 64 );
-				tilemap_set_scroll_rows( foreground2 , 64 );
+			if (sys18_splittab_fg_x) {
+				tilemap_set_scroll_rows(foreground, 64);
+				tilemap_set_scroll_rows(foreground2, 64);
 			}
-			if(sys18_splittab_bg_x){
-				tilemap_set_scroll_rows( background , 64 );
-				tilemap_set_scroll_rows( background2 , 64 );
+			if (sys18_splittab_bg_x) {
+				tilemap_set_scroll_rows(background, 64);
+				tilemap_set_scroll_rows(background2, 64);
 			}
 
-			sys16_textlayer_lo_min=0;
-			sys16_textlayer_lo_max=0x1f;
-			sys16_textlayer_hi_min=0x20;
-			sys16_textlayer_hi_max=0xff;
+			sys16_textlayer_lo_min = 0;
+			sys16_textlayer_lo_max = 0x1f;
+			sys16_textlayer_hi_min = 0x20;
+			sys16_textlayer_hi_max = 0xff;
 
-			sys16_18_mode=1;
-			sys16_bg_priority_mode=3;
-			sys16_fg_priority_mode=3;
-			sys16_bg_priority_value=0x1800;
-			sys16_fg_priority_value=0x2000;
+			sys16_18_mode = 1;
+			sys16_bg_priority_mode = 3;
+			sys16_fg_priority_mode = 3;
+			sys16_bg_priority_value = 0x1800;
+			sys16_fg_priority_value = 0x2000;
 
 			return 0;
 		}
@@ -880,226 +876,214 @@ VIDEO_START( system18old ){
 	return 1;
 }
 
-static void sys16_vh_refresh_helper( void ){
-	if( sys18_splittab_bg_x ){
-		if( (sys16_bg_scrollx&0xff00)  != sys16_rowscroll_scroll ){
-			tilemap_set_scroll_rows( background , 1 );
-			tilemap_set_scrollx( background, 0, -320-sys16_bg_scrollx+sys16_bgxoffset );
-		}
-		else {
-			int offset, scroll,i;
+static void sys16_vh_refresh_helper(void)
+{
+	if (sys18_splittab_bg_x) {
+		if ((sys16_bg_scrollx & 0xff00) != sys16_rowscroll_scroll) {
+			tilemap_set_scroll_rows(background, 1);
+			tilemap_set_scrollx(background, 0, -320 - sys16_bg_scrollx + sys16_bgxoffset);
+		} else {
+			int offset, scroll, i;
 
-			tilemap_set_scroll_rows( background , 64 );
-			offset = 32+((sys16_bg_scrolly&0x1f8) >> 3);
+			tilemap_set_scroll_rows(background, 64);
+			offset = 32 + ((sys16_bg_scrolly & 0x1f8) >> 3);
 
-			for( i=0; i<29; i++ ){
+			for ( i = 0; i < 29; i++ ) {
 				scroll = sys18_splittab_bg_x[i];
-				tilemap_set_scrollx( background , (i+offset)&0x3f, -320-(scroll&0x3ff)+sys16_bgxoffset );
+				tilemap_set_scrollx(background, (i + offset) & 0x3f, -320 - (scroll & 0x3ff) + sys16_bgxoffset);
 			}
 		}
+	} else {
+		tilemap_set_scrollx(background, 0, -320 - sys16_bg_scrollx + sys16_bgxoffset);
 	}
-	else {
-		tilemap_set_scrollx( background, 0, -320-sys16_bg_scrollx+sys16_bgxoffset );
-	}
 
-	if( sys18_splittab_bg_y ){
-		if( (sys16_bg_scrolly&0xff00)  != sys16_rowscroll_scroll ){
-			tilemap_set_scroll_cols( background , 1 );
-			tilemap_set_scrolly( background, 0, -256+sys16_bg_scrolly );
-		}
-		else {
-			int offset, scroll,i;
+	if (sys18_splittab_bg_y) {
+		if ((sys16_bg_scrolly & 0xff00) != sys16_rowscroll_scroll) {
+			tilemap_set_scroll_cols(background, 1);
+			tilemap_set_scrolly(background, 0, -256 + sys16_bg_scrolly);
+		} else {
+			int offset, scroll, i;
 
-			tilemap_set_scroll_cols( background , 128 );
-			offset = 127-((sys16_bg_scrollx&0x3f8) >> 3)-40+2;
+			tilemap_set_scroll_cols(background, 128);
+			offset = 127 - ((sys16_bg_scrollx & 0x3f8) >> 3) - 40 + 2;
 
-			for( i=0;i<41;i++ ){
-				scroll = sys18_splittab_bg_y[(i+24)>>1];
-				tilemap_set_scrolly( background , (i+offset)&0x7f, -256+(scroll&0x3ff) );
+			for ( i = 0; i < 41; i++ ) {
+				scroll = sys18_splittab_bg_y[(i + 24) >> 1];
+				tilemap_set_scrolly(background, (i + offset) & 0x7f, -256 + (scroll & 0x3ff));
 			}
 		}
+	} else {
+		tilemap_set_scrolly(background, 0, -256 + sys16_bg_scrolly);
 	}
-	else {
-		tilemap_set_scrolly( background, 0, -256+sys16_bg_scrolly );
-	}
 
-	if( sys18_splittab_fg_x ){
-		if( (sys16_fg_scrollx&0xff00)  != sys16_rowscroll_scroll ){
-			tilemap_set_scroll_rows( foreground , 1 );
-			tilemap_set_scrollx( foreground, 0, -320-sys16_fg_scrollx+sys16_fgxoffset );
-		}
-		else {
-			int offset, scroll,i;
+	if (sys18_splittab_fg_x) {
+		if ((sys16_fg_scrollx & 0xff00) != sys16_rowscroll_scroll) {
+			tilemap_set_scroll_rows(foreground, 1);
+			tilemap_set_scrollx(foreground, 0, -320 - sys16_fg_scrollx + sys16_fgxoffset);
+		} else {
+			int offset, scroll, i;
 
-			tilemap_set_scroll_rows( foreground , 64 );
-			offset = 32+((sys16_fg_scrolly&0x1f8) >> 3);
+			tilemap_set_scroll_rows(foreground, 64);
+			offset = 32 + ((sys16_fg_scrolly & 0x1f8) >> 3);
 
-			for(i=0;i<29;i++){
+			for (i = 0; i < 29; i++) {
 				scroll = sys18_splittab_fg_x[i];
-				tilemap_set_scrollx( foreground , (i+offset)&0x3f, -320-(scroll&0x3ff)+sys16_fgxoffset );
+				tilemap_set_scrollx(foreground, (i + offset) & 0x3f, -320 - (scroll & 0x3ff) + sys16_fgxoffset);
 			}
 		}
+	} else {
+		tilemap_set_scrollx(foreground, 0, -320 - sys16_fg_scrollx + sys16_fgxoffset);
 	}
-	else {
-		tilemap_set_scrollx( foreground, 0, -320-sys16_fg_scrollx+sys16_fgxoffset );
-	}
 
-	if( sys18_splittab_fg_y ){
-		if( (sys16_fg_scrolly&0xff00)  != sys16_rowscroll_scroll ){
-			tilemap_set_scroll_cols( foreground , 1 );
-			tilemap_set_scrolly( foreground, 0, -256+sys16_fg_scrolly );
-		}
-		else {
-			int offset, scroll,i;
+	if (sys18_splittab_fg_y) {
+		if ((sys16_fg_scrolly & 0xff00) != sys16_rowscroll_scroll) {
+			tilemap_set_scroll_cols(foreground, 1);
+			tilemap_set_scrolly(foreground, 0, -256 + sys16_fg_scrolly);
+		} else {
+			int offset, scroll, i;
 
-			tilemap_set_scroll_cols( foreground , 128 );
-			offset = 127-((sys16_fg_scrollx&0x3f8) >> 3)-40+2;
+			tilemap_set_scroll_cols(foreground, 128);
+			offset = 127 - ((sys16_fg_scrollx & 0x3f8) >> 3) - 40 + 2;
 
-			for( i=0; i<41; i++ ){
-				scroll = sys18_splittab_fg_y[(i+24)>>1];
-				tilemap_set_scrolly( foreground , (i+offset)&0x7f, -256+(scroll&0x3ff) );
+			for ( i = 0; i < 41; i++ ) {
+				scroll = sys18_splittab_fg_y[(i + 24) >> 1];
+				tilemap_set_scrolly(foreground, (i + offset) & 0x7f, -256 + (scroll & 0x3ff));
 			}
 		}
-	}
-	else {
-		tilemap_set_scrolly( foreground, 0, -256+sys16_fg_scrolly );
+	} else {
+		tilemap_set_scrolly(foreground, 0, -256 + sys16_fg_scrolly);
 	}
 }
 
-static void sys18_vh_screenrefresh_helper( void ){
+static void sys18_vh_screenrefresh_helper(void)
+{
 	int i;
-	if( sys18_splittab_bg_x ){ /* screenwise rowscroll? */
-		int offset,offset2, scroll,scroll2,orig_scroll;
+	if (sys18_splittab_bg_x) { /* screenwise rowscroll? */
+		int offset, offset2, scroll, scroll2, orig_scroll;
 
-		offset = 32+((sys16_bg_scrolly&0x1f8) >> 3); /* 0x00..0x3f */
-		offset2 = 32+((sys16_bg2_scrolly&0x1f8) >> 3); /* 0x00..0x3f */
+		offset = 32 + ((sys16_bg_scrolly & 0x1f8) >> 3); /* 0x00..0x3f */
+		offset2 = 32 + ((sys16_bg2_scrolly & 0x1f8) >> 3); /* 0x00..0x3f */
 
-		for( i=0;i<29;i++ ){
+		for ( i = 0; i < 29; i++ ) {
 			orig_scroll = scroll2 = scroll = sys18_splittab_bg_x[i];
-			if((sys16_bg_scrollx  &0xff00) != 0x8000) scroll = sys16_bg_scrollx;
-			if((sys16_bg2_scrollx &0xff00) != 0x8000) scroll2 = sys16_bg2_scrollx;
+			if ((sys16_bg_scrollx & 0xff00) != 0x8000) scroll = sys16_bg_scrollx;
+			if ((sys16_bg2_scrollx & 0xff00) != 0x8000) scroll2 = sys16_bg2_scrollx;
 
-			if(orig_scroll&0x8000){ /* background2 */
-				tilemap_set_scrollx( background , (i+offset)&0x3f, TILE_LINE_DISABLED );
-				tilemap_set_scrollx( background2, (i+offset2)&0x3f, -320-(scroll2&0x3ff)+sys16_bgxoffset );
-			}
-			else{ /* background */
-				tilemap_set_scrollx( background , (i+offset)&0x3f, -320-(scroll&0x3ff)+sys16_bgxoffset );
-				tilemap_set_scrollx( background2, (i+offset2)&0x3f, TILE_LINE_DISABLED );
+			if (orig_scroll & 0x8000) { /* background2 */
+				tilemap_set_scrollx(background, (i + offset) & 0x3f, TILE_LINE_DISABLED);
+				tilemap_set_scrollx(background2, (i + offset2) & 0x3f, -320 - (scroll2 & 0x3ff) + sys16_bgxoffset);
+			} else { /* background */
+				tilemap_set_scrollx(background, (i + offset) & 0x3f, -320 - (scroll & 0x3ff) + sys16_bgxoffset);
+				tilemap_set_scrollx(background2, (i + offset2) & 0x3f, TILE_LINE_DISABLED);
 			}
 		}
+	} else {
+		tilemap_set_scrollx(background, 0, -320 - (sys16_bg_scrollx & 0x3ff) + sys16_bgxoffset);
+		tilemap_set_scrollx(background2, 0, -320 - (sys16_bg2_scrollx & 0x3ff) + sys16_bgxoffset);
 	}
-	else {
-		tilemap_set_scrollx( background , 0, -320-(sys16_bg_scrollx&0x3ff)+sys16_bgxoffset );
-		tilemap_set_scrollx( background2, 0, -320-(sys16_bg2_scrollx&0x3ff)+sys16_bgxoffset );
-	}
 
-	tilemap_set_scrolly( background , 0, -256+sys16_bg_scrolly );
-	tilemap_set_scrolly( background2, 0, -256+sys16_bg2_scrolly );
+	tilemap_set_scrolly(background, 0, -256 + sys16_bg_scrolly);
+	tilemap_set_scrolly(background2, 0, -256 + sys16_bg2_scrolly);
 
-	if( sys18_splittab_fg_x ){
-		int offset,offset2, scroll,scroll2,orig_scroll;
+	if (sys18_splittab_fg_x) {
+		int offset, offset2, scroll, scroll2, orig_scroll;
 
-		offset = 32+((sys16_fg_scrolly&0x1f8) >> 3);
-		offset2 = 32+((sys16_fg2_scrolly&0x1f8) >> 3);
+		offset = 32 + ((sys16_fg_scrolly & 0x1f8) >> 3);
+		offset2 = 32 + ((sys16_fg2_scrolly & 0x1f8) >> 3);
 
-		for( i=0;i<29;i++ ){
+		for ( i = 0; i < 29; i++ ) {
 			orig_scroll = scroll2 = scroll = sys18_splittab_fg_x[i];
-			if( (sys16_fg_scrollx &0xff00) != 0x8000 ) scroll = sys16_fg_scrollx;
+			if ((sys16_fg_scrollx & 0xff00) != 0x8000) scroll = sys16_fg_scrollx;
 
-			if( (sys16_fg2_scrollx &0xff00) != 0x8000 ) scroll2 = sys16_fg2_scrollx;
+			if ((sys16_fg2_scrollx & 0xff00) != 0x8000) scroll2 = sys16_fg2_scrollx;
 
-			if( orig_scroll&0x8000 ){
-				tilemap_set_scrollx( foreground , (i+offset)&0x3f, TILE_LINE_DISABLED );
-				tilemap_set_scrollx( foreground2, (i+offset2)&0x3f, -320-(scroll2&0x3ff)+sys16_fgxoffset );
-			}
-			else {
-				tilemap_set_scrollx( foreground , (i+offset)&0x3f, -320-(scroll&0x3ff)+sys16_fgxoffset );
-				tilemap_set_scrollx( foreground2 , (i+offset2)&0x3f, TILE_LINE_DISABLED );
+			if (orig_scroll & 0x8000) {
+				tilemap_set_scrollx(foreground, (i + offset) & 0x3f, TILE_LINE_DISABLED);
+				tilemap_set_scrollx(foreground2, (i + offset2) & 0x3f, -320 - (scroll2 & 0x3ff) + sys16_fgxoffset);
+			} else {
+				tilemap_set_scrollx(foreground, (i + offset) & 0x3f, -320 - (scroll & 0x3ff) + sys16_fgxoffset);
+				tilemap_set_scrollx(foreground2, (i + offset2) & 0x3f, TILE_LINE_DISABLED);
 			}
 		}
+	} else {
+		tilemap_set_scrollx(foreground, 0, -320 - (sys16_fg_scrollx & 0x3ff) + sys16_fgxoffset);
+		tilemap_set_scrollx(foreground2, 0, -320 - (sys16_fg2_scrollx & 0x3ff) + sys16_fgxoffset);
 	}
-	else {
-		tilemap_set_scrollx( foreground , 0, -320-(sys16_fg_scrollx&0x3ff)+sys16_fgxoffset );
-		tilemap_set_scrollx( foreground2, 0, -320-(sys16_fg2_scrollx&0x3ff)+sys16_fgxoffset );
-	}
 
+	tilemap_set_scrolly(foreground, 0, -256 + sys16_fg_scrolly);
+	tilemap_set_scrolly(foreground2, 0, -256 + sys16_fg2_scrolly);
 
-	tilemap_set_scrolly( foreground , 0, -256+sys16_fg_scrolly );
-	tilemap_set_scrolly( foreground2, 0, -256+sys16_fg2_scrolly );
-
-	tilemap_set_enable( background2, sys18_bg2_active );
-	tilemap_set_enable( foreground2, sys18_fg2_active );
+	tilemap_set_enable(background2, sys18_bg2_active);
+	tilemap_set_enable(foreground2, sys18_fg2_active);
 }
 
-VIDEO_UPDATE( system16 ){
-	if (!sys16_refreshenable)
-	{
+VIDEO_UPDATE(system16)
+{
+	if (!sys16_refreshenable) {
 		fillbitmap(bitmap, 0, cliprect);
 		return;
 	}
 
-	if( sys16_update_proc ) sys16_update_proc();
+	if (sys16_update_proc) sys16_update_proc();
 	update_page();
 	sys16_vh_refresh_helper(); /* set scroll registers */
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
-	tilemap_draw( bitmap,cliprect, background, TILEMAP_IGNORE_TRANSPARENCY, 0x00 );
-	if(sys16_bg_priority_mode) tilemap_draw( bitmap,cliprect, background, TILEMAP_IGNORE_TRANSPARENCY | 1, 0x00 );
+	tilemap_draw(bitmap, cliprect, background, TILEMAP_IGNORE_TRANSPARENCY, 0x00);
+	if (sys16_bg_priority_mode) tilemap_draw(bitmap, cliprect, background, TILEMAP_IGNORE_TRANSPARENCY | 1, 0x00);
 /* sprite_draw(sprite_list,3); // needed for Aurail */
-	if( sys16_bg_priority_mode==2 ) tilemap_draw( bitmap,cliprect, background, 1, 0x01 ); /* body slam (& wrestwar??) */
-	else if( sys16_bg_priority_mode==1 ) tilemap_draw( bitmap,cliprect, background, 1, 0x03 ); /* alien syndrome / aurail */
-	tilemap_draw( bitmap,cliprect, foreground, 0, 0x03 );
-	tilemap_draw( bitmap,cliprect, foreground, 1, 0x07 );
-	if( sys16_textlayer_lo_max!=0 ) tilemap_draw( bitmap,cliprect, text_layer, 1, 7 ); /* needed for Body Slam */
-	tilemap_draw( bitmap,cliprect, text_layer, 0, 0xf );
+	if (sys16_bg_priority_mode == 2) tilemap_draw(bitmap, cliprect, background, 1, 0x01); /* body slam (& wrestwar??) */
+	else if (sys16_bg_priority_mode == 1) tilemap_draw(bitmap, cliprect, background, 1, 0x03); /* alien syndrome / aurail */
+	tilemap_draw(bitmap, cliprect, foreground, 0, 0x03);
+	tilemap_draw(bitmap, cliprect, foreground, 1, 0x07);
+	if (sys16_textlayer_lo_max != 0) tilemap_draw(bitmap, cliprect, text_layer, 1, 7); /* needed for Body Slam */
+	tilemap_draw(bitmap, cliprect, text_layer, 0, 0xf);
 
-	draw_sprites( bitmap,cliprect,0 );
+	draw_sprites(bitmap, cliprect, 0);
 }
 
-
-VIDEO_UPDATE( system18old ){
-	if (!sys16_refreshenable)
-	{
+VIDEO_UPDATE(system18old)
+{
+	if (!sys16_refreshenable) {
 		/* should it REALLY not clear the bitmap? ddcrew vdp gfx look ugly if i don't do it like this */
-		fillbitmap(bitmap,get_black_pen(),cliprect);
+		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
 
-	if( sys16_update_proc ) sys16_update_proc();
+	if (sys16_update_proc) sys16_update_proc();
 	update_page();
 	sys18_vh_screenrefresh_helper(); /* set scroll registers */
 
-	fillbitmap(priority_bitmap,0,NULL);
-	if(sys18_bg2_active)
-		tilemap_draw( bitmap,cliprect, background2, 0, 0 );
+	fillbitmap(priority_bitmap, 0, NULL);
+	if (sys18_bg2_active)
+		tilemap_draw(bitmap, cliprect, background2, 0, 0);
 	else
-		fillbitmap(bitmap,Machine->pens[0],cliprect);
+		fillbitmap(bitmap, Machine->pens[0], cliprect);
 
-	tilemap_draw( bitmap,cliprect, background, TILEMAP_IGNORE_TRANSPARENCY, 0 );
-	tilemap_draw( bitmap,cliprect, background, TILEMAP_IGNORE_TRANSPARENCY | 1, 0 );	/* ?? */
-	tilemap_draw( bitmap,cliprect, background, TILEMAP_IGNORE_TRANSPARENCY | 2, 0 );	/* ?? */
+	tilemap_draw(bitmap, cliprect, background, TILEMAP_IGNORE_TRANSPARENCY, 0);
+	tilemap_draw(bitmap, cliprect, background, TILEMAP_IGNORE_TRANSPARENCY | 1, 0); /* ?? */
+	tilemap_draw(bitmap, cliprect, background, TILEMAP_IGNORE_TRANSPARENCY | 2, 0); /* ?? */
 
-	if (!strcmp(Machine->gamedrv->name,"astorm"))  update_system18_vdp(bitmap,cliprect); /* kludge: render vdp here for astorm */
+	if (!strcmp(Machine->gamedrv->name, "astorm")) update_system18_vdp(bitmap, cliprect); /* kludge: render vdp here for astorm */
 	/* ASTORM also draws some sprites with the vdp, needs to be higher priority.. */
 
-	tilemap_draw( bitmap,cliprect, background, 1, 0x1 );
-	tilemap_draw( bitmap,cliprect, background, 2, 0x3 );
+	tilemap_draw(bitmap, cliprect, background, 1, 0x1);
+	tilemap_draw(bitmap, cliprect, background, 2, 0x3);
 
+	if (sys18_fg2_active) tilemap_draw(bitmap, cliprect, foreground2, 0, 0x3);
+	tilemap_draw(bitmap, cliprect, foreground, 0, 0x3);
+	if (sys18_fg2_active) tilemap_draw(bitmap, cliprect, foreground2, 1, 0x7);
+	tilemap_draw(bitmap, cliprect, foreground, 1, 0x7);
 
-	if(sys18_fg2_active) tilemap_draw( bitmap,cliprect, foreground2, 0, 0x3 );
-	tilemap_draw( bitmap,cliprect, foreground, 0, 0x3 );
-	if(sys18_fg2_active) tilemap_draw( bitmap,cliprect, foreground2, 1, 0x7 );
-	tilemap_draw( bitmap,cliprect, foreground, 1, 0x7 );
+	if (!strcmp(Machine->gamedrv->name, "ddcrew")) update_system18_vdp(bitmap, cliprect); /* kludge: render vdp here for ddcrew */
 
-	if (!strcmp(Machine->gamedrv->name,"ddcrew"))  update_system18_vdp(bitmap,cliprect); /* kludge: render vdp here for ddcrew */
+	tilemap_draw(bitmap, cliprect, text_layer, 1, 0x7);
+	tilemap_draw(bitmap, cliprect, text_layer, 0, 0xf);
 
-	tilemap_draw( bitmap,cliprect, text_layer, 1, 0x7 );
-	tilemap_draw( bitmap,cliprect, text_layer, 0, 0xf );
+	if (!strcmp(Machine->gamedrv->name, "cltchitr")) update_system18_vdp(bitmap, cliprect); /* kludge: render vdp here for clthitr, draws the ball in game! */
+	if (!strcmp(Machine->gamedrv->name, "cltchitrj")) update_system18_vdp(bitmap, cliprect); /* kludge: render vdp here for clthitr, draws the ball in game! */
 
-	if (!strcmp(Machine->gamedrv->name,"cltchitr"))  update_system18_vdp(bitmap,cliprect); /* kludge: render vdp here for clthitr, draws the ball in game! */
-	if (!strcmp(Machine->gamedrv->name,"cltchitrj"))  update_system18_vdp(bitmap,cliprect); /* kludge: render vdp here for clthitr, draws the ball in game! */
-
-	draw_sprites( bitmap,cliprect, 0 );
+	draw_sprites(bitmap, cliprect, 0);
 }
+

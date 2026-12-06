@@ -8,10 +8,11 @@
 #define __I5000_H__
 
 struct I5000interface {
-	int region;						/* memory region of the sample ROM */
+	int region; /* memory region of the sample ROM */
 };
 
-READ16_HANDLER( I5000_0_r );
-WRITE16_HANDLER( I5000_0_w );
+READ16_HANDLER(I5000_0_r);
+WRITE16_HANDLER(I5000_0_w);
 
 #endif
+

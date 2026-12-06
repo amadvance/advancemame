@@ -19,8 +19,9 @@ WRITE32_HANDLER(eolith_vram_w);
 VIDEO_START(eolith);
 VIDEO_UPDATE(eolith);
 VIDEO_UPDATE(hidctch3);
-void hidctch3_pen_position(int player, int *x, int *y);
+void hidctch3_pen_position(int player, int* x, int* y);
 
 extern int eolith_buffer;
 
 #endif
+

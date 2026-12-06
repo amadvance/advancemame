@@ -848,7 +848,7 @@ adv_error vbe_mode_info_get(vbe_ModeInfoBlock* info, unsigned mode)
 		/* convert strange mode */
 		if (info->MemoryModel == vbeMemPK && info->BitsPerPixel > 8) {
 			switch (info->BitsPerPixel) {
-			case 15:
+			case 15 :
 				info->MemoryModel = vbeMemRGB;
 				info->RedMaskSize = 5;
 				info->RedFieldPosition = 10;
@@ -859,7 +859,7 @@ adv_error vbe_mode_info_get(vbe_ModeInfoBlock* info, unsigned mode)
 				info->RsvdMaskSize = 1;
 				info->RsvdFieldPosition = 15;
 				break;
-			case 16:
+			case 16 :
 				info->MemoryModel = vbeMemRGB;
 				info->RedMaskSize = 5;
 				info->RedFieldPosition = 11;
@@ -870,7 +870,7 @@ adv_error vbe_mode_info_get(vbe_ModeInfoBlock* info, unsigned mode)
 				info->RsvdMaskSize = 0;
 				info->RsvdFieldPosition = 0;
 				break;
-			case 24:
+			case 24 :
 				info->MemoryModel = vbeMemRGB;
 				info->RedMaskSize = 8;
 				info->RedFieldPosition = 16;
@@ -937,7 +937,6 @@ adv_error vga_as_vbe_mode_info_get(vbe_ModeInfoBlock* info, unsigned mode)
 
 	return 0;
 }
-
 
 adv_error vbe_scroll(unsigned offset, adv_bool waitvsync)
 {

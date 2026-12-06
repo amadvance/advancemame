@@ -34,8 +34,7 @@ static const UINT8 MIXER_ORDER_MULTIPLEX[16] = { 0x0, 0xa, 0x7, 0xd, 0xc, 0x6, 0
 static const UINT8 MIXER_ORDER_BROADCAST[16] = { 0x0, 0x8, 0x4, 0xc, 0x2, 0xa, 0x6, 0xe, 0x1, 0x9, 0x5, 0xd, 0x3, 0xb, 0x7, 0xf };
 static const int AMP_TABLE[8] = { 2, 4, 8, 12, 16, 20, 20, 20 };
 
-struct xavix_voice
-{
+struct xavix_voice {
 	UINT8 enabled;
 	UINT32 position;
 	UINT32 loop_position;
@@ -59,8 +58,7 @@ struct xavix_voice
 	UINT8 env_active_right;
 };
 
-struct xavix_mix
-{
+struct xavix_mix {
 	UINT8 monaural;
 	UINT8 capacity;
 	UINT8 amp;
@@ -72,7 +70,7 @@ struct xavix_mix
 	int gain;
 };
 
-static sound_stream *stream;
+static sound_stream* stream;
 static struct xavix_voice voice[16];
 static struct xavix_mix mix;
 static UINT8 tempo_div[4];
@@ -139,8 +137,7 @@ void xavix_sound_set_tempo(int index, UINT8 value)
 
 	tempo_div[index] = value;
 
-	for (v = 0; v < 16; ++v)
-	{
+	for (v = 0; v < 16; ++v) {
 		UINT32 newp;
 
 		if ((v & 3) != index)
@@ -166,8 +163,7 @@ void xavix_sound_set_cyclerate(UINT8 value)
 	cyclerate_div = value;
 
 	/* recompute the periods of the voices */
-	for (v = 0; v < 16; ++v)
-	{
+	for (v = 0; v < 16; ++v) {
 		UINT8 tp = tempo_div[v & 3];
 		UINT32 oldp_raw = voice[v].env_period_samples;
 		UINT32 newp = (tp == 0) ? 0 : envelope_period_ticks(tp);
@@ -196,9 +192,9 @@ INLINE UINT16 advance_nibble(UINT16 value)
  */
 static void step_side(int vi, int channel, int stream_mode)
 {
-	struct xavix_voice *v = &voice[vi];
-	UINT32 *ptr32;
-	UINT8 *level;
+	struct xavix_voice* v = &voice[vi];
+	UINT32* ptr32;
+	UINT8* level;
 	UINT16 ptr;
 	UINT16 next_ptr;
 
@@ -211,13 +207,10 @@ static void step_side(int vi, int channel, int stream_mode)
 
 	*level = fetch_env_byte_direct(vi, ptr);
 
-	if (stream_mode)
-	{
+	if (stream_mode) {
 		next_ptr = ptr + 1;
 		xavix_sound_regram_write(vi * 0x10 + (channel ? 0x0c : 0x0a), (UINT8)ptr);
-	}
-	else
-	{
+	} else {
 		next_ptr = advance_nibble(ptr);
 		xavix_sound_regram_write(vi * 0x10 + (channel ? 0x0c : 0x0a), (UINT8)next_ptr);
 	}
@@ -236,7 +229,7 @@ static UINT8 decay(UINT8 x)
 
 static void step_envelope(int vi)
 {
-	struct xavix_voice *v = &voice[vi];
+	struct xavix_voice* v = &voice[vi];
 	UINT32 target_period;
 
 	if (!v->enabled)
@@ -245,8 +238,7 @@ static void step_envelope(int vi)
 	target_period = envelope_period_ticks(tempo_div[vi & 3]);
 
 	/* smooth re-tune to the new period */
-	if (v->env_period_samples != target_period)
-	{
+	if (v->env_period_samples != target_period) {
 		UINT32 oldp = v->env_period_samples ? v->env_period_samples : 1;
 
 		v->env_countdown = (UINT64)v->env_countdown * target_period / oldp;
@@ -257,29 +249,25 @@ static void step_envelope(int vi)
 	if (v->env_period_samples == 0)
 		return;
 
-	if (v->env_countdown)
-	{
+	if (v->env_countdown) {
 		--v->env_countdown;
 		return;
 	}
 	v->env_countdown = v->env_period_samples;
 
 	/* VM0: the direct registers are reflected into the levels */
-	if (v->env_mode == 0)
-	{
+	if (v->env_mode == 0) {
 		v->env_vol_left = xavix_sound_regram_read(vi * 0x10 + 0xa);
 		v->env_vol_right = xavix_sound_regram_read(vi * 0x10 + 0xc);
 		return;
 	}
 
 	/* VM1: nibble table, VM2: linear ROM stream per side */
-	if (v->env_mode == 1 || v->env_mode == 2)
-	{
+	if (v->env_mode == 1 || v->env_mode == 2) {
 		step_side(vi, 0, v->env_mode == 2);
 		step_side(vi, 1, v->env_mode == 2);
 
-		if ((v->env_vol_left | v->env_vol_right) == 0)
-		{
+		if ((v->env_vol_left | v->env_vol_right) == 0) {
 			v->env_active_left = 0;
 			v->env_active_right = 0;
 		}
@@ -287,13 +275,11 @@ static void step_envelope(int vi)
 	}
 
 	/* VM3: exponential-ish decay */
-	if (v->env_mode == 3)
-	{
+	if (v->env_mode == 3) {
 		v->env_vol_left = decay(v->env_vol_left);
 		v->env_vol_right = decay(v->env_vol_right);
 
-		if ((v->env_vol_left | v->env_vol_right) == 0)
-		{
+		if ((v->env_vol_left | v->env_vol_right) == 0) {
 			v->env_active_left = 0;
 			v->env_active_right = 0;
 		}
@@ -305,7 +291,7 @@ static void step_envelope(int vi)
  */
 static void step_pitch(int vi)
 {
-	struct xavix_voice *v = &voice[vi];
+	struct xavix_voice* v = &voice[vi];
 	UINT32 target;
 	int base = vi * 0x10;
 	UINT16 wave_control;
@@ -391,13 +377,10 @@ void xavix_sound_enable_voice(int vi, int update_only)
 	voice[vi].env_active_right = 1;
 
 	/* initial envelope values per voice mode */
-	if (voice[vi].env_mode == 0)
-	{
+	if (voice[vi].env_mode == 0) {
 		voice[vi].env_vol_left = xavix_sound_regram_read(base + 0xa);
 		voice[vi].env_vol_right = xavix_sound_regram_read(base + 0xc);
-	}
-	else if (voice[vi].env_mode == 1)
-	{
+	} else if (voice[vi].env_mode == 1) {
 		voice[vi].env_vol_left = fetch_env_byte_direct(vi, env_addr_left);
 		voice[vi].env_vol_right = fetch_env_byte_direct(vi, env_addr_right);
 
@@ -407,9 +390,7 @@ void xavix_sound_enable_voice(int vi, int update_only)
 		/* the low bytes of the pointers are visible in the registers LA and RA */
 		xavix_sound_regram_write(base + 0x0a, (UINT8)env_addr_left);
 		xavix_sound_regram_write(base + 0x0c, (UINT8)env_addr_right);
-	}
-	else if (voice[vi].env_mode == 2)
-	{
+	} else if (voice[vi].env_mode == 2) {
 		voice[vi].env_vol_left = fetch_env_byte_direct(vi, env_addr_left);
 		voice[vi].env_vol_right = fetch_env_byte_direct(vi, env_addr_right);
 
@@ -418,9 +399,7 @@ void xavix_sound_enable_voice(int vi, int update_only)
 
 		voice[vi].env_pos_left = (UINT16)(env_addr_left + 1);
 		voice[vi].env_pos_right = (UINT16)(env_addr_right + 1);
-	}
-	else if (voice[vi].env_mode == 3)
-	{
+	} else if (voice[vi].env_mode == 3) {
 		voice[vi].env_vol_left = xavix_sound_regram_read(base + 0xa);
 		voice[vi].env_vol_right = xavix_sound_regram_read(base + 0xc);
 	}
@@ -474,9 +453,9 @@ void xavix_sound_dac_control_set(UINT8 data)
 /**
  * One tick of the sequencer, a sample of both the channels
  */
-static void render_tick(INT32 *out_l, INT32 *out_r)
+static void render_tick(INT32* out_l, INT32* out_r)
 {
-	const UINT8 *visit_order = mix.dac ? MIXER_ORDER_BROADCAST : MIXER_ORDER_MULTIPLEX;
+	const UINT8* visit_order = mix.dac ? MIXER_ORDER_BROADCAST : MIXER_ORDER_MULTIPLEX;
 	UINT8 cap = mix.capacity & 0x03;
 	int allowed_channels = (cap & 0x02) ? 4 : (cap & 0x01) ? 8 : 16;
 	INT64 total_l = 0;
@@ -484,10 +463,9 @@ static void render_tick(INT32 *out_l, INT32 *out_r)
 	int idx;
 
 	/* the voices are visited in the order of the hardware, and the ones past the capacity are dropped */
-	for (idx = 0; idx < allowed_channels; ++idx)
-	{
+	for (idx = 0; idx < allowed_channels; ++idx) {
 		int vi = visit_order[idx];
-		struct xavix_voice *v = &voice[vi];
+		struct xavix_voice* v = &voice[vi];
 		INT32 sample = 0;
 		INT64 base;
 		INT64 left;
@@ -496,8 +474,7 @@ static void render_tick(INT32 *out_l, INT32 *out_r)
 		if (!v->enabled)
 			continue;
 
-		if (v->type == 1)
-		{
+		if (v->type == 1) {
 			/* WM1 (noise) */
 			UINT16 state = v->noise_state ? v->noise_state : 0xace1u;
 			UINT16 feedback = ((state >> 0) ^ (state >> 2) ^ (state >> 3) ^ (state >> 5)) & 1;
@@ -507,9 +484,7 @@ static void render_tick(INT32 *out_l, INT32 *out_r)
 				state = 0xace1u;
 			v->noise_state = state;
 			sample = (INT8)(((state >> 8) & 0xff) ^ 0x80);
-		}
-		else
-		{
+		} else {
 			UINT32 phase = v->position >> 14;
 			UINT8 raw;
 
@@ -518,23 +493,17 @@ static void render_tick(INT32 *out_l, INT32 *out_r)
 			else
 				raw = xavix_sound_sample_read(((UINT32)v->bank << 16) | phase);
 
-			if (raw == 0x80)
-			{
+			if (raw == 0x80) {
 				sample = 0;
-				if (v->type == 3)
-				{
+				if (v->type == 3) {
 					/* one-shot ends */
 					v->enabled = 0;
 					continue;
-				}
-				else if (v->type == 2 || v->type == 0)
-				{
+				} else if (v->type == 2 || v->type == 0) {
 					if ((v->position >> 14) != (v->loop_position >> 14))
 						v->position = v->loop_position;
 				}
-			}
-			else
-			{
+			} else {
 				/* inverted sign-magnitude to signed PCM */
 				UINT8 wv = ((raw & 0x7f) == 0) ? 0x80 : (UINT8)((~raw & 0x80) | (raw & 0x7f));
 
@@ -568,28 +537,24 @@ static void render_tick(INT32 *out_l, INT32 *out_r)
 	if (total_l > 32767) total_l = 32767; else if (total_l < -32768) total_l = -32768;
 	if (total_r > 32767) total_r = 32767; else if (total_r < -32768) total_r = -32768;
 
-	if (mix.monaural)
-	{
+	if (mix.monaural) {
 		INT32 mono = ((INT32)total_l + (INT32)total_r) / 2;
 
 		*out_l = mono;
 		*out_r = mono;
-	}
-	else
-	{
+	} else {
 		*out_l = (INT32)total_l;
 		*out_r = (INT32)total_r;
 	}
 }
 
-static void xavix_sound_update(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
+static void xavix_sound_update(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length)
 {
-	stream_sample_t *buffer_l = buffer[0];
-	stream_sample_t *buffer_r = buffer[1];
+	stream_sample_t* buffer_l = buffer[0];
+	stream_sample_t* buffer_r = buffer[1];
 	int n;
 
-	for (n = 0; n < length; ++n)
-	{
+	for (n = 0; n < length; ++n) {
 		INT32 sum_l = 0;
 		INT32 sum_r = 0;
 		int ticks;
@@ -602,8 +567,7 @@ static void xavix_sound_update(void *param, stream_sample_t **inputs, stream_sam
 		if (ticks == 0)
 			ticks = 1;
 
-		for (t = 0; t < ticks; ++t)
-		{
+		for (t = 0; t < ticks; ++t) {
 			INT32 l;
 			INT32 r;
 
@@ -617,14 +581,14 @@ static void xavix_sound_update(void *param, stream_sample_t **inputs, stream_sam
 	}
 }
 
-static void *xavix_sound_start(int clock, const struct CustomSound_interface *config)
+static void* xavix_sound_start(int clock, const struct CustomSound_interface* config)
 {
 	stream = stream_create(0, 2, Machine->sample_rate, 0, xavix_sound_update);
 
 	return auto_malloc(1);
 }
 
-static void xavix_sound_reset(void *token)
+static void xavix_sound_reset(void* token)
 {
 	int v;
 
@@ -635,8 +599,7 @@ static void xavix_sound_reset(void *token)
 	for (v = 0; v < 4; ++v)
 		xavix_sound_set_tempo(v, tempo_reset_value);
 
-	for (v = 0; v < 16; ++v)
-	{
+	for (v = 0; v < 16; ++v) {
 		memset(&voice[v], 0, sizeof(voice[v]));
 		voice[v].env_period_samples = envelope_period_ticks(tempo_div[v & 3]);
 		voice[v].env_countdown = voice[v].env_period_samples;
@@ -661,3 +624,4 @@ struct CustomSound_interface xavix_sound_interface =
 	0,
 	xavix_sound_reset
 };
+

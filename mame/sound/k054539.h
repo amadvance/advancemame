@@ -7,20 +7,19 @@
 #define __K054539_H__
 
 struct K054539interface {
-	int region;						/* memory regions of sample ROM(s) */
-	void (*apan)(double, double);	/* Callback for analog output mixing levels (0..1 for each channel) */
-	void (*irq)( void );
+	int region; /* memory regions of sample ROM(s) */
+	void (*apan)(double, double); /* Callback for analog output mixing levels (0..1 for each channel) */
+	void (*irq)(void);
 };
 
+WRITE8_HANDLER(K054539_0_w);
+READ8_HANDLER(K054539_0_r);
+WRITE8_HANDLER(K054539_1_w);
+READ8_HANDLER(K054539_1_r);
 
-WRITE8_HANDLER( K054539_0_w );
-READ8_HANDLER( K054539_0_r );
-WRITE8_HANDLER( K054539_1_w );
-READ8_HANDLER( K054539_1_r );
-
-#define K054539_RESET_FLAGS     0
-#define K054539_REVERSE_STEREO  1
-#define K054539_DISABLE_REVERB  2
+#define K054539_RESET_FLAGS 0
+#define K054539_REVERSE_STEREO 1
+#define K054539_DISABLE_REVERB 2
 #define K054539_UPDATE_AT_KEYON 4
 
 void K054539_init_flags(int chip, int flags);
@@ -40,3 +39,4 @@ void K054539_init_flags(int chip, int flags);
 void K054539_set_gain(int chip, int channel, double gain);
 
 #endif /* __K054539_H__ */
+

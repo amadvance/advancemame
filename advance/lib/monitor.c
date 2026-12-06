@@ -96,7 +96,7 @@ adv_bool monitor_mode_pclock_check(const adv_monitor_mode* mode, double pclock)
 adv_bool monitor_mode_hvclock_check(const adv_monitor_mode* mode, double hclock, double vclock)
 {
 	return monitor_mode_hclock_check(mode, hclock)
-	       && monitor_mode_vclock_check(mode, vclock);
+		&& monitor_mode_vclock_check(mode, vclock);
 }
 
 /**
@@ -108,8 +108,8 @@ adv_bool monitor_mode_hvclock_check(const adv_monitor_mode* mode, double hclock,
 adv_bool monitor_mode_clock_check(const adv_monitor_mode* mode, double pclock, double hclock, double vclock)
 {
 	return monitor_mode_pclock_check(mode, pclock)
-	       && monitor_mode_hclock_check(mode, hclock)
-	       && monitor_mode_vclock_check(mode, vclock);
+		&& monitor_mode_hclock_check(mode, hclock)
+		&& monitor_mode_vclock_check(mode, vclock);
 }
 
 /**

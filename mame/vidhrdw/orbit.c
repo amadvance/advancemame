@@ -14,26 +14,22 @@ static tilemap* bg_tilemap;
 
 static int orbit_flip_screen;
 
-
-WRITE8_HANDLER( orbit_playfield_w )
+WRITE8_HANDLER(orbit_playfield_w)
 {
 	tilemap_mark_tile_dirty(bg_tilemap, offset);
 
 	orbit_playfield_ram[offset] = data;
 }
 
-
-WRITE8_HANDLER( orbit_sprite_w )
+WRITE8_HANDLER(orbit_sprite_w)
 {
 	orbit_sprite_ram[offset] = data;
 }
-
 
 static UINT32 get_memory_offset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	return num_cols * row + col;
 }
-
 
 static void get_tile_info(int tile_index)
 {
@@ -41,20 +37,17 @@ static void get_tile_info(int tile_index)
 
 	int flags = 0;
 
-	if (code & 0x40)
-	{
+	if (code & 0x40) {
 		flags |= TILE_FLIPX;
 	}
-	if (orbit_flip_screen)
-	{
+	if (orbit_flip_screen) {
 		flags |= TILE_FLIPY;
 	}
 
 	SET_TILE_INFO(3, code & 0x3f, 0, flags);
 }
 
-
-VIDEO_START( orbit )
+VIDEO_START(orbit)
 {
 	bg_tilemap = tilemap_create(get_tile_info, get_memory_offset, 0, 16, 16, 32, 30);
 
@@ -64,15 +57,13 @@ VIDEO_START( orbit )
 	return 0;
 }
 
-
 static void orbit_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	const UINT8* p = orbit_sprite_ram;
 
 	int i;
 
-	for (i = 0; i < 16; i++)
-	{
+	for (i = 0; i < 16; i++) {
 		int code = *p++;
 		int vpos = *p++;
 		int hpos = *p++;
@@ -90,12 +81,10 @@ static void orbit_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 
 		code &= 0x3f;
 
-		if (flag & 1)
-		{
+		if (flag & 1) {
 			code |= 0x40;
 		}
-		if (flag & 2)
-		{
+		if (flag & 2) {
 			zoom_x *= 2;
 		}
 
@@ -109,8 +98,7 @@ static void orbit_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 	}
 }
 
-
-VIDEO_UPDATE( orbit )
+VIDEO_UPDATE(orbit)
 {
 	orbit_flip_screen = readinputport(3) & 8;
 
@@ -118,3 +106,4 @@ VIDEO_UPDATE( orbit )
 
 	orbit_draw_sprites(bitmap, cliprect);
 }
+

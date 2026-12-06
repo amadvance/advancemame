@@ -31,6 +31,7 @@
 #include "portable.h"
 
 #include "vslang.h"
+#include "extra.h"
 #include "log.h"
 #include "error.h"
 #include "snstring.h"
@@ -310,16 +311,10 @@ unsigned slang_font_size_y(void)
 	return slang_state.font_size_y;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1
-
 int slang_mode_compare(const slang_video_mode* a, const slang_video_mode* b)
 {
-	COMPARE(a->font_size_y, b->font_size_y);
-	COMPARE(a->font_size_x, b->font_size_x);
+	ADV_COMPARE_RETURN(a->font_size_y, b->font_size_y);
+	ADV_COMPARE_RETURN(a->font_size_x, b->font_size_x);
 	return 0;
 }
 

@@ -10,9 +10,7 @@
 #include "m68kfmly.h"
 #include "cpu/m68000/m68000.h"
 
-
-#define	TMP68301_DEBUG	0
-
+#define TMP68301_DEBUG 0
 
 /*
  * TMP68301 System Memory Map
@@ -135,15 +133,13 @@
  * 0xFFFE4E    -       -
  */
 
-
 static UINT16 tmp68301_address_decoder[0x10];
 static UINT16 tmp68301_interrupt_controller[0x20];
 static UINT16 tmp68301_parallel_interface[0x10];
 static UINT16 tmp68301_serial_interface[0x30];
 static UINT16 tmp68301_timer[0x50];
 
-
-READ16_HANDLER( tmp68301_address_decoder_r )
+READ16_HANDLER(tmp68301_address_decoder_r)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_address_decoder_r (%08X)\n", activecpu_get_pc(), (0xfffc00 + (offset * 2)));
@@ -152,7 +148,7 @@ READ16_HANDLER( tmp68301_address_decoder_r )
 	return tmp68301_address_decoder[offset];
 }
 
-WRITE16_HANDLER( tmp68301_address_decoder_w )
+WRITE16_HANDLER(tmp68301_address_decoder_w)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_address_decoder_w (%08X = %04X)\n", activecpu_get_pc(), (0xfffc00 + (offset * 2)), data);
@@ -161,7 +157,7 @@ WRITE16_HANDLER( tmp68301_address_decoder_w )
 	tmp68301_address_decoder[offset] = data;
 }
 
-READ16_HANDLER( tmp68301_interrupt_controller_r )
+READ16_HANDLER(tmp68301_interrupt_controller_r)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_interrupt_controller_r (%08X)\n", activecpu_get_pc(), (0xfffc80 + (offset * 2)));
@@ -170,7 +166,7 @@ READ16_HANDLER( tmp68301_interrupt_controller_r )
 	return tmp68301_interrupt_controller[offset];
 }
 
-WRITE16_HANDLER( tmp68301_interrupt_controller_w )
+WRITE16_HANDLER(tmp68301_interrupt_controller_w)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_interrupt_controller_w (%08X = %04X)\n", activecpu_get_pc(), (0xfffc80 + (offset * 2)), data);
@@ -179,7 +175,7 @@ WRITE16_HANDLER( tmp68301_interrupt_controller_w )
 	tmp68301_interrupt_controller[offset] = data;
 }
 
-READ16_HANDLER( tmp68301_parallel_interface_r )
+READ16_HANDLER(tmp68301_parallel_interface_r)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_parallel_interface_r (%08X)\n", activecpu_get_pc(), (0xfffd00 + (offset * 2)));
@@ -188,7 +184,7 @@ READ16_HANDLER( tmp68301_parallel_interface_r )
 	return tmp68301_parallel_interface[offset];
 }
 
-WRITE16_HANDLER( tmp68301_parallel_interface_w )
+WRITE16_HANDLER(tmp68301_parallel_interface_w)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_parallel_interface_w (%08X = %04X)\n", activecpu_get_pc(), (0xfffd00 + (offset * 2)), data);
@@ -197,7 +193,7 @@ WRITE16_HANDLER( tmp68301_parallel_interface_w )
 	tmp68301_parallel_interface[offset] = data;
 }
 
-READ16_HANDLER( tmp68301_serial_interface_r )
+READ16_HANDLER(tmp68301_serial_interface_r)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_serial_interface_r (%08X)\n", activecpu_get_pc(), (0xfffd80 + (offset * 2)));
@@ -206,7 +202,7 @@ READ16_HANDLER( tmp68301_serial_interface_r )
 	return tmp68301_serial_interface[offset];
 }
 
-WRITE16_HANDLER( tmp68301_serial_interface_w )
+WRITE16_HANDLER(tmp68301_serial_interface_w)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_serial_interface_w (%08X = %04X)\n", activecpu_get_pc(), (0xfffd80 + (offset * 2)), data);
@@ -215,7 +211,7 @@ WRITE16_HANDLER( tmp68301_serial_interface_w )
 	tmp68301_serial_interface[offset] = data;
 }
 
-READ16_HANDLER( tmp68301_timer_r )
+READ16_HANDLER(tmp68301_timer_r)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_timer_r (%08X)\n", activecpu_get_pc(), (0xfffe00 + (offset * 2)));
@@ -224,7 +220,7 @@ READ16_HANDLER( tmp68301_timer_r )
 	return tmp68301_timer[offset];
 }
 
-WRITE16_HANDLER( tmp68301_timer_w )
+WRITE16_HANDLER(tmp68301_timer_w)
 {
 #if TMP68301_DEBUG
 	logerror("PC %08X: TMP68301_timer_w (%08X = %04X)\n", activecpu_get_pc(), (0xfffe00 + (offset * 2)), data);
@@ -232,3 +228,4 @@ WRITE16_HANDLER( tmp68301_timer_w )
 
 	tmp68301_timer[offset] = data;
 }
+

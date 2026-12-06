@@ -2,11 +2,10 @@
 // copyright-holders:Ernesto Corvi
 #include "driver.h"
 
-
-unsigned char *mexico86_protection_ram;
-unsigned char *kicknrun_sharedram;
-READ8_HANDLER( kicknrun_sharedram_r );
-WRITE8_HANDLER( kicknrun_sharedram_w );
+unsigned char* mexico86_protection_ram;
+unsigned char* kicknrun_sharedram;
+READ8_HANDLER(kicknrun_sharedram_r);
+WRITE8_HANDLER(kicknrun_sharedram_w);
 
 /**
  * $f008 - write
@@ -19,75 +18,68 @@ WRITE8_HANDLER( kicknrun_sharedram_w );
  * bit 1 = microcontroller reset line
  * bit 0 = ? (unused?)
  */
-WRITE8_HANDLER( mexico86_f008_w )
+WRITE8_HANDLER(mexico86_f008_w)
 {
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data & 4) ? CLEAR_LINE : ASSERT_LINE);
- 	if (Machine->drv->cpu[2].cpu_type != CPU_DUMMY)
-	{
+	if (Machine->drv->cpu[2].cpu_type != CPU_DUMMY) {
 		/* mexico 86, knight boy */
 		cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 2) ? CLEAR_LINE : ASSERT_LINE);
 	}
 
 }
 
-WRITE8_HANDLER( kicknrun_f008_w )
+WRITE8_HANDLER(kicknrun_f008_w)
 {
 	cpunum_set_input_line(1, INPUT_LINE_RESET, (data & 4) ? CLEAR_LINE : ASSERT_LINE);
 	cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 2) ? CLEAR_LINE : ASSERT_LINE);
 }
 
-
-READ8_HANDLER( kicknrun_sharedram_r )
+READ8_HANDLER(kicknrun_sharedram_r)
 {
 	return kicknrun_sharedram[offset];
 }
 
-WRITE8_HANDLER( kicknrun_sharedram_w )
+WRITE8_HANDLER(kicknrun_sharedram_w)
 {
 	kicknrun_sharedram[offset] = data;
 }
 
-INTERRUPT_GEN( kicknrun_interrupt )
+INTERRUPT_GEN(kicknrun_interrupt)
 {
-	cpunum_set_input_line_vector(0,0,kicknrun_sharedram[0]);
-	cpunum_set_input_line(0,0,HOLD_LINE);
+	cpunum_set_input_line_vector(0, 0, kicknrun_sharedram[0]);
+	cpunum_set_input_line(0, 0, HOLD_LINE);
 }
-
 
 /**
  * Mexico 86 68705 protection interface
  *
  * The following is ENTIRELY GUESSWORK!!!
  */
-INTERRUPT_GEN( mexico86_m68705_interrupt )
+INTERRUPT_GEN(mexico86_m68705_interrupt)
 {
 	/* I don't know how to handle the interrupt line so I just toggle it every time. */
 	if (cpu_getiloops() & 1)
-		cpunum_set_input_line(2,0,CLEAR_LINE);
+		cpunum_set_input_line(2, 0, CLEAR_LINE);
 	else
-		cpunum_set_input_line(2,0,ASSERT_LINE);
+		cpunum_set_input_line(2, 0, ASSERT_LINE);
 }
 
+static unsigned char portA_in, portA_out, ddrA;
 
-
-static unsigned char portA_in,portA_out,ddrA;
-
-READ8_HANDLER( mexico86_68705_portA_r )
+READ8_HANDLER(mexico86_68705_portA_r)
 {
 	return (portA_out & ddrA) | (portA_in & ~ddrA);
 }
 
-WRITE8_HANDLER( mexico86_68705_portA_w )
+WRITE8_HANDLER(mexico86_68705_portA_w)
 {
 	portA_out = data;
 }
 
-WRITE8_HANDLER( mexico86_68705_ddrA_w )
+WRITE8_HANDLER(mexico86_68705_ddrA_w)
 {
 	ddrA = data;
 }
-
-
 
 /*
  * Port B connections:
@@ -105,62 +97,51 @@ WRITE8_HANDLER( mexico86_68705_ddrA_w )
  * 7   W  not used?
  */
 
-static unsigned char portB_in,portB_out,ddrB;
+static unsigned char portB_in, portB_out, ddrB;
 
-READ8_HANDLER( mexico86_68705_portB_r )
+READ8_HANDLER(mexico86_68705_portB_r)
 {
 	return (portB_out & ddrB) | (portB_in & ~ddrB);
 }
 
-static int address,latch;
+static int address, latch;
 
-WRITE8_HANDLER( mexico86_68705_portB_w )
+WRITE8_HANDLER(mexico86_68705_portB_w)
 {
 
-	if ((ddrB & 0x01) && (~data & 0x01) && (portB_out & 0x01))
-	{
+	if ((ddrB & 0x01) && (~data & 0x01) && (portB_out & 0x01)) {
 		portA_in = latch;
 	}
-	if ((ddrB & 0x02) && (data & 0x02) && (~portB_out & 0x02)) /* positive edge trigger */
-	{
+	if ((ddrB & 0x02) && (data & 0x02) && (~portB_out & 0x02)) { /* positive edge trigger */
 		address = portA_out;
 	}
-	if ((ddrB & 0x08) && (~data & 0x08) && (portB_out & 0x08))
-	{
-		if (data & 0x10)    /* read */
-		{
-			if (data & 0x04)
-			{
+	if ((ddrB & 0x08) && (~data & 0x08) && (portB_out & 0x08)) {
+		if (data & 0x10) { /* read */
+			if (data & 0x04) {
 				latch = mexico86_protection_ram[address];
-			}
-			else
-			{
+			} else {
 				latch = readinputport((address & 1) + 1);
 			}
-		}
-		else    /* write */
-		{
-				mexico86_protection_ram[address] = portA_out;
+		} else { /* write */
+			mexico86_protection_ram[address] = portA_out;
 		}
 	}
-	if ((ddrB & 0x20) && (data & 0x20) && (~portB_out & 0x20))
-	{
-		cpunum_set_input_line_vector(0,0,mexico86_protection_ram[0]);
+	if ((ddrB & 0x20) && (data & 0x20) && (~portB_out & 0x20)) {
+		cpunum_set_input_line_vector(0, 0, mexico86_protection_ram[0]);
 		cpunum_set_input_line(0, 0, HOLD_LINE); /* AT: HOLD_LINE works better in Z80 interrupt mode 1. */
 	}
-	if ((ddrB & 0x40) && (~data & 0x40) && (portB_out & 0x40))
-	{
-logerror("%04x: 68705 unknown port B bit %02x\n",activecpu_get_pc(),data);
+	if ((ddrB & 0x40) && (~data & 0x40) && (portB_out & 0x40)) {
+		logerror("%04x: 68705 unknown port B bit %02x\n", activecpu_get_pc(), data);
 	}
-	if ((ddrB & 0x80) && (~data & 0x80) && (portB_out & 0x80))
-	{
-logerror("%04x: 68705 unknown port B bit %02x\n",activecpu_get_pc(),data);
+	if ((ddrB & 0x80) && (~data & 0x80) && (portB_out & 0x80)) {
+		logerror("%04x: 68705 unknown port B bit %02x\n", activecpu_get_pc(), data);
 	}
 
 	portB_out = data;
 }
 
-WRITE8_HANDLER( mexico86_68705_ddrB_w )
+WRITE8_HANDLER(mexico86_68705_ddrB_w)
 {
 	ddrB = data;
 }
+

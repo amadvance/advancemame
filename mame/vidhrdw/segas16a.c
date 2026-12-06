@@ -8,9 +8,7 @@
 #include "segaic16.h"
 #include "includes/segas16a.h"
 
-
-
-VIDEO_START( system16a )
+VIDEO_START(system16a)
 {
 	/* compute palette info */
 	segaic16_palette_init(0x800);
@@ -26,13 +24,10 @@ VIDEO_START( system16a )
 	return 0;
 }
 
-
-
-VIDEO_UPDATE( system16a )
+VIDEO_UPDATE(system16a)
 {
 	/* if no drawing is happening, fill with black and get out */
-	if (!segaic16_display_enable)
-	{
+	if (!segaic16_display_enable) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -59,3 +54,4 @@ VIDEO_UPDATE( system16a )
 	/* draw the sprites */
 	segaic16_sprites_draw(0, bitmap, cliprect);
 }
+

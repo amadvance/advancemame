@@ -4,19 +4,20 @@
  * Venture Line Super Rider driver
  */
 
-extern UINT8 *suprridr_fgram;
-extern UINT8 *suprridr_bgram;
+extern UINT8* suprridr_fgram;
+extern UINT8* suprridr_bgram;
 
-VIDEO_START( suprridr );
-PALETTE_INIT( suprridr );
+VIDEO_START(suprridr);
+PALETTE_INIT(suprridr);
 
-WRITE8_HANDLER( suprridr_flipx_w );
-WRITE8_HANDLER( suprridr_flipy_w );
-WRITE8_HANDLER( suprridr_fgdisable_w );
-WRITE8_HANDLER( suprridr_fgscrolly_w );
-WRITE8_HANDLER( suprridr_bgscrolly_w );
+WRITE8_HANDLER(suprridr_flipx_w);
+WRITE8_HANDLER(suprridr_flipy_w);
+WRITE8_HANDLER(suprridr_fgdisable_w);
+WRITE8_HANDLER(suprridr_fgscrolly_w);
+WRITE8_HANDLER(suprridr_bgscrolly_w);
 
-WRITE8_HANDLER( suprridr_fgram_w );
-WRITE8_HANDLER( suprridr_bgram_w );
+WRITE8_HANDLER(suprridr_fgram_w);
+WRITE8_HANDLER(suprridr_bgram_w);
 
-VIDEO_UPDATE( suprridr );
+VIDEO_UPDATE(suprridr);
+

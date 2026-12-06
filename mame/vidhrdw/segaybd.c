@@ -8,13 +8,9 @@
 #include "segaic16.h"
 #include "includes/system16.h"
 
+static mame_bitmap* yboard_bitmap;
 
-
-static mame_bitmap *yboard_bitmap;
-
-
-
-VIDEO_START( yboard )
+VIDEO_START(yboard)
 {
 	/* compute palette info */
 	segaic16_palette_init(0x2000);
@@ -35,15 +31,12 @@ VIDEO_START( yboard )
 	return 0;
 }
 
-
-
-VIDEO_UPDATE( yboard )
+VIDEO_UPDATE(yboard)
 {
 	rectangle yboard_clip;
 
 	/* if no drawing is happening, fill with black and get out */
-	if (!segaic16_display_enable)
-	{
+	if (!segaic16_display_enable) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -59,3 +52,4 @@ VIDEO_UPDATE( yboard )
 	/* draw the 16B sprites */
 	segaic16_sprites_draw(0, bitmap, cliprect);
 }
+

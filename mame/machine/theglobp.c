@@ -61,20 +61,17 @@
 #include "driver.h"
 #include "includes/pacman.h"
 
-static INT8 counter=0;
-
+static INT8 counter = 0;
 
 static void theglobp_decrypt_rom_8(void)
 {
-	int oldbyte,inverted_oldbyte,newbyte;
+	int oldbyte, inverted_oldbyte, newbyte;
 	int mem;
-	unsigned char *RAM;
+	unsigned char* RAM;
 
 	RAM = memory_region(REGION_CPU1);
 
-
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
@@ -86,7 +83,7 @@ static void theglobp_decrypt_rom_8(void)
 		newbyte = 0;
 
 		/* Direct inversion */
-		newbyte  = (inverted_oldbyte & 0x04) >> 1;
+		newbyte = (inverted_oldbyte & 0x04) >> 1;
 		newbyte |= (inverted_oldbyte & 0x20) >> 5;
 		/* PAL */
 		newbyte |= (oldbyte & 0x01) << 5;
@@ -102,17 +99,15 @@ static void theglobp_decrypt_rom_8(void)
 	return;
 }
 
-
 static void theglobp_decrypt_rom_9(void)
 {
-	int oldbyte,inverted_oldbyte,newbyte;
+	int oldbyte, inverted_oldbyte, newbyte;
 	int mem;
-	unsigned char *RAM;
+	unsigned char* RAM;
 
 	RAM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
@@ -124,7 +119,7 @@ static void theglobp_decrypt_rom_9(void)
 		newbyte = 0;
 
 		/* Direct inversion */
-		newbyte  = (inverted_oldbyte & 0x04) >> 1;
+		newbyte = (inverted_oldbyte & 0x04) >> 1;
 		newbyte |= (inverted_oldbyte & 0x20) >> 5;
 		/* PAL */
 		newbyte |= (oldbyte & 0x01) << 5;
@@ -142,14 +137,13 @@ static void theglobp_decrypt_rom_9(void)
 
 static void theglobp_decrypt_rom_A(void)
 {
-	int oldbyte,inverted_oldbyte,newbyte;
+	int oldbyte, inverted_oldbyte, newbyte;
 	int mem;
-	unsigned char *RAM;
+	unsigned char* RAM;
 
 	RAM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
@@ -161,7 +155,7 @@ static void theglobp_decrypt_rom_A(void)
 		newbyte = 0;
 
 		/* Direct inversion */
-		newbyte  = (inverted_oldbyte & 0x04) >> 1;
+		newbyte = (inverted_oldbyte & 0x04) >> 1;
 		newbyte |= (inverted_oldbyte & 0x20) >> 5;
 		/* PAL */
 		newbyte |= (inverted_oldbyte & 0x01) << 6;
@@ -179,14 +173,13 @@ static void theglobp_decrypt_rom_A(void)
 
 static void theglobp_decrypt_rom_B(void)
 {
-	int oldbyte,inverted_oldbyte,newbyte;
+	int oldbyte, inverted_oldbyte, newbyte;
 	int mem;
-	unsigned char *RAM;
+	unsigned char* RAM;
 
 	RAM = memory_region(REGION_CPU1);
 
-	for (mem=0;mem<0x4000;mem++)
-	{
+	for (mem = 0; mem < 0x4000; mem++) {
 		oldbyte = RAM[mem];
 		inverted_oldbyte = ~oldbyte;
 
@@ -198,7 +191,7 @@ static void theglobp_decrypt_rom_B(void)
 		newbyte = 0;
 
 		/* Direct inversion */
-		newbyte  = (inverted_oldbyte & 0x04) >> 1;
+		newbyte = (inverted_oldbyte & 0x04) >> 1;
 		newbyte |= (inverted_oldbyte & 0x20) >> 5;
 		/* PAL */
 		newbyte |= (inverted_oldbyte & 0x01) << 6;
@@ -214,38 +207,32 @@ static void theglobp_decrypt_rom_B(void)
 	return;
 }
 
-
-READ8_HANDLER( theglobp_decrypt_rom )
+READ8_HANDLER(theglobp_decrypt_rom)
 {
-	if (offset & 0x01)
-	{
+	if (offset & 0x01) {
 		counter = counter - 1;
 		if (counter < 0)
 			counter = 0x0F;
-	}
-	else
-	{
+	} else {
 		counter = (counter + 1) & 0x0F;
 	}
 
-	switch(counter)
-	{
-		case 0x08:	memory_set_bank (1, 0);		break;
-		case 0x09:	memory_set_bank (1, 1);		break;
-		case 0x0A:	memory_set_bank (1, 2);		break;
-		case 0x0B:	memory_set_bank (1, 3);		break;
-		default:
-			logerror("Invalid counter = %02X\n",counter);
-			break;
+	switch (counter) {
+	case 0x08 :      memory_set_bank(1, 0); break;
+	case 0x09 :      memory_set_bank(1, 1); break;
+	case 0x0A :      memory_set_bank(1, 2); break;
+	case 0x0B :      memory_set_bank(1, 3); break;
+	default :
+		logerror("Invalid counter = %02X\n", counter);
+		break;
 	}
 
 	return 0;
 }
 
-
-MACHINE_RESET( theglobp )
+MACHINE_RESET(theglobp)
 {
-	unsigned char *RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 
 	/*
 	 * While the PAL supports up to 16 decryption methods, only four
@@ -264,3 +251,4 @@ MACHINE_RESET( theglobp )
 
 	state_save_register_global(counter);
 }
+

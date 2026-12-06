@@ -10,7 +10,8 @@ UINT8 ldv1000_read(void);
 int ldv1000_status_strobe(void);
 int ldv1000_ready(void);
 void ldv1000_field(void);
-void ldv1000_video(mame_bitmap *bitmap, const rectangle *cliprect);
+void ldv1000_video(mame_bitmap* bitmap, const rectangle* cliprect);
 extern const struct CustomSound_interface ldv1000_sound;
 
 #endif
+

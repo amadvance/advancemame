@@ -35,17 +35,21 @@
 #ifndef __MEASURE_H
 #define __MEASURE_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 double adv_measure_median(double low, double high, double* map, unsigned count);
 double adv_measure_mean(double low, double high, double* map, unsigned count);
 double adv_measure_step(void (*wait)(void), double low, double high, unsigned count);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

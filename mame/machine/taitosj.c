@@ -8,22 +8,20 @@
 #include "driver.h"
 #include "cpu/m6805/m6805.h"
 
+#define DEBUG_MCU 1
 
-#define DEBUG_MCU	1
-
-
-static UINT8 fromz80,toz80;
-static UINT8 zaccept,zready,busreq;
-static UINT8 portA_in,portA_out;
+static UINT8 fromz80, toz80;
+static UINT8 zaccept, zready, busreq;
+static UINT8 portA_in, portA_out;
 
 static UINT8 spacecr_prot_value;
 static UINT8 protection_value;
 static UINT32 address;
 
 void taitosj_register_main_savestate(void);
-WRITE8_HANDLER( taitosj_bankswitch_w );
+WRITE8_HANDLER(taitosj_bankswitch_w);
 
-MACHINE_START( taitosj )
+MACHINE_START(taitosj)
 {
 	memory_configure_bank(1, 0, 1, memory_region(REGION_CPU1) + 0x6000, 0);
 	memory_configure_bank(1, 1, 1, memory_region(REGION_CPU1) + 0x10000, 0);
@@ -45,32 +43,28 @@ MACHINE_START( taitosj )
 	return 0;
 }
 
-MACHINE_RESET( taitosj )
+MACHINE_RESET(taitosj)
 {
 	/* set the default ROM bank (many games only have one bank and */
 	/* never write to the bank selector register) */
-    taitosj_bankswitch_w(0, 0);
-
+	taitosj_bankswitch_w(0, 0);
 
 	zaccept = 1;
 	zready = 0;
 	busreq = 0;
- 	if (Machine->drv->cpu[2].cpu_type != CPU_DUMMY)
-	cpunum_set_input_line(2,0,CLEAR_LINE);
+	if (Machine->drv->cpu[2].cpu_type != CPU_DUMMY)
+		cpunum_set_input_line(2, 0, CLEAR_LINE);
 
 	spacecr_prot_value = 0;
 }
 
-
-WRITE8_HANDLER( taitosj_bankswitch_w )
+WRITE8_HANDLER(taitosj_bankswitch_w)
 {
 	coin_lockout_global_w(~data & 1);
 
-	if(data & 0x80) memory_set_bank(1, 1);
+	if (data & 0x80) memory_set_bank(1, 1);
 	else memory_set_bank(1, 0);
 }
-
-
 
 /**
  *                           PROTECTION HANDLING
@@ -83,37 +77,36 @@ WRITE8_HANDLER( taitosj_bankswitch_w )
  * The 68705 can read commands from the Z80, send back result codes, and has
  * direct access to the Z80 memory space. It can also trigger IRQs on the Z80.
  */
-READ8_HANDLER( taitosj_fake_data_r )
+READ8_HANDLER(taitosj_fake_data_r)
 {
 #if DEBUG_MCU
-logerror("%04x: protection read\n",activecpu_get_pc());
+	logerror("%04x: protection read\n", activecpu_get_pc());
 #endif
 	return 0;
 }
 
-WRITE8_HANDLER( taitosj_fake_data_w )
+WRITE8_HANDLER(taitosj_fake_data_w)
 {
 #if DEBUG_MCU
-logerror("%04x: protection write %02x\n",activecpu_get_pc(),data);
+	logerror("%04x: protection write %02x\n", activecpu_get_pc(), data);
 #endif
 }
 
-READ8_HANDLER( taitosj_fake_status_r )
+READ8_HANDLER(taitosj_fake_status_r)
 {
 #if DEBUG_MCU
-logerror("%04x: protection status read\n",activecpu_get_pc());
+	logerror("%04x: protection status read\n", activecpu_get_pc());
 #endif
 	return 0xff;
 }
 
-
 /**
  * Timer callback :
  */
-READ8_HANDLER( taitosj_mcu_data_r )
+READ8_HANDLER(taitosj_mcu_data_r)
 {
 #if DEBUG_MCU
-logerror("%04x: protection read %02x\n",activecpu_get_pc(),toz80);
+	logerror("%04x: protection read %02x\n", activecpu_get_pc(), toz80);
 #endif
 	zaccept = 1;
 	return toz80;
@@ -125,21 +118,21 @@ logerror("%04x: protection read %02x\n",activecpu_get_pc(),toz80);
 void taitosj_mcu_real_data_w(int data)
 {
 	zready = 1;
-	cpunum_set_input_line(2,0,ASSERT_LINE);
+	cpunum_set_input_line(2, 0, ASSERT_LINE);
 	fromz80 = data;
 }
 
-WRITE8_HANDLER( taitosj_mcu_data_w )
+WRITE8_HANDLER(taitosj_mcu_data_w)
 {
 #if DEBUG_MCU
-logerror("%04x: protection write %02x\n",activecpu_get_pc(),data);
+	logerror("%04x: protection write %02x\n", activecpu_get_pc(), data);
 #endif
-	timer_set(TIME_NOW,data,taitosj_mcu_real_data_w);
+	timer_set(TIME_NOW, data, taitosj_mcu_real_data_w);
 	/* temporarily boost the interleave to sync things up */
 	cpu_boost_interleave(0, TIME_IN_USEC(10));
 }
 
-READ8_HANDLER( taitosj_mcu_status_r )
+READ8_HANDLER(taitosj_mcu_status_r)
 {
 	/* temporarily boost the interleave to sync things up */
 	cpu_boost_interleave(0, TIME_IN_USEC(10));
@@ -149,23 +142,21 @@ READ8_HANDLER( taitosj_mcu_status_r )
 	return ~((zready << 0) | (zaccept << 1));
 }
 
-READ8_HANDLER( taitosj_68705_portA_r )
+READ8_HANDLER(taitosj_68705_portA_r)
 {
 #if DEBUG_MCU
-logerror("%04x: 68705 port A read %02x\n",activecpu_get_pc(),portA_in);
+	logerror("%04x: 68705 port A read %02x\n", activecpu_get_pc(), portA_in);
 #endif
 	return portA_in;
 }
 
-WRITE8_HANDLER( taitosj_68705_portA_w )
+WRITE8_HANDLER(taitosj_68705_portA_w)
 {
 #if DEBUG_MCU
-logerror("%04x: 68705 port A write %02x\n",activecpu_get_pc(),data);
+	logerror("%04x: 68705 port A write %02x\n", activecpu_get_pc(), data);
 #endif
 	portA_out = data;
 }
-
-
 
 /**
  * Port B connections:
@@ -186,7 +177,7 @@ logerror("%04x: 68705 port A write %02x\n",activecpu_get_pc(),data);
  * 7   W  !UAL (loads the latch which holds the high 8 bits of the address of
  *              the main Z80 memory location to access)
  */
-READ8_HANDLER( taitosj_68705_portB_r )
+READ8_HANDLER(taitosj_68705_portB_r)
 {
 	return 0xff;
 }
@@ -208,44 +199,40 @@ void taitosj_mcu_status_real_w(int data)
 	zaccept = 0;
 }
 
-WRITE8_HANDLER( taitosj_68705_portB_w )
+WRITE8_HANDLER(taitosj_68705_portB_w)
 {
 #if DEBUG_MCU
-logerror("%04x: 68705 port B write %02x\n",activecpu_get_pc(),data);
+	logerror("%04x: 68705 port B write %02x\n", activecpu_get_pc(), data);
 #endif
 
-	if (~data & 0x01)
-	{
+	if (~data & 0x01) {
 #if DEBUG_MCU
-logerror("%04x: 68705  68INTRQ **NOT SUPPORTED**!\n",activecpu_get_pc());
+		logerror("%04x: 68705  68INTRQ **NOT SUPPORTED**!\n", activecpu_get_pc());
 #endif
 	}
-	if (~data & 0x02)
-	{
+	if (~data & 0x02) {
 		/* 68705 is going to read data from the Z80 */
-		timer_set(TIME_NOW,0,taitosj_mcu_data_real_r);
-		cpunum_set_input_line(2,0,CLEAR_LINE);
+		timer_set(TIME_NOW, 0, taitosj_mcu_data_real_r);
+		cpunum_set_input_line(2, 0, CLEAR_LINE);
 		portA_in = fromz80;
 #if DEBUG_MCU
-logerror("%04x: 68705 <- Z80 %02x\n",activecpu_get_pc(),portA_in);
+		logerror("%04x: 68705 <- Z80 %02x\n", activecpu_get_pc(), portA_in);
 #endif
 	}
 	if (~data & 0x08)
 		busreq = 1;
 	else
 		busreq = 0;
-	if (~data & 0x04)
-	{
+	if (~data & 0x04) {
 #if DEBUG_MCU
-logerror("%04x: 68705 -> Z80 %02x\n",activecpu_get_pc(),portA_out);
+		logerror("%04x: 68705 -> Z80 %02x\n", activecpu_get_pc(), portA_out);
 #endif
 		/* 68705 is writing data for the Z80 */
-		timer_set(TIME_NOW,portA_out,taitosj_mcu_status_real_w);
+		timer_set(TIME_NOW, portA_out, taitosj_mcu_status_real_w);
 	}
-	if (~data & 0x10)
-	{
+	if (~data & 0x10) {
 #if DEBUG_MCU
-logerror("%04x: 68705 write %02x to address %04x\n",activecpu_get_pc(),portA_out,address);
+		logerror("%04x: 68705 write %02x to address %04x\n", activecpu_get_pc(), portA_out, address);
 #endif
 		memory_set_context(0);
 		program_write_byte(address, portA_out);
@@ -254,26 +241,23 @@ logerror("%04x: 68705 write %02x to address %04x\n",activecpu_get_pc(),portA_out
 		/* increase low 8 bits of latched address for burst writes */
 		address = (address & 0xff00) | ((address + 1) & 0xff);
 	}
-	if (~data & 0x20)
-	{
+	if (~data & 0x20) {
 		memory_set_context(0);
 		portA_in = program_read_byte(address);
 		memory_set_context(2);
 #if DEBUG_MCU
-logerror("%04x: 68705 read %02x from address %04x\n",activecpu_get_pc(),portA_in,address);
+		logerror("%04x: 68705 read %02x from address %04x\n", activecpu_get_pc(), portA_in, address);
 #endif
 	}
-	if (~data & 0x40)
-	{
+	if (~data & 0x40) {
 #if DEBUG_MCU
-logerror("%04x: 68705 address low %02x\n",activecpu_get_pc(),portA_out);
+		logerror("%04x: 68705 address low %02x\n", activecpu_get_pc(), portA_out);
 #endif
 		address = (address & 0xff00) | portA_out;
 	}
-	if (~data & 0x80)
-	{
+	if (~data & 0x80) {
 #if DEBUG_MCU
-logerror("%04x: 68705 address high %02x\n",activecpu_get_pc(),portA_out);
+		logerror("%04x: 68705 address high %02x\n", activecpu_get_pc(), portA_out);
 #endif
 		address = (address & 0x00ff) | (portA_out << 8);
 	}
@@ -288,68 +272,66 @@ logerror("%04x: 68705 address high %02x\n",activecpu_get_pc(),portA_out);
  * 3   R  68INTAK (goes 0 when the interrupt request done with 68INTRQ
  *                 passes through)
  */
-READ8_HANDLER( taitosj_68705_portC_r )
+READ8_HANDLER(taitosj_68705_portC_r)
 {
 	int res;
 
-	res = (zready << 0) | (zaccept << 1) | ((busreq^1) << 2);
+	res = (zready << 0) | (zaccept << 1) | ((busreq ^ 1) << 2);
 #if DEBUG_MCU
-logerror("%04x: 68705 port C read %02x\n",activecpu_get_pc(),res);
+	logerror("%04x: 68705 port C read %02x\n", activecpu_get_pc(), res);
 #endif
 	return res;
 }
 
-
 /**
  * Space Cruiser protection (otherwise the game resets on the asteroids level)
  */
-READ8_HANDLER( spacecr_prot_r )
+READ8_HANDLER(spacecr_prot_r)
 {
 	int pc = activecpu_get_pc();
 
-	if( pc != 0x368A && pc != 0x36A6 )
-		logerror("Read protection from an unknown location: %04X\n",pc);
+	if (pc != 0x368A && pc != 0x36A6)
+		logerror("Read protection from an unknown location: %04X\n", pc);
 
 	spacecr_prot_value ^= 0xff;
 
 	return spacecr_prot_value;
 }
 
-
 /**
  * Alpine Ski protection crack routines
  */
-WRITE8_HANDLER( alpine_protection_w )
+WRITE8_HANDLER(alpine_protection_w)
 {
-	switch (data)
-	{
-	case 0x05:
+	switch (data) {
+	case 0x05 :
 		protection_value = 0x18;
 		break;
-	case 0x07:
-	case 0x0c:
-	case 0x0f:
-		protection_value = 0x00;		/* not used as far as I can tell */
+	case 0x07 :
+	case 0x0c :
+	case 0x0f :
+		protection_value = 0x00; /* not used as far as I can tell */
 		break;
-	case 0x16:
+	case 0x16 :
 		protection_value = 0x08;
 		break;
-	case 0x1d:
+	case 0x1d :
 		protection_value = 0x18;
 		break;
-	default:
-		protection_value = data;		/* not used as far as I can tell */
+	default :
+		protection_value = data; /* not used as far as I can tell */
 		break;
 	}
 }
 
-WRITE8_HANDLER( alpinea_bankswitch_w )
+WRITE8_HANDLER(alpinea_bankswitch_w)
 {
-    taitosj_bankswitch_w(offset, data);
+	taitosj_bankswitch_w(offset, data);
 	protection_value = data >> 2;
 }
 
-READ8_HANDLER( alpine_port_2_r )
+READ8_HANDLER(alpine_port_2_r)
 {
 	return input_port_2_r(offset) | protection_value;
 }
+

@@ -7,10 +7,8 @@
  * Updated by Aaron Giles on 11/21/2000.
  */
 
-
 /* register constants */
-enum
-{
+enum {
 	TMS34061_HORENDSYNC = 0,
 	TMS34061_HORENDBLNK,
 	TMS34061_HORSTARTBLNK,
@@ -32,38 +30,33 @@ enum
 	TMS34061_REGCOUNT
 };
 
-
-
 /* interface structure */
-struct tms34061_interface
-{
-	UINT8			rowshift;					/* VRAM address is (row << rowshift) | col */
-	UINT32			vramsize;					/* size of video RAM */
-	void			(*interrupt)(int state);	/* interrupt gen callback */
+struct tms34061_interface {
+	UINT8 rowshift; /* VRAM address is (row << rowshift) | col */
+	UINT32 vramsize; /* size of video RAM */
+	void (*interrupt)(int state); /* interrupt gen callback */
 };
-
 
 /* display state structure */
-struct tms34061_display
-{
-	UINT8			blanked;					/* true if blanked */
-	UINT8 *			vram;						/* base of VRAM */
-	UINT8 *			latchram;					/* base of latch RAM */
-	UINT16 *		regs;						/* pointer to array of registers */
-	offs_t			dispstart;					/* display start */
+struct tms34061_display {
+	UINT8 blanked; /* true if blanked */
+	UINT8* vram; /* base of VRAM */
+	UINT8* latchram; /* base of latch RAM */
+	UINT16* regs; /* pointer to array of registers */
+	offs_t dispstart; /* display start */
 };
 
-
 /* starts/stops the emulator */
-int tms34061_start(struct tms34061_interface *interface);
+int tms34061_start(struct tms34061_interface* interface);
 
 /* reads/writes to the 34061 */
 UINT8 tms34061_r(int col, int row, int func);
 void tms34061_w(int col, int row, int func, UINT8 data);
 
 /* latch settings */
-READ8_HANDLER( tms34061_latch_r );
-WRITE8_HANDLER( tms34061_latch_w );
+READ8_HANDLER(tms34061_latch_r);
+WRITE8_HANDLER(tms34061_latch_w);
 
 /* video update handling */
-void tms34061_get_display_state(struct tms34061_display *state);
+void tms34061_get_display_state(struct tms34061_display* state);
+

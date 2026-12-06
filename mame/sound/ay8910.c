@@ -16,13 +16,11 @@
 
 #define STEP 2
 
-
-struct AY8910
-{
+struct AY8910 {
 	int index;
 	int streams;
 	int ready;
-	sound_stream *Channel;
+	sound_stream* Channel;
 	read8_handler PortAread;
 	read8_handler PortBread;
 	write8_handler PortAwrite;
@@ -30,41 +28,39 @@ struct AY8910
 	INT32 register_latch;
 	UINT8 Regs[16];
 	INT32 lastEnable;
-	INT32 PeriodA,PeriodB,PeriodC,PeriodN,PeriodE;
-	INT32 CountA,CountB,CountC,CountN,CountE;
-	UINT32 VolA,VolB,VolC,VolE;
-	UINT8 EnvelopeA,EnvelopeB,EnvelopeC;
-	UINT8 OutputA,OutputB,OutputC,OutputN;
+	INT32 PeriodA, PeriodB, PeriodC, PeriodN, PeriodE;
+	INT32 CountA, CountB, CountC, CountN, CountE;
+	UINT32 VolA, VolB, VolC, VolE;
+	UINT8 EnvelopeA, EnvelopeB, EnvelopeC;
+	UINT8 OutputA, OutputB, OutputC, OutputN;
 	INT8 CountEnv;
-	UINT8 Hold,Alternate,Attack,Holding;
+	UINT8 Hold, Alternate, Attack, Holding;
 	INT32 RNG;
 	unsigned int VolTable[32];
 };
 
 /* register id's */
-#define AY_AFINE	(0)
-#define AY_ACOARSE	(1)
-#define AY_BFINE	(2)
-#define AY_BCOARSE	(3)
-#define AY_CFINE	(4)
-#define AY_CCOARSE	(5)
-#define AY_NOISEPER	(6)
-#define AY_ENABLE	(7)
-#define AY_AVOL		(8)
-#define AY_BVOL		(9)
-#define AY_CVOL		(10)
-#define AY_EFINE	(11)
-#define AY_ECOARSE	(12)
-#define AY_ESHAPE	(13)
+#define AY_AFINE (0)
+#define AY_ACOARSE (1)
+#define AY_BFINE (2)
+#define AY_BCOARSE (3)
+#define AY_CFINE (4)
+#define AY_CCOARSE (5)
+#define AY_NOISEPER (6)
+#define AY_ENABLE (7)
+#define AY_AVOL (8)
+#define AY_BVOL (9)
+#define AY_CVOL (10)
+#define AY_EFINE (11)
+#define AY_ECOARSE (12)
+#define AY_ESHAPE (13)
 
-#define AY_PORTA	(14)
-#define AY_PORTB	(15)
+#define AY_PORTA (14)
+#define AY_PORTB (15)
 
-
-void _AYWriteReg(struct AY8910 *PSG, int r, int v)
+void _AYWriteReg(struct AY8910* PSG, int r, int v)
 {
 	int old;
-
 
 	PSG->Regs[r] = v;
 
@@ -78,10 +74,9 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 	/* Also, note that period = 0 is the same as period = 1. This is mentioned */
 	/* in the YM2203 data sheets. However, this does NOT apply to the Envelope */
 	/* period. In that case, period = 0 is half as period = 1. */
-	switch( r )
-	{
-	case AY_AFINE:
-	case AY_ACOARSE:
+	switch (r) {
+	case AY_AFINE :
+	case AY_ACOARSE :
 		PSG->Regs[AY_ACOARSE] &= 0x0f;
 		old = PSG->PeriodA;
 		PSG->PeriodA = (PSG->Regs[AY_AFINE] + 256 * PSG->Regs[AY_ACOARSE]) * STEP;
@@ -89,8 +84,8 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 		PSG->CountA += PSG->PeriodA - old;
 		if (PSG->CountA <= 0) PSG->CountA = 1;
 		break;
-	case AY_BFINE:
-	case AY_BCOARSE:
+	case AY_BFINE :
+	case AY_BCOARSE :
 		PSG->Regs[AY_BCOARSE] &= 0x0f;
 		old = PSG->PeriodB;
 		PSG->PeriodB = (PSG->Regs[AY_BFINE] + 256 * PSG->Regs[AY_BCOARSE]) * STEP;
@@ -98,8 +93,8 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 		PSG->CountB += PSG->PeriodB - old;
 		if (PSG->CountB <= 0) PSG->CountB = 1;
 		break;
-	case AY_CFINE:
-	case AY_CCOARSE:
+	case AY_CFINE :
+	case AY_CCOARSE :
 		PSG->Regs[AY_CCOARSE] &= 0x0f;
 		old = PSG->PeriodC;
 		PSG->PeriodC = (PSG->Regs[AY_CFINE] + 256 * PSG->Regs[AY_CCOARSE]) * STEP;
@@ -107,7 +102,7 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 		PSG->CountC += PSG->PeriodC - old;
 		if (PSG->CountC <= 0) PSG->CountC = 1;
 		break;
-	case AY_NOISEPER:
+	case AY_NOISEPER :
 		PSG->Regs[AY_NOISEPER] &= 0x1f;
 		old = PSG->PeriodN;
 		PSG->PeriodN = PSG->Regs[AY_NOISEPER] * STEP;
@@ -115,18 +110,16 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 		PSG->CountN += PSG->PeriodN - old;
 		if (PSG->CountN <= 0) PSG->CountN = 1;
 		break;
-	case AY_ENABLE:
+	case AY_ENABLE :
 		if ((PSG->lastEnable == -1) ||
-		    ((PSG->lastEnable & 0x40) != (PSG->Regs[AY_ENABLE] & 0x40)))
-		{
+			((PSG->lastEnable & 0x40) != (PSG->Regs[AY_ENABLE] & 0x40))) {
 			/* write out 0xff if port set to input */
 			if (PSG->PortAwrite)
 				(*PSG->PortAwrite)(0, (PSG->Regs[AY_ENABLE] & 0x40) ? PSG->Regs[AY_PORTA] : 0xff);
 		}
 
 		if ((PSG->lastEnable == -1) ||
-		    ((PSG->lastEnable & 0x80) != (PSG->Regs[AY_ENABLE] & 0x80)))
-		{
+			((PSG->lastEnable & 0x80) != (PSG->Regs[AY_ENABLE] & 0x80))) {
 			/* write out 0xff if port set to input */
 			if (PSG->PortBwrite)
 				(*PSG->PortBwrite)(0, (PSG->Regs[AY_ENABLE] & 0x80) ? PSG->Regs[AY_PORTB] : 0xff);
@@ -134,30 +127,30 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 
 		PSG->lastEnable = PSG->Regs[AY_ENABLE];
 		break;
-	case AY_AVOL:
+	case AY_AVOL :
 		PSG->Regs[AY_AVOL] &= 0x1f;
 		PSG->EnvelopeA = PSG->Regs[AY_AVOL] & 0x10;
-		PSG->VolA = PSG->EnvelopeA ? PSG->VolE : PSG->VolTable[PSG->Regs[AY_AVOL] ? PSG->Regs[AY_AVOL]*2+1 : 0];
+		PSG->VolA = PSG->EnvelopeA ? PSG->VolE : PSG->VolTable[PSG->Regs[AY_AVOL] ? PSG->Regs[AY_AVOL] * 2 + 1 : 0];
 		break;
-	case AY_BVOL:
+	case AY_BVOL :
 		PSG->Regs[AY_BVOL] &= 0x1f;
 		PSG->EnvelopeB = PSG->Regs[AY_BVOL] & 0x10;
-		PSG->VolB = PSG->EnvelopeB ? PSG->VolE : PSG->VolTable[PSG->Regs[AY_BVOL] ? PSG->Regs[AY_BVOL]*2+1 : 0];
+		PSG->VolB = PSG->EnvelopeB ? PSG->VolE : PSG->VolTable[PSG->Regs[AY_BVOL] ? PSG->Regs[AY_BVOL] * 2 + 1 : 0];
 		break;
-	case AY_CVOL:
+	case AY_CVOL :
 		PSG->Regs[AY_CVOL] &= 0x1f;
 		PSG->EnvelopeC = PSG->Regs[AY_CVOL] & 0x10;
-		PSG->VolC = PSG->EnvelopeC ? PSG->VolE : PSG->VolTable[PSG->Regs[AY_CVOL] ? PSG->Regs[AY_CVOL]*2+1 : 0];
+		PSG->VolC = PSG->EnvelopeC ? PSG->VolE : PSG->VolTable[PSG->Regs[AY_CVOL] ? PSG->Regs[AY_CVOL] * 2 + 1 : 0];
 		break;
-	case AY_EFINE:
-	case AY_ECOARSE:
+	case AY_EFINE :
+	case AY_ECOARSE :
 		old = PSG->PeriodE;
 		PSG->PeriodE = ((PSG->Regs[AY_EFINE] + 256 * PSG->Regs[AY_ECOARSE])) * STEP;
 		if (PSG->PeriodE == 0) PSG->PeriodE = STEP / 2;
 		PSG->CountE += PSG->PeriodE - old;
 		if (PSG->CountE <= 0) PSG->CountE = 1;
 		break;
-	case AY_ESHAPE:
+	case AY_ESHAPE :
 		/*
 		 * envelope shapes:
 		 * C AtAlH
@@ -187,14 +180,11 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 		 */
 		PSG->Regs[AY_ESHAPE] &= 0x0f;
 		PSG->Attack = (PSG->Regs[AY_ESHAPE] & 0x04) ? 0x1f : 0x00;
-		if ((PSG->Regs[AY_ESHAPE] & 0x08) == 0)
-		{
+		if ((PSG->Regs[AY_ESHAPE] & 0x08) == 0) {
 			/* if Continue = 0, map the shape to the equivalent one which has Continue = 1 */
 			PSG->Hold = 1;
 			PSG->Alternate = PSG->Attack;
-		}
-		else
-		{
+		} else {
 			PSG->Hold = PSG->Regs[AY_ESHAPE] & 0x01;
 			PSG->Alternate = PSG->Regs[AY_ESHAPE] & 0x02;
 		}
@@ -206,108 +196,231 @@ void _AYWriteReg(struct AY8910 *PSG, int r, int v)
 		if (PSG->EnvelopeB) PSG->VolB = PSG->VolE;
 		if (PSG->EnvelopeC) PSG->VolC = PSG->VolE;
 		break;
-	case AY_PORTA:
-		if (PSG->Regs[AY_ENABLE] & 0x40)
-		{
+	case AY_PORTA :
+		if (PSG->Regs[AY_ENABLE] & 0x40) {
 			if (PSG->PortAwrite)
 				(*PSG->PortAwrite)(0, PSG->Regs[AY_PORTA]);
 			else
-				logerror("PC %04x: warning - write %02x to 8910 #%d Port A\n",activecpu_get_pc(),PSG->Regs[AY_PORTA],PSG->index);
-		}
-		else
-		{
-			logerror("warning: write to 8910 #%d Port A set as input - ignored\n",PSG->index);
+				logerror("PC %04x: warning - write %02x to 8910 #%d Port A\n", activecpu_get_pc(), PSG->Regs[AY_PORTA], PSG->index);
+		} else {
+			logerror("warning: write to 8910 #%d Port A set as input - ignored\n", PSG->index);
 		}
 		break;
-	case AY_PORTB:
-		if (PSG->Regs[AY_ENABLE] & 0x80)
-		{
+	case AY_PORTB :
+		if (PSG->Regs[AY_ENABLE] & 0x80) {
 			if (PSG->PortBwrite)
 				(*PSG->PortBwrite)(0, PSG->Regs[AY_PORTB]);
 			else
-				logerror("PC %04x: warning - write %02x to 8910 #%d Port B\n",activecpu_get_pc(),PSG->Regs[AY_PORTB],PSG->index);
-		}
-		else
-		{
-			logerror("warning: write to 8910 #%d Port B set as input - ignored\n",PSG->index);
+				logerror("PC %04x: warning - write %02x to 8910 #%d Port B\n", activecpu_get_pc(), PSG->Regs[AY_PORTB], PSG->index);
+		} else {
+			logerror("warning: write to 8910 #%d Port B set as input - ignored\n", PSG->index);
 		}
 		break;
 	}
 }
 
-
-
 /**
  * AY8910 interface
  */
-READ8_HANDLER( AY8910_read_port_0_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 0)); }
-READ8_HANDLER( AY8910_read_port_1_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 1)); }
-READ8_HANDLER( AY8910_read_port_2_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 2)); }
-READ8_HANDLER( AY8910_read_port_3_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 3)); }
-READ8_HANDLER( AY8910_read_port_4_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 4)); }
-READ16_HANDLER( AY8910_read_port_0_lsb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 0)); }
-READ16_HANDLER( AY8910_read_port_1_lsb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 1)); }
-READ16_HANDLER( AY8910_read_port_2_lsb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 2)); }
-READ16_HANDLER( AY8910_read_port_3_lsb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 3)); }
-READ16_HANDLER( AY8910_read_port_4_lsb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 4)); }
-READ16_HANDLER( AY8910_read_port_0_msb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 0)) << 8; }
-READ16_HANDLER( AY8910_read_port_1_msb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 1)) << 8; }
-READ16_HANDLER( AY8910_read_port_2_msb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 2)) << 8; }
-READ16_HANDLER( AY8910_read_port_3_msb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 3)) << 8; }
-READ16_HANDLER( AY8910_read_port_4_msb_r ) { return ay8910_read_ym(sndti_token(SOUND_AY8910, 4)) << 8; }
-
-WRITE8_HANDLER( AY8910_control_port_0_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 0),0,data); }
-WRITE8_HANDLER( AY8910_control_port_1_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 1),0,data); }
-WRITE8_HANDLER( AY8910_control_port_2_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 2),0,data); }
-WRITE8_HANDLER( AY8910_control_port_3_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 3),0,data); }
-WRITE8_HANDLER( AY8910_control_port_4_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 4),0,data); }
-WRITE16_HANDLER( AY8910_control_port_0_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 0),0,data & 0xff); }
-WRITE16_HANDLER( AY8910_control_port_1_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 1),0,data & 0xff); }
-WRITE16_HANDLER( AY8910_control_port_2_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 2),0,data & 0xff); }
-WRITE16_HANDLER( AY8910_control_port_3_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 3),0,data & 0xff); }
-WRITE16_HANDLER( AY8910_control_port_4_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 4),0,data & 0xff); }
-WRITE16_HANDLER( AY8910_control_port_0_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 0),0,data >> 8); }
-WRITE16_HANDLER( AY8910_control_port_1_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 1),0,data >> 8); }
-WRITE16_HANDLER( AY8910_control_port_2_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 2),0,data >> 8); }
-WRITE16_HANDLER( AY8910_control_port_3_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 3),0,data >> 8); }
-WRITE16_HANDLER( AY8910_control_port_4_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 4),0,data >> 8); }
-
-WRITE8_HANDLER( AY8910_write_port_0_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 0),1,data); }
-WRITE8_HANDLER( AY8910_write_port_1_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 1),1,data); }
-WRITE8_HANDLER( AY8910_write_port_2_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 2),1,data); }
-WRITE8_HANDLER( AY8910_write_port_3_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 3),1,data); }
-WRITE8_HANDLER( AY8910_write_port_4_w ) { ay8910_write_ym(sndti_token(SOUND_AY8910, 4),1,data); }
-WRITE16_HANDLER( AY8910_write_port_0_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 0),1,data & 0xff); }
-WRITE16_HANDLER( AY8910_write_port_1_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 1),1,data & 0xff); }
-WRITE16_HANDLER( AY8910_write_port_2_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 2),1,data & 0xff); }
-WRITE16_HANDLER( AY8910_write_port_3_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 3),1,data & 0xff); }
-WRITE16_HANDLER( AY8910_write_port_4_lsb_w ) { if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 4),1,data & 0xff); }
-WRITE16_HANDLER( AY8910_write_port_0_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 0),1,data >> 8); }
-WRITE16_HANDLER( AY8910_write_port_1_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 1),1,data >> 8); }
-WRITE16_HANDLER( AY8910_write_port_2_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 2),1,data >> 8); }
-WRITE16_HANDLER( AY8910_write_port_3_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 3),1,data >> 8); }
-WRITE16_HANDLER( AY8910_write_port_4_msb_w ) { if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 4),1,data >> 8); }
-
-
-
-static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t **buffer,int length)
+READ8_HANDLER(AY8910_read_port_0_r)
 {
-	struct AY8910 *PSG = param;
-	stream_sample_t *buf1,*buf2,*buf3;
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 0));
+}
+READ8_HANDLER(AY8910_read_port_1_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 1));
+}
+READ8_HANDLER(AY8910_read_port_2_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 2));
+}
+READ8_HANDLER(AY8910_read_port_3_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 3));
+}
+READ8_HANDLER(AY8910_read_port_4_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 4));
+}
+READ16_HANDLER(AY8910_read_port_0_lsb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 0));
+}
+READ16_HANDLER(AY8910_read_port_1_lsb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 1));
+}
+READ16_HANDLER(AY8910_read_port_2_lsb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 2));
+}
+READ16_HANDLER(AY8910_read_port_3_lsb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 3));
+}
+READ16_HANDLER(AY8910_read_port_4_lsb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 4));
+}
+READ16_HANDLER(AY8910_read_port_0_msb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 0)) << 8;
+}
+READ16_HANDLER(AY8910_read_port_1_msb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 1)) << 8;
+}
+READ16_HANDLER(AY8910_read_port_2_msb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 2)) << 8;
+}
+READ16_HANDLER(AY8910_read_port_3_msb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 3)) << 8;
+}
+READ16_HANDLER(AY8910_read_port_4_msb_r)
+{
+	return ay8910_read_ym(sndti_token(SOUND_AY8910, 4)) << 8;
+}
+
+WRITE8_HANDLER(AY8910_control_port_0_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 0), 0, data);
+}
+WRITE8_HANDLER(AY8910_control_port_1_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 1), 0, data);
+}
+WRITE8_HANDLER(AY8910_control_port_2_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 2), 0, data);
+}
+WRITE8_HANDLER(AY8910_control_port_3_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 3), 0, data);
+}
+WRITE8_HANDLER(AY8910_control_port_4_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 4), 0, data);
+}
+WRITE16_HANDLER(AY8910_control_port_0_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 0), 0, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_control_port_1_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 1), 0, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_control_port_2_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 2), 0, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_control_port_3_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 3), 0, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_control_port_4_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 4), 0, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_control_port_0_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 0), 0, data >> 8);
+}
+WRITE16_HANDLER(AY8910_control_port_1_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 1), 0, data >> 8);
+}
+WRITE16_HANDLER(AY8910_control_port_2_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 2), 0, data >> 8);
+}
+WRITE16_HANDLER(AY8910_control_port_3_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 3), 0, data >> 8);
+}
+WRITE16_HANDLER(AY8910_control_port_4_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 4), 0, data >> 8);
+}
+
+WRITE8_HANDLER(AY8910_write_port_0_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 0), 1, data);
+}
+WRITE8_HANDLER(AY8910_write_port_1_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 1), 1, data);
+}
+WRITE8_HANDLER(AY8910_write_port_2_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 2), 1, data);
+}
+WRITE8_HANDLER(AY8910_write_port_3_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 3), 1, data);
+}
+WRITE8_HANDLER(AY8910_write_port_4_w)
+{
+	ay8910_write_ym(sndti_token(SOUND_AY8910, 4), 1, data);
+}
+WRITE16_HANDLER(AY8910_write_port_0_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 0), 1, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_write_port_1_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 1), 1, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_write_port_2_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 2), 1, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_write_port_3_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 3), 1, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_write_port_4_lsb_w)
+{
+	if (ACCESSING_LSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 4), 1, data & 0xff);
+}
+WRITE16_HANDLER(AY8910_write_port_0_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 0), 1, data >> 8);
+}
+WRITE16_HANDLER(AY8910_write_port_1_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 1), 1, data >> 8);
+}
+WRITE16_HANDLER(AY8910_write_port_2_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 2), 1, data >> 8);
+}
+WRITE16_HANDLER(AY8910_write_port_3_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 3), 1, data >> 8);
+}
+WRITE16_HANDLER(AY8910_write_port_4_msb_w)
+{
+	if (ACCESSING_MSB) ay8910_write_ym(sndti_token(SOUND_AY8910, 4), 1, data >> 8);
+}
+
+static void AY8910Update(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length)
+{
+	struct AY8910* PSG = param;
+	stream_sample_t* buf1, * buf2, * buf3;
 	int outn;
 
 	buf1 = buffer[0];
 	buf2 = NULL;
 	buf3 = NULL;
-	if (PSG->streams == 3)
-	{
+	if (PSG->streams == 3) {
 		buf2 = buffer[1];
 		buf3 = buffer[2];
 	}
 
 	/* hack to prevent us from hanging when starting filtered outputs */
-	if (!PSG->ready)
-	{
+	if (!PSG->ready) {
 		memset(buf1, 0, length * sizeof(*buf1));
 		if (buf2)
 			memset(buf2, 0, length * sizeof(*buf2));
@@ -316,7 +429,6 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 		return;
 	}
 
-
 	/* The 8910 has three outputs, each output is the mix of one of the three */
 	/* tone generators and of the (single) noise generator. The two are mixed */
 	/* BEFORE going into the DAC. The formula to mix each channel is: */
@@ -324,73 +436,57 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 	/* Note that this means that if both tone and noise are disabled, the output */
 	/* is 1, not 0, and can be modulated changing the volume. */
 
-
 	/* If the channels are disabled, set their output to 1, and increase the */
 	/* counter, if necessary, so they will not be inverted during this update. */
 	/* Setting the output to 1 is necessary because a disabled channel is locked */
 	/* into the ON state (see above); and it has no effect if the volume is 0. */
 	/* If the volume is 0, increase the counter, but don't touch the output. */
-	if (PSG->Regs[AY_ENABLE] & 0x01)
-	{
-		if (PSG->CountA <= length*STEP) PSG->CountA += length*STEP;
+	if (PSG->Regs[AY_ENABLE] & 0x01) {
+		if (PSG->CountA <= length * STEP) PSG->CountA += length * STEP;
 		PSG->OutputA = 1;
-	}
-	else if (PSG->Regs[AY_AVOL] == 0)
-	{
+	} else if (PSG->Regs[AY_AVOL] == 0) {
 		/* note that I do count += length, NOT count = length + 1. You might think */
 		/* it's the same since the volume is 0, but doing the latter could cause */
 		/* interferencies when the program is rapidly modulating the volume. */
-		if (PSG->CountA <= length*STEP) PSG->CountA += length*STEP;
+		if (PSG->CountA <= length * STEP) PSG->CountA += length * STEP;
 	}
-	if (PSG->Regs[AY_ENABLE] & 0x02)
-	{
-		if (PSG->CountB <= length*STEP) PSG->CountB += length*STEP;
+	if (PSG->Regs[AY_ENABLE] & 0x02) {
+		if (PSG->CountB <= length * STEP) PSG->CountB += length * STEP;
 		PSG->OutputB = 1;
+	} else if (PSG->Regs[AY_BVOL] == 0) {
+		if (PSG->CountB <= length * STEP) PSG->CountB += length * STEP;
 	}
-	else if (PSG->Regs[AY_BVOL] == 0)
-	{
-		if (PSG->CountB <= length*STEP) PSG->CountB += length*STEP;
-	}
-	if (PSG->Regs[AY_ENABLE] & 0x04)
-	{
-		if (PSG->CountC <= length*STEP) PSG->CountC += length*STEP;
+	if (PSG->Regs[AY_ENABLE] & 0x04) {
+		if (PSG->CountC <= length * STEP) PSG->CountC += length * STEP;
 		PSG->OutputC = 1;
-	}
-	else if (PSG->Regs[AY_CVOL] == 0)
-	{
-		if (PSG->CountC <= length*STEP) PSG->CountC += length*STEP;
+	} else if (PSG->Regs[AY_CVOL] == 0) {
+		if (PSG->CountC <= length * STEP) PSG->CountC += length * STEP;
 	}
 
 	/* for the noise channel we must not touch OutputN - it's also not necessary */
 	/* since we use outn. */
-	if ((PSG->Regs[AY_ENABLE] & 0x38) == 0x38)	/* all off */
-		if (PSG->CountN <= length*STEP) PSG->CountN += length*STEP;
+	if ((PSG->Regs[AY_ENABLE] & 0x38) == 0x38) /* all off */
+		if (PSG->CountN <= length * STEP) PSG->CountN += length * STEP;
 
 	outn = (PSG->OutputN | PSG->Regs[AY_ENABLE]);
 
-
 	/* buffering loop */
-	while (length)
-	{
-		int vola,volb,volc;
+	while (length) {
+		int vola, volb, volc;
 		int left;
-
 
 		/* vola, volb and volc keep track of how long each square wave stays */
 		/* in the 1 position during the sample period. */
 		vola = volb = volc = 0;
 
 		left = STEP;
-		do
-		{
+		do{
 			int nextevent;
-
 
 			if (PSG->CountN < left) nextevent = PSG->CountN;
 			else nextevent = left;
 
-			if (outn & 0x08)
-			{
+			if (outn & 0x08) {
 				if (PSG->OutputA) vola += PSG->CountA;
 				PSG->CountA -= nextevent;
 				/* PeriodA is the half period of the square wave. Here, in each */
@@ -401,11 +497,9 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 				/* If we exit the loop in the middle, OutputA has to be inverted */
 				/* and vola incremented only if the exit status of the square */
 				/* wave is 1. */
-				while (PSG->CountA <= 0)
-				{
+				while (PSG->CountA <= 0) {
 					PSG->CountA += PSG->PeriodA;
-					if (PSG->CountA > 0)
-					{
+					if (PSG->CountA > 0) {
 						PSG->OutputA ^= 1;
 						if (PSG->OutputA) vola += PSG->PeriodA;
 						break;
@@ -414,15 +508,11 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 					vola += PSG->PeriodA;
 				}
 				if (PSG->OutputA) vola -= PSG->CountA;
-			}
-			else
-			{
+			} else {
 				PSG->CountA -= nextevent;
-				while (PSG->CountA <= 0)
-				{
+				while (PSG->CountA <= 0) {
 					PSG->CountA += PSG->PeriodA;
-					if (PSG->CountA > 0)
-					{
+					if (PSG->CountA > 0) {
 						PSG->OutputA ^= 1;
 						break;
 					}
@@ -430,15 +520,12 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 				}
 			}
 
-			if (outn & 0x10)
-			{
+			if (outn & 0x10) {
 				if (PSG->OutputB) volb += PSG->CountB;
 				PSG->CountB -= nextevent;
-				while (PSG->CountB <= 0)
-				{
+				while (PSG->CountB <= 0) {
 					PSG->CountB += PSG->PeriodB;
-					if (PSG->CountB > 0)
-					{
+					if (PSG->CountB > 0) {
 						PSG->OutputB ^= 1;
 						if (PSG->OutputB) volb += PSG->PeriodB;
 						break;
@@ -447,15 +534,11 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 					volb += PSG->PeriodB;
 				}
 				if (PSG->OutputB) volb -= PSG->CountB;
-			}
-			else
-			{
+			} else {
 				PSG->CountB -= nextevent;
-				while (PSG->CountB <= 0)
-				{
+				while (PSG->CountB <= 0) {
 					PSG->CountB += PSG->PeriodB;
-					if (PSG->CountB > 0)
-					{
+					if (PSG->CountB > 0) {
 						PSG->OutputB ^= 1;
 						break;
 					}
@@ -463,15 +546,12 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 				}
 			}
 
-			if (outn & 0x20)
-			{
+			if (outn & 0x20) {
 				if (PSG->OutputC) volc += PSG->CountC;
 				PSG->CountC -= nextevent;
-				while (PSG->CountC <= 0)
-				{
+				while (PSG->CountC <= 0) {
 					PSG->CountC += PSG->PeriodC;
-					if (PSG->CountC > 0)
-					{
+					if (PSG->CountC > 0) {
 						PSG->OutputC ^= 1;
 						if (PSG->OutputC) volc += PSG->PeriodC;
 						break;
@@ -480,15 +560,11 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 					volc += PSG->PeriodC;
 				}
 				if (PSG->OutputC) volc -= PSG->CountC;
-			}
-			else
-			{
+			} else {
 				PSG->CountC -= nextevent;
-				while (PSG->CountC <= 0)
-				{
+				while (PSG->CountC <= 0) {
 					PSG->CountC += PSG->PeriodC;
-					if (PSG->CountC > 0)
-					{
+					if (PSG->CountC > 0) {
 						PSG->OutputC ^= 1;
 						break;
 					}
@@ -497,11 +573,9 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 			}
 
 			PSG->CountN -= nextevent;
-			if (PSG->CountN <= 0)
-			{
+			if (PSG->CountN <= 0) {
 				/* Is noise output going to change? */
-				if ((PSG->RNG + 1) & 2)	/* (bit0^bit1)? */
-				{
+				if ((PSG->RNG + 1) & 2) { /* (bit0^bit1)? */
 					PSG->OutputN = ~PSG->OutputN;
 					outn = (PSG->OutputN | PSG->Regs[AY_ENABLE]);
 				}
@@ -524,33 +598,26 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 		} while (left > 0);
 
 		/* update envelope */
-		if (PSG->Holding == 0)
-		{
+		if (PSG->Holding == 0) {
 			PSG->CountE -= STEP;
-			if (PSG->CountE <= 0)
-			{
-				do
-				{
+			if (PSG->CountE <= 0) {
+				do{
 					PSG->CountEnv--;
 					PSG->CountE += PSG->PeriodE;
 				} while (PSG->CountE <= 0);
 
 				/* check envelope current position */
-				if (PSG->CountEnv < 0)
-				{
-					if (PSG->Hold)
-					{
+				if (PSG->CountEnv < 0) {
+					if (PSG->Hold) {
 						if (PSG->Alternate)
 							PSG->Attack ^= 0x1f;
 						PSG->Holding = 1;
 						PSG->CountEnv = 0;
-					}
-					else
-					{
+					} else {
 						/* if CountEnv has looped an odd number of times (usually 1), */
 						/* invert the output. */
 						if (PSG->Alternate && (PSG->CountEnv & 0x20))
- 							PSG->Attack ^= 0x1f;
+							PSG->Attack ^= 0x1f;
 
 						PSG->CountEnv &= 0x1f;
 					}
@@ -564,23 +631,20 @@ static void AY8910Update(void *param,stream_sample_t **inputs, stream_sample_t *
 			}
 		}
 
-		if (PSG->streams == 3)
-		{
+		if (PSG->streams == 3) {
 			*(buf1++) = (vola * PSG->VolA) / STEP;
 			*(buf2++) = (volb * PSG->VolB) / STEP;
 			*(buf3++) = (volc * PSG->VolC) / STEP;
-		}
-		else
+		} else
 			*(buf1++) = (vola * PSG->VolA + volb * PSG->VolB + volc * PSG->VolC) / STEP;
 
 		length--;
 	}
 }
 
-
-void AY8910_set_volume(int chip,int channel,int volume)
+void AY8910_set_volume(int chip, int channel, int volume)
 {
-	struct AY8910 *PSG = sndti_token(SOUND_AY8910, chip);
+	struct AY8910* PSG = sndti_token(SOUND_AY8910, chip);
 	int ch;
 
 	for (ch = 0; ch < PSG->streams; ch++)
@@ -588,38 +652,33 @@ void AY8910_set_volume(int chip,int channel,int volume)
 			stream_set_output_gain(PSG->Channel, ch, volume / 100.0);
 }
 
-
-static void build_mixer_table(struct AY8910 *PSG)
+static void build_mixer_table(struct AY8910* PSG)
 {
 	int i;
 	double out;
-
 
 	/* calculate the volume->voltage conversion table */
 	/* The AY-3-8910 has 16 levels, in a logarithmic scale (3dB per step) */
 	/* The YM2149 still has 16 levels for the tone generators, but 32 for */
 	/* the envelope generator (1.5dB per step). */
 	out = MAX_OUTPUT;
-	for (i = 31;i > 0;i--)
-	{
-		PSG->VolTable[i] = out + 0.5;	/* round to nearest */
+	for (i = 31; i > 0; i--) {
+		PSG->VolTable[i] = out + 0.5; /* round to nearest */
 
-		out /= 1.188502227;	/* = 10 ^ (1.5/20) = 1.5dB */
+		out /= 1.188502227; /* = 10 ^ (1.5/20) = 1.5dB */
 	}
 	PSG->VolTable[0] = 0;
 }
-
-
 
 void ay8910_reset(int chip)
 {
 	ay8910_reset_ym(sndti_token(SOUND_AY8910, chip));
 }
 
-static void AY8910_init(struct AY8910 *PSG, int streams,
-		int clock,int sample_rate,
-		read8_handler portAread,read8_handler portBread,
-		write8_handler portAwrite,write8_handler portBwrite)
+static void AY8910_init(struct AY8910* PSG, int streams,
+	int clock, int sample_rate,
+	read8_handler portAread, read8_handler portBread,
+	write8_handler portAwrite, write8_handler portBwrite)
 {
 	PSG->PortAread = portAread;
 	PSG->PortBread = portBread;
@@ -630,13 +689,12 @@ static void AY8910_init(struct AY8910 *PSG, int streams,
 	/* divided by 8; for the envelope generator of the AY-3-8910, it is half */
 	/* that much (clock/16), but the envelope of the YM2149 goes twice as */
 	/* fast, therefore again clock/8. */
-	PSG->Channel = stream_create(0,streams,clock/8,PSG,AY8910Update);
+	PSG->Channel = stream_create(0, streams, clock / 8, PSG, AY8910Update);
 
-	ay8910_set_clock_ym(PSG,clock);
+	ay8910_set_clock_ym(PSG, clock);
 }
 
-
-static void AY8910_statesave(struct AY8910 *PSG, int sndindex)
+static void AY8910_statesave(struct AY8910* PSG, int sndindex)
 {
 	state_save_register_item("AY8910", sndindex, PSG->register_latch);
 	state_save_register_item_array("AY8910", sndindex, PSG->Regs);
@@ -676,12 +734,11 @@ static void AY8910_statesave(struct AY8910 *PSG, int sndindex)
 	state_save_register_item("AY8910", sndindex, PSG->RNG);
 }
 
-
-void *ay8910_start_ym(int chip_type, int sndindex, int clock, int streams,
-		read8_handler portAread, read8_handler portBread,
-		write8_handler portAwrite, write8_handler portBwrite)
+void* ay8910_start_ym(int chip_type, int sndindex, int clock, int streams,
+	read8_handler portAread, read8_handler portBread,
+	write8_handler portAwrite, write8_handler portBwrite)
 {
-	struct AY8910 *info;
+	struct AY8910* info;
 
 	info = auto_malloc(sizeof(*info));
 	memset(info, 0, sizeof(*info));
@@ -689,9 +746,9 @@ void *ay8910_start_ym(int chip_type, int sndindex, int clock, int streams,
 	info->streams = streams;
 
 	AY8910_init(info, streams, clock,
-			Machine->sample_rate,
-			portAread,portBread,
-			portAwrite,portBwrite);
+		Machine->sample_rate,
+		portAread, portBread,
+		portAwrite, portBwrite);
 
 	build_mixer_table(info);
 	AY8910_statesave(info, sndindex);
@@ -699,13 +756,13 @@ void *ay8910_start_ym(int chip_type, int sndindex, int clock, int streams,
 	return info;
 }
 
-void ay8910_stop_ym(void *chip)
+void ay8910_stop_ym(void* chip)
 {
 }
 
-void ay8910_reset_ym(void *chip)
+void ay8910_reset_ym(void* chip)
 {
-	struct AY8910 *PSG = chip;
+	struct AY8910* PSG = chip;
 	int i;
 
 	PSG->register_latch = 0;
@@ -714,118 +771,105 @@ void ay8910_reset_ym(void *chip)
 	PSG->OutputB = 0;
 	PSG->OutputC = 0;
 	PSG->OutputN = 0xff;
-	PSG->lastEnable = -1;	/* force a write */
-	for (i = 0;i < AY_PORTA;i++)
-		_AYWriteReg(PSG,i,0);	/* AYWriteReg() uses the timer system; we cannot */
-								/* call it at this time because the timer system */
-								/* has not been initialized. */
+	PSG->lastEnable = -1; /* force a write */
+	for (i = 0; i < AY_PORTA; i++)
+		_AYWriteReg(PSG, i, 0); /* AYWriteReg() uses the timer system; we cannot */
+	/* call it at this time because the timer system */
+	/* has not been initialized. */
 	PSG->ready = 1;
 }
 
-void ay8910_set_clock_ym(void *chip, int clock)
+void ay8910_set_clock_ym(void* chip, int clock)
 {
-	struct AY8910 *PSG = chip;
-	stream_set_sample_rate(PSG->Channel, clock/8);
+	struct AY8910* PSG = chip;
+	stream_set_sample_rate(PSG->Channel, clock / 8);
 }
 
-void ay8910_write_ym(void *chip, int addr, int data)
+void ay8910_write_ym(void* chip, int addr, int data)
 {
-	struct AY8910 *PSG = chip;
+	struct AY8910* PSG = chip;
 
-	if (addr & 1)
-	{	/* Data port */
+	if (addr & 1) { /* Data port */
 		int r = PSG->register_latch;
 
 		if (r > 15) return;
-		if (r < 14)
-		{
-			if (r == AY_ESHAPE || PSG->Regs[r] != data)
-			{
+		if (r < 14) {
+			if (r == AY_ESHAPE || PSG->Regs[r] != data) {
 				/* update the output buffer before changing the register */
-				stream_update(PSG->Channel,0);
+				stream_update(PSG->Channel, 0);
 			}
 		}
 
-		_AYWriteReg(PSG,r,data);
-	}
-	else
-	{	/* Register port */
+		_AYWriteReg(PSG, r, data);
+	} else { /* Register port */
 		PSG->register_latch = data & 0x0f;
 	}
 }
 
-int ay8910_read_ym(void *chip)
+int ay8910_read_ym(void* chip)
 {
-	struct AY8910 *PSG = chip;
+	struct AY8910* PSG = chip;
 	int r = PSG->register_latch;
 
 	if (r > 15) return 0;
 
-	switch (r)
-	{
-	case AY_PORTA:
+	switch (r) {
+	case AY_PORTA :
 		if ((PSG->Regs[AY_ENABLE] & 0x40) != 0)
-			logerror("warning: read from 8910 #%d Port A set as output\n",PSG->index);
+			logerror("warning: read from 8910 #%d Port A set as output\n", PSG->index);
 		/*
 		 * even if the port is set as output, we still need to return the external
 		 * data. Some games, like kidniki, need this to work.
 		 */
 		if (PSG->PortAread) PSG->Regs[AY_PORTA] = (*PSG->PortAread)(0);
-		else logerror("PC %04x: warning - read 8910 #%d Port A\n",activecpu_get_pc(),PSG->index);
+		else logerror("PC %04x: warning - read 8910 #%d Port A\n", activecpu_get_pc(), PSG->index);
 		break;
-	case AY_PORTB:
+	case AY_PORTB :
 		if ((PSG->Regs[AY_ENABLE] & 0x80) != 0)
-			logerror("warning: read from 8910 #%d Port B set as output\n",PSG->index);
+			logerror("warning: read from 8910 #%d Port B set as output\n", PSG->index);
 		if (PSG->PortBread) PSG->Regs[AY_PORTB] = (*PSG->PortBread)(0);
-		else logerror("PC %04x: warning - read 8910 #%d Port B\n",activecpu_get_pc(),PSG->index);
+		else logerror("PC %04x: warning - read 8910 #%d Port B\n", activecpu_get_pc(), PSG->index);
 		break;
 	}
 	return PSG->Regs[r];
 }
 
-
-
-static void *ay8910_start(int sndindex, int clock, const void *config)
+static void* ay8910_start(int sndindex, int clock, const void* config)
 {
 	static const struct AY8910interface generic_ay8910 = { 0 };
-	const struct AY8910interface *intf = config ? config : &generic_ay8910;
-	return ay8910_start_ym(SOUND_AY8910, sndindex+16, clock, 3, intf->portAread, intf->portBread, intf->portAwrite, intf->portBwrite);
+	const struct AY8910interface* intf = config ? config : &generic_ay8910;
+	return ay8910_start_ym(SOUND_AY8910, sndindex + 16, clock, 3, intf->portAread, intf->portBread, intf->portAwrite, intf->portBwrite);
 }
 
-
-static void ay8910_stop(void *chip)
+static void ay8910_stop(void* chip)
 {
 	ay8910_stop_ym(chip);
 }
 
-
-static void ay8910_set_info(void *token, UINT32 state, sndinfo *info)
+static void ay8910_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void ay8910_get_info(void *token, UINT32 state, sndinfo *info)
+void ay8910_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = ay8910_set_info;		break;
-		case SNDINFO_PTR_START:							info->start = ay8910_start;				break;
-		case SNDINFO_PTR_STOP:							info->stop = ay8910_stop;				break;
-		case SNDINFO_PTR_RESET:							info->reset = ay8910_reset_ym;			break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = ay8910_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = ay8910_start; break;
+	case SNDINFO_PTR_STOP :                                                  info->stop = ay8910_stop; break;
+	case SNDINFO_PTR_RESET :                                                 info->reset = ay8910_reset_ym; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "AY8910";						break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "PSG";						break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "AY8910"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "PSG"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
 

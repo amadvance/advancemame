@@ -18,8 +18,8 @@
 static UINT8 current_bank = 0;
 static UINT8 current_flag = 0;
 static UINT8 cc_port = 0;
-static UINT8 current_cmd=0;
-static UINT8* cchip_ram=0;
+static UINT8 current_cmd = 0;
+static UINT8* cchip_ram = 0;
 
 static const UINT16 palette_data_01[0x50] =
 {
@@ -281,62 +281,55 @@ static const UINT16* palette_data_lookup[] =
 	palette_data_11
 };
 
-
 static void timer_callback(int param)
 {
 	/* Palette commands - palette data written to bank 0: $10 - $af */
-	if (current_cmd>=0x1 && current_cmd<0x12)
-	{
-		const UINT16* palette_data=palette_data_lookup[current_cmd];
-		int i=0;
-		for (i=0; i<0x50; i++)
-		{
-			cchip_ram[0x10 + i*2 + 0]=palette_data[i]>>8;
-			cchip_ram[0x10 + i*2 + 1]=palette_data[i]&0xff;
+	if (current_cmd >= 0x1 && current_cmd < 0x12) {
+		const UINT16* palette_data = palette_data_lookup[current_cmd];
+		int i = 0;
+		for (i = 0; i < 0x50; i++) {
+			cchip_ram[0x10 + i * 2 + 0] = palette_data[i] >> 8;
+			cchip_ram[0x10 + i * 2 + 1] = palette_data[i] & 0xff;
 		}
 	}
 
 	/* Unknown command - result written to bank 0: $23 */
-	if (current_cmd>=0x81 && current_cmd<0x92)
-	{
-		switch (current_cmd)
-		{
-		case 0x81: cchip_ram[0x23]=0xf; break;
-		case 0x82: cchip_ram[0x23]=0x1; break;
-		case 0x83: cchip_ram[0x23]=0x6; break;
-		case 0x84: cchip_ram[0x23]=0xf; break;
-		case 0x85: cchip_ram[0x23]=0x9; break;
-		case 0x86: cchip_ram[0x23]=0x6; break;
-		case 0x87: cchip_ram[0x23]=0x6; break;
-		case 0x88: cchip_ram[0x23]=0xf; break;
-		case 0x89: cchip_ram[0x23]=0x8; break;
-		case 0x8a: cchip_ram[0x23]=0x1; break;
-		case 0x8b: cchip_ram[0x23]=0xa; break;
-		case 0x8c: cchip_ram[0x23]=0x1; break;
-		case 0x8d: cchip_ram[0x23]=0x1; break;
-		case 0x8e: cchip_ram[0x23]=0x8; break;
-		case 0x8f: cchip_ram[0x23]=0x6; break;
-		case 0x90: cchip_ram[0x23]=0xa; break;
-		case 0x91: cchip_ram[0x23]=0x0; break;
+	if (current_cmd >= 0x81 && current_cmd < 0x92) {
+		switch (current_cmd) {
+		case 0x81 : cchip_ram[0x23] = 0xf; break;
+		case 0x82 : cchip_ram[0x23] = 0x1; break;
+		case 0x83 : cchip_ram[0x23] = 0x6; break;
+		case 0x84 : cchip_ram[0x23] = 0xf; break;
+		case 0x85 : cchip_ram[0x23] = 0x9; break;
+		case 0x86 : cchip_ram[0x23] = 0x6; break;
+		case 0x87 : cchip_ram[0x23] = 0x6; break;
+		case 0x88 : cchip_ram[0x23] = 0xf; break;
+		case 0x89 : cchip_ram[0x23] = 0x8; break;
+		case 0x8a : cchip_ram[0x23] = 0x1; break;
+		case 0x8b : cchip_ram[0x23] = 0xa; break;
+		case 0x8c : cchip_ram[0x23] = 0x1; break;
+		case 0x8d : cchip_ram[0x23] = 0x1; break;
+		case 0x8e : cchip_ram[0x23] = 0x8; break;
+		case 0x8f : cchip_ram[0x23] = 0x6; break;
+		case 0x90 : cchip_ram[0x23] = 0xa; break;
+		case 0x91 : cchip_ram[0x23] = 0x0; break;
 		}
 	}
 
-	current_cmd=0;
+	current_cmd = 0;
 }
 
-WRITE16_HANDLER( volfied_cchip_bank_w )
+WRITE16_HANDLER(volfied_cchip_bank_w)
 {
-	current_bank=data&7;
+	current_bank = data & 7;
 }
 
-WRITE16_HANDLER( volfied_cchip_data_w )
+WRITE16_HANDLER(volfied_cchip_data_w)
 {
-	cchip_ram[(current_bank * 0x400) + offset]=data;
+	cchip_ram[(current_bank * 0x400) + offset] = data;
 
-	if (current_bank == 0)
-	{
-		if (offset == 0x008)
-		{
+	if (current_bank == 0) {
+		if (offset == 0x008) {
 			cc_port = data;
 
 			coin_lockout_w(1, data & 0x80);
@@ -345,8 +338,7 @@ WRITE16_HANDLER( volfied_cchip_data_w )
 			coin_counter_w(0, data & 0x10);
 		}
 
-		if (offset == 0x3fe)
-		{
+		if (offset == 0x3fe) {
 			/*
 			 * (This table stored in ROM at $146a8)
 			 * (Level number stored at $100198.b, from $100118.b, from $100098.b)
@@ -374,32 +366,26 @@ WRITE16_HANDLER( volfied_cchip_data_w )
 			current_cmd = data;
 
 			/* Palette request cmd - verified to take around 122242 68000 cycles to complete */
-			if (current_cmd >= 0x1 && current_cmd < 0x12)
-			{
-				timer_set(TIME_IN_CYCLES(122242,0), 0, timer_callback);
+			if (current_cmd >= 0x1 && current_cmd < 0x12) {
+				timer_set(TIME_IN_CYCLES(122242, 0), 0, timer_callback);
 			}
 			/* Unknown cmd - verified to take around 105500 68000 cycles to complete */
-			else if (current_cmd >= 0x81 && current_cmd < 0x92)
-			{
-				timer_set(TIME_IN_CYCLES(105500,0), 0, timer_callback);
-			}
-			else
-			{
+			else if (current_cmd >= 0x81 && current_cmd < 0x92) {
+				timer_set(TIME_IN_CYCLES(105500, 0), 0, timer_callback);
+			} else {
 				logerror("unknown cchip cmd %02x\n", data);
-				current_cmd=0;
+				current_cmd = 0;
 			}
 		}
 
 		/* Some kind of timer command */
-		if (offset == 0x3ff)
-		{
+		if (offset == 0x3ff) {
 			current_flag = data;
 		}
 	}
 }
 
-
-READ16_HANDLER( volfied_cchip_status_r )
+READ16_HANDLER(volfied_cchip_status_r)
 {
 	/*
 	 * Bit 0x4 = Error signal
@@ -408,24 +394,21 @@ READ16_HANDLER( volfied_cchip_status_r )
 	return 0x1; /* Return 0x5 for C-Chip error */
 }
 
-READ16_HANDLER( volfied_cchip_data_r )
+READ16_HANDLER(volfied_cchip_data_r)
 {
 	/* Check for input ports */
-	if (current_bank == 0)
-	{
-		switch (offset)
-		{
-		case 0x003: return input_port_2_word_r(offset, mem_mask);
-		case 0x004: return input_port_3_word_r(offset, mem_mask);
-		case 0x005: return input_port_4_word_r(offset, mem_mask);
-		case 0x006: return input_port_5_word_r(offset, mem_mask);
-		case 0x008: return cc_port;
+	if (current_bank == 0) {
+		switch (offset) {
+		case 0x003 : return input_port_2_word_r(offset, mem_mask);
+		case 0x004 : return input_port_3_word_r(offset, mem_mask);
+		case 0x005 : return input_port_4_word_r(offset, mem_mask);
+		case 0x006 : return input_port_5_word_r(offset, mem_mask);
+		case 0x008 : return cc_port;
 		}
 	}
 
 	/* Unknown */
-	if (current_bank == 2 && offset == 0x005)
-	{
+	if (current_bank == 2 && offset == 0x005) {
 		/*
 		 * Not fully understood - Game writes:
 		 *  0001a0c2:  volfied c write 0005 00aa
@@ -434,28 +417,25 @@ READ16_HANDLER( volfied_cchip_data_r )
 		 *
 		 *  Then expects 0x7c to replace the 0xaa some time later.
 		 */
-		return 0x7c;                /* makes worm in round 1 appear */
+		return 0x7c; /* makes worm in round 1 appear */
 	}
 
 	/* Unknown - some kind of timer */
-	if (current_bank == 0 && offset == 0x3ff)
-	{
-		return 2 * current_flag;    /* fixes freeze after shield runs out */
+	if (current_bank == 0 && offset == 0x3ff) {
+		return 2 * current_flag; /* fixes freeze after shield runs out */
 	}
 
 	/* Current command status */
-	if (current_bank == 0 && offset == 0x3fe)
-	{
+	if (current_bank == 0 && offset == 0x3fe) {
 		return current_cmd;
 	}
 
 	return cchip_ram[(current_bank * 0x400) + offset];
 }
 
-
 void volfied_cchip_init(void)
 {
-	cchip_ram=auto_malloc(0x400 * 8);
+	cchip_ram = auto_malloc(0x400 * 8);
 
 	state_save_register_global(current_bank);
 	state_save_register_global(current_cmd);
@@ -463,3 +443,4 @@ void volfied_cchip_init(void)
 	state_save_register_global(cc_port);
 	state_save_register_global_pointer(cchip_ram, 0x400 * 8);
 }
+

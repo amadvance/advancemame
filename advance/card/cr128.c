@@ -51,50 +51,50 @@ struct r128_id {
 
 static struct r128_id r128_id_list[] = {
 /* From XFree 4.1.0 */
-{ 0x4C45, "ATI Rage 128 Mobility LE PCI", R128_CONF_GENERIC },
-{ 0x4C46, "ATI Rage 128 Mobility LF AGP", R128_CONF_GENERIC },
-{ 0x4D46, "ATI Rage 128 Mobility MF AGP", R128_CONF_GENERIC },
-{ 0x4D4C, "ATI Rage 128 Mobility ML AGP", R128_CONF_GENERIC },
-{ 0x5046, "ATI Rage 128 Pro PF AGP", R128_CONF_GENERIC },
-{ 0x5052, "ATI Rage 128 Pro PR PCI", R128_CONF_GENERIC },
-{ 0x5245, "ATI Rage 128 RE PCI", R128_CONF_GENERIC },
-{ 0x5246, "ATI Rage 128 RF AGP", R128_CONF_GENERIC }, /* TESTED */
-{ 0x524B, "ATI Rage 128 RK PCI", R128_CONF_GENERIC },
-{ 0x524C, "ATI Rage 128 RL AGP", R128_CONF_GENERIC },
+	{ 0x4C45, "ATI Rage 128 Mobility LE PCI", R128_CONF_GENERIC },
+	{ 0x4C46, "ATI Rage 128 Mobility LF AGP", R128_CONF_GENERIC },
+	{ 0x4D46, "ATI Rage 128 Mobility MF AGP", R128_CONF_GENERIC },
+	{ 0x4D4C, "ATI Rage 128 Mobility ML AGP", R128_CONF_GENERIC },
+	{ 0x5046, "ATI Rage 128 Pro PF AGP", R128_CONF_GENERIC },
+	{ 0x5052, "ATI Rage 128 Pro PR PCI", R128_CONF_GENERIC },
+	{ 0x5245, "ATI Rage 128 RE PCI", R128_CONF_GENERIC },
+	{ 0x5246, "ATI Rage 128 RF AGP", R128_CONF_GENERIC }, /* TESTED */
+	{ 0x524B, "ATI Rage 128 RK PCI", R128_CONF_GENERIC },
+	{ 0x524C, "ATI Rage 128 RL AGP", R128_CONF_GENERIC },
 
 /* From pcidevs.txt 151 */
-{ 0x5041, "ATI Rage 128 Pro PCI", R128_CONF_GENERIC },
-{ 0x5042, "ATI Rage 128 Pro AGP 2x", R128_CONF_GENERIC },
-{ 0x5043, "ATI Rage 128 Pro AGP 4x", R128_CONF_GENERIC },
-{ 0x5044, "ATI Rage 128 Pro PCI (TMDS)", R128_CONF_GENERIC },
-{ 0x5045, "ATI Rage 128 Pro AGP 2x (TMDS)", R128_CONF_GENERIC },
-{ 0x5047, "ATI Rage 128 Pro PCI", R128_CONF_GENERIC },
-{ 0x5048, "ATI Rage 128 Pro AGP 2x", R128_CONF_GENERIC },
-{ 0x5049, "ATI Rage 128 Pro AGP 4x", R128_CONF_GENERIC },
-{ 0x504A, "ATI Rage 128 Pro PCI (TMDS)", R128_CONF_GENERIC },
-{ 0x504B, "ATI Rage 128 Pro AGP 2x (TMDS)", R128_CONF_GENERIC },
-{ 0x504C, "ATI Rage 128 Pro AGP 4x (TMDS)", R128_CONF_GENERIC },
-{ 0x504D, "ATI Rage 128 Pro PCI", R128_CONF_GENERIC },
-{ 0x504E, "ATI Rage 128 Pro AGP 2x", R128_CONF_GENERIC },
-{ 0x504F, "ATI Rage 128 Pro AGP 4x", R128_CONF_GENERIC },
-{ 0x5050, "ATI Rage 128 Pro PCI (TMDS)", R128_CONF_GENERIC },
-{ 0x5051, "ATI Rage 128 Pro AGP 2x (TMDS)", R128_CONF_GENERIC },
-{ 0x5052, "ATI Rage 128 Pro AGP 4x (TMDS)", R128_CONF_GENERIC },
-{ 0x5053, "ATI Rage 128 Pro PCI", R128_CONF_GENERIC },
-{ 0x5054, "ATI Rage 128 Pro AGP 2x", R128_CONF_GENERIC },
-{ 0x5055, "ATI Rage 128 Pro AGP 4x", R128_CONF_GENERIC },
-{ 0x5056, "ATI Rage 128 Pro PCI (TMDS)", R128_CONF_GENERIC },
-{ 0x5057, "ATI Rage 128 Pro AGP 2x (TMDS)", R128_CONF_GENERIC },
-{ 0x5058, "ATI Rage 128 Pro AGP 4x (TMDS)", R128_CONF_GENERIC },
-{ 0x5345, "ATI Rage 128 4x PCI", R128_CONF_GENERIC },
-{ 0x5346, "ATI Rage 128 4x AGP 2x", R128_CONF_GENERIC },
-{ 0x5347, "ATI Rage 128 4x AGP 4x", R128_CONF_GENERIC },
-{ 0x5348, "ATI Rage 128 4x", R128_CONF_GENERIC },
-{ 0x534B, "ATI Rage 128 4x PCI", R128_CONF_GENERIC },
-{ 0x534C, "ATI Rage 128 4x AGP 2x", R128_CONF_GENERIC },
-{ 0x534D, "ATI Rage 128 4x AGP 4x", R128_CONF_GENERIC },
-{ 0x534E, "ATI Rage 128 4x", R128_CONF_GENERIC },
-{ 0, 0, R128_CONF_UNSUPPORTED }
+	{ 0x5041, "ATI Rage 128 Pro PCI", R128_CONF_GENERIC },
+	{ 0x5042, "ATI Rage 128 Pro AGP 2x", R128_CONF_GENERIC },
+	{ 0x5043, "ATI Rage 128 Pro AGP 4x", R128_CONF_GENERIC },
+	{ 0x5044, "ATI Rage 128 Pro PCI (TMDS)", R128_CONF_GENERIC },
+	{ 0x5045, "ATI Rage 128 Pro AGP 2x (TMDS)", R128_CONF_GENERIC },
+	{ 0x5047, "ATI Rage 128 Pro PCI", R128_CONF_GENERIC },
+	{ 0x5048, "ATI Rage 128 Pro AGP 2x", R128_CONF_GENERIC },
+	{ 0x5049, "ATI Rage 128 Pro AGP 4x", R128_CONF_GENERIC },
+	{ 0x504A, "ATI Rage 128 Pro PCI (TMDS)", R128_CONF_GENERIC },
+	{ 0x504B, "ATI Rage 128 Pro AGP 2x (TMDS)", R128_CONF_GENERIC },
+	{ 0x504C, "ATI Rage 128 Pro AGP 4x (TMDS)", R128_CONF_GENERIC },
+	{ 0x504D, "ATI Rage 128 Pro PCI", R128_CONF_GENERIC },
+	{ 0x504E, "ATI Rage 128 Pro AGP 2x", R128_CONF_GENERIC },
+	{ 0x504F, "ATI Rage 128 Pro AGP 4x", R128_CONF_GENERIC },
+	{ 0x5050, "ATI Rage 128 Pro PCI (TMDS)", R128_CONF_GENERIC },
+	{ 0x5051, "ATI Rage 128 Pro AGP 2x (TMDS)", R128_CONF_GENERIC },
+	{ 0x5052, "ATI Rage 128 Pro AGP 4x (TMDS)", R128_CONF_GENERIC },
+	{ 0x5053, "ATI Rage 128 Pro PCI", R128_CONF_GENERIC },
+	{ 0x5054, "ATI Rage 128 Pro AGP 2x", R128_CONF_GENERIC },
+	{ 0x5055, "ATI Rage 128 Pro AGP 4x", R128_CONF_GENERIC },
+	{ 0x5056, "ATI Rage 128 Pro PCI (TMDS)", R128_CONF_GENERIC },
+	{ 0x5057, "ATI Rage 128 Pro AGP 2x (TMDS)", R128_CONF_GENERIC },
+	{ 0x5058, "ATI Rage 128 Pro AGP 4x (TMDS)", R128_CONF_GENERIC },
+	{ 0x5345, "ATI Rage 128 4x PCI", R128_CONF_GENERIC },
+	{ 0x5346, "ATI Rage 128 4x AGP 2x", R128_CONF_GENERIC },
+	{ 0x5347, "ATI Rage 128 4x AGP 4x", R128_CONF_GENERIC },
+	{ 0x5348, "ATI Rage 128 4x", R128_CONF_GENERIC },
+	{ 0x534B, "ATI Rage 128 4x PCI", R128_CONF_GENERIC },
+	{ 0x534C, "ATI Rage 128 4x AGP 2x", R128_CONF_GENERIC },
+	{ 0x534D, "ATI Rage 128 4x AGP 4x", R128_CONF_GENERIC },
+	{ 0x534E, "ATI Rage 128 4x", R128_CONF_GENERIC },
+	{ 0, 0, R128_CONF_UNSUPPORTED }
 };
 
 static struct r128_id* r128_card; /* R128 detected */
@@ -169,28 +169,28 @@ static unsigned r128_bus_device_func;
 
 #define R128OUTREGP(addr, val, mask) \
 	do { \
-	DWORD tmp = R128INREG(addr); \
-	tmp &= (mask); \
-	tmp |= (val); \
-	R128OUTREG(addr, tmp); \
+		DWORD tmp = R128INREG(addr); \
+		tmp &= (mask); \
+		tmp |= (val); \
+		R128OUTREG(addr, tmp); \
 	} while (0)
 
 #define R128OUTPLL(addr, val) \
 	do { \
-	R128OUTREG8(R128_CLOCK_CNTL_INDEX, ((addr) & 0x1f) | R128_PLL_WR_EN); \
-	R128OUTREG(R128_CLOCK_CNTL_DATA, val); \
+		R128OUTREG8(R128_CLOCK_CNTL_INDEX, ((addr) & 0x1f) | R128_PLL_WR_EN); \
+		R128OUTREG(R128_CLOCK_CNTL_DATA, val); \
 	} while (0)
 
 #define R128OUTPLLP(addr, val, mask) \
 	do { \
-	DWORD tmp = r128_pll_get(addr); \
-	tmp &= (mask); \
-	tmp |= (val); \
-	R128OUTPLL(addr, tmp); \
+		DWORD tmp = r128_pll_get(addr); \
+		tmp &= (mask); \
+		tmp |= (val); \
+		R128OUTPLL(addr, tmp); \
 	} while (0)
 
 static int r128_pll_get(int addr)
-{ 
+{
 	R128OUTREG8(R128_CLOCK_CNTL_INDEX, addr & 0x1f);
 	return R128INREG(R128_CLOCK_CNTL_DATA);
 }
@@ -236,17 +236,17 @@ int r128_detect(void)
 	WORD bios_header;
 	WORD pll_info_block;
 
-	if (pci_detect()!=0) {
+	if (pci_detect() != 0) {
 		CARD_LOG(("r128: PCI BIOS not installed.\n"));
 		return 0;
 	}
 
-	for(i=0;r128_id_list[i].name;++i) {
-		if (pci_find_device(0x00001002, r128_id_list[i].value, 0, &r128_bus_device_func)==0)
+	for (i = 0; r128_id_list[i].name; ++i) {
+		if (pci_find_device(0x00001002, r128_id_list[i].value, 0, &r128_bus_device_func) == 0)
 			break;
 	}
 
-	if(!r128_id_list[i].name){
+	if (!r128_id_list[i].name) {
 		return 0;
 	}
 
@@ -259,8 +259,8 @@ int r128_detect(void)
 
 	r128_card = r128_id_list + i;
 
-	if (pci_BIOS_address_map(r128_bus_device_func)!=0) {
-		CARD_LOG(( "r128: pci_BIOS_address_map error\n"));
+	if (pci_BIOS_address_map(r128_bus_device_func) != 0) {
+		CARD_LOG(("r128: pci_BIOS_address_map error\n"));
 		return 0;
 	}
 
@@ -280,8 +280,8 @@ int r128_detect(void)
 
 	pci_BIOS_address_unmap();
 
-	if (pci_MMIO_address_map(r128_bus_device_func, 0x18, 0xFFFFFF00)!=0) {
-		CARD_LOG(( "r128: pci_MMIO_address_map error\n"));
+	if (pci_MMIO_address_map(r128_bus_device_func, 0x18, 0xFFFFFF00) != 0) {
+		CARD_LOG(("r128: pci_MMIO_address_map error\n"));
 		return 0;
 	}
 
@@ -295,10 +295,10 @@ static int r128_div(int n, int d)
 }
 
 /*
-						FeedBack_Div
-	DotClock = Reference_Freq * ----------------------------
-					Reference_Div * Post_Div
-*/
+                                                FeedBack_Div
+        DotClock = Reference_Freq * ----------------------------
+                                        Reference_Div * Post_Div
+ */
 
 static long r128_pll_init(struct r128_reg_t* save, long dot_clock)
 {
@@ -307,24 +307,24 @@ static long r128_pll_init(struct r128_reg_t* save, long dot_clock)
 	STACK_DECL struct {
 		int divider;
 		int bitvalue;
-	} *post_div, post_divs[] = {
-	/*
-         * From RAGE 128 VR/RAGE 128 GL Register
-	 * Reference Manual (Technical Reference
-	 * Manual P/N RRG-G04100-C Rev. 0.04), page
-	 * 3-17 (PLL_DIV_[3:0]).
-         */
-	{ 1, 0 }, /* VCLK_SRC */
-	{ 2, 1 }, /* VCLK_SRC/2 */
-	{ 4, 2 }, /* VCLK_SRC/4 */
-	{ 8, 3 }, /* VCLK_SRC/8 */
-	{ 3, 4 }, /* VCLK_SRC/3 */
-	/* bitvalue = 5 is reserved */
-	{ 6, 6 }, /* VCLK_SRC/6 */
-	{ 12, 7 }, /* VCLK_SRC/12 */
-	{ 0, 0 }
+	}* post_div, post_divs[] = {
+		/*
+		 * From RAGE 128 VR/RAGE 128 GL Register
+		 * Reference Manual (Technical Reference
+		 * Manual P/N RRG-G04100-C Rev. 0.04), page
+		 * 3-17 (PLL_DIV_[3:0]).
+		 */
+		{ 1, 0 }, /* VCLK_SRC */
+		{ 2, 1 }, /* VCLK_SRC/2 */
+		{ 4, 2 }, /* VCLK_SRC/4 */
+		{ 8, 3 }, /* VCLK_SRC/8 */
+		{ 3, 4 }, /* VCLK_SRC/3 */
+		/* bitvalue = 5 is reserved */
+		{ 6, 6 }, /* VCLK_SRC/6 */
+		{ 12, 7 }, /* VCLK_SRC/12 */
+		{ 0, 0 }
 	};
-	
+
 	if (freq > r128_pll.max_pll_freq)
 		return -1;
 
@@ -361,28 +361,28 @@ static void r128_crtc_init(struct r128_reg_t* save, card_crtc* cp, const card_mo
 	int vsync_wid;
 
 	switch (cm->bits_per_pixel) {
-		case 4: format = 1; hsync_fudge = 0; break;
-		case 8: format = 2; hsync_fudge = 18; break;
-		case 15: format = 3; hsync_fudge = 9; break; /* 555 */
-		case 16: format = 4; hsync_fudge = 9; break; /* 565 */
-		case 24: format = 5; hsync_fudge = 6; break; /* RGB */
-		case 32: format = 6; hsync_fudge = 5; break; /* xRGB */
-		default:
-			return;
+	case 4 : format = 1; hsync_fudge = 0; break;
+	case 8 : format = 2; hsync_fudge = 18; break;
+	case 15 : format = 3; hsync_fudge = 9; break; /* 555 */
+	case 16 : format = 4; hsync_fudge = 9; break; /* 565 */
+	case 24 : format = 5; hsync_fudge = 6; break; /* RGB */
+	case 32 : format = 6; hsync_fudge = 5; break; /* xRGB */
+	default :
+		return;
 	}
 
 	CARD_LOG(("r128: format = %d\n", format));
-	
+
 	save->crtc_gen_cntl = (R128_CRTC_EXT_DISP_EN | R128_CRTC_EN | (format << 8) | ((cp->doublescan) ? R128_CRTC_DBL_SCAN_EN : 0) | ((cp->interlace) ? R128_CRTC_INTERLACE_EN : 0));
 
 	save->crtc_h_total_disp = ((((cp->HTotal / 8) - 1) & 0xffff) | (((cp->HDisp / 8) - 1) << 16));
-	
+
 	hsync_wid = (cp->HSEnd - cp->HSStart) / 8;
 	if (!hsync_wid) hsync_wid = 1;
 	if (hsync_wid > 0x3f) hsync_wid = 0x3f;
-	
+
 	hsync_start = cp->HSStart - 8 + hsync_fudge;
-	
+
 	save->crtc_h_sync_strt_wid = ((hsync_start & 0xfff) | (hsync_wid << 16) | ((cp->hpolarity) ? R128_CRTC_H_SYNC_POL : 0));
 
 	save->crtc_v_total_disp = (((cp->VTotal - 1) & 0xffff) | ((cp->VDisp - 1) << 16));
@@ -395,7 +395,7 @@ static void r128_crtc_init(struct r128_reg_t* save, card_crtc* cp, const card_mo
 }
 
 static void r128_crtc_all_set(struct r128_reg_t* restore)
-{ 
+{
 	R128OUTREG(R128_CRTC_GEN_CNTL, restore->crtc_gen_cntl);
 
 	R128OUTREG(R128_CRTC_H_TOTAL_DISP, restore->crtc_h_total_disp);
@@ -411,7 +411,7 @@ static void r128_pll_wait_for_read_update_complete(void)
 }
 
 static void r128_pll_write_update(void)
-{ 
+{
 	R128OUTPLLP(R128_PPLL_REF_DIV, R128_PPLL_ATOMIC_UPDATE_W, 0xffff);
 }
 
@@ -420,25 +420,25 @@ static void r128_pll_all_set(struct r128_reg_t* restore)
 	CARD_LOG(("r128: pll set (with some waits)\n"));
 
 	R128OUTREGP(R128_CLOCK_CNTL_INDEX, R128_PLL_DIV_SEL, 0xffff);
-	
+
 	R128OUTPLLP(R128_PPLL_CNTL, R128_PPLL_RESET | R128_PPLL_ATOMIC_UPDATE_EN | R128_PPLL_VGA_ATOMIC_UPDATE_EN, 0xffff);
 
 	r128_pll_wait_for_read_update_complete();
 	R128OUTPLLP(R128_PPLL_REF_DIV, restore->ppll_ref_div, ~R128_PPLL_REF_DIV_MASK);
 	r128_pll_write_update();
-	
+
 	r128_pll_wait_for_read_update_complete();
 	R128OUTPLLP(R128_PPLL_DIV_3, restore->ppll_div_3, ~R128_PPLL_FB3_DIV_MASK);
 	r128_pll_write_update();
 	R128OUTPLLP(R128_PPLL_DIV_3, restore->ppll_div_3, ~R128_PPLL_POST3_DIV_MASK);
 	r128_pll_write_update();
-	
+
 	r128_pll_wait_for_read_update_complete();
 	R128OUTPLL(R128_HTOTAL_CNTL, restore->htotal_cntl);
 	r128_pll_write_update();
 
 	R128OUTPLLP(R128_PPLL_CNTL, 0, ~R128_PPLL_RESET);
-	
+
 	CARD_LOG(("r128: wrote: 0x%08x 0x%08x 0x%08x (0x%08x)\n", (unsigned)restore->ppll_ref_div, (unsigned)restore->ppll_div_3, (unsigned)restore->htotal_cntl, (unsigned)r128_pll_get(R128_PPLL_CNTL)));
 	CARD_LOG(("r128: wrote: rd=%d, fd=%d, pd=%d\n", (unsigned)restore->ppll_ref_div & R128_PPLL_REF_DIV_MASK, (unsigned)restore->ppll_div_3 & R128_PPLL_FB3_DIV_MASK, (unsigned)(restore->ppll_div_3 & R128_PPLL_POST3_DIV_MASK) >> 16));
 }
@@ -473,13 +473,13 @@ int r128_set(const card_crtc* _cp, const card_mode* cm, const card_mode* co)
 		cp.dotclockHz /= 2;
 	}
 
-	CARD_LOG(("r128: clock requested:%.2f MHz\n", (double)cp.dotclockHz / 1000000 ));
+	CARD_LOG(("r128: clock requested:%.2f MHz\n", (double)cp.dotclockHz / 1000000));
 	cp.dotclockHz = r128_pll_init(&reg, cp.dotclockHz);
-	if (cp.dotclockHz<0) {
+	if (cp.dotclockHz < 0) {
 		CARD_LOG(("r128: clock out of range\n"));
 		return 0;
 	}
-	CARD_LOG(("r128: clock selected:%.2f MHz\n", (double)cp.dotclockHz / 1000000 ));
+	CARD_LOG(("r128: clock selected:%.2f MHz\n", (double)cp.dotclockHz / 1000000));
 
 	r128_crtc_init(&reg, &cp, cm);
 
@@ -490,3 +490,4 @@ int r128_set(const card_crtc* _cp, const card_mode* cm, const card_mode* co)
 
 	return 1;
 }
+

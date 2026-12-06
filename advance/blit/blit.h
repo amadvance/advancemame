@@ -41,9 +41,11 @@
 #include "video.h"
 #include "slice.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* stage/pipeline */
@@ -523,9 +525,11 @@ static inline void video_stretch_palette16(unsigned dst_x, unsigned dst_y, unsig
 	video_pipeline_done(&pipeline);
 }
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

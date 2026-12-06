@@ -14,35 +14,35 @@
 
 static CDP1864_CONFIG cdp1864;
 
-PALETTE_INIT( tmc2000 )
+PALETTE_INIT(tmc2000)
 {
 	int background_color_sequence[] = { 5, 7, 6, 3 };
 
-	palette_set_color( 0, 0x4c, 0x96, 0x1c ); /* white */
-	palette_set_color( 1, 0x4c, 0x00, 0x1c ); /* purple */
-	palette_set_color( 2, 0x00, 0x96, 0x1c ); /* cyan */
-	palette_set_color( 3, 0x00, 0x00, 0x1c ); /* blue */
-	palette_set_color( 4, 0x4c, 0x96, 0x00 ); /* yellow */
-	palette_set_color( 5, 0x4c, 0x00, 0x00 ); /* red */
-	palette_set_color( 6, 0x00, 0x96, 0x00 ); /* green */
-	palette_set_color( 7, 0x00, 0x00, 0x00 ); /* black */
+	palette_set_color(0, 0x4c, 0x96, 0x1c); /* white */
+	palette_set_color(1, 0x4c, 0x00, 0x1c); /* purple */
+	palette_set_color(2, 0x00, 0x96, 0x1c); /* cyan */
+	palette_set_color(3, 0x00, 0x00, 0x1c); /* blue */
+	palette_set_color(4, 0x4c, 0x96, 0x00); /* yellow */
+	palette_set_color(5, 0x4c, 0x00, 0x00); /* red */
+	palette_set_color(6, 0x00, 0x96, 0x00); /* green */
+	palette_set_color(7, 0x00, 0x00, 0x00); /* black */
 
 	cdp1864_set_background_color_sequence_w(background_color_sequence);
 }
 
-PALETTE_INIT( tmc2000e )	/* TODO: incorrect colors? */
+PALETTE_INIT(tmc2000e) /* TODO: incorrect colors? */
 {
 	int background_color_sequence[] = { 2, 0, 1, 4 };
 
-	palette_set_color( 0, 0x00, 0x00, 0x00 ); /* black		  0 % of max luminance */
-	palette_set_color( 1, 0x00, 0x97, 0x00 ); /* green		 59 */
-	palette_set_color( 2, 0x00, 0x00, 0x1c ); /* blue		 11 */
-	palette_set_color( 3, 0x00, 0xb3, 0xb3 ); /* cyan		 70 */
-	palette_set_color( 4, 0x4c, 0x00, 0x00 ); /* red		 30 */
-	palette_set_color( 5, 0xe3, 0xe3, 0x00 ); /* yellow		 89 */
-	palette_set_color( 6, 0x68, 0x00, 0x68 ); /* magenta	 41 */
-	palette_set_color( 7, 0xff, 0xff, 0xff ); /* white		100 */
-	
+	palette_set_color(0, 0x00, 0x00, 0x00); /* black		  0 % of max luminance */
+	palette_set_color(1, 0x00, 0x97, 0x00); /* green		 59 */
+	palette_set_color(2, 0x00, 0x00, 0x1c); /* blue		 11 */
+	palette_set_color(3, 0x00, 0xb3, 0xb3); /* cyan		 70 */
+	palette_set_color(4, 0x4c, 0x00, 0x00); /* red		 30 */
+	palette_set_color(5, 0xe3, 0xe3, 0x00); /* yellow		 89 */
+	palette_set_color(6, 0x68, 0x00, 0x68); /* magenta	 41 */
+	palette_set_color(7, 0xff, 0xff, 0xff); /* white		100 */
+
 	cdp1864_set_background_color_sequence_w(background_color_sequence);
 }
 
@@ -53,13 +53,13 @@ void cdp1864_set_background_color_sequence_w(int color[])
 		cdp1864.bgcolseq[i] = color[i];
 }
 
-WRITE8_HANDLER( cdp1864_step_background_color_w )
+WRITE8_HANDLER(cdp1864_step_background_color_w)
 {
 	cdp1864.display = 1;
 	if (++cdp1864.bgcolor > 3) cdp1864.bgcolor = 0;
 }
 
-WRITE8_HANDLER( cdp1864_tone_divisor_latch_w )
+WRITE8_HANDLER(cdp1864_tone_divisor_latch_w)
 {
 	beep_set_frequency(0, CDP1864_CLK_FREQ / 8 / 4 / (data + 1) / 2);
 }
@@ -69,13 +69,13 @@ void cdp1864_audio_output_w(int value)
 	beep_set_state(0, value);
 }
 
-READ8_HANDLER( cdp1864_audio_enable_r )
+READ8_HANDLER(cdp1864_audio_enable_r)
 {
 	beep_set_state(0, 1);
 	return 0;
 }
 
-READ8_HANDLER( cdp1864_audio_disable_r )
+READ8_HANDLER(cdp1864_audio_disable_r)
 {
 	beep_set_state(0, 0);
 	return 0;
@@ -99,7 +99,7 @@ void cdp1864_reset_w(void)
 	cdp1864_tone_divisor_latch_w(0, CDP1864_DEFAULT_LATCH);
 }
 
-VIDEO_UPDATE( cdp1864 )
+VIDEO_UPDATE(cdp1864)
 {
 	fillbitmap(bitmap, cdp1864.bgcolseq[cdp1864.bgcolor], cliprect);
 	/* TODO: draw videoram to screen using DMA */
@@ -111,11 +111,11 @@ VIDEO_UPDATE( cdp1864 )
  * http://homepage.mac.com/ruske/cosmacelf/cdp1869.pdf
  */
 
-static tilemap *normal_tilemap, *double_tilemap;
+static tilemap* normal_tilemap, * double_tilemap;
 
 static CDP1869_CONFIG cdp1869;
 
-WRITE8_HANDLER( cdp1869_videoram_w )
+WRITE8_HANDLER(cdp1869_videoram_w)
 {
 	videoram[offset] = data;
 	colorram[offset] = cdp1869.fgcolor;
@@ -123,19 +123,19 @@ WRITE8_HANDLER( cdp1869_videoram_w )
 
 static unsigned short colortable_cdp1869[] =
 {
-	0x00, 0x00,	0x00, 0x01,	0x00, 0x02,	0x00, 0x03,	0x00, 0x04,	0x00, 0x05,	0x00, 0x06,	0x00, 0x07
+	0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00, 0x05, 0x00, 0x06, 0x00, 0x07
 };
 
-PALETTE_INIT( cdp1869 )
+PALETTE_INIT(cdp1869)
 {
-	palette_set_color( 0, 0x00, 0x00, 0x00 ); /* black		  0 % of max luminance */
-	palette_set_color( 1, 0x00, 0x97, 0x00 ); /* green		 59 */
-	palette_set_color( 2, 0x00, 0x00, 0x1c ); /* blue		 11 */
-	palette_set_color( 3, 0x00, 0xb3, 0xb3 ); /* cyan		 70 */
-	palette_set_color( 4, 0x4c, 0x00, 0x00 ); /* red		 30 */
-	palette_set_color( 5, 0xe3, 0xe3, 0x00 ); /* yellow		 89 */
-	palette_set_color( 6, 0x68, 0x00, 0x68 ); /* magenta	 41 */
-	palette_set_color( 7, 0xff, 0xff, 0xff ); /* white		100 */
+	palette_set_color(0, 0x00, 0x00, 0x00); /* black		  0 % of max luminance */
+	palette_set_color(1, 0x00, 0x97, 0x00); /* green		 59 */
+	palette_set_color(2, 0x00, 0x00, 0x1c); /* blue		 11 */
+	palette_set_color(3, 0x00, 0xb3, 0xb3); /* cyan		 70 */
+	palette_set_color(4, 0x4c, 0x00, 0x00); /* red		 30 */
+	palette_set_color(5, 0xe3, 0xe3, 0x00); /* yellow		 89 */
+	palette_set_color(6, 0x68, 0x00, 0x68); /* magenta	 41 */
+	palette_set_color(7, 0xff, 0xff, 0xff); /* white		100 */
 
 	memcpy(colortable, colortable_cdp1869, sizeof(colortable_cdp1869));
 }
@@ -150,14 +150,11 @@ static void get_normal_tile_info(int tile_index)
 	int color = colorram[addr] & 0x07;
 
 	/* HACK to make the cursor blink, cdp1869.pdf doesn't cover blinking so it's all guesswork */
-	if (colorram[addr] & 0x08)
-	{
-		if (blink > 50)	/* one second hidden */
-		{
+	if (colorram[addr] & 0x08) {
+		if (blink > 50) { /* one second hidden */
 			color = cdp1869.bkg;
 		}
-		if (blink > 100) /* one second visible */
-		{
+		if (blink > 100) { /* one second visible */
 			blink = 0;
 		}
 	}
@@ -172,14 +169,11 @@ static void get_double_tile_info(int tile_index)
 	int code = videoram[addr];
 	int color = colorram[addr] & 0x07;
 
-	if (colorram[addr] & 0x08)
-	{
-		if (blink > 50)
-		{
+	if (colorram[addr] & 0x08) {
+		if (blink > 50) {
 			color = cdp1869.bkg;
 		}
-		if (blink > 100)
-		{
+		if (blink > 100) {
 			blink = 0;
 		}
 	}
@@ -187,21 +181,21 @@ static void get_double_tile_info(int tile_index)
 	SET_TILE_INFO(1, code, color, 0);
 }
 
-VIDEO_START( cdp1869 )
+VIDEO_START(cdp1869)
 {
 	colorram = auto_malloc(videoram_size);
 	memset(colorram, 0, videoram_size);
 
-	normal_tilemap = tilemap_create(get_normal_tile_info, tilemap_scan_rows, 
-		TILEMAP_TRANSPARENT, 6, 9, 40, 24);
+	normal_tilemap = tilemap_create(get_normal_tile_info, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 6, 9, 40, 24);
 
-	if ( !normal_tilemap )
+	if (!normal_tilemap)
 		return 1;
 
-	double_tilemap = tilemap_create(get_double_tile_info, tilemap_scan_rows, 
-		TILEMAP_TRANSPARENT, 12, 18, 20, 24);
+	double_tilemap = tilemap_create(get_double_tile_info, tilemap_scan_rows,
+			TILEMAP_TRANSPARENT, 12, 18, 20, 24);
 
-	if ( !double_tilemap )
+	if (!double_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(normal_tilemap, 0);
@@ -217,7 +211,7 @@ VIDEO_START( cdp1869 )
 	return 0;
 }
 
-VIDEO_UPDATE( cdp1869 )
+VIDEO_UPDATE(cdp1869)
 {
 	rectangle clip;
 
@@ -230,8 +224,7 @@ VIDEO_UPDATE( cdp1869 )
 
 	if (cdp1869.dispoff)
 		fillbitmap(bitmap, get_black_pen(), cliprect);
-	else
-	{
+	else {
 		fillbitmap(bitmap, cdp1869.bkg, cliprect);
 
 		if (cdp1869.freshorz && cdp1869.fresvert)
@@ -267,13 +260,12 @@ void cdp1869_instruction_w(int which, int n, int data)
 {
 	int cpuclk = cdp1869.ntsc_pal ? CDP1869_CPU_CLK_PAL : CDP1869_CPU_CLK_NTSC;
 
-	switch (n)
-	{
-	case 2:
+	switch (n) {
+	case 2 :
 		/* set character color */
 		cdp1869.fgcolor = data;
 		break;
-	case 3:
+	case 3 :
 		/*
 		 * bit   description
 		 *
@@ -294,7 +286,7 @@ void cdp1869_instruction_w(int which, int n, int data)
 		cdp1869.freshorz = (data & 0x80) >> 7;
 		break;
 
-	case 4:
+	case 4 :
 		/*
 		 * bit   description
 		 *
@@ -325,7 +317,7 @@ void cdp1869_instruction_w(int which, int n, int data)
 		cdp1869_set_tone_frequency(0, cpuclk / (512 >> cdp1869.tonefreq) / (cdp1869.tonediv + 1));
 		break;
 
-	case 5:
+	case 5 :
 		/*
 		 * bit   description
 		 *
@@ -360,7 +352,7 @@ void cdp1869_instruction_w(int which, int n, int data)
 		cdp1869_set_noise_frequency(0, cpuclk / (4096 >> cdp1869.wnfreq));
 		break;
 
-	case 6:
+	case 6 :
 		/*
 		 * bit   description
 		 *
@@ -385,7 +377,7 @@ void cdp1869_instruction_w(int which, int n, int data)
 		cdp1869.pma = data & 0x7ff;
 		break;
 
-	case 7:
+	case 7 :
 		/*
 		 * bit   description
 		 *
@@ -411,3 +403,4 @@ void cdp1869_instruction_w(int which, int n, int data)
 		break;
 	}
 }
+

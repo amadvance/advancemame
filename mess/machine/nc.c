@@ -12,16 +12,16 @@
 /* stores size of actual file on filesystem */
 static int nc_card_size;
 /* pointer to loaded data */
-extern unsigned char *nc_card_ram;
+extern unsigned char* nc_card_ram;
 /* mask used to stop access over end of card ram area */
 extern int nc_membank_card_ram_mask;
 
 /**
  * Save card data back
  */
-static void	nc_card_save(mess_image *image)
+static void nc_card_save(mess_image* image)
 {
-	mame_file *file;
+	mame_file* file;
 
 	/* if there is no data to write, quit */
 	if (!nc_card_ram || !nc_card_size)
@@ -48,36 +48,31 @@ static int nc_card_calculate_mask(int size)
 	/* memory cards normally in power of two sizes */
 	/* maximum of 64 16k blocks can be accessed using memory paging of nc computer */
 	/* max card size is therefore 1mb */
-	for (i=14; i<20; i++)
-	{
-		if (size<(1<<i))
-			return 0x03f>>(19-i);
+	for (i = 14; i < 20; i++) {
+		if (size < (1 << i))
+			return 0x03f >> (19 - i);
 	}
 
 	return 0x03f;
 }
 
-
 /**
  * Load card image
  */
-static int nc_card_load(mess_image *image, mame_file *file, unsigned char **ptr)
+static int nc_card_load(mess_image* image, mame_file* file, unsigned char** ptr)
 {
-	if (file)
-	{
+	if (file) {
 		int datasize;
-		unsigned char *data;
+		unsigned char* data;
 
 		/* get file size */
 		datasize = mame_fsize(file);
 
-		if (datasize!=0)
-		{
+		if (datasize != 0) {
 			/* malloc memory for this data */
 			data = malloc(datasize);
 
-			if (data!=NULL)
-			{
+			if (data != NULL) {
 				nc_card_size = datasize;
 
 				/* read whole file */
@@ -89,7 +84,7 @@ static int nc_card_load(mess_image *image, mame_file *file, unsigned char **ptr)
 
 				nc_membank_card_ram_mask = nc_card_calculate_mask(datasize);
 
-				logerror("Mask: %02x\n",nc_membank_card_ram_mask);
+				logerror("Mask: %02x\n", nc_membank_card_ram_mask);
 
 				/* ok! */
 				return 1;
@@ -100,7 +95,7 @@ static int nc_card_load(mess_image *image, mame_file *file, unsigned char **ptr)
 	return 0;
 }
 
-DEVICE_INIT( nc_pcmcia_card )
+DEVICE_INIT(nc_pcmcia_card)
 {
 	/* card not present */
 	nc_set_card_present_state(0);
@@ -113,18 +108,15 @@ DEVICE_INIT( nc_pcmcia_card )
 /**
  * Load pcmcia card
  */
-DEVICE_LOAD( nc_pcmcia_card )
+DEVICE_LOAD(nc_pcmcia_card)
 {
 	/* filename specified */
 
 	/* attempt to load file */
-	if (nc_card_load(image, file, &nc_card_ram))
-	{
-		if (nc_card_ram!=NULL)
-		{
+	if (nc_card_load(image, file, &nc_card_ram)) {
+		if (nc_card_ram != NULL) {
 			/* card present! */
-			if (nc_membank_card_ram_mask!=0)
-			{
+			if (nc_membank_card_ram_mask != 0) {
 				nc_set_card_present_state(1);
 			}
 			return INIT_PASS;
@@ -135,14 +127,13 @@ DEVICE_LOAD( nc_pcmcia_card )
 	return INIT_FAIL;
 }
 
-DEVICE_UNLOAD( nc_pcmcia_card )
+DEVICE_UNLOAD(nc_pcmcia_card)
 {
 	/* save card data if there is any */
 	nc_card_save(image);
 
 	/* free ram allocated to card */
-	if (nc_card_ram!=NULL)
-	{
+	if (nc_card_ram != NULL) {
 		free(nc_card_ram);
 		nc_card_ram = NULL;
 	}
@@ -152,14 +143,12 @@ DEVICE_UNLOAD( nc_pcmcia_card )
 	nc_set_card_present_state(0);
 }
 
-
-DEVICE_LOAD( nc_serial )
+DEVICE_LOAD(nc_serial)
 {
 	/* filename specified */
-	if (serial_device_load(image)==INIT_PASS)
-	{
+	if (serial_device_load(image) == INIT_PASS) {
 		/* setup transmit parameters */
-		serial_device_setup(image, 9600, 8, 1,SERIAL_PARITY_NONE);
+		serial_device_setup(image, 9600, 8, 1, SERIAL_PARITY_NONE);
 
 		/* connect serial chip to serial device */
 		msm8251_connect_to_serial_device(image);
@@ -167,10 +156,11 @@ DEVICE_LOAD( nc_serial )
 		serial_device_set_protocol(image, SERIAL_PROTOCOL_NONE);
 
 		/* and start transmit */
-		serial_device_set_transmit_state(image,1);
+		serial_device_set_transmit_state(image, 1);
 
 		return INIT_PASS;
 	}
 
 	return INIT_FAIL;
 }
+

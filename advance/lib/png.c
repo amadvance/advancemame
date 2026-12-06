@@ -871,12 +871,12 @@ adv_error adv_png_read_rns(
 		}
 
 		switch (type) {
-		case ADV_PNG_CN_IHDR:
+		case ADV_PNG_CN_IHDR :
 			if (adv_png_read_ihdr(pix_width, pix_height, pix_pixel, dat_ptr, dat_size, pix_ptr, pix_scanline, pal_ptr, pal_size, rns_ptr, rns_size, f, data, size) != 0)
 				goto err_data;
 			free(data);
 			return 0;
-		default:
+		default :
 			/* ancillary bit. bit 5 of first byte. 0 (uppercase) = critical, 1 (lowercase) = ancillary. */
 			if ((type & 0x20000000) == 0) {
 				char buf[4];

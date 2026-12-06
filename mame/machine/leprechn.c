@@ -5,49 +5,43 @@
 #include "machine/6522via.h"
 #include "includes/leprechn.h"
 
-
 static UINT8 input_port_select;
 
-static WRITE8_HANDLER( leprechn_input_port_select_w )
+static WRITE8_HANDLER(leprechn_input_port_select_w)
 {
-    input_port_select = data;
+	input_port_select = data;
 }
 
-static READ8_HANDLER( leprechn_input_port_r )
+static READ8_HANDLER(leprechn_input_port_r)
 {
-    switch (input_port_select)
-    {
-    case 0x01:
-        return input_port_0_r(0);
-    case 0x02:
-        return input_port_2_r(0);
-    case 0x04:
-        return input_port_3_r(0);
-    case 0x08:
-        return input_port_1_r(0);
-    case 0x40:
-        return input_port_5_r(0);
-    case 0x80:
-        return input_port_4_r(0);
-    }
+	switch (input_port_select) {
+	case 0x01 :
+		return input_port_0_r(0);
+	case 0x02 :
+		return input_port_2_r(0);
+	case 0x04 :
+		return input_port_3_r(0);
+	case 0x08 :
+		return input_port_1_r(0);
+	case 0x40 :
+		return input_port_5_r(0);
+	case 0x80 :
+		return input_port_4_r(0);
+	}
 
-    return 0xff;
+	return 0xff;
 }
 
-
-static WRITE8_HANDLER( leprechn_coin_counter_w )
+static WRITE8_HANDLER(leprechn_coin_counter_w)
 {
 	coin_counter_w(offset, !data);
 }
 
-
-static WRITE8_HANDLER( leprechn_sh_w )
+static WRITE8_HANDLER(leprechn_sh_w)
 {
-    soundlatch_w(offset,data);
-    cpunum_set_input_line(1,M6502_IRQ_LINE,HOLD_LINE);
+	soundlatch_w(offset, data);
+	cpunum_set_input_line(1, M6502_IRQ_LINE, HOLD_LINE);
 }
-
-
 
 static struct via6522_interface leprechn_via_0_interface =
 {
@@ -76,8 +70,7 @@ static struct via6522_interface leprechn_via_2_interface =
 	/*irq                  */ 0
 };
 
-
-DRIVER_INIT( leprechn )
+DRIVER_INIT(leprechn)
 {
 	via_config(0, &leprechn_via_0_interface);
 	via_config(1, &leprechn_via_1_interface);
@@ -86,8 +79,8 @@ DRIVER_INIT( leprechn )
 	via_reset();
 }
 
-
-READ8_HANDLER( leprechn_sh_0805_r )
+READ8_HANDLER(leprechn_sh_0805_r)
 {
-    return 0xc0;
+	return 0xc0;
 }
+

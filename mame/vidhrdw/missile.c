@@ -7,13 +7,12 @@
 #include "driver.h"
 #include "missile.h"
 
-UINT8 *missile_videoram;
-
+UINT8* missile_videoram;
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( missile )
+VIDEO_START(missile)
 {
 	/* force video ram to be $0000-$FFFF even though only $1900-$FFFF is used */
 	missile_videoram = auto_malloc(256 * 256);
@@ -24,19 +23,17 @@ VIDEO_START( missile )
 
 	memset(missile_videoram, 0, 256 * 256);
 
-	state_save_register_global_pointer(missile_videoram, 256*256);
+	state_save_register_global_pointer(missile_videoram, 256 * 256);
 	state_save_register_global_bitmap(tmpbitmap);
 	return 0;
 }
 
-
-
-READ8_HANDLER( missile_video_r )
+READ8_HANDLER(missile_video_r)
 {
-	return (missile_videoram[offset] & 0xe0);
+	return missile_videoram[offset] & 0xe0;
 }
 
-static void missile_blit_w (offs_t offset)
+static void missile_blit_w(offs_t offset)
 {
 	int x, y;
 	int bottom;
@@ -45,14 +42,13 @@ static void missile_blit_w (offs_t offset)
 	/* The top 25 lines ($0000 -> $18ff) aren't used or drawn */
 	y = (offset >> 8) - 25;
 	x = offset & 0xff;
-	if( y < 231 - 32)
+	if (y < 231 - 32)
 		bottom = 1;
 	else
 		bottom = 0;
 
 	/* cocktail mode */
-	if (flip_screen)
-	{
+	if (flip_screen) {
 		y = tmpbitmap->height - 1 - y;
 	}
 
@@ -63,38 +59,34 @@ static void missile_blit_w (offs_t offset)
 	plot_pixel(tmpbitmap, x, y, Machine->pens[color]);
 }
 
-WRITE8_HANDLER( missile_video_w )
+WRITE8_HANDLER(missile_video_w)
 {
 	/* $0640 - $4fff */
 	int wbyte, wbit;
 
-
-	if (offset < 0xf800)
-	{
+	if (offset < 0xf800) {
 		missile_videoram[offset] = data;
-		missile_blit_w (offset);
-	}
-	else
-	{
+		missile_blit_w(offset);
+	} else {
 		missile_videoram[offset] = (missile_videoram[offset] & 0x20) | data;
-		missile_blit_w (offset);
+		missile_blit_w(offset);
 		wbyte = ((offset - 0xf800) >> 2) & 0xfffe;
 		wbit = (offset - 0xf800) % 8;
-		if(data & 0x20)
+		if (data & 0x20)
 			missile_ram[0x401 + wbyte] |= (1 << wbit);
 		else
 			missile_ram[0x401 + wbyte] &= ((1 << wbit) ^ 0xff);
 	}
 }
 
-WRITE8_HANDLER( missile_video2_w )
+WRITE8_HANDLER(missile_video2_w)
 {
 	/* $5000 - $ffff */
 	offset += 0x5000;
-	missile_video_w (offset, data);
+	missile_video_w(offset, data);
 }
 
-WRITE8_HANDLER( missile_video_mult_w )
+WRITE8_HANDLER(missile_video_mult_w)
 {
 	/*
 	 * $1900 - $3fff
@@ -111,19 +103,18 @@ WRITE8_HANDLER( missile_video_mult_w )
 	/* If this is the bottom 8 lines of the screen, set the 3rd color bit */
 	if (offset >= 0xf800) data |= 0x20;
 
-	missile_videoram[offset]     = data;
+	missile_videoram[offset] = data;
 	missile_videoram[offset + 1] = data;
 	missile_videoram[offset + 2] = data;
 	missile_videoram[offset + 3] = data;
 
-	missile_blit_w (offset);
-	missile_blit_w (offset + 1);
-	missile_blit_w (offset + 2);
-	missile_blit_w (offset + 3);
+	missile_blit_w(offset);
+	missile_blit_w(offset + 1);
+	missile_blit_w(offset + 2);
+	missile_blit_w(offset + 3);
 }
 
-
-WRITE8_HANDLER( missile_video_3rd_bit_w )
+WRITE8_HANDLER(missile_video_3rd_bit_w)
 {
 	int i;
 	offset = offset + 0x400;
@@ -132,25 +123,23 @@ WRITE8_HANDLER( missile_video_3rd_bit_w )
 	missile_ram[offset] = data;
 
 	offset = ((offset - 0x401) << 2) + 0xf800;
-	for (i=0; i<8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		if (data & (1 << i))
 			missile_videoram[offset + i] |= 0x20;
 		else
 			missile_videoram[offset + i] &= 0xc0;
-		missile_blit_w (offset + i);
+		missile_blit_w(offset + i);
 	}
 }
 
-
-VIDEO_UPDATE( missile )
+VIDEO_UPDATE(missile)
 {
-	if (get_vh_global_attribute_changed())
-	{
+	if (get_vh_global_attribute_changed()) {
 		int offs;
 
 		for (offs = 0x1900; offs <= 0xffff; offs++)
-			missile_blit_w (offs);
+			missile_blit_w(offs);
 	}
-	copybitmap(bitmap,tmpbitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
+	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
+

@@ -16,22 +16,22 @@
 
 #include "driver.h"
 
-#define CHIPS 2							/* There are 2 VDP Chips */
+#define CHIPS 2 /* There are 2 VDP Chips */
 
-UINT8  segae_vdp_cmdpart[CHIPS];		/* VDP Command Part Counter */
-UINT16 segae_vdp_command[CHIPS];		/* VDP Command Word */
+UINT8 segae_vdp_cmdpart[CHIPS]; /* VDP Command Part Counter */
+UINT16 segae_vdp_command[CHIPS]; /* VDP Command Word */
 
-UINT8  segae_vdp_accessmode[CHIPS];		/* VDP Access Mode (VRAM, CRAM) */
-UINT16 segae_vdp_accessaddr[CHIPS];		/* VDP Access Address */
-UINT8  segae_vdp_readbuffer[CHIPS];		/* VDP Read Buffer */
+UINT8 segae_vdp_accessmode[CHIPS]; /* VDP Access Mode (VRAM, CRAM) */
+UINT16 segae_vdp_accessaddr[CHIPS]; /* VDP Access Address */
+UINT8 segae_vdp_readbuffer[CHIPS]; /* VDP Read Buffer */
 
-UINT8 *segae_vdp_vram[CHIPS];			/* Pointer to VRAM */
-UINT8 *segae_vdp_cram[CHIPS];			/* Pointer to the VDP's CRAM */
-UINT8 *segae_vdp_regs[CHIPS];			/* Pointer to the VDP's Registers */
+UINT8* segae_vdp_vram[CHIPS]; /* Pointer to VRAM */
+UINT8* segae_vdp_cram[CHIPS]; /* Pointer to the VDP's CRAM */
+UINT8* segae_vdp_regs[CHIPS]; /* Pointer to the VDP's Registers */
 
-UINT8 segae_vdp_vrambank[CHIPS];		/* Current VRAM Bank number (from writes to Port 0xf7) */
+UINT8 segae_vdp_vrambank[CHIPS]; /* Current VRAM Bank number (from writes to Port 0xf7) */
 
-static UINT8 *cache_bitmap;					/* 8bpp bitmap with raw pen values */
+static UINT8* cache_bitmap; /* 8bpp bitmap with raw pen values */
 
 static int segasyse_palettebase; /* needed for megatech for now.. */
 
@@ -40,54 +40,53 @@ static int segasyse_palettebase; /* needed for megatech for now.. */
 extern UINT8 vintpending;
 extern UINT8 hintpending;
 
-int	segae_vdp_start( UINT8 chip );
-void segae_vdp_stop( UINT8 chip );
+int segae_vdp_start(UINT8 chip);
+void segae_vdp_stop(UINT8 chip);
 
-void segae_vdp_processcmd ( UINT8 chip, UINT16 cmd );
-void segae_vdp_setregister ( UINT8 chip, UINT16 cmd );
+void segae_vdp_processcmd(UINT8 chip, UINT16 cmd);
+void segae_vdp_setregister(UINT8 chip, UINT16 cmd);
 
-void segae_drawtilesline(UINT8 *dest, int line, UINT8 chip, UINT8 pri);
-void segae_drawspriteline(UINT8 *dest, UINT8 chip, UINT8 line);
+void segae_drawtilesline(UINT8* dest, int line, UINT8 chip, UINT8 pri);
+void segae_drawspriteline(UINT8* dest, UINT8 chip, UINT8 line);
 void segae_drawscanline(int line, int chips, int blank);
 
-static void segae_draw8pix_solid16(UINT8 *dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col);
-static void segae_draw8pix(UINT8 *dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col);
-static void segae_draw8pixsprite(UINT8 *dest, UINT8 chip, UINT16 tile, UINT8 line);
+static void segae_draw8pix_solid16(UINT8* dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col);
+static void segae_draw8pix(UINT8* dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col);
+static void segae_draw8pixsprite(UINT8* dest, UINT8 chip, UINT16 tile, UINT8 line);
 
-VIDEO_START( segae )
+VIDEO_START(segae)
 {
 	UINT8 temp;
 
 	segasyse_palettebase = 0;
 
-	for (temp=0;temp<CHIPS;temp++)
+	for (temp = 0; temp < CHIPS; temp++)
 		if (segae_vdp_start(temp)) return 1;
 
-	cache_bitmap = auto_malloc( (16+256+16) * 192); /* 16 pixels either side to simplify drawing */
+	cache_bitmap = auto_malloc((16 + 256 + 16) * 192); /* 16 pixels either side to simplify drawing */
 
 	return 0;
 }
 
-VIDEO_UPDATE( segae )
+VIDEO_UPDATE(segae)
 {
 	int i;
 
 	/* - Draw from cache_bitmap to screen - */
 
-	for (i = 0;i < 192;i++)
-		draw_scanline8(bitmap,0,i,256,&cache_bitmap[i * (16+256+16) +16],&Machine->pens[segasyse_palettebase],15);
+	for (i = 0; i < 192; i++)
+		draw_scanline8(bitmap, 0, i, 256, &cache_bitmap[i * (16 + 256 + 16) + 16], &Machine->pens[segasyse_palettebase], 15);
 }
 
-VIDEO_UPDATE( megrescu )
+VIDEO_UPDATE(megrescu)
 {
 	int i;
 
 	/* - Draw from cache_bitmap to screen - */
 
-	for (i = 0;i < 192;i++)
-		draw_scanline8(bitmap,0,i,256,&cache_bitmap[i * (16+256+16) +16],&Machine->pens[segasyse_palettebase],-1); /* otherwise broken sprites */
+	for (i = 0; i < 192; i++)
+		draw_scanline8(bitmap, 0, i, 256, &cache_bitmap[i * (16 + 256 + 16) + 16], &Machine->pens[segasyse_palettebase], -1); /* otherwise broken sprites */
 }
-
 
 /* these are used by megatech */
 
@@ -100,38 +99,38 @@ int start_megatech_video_normal(void)
 
 	if (segae_vdp_start(0)) return 1;
 
-	cache_bitmap = auto_malloc( (16+256+16) * 192); /* 16 pixels either side to simplify drawing */
+	cache_bitmap = auto_malloc((16 + 256 + 16) * 192); /* 16 pixels either side to simplify drawing */
 
 	return 0;
 }
 
-void update_megatech_video_normal(mame_bitmap *bitmap, const rectangle *cliprect )
+void update_megatech_video_normal(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	int maxy = (cliprect->max_y > 192-1) ? 192-1 : cliprect->max_y;
+	int maxy = (cliprect->max_y > 192 - 1) ? 192 - 1 : cliprect->max_y;
 	int i;
 
 	/* - Draw from cache_bitmap to screen - */
 
-	for (i = cliprect->min_y; i <= maxy;i++)
-		segae_drawscanline(i,0,0);
+	for (i = cliprect->min_y; i <= maxy; i++)
+		segae_drawscanline(i, 0, 0);
 
-	for (i = cliprect->min_y; i <= maxy;i++)
-		draw_scanline8(bitmap,0,i,256,&cache_bitmap[i * (16+256+16) +16],&Machine->pens[segasyse_palettebase],-1);
+	for (i = cliprect->min_y; i <= maxy; i++)
+		draw_scanline8(bitmap, 0, i, 256, &cache_bitmap[i * (16 + 256 + 16) + 16], &Machine->pens[segasyse_palettebase], -1);
 }
 
-void update_megaplay_video_normal(mame_bitmap *bitmap, const rectangle *cliprect )
+void update_megaplay_video_normal(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int miny = (cliprect->min_y < 16) ? 16 : cliprect->min_y;
-	int maxy = (cliprect->max_y > 16+192-1) ? 16+192-1 : cliprect->max_y;
+	int maxy = (cliprect->max_y > 16 + 192 - 1) ? 16 + 192 - 1 : cliprect->max_y;
 	int i;
 
 	/* - Draw from cache_bitmap to screen - */
 
-	for (i = miny; i <= maxy;i++)
-		segae_drawscanline(i-16,0,0);
+	for (i = miny; i <= maxy; i++)
+		segae_drawscanline(i - 16, 0, 0);
 
-	for (i = miny;i <= maxy;i++)
-		draw_scanline8(bitmap,32,i,256,&cache_bitmap[(i-16) * (16+256+16) +24],&Machine->pens[segasyse_palettebase],0);
+	for (i = miny; i <= maxy; i++)
+		draw_scanline8(bitmap, 32, i, 256, &cache_bitmap[(i - 16) * (16 + 256 + 16) + 24], &Machine->pens[segasyse_palettebase], 0);
 
 }
 
@@ -140,7 +139,7 @@ void update_megaplay_video_normal(mame_bitmap *bitmap, const rectangle *cliprect
  * note: we really should check after each allocation to make sure it was
  *       successful then if one allocation fails we can free up the previous ones
  */
-int	segae_vdp_start( UINT8 chip )
+int segae_vdp_start(UINT8 chip)
 {
 	UINT8 temp;
 
@@ -172,8 +171,8 @@ int	segae_vdp_start( UINT8 chip )
 
 	/* - Black the Palette - */
 
-	for (temp=0;temp<32;temp++)
-		palette_set_color(temp + 32*chip+segasyse_palettebase, 0, 0, 0);
+	for (temp = 0; temp < 32; temp++)
+		palette_set_color(temp + 32 * chip + segasyse_palettebase, 0, 0, 0);
 
 	/* Save State Stuff (based on vidhrdw/taitoic.c) */
 
@@ -185,7 +184,6 @@ int	segae_vdp_start( UINT8 chip )
 	state_save_register_item("VDP", chip, segae_vdp_accessmode[chip]);
 	state_save_register_item("VDP", chip, segae_vdp_accessaddr[chip]);
 	state_save_register_item("VDP", chip, segae_vdp_vrambank[chip]);
-
 
 	return 0;
 }
@@ -207,14 +205,13 @@ int	segae_vdp_start( UINT8 chip )
  *
  *  bits 5,6,7 are cleared after a read
  */
-unsigned char segae_vdp_ctrl_r ( UINT8 chip )
+unsigned char segae_vdp_ctrl_r(UINT8 chip)
 {
 	UINT8 temp;
 
-	if(strcmp(Machine->gamedrv->name, "opaopan") == 0 || strcmp(Machine->gamedrv->name, "opaopa") == 0)
-	{
-     if (chip == 0) return 0; /* slave vdp (chip==0) doesn't get to clear hint/vint status. dink */
-	} 
+	if (strcmp(Machine->gamedrv->name, "opaopan") == 0 || strcmp(Machine->gamedrv->name, "opaopa") == 0) {
+		if (chip == 0) return 0; /* slave vdp (chip==0) doesn't get to clear hint/vint status. dink */
+	}
 
 	temp = 0;
 
@@ -228,7 +225,7 @@ unsigned char segae_vdp_ctrl_r ( UINT8 chip )
 	return temp;
 }
 
-unsigned char segae_vdp_data_r ( UINT8 chip )
+unsigned char segae_vdp_data_r(UINT8 chip)
 {
 	UINT8 temp;
 
@@ -236,17 +233,17 @@ unsigned char segae_vdp_data_r ( UINT8 chip )
 
 	temp = segae_vdp_readbuffer[chip];
 
-	if (segae_vdp_accessmode[chip]==0x03) { /* CRAM Access */
+	if (segae_vdp_accessmode[chip] == 0x03) { /* CRAM Access */
 		/* error CRAM can't be read!! */
 	} else { /* VRAM */
-		segae_vdp_readbuffer[chip] = segae_vdp_vram[chip][ segae_vdp_vrambank[chip]*0x4000 + segae_vdp_accessaddr[chip] ];
+		segae_vdp_readbuffer[chip] = segae_vdp_vram[chip][ segae_vdp_vrambank[chip] * 0x4000 + segae_vdp_accessaddr[chip] ];
 		segae_vdp_accessaddr[chip] += 1;
 		segae_vdp_accessaddr[chip] &= 0x3fff;
 	}
 	return temp;
 }
 
-void segae_vdp_ctrl_w ( UINT8 chip, UINT8 data )
+void segae_vdp_ctrl_w(UINT8 chip, UINT8 data)
 {
 	if (!segae_vdp_cmdpart[chip]) {
 		segae_vdp_cmdpart[chip] = 1;
@@ -254,16 +251,16 @@ void segae_vdp_ctrl_w ( UINT8 chip, UINT8 data )
 	} else {
 		segae_vdp_cmdpart[chip] = 0;
 		segae_vdp_command[chip] |= (data << 8);
-		segae_vdp_processcmd (chip, segae_vdp_command[chip]);
+		segae_vdp_processcmd(chip, segae_vdp_command[chip]);
 	}
 }
 
-void segae_vdp_data_w ( UINT8 chip, UINT8 data )
+void segae_vdp_data_w(UINT8 chip, UINT8 data)
 {
 	segae_vdp_cmdpart[chip] = 0;
 
-	if (segae_vdp_accessmode[chip]==0x03) { /* CRAM Access */
-		UINT8 r,g,b, temp;
+	if (segae_vdp_accessmode[chip] == 0x03) { /* CRAM Access */
+		UINT8 r, g, b, temp;
 
 		temp = segae_vdp_cram[chip][segae_vdp_accessaddr[chip]];
 
@@ -274,13 +271,13 @@ void segae_vdp_data_w ( UINT8 chip, UINT8 data )
 			g = (segae_vdp_cram[chip][segae_vdp_accessaddr[chip]] & 0x0c) << 4;
 			b = (segae_vdp_cram[chip][segae_vdp_accessaddr[chip]] & 0x30) << 2;
 
-			palette_set_color(segae_vdp_accessaddr[chip] + 32*chip+segasyse_palettebase, r, g, b);
+			palette_set_color(segae_vdp_accessaddr[chip] + 32 * chip + segasyse_palettebase, r, g, b);
 		}
 
 		segae_vdp_accessaddr[chip] += 1;
 		segae_vdp_accessaddr[chip] &= 0x1f;
-	} else if (segae_vdp_accessmode[chip]==0x01) { /* VRAM Accesses */
-		segae_vdp_vram[chip][ segae_vdp_vrambank[chip]*0x4000 + segae_vdp_accessaddr[chip] ] = data;
+	} else if (segae_vdp_accessmode[chip] == 0x01) { /* VRAM Accesses */
+		segae_vdp_vram[chip][ segae_vdp_vrambank[chip] * 0x4000 + segae_vdp_accessaddr[chip] ] = data;
 		segae_vdp_accessaddr[chip] += 1;
 		segae_vdp_accessaddr[chip] &= 0x3fff;
 	}
@@ -306,21 +303,21 @@ void segae_vdp_data_w ( UINT8 chip, UINT8 data )
  *
  *  1 1 - - - - - - - - - - - - - -  CRAM Access Mode
  */
-void segae_vdp_processcmd ( UINT8 chip, UINT16 cmd )
+void segae_vdp_processcmd(UINT8 chip, UINT16 cmd)
 {
-	if ( (cmd & 0xf000) == 0x8000 ) { /*  1 0 0 0 - - - - - - - - - - - -  VDP Register Set */
-		segae_vdp_setregister (chip, cmd);
+	if ((cmd & 0xf000) == 0x8000) { /*  1 0 0 0 - - - - - - - - - - - -  VDP Register Set */
+		segae_vdp_setregister(chip, cmd);
 	} else { /* Anything Else */
 		segae_vdp_accessmode[chip] = (cmd & 0xc000) >> 14;
 		segae_vdp_accessaddr[chip] = (cmd & 0x3fff);
 
-		if ((segae_vdp_accessmode[chip]==0x03) && (segae_vdp_accessaddr[chip] > 0x1f) ) { /* Check Address is valid for CRAM */
+		if ((segae_vdp_accessmode[chip] == 0x03) && (segae_vdp_accessaddr[chip] > 0x1f)) { /* Check Address is valid for CRAM */
 			/* Illegal, CRAM isn't this large! */
 			segae_vdp_accessaddr[chip] &= 0x1f;
 		}
 
 		if (segae_vdp_accessmode[chip] == 0x00) { /*  0 0 - - - - - - - - - - - - - -  VRAM Acess Mode (Special Read) */
-			segae_vdp_readbuffer[chip] = segae_vdp_vram[chip][ segae_vdp_vrambank[chip]*0x4000 + segae_vdp_accessaddr[chip] ];
+			segae_vdp_readbuffer[chip] = segae_vdp_vram[chip][ segae_vdp_vrambank[chip] * 0x4000 + segae_vdp_accessaddr[chip] ];
 			segae_vdp_accessaddr[chip] += 1;
 			segae_vdp_accessaddr[chip] &= 0x3fff;
 		}
@@ -334,25 +331,25 @@ void segae_vdp_processcmd ( UINT8 chip, UINT16 cmd )
  *
  * 1 0 0 0 R R R R D D D D D D D D  1/0 = Fixed Values, R = Register # / Address, D = Data
  */
-void segae_vdp_setregister ( UINT8 chip, UINT16 cmd )
+void segae_vdp_setregister(UINT8 chip, UINT16 cmd)
 {
 	UINT8 regnumber;
 	UINT8 regdata;
 
 	regnumber = (cmd & 0x0f00) >> 8;
-	regdata   = (cmd & 0x00ff);
+	regdata = (cmd & 0x00ff);
 
 	if (regnumber < 11) {
 		segae_vdp_regs[chip][regnumber] = regdata;
 		if (regnumber == 1 && chip == 1) {
-			if ((segae_vdp_regs[chip][0x1]&0x20) && vintpending) {
+			if ((segae_vdp_regs[chip][0x1] & 0x20) && vintpending) {
 				cpunum_set_input_line(0, 0, HOLD_LINE);
 			} else {
 				cpunum_set_input_line(0, 0, CLEAR_LINE);
 			}
 		}
 		if (regnumber == 0 && chip == 1) {
-			if ((segae_vdp_regs[chip][0x0]&0x10) && hintpending) { /* dink */
+			if ((segae_vdp_regs[chip][0x0] & 0x10) && hintpending) { /* dink */
 				cpunum_set_input_line(0, 0, HOLD_LINE);
 			} else {
 				cpunum_set_input_line(0, 0, CLEAR_LINE);
@@ -401,38 +398,36 @@ void segae_drawscanline(int line, int chips, int blank)
 	if (skip_this_frame())
 		return;
 
-	dest = cache_bitmap + (16+256+16) * line;
+	dest = cache_bitmap + (16 + 256 + 16) * line;
 
 	/* This should be cleared to bg colour, but which vdp determines that !, neither seems to be right, maybe its always the same col? */
-	memset(dest, 0, 16+256+16);
+	memset(dest, 0, 16 + 256 + 16);
 
 	if (segae_vdp_regs[0][1] & 0x40) {
-		segae_drawtilesline (dest+16, line, 0,0);
-		segae_drawspriteline(dest+16, 0, line);
-		segae_drawtilesline (dest+16, line, 0,1);
+		segae_drawtilesline(dest + 16, line, 0, 0);
+		segae_drawspriteline(dest + 16, 0, line);
+		segae_drawtilesline(dest + 16, line, 0, 1);
 	}
 
-	if (chips>0) /* we don't want to do this on megatech */
-	{
+	if (chips > 0) { /* we don't want to do this on megatech */
 		if (segae_vdp_regs[1][1] & 0x40) {
-			segae_drawtilesline (dest+16, line, 1,0);
-			segae_drawspriteline(dest+16, 1, line);
-			segae_drawtilesline (dest+16, line, 1,1);
+			segae_drawtilesline(dest + 16, line, 1, 0);
+			segae_drawspriteline(dest + 16, 1, line);
+			segae_drawtilesline(dest + 16, line, 1, 1);
 		}
 	}
 
 	/* FIX ME!! */
-	if (blank)
-	{
-		if (strcmp(Machine->gamedrv->name,"tetrisse")) /* and we really don't want to do it on tetrise */
-			if (strcmp(Machine->gamedrv->name,"opaopan")) /* and we really don't want to do it on opaopa */
-               if (strcmp(Machine->gamedrv->name,"megrescu")) /* and we really don't want to do it on opaopa */
-			memset(dest+16, 32+16, 8); /* Clear Leftmost column, there should be a register for this like on the SMS i imagine    */
-							   			  /* on the SMS this is bit 5 of register 0 (according to CMD's SMS docs) for system E this  */							   			  /* appears to be incorrect, most games need it blanked 99% of the time so we blank it      */
+	if (blank) {
+		if (strcmp(Machine->gamedrv->name, "tetrisse")) /* and we really don't want to do it on tetrise */
+			if (strcmp(Machine->gamedrv->name, "opaopan")) /* and we really don't want to do it on opaopa */
+				if (strcmp(Machine->gamedrv->name, "megrescu")) /* and we really don't want to do it on opaopa */
+					memset(dest + 16, 32 + 16, 8); /* Clear Leftmost column, there should be a register for this like on the SMS i imagine    */
+		/* on the SMS this is bit 5 of register 0 (according to CMD's SMS docs) for system E this  */							   			  /* appears to be incorrect, most games need it blanked 99% of the time so we blank it      */
 	}
 }
 
-void segae_drawtilesline(UINT8 *dest, int line, UINT8 chip, UINT8 pri)
+void segae_drawtilesline(UINT8* dest, int line, UINT8 chip, UINT8 pri)
 {
 	UINT8 hscroll;
 	UINT8 vscroll, vscroll_line;
@@ -441,50 +436,49 @@ void segae_drawtilesline(UINT8 *dest, int line, UINT8 chip, UINT8 pri)
 	UINT8 coloffset, coloffset2;
 	UINT8 loopcount;
 
-	hscroll = (256-segae_vdp_regs[chip][8]);
+	hscroll = (256 - segae_vdp_regs[chip][8]);
 	vscroll = segae_vdp_regs[chip][9];
 	vscroll_line = (line + vscroll) % 224;
 
-	tmbase =  (segae_vdp_regs[chip][2] & 0x0e) << 10;
+	tmbase = (segae_vdp_regs[chip][2] & 0x0e) << 10;
 	tmbase += (segae_vdp_vrambank[chip] * 0x4000);
 
 	tilesline = vscroll_line >> 3;
-	tilesline2= vscroll_line % 8;
-
+	tilesline2 = vscroll_line % 8;
 
 	coloffset = (hscroll >> 3);
-	coloffset2= (hscroll % 8);
+	coloffset2 = (hscroll % 8);
 
 	dest -= coloffset2;
 
-	for (loopcount=0;loopcount<33;loopcount++) {
+	for (loopcount = 0; loopcount < 33; loopcount++) {
 
 		UINT16 vram_offset, vram_word;
 		UINT16 tile_no;
-		UINT8  palette, priority, flipx, flipy;
+		UINT8 palette, priority, flipx, flipy;
 
 		vram_offset = tmbase
-					+ (2 * (32*tilesline + ((coloffset+loopcount)&0x1f) ) );
-		vram_word = segae_vdp_vram[chip][vram_offset] | (segae_vdp_vram[chip][vram_offset+1] << 8);
+			+ (2 * (32 * tilesline + ((coloffset + loopcount) & 0x1f)));
+		vram_word = segae_vdp_vram[chip][vram_offset] | (segae_vdp_vram[chip][vram_offset + 1] << 8);
 
 		tile_no = (vram_word & 0x01ff);
-		flipx =   (vram_word & 0x0200) >> 9;
-		flipy =   (vram_word & 0x0400) >> 10;
+		flipx = (vram_word & 0x0200) >> 9;
+		flipy = (vram_word & 0x0400) >> 10;
 		palette = (vram_word & 0x0800) >> 11;
-		priority= (vram_word & 0x1000) >> 12;
+		priority = (vram_word & 0x1000) >> 12;
 
-		tilesline2= vscroll_line % 8;
-		if (flipy) tilesline2 = 7-tilesline2;
+		tilesline2 = vscroll_line % 8;
+		if (flipy) tilesline2 = 7 - tilesline2;
 
 		if (priority == pri) {
-			if (chip == 0) segae_draw8pix_solid16(dest, chip, tile_no,tilesline2,flipx,palette);
-			else segae_draw8pix(dest, chip, tile_no,tilesline2,flipx,palette);
+			if (chip == 0) segae_draw8pix_solid16(dest, chip, tile_no, tilesline2, flipx, palette);
+			else segae_draw8pix(dest, chip, tile_no, tilesline2, flipx, palette);
 		}
-		dest+=8;
+		dest += 8;
 	}
 }
 
-void segae_drawspriteline(UINT8 *dest, UINT8 chip, UINT8 line)
+void segae_drawspriteline(UINT8* dest, UINT8 chip, UINT8 line)
 {
 	/* todo: figure out what riddle of pythagoras hates about this */
 
@@ -498,129 +492,130 @@ void segae_drawspriteline(UINT8 *dest, UINT8 chip, UINT8 line)
 		return;
 	}
 
-	spritebase =  (segae_vdp_regs[chip][5] & 0x7e) << 7;
+	spritebase = (segae_vdp_regs[chip][5] & 0x7e) << 7;
 	spritebase += (segae_vdp_vrambank[chip] * 0x4000);
 
 	/* The 0xd0 marker ends the list; a list without it uses all 64 entries. */
-	for (nosprites=0;nosprites<64;nosprites++) {
-		if (segae_vdp_vram[chip][spritebase+nosprites] == 0xd0)
+	for (nosprites = 0; nosprites < 64; nosprites++) {
+		if (segae_vdp_vram[chip][spritebase + nosprites] == 0xd0)
 			break;
 	}
 
 	/* These games need the existing workaround that ignores the marker. */
-	if (!strcmp(Machine->gamedrv->name,"ridleofp") ||
-		!strcmp(Machine->gamedrv->name,"slapshtr") ||
-		!strcmp(Machine->gamedrv->name,"megrescu"))
+	if (!strcmp(Machine->gamedrv->name, "ridleofp") ||
+		!strcmp(Machine->gamedrv->name, "slapshtr") ||
+		!strcmp(Machine->gamedrv->name, "megrescu"))
 		nosprites = 64;
-			
+
 	/* - draw sprites IN REVERSE ORDER - */
 
-	for (loopcount = nosprites - 1; loopcount >= 0;loopcount--) {
+	for (loopcount = nosprites - 1; loopcount >= 0; loopcount--) {
 		int ypos;
 		UINT8 sheight;
 
-		ypos = segae_vdp_vram[chip][spritebase+loopcount] +1;
+		ypos = segae_vdp_vram[chip][spritebase + loopcount] + 1;
 
-		if (segae_vdp_regs[chip][1] & 0x02) sheight=16; else sheight=8;
+		if (segae_vdp_regs[chip][1] & 0x02) sheight = 16; else sheight = 8;
 
-		if ( (line >= ypos) && (line < ypos+sheight) ) {
+		if ((line >= ypos) && (line < ypos + sheight)) {
 			int xpos;
 			UINT16 sprnum;
 			UINT8 spline;
 
 			spline = line - ypos;
 
-			xpos   = segae_vdp_vram[chip][spritebase+0x80+ (2*loopcount)];
-			sprnum = segae_vdp_vram[chip][spritebase+0x81+ (2*loopcount)];
+			xpos = segae_vdp_vram[chip][spritebase + 0x80 + (2 * loopcount)];
+			sprnum = segae_vdp_vram[chip][spritebase + 0x81 + (2 * loopcount)];
 
 			if (segae_vdp_regs[chip][6] & 0x04)
-			    sprnum |= 0x100;
+				sprnum |= 0x100;
 			if (segae_vdp_regs[chip][1] & 0x02)
 				sprnum &= 0x01FE;
 
-			segae_draw8pixsprite(dest+xpos, chip, sprnum, spline);
+			segae_draw8pixsprite(dest + xpos, chip, sprnum, spline);
 
 		}
 	}
 }
 
-static void segae_draw8pix_solid16(UINT8 *dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col)
+static void segae_draw8pix_solid16(UINT8* dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col)
 {
 
-	UINT32 pix8 = *(UINT32 *)&segae_vdp_vram[chip][(32)*tile + (4)*line + (0x4000) * segae_vdp_vrambank[chip]];
-	UINT8  pix, coladd;
+	UINT32 pix8 = *(UINT32*)&segae_vdp_vram[chip][(32) * tile + (4) * line + (0x4000) * segae_vdp_vrambank[chip]];
+	UINT8 pix, coladd;
 
 	if (!pix8 && !col) return; /*note only the colour 0 of each vdp is transparent NOT colour 16???, fixes sky in HangonJr */
 
-	coladd = 16*col;
+	coladd = 16 * col;
 
-	if (flipx)	{
-		pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08) ; pix+= coladd ; if (pix) dest[0] = pix+ 32*chip;
-		pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08) ; pix+= coladd ; if (pix) dest[1] = pix+ 32*chip;
-		pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08) ; pix+= coladd ; if (pix) dest[2] = pix+ 32*chip;
-		pix = ((pix8 >> 3) & 0x01) | ((pix8 >>10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08) ; pix+= coladd ; if (pix) dest[3] = pix+ 32*chip;
-		pix = ((pix8 >> 4) & 0x01) | ((pix8 >>11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08) ; pix+= coladd ; if (pix) dest[4] = pix+ 32*chip;
-		pix = ((pix8 >> 5) & 0x01) | ((pix8 >>12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08) ; pix+= coladd ; if (pix) dest[5] = pix+ 32*chip;
-		pix = ((pix8 >> 6) & 0x01) | ((pix8 >>13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08) ; pix+= coladd ; if (pix) dest[6] = pix+ 32*chip;
-		pix = ((pix8 >> 7) & 0x01) | ((pix8 >>14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08) ; pix+= coladd ; if (pix) dest[7] = pix+ 32*chip;
+	if (flipx) {
+		pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08); pix += coladd; if (pix) dest[0] = pix + 32 * chip;
+		pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08); pix += coladd; if (pix) dest[1] = pix + 32 * chip;
+		pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08); pix += coladd; if (pix) dest[2] = pix + 32 * chip;
+		pix = ((pix8 >> 3) & 0x01) | ((pix8 >> 10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08); pix += coladd; if (pix) dest[3] = pix + 32 * chip;
+		pix = ((pix8 >> 4) & 0x01) | ((pix8 >> 11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08); pix += coladd; if (pix) dest[4] = pix + 32 * chip;
+		pix = ((pix8 >> 5) & 0x01) | ((pix8 >> 12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08); pix += coladd; if (pix) dest[5] = pix + 32 * chip;
+		pix = ((pix8 >> 6) & 0x01) | ((pix8 >> 13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08); pix += coladd; if (pix) dest[6] = pix + 32 * chip;
+		pix = ((pix8 >> 7) & 0x01) | ((pix8 >> 14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08); pix += coladd; if (pix) dest[7] = pix + 32 * chip;
 	} else {
-		pix = ((pix8 >> 7) & 0x01) | ((pix8 >>14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08) ; pix+= coladd ; if (pix) dest[0] = pix+ 32*chip;
-		pix = ((pix8 >> 6) & 0x01) | ((pix8 >>13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08) ; pix+= coladd ; if (pix) dest[1] = pix+ 32*chip;
-		pix = ((pix8 >> 5) & 0x01) | ((pix8 >>12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08) ; pix+= coladd ; if (pix) dest[2] = pix+ 32*chip;
-		pix = ((pix8 >> 4) & 0x01) | ((pix8 >>11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08) ; pix+= coladd ; if (pix) dest[3] = pix+ 32*chip;
-		pix = ((pix8 >> 3) & 0x01) | ((pix8 >>10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08) ; pix+= coladd ; if (pix) dest[4] = pix+ 32*chip;
-		pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08) ; pix+= coladd ; if (pix) dest[5] = pix+ 32*chip;
-		pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08) ; pix+= coladd ; if (pix) dest[6] = pix+ 32*chip;
-		pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08) ; pix+= coladd ; if (pix) dest[7] = pix+ 32*chip;
+		pix = ((pix8 >> 7) & 0x01) | ((pix8 >> 14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08); pix += coladd; if (pix) dest[0] = pix + 32 * chip;
+		pix = ((pix8 >> 6) & 0x01) | ((pix8 >> 13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08); pix += coladd; if (pix) dest[1] = pix + 32 * chip;
+		pix = ((pix8 >> 5) & 0x01) | ((pix8 >> 12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08); pix += coladd; if (pix) dest[2] = pix + 32 * chip;
+		pix = ((pix8 >> 4) & 0x01) | ((pix8 >> 11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08); pix += coladd; if (pix) dest[3] = pix + 32 * chip;
+		pix = ((pix8 >> 3) & 0x01) | ((pix8 >> 10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08); pix += coladd; if (pix) dest[4] = pix + 32 * chip;
+		pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08); pix += coladd; if (pix) dest[5] = pix + 32 * chip;
+		pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08); pix += coladd; if (pix) dest[6] = pix + 32 * chip;
+		pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08); pix += coladd; if (pix) dest[7] = pix + 32 * chip;
 	}
 }
 
-static void segae_draw8pix(UINT8 *dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col)
+static void segae_draw8pix(UINT8* dest, UINT8 chip, UINT16 tile, UINT8 line, UINT8 flipx, UINT8 col)
 {
 
-	UINT32 pix8 = *(UINT32 *)&segae_vdp_vram[chip][(32)*tile + (4)*line + (0x4000) * segae_vdp_vrambank[chip]];
-	UINT8  pix, coladd;
+	UINT32 pix8 = *(UINT32*)&segae_vdp_vram[chip][(32) * tile + (4) * line + (0x4000) * segae_vdp_vrambank[chip]];
+	UINT8 pix, coladd;
 
 	if (!pix8) return;
 
-	coladd = 16*col+32*chip;
+	coladd = 16 * col + 32 * chip;
 
-	if (flipx)	{
-		pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08) ; if (pix) dest[0] = pix+ coladd;
-		pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08) ; if (pix) dest[1] = pix+ coladd;
-		pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08) ; if (pix) dest[2] = pix+ coladd;
-		pix = ((pix8 >> 3) & 0x01) | ((pix8 >>10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08) ; if (pix) dest[3] = pix+ coladd;
-		pix = ((pix8 >> 4) & 0x01) | ((pix8 >>11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08) ; if (pix) dest[4] = pix+ coladd;
-		pix = ((pix8 >> 5) & 0x01) | ((pix8 >>12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08) ; if (pix) dest[5] = pix+ coladd;
-		pix = ((pix8 >> 6) & 0x01) | ((pix8 >>13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08) ; if (pix) dest[6] = pix+ coladd;
-		pix = ((pix8 >> 7) & 0x01) | ((pix8 >>14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08) ; if (pix) dest[7] = pix+ coladd;
+	if (flipx) {
+		pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08); if (pix) dest[0] = pix + coladd;
+		pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08); if (pix) dest[1] = pix + coladd;
+		pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08); if (pix) dest[2] = pix + coladd;
+		pix = ((pix8 >> 3) & 0x01) | ((pix8 >> 10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08); if (pix) dest[3] = pix + coladd;
+		pix = ((pix8 >> 4) & 0x01) | ((pix8 >> 11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08); if (pix) dest[4] = pix + coladd;
+		pix = ((pix8 >> 5) & 0x01) | ((pix8 >> 12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08); if (pix) dest[5] = pix + coladd;
+		pix = ((pix8 >> 6) & 0x01) | ((pix8 >> 13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08); if (pix) dest[6] = pix + coladd;
+		pix = ((pix8 >> 7) & 0x01) | ((pix8 >> 14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08); if (pix) dest[7] = pix + coladd;
 	} else {
-		pix = ((pix8 >> 7) & 0x01) | ((pix8 >>14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08) ; if (pix) dest[0] = pix+ coladd;
-		pix = ((pix8 >> 6) & 0x01) | ((pix8 >>13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08) ; if (pix) dest[1] = pix+ coladd;
-		pix = ((pix8 >> 5) & 0x01) | ((pix8 >>12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08) ; if (pix) dest[2] = pix+ coladd;
-		pix = ((pix8 >> 4) & 0x01) | ((pix8 >>11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08) ; if (pix) dest[3] = pix+ coladd;
-		pix = ((pix8 >> 3) & 0x01) | ((pix8 >>10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08) ; if (pix) dest[4] = pix+ coladd;
-		pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08) ; if (pix) dest[5] = pix+ coladd;
-		pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08) ; if (pix) dest[6] = pix+ coladd;
-		pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08) ; if (pix) dest[7] = pix+ coladd;
+		pix = ((pix8 >> 7) & 0x01) | ((pix8 >> 14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08); if (pix) dest[0] = pix + coladd;
+		pix = ((pix8 >> 6) & 0x01) | ((pix8 >> 13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08); if (pix) dest[1] = pix + coladd;
+		pix = ((pix8 >> 5) & 0x01) | ((pix8 >> 12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08); if (pix) dest[2] = pix + coladd;
+		pix = ((pix8 >> 4) & 0x01) | ((pix8 >> 11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08); if (pix) dest[3] = pix + coladd;
+		pix = ((pix8 >> 3) & 0x01) | ((pix8 >> 10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08); if (pix) dest[4] = pix + coladd;
+		pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08); if (pix) dest[5] = pix + coladd;
+		pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08); if (pix) dest[6] = pix + coladd;
+		pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08); if (pix) dest[7] = pix + coladd;
 	}
 }
 
-static void segae_draw8pixsprite(UINT8 *dest, UINT8 chip, UINT16 tile, UINT8 line)
+static void segae_draw8pixsprite(UINT8* dest, UINT8 chip, UINT16 tile, UINT8 line)
 {
 
-	UINT32 pix8 = *(UINT32 *)&segae_vdp_vram[chip][(((32)*tile + (4)*line)&0x3fff) + (0x4000) * segae_vdp_vrambank[chip]];
-	UINT8  pix;
+	UINT32 pix8 = *(UINT32*)&segae_vdp_vram[chip][(((32) * tile + (4) * line) & 0x3fff) + (0x4000) * segae_vdp_vrambank[chip]];
+	UINT8 pix;
 
 	if (!pix8) return; /*note only the colour 0 of each vdp is transparent NOT colour 16, fixes sky in HangonJr */
 
-	pix = ((pix8 >> 7) & 0x01) | ((pix8 >>14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08) ; if (pix) dest[0] = pix+16+32*chip;
-	pix = ((pix8 >> 6) & 0x01) | ((pix8 >>13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08) ; if (pix) dest[1] = pix+16+32*chip;
-	pix = ((pix8 >> 5) & 0x01) | ((pix8 >>12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08) ; if (pix) dest[2] = pix+16+32*chip;
-	pix = ((pix8 >> 4) & 0x01) | ((pix8 >>11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08) ; if (pix) dest[3] = pix+16+32*chip;
-	pix = ((pix8 >> 3) & 0x01) | ((pix8 >>10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08) ; if (pix) dest[4] = pix+16+32*chip;
-	pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08) ; if (pix) dest[5] = pix+16+32*chip;
-	pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08) ; if (pix) dest[6] = pix+16+32*chip;
-	pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08) ; if (pix) dest[7] = pix+16+32*chip;
+	pix = ((pix8 >> 7) & 0x01) | ((pix8 >> 14) & 0x02) | ((pix8 >> 21) & 0x04) | ((pix8 >> 28) & 0x08); if (pix) dest[0] = pix + 16 + 32 * chip;
+	pix = ((pix8 >> 6) & 0x01) | ((pix8 >> 13) & 0x02) | ((pix8 >> 20) & 0x04) | ((pix8 >> 27) & 0x08); if (pix) dest[1] = pix + 16 + 32 * chip;
+	pix = ((pix8 >> 5) & 0x01) | ((pix8 >> 12) & 0x02) | ((pix8 >> 19) & 0x04) | ((pix8 >> 26) & 0x08); if (pix) dest[2] = pix + 16 + 32 * chip;
+	pix = ((pix8 >> 4) & 0x01) | ((pix8 >> 11) & 0x02) | ((pix8 >> 18) & 0x04) | ((pix8 >> 25) & 0x08); if (pix) dest[3] = pix + 16 + 32 * chip;
+	pix = ((pix8 >> 3) & 0x01) | ((pix8 >> 10) & 0x02) | ((pix8 >> 17) & 0x04) | ((pix8 >> 24) & 0x08); if (pix) dest[4] = pix + 16 + 32 * chip;
+	pix = ((pix8 >> 2) & 0x01) | ((pix8 >> 9) & 0x02) | ((pix8 >> 16) & 0x04) | ((pix8 >> 23) & 0x08); if (pix) dest[5] = pix + 16 + 32 * chip;
+	pix = ((pix8 >> 1) & 0x01) | ((pix8 >> 8) & 0x02) | ((pix8 >> 15) & 0x04) | ((pix8 >> 22) & 0x08); if (pix) dest[6] = pix + 16 + 32 * chip;
+	pix = ((pix8 >> 0) & 0x01) | ((pix8 >> 7) & 0x02) | ((pix8 >> 14) & 0x04) | ((pix8 >> 21) & 0x08); if (pix) dest[7] = pix + 16 + 32 * chip;
 
 }
+

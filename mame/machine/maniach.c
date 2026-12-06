@@ -7,10 +7,8 @@
 
 #include "driver.h"
 
-
-static unsigned char from_main,from_mcu;
-static int mcu_sent = 0,main_sent = 0;
-
+static unsigned char from_main, from_mcu;
+static int mcu_sent = 0, main_sent = 0;
 
 /*
  * Mania Challenge 68705 protection interface
@@ -18,24 +16,22 @@ static int mcu_sent = 0,main_sent = 0;
  * The following is ENTIRELY GUESSWORK!!!
  */
 
-static unsigned char portA_in,portA_out,ddrA;
+static unsigned char portA_in, portA_out, ddrA;
 
-READ8_HANDLER( maniach_68705_portA_r )
+READ8_HANDLER(maniach_68705_portA_r)
 {
 	return (portA_out & ddrA) | (portA_in & ~ddrA);
 }
 
-WRITE8_HANDLER( maniach_68705_portA_w )
+WRITE8_HANDLER(maniach_68705_portA_w)
 {
 	portA_out = data;
 }
 
-WRITE8_HANDLER( maniach_68705_ddrA_w )
+WRITE8_HANDLER(maniach_68705_ddrA_w)
 {
 	ddrA = data;
 }
-
-
 
 /*
  * Port B connections:
@@ -46,23 +42,21 @@ WRITE8_HANDLER( maniach_68705_ddrA_w )
  * 2   W  when 0->1, copies port A to the latch for the main CPU
  */
 
-static unsigned char portB_in,portB_out,ddrB;
+static unsigned char portB_in, portB_out, ddrB;
 
-READ8_HANDLER( maniach_68705_portB_r )
+READ8_HANDLER(maniach_68705_portB_r)
 {
 	return (portB_out & ddrB) | (portB_in & ~ddrB);
 }
 
-WRITE8_HANDLER( maniach_68705_portB_w )
+WRITE8_HANDLER(maniach_68705_portB_w)
 {
 
-	if ((ddrB & 0x02) && (~data & 0x02) && (portB_out & 0x02))
-	{
+	if ((ddrB & 0x02) && (~data & 0x02) && (portB_out & 0x02)) {
 		portA_in = from_main;
 		main_sent = 0;
 	}
-	if ((ddrB & 0x04) && (data & 0x04) && (~portB_out & 0x04))
-	{
+	if ((ddrB & 0x04) && (data & 0x04) && (~portB_out & 0x04)) {
 		from_mcu = portA_out;
 		mcu_sent = 1;
 	}
@@ -70,15 +64,14 @@ WRITE8_HANDLER( maniach_68705_portB_w )
 	portB_out = data;
 }
 
-WRITE8_HANDLER( maniach_68705_ddrB_w )
+WRITE8_HANDLER(maniach_68705_ddrB_w)
 {
 	ddrB = data;
 }
 
+static unsigned char portC_in, portC_out, ddrC;
 
-static unsigned char portC_in,portC_out,ddrC;
-
-READ8_HANDLER( maniach_68705_portC_r )
+READ8_HANDLER(maniach_68705_portC_r)
 {
 	portC_in = 0;
 	if (main_sent) portC_in |= 0x01;
@@ -86,30 +79,29 @@ READ8_HANDLER( maniach_68705_portC_r )
 	return (portC_out & ddrC) | (portC_in & ~ddrC);
 }
 
-WRITE8_HANDLER( maniach_68705_portC_w )
+WRITE8_HANDLER(maniach_68705_portC_w)
 {
 	portC_out = data;
 }
 
-WRITE8_HANDLER( maniach_68705_ddrC_w )
+WRITE8_HANDLER(maniach_68705_ddrC_w)
 {
 	ddrC = data;
 }
 
-
-WRITE8_HANDLER( maniach_mcu_w )
+WRITE8_HANDLER(maniach_mcu_w)
 {
 	from_main = data;
 	main_sent = 1;
 }
 
-READ8_HANDLER( maniach_mcu_r )
+READ8_HANDLER(maniach_mcu_r)
 {
 	mcu_sent = 0;
 	return from_mcu;
 }
 
-READ8_HANDLER( maniach_mcu_status_r )
+READ8_HANDLER(maniach_mcu_status_r)
 {
 	int res = 0;
 
@@ -120,3 +112,4 @@ READ8_HANDLER( maniach_mcu_status_r )
 
 	return res;
 }
+

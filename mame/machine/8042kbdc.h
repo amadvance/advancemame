@@ -10,24 +10,19 @@
 #ifndef KBDC8042_H
 #define KBDC8042_H
 
-typedef enum
-{
+typedef enum {
 	KBDC8042_STANDARD,
-	KBDC8042_PS2,		/* another timing of integrated controller */
-	KBDC8042_AT386		/* hack for at386 driver */
+	KBDC8042_PS2, /* another timing of integrated controller */
+	KBDC8042_AT386 /* hack for at386 driver */
 } kbdc8042_type_t;
 
-
-struct kbdc8042_interface
-{
+struct kbdc8042_interface {
 	kbdc8042_type_t type;
 	void (*set_gate_a20)(int a20);
 	void (*keyboard_interrupt)(int state);
 };
 
-
-
-void kbdc8042_init(const struct kbdc8042_interface *intf);
+void kbdc8042_init(const struct kbdc8042_interface* intf);
 
 READ8_HANDLER(kbdc8042_8_r);
 WRITE8_HANDLER(kbdc8042_8_w);

@@ -11,8 +11,7 @@
 #include "mamecore.h"
 
 /* Important: this must match the default_text list in ui_text.c! */
-enum
-{
+enum {
 	UI_mame = 0,
 
 	/* copyright stuff */
@@ -200,12 +199,11 @@ enum
 #include "mui_text.h"
 #endif
 
-struct _lang_struct
-{
+struct _lang_struct {
 	int version;
-	int multibyte;			/* UNUSED: 1 if this is a multibyte font/language */
-	UINT8 *fontdata;		/* pointer to the raw font data to be decoded */
-	UINT16 fontglyphs;		/* total number of glyps in the external font - 1 */
+	int multibyte; /* UNUSED: 1 if this is a multibyte font/language */
+	UINT8* fontdata; /* pointer to the raw font data to be decoded */
+	UINT16 fontglyphs; /* total number of glyps in the external font - 1 */
 	char langname[255];
 	char fontname[255];
 	char author[255];
@@ -214,9 +212,9 @@ typedef struct _lang_struct lang_struct;
 
 extern lang_struct lang;
 
-int uistring_init (mame_file *language_file);
+int uistring_init(mame_file* language_file);
 
-const char * ui_getstring (int string_num);
+const char* ui_getstring(int string_num);
 
 #endif /* __UI_TEXT_H__ */
 

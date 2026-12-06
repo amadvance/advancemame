@@ -39,22 +39,20 @@
 #include "driver.h"
 #include "machine/74148.h"
 
-
 #define MAX_TTL74148 4
 
-struct TTL74148
-{
+struct TTL74148 {
 	/* callback */
 	void (*output_cb)(void);
 
 	/* inputs */
-	int input_lines[8];	/* pins 1-4,10-13 */
-	int enable_input;	/* pin 5 */
+	int input_lines[8]; /* pins 1-4,10-13 */
+	int enable_input; /* pin 5 */
 
 	/* outputs */
-	int output;			/* pins 6,7,9 */
-	int output_valid;	/* pin 14 */
-	int enable_output;	/* pin 15 */
+	int output; /* pins 6,7,9 */
+	int output_valid; /* pin 14 */
+	int enable_output; /* pin 15 */
 
 	/* internals */
 	int last_output;
@@ -64,67 +62,61 @@ struct TTL74148
 
 static struct TTL74148 chips[MAX_TTL74148];
 
-
 void TTL74148_update(int which)
 {
-	if (chips[which].enable_input)
-	{
+	if (chips[which].enable_input) {
 		/* row 1 in truth table */
 		chips[which].output = 0x07;
 		chips[which].output_valid = 1;
 		chips[which].enable_output = 1;
-	}
-	else
-	{
+	} else {
 		int bit0, bit1, bit2;
 
 		/* this comes straight off the data sheet schematics */
 		bit0 = !(((!chips[which].input_lines[1]) &
-		           chips[which].input_lines[2] &
-		           chips[which].input_lines[4] &
-		           chips[which].input_lines[6])  |
-		         ((!chips[which].input_lines[3]) &
-		           chips[which].input_lines[4] &
-		           chips[which].input_lines[6])  |
-		         ((!chips[which].input_lines[5]) &
-		           chips[which].input_lines[6])  |
-		         (!chips[which].input_lines[7]));
+			chips[which].input_lines[2] &
+			chips[which].input_lines[4] &
+			chips[which].input_lines[6]) |
+			((!chips[which].input_lines[3]) &
+			chips[which].input_lines[4] &
+			chips[which].input_lines[6]) |
+			((!chips[which].input_lines[5]) &
+			chips[which].input_lines[6]) |
+			(!chips[which].input_lines[7]));
 
 		bit1 = !(((!chips[which].input_lines[2]) &
-		           chips[which].input_lines[4] &
-		           chips[which].input_lines[5])  |
-		         ((!chips[which].input_lines[3]) &
-		           chips[which].input_lines[4] &
-		           chips[which].input_lines[5])  |
-		         (!chips[which].input_lines[6])  |
-		         (!chips[which].input_lines[7]));
+			chips[which].input_lines[4] &
+			chips[which].input_lines[5]) |
+			((!chips[which].input_lines[3]) &
+			chips[which].input_lines[4] &
+			chips[which].input_lines[5]) |
+			(!chips[which].input_lines[6]) |
+			(!chips[which].input_lines[7]));
 
-		bit2 = !((!chips[which].input_lines[4])  |
-		         (!chips[which].input_lines[5])  |
-		         (!chips[which].input_lines[6])  |
-		         (!chips[which].input_lines[7]));
+		bit2 = !((!chips[which].input_lines[4]) |
+			(!chips[which].input_lines[5]) |
+			(!chips[which].input_lines[6]) |
+			(!chips[which].input_lines[7]));
 
 		chips[which].output = (bit2 << 2) | (bit1 << 1) | bit0;
 
 		chips[which].output_valid = (chips[which].input_lines[0] &
-									 chips[which].input_lines[1] &
-									 chips[which].input_lines[2] &
-									 chips[which].input_lines[3] &
-									 chips[which].input_lines[4] &
-									 chips[which].input_lines[5] &
-									 chips[which].input_lines[6] &
-									 chips[which].input_lines[7]);
+			chips[which].input_lines[1] &
+			chips[which].input_lines[2] &
+			chips[which].input_lines[3] &
+			chips[which].input_lines[4] &
+			chips[which].input_lines[5] &
+			chips[which].input_lines[6] &
+			chips[which].input_lines[7]);
 
 		chips[which].enable_output = !chips[which].output_valid;
 	}
 
-
 	/* call callback if any of the outputs changed */
-	if (  chips[which].output_cb &&
-		((chips[which].output        != chips[which].last_output) ||
-	     (chips[which].output_valid  != chips[which].last_output_valid) ||
-	     (chips[which].enable_output != chips[which].last_enable_output)))
-	{
+	if (chips[which].output_cb &&
+		((chips[which].output != chips[which].last_output) ||
+		(chips[which].output_valid != chips[which].last_output_valid) ||
+		(chips[which].enable_output != chips[which].last_enable_output))) {
 		chips[which].last_output = chips[which].output;
 		chips[which].last_output_valid = chips[which].output_valid;
 		chips[which].last_enable_output = chips[which].enable_output;
@@ -133,46 +125,37 @@ void TTL74148_update(int which)
 	}
 }
 
-
 void TTL74148_input_line_w(int which, int input_line, int data)
 {
 	chips[which].input_lines[input_line] = data ? 1 : 0;
 }
-
 
 void TTL74148_enable_input_w(int which, int data)
 {
 	chips[which].enable_input = data ? 1 : 0;
 }
 
-
 int TTL74148_output_r(int which)
 {
 	return chips[which].output;
 }
-
 
 int TTL74148_output_valid_r(int which)
 {
 	return chips[which].output_valid;
 }
 
-
 int TTL74148_enable_output_r(int which)
 {
 	return chips[which].enable_output;
 }
 
-
-
-void TTL74148_config(int which, const struct TTL74148_interface *intf)
+void TTL74148_config(int which, const struct TTL74148_interface* intf)
 {
-	if (which >= MAX_TTL74148)
-	{
+	if (which >= MAX_TTL74148) {
 		logerror("Only %d 74148's are supported at this time.\n", MAX_TTL74148);
 		return;
 	}
-
 
 	chips[which].output_cb = (intf ? intf->output_cb : 0);
 	chips[which].enable_input = 1;
@@ -189,3 +172,4 @@ void TTL74148_config(int which, const struct TTL74148_interface *intf)
 	chips[which].last_output_valid = -1;
 	chips[which].last_enable_output = -1;
 }
+

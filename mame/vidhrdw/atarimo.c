@@ -7,130 +7,116 @@
 #include "driver.h"
 #include "atarimo.h"
 
-
 /* internal structure containing a word index, shift and mask */
-struct atarimo_mask
-{
-	int					word;				/* word index */
-	int					shift;				/* shift amount */
-	int					mask;				/* final mask */
+struct atarimo_mask {
+	int word; /* word index */
+	int shift; /* shift amount */
+	int mask; /* final mask */
 };
 
 /* internal structure containing the state of the motion objects */
-struct atarimo_data
-{
-	int					gfxchanged;			/* true if the gfx info has changed */
-	gfx_element	gfxelement[MAX_GFX_ELEMENTS]; /* local copy of graphics elements */
-	int					gfxgranularity[MAX_GFX_ELEMENTS];
+struct atarimo_data {
+	int gfxchanged; /* true if the gfx info has changed */
+	gfx_element gfxelement[MAX_GFX_ELEMENTS]; /* local copy of graphics elements */
+	int gfxgranularity[MAX_GFX_ELEMENTS];
 
-	mame_bitmap *bitmap;				/* temporary bitmap to render to */
+	mame_bitmap* bitmap; /* temporary bitmap to render to */
 
-	int					linked;				/* are the entries linked? */
-	int					split;				/* are entries split or together? */
-	int					reverse;			/* render in reverse order? */
-	int					swapxy;				/* render in swapped X/Y order? */
-	UINT8				nextneighbor;		/* does the neighbor bit affect the next object? */
-	int					slipshift;			/* log2(pixels_per_SLIP) */
-	int					slipoffset;			/* pixel offset for SLIP */
+	int linked; /* are the entries linked? */
+	int split; /* are entries split or together? */
+	int reverse; /* render in reverse order? */
+	int swapxy; /* render in swapped X/Y order? */
+	UINT8 nextneighbor; /* does the neighbor bit affect the next object? */
+	int slipshift; /* log2(pixels_per_SLIP) */
+	int slipoffset; /* pixel offset for SLIP */
 
-	int					entrycount;			/* number of entries per bank */
-	int					entrybits;			/* number of bits needed to represent entrycount */
-	int					bankcount;			/* number of banks */
+	int entrycount; /* number of entries per bank */
+	int entrybits; /* number of bits needed to represent entrycount */
+	int bankcount; /* number of banks */
 
-	int					tilewidth;			/* width of non-rotated tile */
-	int					tileheight;			/* height of non-rotated tile */
-	int					tilexshift;			/* bits to shift X coordinate when drawing */
-	int					tileyshift;			/* bits to shift Y coordinate when drawing */
-	int					bitmapwidth;		/* width of the full playfield bitmap */
-	int					bitmapheight;		/* height of the full playfield bitmap */
-	int					bitmapxmask;		/* x coordinate mask for the playfield bitmap */
-	int					bitmapymask;		/* y coordinate mask for the playfield bitmap */
+	int tilewidth; /* width of non-rotated tile */
+	int tileheight; /* height of non-rotated tile */
+	int tilexshift; /* bits to shift X coordinate when drawing */
+	int tileyshift; /* bits to shift Y coordinate when drawing */
+	int bitmapwidth; /* width of the full playfield bitmap */
+	int bitmapheight; /* height of the full playfield bitmap */
+	int bitmapxmask; /* x coordinate mask for the playfield bitmap */
+	int bitmapymask; /* y coordinate mask for the playfield bitmap */
 
-	int					spriterammask;		/* combined mask when accessing sprite RAM with raw addresses */
-	int					spriteramsize;		/* total size of sprite RAM, in entries */
-	int					sliprammask;		/* combined mask when accessing SLIP RAM with raw addresses */
-	int					slipramsize;		/* total size of SLIP RAM, in entries */
+	int spriterammask; /* combined mask when accessing sprite RAM with raw addresses */
+	int spriteramsize; /* total size of sprite RAM, in entries */
+	int sliprammask; /* combined mask when accessing SLIP RAM with raw addresses */
+	int slipramsize; /* total size of SLIP RAM, in entries */
 
-	int					palettebase;		/* base palette entry */
-	int					maxcolors;			/* maximum number of colors */
-	int					transpen;			/* transparent pen index */
+	int palettebase; /* base palette entry */
+	int maxcolors; /* maximum number of colors */
+	int transpen; /* transparent pen index */
 
-	int					bank;				/* current bank number */
-	int					xscroll;			/* current x scroll offset */
-	int					yscroll;			/* current y scroll offset */
+	int bank; /* current bank number */
+	int xscroll; /* current x scroll offset */
+	int yscroll; /* current y scroll offset */
 
-	int					maxperline;			/* maximum number of entries/line */
+	int maxperline; /* maximum number of entries/line */
 
-	struct atarimo_mask	linkmask;			/* mask for the link */
-	struct atarimo_mask gfxmask;			/* mask for the graphics bank */
-	struct atarimo_mask	codemask;			/* mask for the code index */
-	struct atarimo_mask codehighmask;		/* mask for the upper code index */
-	struct atarimo_mask	colormask;			/* mask for the color */
-	struct atarimo_mask	xposmask;			/* mask for the X position */
-	struct atarimo_mask	yposmask;			/* mask for the Y position */
-	struct atarimo_mask	widthmask;			/* mask for the width, in tiles*/
-	struct atarimo_mask	heightmask;			/* mask for the height, in tiles */
-	struct atarimo_mask	hflipmask;			/* mask for the horizontal flip */
-	struct atarimo_mask	vflipmask;			/* mask for the vertical flip */
-	struct atarimo_mask	prioritymask;		/* mask for the priority */
-	struct atarimo_mask	neighbormask;		/* mask for the neighbor */
-	struct atarimo_mask absolutemask;		/* mask for absolute coordinates */
+	struct atarimo_mask linkmask; /* mask for the link */
+	struct atarimo_mask gfxmask; /* mask for the graphics bank */
+	struct atarimo_mask codemask; /* mask for the code index */
+	struct atarimo_mask codehighmask; /* mask for the upper code index */
+	struct atarimo_mask colormask; /* mask for the color */
+	struct atarimo_mask xposmask; /* mask for the X position */
+	struct atarimo_mask yposmask; /* mask for the Y position */
+	struct atarimo_mask widthmask; /* mask for the width, in tiles*/
+	struct atarimo_mask heightmask; /* mask for the height, in tiles */
+	struct atarimo_mask hflipmask; /* mask for the horizontal flip */
+	struct atarimo_mask vflipmask; /* mask for the vertical flip */
+	struct atarimo_mask prioritymask; /* mask for the priority */
+	struct atarimo_mask neighbormask; /* mask for the neighbor */
+	struct atarimo_mask absolutemask; /* mask for absolute coordinates */
 
-	struct atarimo_mask specialmask;		/* mask for the special value */
-	int					specialvalue;		/* resulting value to indicate "special" */
-	atarimo_special_cb	specialcb;			/* callback routine for special entries */
-	int					codehighshift;		/* shift count for the upper code */
+	struct atarimo_mask specialmask; /* mask for the special value */
+	int specialvalue; /* resulting value to indicate "special" */
+	atarimo_special_cb specialcb; /* callback routine for special entries */
+	int codehighshift; /* shift count for the upper code */
 
-	struct atarimo_entry *spriteram;		/* pointer to sprite RAM */
-	UINT16 **			slipram;			/* pointer to the SLIP RAM pointer */
-	UINT16 *			codelookup;			/* lookup table for codes */
-	UINT8 *				colorlookup;		/* lookup table for colors */
-	UINT8 *				gfxlookup;			/* lookup table for graphics */
+	struct atarimo_entry* spriteram; /* pointer to sprite RAM */
+	UINT16** slipram; /* pointer to the SLIP RAM pointer */
+	UINT16* codelookup; /* lookup table for codes */
+	UINT8* colorlookup; /* lookup table for colors */
+	UINT8* gfxlookup; /* lookup table for graphics */
 
-	struct atarimo_entry *activelist[ATARIMO_MAXPERBANK];	/* pointers to active motion objects */
-	struct atarimo_entry **activelast;		/* pointer to the last pointer in the active list */
-	int					last_link;			/* previous starting point */
+	struct atarimo_entry* activelist[ATARIMO_MAXPERBANK]; /* pointers to active motion objects */
+	struct atarimo_entry** activelast; /* pointer to the last pointer in the active list */
+	int last_link; /* previous starting point */
 
-	UINT8 *				dirtygrid;			/* grid of dirty rects for blending */
-	int					dirtywidth;			/* width of dirty grid */
-	int					dirtyheight;		/* height of dirty grid */
+	UINT8* dirtygrid; /* grid of dirty rects for blending */
+	int dirtywidth; /* width of dirty grid */
+	int dirtyheight; /* height of dirty grid */
 
-	rectangle	rectlist[ATARIMO_MAXPERBANK];	/* list of bounding rectangles */
-	int					rectcount;
+	rectangle rectlist[ATARIMO_MAXPERBANK]; /* list of bounding rectangles */
+	int rectcount;
 
-	int					last_xpos;			/* (during processing) the previous X position */
-	int					next_xpos;			/* (during processing) the next X position */
+	int last_xpos; /* (during processing) the previous X position */
+	int next_xpos; /* (during processing) the next X position */
 };
-
-
 
 /* verification macro for void functions */
 #define VERIFY(cond, msg) if (!(cond)) { logerror(msg); return; }
 
 /* verification macro for non-void functions */
-#define VERIFYRETFREE(cond, msg, ret) if (!(cond)) { logerror(msg); return (ret); }
-
+#define VERIFYRETFREE(cond, msg, ret) if (!(cond)) { logerror(msg); return ret; }
 
 /* data extraction */
 #define EXTRACT_DATA(_input, _mask) (((_input)->data[(_mask).word] >> (_mask).shift) & (_mask).mask)
 
+UINT16* atarimo_0_spriteram;
+UINT16* atarimo_0_slipram;
 
-
-UINT16 *atarimo_0_spriteram;
-UINT16 *atarimo_0_slipram;
-
-UINT16 *atarimo_1_spriteram;
-UINT16 *atarimo_1_slipram;
-
-
+UINT16* atarimo_1_spriteram;
+UINT16* atarimo_1_slipram;
 
 static struct atarimo_data atarimo[ATARIMO_MAX];
 
-
-
-static int mo_render_object(struct atarimo_data *mo, const struct atarimo_entry *entry, const rectangle *cliprect);
-
-
+static int mo_render_object(struct atarimo_data* mo, const struct atarimo_entry* entry, const rectangle* cliprect);
 
 /**
  * Computes the number of bits necessary to hold a given value. The input must
@@ -149,7 +135,6 @@ INLINE int compute_log(int value)
 	return log;
 }
 
-
 /**
  * Rounds a number up to the nearest power of 2. Even powers of 2 are rounded
  * up to the next greatest power (e.g., 4 returns 8).
@@ -165,20 +150,18 @@ INLINE int round_to_powerof2(int value)
 	return 1 << (log + 1);
 }
 
-
 /**
  * Converts a 4-word mask into a word index, shift, and adjusted mask. Returns
  * 0 if invalid.
  */
-INLINE int convert_mask(const struct atarimo_entry *input, struct atarimo_mask *result)
+INLINE int convert_mask(const struct atarimo_entry* input, struct atarimo_mask* result)
 {
 	int i, temp;
 
 	/* determine the word and make sure it's only 1 */
 	result->word = -1;
 	for (i = 0; i < 4; i++)
-		if (input->data[i])
-		{
+		if (input->data[i]) {
 			if (result->word == -1)
 				result->word = i;
 			else
@@ -186,8 +169,7 @@ INLINE int convert_mask(const struct atarimo_entry *input, struct atarimo_mask *
 		}
 
 	/* if all-zero, it's valid */
-	if (result->word == -1)
-	{
+	if (result->word == -1) {
 		result->word = result->shift = result->mask = 0;
 		return 1;
 	}
@@ -195,8 +177,7 @@ INLINE int convert_mask(const struct atarimo_entry *input, struct atarimo_mask *
 	/* determine the shift and final mask */
 	result->shift = 0;
 	temp = input->data[result->word];
-	while (!(temp & 1))
-	{
+	while (!(temp & 1)) {
 		result->shift++;
 		temp >>= 1;
 	}
@@ -204,11 +185,10 @@ INLINE int convert_mask(const struct atarimo_entry *input, struct atarimo_mask *
 	return 1;
 }
 
-
 /**
  * Make a copy of the main gfxelement that gives us full control over colors.
  */
-INLINE void init_gfxelement(struct atarimo_data *mo, int idx)
+INLINE void init_gfxelement(struct atarimo_data* mo, int idx)
 {
 	mo->gfxelement[idx] = *Machine->gfx[idx];
 	mo->gfxgranularity[idx] = mo->gfxelement[idx].color_granularity;
@@ -216,8 +196,6 @@ INLINE void init_gfxelement(struct atarimo_data *mo, int idx)
 	mo->gfxelement[idx].colortable = Machine->remapped_colortable;
 	mo->gfxelement[idx].total_colors = 65536;
 }
-
-
 
 static void force_update(int scanline)
 {
@@ -234,80 +212,80 @@ static void force_update(int scanline)
  * Configures the motion objects using the input description. Allocates all
  * memory necessary and generates the attribute lookup table.
  */
-int atarimo_init(int map, const struct atarimo_desc *desc)
+int atarimo_init(int map, const struct atarimo_desc* desc)
 {
-	gfx_element *gfx = Machine->gfx[desc->gfxindex];
-	struct atarimo_data *mo = &atarimo[map];
+	gfx_element* gfx = Machine->gfx[desc->gfxindex];
+	struct atarimo_data* mo = &atarimo[map];
 	int i;
 
 	VERIFYRETFREE(map >= 0 && map < ATARIMO_MAX, "atarimo_init: map out of range", 0)
 
 	/* determine the masks first */
-	convert_mask(&desc->linkmask,      &mo->linkmask);
-	convert_mask(&desc->gfxmask,       &mo->gfxmask);
-	convert_mask(&desc->codemask,      &mo->codemask);
-	convert_mask(&desc->codehighmask,  &mo->codehighmask);
-	convert_mask(&desc->colormask,     &mo->colormask);
-	convert_mask(&desc->xposmask,      &mo->xposmask);
-	convert_mask(&desc->yposmask,      &mo->yposmask);
-	convert_mask(&desc->widthmask,     &mo->widthmask);
-	convert_mask(&desc->heightmask,    &mo->heightmask);
-	convert_mask(&desc->hflipmask,     &mo->hflipmask);
-	convert_mask(&desc->vflipmask,     &mo->vflipmask);
-	convert_mask(&desc->prioritymask,  &mo->prioritymask);
-	convert_mask(&desc->neighbormask,  &mo->neighbormask);
-	convert_mask(&desc->absolutemask,  &mo->absolutemask);
+	convert_mask(&desc->linkmask, &mo->linkmask);
+	convert_mask(&desc->gfxmask, &mo->gfxmask);
+	convert_mask(&desc->codemask, &mo->codemask);
+	convert_mask(&desc->codehighmask, &mo->codehighmask);
+	convert_mask(&desc->colormask, &mo->colormask);
+	convert_mask(&desc->xposmask, &mo->xposmask);
+	convert_mask(&desc->yposmask, &mo->yposmask);
+	convert_mask(&desc->widthmask, &mo->widthmask);
+	convert_mask(&desc->heightmask, &mo->heightmask);
+	convert_mask(&desc->hflipmask, &mo->hflipmask);
+	convert_mask(&desc->vflipmask, &mo->vflipmask);
+	convert_mask(&desc->prioritymask, &mo->prioritymask);
+	convert_mask(&desc->neighbormask, &mo->neighbormask);
+	convert_mask(&desc->absolutemask, &mo->absolutemask);
 
 	/* copy in the basic data */
-	mo->gfxchanged    = 0;
+	mo->gfxchanged = 0;
 
-	mo->linked        = desc->linked;
-	mo->split         = desc->split;
-	mo->reverse       = desc->reverse;
-	mo->swapxy        = desc->swapxy;
-	mo->nextneighbor  = desc->nextneighbor;
-	mo->slipshift     = desc->slipheight ? compute_log(desc->slipheight) : 0;
-	mo->slipoffset    = desc->slipoffset;
+	mo->linked = desc->linked;
+	mo->split = desc->split;
+	mo->reverse = desc->reverse;
+	mo->swapxy = desc->swapxy;
+	mo->nextneighbor = desc->nextneighbor;
+	mo->slipshift = desc->slipheight ? compute_log(desc->slipheight) : 0;
+	mo->slipoffset = desc->slipoffset;
 
-	mo->entrycount    = round_to_powerof2(mo->linkmask.mask);
-	mo->entrybits     = compute_log(mo->entrycount);
-	mo->bankcount     = desc->banks;
+	mo->entrycount = round_to_powerof2(mo->linkmask.mask);
+	mo->entrybits = compute_log(mo->entrycount);
+	mo->bankcount = desc->banks;
 
-	mo->tilewidth     = gfx->width;
-	mo->tileheight    = gfx->height;
-	mo->tilexshift    = compute_log(mo->tilewidth);
-	mo->tileyshift    = compute_log(mo->tileheight);
-	mo->bitmapwidth   = round_to_powerof2(mo->xposmask.mask);
-	mo->bitmapheight  = round_to_powerof2(mo->yposmask.mask);
-	mo->bitmapxmask   = mo->bitmapwidth - 1;
-	mo->bitmapymask   = mo->bitmapheight - 1;
+	mo->tilewidth = gfx->width;
+	mo->tileheight = gfx->height;
+	mo->tilexshift = compute_log(mo->tilewidth);
+	mo->tileyshift = compute_log(mo->tileheight);
+	mo->bitmapwidth = round_to_powerof2(mo->xposmask.mask);
+	mo->bitmapheight = round_to_powerof2(mo->yposmask.mask);
+	mo->bitmapxmask = mo->bitmapwidth - 1;
+	mo->bitmapymask = mo->bitmapheight - 1;
 
 	mo->spriteramsize = mo->bankcount * mo->entrycount;
 	mo->spriterammask = mo->spriteramsize - 1;
-	mo->slipramsize   = mo->bitmapheight >> mo->slipshift;
-	mo->sliprammask   = mo->slipramsize - 1;
+	mo->slipramsize = mo->bitmapheight >> mo->slipshift;
+	mo->sliprammask = mo->slipramsize - 1;
 
-	mo->palettebase   = desc->palettebase;
-	mo->maxcolors     = desc->maxcolors / gfx->color_granularity;
-	mo->transpen      = desc->transpen;
+	mo->palettebase = desc->palettebase;
+	mo->maxcolors = desc->maxcolors / gfx->color_granularity;
+	mo->transpen = desc->transpen;
 
-	mo->bank          = 0;
-	mo->xscroll       = 0;
-	mo->yscroll       = 0;
+	mo->bank = 0;
+	mo->xscroll = 0;
+	mo->yscroll = 0;
 
-	mo->maxperline    = desc->maxlinks ? desc->maxlinks : 0x400;
+	mo->maxperline = desc->maxlinks ? desc->maxlinks : 0x400;
 
 	convert_mask(&desc->specialmask, &mo->specialmask);
-	mo->specialvalue  = desc->specialvalue;
-	mo->specialcb     = desc->specialcb;
+	mo->specialvalue = desc->specialvalue;
+	mo->specialcb = desc->specialcb;
 	mo->codehighshift = compute_log(round_to_powerof2(mo->codemask.mask));
 
-	mo->slipram       = (map == 0) ? &atarimo_0_slipram : &atarimo_1_slipram;
+	mo->slipram = (map == 0) ? &atarimo_0_slipram : &atarimo_1_slipram;
 
-	mo->last_link     = -1;
+	mo->last_link = -1;
 
 	/* allocate the temp bitmap */
-	mo->bitmap        = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
+	mo->bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	VERIFYRETFREE(mo->bitmap, "atarimo_init: out of memory for temporary bitmap", 0)
 	fillbitmap(mo->bitmap, desc->transpen, NULL);
 
@@ -358,39 +336,36 @@ int atarimo_init(int map, const struct atarimo_desc *desc)
 	return 1;
 }
 
-
 /**
  * Returns a pointer to the code lookup table.
  */
-UINT16 *atarimo_get_code_lookup(int map, int *size)
+UINT16* atarimo_get_code_lookup(int map, int* size)
 {
-	struct atarimo_data *mo = &atarimo[map];
+	struct atarimo_data* mo = &atarimo[map];
 
 	if (size)
 		*size = round_to_powerof2(mo->codemask.mask);
 	return mo->codelookup;
 }
 
-
 /**
  * Returns a pointer to the color lookup table.
  */
-UINT8 *atarimo_get_color_lookup(int map, int *size)
+UINT8* atarimo_get_color_lookup(int map, int* size)
 {
-	struct atarimo_data *mo = &atarimo[map];
+	struct atarimo_data* mo = &atarimo[map];
 
 	if (size)
 		*size = round_to_powerof2(mo->colormask.mask);
 	return mo->colorlookup;
 }
 
-
 /**
  * Returns a pointer to the graphics lookup table.
  */
-UINT8 *atarimo_get_gfx_lookup(int map, int *size)
+UINT8* atarimo_get_gfx_lookup(int map, int* size)
 {
-	struct atarimo_data *mo = &atarimo[map];
+	struct atarimo_data* mo = &atarimo[map];
 
 	mo->gfxchanged = 1;
 	if (size)
@@ -398,15 +373,14 @@ UINT8 *atarimo_get_gfx_lookup(int map, int *size)
 	return mo->gfxlookup;
 }
 
-
 /**
  * Update the list of active objects.
  */
-static void update_active_list(struct atarimo_data *mo, int link)
+static void update_active_list(struct atarimo_data* mo, int link)
 {
-	struct atarimo_entry *bankbase = &mo->spriteram[mo->bank << mo->entrybits];
+	struct atarimo_entry* bankbase = &mo->spriteram[mo->bank << mo->entrybits];
 	UINT8 movisit[ATARIMO_MAXPERBANK];
-	struct atarimo_entry **current;
+	struct atarimo_entry** current;
 	int i;
 
 	/* reset the visit map */
@@ -416,9 +390,8 @@ static void update_active_list(struct atarimo_data *mo, int link)
 	mo->last_link = link;
 
 	/* visit all the motion objects and copy their data into the display list */
-	for (i = 0, current = mo->activelist; i < mo->maxperline && !movisit[link]; i++)
-	{
-		struct atarimo_entry *modata = &bankbase[link];
+	for (i = 0, current = mo->activelist; i < mo->maxperline && !movisit[link]; i++) {
+		struct atarimo_entry* modata = &bankbase[link];
 
 		/* copy the current entry into the list */
 		*current++ = modata;
@@ -435,23 +408,21 @@ static void update_active_list(struct atarimo_data *mo, int link)
 	mo->activelast = current;
 }
 
-
 /**
  * Return the dirty grid pointer for a given X and Y position.
  */
-INLINE UINT8 *get_dirty_base(struct atarimo_data *mo, int x, int y)
+INLINE UINT8* get_dirty_base(struct atarimo_data* mo, int x, int y)
 {
-	UINT8 *result = mo->dirtygrid;
+	UINT8* result = mo->dirtygrid;
 	result += ((y >> mo->tileyshift) + 1) * mo->dirtywidth;
 	result += (x >> mo->tilexshift) + 1;
 	return result;
 }
 
-
 /**
  * Erases the dirty grid within a given cliprect.
  */
-static void erase_dirty_grid(struct atarimo_data *mo, const rectangle *cliprect)
+static void erase_dirty_grid(struct atarimo_data* mo, const rectangle* cliprect)
 {
 	int sx = cliprect->min_x >> mo->tilexshift;
 	int ex = cliprect->max_x >> mo->tilexshift;
@@ -460,19 +431,17 @@ static void erase_dirty_grid(struct atarimo_data *mo, const rectangle *cliprect)
 	int y;
 
 	/* loop over all grid rows that intersect our cliprect */
-	for (y = sy; y <= ey; y++)
-	{
+	for (y = sy; y <= ey; y++) {
 		/* get the base pointer and memset the row */
-		UINT8 *dirtybase = get_dirty_base(mo, cliprect->min_x, y << mo->tileyshift);
+		UINT8* dirtybase = get_dirty_base(mo, cliprect->min_x, y << mo->tileyshift);
 		memset(dirtybase, 0, ex - sx + 1);
 	}
 }
 
-
 /**
  * Converts a dirty grid into a series of cliprects.
  */
-static void convert_dirty_grid_to_rects(struct atarimo_data *mo, const rectangle *cliprect, struct atarimo_rect_list *rectlist)
+static void convert_dirty_grid_to_rects(struct atarimo_data* mo, const rectangle* cliprect, struct atarimo_rect_list* rectlist)
 {
 	int sx = cliprect->min_x >> mo->tilexshift;
 	int ex = cliprect->max_x >> mo->tilexshift;
@@ -480,7 +449,7 @@ static void convert_dirty_grid_to_rects(struct atarimo_data *mo, const rectangle
 	int ey = cliprect->max_y >> mo->tileyshift;
 	int tilewidth = 1 << mo->tilexshift;
 	int tileheight = 1 << mo->tileyshift;
-	rectangle *rect;
+	rectangle* rect;
 	int x, y;
 
 	/* initialize the rect list */
@@ -489,20 +458,16 @@ static void convert_dirty_grid_to_rects(struct atarimo_data *mo, const rectangle
 	rect = mo->rectlist;
 
 	/* loop over all grid rows that intersect our cliprect */
-	for (y = sy; y <= ey; y++)
-	{
-		UINT8 *dirtybase = get_dirty_base(mo, cliprect->min_x, y << mo->tileyshift);
+	for (y = sy; y <= ey; y++) {
+		UINT8* dirtybase = get_dirty_base(mo, cliprect->min_x, y << mo->tileyshift);
 		int can_add_to_existing = 0;
 
 		/* loop over all grid columns that intersect our cliprect */
-		for (x = sx; x <= ex; x++)
-		{
+		for (x = sx; x <= ex; x++) {
 			/* if this tile is dirty, add that to our rectlist */
-			if (*dirtybase++)
-			{
+			if (*dirtybase++) {
 				/* if we can't add to an existing rect, create a new one */
-				if (!can_add_to_existing)
-				{
+				if (!can_add_to_existing) {
 					/* advance pointers */
 					rect = &mo->rectlist[rectlist->numrects++];
 
@@ -515,12 +480,10 @@ static void convert_dirty_grid_to_rects(struct atarimo_data *mo, const rectangle
 					/* neighboring grid squares can add to this one */
 					can_add_to_existing = 1;
 				}
-
 				/* if we can add to the previous rect, just expand its width */
 				else
 					rect->max_x += tilewidth;
 			}
-
 			/* once we hit a non-dirty square, we can no longer add on */
 			else
 				can_add_to_existing = 0;
@@ -528,19 +491,17 @@ static void convert_dirty_grid_to_rects(struct atarimo_data *mo, const rectangle
 	}
 }
 
-
 /**
  * Render the motion objects to the destination bitmap.
  */
-mame_bitmap *atarimo_render(int map, const rectangle *cliprect, struct atarimo_rect_list *rectlist)
+mame_bitmap* atarimo_render(int map, const rectangle* cliprect, struct atarimo_rect_list* rectlist)
 {
-	struct atarimo_data *mo = &atarimo[map];
+	struct atarimo_data* mo = &atarimo[map];
 	int startband, stopband, band, i;
-	rectangle *rect;
+	rectangle* rect;
 
 	/* if the graphics info has changed, recompute */
-	if (mo->gfxchanged)
-	{
+	if (mo->gfxchanged) {
 		mo->gfxchanged = 0;
 		for (i = 0; i < round_to_powerof2(mo->gfxmask.mask); i++)
 			init_gfxelement(mo, mo->gfxlookup[i]);
@@ -558,22 +519,18 @@ mame_bitmap *atarimo_render(int map, const rectangle *cliprect, struct atarimo_r
 	erase_dirty_grid(mo, cliprect);
 
 	/* loop over SLIP bands */
-	for (band = startband; band <= stopband; band++)
-	{
-		struct atarimo_entry **first, **current, **last;
+	for (band = startband; band <= stopband; band++) {
+		struct atarimo_entry** first, ** current, ** last;
 		rectangle bandclip;
 		int link, step;
 
 		/* if we don't use SLIPs, just recapture from 0 */
-		if (!mo->slipshift)
-		{
+		if (!mo->slipshift) {
 			link = 0;
 			bandclip = *cliprect;
 		}
-
 		/* otherwise, grab the SLIP and compute the bandrect */
-		else
-		{
+		else {
 			int slipentry = band & mo->sliprammask;
 			link = ((*mo->slipram)[slipentry] >> mo->linkmask.shift) & mo->linkmask.mask;
 
@@ -597,14 +554,11 @@ mame_bitmap *atarimo_render(int map, const rectangle *cliprect, struct atarimo_r
 			update_active_list(mo, link);
 
 		/* set the start and end points */
-		if (mo->reverse)
-		{
+		if (mo->reverse) {
 			first = mo->activelast - 1;
 			last = mo->activelist - 1;
 			step = -1;
-		}
-		else
-		{
+		} else {
 			first = mo->activelist;
 			last = mo->activelast;
 			step = 1;
@@ -629,16 +583,15 @@ mame_bitmap *atarimo_render(int map, const rectangle *cliprect, struct atarimo_r
 	return mo->bitmap;
 }
 
-
 /**
  * Internal processing callback that renders to the backing bitmap and then
  * copies the result to the destination.
  */
-static int mo_render_object(struct atarimo_data *mo, const struct atarimo_entry *entry, const rectangle *cliprect)
+static int mo_render_object(struct atarimo_data* mo, const struct atarimo_entry* entry, const rectangle* cliprect)
 {
 	int gfxindex = mo->gfxlookup[EXTRACT_DATA(entry, mo->gfxmask)];
-	const gfx_element *gfx = &mo->gfxelement[gfxindex];
-	mame_bitmap *bitmap = mo->bitmap;
+	const gfx_element* gfx = &mo->gfxelement[gfxindex];
+	mame_bitmap* bitmap = mo->bitmap;
 	int x, y, sx, sy;
 
 	/* extract data from the various words */
@@ -652,19 +605,17 @@ static int mo_render_object(struct atarimo_data *mo, const struct atarimo_entry 
 	int height = EXTRACT_DATA(entry, mo->heightmask) + 1;
 	int priority = EXTRACT_DATA(entry, mo->prioritymask);
 	int xadv, yadv, rendered = 0;
-	UINT8 *dirtybase;
+	UINT8* dirtybase;
 
 #ifdef TEMPDEBUG
-int temp = EXTRACT_DATA(entry, mo->codemask);
-if ((temp & 0xff00) == 0xc800)
-{
-	static UINT8 hits[256];
-	if (!hits[temp & 0xff])
-	{
-		fprintf(stderr, "code = %04X\n", temp);
-		hits[temp & 0xff] = 1;
+	int temp = EXTRACT_DATA(entry, mo->codemask);
+	if ((temp & 0xff00) == 0xc800) {
+		static UINT8 hits[256];
+		if (!hits[temp & 0xff]) {
+			fprintf(stderr, "code = %04X\n", temp);
+			hits[temp & 0xff] = 1;
+		}
 	}
-}
 #endif
 
 	/* compute the effective color, merging in priority */
@@ -672,8 +623,7 @@ if ((temp & 0xff00) == 0xc800)
 	color += mo->palettebase;
 
 	/* add in the scroll positions if we're not in absolute coordinates */
-	if (!EXTRACT_DATA(entry, mo->absolutemask))
-	{
+	if (!EXTRACT_DATA(entry, mo->absolutemask)) {
 		xpos -= mo->xscroll;
 		ypos -= mo->yscroll;
 	}
@@ -687,8 +637,7 @@ if ((temp & 0xff00) == 0xc800)
 	mo->next_xpos = 123456;
 
 	/* check for the hold bit */
-	if (EXTRACT_DATA(entry, mo->neighbormask))
-	{
+	if (EXTRACT_DATA(entry, mo->neighbormask)) {
 		if (!mo->nextneighbor)
 			xpos = mo->last_xpos + mo->tilewidth;
 		else
@@ -703,8 +652,7 @@ if ((temp & 0xff00) == 0xc800)
 	if (ypos > Machine->visible_area.max_y) ypos -= mo->bitmapheight;
 
 	/* is this one special? */
-	if (mo->specialmask.mask != 0 && EXTRACT_DATA(entry, mo->specialmask) == mo->specialvalue)
-	{
+	if (mo->specialmask.mask != 0 && EXTRACT_DATA(entry, mo->specialmask) == mo->specialvalue) {
 		if (mo->specialcb)
 			return (*mo->specialcb)(bitmap, cliprect, code, color, xpos, ypos, NULL);
 		return 0;
@@ -712,38 +660,31 @@ if ((temp & 0xff00) == 0xc800)
 
 	/* adjust for h flip */
 	xadv = mo->tilewidth;
-	if (hflip)
-	{
+	if (hflip) {
 		xpos += (width - 1) << mo->tilexshift;
 		xadv = -xadv;
 	}
 
 	/* adjust for v flip */
 	yadv = mo->tileheight;
-	if (vflip)
-	{
+	if (vflip) {
 		ypos += (height - 1) << mo->tileyshift;
 		yadv = -yadv;
 	}
 
 	/* standard order is: loop over Y first, then X */
-	if (!mo->swapxy)
-	{
+	if (!mo->swapxy) {
 		/* loop over the height */
-		for (y = 0, sy = ypos; y < height; y++, sy += yadv)
-		{
+		for (y = 0, sy = ypos; y < height; y++, sy += yadv) {
 			/* clip the Y coordinate */
-			if (sy <= cliprect->min_y - mo->tileheight)
-			{
+			if (sy <= cliprect->min_y - mo->tileheight) {
 				code += width;
 				continue;
-			}
-			else if (sy > cliprect->max_y)
+			} else if (sy > cliprect->max_y)
 				break;
 
 			/* loop over the width */
-			for (x = 0, sx = xpos; x < width; x++, sx += xadv, code++)
-			{
+			for (x = 0, sx = xpos; x < width; x++, sx += xadv, code++) {
 				/* clip the X coordinate */
 				if (sx <= -cliprect->min_x - mo->tilewidth || sx > cliprect->max_x)
 					continue;
@@ -761,26 +702,20 @@ if ((temp & 0xff00) == 0xc800)
 			}
 		}
 	}
-
 	/* alternative order is swapped */
-	else
-	{
+	else {
 		/* loop over the width */
-		for (x = 0, sx = xpos; x < width; x++, sx += xadv)
-		{
+		for (x = 0, sx = xpos; x < width; x++, sx += xadv) {
 			/* clip the X coordinate */
-			if (sx <= cliprect->min_x - mo->tilewidth)
-			{
+			if (sx <= cliprect->min_x - mo->tilewidth) {
 				code += height;
 				continue;
-			}
-			else if (sx > cliprect->max_x)
+			} else if (sx > cliprect->max_x)
 				break;
 
 			/* loop over the height */
 			dirtybase = get_dirty_base(mo, sx, ypos);
-			for (y = 0, sy = ypos; y < height; y++, sy += yadv, code++)
-			{
+			for (y = 0, sy = ypos; y < height; y++, sy += yadv, code++) {
 				/* clip the X coordinate */
 				if (sy <= -cliprect->min_y - mo->tileheight || sy > cliprect->max_y)
 					continue;
@@ -802,27 +737,24 @@ if ((temp & 0xff00) == 0xc800)
 	return rendered;
 }
 
-
 /**
  * Set the banking value for the motion objects.
  */
 void atarimo_set_bank(int map, int bank)
 {
-	struct atarimo_data *mo = &atarimo[map];
-	if (mo->bank != bank)
-	{
+	struct atarimo_data* mo = &atarimo[map];
+	if (mo->bank != bank) {
 		mo->bank = bank;
 		mo->last_link = -1;
 	}
 }
-
 
 /**
  * Set the palette base for the motion objects.
  */
 void atarimo_set_palettebase(int map, int base)
 {
-	struct atarimo_data *mo = &atarimo[map];
+	struct atarimo_data* mo = &atarimo[map];
 	int i;
 
 	mo->palettebase = base;
@@ -830,26 +762,23 @@ void atarimo_set_palettebase(int map, int base)
 		mo->gfxelement[i].colortable = &Machine->remapped_colortable[base];
 }
 
-
 /**
  * Set the horizontal scroll value for the motion objects.
  */
 void atarimo_set_xscroll(int map, int xscroll)
 {
-	struct atarimo_data *mo = &atarimo[map];
+	struct atarimo_data* mo = &atarimo[map];
 	mo->xscroll = xscroll;
 }
-
 
 /**
  * Set the vertical scroll value for the motion objects.
  */
 void atarimo_set_yscroll(int map, int yscroll)
 {
-	struct atarimo_data *mo = &atarimo[map];
+	struct atarimo_data* mo = &atarimo[map];
 	mo->yscroll = yscroll;
 }
-
 
 /**
  * Returns the banking value for the motion objects.
@@ -859,7 +788,6 @@ int atarimo_get_bank(int map)
 	return atarimo[map].bank;
 }
 
-
 /**
  * Returns the palette base for the motion objects.
  */
@@ -867,7 +795,6 @@ int atarimo_get_palettebase(int map)
 {
 	return atarimo[map].palettebase;
 }
-
 
 /**
  * Returns the horizontal scroll value for the motion objects.
@@ -877,7 +804,6 @@ int atarimo_get_xscroll(int map)
 	return atarimo[map].xscroll;
 }
 
-
 /**
  * Returns the vertical scroll value for the motion objects.
  */
@@ -886,22 +812,18 @@ int atarimo_get_yscroll(int map)
 	return atarimo[map].yscroll;
 }
 
-
 /**
  * Write handler for the spriteram.
  */
-WRITE16_HANDLER( atarimo_0_spriteram_w )
+WRITE16_HANDLER(atarimo_0_spriteram_w)
 {
 	int entry, idx, bank;
 
 	COMBINE_DATA(&atarimo_0_spriteram[offset]);
-	if (atarimo[0].split)
-	{
+	if (atarimo[0].split) {
 		entry = offset & atarimo[0].linkmask.mask;
 		idx = (offset >> atarimo[0].entrybits) & 3;
-	}
-	else
-	{
+	} else {
 		entry = (offset >> 2) & atarimo[0].linkmask.mask;
 		idx = offset & 3;
 	}
@@ -910,22 +832,18 @@ WRITE16_HANDLER( atarimo_0_spriteram_w )
 	atarimo[0].last_link = -1;
 }
 
-
 /**
  * Write handler for the spriteram.
  */
-WRITE16_HANDLER( atarimo_1_spriteram_w )
+WRITE16_HANDLER(atarimo_1_spriteram_w)
 {
 	int entry, idx, bank;
 
 	COMBINE_DATA(&atarimo_1_spriteram[offset]);
-	if (atarimo[1].split)
-	{
+	if (atarimo[1].split) {
 		entry = offset & atarimo[1].linkmask.mask;
 		idx = (offset >> atarimo[1].entrybits) & 3;
-	}
-	else
-	{
+	} else {
 		entry = (offset >> 2) & atarimo[1].linkmask.mask;
 		idx = offset & 3;
 	}
@@ -934,25 +852,20 @@ WRITE16_HANDLER( atarimo_1_spriteram_w )
 	atarimo[1].last_link = -1;
 }
 
-
 /**
  * Write handler for the expanded form of spriteram.
  */
-WRITE16_HANDLER( atarimo_0_spriteram_expanded_w )
+WRITE16_HANDLER(atarimo_0_spriteram_expanded_w)
 {
 	int entry, idx, bank;
 
 	COMBINE_DATA(&atarimo_0_spriteram[offset]);
-	if (!(offset & 1))
-	{
+	if (!(offset & 1)) {
 		offset >>= 1;
-		if (atarimo[0].split)
-		{
+		if (atarimo[0].split) {
 			entry = offset & atarimo[0].linkmask.mask;
 			idx = (offset >> atarimo[0].entrybits) & 3;
-		}
-		else
-		{
+		} else {
 			entry = (offset >> 2) & atarimo[0].linkmask.mask;
 			idx = offset & 3;
 		}
@@ -962,20 +875,19 @@ WRITE16_HANDLER( atarimo_0_spriteram_expanded_w )
 	}
 }
 
-
 /**
  * Write handler for the slipram.
  */
-WRITE16_HANDLER( atarimo_0_slipram_w )
+WRITE16_HANDLER(atarimo_0_slipram_w)
 {
 	COMBINE_DATA(&atarimo_0_slipram[offset]);
 }
 
-
 /**
  * Write handler for the slipram.
  */
-WRITE16_HANDLER( atarimo_1_slipram_w )
+WRITE16_HANDLER(atarimo_1_slipram_w)
 {
 	COMBINE_DATA(&atarimo_1_slipram[offset]);
 }
+

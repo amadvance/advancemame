@@ -9,7 +9,7 @@
 #include "konppc.h"
 #include "vidhrdw/voodoo.h"
 
-#define MAX_CG_BOARDS	2
+#define MAX_CG_BOARDS 2
 
 static UINT32 dsp_comm_ppc[MAX_CG_BOARDS][2];
 static UINT32 dsp_comm_sharc[MAX_CG_BOARDS][2];
@@ -23,14 +23,14 @@ static int cgboard_type;
 static int num_cgboards;
 static int cgboard_cpu_wait = 1;
 
-static UINT32 *dsp_shared_ram[MAX_CG_BOARDS];
+static UINT32* dsp_shared_ram[MAX_CG_BOARDS];
 
 /* NWK-TR and Hang Pilot CG boards */
 static UINT32 nwk_device_sel[MAX_CG_BOARDS];
 static int nwk_fifo_read_ptr[MAX_CG_BOARDS];
 static int nwk_fifo_write_ptr[MAX_CG_BOARDS];
-static UINT32 *nwk_fifo[MAX_CG_BOARDS];
-static UINT32 *nwk_ram[MAX_CG_BOARDS];
+static UINT32* nwk_fifo[MAX_CG_BOARDS];
+static UINT32* nwk_ram[MAX_CG_BOARDS];
 static int nwk_fifo_half_full_r;
 static int nwk_fifo_half_full_w;
 static int nwk_fifo_full;
@@ -38,8 +38,8 @@ static int nwk_fifo_mask;
 
 /* K033906 PCI bridge */
 static int k033906_reg_set[MAX_CG_BOARDS];
-static UINT32 *k033906_reg[MAX_CG_BOARDS];
-static UINT32 *k033906_ram[MAX_CG_BOARDS];
+static UINT32* k033906_reg[MAX_CG_BOARDS];
+static UINT32* k033906_ram[MAX_CG_BOARDS];
 
 void init_konami_cgboard(int board_id, int type)
 {
@@ -55,8 +55,7 @@ void init_konami_cgboard(int board_id, int type)
 	if (board_id >= num_cgboards)
 		num_cgboards = board_id + 1;
 
-	if (type == CGBOARD_TYPE_HANGPLT)
-	{
+	if (type == CGBOARD_TYPE_HANGPLT) {
 		nwk_device_sel[board_id] = 0;
 		nwk_fifo_read_ptr[board_id] = 0;
 		nwk_fifo_write_ptr[board_id] = 0;
@@ -109,25 +108,22 @@ void set_cgboard_texture_bank(int bank)
 /**
  * CG Board DSP interface for PowerPC
  */
-READ32_HANDLER( cgboard_dsp_comm_r_ppc )
+READ32_HANDLER(cgboard_dsp_comm_r_ppc)
 {
 	if (cgboard_id >= num_cgboards)
 		return 0;
 	return dsp_comm_sharc[cgboard_id][offset] | (dsp_state[cgboard_id] << 16);
 }
 
-WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
+WRITE32_HANDLER(cgboard_dsp_comm_w_ppc)
 {
 
 	if (cgboard_id >= num_cgboards)
 		return;
 
-	if (cgboard_id == 0)
-	{
-		if (offset == 0)
-		{
-			if (!(mem_mask & 0xff000000))
-			{
+	if (cgboard_id == 0) {
+		if (offset == 0) {
+			if (!(mem_mask & 0xff000000)) {
 				/* the bank must be selected before the DSP is released, as it boots from the shared RAM */
 				dsp_shared_ram_bank[cgboard_id] = (data >> 24) & 0x1;
 
@@ -136,25 +132,20 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 
 				k033906_reg_set[cgboard_id] = (data >> 29) & 1;
 
-				if (data & 0x10000000)
-				{
+				if (data & 0x10000000) {
 					cpunum_set_input_line(2, INPUT_LINE_RESET, CLEAR_LINE);
 					if (cgboard_cpu_wait)
 						cpu_spinuntil_time(TIME_IN_USEC(1000));
-				}
-				else
-				{
+				} else {
 					cpunum_set_input_line(2, INPUT_LINE_RESET, ASSERT_LINE);
 				}
 
-				if (data & 0x02000000)
-				{
+				if (data & 0x02000000) {
 					cpunum_set_input_line(2, INPUT_LINE_IRQ0, ASSERT_LINE);
 					if (cgboard_cpu_wait)
 						cpu_spinuntil_time(TIME_IN_USEC(1000));
 				}
-				if (data & 0x04000000)
-				{
+				if (data & 0x04000000) {
 					cpunum_set_input_line(2, INPUT_LINE_IRQ1, ASSERT_LINE);
 					if (cgboard_cpu_wait)
 						cpu_spinuntil_time(TIME_IN_USEC(1000));
@@ -162,29 +153,21 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 
 			}
 
-			if (!(mem_mask & 0x00ff0000))
-			{
+			if (!(mem_mask & 0x00ff0000)) {
 				enable_3d[cgboard_id] = (data >> 22) & 1;
 			}
 
-			if (!(mem_mask & 0x000000ff))
-			{
+			if (!(mem_mask & 0x000000ff)) {
 				dsp_comm_ppc[cgboard_id][offset] = data & 0xff;
 				if (cgboard_cpu_wait)
 					cpu_spinuntil_time(TIME_IN_USEC(500));
 			}
-		}
-		else
-		{
+		} else {
 			dsp_comm_ppc[cgboard_id][offset] = data;
 		}
-	}
-	else if (cgboard_id == 1)
-	{
-		if (offset == 0)
-		{
-			if (!(mem_mask & 0xff000000))
-			{
+	} else if (cgboard_id == 1) {
+		if (offset == 0) {
+			if (!(mem_mask & 0xff000000)) {
 				dsp_shared_ram_bank[cgboard_id] = (data >> 24) & 0x1;
 
 				if (data & 0x80000000)
@@ -192,25 +175,20 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 
 				k033906_reg_set[cgboard_id] = (data >> 29) & 1;
 
-				if (data & 0x10000000)
-				{
+				if (data & 0x10000000) {
 					cpunum_set_input_line(3, INPUT_LINE_RESET, CLEAR_LINE);
 					if (cgboard_cpu_wait)
 						cpu_spinuntil_time(TIME_IN_USEC(1000));
-				}
-				else
-				{
+				} else {
 					cpunum_set_input_line(3, INPUT_LINE_RESET, ASSERT_LINE);
 				}
 
-				if (data & 0x02000000)
-				{
+				if (data & 0x02000000) {
 					cpunum_set_input_line(3, INPUT_LINE_IRQ0, ASSERT_LINE);
 					if (cgboard_cpu_wait)
 						cpu_spinuntil_time(TIME_IN_USEC(1000));
 				}
-				if (data & 0x04000000)
-				{
+				if (data & 0x04000000) {
 					cpunum_set_input_line(3, INPUT_LINE_IRQ1, ASSERT_LINE);
 					if (cgboard_cpu_wait)
 						cpu_spinuntil_time(TIME_IN_USEC(1000));
@@ -218,39 +196,33 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 
 			}
 
-			if (!(mem_mask & 0x00ff0000))
-			{
+			if (!(mem_mask & 0x00ff0000)) {
 				enable_3d[cgboard_id] = (data >> 22) & 1;
 			}
 
-			if (!(mem_mask & 0x000000ff))
-			{
+			if (!(mem_mask & 0x000000ff)) {
 				dsp_comm_ppc[cgboard_id][offset] = data & 0xff;
 				if (cgboard_cpu_wait)
 					cpu_spinuntil_time(TIME_IN_USEC(500));
 			}
-		}
-		else
-		{
+		} else {
 			dsp_comm_ppc[cgboard_id][offset] = data;
 		}
 	}
 }
 
-
-
-READ32_HANDLER( cgboard_dsp_shared_r_ppc )
+READ32_HANDLER(cgboard_dsp_shared_r_ppc)
 {
 	if (cgboard_id >= num_cgboards)
 		return 0;
 	return dsp_shared_ram[cgboard_id][offset + (dsp_shared_ram_bank[cgboard_id] * 0x4000)];
 }
 
-WRITE32_HANDLER( cgboard_dsp_shared_w_ppc )
+WRITE32_HANDLER(cgboard_dsp_shared_w_ppc)
 {
 	if (cgboard_id >= num_cgboards)
 		return;
-	cpu_trigger(10000);		/* Remove the timeout (a part of the GTI Club FIFO test workaround) */
+	cpu_trigger(10000); /* Remove the timeout (a part of the GTI Club FIFO test workaround) */
 	COMBINE_DATA(dsp_shared_ram[cgboard_id] + (offset + (dsp_shared_ram_bank[cgboard_id] * 0x4000)));
 }
 
@@ -259,43 +231,35 @@ WRITE32_HANDLER( cgboard_dsp_shared_w_ppc )
 /**
  * The host board selector does not change the board wired to this DSP
  */
-READ32_HANDLER( cgboard_dsp_comm_r_sharc )
+READ32_HANDLER(cgboard_dsp_comm_r_sharc)
 {
 	int board = cpu_getactivecpu() - 2;
 
 	return dsp_comm_ppc[board][offset];
 }
 
-WRITE32_HANDLER( cgboard_dsp_comm_w_sharc )
+WRITE32_HANDLER(cgboard_dsp_comm_w_sharc)
 {
 	int board = cpu_getactivecpu() - 2;
 
-	if (offset >= 2)
-	{
+	if (offset >= 2) {
 		fatalerror("dsp_comm_w: %08X, %08X", data, offset);
 	}
 
-	if (offset == 1)
-	{
-		if (cgboard_texture_bank != -1)
-		{
-			if (data & 0x08)
-			{
+	if (offset == 1) {
+		if (cgboard_texture_bank != -1) {
+			if (data & 0x08) {
 				memory_set_bankptr(cgboard_texture_bank, memory_region(REGION_USER5) + 0x800000);
-			}
-			else
-			{
+			} else {
 				memory_set_bankptr(cgboard_texture_bank, memory_region(REGION_USER5));
 			}
 		}
 	}
 
-	if (cgboard_type == CGBOARD_TYPE_GTICLUB || cgboard_type == CGBOARD_TYPE_ZR107)
-	{
+	if (cgboard_type == CGBOARD_TYPE_GTICLUB || cgboard_type == CGBOARD_TYPE_ZR107) {
 		cpunum_set_input_line(2, SHARC_INPUT_FLAG0, ASSERT_LINE);
 
-		if (offset == 1 && (data & 0x03))
-		{
+		if (offset == 1 && (data & 0x03)) {
 			cpunum_set_input_line(2, INPUT_LINE_IRQ2, ASSERT_LINE);
 			activecpu_abort_timeslice();
 		}
@@ -304,34 +268,25 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_sharc )
 	dsp_comm_sharc[board][offset] = data;
 }
 
-
-
-READ32_HANDLER( cgboard_dsp_shared_r_sharc )
+READ32_HANDLER(cgboard_dsp_shared_r_sharc)
 {
 	int board = cpu_getactivecpu() - 2;
 
-
-	if (offset & 0x1)
-	{
+	if (offset & 0x1) {
 		return (dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] >> 0) & 0xffff;
-	}
-	else
-	{
+	} else {
 		return (dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] >> 16) & 0xffff;
 	}
 }
 
-WRITE32_HANDLER( cgboard_dsp_shared_w_sharc )
+WRITE32_HANDLER(cgboard_dsp_shared_w_sharc)
 {
 	int board = cpu_getactivecpu() - 2;
 
-	if (offset & 0x1)
-	{
+	if (offset & 0x1) {
 		dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] &= 0xffff0000;
 		dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] |= (data & 0xffff);
-	}
-	else
-	{
+	} else {
 		dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] &= 0x0000ffff;
 		dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] |= ((data & 0xffff) << 16);
 	}
@@ -347,13 +302,11 @@ static UINT32 board_comm_sharc_r(int board, offs_t offset)
 
 static void board_comm_sharc_w(int board, offs_t offset, UINT32 data)
 {
-	if (offset >= 2)
-	{
+	if (offset >= 2) {
 		fatalerror("dsp_comm_w: %08X, %08X", data, offset);
 	}
 
-	if (offset == 1)
-	{
+	if (offset == 1) {
 		nwk_device_sel[board] = data;
 
 		if ((data & 0x01) || (data & 0x10))
@@ -375,7 +328,7 @@ static UINT32 board_shared_sharc_r(int board, offs_t offset)
 
 static void board_shared_sharc_w(int board, offs_t offset, UINT32 data)
 {
-	UINT32 *ram = &dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)];
+	UINT32* ram = &dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)];
 
 	if (offset & 1)
 		*ram = (*ram & 0xffff0000) | (data & 0xffff);
@@ -418,13 +371,12 @@ static void nwk_fifo_w(int board, UINT32 data)
 
 static UINT32 k033906_reg_r(int board, int reg)
 {
-	switch (reg)
-	{
-		case 0x00:	return 0x0001121a;			/* PCI Vendor ID (0x121a = 3dfx), Device ID (0x0001 = Voodoo 1) */
-		case 0x02:	return 0x04000000;			/* Revision ID */
-		case 0x04:	return k033906_reg[board][0x04];	/* memBaseAddr */
-		case 0x0f:	return k033906_reg[board][0x0f];	/* interrupt_line, interrupt_pin, min_gnt, max_lat */
-		case 0x14:	return k033906_reg[board][0x14];
+	switch (reg) {
+	case 0x00 :      return 0x0001121a; /* PCI Vendor ID (0x121a = 3dfx), Device ID (0x0001 = Voodoo 1) */
+	case 0x02 :      return 0x04000000; /* Revision ID */
+	case 0x04 :      return k033906_reg[board][0x04]; /* memBaseAddr */
+	case 0x0f :      return k033906_reg[board][0x0f]; /* interrupt_line, interrupt_pin, min_gnt, max_lat */
+	case 0x14 :      return k033906_reg[board][0x14];
 	}
 
 	fatalerror("k033906_reg_r: %08X", reg);
@@ -433,30 +385,29 @@ static UINT32 k033906_reg_r(int board, int reg)
 
 static void k033906_reg_w(int board, int reg, UINT32 data)
 {
-	switch (reg)
-	{
-		case 0x00:
-		case 0x01:	/* command register */
-		case 0x11:	/* busSnoop0 */
-		case 0x12:	/* busSnoop1 */
-		case 0x38:
-			break;
+	switch (reg) {
+	case 0x00 :
+	case 0x01 : /* command register */
+	case 0x11 : /* busSnoop0 */
+	case 0x12 : /* busSnoop1 */
+	case 0x38 :
+		break;
 
-		case 0x04:	/* memBaseAddr */
-			k033906_reg[board][0x04] = (data == 0xffffffff) ? 0xff000000 : (data & 0xff000000);
-			break;
+	case 0x04 : /* memBaseAddr */
+		k033906_reg[board][0x04] = (data == 0xffffffff) ? 0xff000000 : (data & 0xff000000);
+		break;
 
-		case 0x0f:	/* interrupt_line, interrupt_pin, min_gnt, max_lat */
-		case 0x14:
-			k033906_reg[board][reg] = data;
-			break;
+	case 0x0f : /* interrupt_line, interrupt_pin, min_gnt, max_lat */
+	case 0x14 :
+		k033906_reg[board][reg] = data;
+		break;
 
-		case 0x10:	/* initEnable */
-			voodoo_set_init_enable(board, data);
-			break;
+	case 0x10 : /* initEnable */
+		voodoo_set_init_enable(board, data);
+		break;
 
-		default:
-			fatalerror("k033906_reg_w: %08X, %08X", data, reg);
+	default :
+		fatalerror("k033906_reg_w: %08X, %08X", data, reg);
 	}
 }
 
@@ -489,79 +440,120 @@ static UINT32 board_nwk_voodoo_r(int board, offs_t offset, UINT32 mem_mask)
 
 static void board_nwk_voodoo_fifo_w(int board, offs_t offset, UINT32 data, UINT32 mem_mask)
 {
-	if (nwk_device_sel[board] & 0x01)
-	{
+	if (nwk_device_sel[board] & 0x01) {
 		nwk_fifo_w(board, data);
-	}
-	else if (nwk_device_sel[board] & 0x02)
-	{
+	} else if (nwk_device_sel[board] & 0x02) {
 		nwk_ram[board][(((offset >> 8) << 9) | (offset & 0xff)) & 0x1fff] = data;
-	}
-	else if (board)
-	{
+	} else if (board) {
 		voodoo_1_w(offset ^ 0x80000, data, mem_mask);
-	}
-	else
-	{
+	} else {
 		voodoo_0_w(offset ^ 0x80000, data, mem_mask);
 	}
 }
 
-READ32_HANDLER( cgboard_0_comm_sharc_r ) { return board_comm_sharc_r(0, offset); }
-WRITE32_HANDLER( cgboard_0_comm_sharc_w ) { board_comm_sharc_w(0, offset, data); }
-READ32_HANDLER( cgboard_0_shared_sharc_r ) { return board_shared_sharc_r(0, offset); }
-WRITE32_HANDLER( cgboard_0_shared_sharc_w ) { board_shared_sharc_w(0, offset, data); }
-READ32_HANDLER( cgboard_0_k033906_r ) { return board_k033906_r(0, offset); }
-WRITE32_HANDLER( cgboard_0_k033906_w ) { board_k033906_w(0, offset, data); }
-READ32_HANDLER( nwk_voodoo_0_r ) { return board_nwk_voodoo_r(0, offset, mem_mask); }
-WRITE32_HANDLER( nwk_voodoo_fifo_0_w ) { board_nwk_voodoo_fifo_w(0, offset, data, mem_mask); }
-
-READ32_HANDLER( cgboard_1_comm_sharc_r ) { return board_comm_sharc_r(1, offset); }
-WRITE32_HANDLER( cgboard_1_comm_sharc_w ) { board_comm_sharc_w(1, offset, data); }
-READ32_HANDLER( cgboard_1_shared_sharc_r ) { return board_shared_sharc_r(1, offset); }
-WRITE32_HANDLER( cgboard_1_shared_sharc_w ) { board_shared_sharc_w(1, offset, data); }
-READ32_HANDLER( cgboard_1_k033906_r ) { return board_k033906_r(1, offset); }
-WRITE32_HANDLER( cgboard_1_k033906_w ) { board_k033906_w(1, offset, data); }
-READ32_HANDLER( nwk_voodoo_1_r ) { return board_nwk_voodoo_r(1, offset, mem_mask); }
-WRITE32_HANDLER( nwk_voodoo_fifo_1_w ) { board_nwk_voodoo_fifo_w(1, offset, data, mem_mask); }
-
-#define LED_ON		0xff00ff00
-
-void draw_7segment_led(mame_bitmap *bitmap, int x, int y, UINT8 value)
+READ32_HANDLER(cgboard_0_comm_sharc_r)
 {
-	if ((value & 0x7f) == 0x7f)
-	{
+	return board_comm_sharc_r(0, offset);
+}
+WRITE32_HANDLER(cgboard_0_comm_sharc_w)
+{
+	board_comm_sharc_w(0, offset, data);
+}
+READ32_HANDLER(cgboard_0_shared_sharc_r)
+{
+	return board_shared_sharc_r(0, offset);
+}
+WRITE32_HANDLER(cgboard_0_shared_sharc_w)
+{
+	board_shared_sharc_w(0, offset, data);
+}
+READ32_HANDLER(cgboard_0_k033906_r)
+{
+	return board_k033906_r(0, offset);
+}
+WRITE32_HANDLER(cgboard_0_k033906_w)
+{
+	board_k033906_w(0, offset, data);
+}
+READ32_HANDLER(nwk_voodoo_0_r)
+{
+	return board_nwk_voodoo_r(0, offset, mem_mask);
+}
+WRITE32_HANDLER(nwk_voodoo_fifo_0_w)
+{
+	board_nwk_voodoo_fifo_w(0, offset, data, mem_mask);
+}
+
+READ32_HANDLER(cgboard_1_comm_sharc_r)
+{
+	return board_comm_sharc_r(1, offset);
+}
+WRITE32_HANDLER(cgboard_1_comm_sharc_w)
+{
+	board_comm_sharc_w(1, offset, data);
+}
+READ32_HANDLER(cgboard_1_shared_sharc_r)
+{
+	return board_shared_sharc_r(1, offset);
+}
+WRITE32_HANDLER(cgboard_1_shared_sharc_w)
+{
+	board_shared_sharc_w(1, offset, data);
+}
+READ32_HANDLER(cgboard_1_k033906_r)
+{
+	return board_k033906_r(1, offset);
+}
+WRITE32_HANDLER(cgboard_1_k033906_w)
+{
+	board_k033906_w(1, offset, data);
+}
+READ32_HANDLER(nwk_voodoo_1_r)
+{
+	return board_nwk_voodoo_r(1, offset, mem_mask);
+}
+WRITE32_HANDLER(nwk_voodoo_fifo_1_w)
+{
+	board_nwk_voodoo_fifo_w(1, offset, data, mem_mask);
+}
+
+#define LED_ON 0xff00ff00
+
+void draw_7segment_led(mame_bitmap* bitmap, int x, int y, UINT8 value)
+{
+	if ((value & 0x7f) == 0x7f) {
 		return;
 	}
 
-	plot_box(bitmap, x-1, y-1, 7, 11, 0x00000000);
+	plot_box(bitmap, x - 1, y - 1, 7, 11, 0x00000000);
 
 	/* Top */
-	if( (value & 0x40) == 0 ) {
-		plot_box(bitmap, x+1, y+0, 3, 1, LED_ON);
+	if ((value & 0x40) == 0) {
+		plot_box(bitmap, x + 1, y + 0, 3, 1, LED_ON);
 	}
 	/* Middle */
-	if( (value & 0x01) == 0 ) {
-		plot_box(bitmap, x+1, y+4, 3, 1, LED_ON);
+	if ((value & 0x01) == 0) {
+		plot_box(bitmap, x + 1, y + 4, 3, 1, LED_ON);
 	}
 	/* Bottom */
-	if( (value & 0x08) == 0 ) {
-		plot_box(bitmap, x+1, y+8, 3, 1, LED_ON);
+	if ((value & 0x08) == 0) {
+		plot_box(bitmap, x + 1, y + 8, 3, 1, LED_ON);
 	}
 	/* Top Left */
-	if( (value & 0x02) == 0 ) {
-		plot_box(bitmap, x+0, y+1, 1, 3, LED_ON);
+	if ((value & 0x02) == 0) {
+		plot_box(bitmap, x + 0, y + 1, 1, 3, LED_ON);
 	}
 	/* Top Right */
-	if( (value & 0x20) == 0 ) {
-		plot_box(bitmap, x+4, y+1, 1, 3, LED_ON);
+	if ((value & 0x20) == 0) {
+		plot_box(bitmap, x + 4, y + 1, 1, 3, LED_ON);
 	}
 	/* Bottom Left */
-	if( (value & 0x04) == 0 ) {
-		plot_box(bitmap, x+0, y+5, 1, 3, LED_ON);
+	if ((value & 0x04) == 0) {
+		plot_box(bitmap, x + 0, y + 5, 1, 3, LED_ON);
 	}
 	/* Bottom Right */
-	if( (value & 0x10) == 0 ) {
-		plot_box(bitmap, x+4, y+5, 1, 3, LED_ON);
+	if ((value & 0x10) == 0) {
+		plot_box(bitmap, x + 4, y + 5, 1, 3, LED_ON);
 	}
 }
+

@@ -6,34 +6,34 @@
 
 void pcu_reset(dsp56156_core* cpustate);
 void pcu_init(dsp56156_core* cpustate);
-#define PC  (cpustate->PCU.pc)
+#define PC (cpustate->PCU.pc)
 #define IPC (cpustate->PCU.ipc)
-#define LA  (cpustate->PCU.la)
-#define LC  (cpustate->PCU.lc)
-#define SR  (cpustate->PCU.sr)
+#define LA (cpustate->PCU.la)
+#define LC (cpustate->PCU.lc)
+#define SR (cpustate->PCU.sr)
 #define OMR (cpustate->PCU.omr)
-#define SP  (cpustate->PCU.sp)
-#define SS  (cpustate->PCU.ss)
+#define SP (cpustate->PCU.sp)
+#define SS (cpustate->PCU.ss)
 
 #define SSH (SS[SP].w.h)
 #define SSL (SS[SP].w.l)
 
-#define ST0     (SS[0].d)
-#define ST1     (SS[1].d)
-#define ST2     (SS[2].d)
-#define ST3     (SS[3].d)
-#define ST4     (SS[4].d)
-#define ST5     (SS[5].d)
-#define ST6     (SS[6].d)
-#define ST7     (SS[7].d)
-#define ST8     (SS[8].d)
-#define ST9     (SS[9].d)
-#define ST10    (SS[10].d)
-#define ST11    (SS[11].d)
-#define ST12    (SS[12].d)
-#define ST13    (SS[13].d)
-#define ST14    (SS[14].d)
-#define ST15    (SS[15].d)
+#define ST0 (SS[0].d)
+#define ST1 (SS[1].d)
+#define ST2 (SS[2].d)
+#define ST3 (SS[3].d)
+#define ST4 (SS[4].d)
+#define ST5 (SS[5].d)
+#define ST6 (SS[6].d)
+#define ST7 (SS[7].d)
+#define ST8 (SS[8].d)
+#define ST9 (SS[9].d)
+#define ST10 (SS[10].d)
+#define ST11 (SS[11].d)
+#define ST12 (SS[12].d)
+#define ST13 (SS[13].d)
+#define ST14 (SS[14].d)
+#define ST15 (SS[15].d)
 
 UINT8 LF_bit(const dsp56156_core* cpustate);
 UINT8 FV_bit(const dsp56156_core* cpustate);
@@ -121,3 +121,4 @@ void dsp56156_sort_pending_interrupts(dsp56156_core* cpustate, int num);
 INT8 dsp56156_get_irq_priority(dsp56156_core* cpustate, int index);
 
 #endif
+

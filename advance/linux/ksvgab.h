@@ -37,9 +37,11 @@
 
 #include "keydrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Keyboard driver "svgalib".
@@ -47,9 +49,11 @@ extern "C" {
  */
 extern keyb_driver keyb_svgalib_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

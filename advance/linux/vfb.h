@@ -37,9 +37,11 @@
 
 #include "videodrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct fb_video_mode_struct {
 	unsigned index; /**< Mode index. */
@@ -54,9 +56,11 @@ extern adv_video_driver video_fb_driver;
 
 void fb_default(void);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

@@ -12,8 +12,8 @@
 #include "sound/custom.h"
 #include "sound/ssi263.h"
 
-static sound_stream *speech_stream;
-static mame_timer *phone_timer, *request_timer;
+static sound_stream* speech_stream;
+static mame_timer* phone_timer, * request_timer;
 static void (*request_callback)(int state);
 static UINT8 phone_rom[512];
 static UINT8 fifo[1024];
@@ -38,10 +38,10 @@ static UINT8 m_cur_f1, m_cur_f2, m_cur_f2q, m_cur_f3;
 static UINT8 m_filt_fa, m_filt_fc, m_filt_va;
 static UINT8 m_filt_f1, m_filt_f2, m_filt_f2q, m_filt_f3;
 static UINT16 m_phonetick;
-static UINT8  m_ticks;
-static UINT8  m_pitch;
-static UINT8  m_closure;
-static UINT8  m_update_counter;
+static UINT8 m_ticks;
+static UINT8 m_pitch;
+static UINT8 m_closure;
+static UINT8 m_update_counter;
 static int m_cur_closure;
 static UINT16 m_noise;
 static int m_cur_noise;
@@ -58,28 +58,28 @@ static double m_vn_3[4];
 static double m_vn_4[4];
 static double m_vn_5[2];
 static double m_vn_6[2];
-static double m_f1_a[4],  m_f1_b[4];
+static double m_f1_a[4], m_f1_b[4];
 static double m_f2v_a[4], m_f2v_b[4];
 static double m_f2n_a[2], m_f2n_b[2];
-static double m_f3_a[4],  m_f3_b[4];
-static double m_f4_a[4],  m_f4_b[4];
-static double m_fx_a[1],  m_fx_b[2];
-static double m_fn_a[3],  m_fn_b[3];
+static double m_f3_a[4], m_f3_b[4];
+static double m_f4_a[4], m_f4_b[4];
+static double m_fx_a[1], m_fx_b[2];
+static double m_fn_a[3], m_fn_b[3];
 
 static const double s_glottal_wave[9] =
 {
 	0,
-	-4/7.0,
-	7/7.0,
-	6/7.0,
-	5/7.0,
-	4/7.0,
-	3/7.0,
-	2/7.0,
-	1/7.0
+	-4 / 7.0,
+	7 / 7.0,
+	6 / 7.0,
+	5 / 7.0,
+	4 / 7.0,
+	3 / 7.0,
+	2 / 7.0,
+	1 / 7.0
 };
 
-static double bits_to_caps(UINT32 value, const double *caps, int count)
+static double bits_to_caps(UINT32 value, const double* caps, int count)
 {
 	double total = 0;
 	for (int i = 0; i < count; ++i, value >>= 1)
@@ -87,49 +87,49 @@ static double bits_to_caps(UINT32 value, const double *caps, int count)
 	return total;
 }
 
-static void shift_hist(double value, double *history, int count)
+static void shift_hist(double value, double* history, int count)
 {
 	for (int i = count - 1; i > 0; --i) history[i] = history[i - 1];
 	history[0] = value;
 }
-#define SHIFT_HIST(v,h) shift_hist(v, h, ARRAY_LENGTH(h))
+#define SHIFT_HIST(v, h) shift_hist(v, h, ARRAY_LENGTH(h))
 
-static double apply_filter(const double *x, const double *y, const double *a, const double *b, int na, int nb)
+static double apply_filter(const double* x, const double* y, const double* a, const double* b, int na, int nb)
 {
 	double total = 0;
 	for (int i = 0; i < na; ++i) total += x[i] * a[i];
 	for (int i = 1; i < nb; ++i) total -= y[i - 1] * b[i];
 	return total / b[0];
 }
-#define APPLY_FILTER(x,y,a,b) apply_filter(x, y, a, b, ARRAY_LENGTH(a), ARRAY_LENGTH(b))
+#define APPLY_FILTER(x, y, a, b) apply_filter(x, y, a, b, ARRAY_LENGTH(a), ARRAY_LENGTH(b))
 
 static void phone_commit(void);
-static void interpolate(UINT8 *reg, UINT8 target);
+static void interpolate(UINT8* reg, UINT8 target);
 static void chip_update(void);
 static void filters_commit(int force);
 static double analog_calc(void);
-static void build_standard_filter(double *a, double *b,
-											   double c1t,
-											   double c1b,
-											   double c2t,
-											   double c2b,
-											   double c3,
-											   double c4);
-static void build_lowpass_filter(double *a, double *b,
-											  double c1t,
-											  double c1b);
-static void build_noise_shaper_filter(double *a, double *b,
-												   double c1,
-												   double c2t,
-												   double c2b,
-												   double c3,
-												   double c4);
-static void build_injection_filter(double *a, double *b,
-												double c1b,
-												double c2t,
-												double c2b,
-												double c3,
-												double c4);
+static void build_standard_filter(double* a, double* b,
+	double c1t,
+	double c1b,
+	double c2t,
+	double c2b,
+	double c3,
+	double c4);
+static void build_lowpass_filter(double* a, double* b,
+	double c1t,
+	double c1b);
+static void build_noise_shaper_filter(double* a, double* b,
+	double c1,
+	double c2t,
+	double c2b,
+	double c3,
+	double c4);
+static void build_injection_filter(double* a, double* b,
+	double c1b,
+	double c2t,
+	double c2b,
+	double c3,
+	double c4);
 
 static UINT8 rom_bits(UINT64 value, int bit, int step, int count)
 {
@@ -144,11 +144,11 @@ static void phone_commit(void)
 	m_phonetick = 0;
 	m_ticks = 0;
 
-	for(int i=0; i<64; i++) {
+	for (int i = 0; i < 64; i++) {
 		UINT64 val = 0;
 		for (int byte = 0; byte < 8; ++byte)
 			val |= (UINT64)phone_rom[i * 8 + byte] << (byte * 8);
-		if(m_phone == ((val >> 56) & 0x3f)) {
+		if (m_phone == ((val >> 56) & 0x3f)) {
 			m_rom_f1 = rom_bits(val, 0, 7, 4);
 			m_rom_va = rom_bits(val, 1, 7, 4);
 			m_rom_f2 = rom_bits(val, 2, 7, 4);
@@ -165,7 +165,7 @@ static void phone_commit(void)
 
 			m_rom_pause = (m_phone == 0x03) || (m_phone == 0x3e);
 
-			if(m_rom_vd == 0)
+			if (m_rom_vd == 0)
 				m_cur_closure = m_rom_closure;
 
 			return;
@@ -173,62 +173,62 @@ static void phone_commit(void)
 	}
 }
 
-static void interpolate(UINT8 *reg, UINT8 target)
+static void interpolate(UINT8* reg, UINT8 target)
 {
 	*reg = *reg - (*reg >> 3) + (target << 1);
 }
 
 static void chip_update(void)
 {
-	if(m_ticks != 0x10) {
+	if (m_ticks != 0x10) {
 		m_phonetick++;
 
-		if(m_phonetick == ((m_rom_duration << 2) | 1)) {
+		if (m_phonetick == ((m_rom_duration << 2) | 1)) {
 			m_phonetick = 0;
 			m_ticks++;
 
-			if(m_ticks == m_rom_vd)
+			if (m_ticks == m_rom_vd)
 				m_cur_closure = m_rom_closure;
 		}
 	}
 
 	m_update_counter++;
-	if(m_update_counter == 0x30)
+	if (m_update_counter == 0x30)
 		m_update_counter = 0;
 
 	int tick_625 = !(m_update_counter & 0xf);
 	int tick_208 = m_update_counter == 0x28;
 
-	if(tick_208 && (!m_rom_pause || !(m_filt_fa || m_filt_va))) {
-		interpolate(&m_cur_f1,  m_rom_f1);
-		interpolate(&m_cur_f2,  m_rom_f2);
+	if (tick_208 && (!m_rom_pause || !(m_filt_fa || m_filt_va))) {
+		interpolate(&m_cur_f1, m_rom_f1);
+		interpolate(&m_cur_f2, m_rom_f2);
 		interpolate(&m_cur_f2q, m_rom_f2q);
-		interpolate(&m_cur_f3,  m_rom_f3);
+		interpolate(&m_cur_f3, m_rom_f3);
 
 	}
 
-	if(tick_625) {
-		if(m_ticks >= m_rom_vd) {
+	if (tick_625) {
+		if (m_ticks >= m_rom_vd) {
 			interpolate(&m_cur_fa, m_rom_fa);
 
 			interpolate(&m_cur_fc, m_rom_fc);
 		}
-		if(m_ticks >= m_rom_cld) {
+		if (m_ticks >= m_rom_cld) {
 			interpolate(&m_cur_va, m_rom_va);
 
 		}
 	}
 
-	if(!m_cur_closure && (m_filt_fa || m_filt_va))
+	if (!m_cur_closure && (m_filt_fa || m_filt_va))
 		m_closure = 0;
-	else if(m_closure != 7 << 2)
-		m_closure ++;
+	else if (m_closure != 7 << 2)
+		m_closure++;
 
 	m_pitch = (m_pitch + 1) & 0xff;
-	if(m_pitch == (0xe0 ^ (m_inflection << 5) ^ (m_filt_f1 << 1)) + 2)
+	if (m_pitch == (0xe0 ^ (m_inflection << 5) ^ (m_filt_f1 << 1)) + 2)
 		m_pitch = 0;
 
-	if((m_pitch & 0xf9) == 0x08)
+	if ((m_pitch & 0xf9) == 0x08)
 		filters_commit(0);
 
 	int inp = m_cur_noise && (m_noise != 0x7fff);
@@ -242,68 +242,68 @@ static void filters_commit(int force)
 	m_filt_fc = m_cur_fc >> 4;
 	m_filt_va = m_cur_va >> 4;
 
-	if(force || m_filt_f1 != m_cur_f1 >> 4) {
+	if (force || m_filt_f1 != m_cur_f1 >> 4) {
 		m_filt_f1 = m_cur_f1 >> 4;
 
 		build_standard_filter(m_f1_a, m_f1_b,
-							  11247,
-							  11797,
-							  949,
-							  52067,
-							  2280 + bits_to_caps(m_filt_f1, (const double[]){ 2546, 4973, 9861, 19724 }, 4),
-							  166272);
+			11247,
+			11797,
+			949,
+			52067,
+			2280 + bits_to_caps(m_filt_f1, (const double[]){ 2546, 4973, 9861, 19724 }, 4),
+			166272);
 	}
 
-	if(force || m_filt_f2 != m_cur_f2 >> 3 || m_filt_f2q != m_cur_f2q >> 4) {
+	if (force || m_filt_f2 != m_cur_f2 >> 3 || m_filt_f2q != m_cur_f2q >> 4) {
 		m_filt_f2 = m_cur_f2 >> 3;
 		m_filt_f2q = m_cur_f2q >> 4;
 
 		build_standard_filter(m_f2v_a, m_f2v_b,
-							  24840,
-							  29154,
-							  829 + bits_to_caps(m_filt_f2q, (const double[]){ 1390, 2965, 5875, 11297 }, 4),
-							  38180,
-							  2352 + bits_to_caps(m_filt_f2, (const double[]){ 833, 1663, 3164, 6327, 12654 }, 5),
-							  34270);
+			24840,
+			29154,
+			829 + bits_to_caps(m_filt_f2q, (const double[]){ 1390, 2965, 5875, 11297 }, 4),
+			38180,
+			2352 + bits_to_caps(m_filt_f2, (const double[]){ 833, 1663, 3164, 6327, 12654 }, 5),
+			34270);
 
 		build_injection_filter(m_f2n_a, m_f2n_b,
-							   29154,
-							   829 + bits_to_caps(m_filt_f2q, (const double[]){ 1390, 2965, 5875, 11297 }, 4),
-							   38180,
-							   2352 + bits_to_caps(m_filt_f2, (const double[]){ 833, 1663, 3164, 6327, 12654 }, 5),
-							   34270);
+			29154,
+			829 + bits_to_caps(m_filt_f2q, (const double[]){ 1390, 2965, 5875, 11297 }, 4),
+			38180,
+			2352 + bits_to_caps(m_filt_f2, (const double[]){ 833, 1663, 3164, 6327, 12654 }, 5),
+			34270);
 	}
 
-	if(force || m_filt_f3 != m_cur_f3 >> 4) {
+	if (force || m_filt_f3 != m_cur_f3 >> 4) {
 		m_filt_f3 = m_cur_f3 >> 4;
 		build_standard_filter(m_f3_a, m_f3_b,
-							  0,
-							  17594,
-							  868,
-							  18828,
-							  8480 + bits_to_caps(m_filt_f3, (const double[]){ 2226, 4485, 9056, 18111 }, 4),
-							  50019);
+			0,
+			17594,
+			868,
+			18828,
+			8480 + bits_to_caps(m_filt_f3, (const double[]){ 2226, 4485, 9056, 18111 }, 4),
+			50019);
 	}
 
-	if(force) {
+	if (force) {
 		build_standard_filter(m_f4_a, m_f4_b,
-							  0,
-							  28810,
-							  1165,
-							  21457,
-							  8558,
-							  7289);
+			0,
+			28810,
+			1165,
+			21457,
+			8558,
+			7289);
 
 		build_lowpass_filter(m_fx_a, m_fx_b,
-							 1122,
-							 23131);
+			1122,
+			23131);
 
 		build_noise_shaper_filter(m_fn_a, m_fn_b,
-								  15500,
-								  14854,
-								  8450,
-								  9523,
-								  14083);
+			15500,
+			14854,
+			8450,
+			9523,
+			14083);
 	}
 }
 
@@ -339,7 +339,7 @@ static double analog_calc(void)
 	vn = APPLY_FILTER(m_vn_1, m_vn_2, m_f3_a, m_f3_b);
 	SHIFT_HIST(vn, m_vn_2);
 
-	vn += n * (15^m_filt_fc)/15.0;
+	vn += n * (15 ^ m_filt_fc) / 15.0;
 	SHIFT_HIST(vn, m_vn_3);
 
 	vn = APPLY_FILTER(m_vn_3, m_vn_4, m_f4_a, m_f4_b);
@@ -351,97 +351,97 @@ static double analog_calc(void)
 	vn = APPLY_FILTER(m_vn_5, m_vn_6, m_fx_a, m_fx_b);
 	SHIFT_HIST(vn, m_vn_6);
 
-	return vn*0.35;
+	return vn * 0.35;
 }
 
-static void build_standard_filter(double *a, double *b,
-											   double c1t,
-											   double c1b,
-											   double c2t,
-											   double c2b,
-											   double c3,
-											   double c4)
+static void build_standard_filter(double* a, double* b,
+	double c1t,
+	double c1b,
+	double c2t,
+	double c2b,
+	double c3,
+	double c4)
 {
 	double k0 = c1t / (m_cclock * c1b);
 	double k1 = c4 * c2t / (m_cclock * c1b * c3);
 	double k2 = c4 * c2b / (m_cclock * m_cclock * c1b * c3);
 
-	double fpeak = sqrt(fabs(k0*k1 - k2))/(2*PI*k2);
+	double fpeak = sqrt(fabs(k0 * k1 - k2)) / (2 * PI * k2);
 
-	double zc = 2*PI*fpeak/tan(PI*fpeak / m_sclock);
+	double zc = 2 * PI * fpeak / tan(PI * fpeak / m_sclock);
 
-	double m0 = zc*k0;
-	double m1 = zc*k1;
-	double m2 = zc*zc*k2;
+	double m0 = zc * k0;
+	double m1 = zc * k1;
+	double m2 = zc * zc * k2;
 
-	a[0] = 1+m0;
-	a[1] = 3+m0;
-	a[2] = 3-m0;
-	a[3] = 1-m0;
-	b[0] = 1+m1+m2;
-	b[1] = 3+m1-m2;
-	b[2] = 3-m1-m2;
-	b[3] = 1-m1+m2;
+	a[0] = 1 + m0;
+	a[1] = 3 + m0;
+	a[2] = 3 - m0;
+	a[3] = 1 - m0;
+	b[0] = 1 + m1 + m2;
+	b[1] = 3 + m1 - m2;
+	b[2] = 3 - m1 - m2;
+	b[3] = 1 - m1 + m2;
 }
 
-static void build_lowpass_filter(double *a, double *b,
-											  double c1t,
-											  double c1b)
+static void build_lowpass_filter(double* a, double* b,
+	double c1t,
+	double c1b)
 {
-	double k = c1b / (m_cclock * c1t) * (150.0/4000.0);
+	double k = c1b / (m_cclock * c1t) * (150.0 / 4000.0);
 
-	double fpeak = 1/(2*PI*k);
+	double fpeak = 1 / (2 * PI * k);
 
-	double zc = 2*PI*fpeak/tan(PI*fpeak / m_sclock);
+	double zc = 2 * PI * fpeak / tan(PI * fpeak / m_sclock);
 
-	double m = zc*k;
+	double m = zc * k;
 
 	a[0] = 1;
-	b[0] = 1+m;
-	b[1] = 1-m;
+	b[0] = 1 + m;
+	b[1] = 1 - m;
 }
 
-static void build_noise_shaper_filter(double *a, double *b,
-												   double c1,
-												   double c2t,
-												   double c2b,
-												   double c3,
-												   double c4)
+static void build_noise_shaper_filter(double* a, double* b,
+	double c1,
+	double c2t,
+	double c2b,
+	double c3,
+	double c4)
 {
-	double k0 = c2t*c3*c2b/c4;
-	double k1 = c2t*(m_cclock * c2b);
-	double k2 = c1*c2t*c3/(m_cclock * c4);
+	double k0 = c2t * c3 * c2b / c4;
+	double k1 = c2t * (m_cclock * c2b);
+	double k2 = c1 * c2t * c3 / (m_cclock * c4);
 
-	double fpeak = sqrt(1/k2)/(2*PI);
+	double fpeak = sqrt(1 / k2) / (2 * PI);
 
-	double zc = 2*PI*fpeak/tan(PI*fpeak / m_sclock);
+	double zc = 2 * PI * fpeak / tan(PI * fpeak / m_sclock);
 
-	double m0 = zc*k0;
-	double m1 = zc*k1;
-	double m2 = zc*zc*k2;
+	double m0 = zc * k0;
+	double m1 = zc * k1;
+	double m2 = zc * zc * k2;
 
 	a[0] = m0;
 	a[1] = 0;
 	a[2] = -m0;
-	b[0] = 1+m1+m2;
-	b[1] = 2-2*m2;
-	b[2] = 1-m1+m2;
+	b[0] = 1 + m1 + m2;
+	b[1] = 2 - 2 * m2;
+	b[2] = 1 - m1 + m2;
 }
 
-static void build_injection_filter(double *a, double *b,
-												double c1b,
-												double c2t,
-												double c2b,
-												double c3,
-												double c4)
+static void build_injection_filter(double* a, double* b,
+	double c1b,
+	double c2t,
+	double c2b,
+	double c3,
+	double c4)
 {
 	double k0 = m_cclock * c2t;
 	double k1 = m_cclock * (c1b * c3 / c2t + c2t);
 	double k2 = c2b;
 
-	double zc = 2*m_sclock;
+	double zc = 2 * m_sclock;
 
-	double m = zc*k2;
+	double m = zc * k2;
 
 	a[0] = k0 + m;
 	a[1] = k0 - m;
@@ -500,8 +500,7 @@ static void sc01_write(UINT8 phone)
 	m_phone = phone;
 
 	/* A new phoneme replaces a pending completion, but not a pending ROM latch. */
-	if (!committing)
-	{
+	if (!committing) {
 		committing = 1;
 		timer_adjust(phone_timer, TIME_IN_SEC(72.0 / m_mainclock), 0, 0);
 	}
@@ -510,8 +509,7 @@ static void sc01_write(UINT8 phone)
 static void phone_tick(int param)
 {
 	stream_update(speech_stream, 0);
-	if (param == 0)
-	{
+	if (param == 0) {
 		committing = 0;
 		phone_commit();
 		timer_adjust(phone_timer, TIME_IN_SEC((16.0 * (m_rom_duration * 4 + 1) * 36 + 2) / m_mainclock), 1, 0);
@@ -522,8 +520,7 @@ static void phone_tick(int param)
 	UINT8 previous = fifo[fifo_read];
 	fifo_read = (fifo_read + 1) % ARRAY_LENGTH(fifo);
 	--fifo_count;
-	if (!fifo_count && previous != 0x3f)
-	{
+	if (!fifo_count && previous != 0x3f) {
 		fifo[fifo_write] = 0x3f;
 		fifo_write = (fifo_write + 1) % ARRAY_LENGTH(fifo);
 		++fifo_count;
@@ -537,25 +534,23 @@ static void request_tick(int param)
 	request_callback(data_request);
 }
 
-static void speech_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int samples)
+static void speech_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int samples)
 {
-	for (int i = 0; i < samples; ++i)
-	{
+	for (int i = 0; i < samples; ++i) {
 		if (++m_sample_count & 1) chip_update();
 		outputs[0][i] = analog_calc() * 32768;
 	}
 }
 
-READ8_HANDLER( ssi263_r )
+READ8_HANDLER(ssi263_r)
 {
 	return !data_request << 7;
 }
 
-WRITE8_HANDLER( ssi263_w )
+WRITE8_HANDLER(ssi263_w)
 {
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 	{
 		int frame_time = 2048 * (16 - rate);
 		int phoneme_time = frame_time * (4 - duration);
@@ -566,8 +561,7 @@ WRITE8_HANDLER( ssi263_w )
 		request_callback(data_request);
 		if (mode < 3)
 			timer_adjust(request_timer, TIME_IN_USEC(mode == 2 ? frame_time : phoneme_time), 0, 0);
-		if (phoneme && fifo_count < ARRAY_LENGTH(fifo))
-		{
+		if (phoneme && fifo_count < ARRAY_LENGTH(fifo)) {
 			fifo[fifo_write] = PHONEMES_TO_SC01[phoneme];
 			fifo_write = (fifo_write + 1) % ARRAY_LENGTH(fifo);
 			if (!fifo_count) sc01_write(PHONEMES_TO_SC01[phoneme]);
@@ -575,12 +569,12 @@ WRITE8_HANDLER( ssi263_w )
 		}
 		break;
 	}
-	case 2:
+	case 2 :
 		stream_update(speech_stream, 0);
 		rate = data >> 4;
 		m_inflection = 1;
 		break;
-	case 3:
+	case 3 :
 		if (control && !(data & 0x80)) mode = duration;
 		control = data & 0x80;
 		break;
@@ -598,10 +592,10 @@ void ssi263_reset(void)
 	request_callback(data_request);
 }
 
-void *ssi263_start(int clock, const struct CustomSound_interface *config)
+void* ssi263_start(int clock, const struct CustomSound_interface* config)
 {
 	char actual[HASH_BUF_SIZE];
-	mame_file *file = mame_fopen("votrsc01", "sc01.bin", FILETYPE_ROM, 0);
+	mame_file* file = mame_fopen("votrsc01", "sc01.bin", FILETYPE_ROM, 0);
 	/* The synthesis ROM belongs to the speech device, outside the game's clone tree. */
 	if (!file) fatalerror("Missing speech ROM: votrsc01/sc01.bin");
 	if (mame_fsize(file) != sizeof(phone_rom) || mame_fread(file, phone_rom, sizeof(phone_rom)) != sizeof(phone_rom))
@@ -610,7 +604,7 @@ void *ssi263_start(int clock, const struct CustomSound_interface *config)
 	hash_compute(actual, phone_rom, sizeof(phone_rom), HASH_CRC | HASH_SHA1);
 	if (!hash_data_is_equal(actual, CRC(528d1c57) SHA1(268b5884dce04e49e2376df3e2dc82e852b708c1), 0))
 		fatalerror("Incorrect SC-01 speech ROM");
-	request_callback = ((const struct ssi263_interface *)config->extra_data)->request;
+	request_callback = ((const struct ssi263_interface*)config->extra_data)->request;
 	m_mainclock = clock;
 	m_sclock = clock / 18.0;
 	m_cclock = clock / 36.0;
@@ -619,3 +613,4 @@ void *ssi263_start(int clock, const struct CustomSound_interface *config)
 	request_timer = timer_alloc(request_tick);
 	return phone_rom;
 }
+

@@ -9,8 +9,7 @@
 #include "vidhrdw/cdp1869.h"
 #include "sound/cdp1869.h"
 
-typedef struct
-{
+typedef struct {
 	int ntsc_pal;
 	int dispoff;
 	int fresvert, freshorz;
@@ -30,7 +29,7 @@ static UINT16 cdp1802_get_r_x(void)
 	return activecpu_get_reg(CDP1802_R0 + activecpu_get_reg(CDP1802_X));
 }
 
-WRITE8_HANDLER ( cdp1869_out3_w )
+WRITE8_HANDLER(cdp1869_out3_w)
 {
 	cdp1869.bkg = (data & 0x07);
 	cdp1869.cfc = (data & 0x08) >> 3;
@@ -39,7 +38,7 @@ WRITE8_HANDLER ( cdp1869_out3_w )
 	cdp1869.freshorz = (data & 0x80) >> 7;
 }
 
-WRITE8_HANDLER ( cdp1869_out4_w )
+WRITE8_HANDLER(cdp1869_out4_w)
 {
 	UINT16 word = cdp1802_get_r_x();
 
@@ -49,7 +48,7 @@ WRITE8_HANDLER ( cdp1869_out4_w )
 	cdp1869_set_tonediv(0, (word & 0x7f00) >> 8);
 }
 
-WRITE8_HANDLER ( cdp1869_out5_w )
+WRITE8_HANDLER(cdp1869_out5_w)
 {
 	UINT16 word = cdp1802_get_r_x();
 
@@ -66,14 +65,14 @@ WRITE8_HANDLER ( cdp1869_out5_w )
 	cdp1869_set_wnoff(0, (word & 0x8000) >> 15);
 }
 
-WRITE8_HANDLER ( cdp1869_out6_w )
+WRITE8_HANDLER(cdp1869_out6_w)
 {
 	UINT16 word = cdp1802_get_r_x();
 
 	cdp1869.pma = word & 0x7ff;
 }
 
-WRITE8_HANDLER ( cdp1869_out7_w )
+WRITE8_HANDLER(cdp1869_out7_w)
 {
 	UINT16 word = cdp1802_get_r_x();
 
@@ -97,19 +96,16 @@ static void cdp1869_set_color(int i, int c, int l)
 	palette_set_color(i, r, g, b);
 }
 
-PALETTE_INIT( cdp1869 )
+PALETTE_INIT(cdp1869)
 {
 	int i, c, l;
 
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		cdp1869_set_color(i, i, 15);
 	}
 
-	for (c = 0; c < 8; c++)
-	{
-		for (l = 0; l < 8; l++)
-		{
+	for (c = 0; c < 8; c++) {
+		for (l = 0; l < 8; l++) {
 			cdp1869_set_color(i, c, l);
 			i++;
 		}
@@ -118,16 +114,11 @@ PALETTE_INIT( cdp1869 )
 
 static int cdp1869_get_lines(void)
 {
-	if (cdp1869.line16 && !cdp1869.dblpage)
-	{
+	if (cdp1869.line16 && !cdp1869.dblpage) {
 		return 16;
-	}
-	else if (!cdp1869.line9)
-	{
+	} else if (!cdp1869.line9) {
 		return 9;
-	}
-	else
-	{
+	} else {
 		return 8;
 	}
 }
@@ -144,12 +135,9 @@ static UINT16 cdp1869_get_pmemsize(int cols, int rows)
 
 static UINT16 cdp1869_get_pma(void)
 {
-	if (cdp1869.dblpage)
-	{
+	if (cdp1869.dblpage) {
 		return cdp1869.pma;
-	}
-	else
-	{
+	} else {
 		return cdp1869.pma & 0x3ff;
 	}
 }
@@ -164,12 +152,9 @@ UINT16 cdp1869_get_cma(UINT16 offset)
 
 static UINT8 cdp1869_read_pageram(UINT16 addr)
 {
-	if (addr >= cdp1869.pramsize)
-	{
+	if (addr >= cdp1869.pramsize) {
 		return 0xff;
-	}
-	else
-	{
+	} else {
 		return cdp1869.pram[addr];
 	}
 }
@@ -177,37 +162,31 @@ static UINT8 cdp1869_read_pageram(UINT16 addr)
 #ifdef UNUSED_FUNCTION
 UINT8 cdp1869_read_charram(UINT16 addr)
 {
-	if (addr >= cdp1869.cramsize)
-	{
+	if (addr >= cdp1869.cramsize) {
 		return 0xff;
-	}
-	else
-	{
+	} else {
 		return cdp1869.cram[addr];
 	}
 }
 #endif
 
-WRITE8_HANDLER ( cdp1869_charram_w )
+WRITE8_HANDLER(cdp1869_charram_w)
 {
 	cdp1869.cram[cdp1869_get_cma(offset)] = data;
 }
 
-READ8_HANDLER ( cdp1869_charram_r )
+READ8_HANDLER(cdp1869_charram_r)
 {
 	return cdp1869.cram[cdp1869_get_cma(offset)];
 }
 
-WRITE8_HANDLER ( cdp1869_pageram_w )
+WRITE8_HANDLER(cdp1869_pageram_w)
 {
 	UINT16 addr;
 
-	if (cdp1869.cmem)
-	{
+	if (cdp1869.cmem) {
 		addr = cdp1869_get_pma();
-	}
-	else
-	{
+	} else {
 		addr = offset;
 	}
 
@@ -215,16 +194,13 @@ WRITE8_HANDLER ( cdp1869_pageram_w )
 		cdp1869.pram[addr] = data;
 }
 
-READ8_HANDLER ( cdp1869_pageram_r )
+READ8_HANDLER(cdp1869_pageram_r)
 {
 	UINT16 addr;
 
-	if (cdp1869.cmem)
-	{
+	if (cdp1869.cmem) {
 		addr = cdp1869_get_pma();
-	}
-	else
-	{
+	} else {
 		addr = offset;
 	}
 
@@ -235,22 +211,21 @@ static int cdp1869_get_color(int ccb0, int ccb1, int pcb)
 {
 	int r = 0, g = 0, b = 0, color;
 
-	switch (cdp1869.col)
-	{
-	case 0:
+	switch (cdp1869.col) {
+	case 0 :
 		r = ccb0;
 		g = pcb;
 		b = ccb1;
 		break;
 
-	case 1:
+	case 1 :
 		r = ccb0;
 		g = ccb1;
 		b = pcb;
 		break;
 
-	case 2:
-	case 3:
+	case 2 :
+	case 3 :
 		r = pcb;
 		g = ccb1;
 		b = ccb0;
@@ -259,46 +234,37 @@ static int cdp1869_get_color(int ccb0, int ccb1, int pcb)
 
 	color = (r << 2) + (b << 1) + g;
 
-	if (cdp1869.cfc)
-	{
+	if (cdp1869.cfc) {
 		return color + ((cdp1869.bkg + 1) * 8);
-	}
-	else
-	{
+	} else {
 		return color;
 	}
 }
 
-static void cdp1869_draw_line(mame_bitmap *bitmap, int x, int y, int data, int color)
+static void cdp1869_draw_line(mame_bitmap* bitmap, int x, int y, int data, int color)
 {
 	int i;
 
 	data <<= 2;
 
-	for (i = 0; i < CDP1869_CHAR_WIDTH; i++)
-	{
-		if (data & 0x80)
-		{
-			((UINT16 *)bitmap->line[y])[x] = Machine->pens[color];
+	for (i = 0; i < CDP1869_CHAR_WIDTH; i++) {
+		if (data & 0x80) {
+			((UINT16*)bitmap->line[y])[x] = Machine->pens[color];
 
-			if (!cdp1869.fresvert)
-			{
-				((UINT16 *)bitmap->line[y + 1])[x] = Machine->pens[color];
+			if (!cdp1869.fresvert) {
+				((UINT16*)bitmap->line[y + 1])[x] = Machine->pens[color];
 			}
 
-			if (!cdp1869.freshorz)
-			{
-				((UINT16 *)bitmap->line[y])[x + 1] = Machine->pens[color];
+			if (!cdp1869.freshorz) {
+				((UINT16*)bitmap->line[y])[x + 1] = Machine->pens[color];
 
-				if (!cdp1869.fresvert)
-				{
-					((UINT16 *)bitmap->line[y + 1])[x + 1] = Machine->pens[color];
+				if (!cdp1869.fresvert) {
+					((UINT16*)bitmap->line[y + 1])[x + 1] = Machine->pens[color];
 				}
 			}
 		}
 
-		if (!cdp1869.freshorz)
-		{
+		if (!cdp1869.freshorz) {
 			x++;
 		}
 
@@ -308,14 +274,13 @@ static void cdp1869_draw_line(mame_bitmap *bitmap, int x, int y, int data, int c
 	}
 }
 
-static void cdp1869_draw_char(mame_bitmap *bitmap, int x, int y, UINT16 pramaddr, const rectangle *screenrect)
+static void cdp1869_draw_char(mame_bitmap* bitmap, int x, int y, UINT16 pramaddr, const rectangle* screenrect)
 {
 	int i;
 	UINT8 code = cdp1869_read_pageram(pramaddr);
 	UINT16 addr = code * 8;
 
-	for (i = 0; i < cdp1869_get_lines(); i++)
-	{
+	for (i = 0; i < cdp1869_get_lines(); i++) {
 		UINT8 data = cdp1869.cram[addr];
 
 		UINT8 colorbits = cdp1869.color_callback(data, addr, pramaddr);
@@ -331,15 +296,14 @@ static void cdp1869_draw_char(mame_bitmap *bitmap, int x, int y, UINT16 pramaddr
 		addr = code * 8 + ((i + 1) & 7);
 		y++;
 
-		if (!cdp1869.fresvert)
-		{
+		if (!cdp1869.fresvert) {
 			y++;
 		}
 
 	}
 }
 
-VIDEO_START( cdp1869 )
+VIDEO_START(cdp1869)
 {
 	state_save_register_item("cdp1869", 0, cdp1869.ntsc_pal);
 	state_save_register_item("cdp1869", 0, cdp1869.dispoff);
@@ -361,19 +325,17 @@ VIDEO_START( cdp1869 )
 	return 0;
 }
 
-VIDEO_UPDATE( cdp1869 )
+VIDEO_UPDATE(cdp1869)
 {
 	fillbitmap(bitmap, get_black_pen(), cliprect);
 
-	if (!cdp1869.dispoff)
-	{
+	if (!cdp1869.dispoff) {
 		int sx, sy, rows, cols, width, height;
 		UINT16 addr, pmemsize;
 		rectangle screen, outer;
 
-		switch (cdp1869.ntsc_pal)
-		{
-		case CDP1869_NTSC:
+		switch (cdp1869.ntsc_pal) {
+		case CDP1869_NTSC :
 			outer.min_x = CDP1869_HBLANK_END;
 			outer.max_x = CDP1869_HBLANK_START - 1;
 			outer.min_y = CDP1869_SCANLINE_VBLANK_END_NTSC;
@@ -384,8 +346,8 @@ VIDEO_UPDATE( cdp1869 )
 			screen.max_y = CDP1869_SCANLINE_DISPLAY_END_NTSC - 1;
 			break;
 
-		default:
-		case CDP1869_PAL:
+		default :
+		case CDP1869_PAL :
 			outer.min_x = CDP1869_HBLANK_END;
 			outer.max_x = CDP1869_HBLANK_START - 1;
 			outer.min_y = CDP1869_SCANLINE_VBLANK_END_PAL;
@@ -403,13 +365,11 @@ VIDEO_UPDATE( cdp1869 )
 		width = CDP1869_CHAR_WIDTH;
 		height = cdp1869_get_lines();
 
-		if (!cdp1869.freshorz)
-		{
+		if (!cdp1869.freshorz) {
 			width *= 2;
 		}
 
-		if (!cdp1869.fresvert)
-		{
+		if (!cdp1869.fresvert) {
 			height *= 2;
 		}
 
@@ -420,10 +380,8 @@ VIDEO_UPDATE( cdp1869 )
 
 		addr = cdp1869.hma;
 
-		for (sy = 0; sy < rows; sy++)
-		{
-			for (sx = 0; sx < cols; sx++)
-			{
+		for (sy = 0; sy < rows; sy++) {
+			for (sx = 0; sx < cols; sx++) {
 				int x = sx * width;
 				int y = sy * height;
 
@@ -438,11 +396,10 @@ VIDEO_UPDATE( cdp1869 )
 
 }
 
-void cdp1869_configure(const CDP1869_interface *intf)
+void cdp1869_configure(const CDP1869_interface* intf)
 {
-	if (intf->charrom_region != REGION_INVALID)
-	{
-		UINT8 *memory = memory_region(intf->charrom_region);
+	if (intf->charrom_region != REGION_INVALID) {
+		UINT8* memory = memory_region(intf->charrom_region);
 		memcpy(cdp1869.cram, memory, intf->charram_size);
 	}
 
@@ -451,3 +408,4 @@ void cdp1869_configure(const CDP1869_interface *intf)
 	cdp1869.pramsize = intf->pageram_size;
 	cdp1869.color_callback = intf->get_color_bits;
 }
+

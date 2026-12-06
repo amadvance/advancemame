@@ -27,108 +27,98 @@
 #include "es5503.h"
 #include "streams.h"
 
-#define VERBOSE	(1)
+#define VERBOSE (1)
 
-#define GS_28M (28636360)	/* IIGS master clock */
-#define GS_7M  (GS_28M/4)	/* DOC clock (7.159 MHz) */
-#define GS_O8  (GS_7M/8)	/* final value to determine the DOC's fundamental sample rate (see page 47-10 of the Apple IIgs Toolbox Reference, Volume 3) */
+#define GS_28M (28636360) /* IIGS master clock */
+#define GS_7M (GS_28M / 4) /* DOC clock (7.159 MHz) */
+#define GS_O8 (GS_7M / 8) /* final value to determine the DOC's fundamental sample rate (see page 47-10 of the Apple IIgs Toolbox Reference, Volume 3) */
 
-typedef struct
-{
+typedef struct {
 	UINT16 freq;
 	UINT16 wtsize;
-	UINT8  control;
-	INT8  vol;
-	UINT8  data;
+	UINT8 control;
+	INT8 vol;
+	UINT8 data;
 	UINT32 wavetblpointer;
-	UINT8  wavetblsize;
-	UINT8  resolution;
+	UINT8 wavetblsize;
+	UINT8 resolution;
 
 	UINT32 accumulator;
-	UINT8  irqpend;
+	UINT8 irqpend;
 } ES5503Osc;
 
-typedef struct
-{
+typedef struct {
 	ES5503Osc oscillators[32];
 
-	UINT8 docram[(128*1024) + 16];	/* total size available to a DOC plus 16 bytes for "stop" zeros */
+	UINT8 docram[(128 * 1024) + 16]; /* total size available to a DOC plus 16 bytes for "stop" zeros */
 
 	int index;
-	sound_stream * stream;
+	sound_stream* stream;
 
-	void (*irq_callback)(int);	/* IRQ callback */
+	void (*irq_callback)(int); /* IRQ callback */
 
-	read8_handler adc_read;		/* callback for the 5503's built-in analog to digital converter */
+	read8_handler adc_read; /* callback for the 5503's built-in analog to digital converter */
 
-	UINT8 irqpending;		/* irq pending register */
-	UINT8 lastirqosc;		/* last oscillator that caused an IRQ */
-	INT8  oscsenabled;		/* # of oscillators enabled */
+	UINT8 irqpending; /* irq pending register */
+	UINT8 lastirqosc; /* last oscillator that caused an IRQ */
+	INT8 oscsenabled; /* # of oscillators enabled */
 } ES5503Chip;
 
 static UINT16 wavesizes[8] = { 256, 512, 1024, 2048, 4096, 8192, 16384, 32768 };
 static UINT32 wavemasks[8] = { 0x1ff00, 0x1fe00, 0x1fc00, 0x1f800, 0x1f000, 0x1e000, 0x1c000, 0x18000 };
-static UINT32 accmasks[8]  = { 0xff, 0x1ff, 0x3ff, 0x7ff, 0xfff, 0x1fff, 0x3fff, 0x7fff };
-static int    resshifts[8] = { 9, 10, 11, 12, 13, 14, 15, 16 };
+static UINT32 accmasks[8] = { 0xff, 0x1ff, 0x3ff, 0x7ff, 0xfff, 0x1fff, 0x3fff, 0x7fff };
+static int resshifts[8] = { 9, 10, 11, 12, 13, 14, 15, 16 };
 
 /**
  * Handle halting an oscillator chip = chip # onum = oscillator # type = 1 for
  * 0 found in sample data, 0 for hit end of table size
  */
-static void halt_osc(ES5503Chip *chip, int onum, int type)
+static void halt_osc(ES5503Chip* chip, int onum, int type)
 {
-	ES5503Osc *pOsc = &chip->oscillators[onum];
-	ES5503Osc *pPartner = &chip->oscillators[onum^1];
-	int mode = (pOsc->control>>1) & 3;
-
+	ES5503Osc* pOsc = &chip->oscillators[onum];
+	ES5503Osc* pPartner = &chip->oscillators[onum ^ 1];
+	int mode = (pOsc->control >> 1) & 3;
 
 	/* if 0 found in sample data or mode is not free-run, halt this oscillator */
-	if ((type) || (mode > 0))
-	{
+	if ((type) || (mode > 0)) {
 		pOsc->control |= 1;
 	}
 
 	/* if swap mode, start the partner */
-	if (mode == 3)
-	{
-		pPartner->control &= ~1;	/* clear the halt bit */
-		pPartner->accumulator = 0;	/* make sure it's at the beginning */
+	if (mode == 3) {
+		pPartner->control &= ~1; /* clear the halt bit */
+		pPartner->accumulator = 0; /* make sure it's at the beginning */
 	}
 
 	/* IRQ enabled for this voice? */
-	if (pOsc->control & 0x08)
-	{
+	if (pOsc->control & 0x08) {
 		pOsc->irqpend = 1;
 
-		if (chip->irq_callback)
-		{
+		if (chip->irq_callback) {
 			chip->irq_callback(1);
 		}
 	}
 }
 
-static void es5503_pcm_update(void *param, stream_sample_t **inputs, stream_sample_t **outputs, int length)
+static void es5503_pcm_update(void* param, stream_sample_t** inputs, stream_sample_t** outputs, int length)
 {
-	INT32 mix[48000*2];
-	INT32 *mixp;
+	INT32 mix[48000 * 2];
+	INT32* mixp;
 	int osc, snum, i;
 	UINT32 ramptr;
-	ES5503Chip *chip = param;
-
+	ES5503Chip* chip = param;
 
 	memset(mix, 0, sizeof(mix));
 
-	for (osc = 0; osc < (chip->oscsenabled+1); osc++)
-	{
-		ES5503Osc *pOsc = &chip->oscillators[osc];
+	for (osc = 0; osc < (chip->oscsenabled + 1); osc++) {
+		ES5503Osc* pOsc = &chip->oscillators[osc];
 
 		mixp = &mix[0];
 
-		if (!(pOsc->control & 1))
-		{
+		if (!(pOsc->control & 1)) {
 			UINT32 wtptr = pOsc->wavetblpointer & wavemasks[pOsc->wavetblsize];
 			UINT32 acc = pOsc->accumulator;
-			UINT16 wtsize = pOsc->wtsize-1;
+			UINT16 wtsize = pOsc->wtsize - 1;
 			UINT8 ctrl = pOsc->control;
 			UINT16 freq = pOsc->freq;
 			INT8 vol = pOsc->vol;
@@ -136,45 +126,33 @@ static void es5503_pcm_update(void *param, stream_sample_t **inputs, stream_samp
 			int resshift = resshifts[pOsc->resolution] - pOsc->wavetblsize;
 			UINT32 resmask = accmasks[pOsc->resolution];
 
-
-
-			for (snum = 0; snum < length; snum++)
-			{
+			for (snum = 0; snum < length; snum++) {
 				ramptr = (acc >> resshift) & resmask;
 
 				acc += freq;
 
-
 				data = chip->docram[ramptr + wtptr] ^ 0x80;
 
-				if (pOsc->control & 0x10)
-				{
+				if (pOsc->control & 0x10) {
 					*mixp++ += (data * vol);
 					mixp++;
-				}
-				else
-				{
+				} else {
 					mixp++;
 					*mixp++ += (data * vol);
 				}
 
-				if (chip->docram[ramptr + wtptr] == 0x00)
-				{
+				if (chip->docram[ramptr + wtptr] == 0x00) {
 					halt_osc(chip, osc, 1);
 					acc = 0;
-				}
-				else
-				{
-					if (ramptr >= wtsize)
-					{
+				} else {
+					if (ramptr >= wtsize) {
 						halt_osc(chip, osc, 0);
 						acc = 0;
 					}
 				}
 
 				/* if oscillator halted, we've got no more samples to generate */
-				if (pOsc->control & 1)
-				{
+				if (pOsc->control & 1) {
 					ctrl |= 1;
 					break;
 				}
@@ -187,19 +165,17 @@ static void es5503_pcm_update(void *param, stream_sample_t **inputs, stream_samp
 	}
 
 	mixp = &mix[0];
-	for (i = 0; i < length; i++)
-	{
-		outputs[0][i] = (*mixp++)>>1;
-		outputs[1][i] = (*mixp++)>>1;
+	for (i = 0; i < length; i++) {
+		outputs[0][i] = (*mixp++) >> 1;
+		outputs[1][i] = (*mixp++) >> 1;
 	}
 }
 
-
-static void *es5503_start(int sndindex, int clock, const void *config)
+static void* es5503_start(int sndindex, int clock, const void* config)
 {
-	const struct ES5503interface *intf;
+	const struct ES5503interface* intf;
 	int osc;
-	ES5503Chip *chip;
+	ES5503Chip* chip;
 
 	chip = auto_malloc(sizeof(*chip));
 	memset(chip, 0, sizeof(*chip));
@@ -212,8 +188,7 @@ static void *es5503_start(int sndindex, int clock, const void *config)
 
 	chip->irqpending = 0x80;
 
-	for (osc = 0; osc < 32; osc++)
-	{
+	for (osc = 0; osc < 32; osc++) {
 		chip->oscillators[osc].data = 0x80;
 		chip->oscillators[osc].irqpend = 0;
 		chip->oscillators[osc].accumulator = 0;
@@ -230,93 +205,82 @@ READ8_HANDLER(ES5503_reg_0_r)
 {
 	UINT8 retval;
 	int i;
-	ES5503Chip *chip = sndti_token(SOUND_ES5503, 0);
+	ES5503Chip* chip = sndti_token(SOUND_ES5503, 0);
 
-	if (offset < 0xe0)
-	{
+	if (offset < 0xe0) {
 		int osc = offset & 0x1f;
 
-		switch(offset & 0xe0)
-		{
-			case 0:		/* freq lo */
-				return (chip->oscillators[osc].freq & 0xff);
-				break;
+		switch (offset & 0xe0) {
+		case 0 : /* freq lo */
+			return chip->oscillators[osc].freq & 0xff;
+			break;
 
-			case 0x20:     	/* freq hi */
-				return (chip->oscillators[osc].freq >> 8);
-				break;
+		case 0x20 : /* freq hi */
+			return chip->oscillators[osc].freq >> 8;
+			break;
 
-			case 0x40:	/* volume */
-				return chip->oscillators[osc].vol;
-				break;
+		case 0x40 : /* volume */
+			return chip->oscillators[osc].vol;
+			break;
 
-			case 0x60:	/* data */
-				return chip->oscillators[osc].data;
-				break;
+		case 0x60 : /* data */
+			return chip->oscillators[osc].data;
+			break;
 
-			case 0x80:	/* wavetable pointer */
-				return (chip->oscillators[osc].wavetblpointer>>8) & 0xff;
-				break;
+		case 0x80 : /* wavetable pointer */
+			return (chip->oscillators[osc].wavetblpointer >> 8) & 0xff;
+			break;
 
-			case 0xa0:	/* oscillator control */
-				return chip->oscillators[osc].control;
-				break;
+		case 0xa0 : /* oscillator control */
+			return chip->oscillators[osc].control;
+			break;
 
-			case 0xc0:	/* bank select / wavetable size / resolution */
-				retval = 0;
-				if (chip->oscillators[osc].wavetblpointer & 0x10000)
-				{
-					retval |= 0x40;
-				}
+		case 0xc0 : /* bank select / wavetable size / resolution */
+			retval = 0;
+			if (chip->oscillators[osc].wavetblpointer & 0x10000) {
+				retval |= 0x40;
+			}
 
-				retval |= (chip->oscillators[osc].wavetblsize<<3);
-				retval |= chip->oscillators[osc].resolution;
-				return retval;
-				break;
+			retval |= (chip->oscillators[osc].wavetblsize << 3);
+			retval |= chip->oscillators[osc].resolution;
+			return retval;
+			break;
 		}
-	}
-	else	 /* global registers */
-	{
-		switch (offset)
-		{
-			case 0xe0:	/* interrupt status */
-				retval = 0x80 | chip->lastirqosc;
+	} else { /* global registers */
+		switch (offset) {
+		case 0xe0 : /* interrupt status */
+			retval = 0x80 | chip->lastirqosc;
 
-				/* scan all oscillators */
-				for (i = 0; i < chip->oscsenabled+1; i++)
-				{
-					if (chip->oscillators[i].irqpend)
-					{
-						/* signal this oscillator has an interrupt */
-						retval = i<<1;
-						chip->lastirqosc = retval;
-						retval |= 1;
+			/* scan all oscillators */
+			for (i = 0; i < chip->oscsenabled + 1; i++) {
+				if (chip->oscillators[i].irqpend) {
+					/* signal this oscillator has an interrupt */
+					retval = i << 1;
+					chip->lastirqosc = retval;
+					retval |= 1;
 
-						/* and clear its flag */
-						chip->oscillators[i].irqpend = 0;
+					/* and clear its flag */
+					chip->oscillators[i].irqpend = 0;
 
-						if (chip->irq_callback)
-						{
-							chip->irq_callback(0);
-						}
-						break;
+					if (chip->irq_callback) {
+						chip->irq_callback(0);
 					}
+					break;
 				}
+			}
 
+			return retval;
+			break;
 
-				return retval;
-				break;
+		case 0xe1 : /* oscillator enable */
+			return chip->oscsenabled << 1;
+			break;
 
-			case 0xe1:	/* oscillator enable */
-				return chip->oscsenabled<<1;
-				break;
-
-			case 0xe2:	/* A/D converter */
-				if (chip->adc_read)
-				{
-					return chip->adc_read(0);
-				}
-				break;
+		case 0xe2 : /* A/D converter */
+			if (chip->adc_read) {
+				return chip->adc_read(0);
+			}
+			break;
 		}
 	}
 
@@ -325,118 +289,106 @@ READ8_HANDLER(ES5503_reg_0_r)
 
 WRITE8_HANDLER(ES5503_reg_0_w)
 {
-	ES5503Chip *chip = sndti_token(SOUND_ES5503, 0);
+	ES5503Chip* chip = sndti_token(SOUND_ES5503, 0);
 
-	if (offset < 0xe0)
-	{
+	if (offset < 0xe0) {
 		int osc = offset & 0x1f;
 
-		switch(offset & 0xe0)
-		{
-			case 0:		/* freq lo */
-				chip->oscillators[osc].freq &= 0xff00;
-				chip->oscillators[osc].freq |= data;
-				break;
+		switch (offset & 0xe0) {
+		case 0 : /* freq lo */
+			chip->oscillators[osc].freq &= 0xff00;
+			chip->oscillators[osc].freq |= data;
+			break;
 
-			case 0x20:     	/* freq hi */
-				chip->oscillators[osc].freq &= 0x00ff;
-				chip->oscillators[osc].freq |= (data<<8);
-				break;
+		case 0x20 : /* freq hi */
+			chip->oscillators[osc].freq &= 0x00ff;
+			chip->oscillators[osc].freq |= (data << 8);
+			break;
 
-			case 0x40:	/* volume */
-				chip->oscillators[osc].vol = data;
-				break;
+		case 0x40 : /* volume */
+			chip->oscillators[osc].vol = data;
+			break;
 
-			case 0x60:	/* data - ignore writes */
-				break;
+		case 0x60 : /* data - ignore writes */
+			break;
 
-			case 0x80:	/* wavetable pointer */
-				chip->oscillators[osc].wavetblpointer = (data<<8);
-				break;
+		case 0x80 : /* wavetable pointer */
+			chip->oscillators[osc].wavetblpointer = (data << 8);
+			break;
 
-			case 0xa0:	/* oscillator control */
-				/* if a fresh key-on, reset the accumulator */
-				if ((chip->oscillators[osc].control & 1) && (!(data&1)))
-				{
-					chip->oscillators[osc].accumulator = 0;
-				}
-				chip->oscillators[osc].control = data;
-				break;
+		case 0xa0 : /* oscillator control */
+			/* if a fresh key-on, reset the accumulator */
+			if ((chip->oscillators[osc].control & 1) && (!(data & 1))) {
+				chip->oscillators[osc].accumulator = 0;
+			}
+			chip->oscillators[osc].control = data;
+			break;
 
-			case 0xc0:	/* bank select / wavetable size / resolution */
-				if (data & 0x40)	/* bank select - not used on the Apple IIgs */
-				{
-					chip->oscillators[osc].wavetblpointer |= 0x10000;
-				}
-				else
-				{
-					chip->oscillators[osc].wavetblpointer &= 0xffff;
-				}
+		case 0xc0 : /* bank select / wavetable size / resolution */
+			if (data & 0x40) { /* bank select - not used on the Apple IIgs */
+				chip->oscillators[osc].wavetblpointer |= 0x10000;
+			} else {
+				chip->oscillators[osc].wavetblpointer &= 0xffff;
+			}
 
-				chip->oscillators[osc].wavetblsize = ((data>>3) & 7);
-				chip->oscillators[osc].wtsize = wavesizes[chip->oscillators[osc].wavetblsize];
-				chip->oscillators[osc].resolution = (data & 7);
-				break;
+			chip->oscillators[osc].wavetblsize = ((data >> 3) & 7);
+			chip->oscillators[osc].wtsize = wavesizes[chip->oscillators[osc].wavetblsize];
+			chip->oscillators[osc].resolution = (data & 7);
+			break;
 		}
-	}
-	else	 /* global registers */
-	{
-		switch (offset)
-		{
-			case 0xe0:	/* interrupt status */
-				break;
+	} else { /* global registers */
+		switch (offset) {
+		case 0xe0 : /* interrupt status */
+			break;
 
-			case 0xe1:	/* oscillator enable */
-				chip->oscsenabled = (data>>1);
-				break;
+		case 0xe1 : /* oscillator enable */
+			chip->oscsenabled = (data >> 1);
+			break;
 
-			case 0xe2:	/* A/D converter */
-				break;
+		case 0xe2 : /* A/D converter */
+			break;
 		}
 	}
 }
 
 READ8_HANDLER(ES5503_ram_0_r)
 {
-	ES5503Chip *chip = sndti_token(SOUND_ES5503, 0);
+	ES5503Chip* chip = sndti_token(SOUND_ES5503, 0);
 
 	return chip->docram[offset];
 }
 
 WRITE8_HANDLER(ES5503_ram_0_w)
 {
-	ES5503Chip *chip = sndti_token(SOUND_ES5503, 0);
+	ES5503Chip* chip = sndti_token(SOUND_ES5503, 0);
 
 	chip->docram[offset] = data;
 }
 
-static void es5503_set_info(void *token, UINT32 state, sndinfo *info)
+static void es5503_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void es5503_get_info(void *token, UINT32 state, sndinfo *info)
+void es5503_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = es5503_set_info;		break;
-		case SNDINFO_PTR_START:							info->start = es5503_start;				break;
-		case SNDINFO_PTR_STOP:							/* Nothing */							break;
-		case SNDINFO_PTR_RESET:							/* Nothing */							break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = es5503_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = es5503_start; break;
+	case SNDINFO_PTR_STOP : /* Nothing */ break;
+	case SNDINFO_PTR_RESET : /* Nothing */ break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "ES5503";						break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "Ensoniq ES550x";					break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "0.1";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2005 R. Belmont"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "ES5503"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "Ensoniq ES550x"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "0.1"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2005 R. Belmont"; break;
 	}
 }
 

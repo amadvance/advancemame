@@ -10,15 +10,15 @@ static void save_interrupt_context(void);
 static void restore_interrupt_context(void);
 static void check_interrupts(void);
 
-#define INTERRUPT_INT1		0
-#define INTERRUPT_INT2		1
-#define INTERRUPT_INT3		2
-#define INTERRUPT_TINT		3
-#define INTERRUPT_RINT		4
-#define INTERRUPT_XINT		5
-#define INTERRUPT_TRNT		6
-#define INTERRUPT_TXNT		7
-#define INTERRUPT_INT4		8
+#define INTERRUPT_INT1 0
+#define INTERRUPT_INT2 1
+#define INTERRUPT_INT3 2
+#define INTERRUPT_TINT 3
+#define INTERRUPT_RINT 4
+#define INTERRUPT_XINT 5
+#define INTERRUPT_TRNT 6
+#define INTERRUPT_TXNT 7
+#define INTERRUPT_INT4 8
 
 enum {
 	TMS32051_PC = 1,
@@ -47,8 +47,7 @@ enum {
 	TMS32051_AR7,
 };
 
-typedef struct
-{
+typedef struct {
 	UINT16 iptr;
 	UINT16 avis;
 	UINT16 ovly;
@@ -59,8 +58,7 @@ typedef struct
 	UINT16 braf;
 } PMST;
 
-typedef struct
-{
+typedef struct {
 	UINT16 dp;
 	UINT16 intm;
 	UINT16 ovm;
@@ -68,8 +66,7 @@ typedef struct
 	UINT16 arp;
 } ST0;
 
-typedef struct
-{
+typedef struct {
 	UINT16 arb;
 	UINT16 cnf;
 	UINT16 tc;
@@ -118,16 +115,14 @@ typedef struct {
 	UINT16 cbsr2;
 	UINT16 cber2;
 
-	struct
-	{
+	struct {
 		int tddr;
 		int psc;
 		UINT16 tim;
 		UINT16 prd;
 	} timer;
 
-	struct
-	{
+	struct {
 		INT32 acc;
 		INT32 accb;
 		UINT16 arcr;
@@ -147,9 +142,9 @@ typedef struct {
 static TMS_REGS tms;
 static int tms_icount;
 
-#define CYCLES(x)		(tms_icount -= x)
+#define CYCLES(x) (tms_icount -= x)
 
-#define ROPCODE()		cpu_readop16((tms.pc++) << 1)
+#define ROPCODE() cpu_readop16((tms.pc++) << 1)
 
 INLINE void CHANGE_PC(UINT16 new_pc)
 {
@@ -195,14 +190,13 @@ static void delay_slot(UINT16 startpc)
 	tms.op = ROPCODE();
 	tms32051_opcode_table[tms.op >> 8]();
 
-	while (tms.pc - startpc < 2)
-	{
+	while (tms.pc - startpc < 2) {
 		tms.op = ROPCODE();
 		tms32051_opcode_table[tms.op >> 8]();
 	}
 }
 
-static void tms_init(int index, int clock, const void *_config, int (*irqcallback)(int))
+static void tms_init(int index, int clock, const void* _config, int (*irqcallback)(int))
 {
 
 }
@@ -218,46 +212,42 @@ static void tms_reset(void)
 
 	CHANGE_PC(dst);
 
-	for (i=0; i < length; i++)
-	{
+	for (i = 0; i < length; i++) {
 		UINT16 data = DM_READ16(src++);
 		PM_WRITE16(dst++, data);
 	}
 
-	tms.st0.intm	= 1;
-	tms.st0.ov		= 0;
-	tms.st1.c		= 1;
-	tms.st1.cnf		= 0;
-	tms.st1.hm		= 1;
-	tms.st1.pm		= 0;
-	tms.st1.sxm		= 1;
-	tms.st1.xf		= 1;
-	tms.pmst.avis	= 0;
-	tms.pmst.braf	= 0;
-	tms.pmst.iptr	= 0;
-	tms.pmst.ndx	= 0;
-	tms.pmst.ovly	= 0;
-	tms.pmst.ram	= 0;
-	tms.pmst.trm	= 0;
-	tms.ifr			= 0;
-	tms.cbcr		= 0;
-	tms.rptc		= -1;
+	tms.st0.intm = 1;
+	tms.st0.ov = 0;
+	tms.st1.c = 1;
+	tms.st1.cnf = 0;
+	tms.st1.hm = 1;
+	tms.st1.pm = 0;
+	tms.st1.sxm = 1;
+	tms.st1.xf = 1;
+	tms.pmst.avis = 0;
+	tms.pmst.braf = 0;
+	tms.pmst.iptr = 0;
+	tms.pmst.ndx = 0;
+	tms.pmst.ovly = 0;
+	tms.pmst.ram = 0;
+	tms.pmst.trm = 0;
+	tms.ifr = 0;
+	tms.cbcr = 0;
+	tms.rptc = -1;
 }
 
 static void check_interrupts(void)
 {
 	int i;
 
-	if (tms.st0.intm == 0 && tms.ifr != 0)
-	{
-		for (i=0; i < 16; i++)
-		{
-			if (tms.ifr & (1 << i))
-			{
+	if (tms.st0.intm == 0 && tms.ifr != 0) {
+		for (i = 0; i < 16; i++) {
+			if (tms.ifr & (1 << i)) {
 				tms.st0.intm = 1;
 				PUSH_STACK(tms.pc);
 
-				tms.pc = (tms.pmst.iptr << 11) | ((i+1) << 1);
+				tms.pc = (tms.pmst.iptr << 11) | ((i + 1) << 1);
 				tms.ifr &= ~(1 << i);
 
 				save_interrupt_context();
@@ -269,14 +259,14 @@ static void check_interrupts(void)
 
 static void save_interrupt_context(void)
 {
-	tms.shadow.acc		= tms.acc;
-	tms.shadow.accb		= tms.accb;
-	tms.shadow.arcr		= tms.arcr;
-	tms.shadow.indx		= tms.indx;
-	tms.shadow.preg		= tms.preg;
-	tms.shadow.treg0	= tms.treg0;
-	tms.shadow.treg1	= tms.treg1;
-	tms.shadow.treg2	= tms.treg2;
+	tms.shadow.acc = tms.acc;
+	tms.shadow.accb = tms.accb;
+	tms.shadow.arcr = tms.arcr;
+	tms.shadow.indx = tms.indx;
+	tms.shadow.preg = tms.preg;
+	tms.shadow.treg0 = tms.treg0;
+	tms.shadow.treg1 = tms.treg1;
+	tms.shadow.treg2 = tms.treg2;
 	memcpy(&tms.shadow.pmst, &tms.pmst, sizeof(PMST));
 	memcpy(&tms.shadow.st0, &tms.st0, sizeof(ST0));
 	memcpy(&tms.shadow.st1, &tms.st1, sizeof(ST1));
@@ -284,14 +274,14 @@ static void save_interrupt_context(void)
 
 static void restore_interrupt_context(void)
 {
-	tms.acc				= tms.shadow.acc;
-	tms.accb			= tms.shadow.accb;
-	tms.arcr			= tms.shadow.arcr;
-	tms.indx			= tms.shadow.indx;
-	tms.preg			= tms.shadow.preg;
-	tms.treg0			= tms.shadow.treg0;
-	tms.treg1			= tms.shadow.treg1;
-	tms.treg2			= tms.shadow.treg2;
+	tms.acc = tms.shadow.acc;
+	tms.accb = tms.shadow.accb;
+	tms.arcr = tms.shadow.arcr;
+	tms.indx = tms.shadow.indx;
+	tms.preg = tms.shadow.preg;
+	tms.treg0 = tms.shadow.treg0;
+	tms.treg1 = tms.shadow.treg1;
+	tms.treg2 = tms.shadow.treg2;
 	memcpy(&tms.pmst, &tms.shadow.pmst, sizeof(PMST));
 	memcpy(&tms.st0, &tms.shadow.st0, sizeof(ST0));
 	memcpy(&tms.st1, &tms.shadow.st1, sizeof(ST1));
@@ -299,8 +289,7 @@ static void restore_interrupt_context(void)
 
 static void tms_interrupt(int irq)
 {
-	if ((tms.imr & (1 << irq)) != 0)
-	{
+	if ((tms.imr & (1 << irq)) != 0) {
 		tms.ifr |= 1 << irq;
 	}
 
@@ -312,18 +301,18 @@ static void tms_exit(void)
 
 }
 
-static void tms_get_context(void *dst)
+static void tms_get_context(void* dst)
 {
 
 	if (dst)
-		*(TMS_REGS *)dst = tms;
+		*(TMS_REGS*)dst = tms;
 }
 
-static void tms_set_context(void *src)
+static void tms_set_context(void* src)
 {
 
 	if (src)
-		tms = *(TMS_REGS *)src;
+		tms = *(TMS_REGS*)src;
 
 	CHANGE_PC(tms.pc);
 }
@@ -332,22 +321,17 @@ static int tms_execute(int num_cycles)
 {
 	tms_icount = num_cycles;
 
-	while(tms_icount > 0)
-	{
+	while (tms_icount > 0) {
 		UINT16 ppc;
 
-		if (tms.pmst.braf)
-		{
-			if (tms.pc == tms.paer)
-			{
-				if (tms.brcr > 0)
-				{
+		if (tms.pmst.braf) {
+			if (tms.pc == tms.paer) {
+				if (tms.brcr > 0) {
 					CHANGE_PC(tms.pasr);
 				}
 
 				tms.brcr--;
-				if (tms.brcr <= 0)
-				{
+				if (tms.brcr <= 0) {
 					tms.pmst.braf = 0;
 				}
 			}
@@ -359,26 +343,20 @@ static int tms_execute(int num_cycles)
 		tms.op = ROPCODE();
 		tms32051_opcode_table[tms.op >> 8]();
 
-		if (tms.rptc > 0)
-		{
-			if (ppc == tms.rpt_end)
-			{
+		if (tms.rptc > 0) {
+			if (ppc == tms.rpt_end) {
 				CHANGE_PC(tms.rpt_start);
 				tms.rptc--;
 			}
-		}
-		else
-		{
+		} else {
 			tms.rptc = 0;
 		}
 
 		tms.timer.psc--;
-		if (tms.timer.psc <= 0)
-		{
+		if (tms.timer.psc <= 0) {
 			tms.timer.psc = tms.timer.tddr;
 			tms.timer.tim--;
-			if (tms.timer.tim <= 0)
-			{
+			if (tms.timer.tim <= 0) {
 
 				tms.timer.tim = tms.timer.prd;
 
@@ -389,150 +367,144 @@ static int tms_execute(int num_cycles)
 	return num_cycles - tms_icount;
 }
 
-static READ16_HANDLER( cpuregs_r )
+static READ16_HANDLER(cpuregs_r)
 {
-	switch (offset)
+	switch (offset) {
+	case 0x04 :      return tms.imr;
+	case 0x06 :      return tms.ifr;
+
+	case 0x07 :
 	{
-		case 0x04:	return tms.imr;
-		case 0x06:	return tms.ifr;
+		UINT16 r = 0;
+		r |= tms.pmst.iptr << 11;
+		r |= tms.pmst.avis << 7;
+		r |= tms.pmst.ovly << 5;
+		r |= tms.pmst.ram << 4;
+		r |= tms.pmst.mpmc << 3;
+		r |= tms.pmst.ndx << 2;
+		r |= tms.pmst.trm << 1;
+		r |= tms.pmst.braf << 0;
+		return r;
+	}
 
-		case 0x07:
-		{
-			UINT16 r = 0;
-			r |= tms.pmst.iptr << 11;
-			r |= tms.pmst.avis << 7;
-			r |= tms.pmst.ovly << 5;
-			r |= tms.pmst.ram << 4;
-			r |= tms.pmst.mpmc << 3;
-			r |= tms.pmst.ndx << 2;
-			r |= tms.pmst.trm << 1;
-			r |= tms.pmst.braf << 0;
-			return r;
-		}
+	case 0x09 :      return tms.brcr;
+	case 0x10 :      return tms.ar[0];
+	case 0x11 :      return tms.ar[1];
+	case 0x12 :      return tms.ar[2];
+	case 0x13 :      return tms.ar[3];
+	case 0x14 :      return tms.ar[4];
+	case 0x15 :      return tms.ar[5];
+	case 0x16 :      return tms.ar[6];
+	case 0x17 :      return tms.ar[7];
+	case 0x1e :      return tms.cbcr;
+	case 0x1f :      return tms.bmar;
+	case 0x24 :      return tms.timer.tim;
+	case 0x25 :      return tms.timer.prd;
 
-		case 0x09:	return tms.brcr;
-		case 0x10:	return tms.ar[0];
-		case 0x11:	return tms.ar[1];
-		case 0x12:	return tms.ar[2];
-		case 0x13:	return tms.ar[3];
-		case 0x14:	return tms.ar[4];
-		case 0x15:	return tms.ar[5];
-		case 0x16:	return tms.ar[6];
-		case 0x17:	return tms.ar[7];
-		case 0x1e:	return tms.cbcr;
-		case 0x1f:	return tms.bmar;
-		case 0x24:	return tms.timer.tim;
-		case 0x25:	return tms.timer.prd;
+	case 0x26 :
+	{
+		UINT16 r = 0;
+		r |= (tms.timer.psc & 0xf) << 6;
+		r |= (tms.timer.tddr & 0xf);
+		return r;
+	}
 
-		case 0x26:
-		{
-			UINT16 r = 0;
-			r |= (tms.timer.psc & 0xf) << 6;
-			r |= (tms.timer.tddr & 0xf);
-			return r;
-		}
-
-		case 0x28:	return 0;
-		default:	fatalerror("32051: cpuregs_r: unimplemented memory-mapped register %02X at %04X\n", offset, tms.pc-1);
+	case 0x28 :      return 0;
+	default :        fatalerror("32051: cpuregs_r: unimplemented memory-mapped register %02X at %04X\n", offset, tms.pc - 1);
 	}
 
 	return 0;
 }
 
-static WRITE16_HANDLER( cpuregs_w )
+static WRITE16_HANDLER(cpuregs_w)
 {
-	switch (offset)
+	switch (offset) {
+	case 0x00 :      break;
+	case 0x04 :      tms.imr = data; break;
+	case 0x06 :
 	{
-		case 0x00:	break;
-		case 0x04:	tms.imr = data; break;
-		case 0x06:
-		{
-			int i;
-			for (i=0; i < 16; i++)
-			{
-				if (data & (1 << i))
-				{
-					tms.ifr &= ~(1 << i);
-				}
+		int i;
+		for (i = 0; i < 16; i++) {
+			if (data & (1 << i)) {
+				tms.ifr &= ~(1 << i);
 			}
-			break;
 		}
+		break;
+	}
 
-		case 0x07:
-		{
-			tms.pmst.iptr = (data >> 11) & 0x1f;
-			tms.pmst.avis = (data & 0x80) ? 1 : 0;
-			tms.pmst.ovly = (data & 0x20) ? 1 : 0;
-			tms.pmst.ram = (data & 0x10) ? 1 : 0;
-			tms.pmst.mpmc = (data & 0x08) ? 1 : 0;
-			tms.pmst.ndx = (data & 0x04) ? 1 : 0;
-			tms.pmst.trm = (data & 0x02) ? 1 : 0;
-			tms.pmst.braf = (data & 0x01) ? 1 : 0;
-			break;
+	case 0x07 :
+	{
+		tms.pmst.iptr = (data >> 11) & 0x1f;
+		tms.pmst.avis = (data & 0x80) ? 1 : 0;
+		tms.pmst.ovly = (data & 0x20) ? 1 : 0;
+		tms.pmst.ram = (data & 0x10) ? 1 : 0;
+		tms.pmst.mpmc = (data & 0x08) ? 1 : 0;
+		tms.pmst.ndx = (data & 0x04) ? 1 : 0;
+		tms.pmst.trm = (data & 0x02) ? 1 : 0;
+		tms.pmst.braf = (data & 0x01) ? 1 : 0;
+		break;
+	}
+
+	case 0x09 :      tms.brcr = data; break;
+	case 0x0e :      tms.treg2 = data; break;
+	case 0x0f :      tms.dbmr = data; break;
+	case 0x10 :      tms.ar[0] = data; break;
+	case 0x11 :      tms.ar[1] = data; break;
+	case 0x12 :      tms.ar[2] = data; break;
+	case 0x13 :      tms.ar[3] = data; break;
+	case 0x14 :      tms.ar[4] = data; break;
+	case 0x15 :      tms.ar[5] = data; break;
+	case 0x16 :      tms.ar[6] = data; break;
+	case 0x17 :      tms.ar[7] = data; break;
+	case 0x18 :      tms.indx = data; break;
+	case 0x19 :      tms.arcr = data; break;
+	case 0x1a :      tms.cbsr1 = data; break;
+	case 0x1b :      tms.cber1 = data; break;
+	case 0x1c :      tms.cbsr2 = data; break;
+	case 0x1d :      tms.cber2 = data; break;
+	case 0x1e :      tms.cbcr = data; break;
+	case 0x1f :      tms.bmar = data; break;
+	case 0x24 :      tms.timer.tim = data; break;
+	case 0x25 :      tms.timer.prd = data; break;
+
+	case 0x26 :
+	{
+		tms.timer.tddr = data & 0xf;
+		tms.timer.psc = (data >> 6) & 0xf;
+
+		if (data & 0x20) {
+			tms.timer.tim = tms.timer.prd;
+			tms.timer.psc = tms.timer.tddr;
 		}
+		break;
+	}
 
-		case 0x09:	tms.brcr = data; break;
-		case 0x0e:	tms.treg2 = data; break;
-		case 0x0f:	tms.dbmr = data; break;
-		case 0x10:	tms.ar[0] = data; break;
-		case 0x11:	tms.ar[1] = data; break;
-		case 0x12:	tms.ar[2] = data; break;
-		case 0x13:	tms.ar[3] = data; break;
-		case 0x14:	tms.ar[4] = data; break;
-		case 0x15:	tms.ar[5] = data; break;
-		case 0x16:	tms.ar[6] = data; break;
-		case 0x17:	tms.ar[7] = data; break;
-		case 0x18:	tms.indx = data; break;
-		case 0x19:	tms.arcr = data; break;
-		case 0x1a:	tms.cbsr1 = data; break;
-		case 0x1b:	tms.cber1 = data; break;
-		case 0x1c:	tms.cbsr2 = data; break;
-		case 0x1d:	tms.cber2 = data; break;
-		case 0x1e:	tms.cbcr = data; break;
-		case 0x1f:	tms.bmar = data; break;
-		case 0x24:	tms.timer.tim = data; break;
-		case 0x25:	tms.timer.prd = data; break;
-
-		case 0x26:
-		{
-			tms.timer.tddr = data & 0xf;
-			tms.timer.psc = (data >> 6) & 0xf;
-
-			if (data & 0x20)
-			{
-				tms.timer.tim = tms.timer.prd;
-				tms.timer.psc = tms.timer.tddr;
-			}
-			break;
-		}
-
-		case 0x28:	break;
-		default:	fatalerror("32051: cpuregs_w: unimplemented memory-mapped register %02X, data %04X at %04X\n", offset, data, tms.pc-1);
+	case 0x28 :      break;
+	default :        fatalerror("32051: cpuregs_w: unimplemented memory-mapped register %02X, data %04X at %04X\n", offset, data, tms.pc - 1);
 	}
 }
 
-static ADDRESS_MAP_START( internal_pgm, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(internal_pgm, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x2000, 0x23ff) AM_RAM
 	AM_RANGE(0xfe00, 0xffff) AM_RAM AM_SHARE(11)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( internal_data, ADDRESS_SPACE_DATA, 16 )
+static ADDRESS_MAP_START(internal_data, ADDRESS_SPACE_DATA, 16)
 	AM_RANGE(0x0000, 0x005f) AM_READWRITE(cpuregs_r, cpuregs_w)
 	AM_RANGE(0x0060, 0x007f) AM_RAM
 	AM_RANGE(0x0100, 0x02ff) AM_RAM AM_SHARE(11)
 	AM_RANGE(0x0300, 0x04ff) AM_RAM
 ADDRESS_MAP_END
 
-static void tms_set_info(UINT32 state, union cpuinfo *info)
+static void tms_set_info(UINT32 state, union cpuinfo* info)
 {
-	switch (state)
-	{
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + TMS32051_PC:		tms.pc = info->i;						break;
+	switch (state) {
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + TMS32051_PC :                tms.pc = info->i; break;
 	}
 }
 
-static offs_t tms_disasm(char *buffer, offs_t pc)
+static offs_t tms_disasm(char* buffer, offs_t pc)
 {
 #ifdef MAME_DEBUG
 	return tms32051_dasm_one(buffer, pc);
@@ -542,157 +514,154 @@ static offs_t tms_disasm(char *buffer, offs_t pc)
 #endif
 }
 
-static void tms_get_info(UINT32 state, union cpuinfo *info)
+static void tms_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch(state)
-	{
+	switch (state) {
 
-		case CPUINFO_INT_CONTEXT_SIZE:					info->i = sizeof(tms);					break;
-		case CPUINFO_INT_INPUT_LINES:					info->i = 6;							break;
-		case CPUINFO_INT_DEFAULT_IRQ_VECTOR:			info->i = 0;							break;
-		case CPUINFO_INT_ENDIANNESS:					info->i = CPU_IS_LE;					break;
-		case CPUINFO_INT_CLOCK_DIVIDER:					info->i = 1;							break;
-		case CPUINFO_INT_MIN_INSTRUCTION_BYTES:			info->i = 2;							break;
-		case CPUINFO_INT_MAX_INSTRUCTION_BYTES:			info->i = 4;							break;
-		case CPUINFO_INT_MIN_CYCLES:					info->i = 1;							break;
-		case CPUINFO_INT_MAX_CYCLES:					info->i = 5;							break;
+	case CPUINFO_INT_CONTEXT_SIZE :                                  info->i = sizeof(tms); break;
+	case CPUINFO_INT_INPUT_LINES :                                   info->i = 6; break;
+	case CPUINFO_INT_DEFAULT_IRQ_VECTOR :                    info->i = 0; break;
+	case CPUINFO_INT_ENDIANNESS :                                    info->i = CPU_IS_LE; break;
+	case CPUINFO_INT_CLOCK_DIVIDER :                                 info->i = 1; break;
+	case CPUINFO_INT_MIN_INSTRUCTION_BYTES :                 info->i = 2; break;
+	case CPUINFO_INT_MAX_INSTRUCTION_BYTES :                 info->i = 4; break;
+	case CPUINFO_INT_MIN_CYCLES :                                    info->i = 1; break;
+	case CPUINFO_INT_MAX_CYCLES :                                    info->i = 5; break;
 
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM:	info->i = 16;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM: info->i = 16;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM: info->i = -1;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA:	info->i = 16;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA: 	info->i = 16;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA: 	info->i = -1;					break;
-		case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO:		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO: 		info->i = 0;					break;
-		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 16; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_PROGRAM : info->i = 16; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_PROGRAM : info->i = -1; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 16; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_DATA :    info->i = 16; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_DATA :    info->i = -1; break;
+	case CPUINFO_INT_DATABUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_WIDTH + ADDRESS_SPACE_IO :              info->i = 0; break;
+	case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO :              info->i = 0; break;
 
-		case CPUINFO_INT_INPUT_STATE:					info->i = CLEAR_LINE;					break;
+	case CPUINFO_INT_INPUT_STATE :                                   info->i = CLEAR_LINE; break;
 
-		case CPUINFO_INT_PREVIOUSPC:										break;
+	case CPUINFO_INT_PREVIOUSPC :                                                                            break;
 
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + TMS32051_PC:		info->i = tms.pc;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_ACC:		info->i = tms.acc;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_ACCB:		info->i = tms.accb;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_PREG:		info->i = tms.preg;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_TREG0:		info->i = tms.treg0;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_TREG1:		info->i = tms.treg1;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_TREG2:		info->i = tms.treg2;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_BMAR:		info->i = tms.bmar;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_RPTC:		info->i = tms.rptc;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_BRCR:		info->i = tms.brcr;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_INDX:		info->i = tms.indx;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_DBMR:		info->i = tms.dbmr;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_ARCR:		info->i = tms.arcr;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_DP:		info->i = tms.st0.dp;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_ARP:		info->i = tms.st0.arp;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_ARB:		info->i = tms.st1.arb;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR0:		info->i = tms.ar[0];					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR1:		info->i = tms.ar[1];					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR2:		info->i = tms.ar[2];					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR3:		info->i = tms.ar[3];					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR4:		info->i = tms.ar[4];					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR5:		info->i = tms.ar[5];					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR6:		info->i = tms.ar[6];					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR7:		info->i = tms.ar[7];					break;
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + TMS32051_PC :                info->i = tms.pc; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ACC :               info->i = tms.acc; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ACCB :              info->i = tms.accb; break;
+	case CPUINFO_INT_REGISTER + TMS32051_PREG :              info->i = tms.preg; break;
+	case CPUINFO_INT_REGISTER + TMS32051_TREG0 :             info->i = tms.treg0; break;
+	case CPUINFO_INT_REGISTER + TMS32051_TREG1 :             info->i = tms.treg1; break;
+	case CPUINFO_INT_REGISTER + TMS32051_TREG2 :             info->i = tms.treg2; break;
+	case CPUINFO_INT_REGISTER + TMS32051_BMAR :              info->i = tms.bmar; break;
+	case CPUINFO_INT_REGISTER + TMS32051_RPTC :              info->i = tms.rptc; break;
+	case CPUINFO_INT_REGISTER + TMS32051_BRCR :              info->i = tms.brcr; break;
+	case CPUINFO_INT_REGISTER + TMS32051_INDX :              info->i = tms.indx; break;
+	case CPUINFO_INT_REGISTER + TMS32051_DBMR :              info->i = tms.dbmr; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ARCR :              info->i = tms.arcr; break;
+	case CPUINFO_INT_REGISTER + TMS32051_DP :                info->i = tms.st0.dp; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ARP :               info->i = tms.st0.arp; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ARB :               info->i = tms.st1.arb; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR0 :               info->i = tms.ar[0]; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR1 :               info->i = tms.ar[1]; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR2 :               info->i = tms.ar[2]; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR3 :               info->i = tms.ar[3]; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR4 :               info->i = tms.ar[4]; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR5 :               info->i = tms.ar[5]; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR6 :               info->i = tms.ar[6]; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR7 :               info->i = tms.ar[7]; break;
 
-		case CPUINFO_PTR_GET_CONTEXT:					info->getcontext = tms_get_context;		break;
-		case CPUINFO_PTR_SET_CONTEXT:					info->setcontext = tms_set_context;		break;
-		case CPUINFO_PTR_INIT:							info->init = tms_init;					break;
-		case CPUINFO_PTR_RESET:							info->reset = tms_reset;				break;
-		case CPUINFO_PTR_EXIT:							info->exit = tms_exit;					break;
-		case CPUINFO_PTR_EXECUTE:						info->execute = tms_execute;			break;
-		case CPUINFO_PTR_BURN:							info->burn = NULL;						break;
+	case CPUINFO_PTR_GET_CONTEXT :                                   info->getcontext = tms_get_context; break;
+	case CPUINFO_PTR_SET_CONTEXT :                                   info->setcontext = tms_set_context; break;
+	case CPUINFO_PTR_INIT :                                                  info->init = tms_init; break;
+	case CPUINFO_PTR_RESET :                                                 info->reset = tms_reset; break;
+	case CPUINFO_PTR_EXIT :                                                  info->exit = tms_exit; break;
+	case CPUINFO_PTR_EXECUTE :                                               info->execute = tms_execute; break;
+	case CPUINFO_PTR_BURN :                                                  info->burn = NULL; break;
 #ifdef MAME_DEBUG
-		case CPUINFO_PTR_DISASSEMBLE:					info->disassemble = tms_disasm;		break;
+	case CPUINFO_PTR_DISASSEMBLE :                                   info->disassemble = tms_disasm; break;
 #endif
-		case CPUINFO_PTR_INSTRUCTION_COUNTER:			info->icount = &tms_icount;				break;
-		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM: info->internal_map = construct_map_internal_pgm; break;
-		case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA: info->internal_map = construct_map_internal_data; break;
+	case CPUINFO_PTR_INSTRUCTION_COUNTER :                   info->icount = &tms_icount; break;
+	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_PROGRAM : info->internal_map = construct_map_internal_pgm; break;
+	case CPUINFO_PTR_INTERNAL_MEMORY_MAP + ADDRESS_SPACE_DATA : info->internal_map = construct_map_internal_data; break;
 
-		case CPUINFO_STR_CORE_FAMILY:					strcpy(info->s = cpuintrf_temp_str(), "TMS3205x");			break;
-		case CPUINFO_STR_CORE_VERSION:					strcpy(info->s = cpuintrf_temp_str(), "1.0");					break;
-		case CPUINFO_STR_CORE_FILE:						strcpy(info->s = cpuintrf_temp_str(), __FILE__);				break;
-		case CPUINFO_STR_CORE_CREDITS:					strcpy(info->s = cpuintrf_temp_str(), "Copyright (C) 2005-2006 Ville Linde"); break;
+	case CPUINFO_STR_CORE_FAMILY :                                   strcpy(info->s = cpuintrf_temp_str(), "TMS3205x"); break;
+	case CPUINFO_STR_CORE_VERSION :                                  strcpy(info->s = cpuintrf_temp_str(), "1.0"); break;
+	case CPUINFO_STR_CORE_FILE :                                             strcpy(info->s = cpuintrf_temp_str(), __FILE__); break;
+	case CPUINFO_STR_CORE_CREDITS :                                  strcpy(info->s = cpuintrf_temp_str(), "Copyright (C) 2005-2006 Ville Linde"); break;
 
-		case CPUINFO_STR_FLAGS:							strcpy(info->s = cpuintrf_temp_str(), " ");					break;
+	case CPUINFO_STR_FLAGS :                                                 strcpy(info->s = cpuintrf_temp_str(), " "); break;
 
-		case CPUINFO_STR_REGISTER + TMS32051_PC:		sprintf(info->s = cpuintrf_temp_str(), "PC: %04X", tms.pc); break;
-		case CPUINFO_STR_REGISTER + TMS32051_ACC:		sprintf(info->s = cpuintrf_temp_str(), "ACC: %08X", tms.acc); break;
-		case CPUINFO_STR_REGISTER + TMS32051_ACCB:		sprintf(info->s = cpuintrf_temp_str(), "ACCB: %08X", tms.accb); break;
-		case CPUINFO_STR_REGISTER + TMS32051_PREG:		sprintf(info->s = cpuintrf_temp_str(), "PREG: %08X", tms.preg); break;
-		case CPUINFO_STR_REGISTER + TMS32051_TREG0:		sprintf(info->s = cpuintrf_temp_str(), "TREG0: %04X", tms.treg0); break;
-		case CPUINFO_STR_REGISTER + TMS32051_TREG1:		sprintf(info->s = cpuintrf_temp_str(), "TREG1: %04X", tms.treg1); break;
-		case CPUINFO_STR_REGISTER + TMS32051_TREG2:		sprintf(info->s = cpuintrf_temp_str(), "TREG2: %04X", tms.treg2); break;
-		case CPUINFO_STR_REGISTER + TMS32051_BMAR:		sprintf(info->s = cpuintrf_temp_str(), "BMAR: %08X", tms.bmar); break;
-		case CPUINFO_STR_REGISTER + TMS32051_RPTC:		sprintf(info->s = cpuintrf_temp_str(), "RPTC: %08X", tms.rptc); break;
-		case CPUINFO_STR_REGISTER + TMS32051_BRCR:		sprintf(info->s = cpuintrf_temp_str(), "BRCR: %08X", tms.brcr); break;
-		case CPUINFO_STR_REGISTER + TMS32051_INDX:		sprintf(info->s = cpuintrf_temp_str(), "INDX: %04X", tms.indx); break;
-		case CPUINFO_STR_REGISTER + TMS32051_DBMR:		sprintf(info->s = cpuintrf_temp_str(), "DBMR: %04X", tms.dbmr); break;
-		case CPUINFO_STR_REGISTER + TMS32051_ARCR:		sprintf(info->s = cpuintrf_temp_str(), "ARCR: %04X", tms.arcr); break;
-		case CPUINFO_STR_REGISTER + TMS32051_DP:		sprintf(info->s = cpuintrf_temp_str(), "DP: %04X", tms.st0.dp); break;
-		case CPUINFO_STR_REGISTER + TMS32051_ARP:		sprintf(info->s = cpuintrf_temp_str(), "ARP: %04X", tms.st0.arp); break;
-		case CPUINFO_STR_REGISTER + TMS32051_ARB:		sprintf(info->s = cpuintrf_temp_str(), "ARB: %04X", tms.st1.arb); break;
-		case CPUINFO_STR_REGISTER + TMS32051_AR0:		sprintf(info->s = cpuintrf_temp_str(), "AR0: %04X", tms.ar[0]); break;
-		case CPUINFO_STR_REGISTER + TMS32051_AR1:		sprintf(info->s = cpuintrf_temp_str(), "AR1: %04X", tms.ar[1]); break;
-		case CPUINFO_STR_REGISTER + TMS32051_AR2:		sprintf(info->s = cpuintrf_temp_str(), "AR2: %04X", tms.ar[2]); break;
-		case CPUINFO_STR_REGISTER + TMS32051_AR3:		sprintf(info->s = cpuintrf_temp_str(), "AR3: %04X", tms.ar[3]); break;
-		case CPUINFO_STR_REGISTER + TMS32051_AR4:		sprintf(info->s = cpuintrf_temp_str(), "AR4: %04X", tms.ar[4]); break;
-		case CPUINFO_STR_REGISTER + TMS32051_AR5:		sprintf(info->s = cpuintrf_temp_str(), "AR5: %04X", tms.ar[5]); break;
-		case CPUINFO_STR_REGISTER + TMS32051_AR6:		sprintf(info->s = cpuintrf_temp_str(), "AR6: %04X", tms.ar[6]); break;
-		case CPUINFO_STR_REGISTER + TMS32051_AR7:		sprintf(info->s = cpuintrf_temp_str(), "AR7: %04X", tms.ar[7]); break;
+	case CPUINFO_STR_REGISTER + TMS32051_PC :                sprintf(info->s = cpuintrf_temp_str(), "PC: %04X", tms.pc); break;
+	case CPUINFO_STR_REGISTER + TMS32051_ACC :               sprintf(info->s = cpuintrf_temp_str(), "ACC: %08X", tms.acc); break;
+	case CPUINFO_STR_REGISTER + TMS32051_ACCB :              sprintf(info->s = cpuintrf_temp_str(), "ACCB: %08X", tms.accb); break;
+	case CPUINFO_STR_REGISTER + TMS32051_PREG :              sprintf(info->s = cpuintrf_temp_str(), "PREG: %08X", tms.preg); break;
+	case CPUINFO_STR_REGISTER + TMS32051_TREG0 :             sprintf(info->s = cpuintrf_temp_str(), "TREG0: %04X", tms.treg0); break;
+	case CPUINFO_STR_REGISTER + TMS32051_TREG1 :             sprintf(info->s = cpuintrf_temp_str(), "TREG1: %04X", tms.treg1); break;
+	case CPUINFO_STR_REGISTER + TMS32051_TREG2 :             sprintf(info->s = cpuintrf_temp_str(), "TREG2: %04X", tms.treg2); break;
+	case CPUINFO_STR_REGISTER + TMS32051_BMAR :              sprintf(info->s = cpuintrf_temp_str(), "BMAR: %08X", tms.bmar); break;
+	case CPUINFO_STR_REGISTER + TMS32051_RPTC :              sprintf(info->s = cpuintrf_temp_str(), "RPTC: %08X", tms.rptc); break;
+	case CPUINFO_STR_REGISTER + TMS32051_BRCR :              sprintf(info->s = cpuintrf_temp_str(), "BRCR: %08X", tms.brcr); break;
+	case CPUINFO_STR_REGISTER + TMS32051_INDX :              sprintf(info->s = cpuintrf_temp_str(), "INDX: %04X", tms.indx); break;
+	case CPUINFO_STR_REGISTER + TMS32051_DBMR :              sprintf(info->s = cpuintrf_temp_str(), "DBMR: %04X", tms.dbmr); break;
+	case CPUINFO_STR_REGISTER + TMS32051_ARCR :              sprintf(info->s = cpuintrf_temp_str(), "ARCR: %04X", tms.arcr); break;
+	case CPUINFO_STR_REGISTER + TMS32051_DP :                sprintf(info->s = cpuintrf_temp_str(), "DP: %04X", tms.st0.dp); break;
+	case CPUINFO_STR_REGISTER + TMS32051_ARP :               sprintf(info->s = cpuintrf_temp_str(), "ARP: %04X", tms.st0.arp); break;
+	case CPUINFO_STR_REGISTER + TMS32051_ARB :               sprintf(info->s = cpuintrf_temp_str(), "ARB: %04X", tms.st1.arb); break;
+	case CPUINFO_STR_REGISTER + TMS32051_AR0 :               sprintf(info->s = cpuintrf_temp_str(), "AR0: %04X", tms.ar[0]); break;
+	case CPUINFO_STR_REGISTER + TMS32051_AR1 :               sprintf(info->s = cpuintrf_temp_str(), "AR1: %04X", tms.ar[1]); break;
+	case CPUINFO_STR_REGISTER + TMS32051_AR2 :               sprintf(info->s = cpuintrf_temp_str(), "AR2: %04X", tms.ar[2]); break;
+	case CPUINFO_STR_REGISTER + TMS32051_AR3 :               sprintf(info->s = cpuintrf_temp_str(), "AR3: %04X", tms.ar[3]); break;
+	case CPUINFO_STR_REGISTER + TMS32051_AR4 :               sprintf(info->s = cpuintrf_temp_str(), "AR4: %04X", tms.ar[4]); break;
+	case CPUINFO_STR_REGISTER + TMS32051_AR5 :               sprintf(info->s = cpuintrf_temp_str(), "AR5: %04X", tms.ar[5]); break;
+	case CPUINFO_STR_REGISTER + TMS32051_AR6 :               sprintf(info->s = cpuintrf_temp_str(), "AR6: %04X", tms.ar[6]); break;
+	case CPUINFO_STR_REGISTER + TMS32051_AR7 :               sprintf(info->s = cpuintrf_temp_str(), "AR7: %04X", tms.ar[7]); break;
 	}
 }
 
 #if (HAS_TMS32051)
-void tms32051_set_info(UINT32 state, union cpuinfo *info)
+void tms32051_set_info(UINT32 state, union cpuinfo* info)
 {
-	if (state >= CPUINFO_INT_INPUT_STATE && state <= CPUINFO_INT_INPUT_STATE + 5)
-	{
+	if (state >= CPUINFO_INT_INPUT_STATE && state <= CPUINFO_INT_INPUT_STATE + 5) {
 		return;
 	}
-	switch(state)
-	{
-		case CPUINFO_INT_PC:
-		case CPUINFO_INT_REGISTER + TMS32051_PC:		tms.pc = info->i; 						break;
-		case CPUINFO_INT_REGISTER + TMS32051_ACC:		tms.acc = info->i; 						break;
-		case CPUINFO_INT_REGISTER + TMS32051_ACCB:		tms.accb = info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_PREG:		tms.preg = info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_TREG0:		tms.treg0 = info->i;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_TREG1:		tms.treg1 = info->i;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_TREG2:		tms.treg2 = info->i;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_BMAR:		tms.bmar = info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_BRCR:		tms.brcr = info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_INDX:		tms.indx = info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_DBMR:		tms.dbmr = info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_ARCR:		tms.arcr = info->i;						break;
-		case CPUINFO_INT_REGISTER + TMS32051_DP:		tms.st0.dp = info->i;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_ARP:		tms.st0.arp = info->i;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_ARB:		tms.st1.arb = info->i;					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR0:		tms.ar[0] = info->i; 					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR1:		tms.ar[1] = info->i; 					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR2:		tms.ar[2] = info->i; 					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR3:		tms.ar[3] = info->i; 					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR4:		tms.ar[4] = info->i; 					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR5:		tms.ar[5] = info->i; 					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR6:		tms.ar[6] = info->i; 					break;
-		case CPUINFO_INT_REGISTER + TMS32051_AR7:		tms.ar[7] = info->i; 					break;
+	switch (state) {
+	case CPUINFO_INT_PC :
+	case CPUINFO_INT_REGISTER + TMS32051_PC :                tms.pc = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ACC :               tms.acc = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ACCB :              tms.accb = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_PREG :              tms.preg = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_TREG0 :             tms.treg0 = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_TREG1 :             tms.treg1 = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_TREG2 :             tms.treg2 = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_BMAR :              tms.bmar = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_BRCR :              tms.brcr = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_INDX :              tms.indx = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_DBMR :              tms.dbmr = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ARCR :              tms.arcr = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_DP :                tms.st0.dp = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ARP :               tms.st0.arp = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_ARB :               tms.st1.arb = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR0 :               tms.ar[0] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR1 :               tms.ar[1] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR2 :               tms.ar[2] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR3 :               tms.ar[3] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR4 :               tms.ar[4] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR5 :               tms.ar[5] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR6 :               tms.ar[6] = info->i; break;
+	case CPUINFO_INT_REGISTER + TMS32051_AR7 :               tms.ar[7] = info->i; break;
 
-		default:										tms_set_info(state, info);				break;
+	default :                                                                                tms_set_info(state, info); break;
 	}
 }
 
-void tms32051_get_info(UINT32 state, union cpuinfo *info)
+void tms32051_get_info(UINT32 state, union cpuinfo* info)
 {
-	switch(state)
-	{
+	switch (state) {
 
-		case CPUINFO_PTR_SET_INFO:						info->setinfo = tms32051_set_info;		break;
+	case CPUINFO_PTR_SET_INFO :                                              info->setinfo = tms32051_set_info; break;
 
-		case CPUINFO_STR_NAME:							strcpy(info->s = cpuintrf_temp_str(), "TMS32051");			break;
+	case CPUINFO_STR_NAME :                                                  strcpy(info->s = cpuintrf_temp_str(), "TMS32051"); break;
 
-		default:										tms_get_info(state, info);				break;
+	default :                                                                                tms_get_info(state, info); break;
 	}
 }
 #endif
+

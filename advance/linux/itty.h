@@ -37,9 +37,11 @@
 
 #include "inputdrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Input driver "tty".
@@ -47,9 +49,11 @@ extern "C" {
  */
 extern inputb_driver inputb_tty_driver;
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

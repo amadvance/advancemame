@@ -4,5 +4,6 @@
  * Atari Xybots hardware
  */
 
-VIDEO_START( xybots );
-VIDEO_UPDATE( xybots );
+VIDEO_START(xybots);
+VIDEO_UPDATE(xybots);
+

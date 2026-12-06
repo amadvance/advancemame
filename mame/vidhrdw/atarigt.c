@@ -16,25 +16,18 @@
  * For GX2, there are 4 bits of bank
  */
 
-
 #include "driver.h"
 #include "machine/atarigen.h"
 #include "atarigt.h"
 
+#define CRAM_ENTRIES 0x4000
+#define TRAM_ENTRIES 0x4000
+#define MRAM_ENTRIES 0x8000
 
+UINT16* atarigt_colorram;
 
-#define CRAM_ENTRIES		0x4000
-#define TRAM_ENTRIES		0x4000
-#define MRAM_ENTRIES		0x8000
-
-
-
-UINT16 *atarigt_colorram;
-
-
-
-static mame_bitmap *pf_bitmap;
-static mame_bitmap *an_bitmap;
+static mame_bitmap* pf_bitmap;
+static mame_bitmap* an_bitmap;
 
 static UINT8 playfield_tile_bank;
 static UINT8 playfield_color_bank;
@@ -42,14 +35,12 @@ static UINT16 playfield_xscroll;
 static UINT16 playfield_yscroll;
 
 static UINT32 tram_checksum;
-static UINT16 *cram, *tram;
-static UINT32 *mram;
+static UINT16* cram, * tram;
+static UINT32* mram;
 
-static UINT32 *expanded_mram;
+static UINT32* expanded_mram;
 
 static UINT8 rshift, gshift, bshift;
-
-
 
 static void get_alpha_tile_info(int tile_index)
 {
@@ -59,7 +50,6 @@ static void get_alpha_tile_info(int tile_index)
 	SET_TILE_INFO(1, code, color, 0);
 }
 
-
 static void get_playfield_tile_info(int tile_index)
 {
 	UINT16 data = atarigen_playfield32[tile_index / 2] >> (16 * (~tile_index & 1));
@@ -68,37 +58,34 @@ static void get_playfield_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, (data >> 15) & 1);
 }
 
-
 static UINT32 atarigt_playfield_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	int bank = 1 - (col / (num_cols / 2));
 	return bank * (num_rows * num_cols / 2) + row * (num_cols / 2) + (col % (num_cols / 2));
 }
 
-
-
-VIDEO_START( atarigt )
+VIDEO_START(atarigt)
 {
 	extern UINT32 direct_rgb_components[3];
 	static const struct atarirle_desc modesc =
 	{
-		REGION_GFX3,/* region where the GFX data lives */
-		256,		/* number of entries in sprite RAM */
-		0,			/* left clip coordinate */
-		0,			/* right clip coordinate */
+		REGION_GFX3, /* region where the GFX data lives */
+		256, /* number of entries in sprite RAM */
+		0, /* left clip coordinate */
+		0, /* right clip coordinate */
 
-		0x0000,		/* base palette entry */
-		0x1000,		/* maximum number of colors */
+		0x0000, /* base palette entry */
+		0x1000, /* maximum number of colors */
 
-		{{ 0x7fff,0,0,0,0,0,0,0 }},	/* mask for the code index */
-		{{ 0,0x0ff0,0,0,0,0,0,0 }},	/* mask for the color */
-		{{ 0,0,0xffc0,0,0,0,0,0 }},	/* mask for the X position */
-		{{ 0,0,0,0xffc0,0,0,0,0 }},	/* mask for the Y position */
-		{{ 0,0,0,0,0xffff,0,0,0 }},	/* mask for the scale factor */
-		{{ 0x8000,0,0,0,0,0,0,0 }},	/* mask for the horizontal flip */
-		{{ 0,0,0,0,0,0,0x00ff,0 }},	/* mask for the order */
-		{{ 0,0x0e00,0,0,0,0,0,0 }},	/* mask for the priority */
-		{{ 0,0x8000,0,0,0,0,0,0 }}	/* mask for the VRAM target */
+		{ { 0x7fff, 0, 0, 0, 0, 0, 0, 0 } }, /* mask for the code index */
+		{ { 0, 0x0ff0, 0, 0, 0, 0, 0, 0 } }, /* mask for the color */
+		{ { 0, 0, 0xffc0, 0, 0, 0, 0, 0 } }, /* mask for the X position */
+		{ { 0, 0, 0, 0xffc0, 0, 0, 0, 0 } }, /* mask for the Y position */
+		{ { 0, 0, 0, 0, 0xffff, 0, 0, 0 } }, /* mask for the scale factor */
+		{ { 0x8000, 0, 0, 0, 0, 0, 0, 0 } }, /* mask for the horizontal flip */
+		{ { 0, 0, 0, 0, 0, 0, 0x00ff, 0 } }, /* mask for the order */
+		{ { 0, 0x0e00, 0, 0, 0, 0, 0, 0 } }, /* mask for the priority */
+		{ { 0, 0x8000, 0, 0, 0, 0, 0, 0 } } /* mask for the VRAM target */
 	};
 	struct atarirle_desc adjusted_modesc = modesc;
 	UINT32 temp;
@@ -108,7 +95,7 @@ VIDEO_START( atarigt )
 	atarigen_blend_gfx(0, 2, 0x0f, 0x30);
 
 	/* initialize the playfield */
-	atarigen_playfield_tilemap = tilemap_create(get_playfield_tile_info, atarigt_playfield_scan, TILEMAP_OPAQUE, 8,8, 128,64);
+	atarigen_playfield_tilemap = tilemap_create(get_playfield_tile_info, atarigt_playfield_scan, TILEMAP_OPAQUE, 8, 8, 128, 64);
 	if (!atarigen_playfield_tilemap)
 		return 1;
 
@@ -117,7 +104,7 @@ VIDEO_START( atarigt )
 		return 1;
 
 	/* initialize the alphanumerics */
-	atarigen_alpha_tilemap = tilemap_create(get_alpha_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8,8, 64,32);
+	atarigen_alpha_tilemap = tilemap_create(get_alpha_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 64, 32);
 	if (!atarigen_alpha_tilemap)
 		return 1;
 
@@ -150,8 +137,6 @@ VIDEO_START( atarigt )
 	return 0;
 }
 
-
-
 void atarigt_colorram_w(offs_t address, UINT16 data, UINT16 mem_mask)
 {
 	UINT16 olddata;
@@ -166,15 +151,12 @@ void atarigt_colorram_w(offs_t address, UINT16 data, UINT16 mem_mask)
 		tram_checksum += atarigt_colorram[address] - olddata;
 
 	/* update expanded MRAM */
-	else if (address >= 0x20000 && address < 0x28000)
-	{
+	else if (address >= 0x20000 && address < 0x28000) {
 		expanded_mram[0 * MRAM_ENTRIES + (address & 0x7fff)] = (atarigt_colorram[address] >> 8) << rshift;
 		expanded_mram[1 * MRAM_ENTRIES + (address & 0x7fff)] = (atarigt_colorram[address] & 0xff) << gshift;
-	}
-	else if (address >= 0x30000 && address < 0x38000)
+	} else if (address >= 0x30000 && address < 0x38000)
 		expanded_mram[2 * MRAM_ENTRIES + (address & 0x7fff)] = (atarigt_colorram[address] & 0xff) << bshift;
 }
-
 
 UINT16 atarigt_colorram_r(offs_t address)
 {
@@ -182,11 +164,9 @@ UINT16 atarigt_colorram_r(offs_t address)
 	return atarigt_colorram[address / 2];
 }
 
-
-
 void atarigt_scanline_update(int scanline)
 {
-	UINT32 *base = &atarigen_alpha32[(scanline / 8) * 32 + 24];
+	UINT32* base = &atarigen_alpha32[(scanline / 8) * 32 + 24];
 	int i;
 
 	/* keep in range */
@@ -194,40 +174,33 @@ void atarigt_scanline_update(int scanline)
 		return;
 
 	/* update the playfield scrolls */
-	for (i = 0; i < 8; i++)
-	{
+	for (i = 0; i < 8; i++) {
 		UINT32 word = *base++;
 
-		if (word & 0x80000000)
-		{
+		if (word & 0x80000000) {
 			int newscroll = (word >> 21) & 0x3ff;
 			int newbank = (word >> 16) & 0x1f;
-			if (newscroll != playfield_xscroll)
-			{
+			if (newscroll != playfield_xscroll) {
 				force_partial_update(scanline + i - 1);
 				tilemap_set_scrollx(atarigen_playfield_tilemap, 0, newscroll);
 				playfield_xscroll = newscroll;
 			}
-			if (newbank != playfield_color_bank)
-			{
+			if (newbank != playfield_color_bank) {
 				force_partial_update(scanline + i - 1);
 				tilemap_set_palette_offset(atarigen_playfield_tilemap, (newbank & 0x1f) << 8);
 				playfield_color_bank = newbank;
 			}
 		}
 
-		if (word & 0x00008000)
-		{
+		if (word & 0x00008000) {
 			int newscroll = ((word >> 6) - (scanline + i)) & 0x1ff;
 			int newbank = word & 15;
-			if (newscroll != playfield_yscroll)
-			{
+			if (newscroll != playfield_yscroll) {
 				force_partial_update(scanline + i - 1);
 				tilemap_set_scrolly(atarigen_playfield_tilemap, 0, newscroll);
 				playfield_yscroll = newscroll;
 			}
-			if (newbank != playfield_tile_bank)
-			{
+			if (newbank != playfield_tile_bank) {
 				force_partial_update(scanline + i - 1);
 				tilemap_mark_all_tiles_dirty(atarigen_playfield_tilemap);
 				playfield_tile_bank = newbank;
@@ -235,8 +208,6 @@ void atarigt_scanline_update(int scanline)
 		}
 	}
 }
-
-
 
 /**
  *     How it works:
@@ -505,10 +476,10 @@ void atarigt_scanline_update(int scanline)
  *             +MGEP*!AN.VID7*ANZ*!MVZ
  *             +PFZ*!AN.VID7*ANZ*!MVZ
  */
-VIDEO_UPDATE( atarigt )
+VIDEO_UPDATE(atarigt)
 {
-	mame_bitmap *mo_bitmap = atarirle_get_vram(0, 0);
-	mame_bitmap *tm_bitmap = atarirle_get_vram(0, 1);
+	mame_bitmap* mo_bitmap = atarirle_get_vram(0, 0);
+	mame_bitmap* tm_bitmap = atarirle_get_vram(0, 1);
 	int color_latch;
 	int x, y;
 
@@ -519,25 +490,22 @@ VIDEO_UPDATE( atarigt )
 	tilemap_draw(an_bitmap, cliprect, atarigen_alpha_tilemap, 0, 0);
 
 	/* cache pointers */
-	color_latch = atarigt_colorram[0x30000/2];
-	cram = (UINT16 *)&atarigt_colorram[0x00000/2] + 0x2000 * ((color_latch >> 3) & 1);
-	tram = (UINT16 *)&atarigt_colorram[0x20000/2] + 0x1000 * ((color_latch >> 4) & 3);
+	color_latch = atarigt_colorram[0x30000 / 2];
+	cram = (UINT16*)&atarigt_colorram[0x00000 / 2] + 0x2000 * ((color_latch >> 3) & 1);
+	tram = (UINT16*)&atarigt_colorram[0x20000 / 2] + 0x1000 * ((color_latch >> 4) & 3);
 	mram = expanded_mram + 0x2000 * ((color_latch >> 6) & 3);
 
 	/* now do the nasty blend */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT16 *an = (UINT16 *)an_bitmap->base + y * an_bitmap->rowpixels;
-		UINT16 *pf = (UINT16 *)pf_bitmap->base + y * pf_bitmap->rowpixels;
-		UINT16 *mo = (UINT16 *)mo_bitmap->base + y * mo_bitmap->rowpixels;
-		UINT16 *tm = (UINT16 *)tm_bitmap->base + y * tm_bitmap->rowpixels;
-		UINT32 *dst = (UINT32 *)bitmap->base + y * bitmap->rowpixels;
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT16* an = (UINT16*)an_bitmap->base + y * an_bitmap->rowpixels;
+		UINT16* pf = (UINT16*)pf_bitmap->base + y * pf_bitmap->rowpixels;
+		UINT16* mo = (UINT16*)mo_bitmap->base + y * mo_bitmap->rowpixels;
+		UINT16* tm = (UINT16*)tm_bitmap->base + y * tm_bitmap->rowpixels;
+		UINT32* dst = (UINT32*)bitmap->base + y * bitmap->rowpixels;
 
 		/* Primal Rage: no TRAM, slightly different priorities */
-		if (atarigt_is_primrage)
-		{
-			for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-			{
+		if (atarigt_is_primrage) {
+			for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 				UINT8 pfpri = (pf[x] >> 10) & 7;
 				UINT8 mopri = mo[x] >> ATARIRLE_PRIORITY_SHIFT;
 				UINT8 mgep = (mopri >= pfpri) && !(pfpri & 4);
@@ -554,9 +522,9 @@ VIDEO_UPDATE( atarigt )
 				cra = cram[cra];
 
 				/* compute the result */
-				rgb  = mram[0 * MRAM_ENTRIES + ((cra >> 10) & 0x01f)];
-				rgb |= mram[1 * MRAM_ENTRIES + ((cra >>  5) & 0x01f)];
-				rgb |= mram[2 * MRAM_ENTRIES + ((cra >>  0) & 0x01f)];
+				rgb = mram[0 * MRAM_ENTRIES + ((cra >> 10) & 0x01f)];
+				rgb |= mram[1 * MRAM_ENTRIES + ((cra >> 5) & 0x01f)];
+				rgb |= mram[2 * MRAM_ENTRIES + ((cra >> 0) & 0x01f)];
 
 				/* final override */
 				if (color_latch & 7)
@@ -566,12 +534,9 @@ VIDEO_UPDATE( atarigt )
 				dst[x] = rgb;
 			}
 		}
-
 		/* T-Mek: full TRAM and all effects */
-		else
-		{
-			for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-			{
+		else {
+			for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 				UINT8 pfpri = (pf[x] >> 10) & 7;
 				UINT8 mopri = mo[x] >> ATARIRLE_PRIORITY_SHIFT;
 				UINT8 mgep = (mopri >= pfpri) && !(pfpri & 4);
@@ -580,18 +545,13 @@ VIDEO_UPDATE( atarigt )
 				UINT32 rgb;
 
 				/* compute CRA/TRA */
-				if (an[x] & 0x8f)
-				{
+				if (an[x] & 0x8f) {
 					cra = an[x] & 0xff;
 					tra = tm[x] & 0xff;
-				}
-				else if ((mo[x] & 0x3f) && (mgep || !(pf[x] & 0x3f)))
-				{
+				} else if ((mo[x] & 0x3f) && (mgep || !(pf[x] & 0x3f))) {
 					cra = 0x1000 | (mo[x] & 0xfff);
 					tra = 0x400 | (tm[x] & 0x3ff);
-				}
-				else
-				{
+				} else {
 					cra = pf[x] & 0xfff;
 					tra = tm[x] & 0x3ff;
 				}
@@ -612,9 +572,9 @@ VIDEO_UPDATE( atarigt )
 					tra = 0;
 
 				/* compute the result */
-				rgb  = mram[0 * MRAM_ENTRIES + mra + ((cra >> 10) & 0x01f) + ((tra >> 5) & 0x3e0)];
-				rgb |= mram[1 * MRAM_ENTRIES + mra + ((cra >>  5) & 0x01f) + ((tra >> 0) & 0x3e0)];
-				rgb |= mram[2 * MRAM_ENTRIES + mra + ((cra >>  0) & 0x01f) + ((tra << 5) & 0x3e0)];
+				rgb = mram[0 * MRAM_ENTRIES + mra + ((cra >> 10) & 0x01f) + ((tra >> 5) & 0x3e0)];
+				rgb |= mram[1 * MRAM_ENTRIES + mra + ((cra >> 5) & 0x01f) + ((tra >> 0) & 0x3e0)];
+				rgb |= mram[2 * MRAM_ENTRIES + mra + ((cra >> 0) & 0x01f) + ((tra << 5) & 0x3e0)];
 
 				/* final override */
 				if (color_latch & 7)
@@ -626,3 +586,4 @@ VIDEO_UPDATE( atarigt )
 		}
 	}
 }
+

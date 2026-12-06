@@ -70,16 +70,16 @@
 
 static struct {
 	UINT8 data[8];
-} pos={
+} pos = {
 	{ 0 }
 };
 
- READ8_HANDLER(ps2_pos_r)
+READ8_HANDLER(ps2_pos_r)
 {
-	UINT8 data=pos.data[offset];
+	UINT8 data = pos.data[offset];
 	switch (offset) {
-	case 2:
-		data|=8;
+	case 2 :
+		data |= 8;
 		break;
 	}
 	return data;
@@ -87,5 +87,6 @@ static struct {
 
 WRITE8_HANDLER(ps2_pos_w)
 {
-	pos.data[offset]=data;
+	pos.data[offset] = data;
 }
+

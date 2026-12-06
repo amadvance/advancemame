@@ -12,3 +12,4 @@
 CASSETTE_FORMATLIST_EXTERN(oric_cassette_formats);
 
 #endif /* ORIC_TAP_H */
+

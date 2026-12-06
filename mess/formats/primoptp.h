@@ -9,6 +9,7 @@
 
 #include "formats/cassimg.h"
 
-CASSETTE_FORMATLIST_EXTERN( primo_ptp_format );
+CASSETTE_FORMATLIST_EXTERN(primo_ptp_format);
 
 #endif /* PRIMOPTP_H */
+

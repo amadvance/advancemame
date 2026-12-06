@@ -31,6 +31,7 @@
 #include "portable.h"
 
 #include "vsvgal.h"
+#include "extra.h"
 #include "video.h"
 #include "log.h"
 #include "error.h"
@@ -426,15 +427,9 @@ adv_error svgaline_mode_generate(svgaline_video_mode* mode, const adv_crtc* crtc
 	return 0;
 }
 
-#define COMPARE(a, b) \
-	if (a < b) \
-		return -1; \
-	if (a > b) \
-		return 1
-
 int svgaline_mode_compare(const svgaline_video_mode* a, const svgaline_video_mode* b)
 {
-	COMPARE(a->index, b->index);
+	ADV_COMPARE_RETURN(a->index, b->index);
 	return crtc_compare(&a->crtc, &b->crtc);
 }
 

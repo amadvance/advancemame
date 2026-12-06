@@ -36,7 +36,8 @@
 #include "driver.h"
 #include "system16.h"
 
-int sys16_sprite_shinobi( struct sys16_sprite_attributes *sprite, const UINT16 *source, int bJustGetColor ){
+int sys16_sprite_shinobi(struct sys16_sprite_attributes* sprite, const UINT16* source, int bJustGetColor)
+{
 /*
  * standard sprite hardware (Shinobi, Altered Beast, Golden Axe
  *  0   YYYYYYYY    YYYYYYYY    top, bottom (screen coordinates)
@@ -50,12 +51,12 @@ int sys16_sprite_shinobi( struct sys16_sprite_attributes *sprite, const UINT16 *
  */
 	UINT16 ypos = source[0];
 	UINT16 width = source[2];
-	int top = ypos&0xff;
-	int bottom = ypos>>8;
-	if(width & 0x8000) return 1; /* End of list bit set */
-	if(width & 0x4000) return 0; /* Hide this sprite bit set */
-	if(top >= bottom || top >= 0xe0) return 0; /* Invalid height or off-screen */
-	if(bottom >= 0xe0) bottom = 0xe0; /* Clip bottom of sprite */
+	int top = ypos & 0xff;
+	int bottom = ypos >> 8;
+	if (width & 0x8000) return 1; /* End of list bit set */
+	if (width & 0x4000) return 0; /* Hide this sprite bit set */
+	if (top >= bottom || top >= 0xe0) return 0; /* Invalid height or off-screen */
+	if (bottom >= 0xe0) bottom = 0xe0; /* Clip bottom of sprite */
 
 	{
 		UINT16 attributes = source[4];
@@ -71,21 +72,22 @@ int sys16_sprite_shinobi( struct sys16_sprite_attributes *sprite, const UINT16 *
 
 		sprite->x = source[1] + sys16_sprxoffset;
 		sprite->y = top;
-		sprite->priority = (attributes>>6)&0x3;
-		sprite->color = 1024/16 + (attributes&0x3f);
-		sprite->screen_height = bottom-top;
+		sprite->priority = (attributes >> 6) & 0x3;
+		sprite->color = 1024 / 16 + (attributes & 0x3f);
+		sprite->screen_height = bottom - top;
 		sprite->flags = SYS16_SPR_VISIBLE;
-		if( width&0x100 ) sprite->flags |= SYS16_SPR_FLIPX;
-		if ((attributes&0x3f)==0x3f) sprite->flags|= SYS16_SPR_SHADOW;
+		if (width & 0x100) sprite->flags |= SYS16_SPR_FLIPX;
+		if ((attributes & 0x3f) == 0x3f) sprite->flags |= SYS16_SPR_SHADOW;
 		sprite->zoomx = zoomx;
 		sprite->zoomy = zoomy;
-		sprite->pitch = source[2]&0xff;
-		sprite->gfx = ( source[3] + (sys16_obj_bank[(attributes>>8)&0xf]<<16) ) << 1;
+		sprite->pitch = source[2] & 0xff;
+		sprite->gfx = (source[3] + (sys16_obj_bank[(attributes >> 8) & 0xf] << 16)) << 1;
 	}
 	return 0;
 }
 
-int sys16_sprite_passshot( struct sys16_sprite_attributes *sprite, const UINT16 *source, int bJustGetColor ){
+int sys16_sprite_passshot(struct sys16_sprite_attributes* sprite, const UINT16* source, int bJustGetColor)
+{
 /*
  * Passing shot 4p needs:   passshot_y=-0x23; passshot_width=1;
  *  0   -------X    XXXXXXXX    left (screen coordinate)
@@ -97,44 +99,44 @@ int sys16_sprite_passshot( struct sys16_sprite_attributes *sprite, const UINT16 
  *  6   --------    --------
  *  7   --------    --------
  */
-	int passshot_y=0;
-	int passshot_width=0;
+	int passshot_y = 0;
+	int passshot_width = 0;
 	UINT16 attributes = source[5];
 	UINT16 ypos = source[1];
-	int bottom = (ypos>>8)+passshot_y;
-	int top = (ypos&0xff)+passshot_y;
-	if( bottom>top && ypos!=0xffff ){
-		int bank = (attributes>>4)&0xf;
+	int bottom = (ypos >> 8) + passshot_y;
+	int top = (ypos & 0xff) + passshot_y;
+	if (bottom > top && ypos != 0xffff) {
+		int bank = (attributes >> 4) & 0xf;
 		UINT16 number = source[2];
 		UINT16 width = source[3];
-		int zoom = source[4]&0x3ff;
+		int zoom = source[4] & 0x3ff;
 		int xpos = source[0] + sys16_sprxoffset;
 		sprite->screen_height = bottom - top;
-		sprite->priority = attributes>>14;
-		sprite->color = 1024/16+ ((attributes>>8)&0x3f);
+		sprite->priority = attributes >> 14;
+		sprite->color = 1024 / 16 + ((attributes >> 8) & 0x3f);
 		/* hack */
-		if( passshot_width) { /* 4 player bootleg version */
+		if (passshot_width) { /* 4 player bootleg version */
 			width = -width;
-			number -= width*(bottom-top-1)-1;
+			number -= width * (bottom - top - 1) - 1;
 		}
 		sprite->flags = SYS16_SPR_VISIBLE;
-		if( number & 0x8000 ) sprite->flags |= SYS16_SPR_FLIPX;
-		if (((attributes>>8)&0x3f)==0x3f)	/* shadow sprite */
-			sprite->flags|= SYS16_SPR_SHADOW;
-		sprite->pitch = width&0xff;
-		if( sprite->flags&SYS16_SPR_FLIPX ){
-			bank = (bank-1) & 0xf; /* ? */
+		if (number & 0x8000) sprite->flags |= SYS16_SPR_FLIPX;
+		if (((attributes >> 8) & 0x3f) == 0x3f) /* shadow sprite */
+			sprite->flags |= SYS16_SPR_SHADOW;
+		sprite->pitch = width & 0xff;
+		if (sprite->flags & SYS16_SPR_FLIPX) {
+			bank = (bank - 1) & 0xf; /* ? */
 		}
-		sprite->gfx = ((number-(short)width)*4 + (sys16_obj_bank[bank] << 17))/2;
+		sprite->gfx = ((number - (short)width) * 4 + (sys16_obj_bank[bank] << 17)) / 2;
 		sprite->x = xpos;
-		sprite->y = top+2;
+		sprite->y = top + 2;
 		sprite->zoomx = sprite->zoomy = zoom;
 	}
 	return 0;
 }
 
-
-int sys16_sprite_quartet2( struct sys16_sprite_attributes *sprite, const UINT16 *source, int bJustGetColor ){
+int sys16_sprite_quartet2(struct sys16_sprite_attributes* sprite, const UINT16* source, int bJustGetColor)
+{
 /*
  * Quartet2, Alexkidd, Bodyslam, mjleague, shinobibl
  *  0   YYYYYYYY YYYYYYYY   bottom, top
@@ -147,43 +149,44 @@ int sys16_sprite_quartet2( struct sys16_sprite_attributes *sprite, const UINT16 
  *  7   -------- --------
  */
 	UINT16 ypos = source[0];
-	int top = ypos&0xff;
-	int bottom = ypos>>8;
-	if( bottom == 0xff ) return 1;
-	if(bottom !=0 && bottom > top){
-		UINT16 spr_pri=(source[4])&0xf; /* ?? */
-		UINT16 bank=(source[4]>>4) &0xf;
-		UINT16 pal=(source[4]>>8)&0x3f;
+	int top = ypos & 0xff;
+	int bottom = ypos >> 8;
+	if (bottom == 0xff) return 1;
+	if (bottom != 0 && bottom > top) {
+		UINT16 spr_pri = (source[4]) & 0xf; /* ?? */
+		UINT16 bank = (source[4] >> 4) & 0xf;
+		UINT16 pal = (source[4] >> 8) & 0x3f;
 		UINT16 tsource[4];
 		UINT16 width;
 		int gfx;
 
 		if (spr_pri) { /* MASH - ?? */
-			tsource[2]=source[2];
-			tsource[3]=source[3];
-			if((tsource[3] & 0x7f80) == 0x7f80){
-				bank=(bank-1)&0xf;
-				tsource[3]^=0x8000;
+			tsource[2] = source[2];
+			tsource[3] = source[3];
+			if ((tsource[3] & 0x7f80) == 0x7f80) {
+				bank = (bank - 1) & 0xf;
+				tsource[3] ^= 0x8000;
 			}
 			tsource[2] &= 0x00ff;
-			if (tsource[3]&0x8000){ /* reverse */
+			if (tsource[3] & 0x8000) { /* reverse */
 				tsource[2] |= 0x0100;
 				tsource[3] &= 0x7fff;
 			}
-			gfx = tsource[3]*4;
+			gfx = tsource[3] * 4;
 			width = tsource[2];
 			sprite->x = source[1] + sys16_sprxoffset;
-			if(sprite->x > 0x140) sprite->x-=0x200;
+			if (sprite->x > 0x140) sprite->x -= 0x200;
 			sprite->y = top;
 			sprite->priority = spr_pri;
-			sprite->color = 1024/16 + pal;
-			sprite->screen_height = bottom-top;
-			sprite->pitch = width&0xff;
+			sprite->color = 1024 / 16 + pal;
+			sprite->screen_height = bottom - top;
+			sprite->pitch = width & 0xff;
 			sprite->flags = SYS16_SPR_VISIBLE;
-			if( width&0x100 ) sprite->flags |= SYS16_SPR_FLIPX;
-			if( pal==0x3f ) sprite->flags|= SYS16_SPR_SHADOW; /* shadow sprite */
-			sprite->gfx = ((gfx &0x3ffff) + (sys16_obj_bank[bank] << 17))/2;
+			if (width & 0x100) sprite->flags |= SYS16_SPR_FLIPX;
+			if (pal == 0x3f) sprite->flags |= SYS16_SPR_SHADOW; /* shadow sprite */
+			sprite->gfx = ((gfx & 0x3ffff) + (sys16_obj_bank[bank] << 17)) / 2;
 		}
 	}
 	return 0;
 }
+

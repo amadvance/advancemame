@@ -22,15 +22,15 @@
  * Still in the public domain.
  */
 
-#include <string.h>		/* for memcpy() */
+#include <string.h> /* for memcpy() */
 
 #include "md5.h"
 
 #ifndef LSB_FIRST
 void
-byteSwap(UWORD32 *buf, unsigned words)
+byteSwap(UWORD32* buf, unsigned words)
 {
-	md5byte *p = (md5byte *)buf;
+	md5byte* p = (md5byte*)buf;
 
 	do {
 		*buf++ = (UWORD32)((unsigned)p[3] << 8 | p[2]) << 16 |
@@ -39,7 +39,7 @@ byteSwap(UWORD32 *buf, unsigned words)
 	} while (--words);
 }
 #else
-#define byteSwap(buf,words)
+#define byteSwap(buf, words)
 #endif
 
 /*
@@ -47,7 +47,7 @@ byteSwap(UWORD32 *buf, unsigned words)
  * initialization constants.
  */
 void
-MD5Init(struct MD5Context *ctx)
+MD5Init(struct MD5Context* ctx)
 {
 	ctx->buf[0] = 0x67452301;
 	ctx->buf[1] = 0xefcdab89;
@@ -63,7 +63,7 @@ MD5Init(struct MD5Context *ctx)
  * of bytes.
  */
 void
-MD5Update(struct MD5Context *ctx, md5byte const *buf, unsigned len)
+MD5Update(struct MD5Context* ctx, md5byte const* buf, unsigned len)
 {
 	UWORD32 t;
 
@@ -71,15 +71,15 @@ MD5Update(struct MD5Context *ctx, md5byte const *buf, unsigned len)
 
 	t = ctx->bytes[0];
 	if ((ctx->bytes[0] = t + len) < t)
-		ctx->bytes[1]++;	/* Carry from low to high */
+		ctx->bytes[1]++; /* Carry from low to high */
 
-	t = 64 - (t & 0x3f);	/* Space available in ctx->in (at least 1) */
+	t = 64 - (t & 0x3f); /* Space available in ctx->in (at least 1) */
 	if (t > len) {
-		memcpy((md5byte *)ctx->in + 64 - t, buf, len);
+		memcpy((md5byte*)ctx->in + 64 - t, buf, len);
 		return;
 	}
 	/* First chunk is an odd size */
-	memcpy((md5byte *)ctx->in + 64 - t, buf, t);
+	memcpy((md5byte*)ctx->in + 64 - t, buf, t);
 	byteSwap(ctx->in, 16);
 	MD5Transform(ctx->buf, ctx->in);
 	buf += t;
@@ -103,10 +103,10 @@ MD5Update(struct MD5Context *ctx, md5byte const *buf, unsigned len)
  * 1 0* (64-bit count of bits processed, MSB-first)
  */
 void
-MD5Final(md5byte digest[16], struct MD5Context *ctx)
+MD5Final(md5byte digest[16], struct MD5Context* ctx)
 {
-	int count = ctx->bytes[0] & 0x3f;	/* Number of bytes in ctx->in */
-	md5byte *p = (md5byte *)ctx->in + count;
+	int count = ctx->bytes[0] & 0x3f; /* Number of bytes in ctx->in */
+	md5byte* p = (md5byte*)ctx->in + count;
 
 	/* Set the first char of padding to 0x80.  There is always room. */
 	*p++ = 0x80;
@@ -114,11 +114,11 @@ MD5Final(md5byte digest[16], struct MD5Context *ctx)
 	/* Bytes of padding needed to make 56 bytes (-8..55) */
 	count = 56 - 1 - count;
 
-	if (count < 0) {	/* Padding forces an extra block */
+	if (count < 0) { /* Padding forces an extra block */
 		memset(p, 0, count + 8);
 		byteSwap(ctx->in, 16);
 		MD5Transform(ctx->buf, ctx->in);
-		p = (md5byte *)ctx->in;
+		p = (md5byte*)ctx->in;
 		count = 56;
 	}
 	memset(p, 0, count);
@@ -131,7 +131,7 @@ MD5Final(md5byte digest[16], struct MD5Context *ctx)
 
 	byteSwap(ctx->buf, 4);
 	memcpy(digest, ctx->buf, 16);
-	memset(ctx, 0, sizeof(*ctx));	/* In case it's sensitive */
+	memset(ctx, 0, sizeof(*ctx)); /* In case it's sensitive */
 }
 
 #ifndef ASM_MD5
@@ -145,8 +145,8 @@ MD5Final(md5byte digest[16], struct MD5Context *ctx)
 #define F4(x, y, z) (y ^ (x | ~z))
 
 /* This is the central step in the MD5 algorithm. */
-#define MD5STEP(f,w,x,y,z,in,s) \
-	 (w += f(x,y,z) + in, w = (w<<s | w>>(32-s)) + x)
+#define MD5STEP(f, w, x, y, z, in, s) \
+	(w += f(x, y, z) + in, w = (w << s | w >> (32 - s)) + x)
 
 /*
  * The core of the MD5 algorithm, this alters an existing MD5 hash to

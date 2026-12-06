@@ -25,26 +25,25 @@ extern gfx_layout europc_mda_charlayout;
 extern gfx_decode europc_gfxdecodeinfo[];
 extern gfx_decode aga_gfxdecodeinfo[];
 
-extern PALETTE_INIT( pc_aga );
-
+extern PALETTE_INIT(pc_aga);
 
 typedef enum AGA_MODE { AGA_OFF, AGA_COLOR, AGA_MONO } AGA_MODE;
 void pc_aga_set_mode(AGA_MODE mode);
 
-extern VIDEO_START( pc_aga );
-extern VIDEO_START( pc200 );
-extern VIDEO_UPDATE( pc_aga );
+extern VIDEO_START(pc_aga);
+extern VIDEO_START(pc200);
+extern VIDEO_UPDATE(pc_aga);
 
 extern void pc_aga_timer(void);
 
-extern WRITE8_HANDLER ( pc_aga_videoram_w );
- READ8_HANDLER( pc_aga_videoram_r );
+extern WRITE8_HANDLER(pc_aga_videoram_w);
+READ8_HANDLER(pc_aga_videoram_r);
 
-extern WRITE8_HANDLER ( pc200_videoram_w );
- READ8_HANDLER( pc200_videoram_r );
+extern WRITE8_HANDLER(pc200_videoram_w);
+READ8_HANDLER(pc200_videoram_r);
 
-extern WRITE8_HANDLER( pc200_cga_w );
-extern  READ8_HANDLER ( pc200_cga_r );
+extern WRITE8_HANDLER(pc200_cga_w);
+extern READ8_HANDLER(pc200_cga_r);
 
-extern VIDEO_UPDATE( pc_200 );
+extern VIDEO_UPDATE(pc_200);
 

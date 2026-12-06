@@ -12,25 +12,25 @@ void neogeo_set_cpu1_second_bank(UINT32 bankaddress);
 void neogeo_init_cpu2_setbank(void);
 void neogeo_register_main_savestate(void);
 
-extern UINT16 *neogeo_ram16;
-extern UINT16 *neogeo_sram16;
+extern UINT16* neogeo_ram16;
+extern UINT16* neogeo_sram16;
 
-extern UINT8 *neogeo_memcard;
+extern UINT8* neogeo_memcard;
 
-extern UINT8 *neogeo_game_vectors;
+extern UINT8* neogeo_game_vectors;
 
-MACHINE_START( neogeo );
-MACHINE_RESET( neogeo );
-DRIVER_INIT( neogeo );
+MACHINE_START(neogeo);
+MACHINE_RESET(neogeo);
+DRIVER_INIT(neogeo);
 
-NVRAM_HANDLER( neogeo );
+NVRAM_HANDLER(neogeo);
 
-READ16_HANDLER( neogeo_memcard16_r );
-WRITE16_HANDLER( neogeo_memcard16_w );
-MEMCARD_HANDLER( neogeo );
+READ16_HANDLER(neogeo_memcard16_r);
+WRITE16_HANDLER(neogeo_memcard16_w);
+MEMCARD_HANDLER(neogeo);
 
-WRITE16_HANDLER (neogeo_select_bios_vectors);
-WRITE16_HANDLER (neogeo_select_game_vectors);
+WRITE16_HANDLER(neogeo_select_bios_vectors);
+WRITE16_HANDLER(neogeo_select_game_vectors);
 
 void kof99_neogeo_gfx_decrypt(int extra_xor);
 void kof2000_neogeo_gfx_decrypt(int extra_xor);
@@ -62,10 +62,10 @@ void neo_pcm2_swap(int value);
 
 extern INT32 neogeo_rng;
 
-WRITE16_HANDLER( neogeo_sram16_lock_w );
-WRITE16_HANDLER( neogeo_sram16_unlock_w );
-READ16_HANDLER( neogeo_sram16_r );
-WRITE16_HANDLER( neogeo_sram16_w );
+WRITE16_HANDLER(neogeo_sram16_lock_w);
+WRITE16_HANDLER(neogeo_sram16_unlock_w);
+READ16_HANDLER(neogeo_sram16_r);
+WRITE16_HANDLER(neogeo_sram16_w);
 
 void fatfury2_install_protection(void);
 void mslugx_install_protection(void);
@@ -93,37 +93,38 @@ void decrypt_kof2k4se_68k(void);
 void lans2004_decrypt_68k(void);
 void lans2004_vx_decrypt(void);
 void install_ms5plus_protection(void);
-void svcboot_px_decrypt( void );
-void svcboot_cx_decrypt( void );
-void svcplus_px_decrypt( void );
-void svcplus_px_hack( void );
-void svcplusa_px_decrypt( void );
-void svcsplus_px_decrypt( void );
-void svcsplus_px_hack( void );
-void kof2003b_px_decrypt( void );
+void svcboot_px_decrypt(void);
+void svcboot_cx_decrypt(void);
+void svcplus_px_decrypt(void);
+void svcplus_px_hack(void);
+void svcplusa_px_decrypt(void);
+void svcsplus_px_decrypt(void);
+void svcsplus_px_hack(void);
+void kof2003b_px_decrypt(void);
 void kof2003b_install_protection(void);
-void kof2k3pl_px_decrypt( void );
-void kof2k3up_px_decrypt( void );
+void kof2k3pl_px_decrypt(void);
+void kof2k3up_px_decrypt(void);
 void kof2k3up_install_protection(void);
 void kf2k3pl_install_protection(void);
-void samsh5bl_px_decrypt( void );
-void samsh5bl_vx_decrypt( void );
+void samsh5bl_px_decrypt(void);
+void samsh5bl_vx_decrypt(void);
 
 extern int neogeo_fix_bank_type;
 
-VIDEO_START( neogeo_mvs );
+VIDEO_START(neogeo_mvs);
 
-WRITE16_HANDLER( neogeo_setpalbank0_16_w );
-WRITE16_HANDLER( neogeo_setpalbank1_16_w );
-READ16_HANDLER( neogeo_paletteram16_r );
-WRITE16_HANDLER( neogeo_paletteram16_w );
+WRITE16_HANDLER(neogeo_setpalbank0_16_w);
+WRITE16_HANDLER(neogeo_setpalbank1_16_w);
+READ16_HANDLER(neogeo_paletteram16_r);
+WRITE16_HANDLER(neogeo_paletteram16_w);
 
-WRITE16_HANDLER( neogeo_vidram16_offset_w );
-READ16_HANDLER( neogeo_vidram16_data_r );
-WRITE16_HANDLER( neogeo_vidram16_data_w );
-WRITE16_HANDLER( neogeo_vidram16_modulo_w );
-READ16_HANDLER( neogeo_vidram16_modulo_r );
-WRITE16_HANDLER( neo_board_fix_16_w );
-WRITE16_HANDLER( neo_game_fix_16_w );
+WRITE16_HANDLER(neogeo_vidram16_offset_w);
+READ16_HANDLER(neogeo_vidram16_data_r);
+WRITE16_HANDLER(neogeo_vidram16_data_w);
+WRITE16_HANDLER(neogeo_vidram16_modulo_w);
+READ16_HANDLER(neogeo_vidram16_modulo_r);
+WRITE16_HANDLER(neo_board_fix_16_w);
+WRITE16_HANDLER(neo_game_fix_16_w);
 
-VIDEO_UPDATE( neogeo );
+VIDEO_UPDATE(neogeo);
+

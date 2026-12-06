@@ -11,3 +11,4 @@ void calcune_vdp_select(int chip);
 void calcune_vdp_interrupt(int line);
 
 #endif
+

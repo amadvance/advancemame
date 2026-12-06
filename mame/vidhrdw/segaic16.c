@@ -331,107 +331,88 @@
 #include "segaic16.h"
 #include "vidhrdw/res_net.h"
 
+#define PRINT_UNUSUAL_MODES (0)
+#define DEBUG_ROAD (0)
 
-
-#define PRINT_UNUSUAL_MODES		(0)
-#define DEBUG_ROAD				(0)
-
-
-
-struct palette_info
-{
-	INT32			entries;						/* number of entries (not counting shadows) */
-	UINT8			normal[32];						/* RGB translations for normal pixels */
-	UINT8			shadow[32];						/* RGB translations for shadowed pixels */
-	UINT8			hilight[32];					/* RGB translations for hilighted pixels */
+struct palette_info {
+	INT32 entries; /* number of entries (not counting shadows) */
+	UINT8 normal[32]; /* RGB translations for normal pixels */
+	UINT8 shadow[32]; /* RGB translations for shadowed pixels */
+	UINT8 hilight[32]; /* RGB translations for hilighted pixels */
 };
 
-
-struct tilemap_callback_info
-{
-	UINT16 *		rambase;						/* base of RAM for this tilemap page */
-	const UINT8 *	bank;							/* pointer to bank array */
-	UINT16			banksize;						/* size of banks */
+struct tilemap_callback_info {
+	UINT16* rambase; /* base of RAM for this tilemap page */
+	const UINT8* bank; /* pointer to bank array */
+	UINT16 banksize; /* size of banks */
 };
 
-
-struct tilemap_info
-{
-	UINT8			index;							/* index of this structure */
-	UINT8			type;							/* type of tilemap (see segaic16.h for details) */
-	UINT8			numpages;						/* number of allocated pages */
-	UINT8			flip;							/* screen flip? */
-	UINT8			rowscroll, colscroll;			/* are rowscroll/colscroll enabled (if external enables are used) */
-	UINT8			bank[8];						/* indexes of the tile banks */
-	UINT16			banksize;						/* number of tiles per bank */
-	UINT16			latched_xscroll[4];				/* latched X scroll values */
-	UINT16			latched_yscroll[4];				/* latched Y scroll values */
-	UINT16			latched_pageselect[4];			/* latched page select values */
-	INT32			xoffs;							/* X scroll offset */
-	tilemap *tilemaps[16];					/* up to 16 tilemap pages */
-	tilemap *textmap;						/* a single text tilemap */
-	struct tilemap_callback_info tilemap_info[16];	/* callback info for 16 tilemap pages */
-	struct tilemap_callback_info textmap_info;		/* callback info for a single textmap page */
-	void			(*reset)(struct tilemap_info *info);/* reset callback */
-	void			(*draw_layer)(struct tilemap_info *info, mame_bitmap *bitmap, const rectangle *cliprect, int which, int flags, int priority);
-	UINT16 *		textram;						/* pointer to textram pointer */
-	UINT16 *		tileram;						/* pointer to tileram pointer */
+struct tilemap_info {
+	UINT8 index; /* index of this structure */
+	UINT8 type; /* type of tilemap (see segaic16.h for details) */
+	UINT8 numpages; /* number of allocated pages */
+	UINT8 flip; /* screen flip? */
+	UINT8 rowscroll, colscroll; /* are rowscroll/colscroll enabled (if external enables are used) */
+	UINT8 bank[8]; /* indexes of the tile banks */
+	UINT16 banksize; /* number of tiles per bank */
+	UINT16 latched_xscroll[4]; /* latched X scroll values */
+	UINT16 latched_yscroll[4]; /* latched Y scroll values */
+	UINT16 latched_pageselect[4]; /* latched page select values */
+	INT32 xoffs; /* X scroll offset */
+	tilemap* tilemaps[16]; /* up to 16 tilemap pages */
+	tilemap* textmap; /* a single text tilemap */
+	struct tilemap_callback_info tilemap_info[16]; /* callback info for 16 tilemap pages */
+	struct tilemap_callback_info textmap_info; /* callback info for a single textmap page */
+	void (*reset)(struct tilemap_info* info); /* reset callback */
+	void (*draw_layer)(struct tilemap_info* info, mame_bitmap* bitmap, const rectangle* cliprect, int which, int flags, int priority);
+	UINT16* textram; /* pointer to textram pointer */
+	UINT16* tileram; /* pointer to tileram pointer */
 };
 
-
-struct sprite_info
-{
-	UINT8			index;							/* index of this structure */
-	UINT8			type;							/* type of sprite system (see segaic16.h for details) */
-	UINT8			flip;							/* screen flip? */
-	UINT8			shadow;							/* shadow or hilight? */
-	UINT8			bank[16];						/* banking redirection */
-	UINT16			colorbase;						/* base color index */
-	INT32			ramsize;						/* size of sprite RAM */
-	INT32			xoffs;							/* X scroll offset */
-	void			(*draw)(struct sprite_info *info, mame_bitmap *bitmap, const rectangle *cliprect);
-	UINT16 *		spriteram;						/* pointer to spriteram pointer */
-	UINT16 *		buffer;							/* buffered spriteram for those that use it */
+struct sprite_info {
+	UINT8 index; /* index of this structure */
+	UINT8 type; /* type of sprite system (see segaic16.h for details) */
+	UINT8 flip; /* screen flip? */
+	UINT8 shadow; /* shadow or hilight? */
+	UINT8 bank[16]; /* banking redirection */
+	UINT16 colorbase; /* base color index */
+	INT32 ramsize; /* size of sprite RAM */
+	INT32 xoffs; /* X scroll offset */
+	void (*draw)(struct sprite_info* info, mame_bitmap* bitmap, const rectangle* cliprect);
+	UINT16* spriteram; /* pointer to spriteram pointer */
+	UINT16* buffer; /* buffered spriteram for those that use it */
 };
 
-
-struct road_info
-{
-	UINT8			index;							/* index of this structure */
-	UINT8			type;							/* type of road system (see segaic16.h for details) */
-	UINT8			control;						/* control register value */
-	UINT16			colorbase1;						/* color base for road ROM data */
-	UINT16			colorbase2;						/* color base for road background data */
-	UINT16			colorbase3;						/* color base for sky data */
-	INT32			xoffs;							/* X scroll offset */
-	void			(*draw)(struct road_info *info, mame_bitmap *bitmap, const rectangle *cliprect, int priority);
-	UINT16 *		roadram;						/* pointer to roadram pointer */
-	UINT16 *		buffer;							/* buffered roadram pointer */
-	UINT8 *			gfx;							/* expanded road graphics */
+struct road_info {
+	UINT8 index; /* index of this structure */
+	UINT8 type; /* type of road system (see segaic16.h for details) */
+	UINT8 control; /* control register value */
+	UINT16 colorbase1; /* color base for road ROM data */
+	UINT16 colorbase2; /* color base for road background data */
+	UINT16 colorbase3; /* color base for sky data */
+	INT32 xoffs; /* X scroll offset */
+	void (*draw)(struct road_info* info, mame_bitmap* bitmap, const rectangle* cliprect, int priority);
+	UINT16* roadram; /* pointer to roadram pointer */
+	UINT16* buffer; /* buffered roadram pointer */
+	UINT8* gfx; /* expanded road graphics */
 };
 
-
-struct rotate_info
-{
-	UINT8			index;							/* index of this structure */
-	UINT8			type;							/* type of rotate system (see segaic16.h for details) */
-	UINT16			colorbase;						/* base color index */
-	INT32			ramsize;						/* size of rotate RAM */
-	UINT16 *		rotateram;						/* pointer to rotateram pointer */
-	UINT16 *		buffer;							/* buffered data */
+struct rotate_info {
+	UINT8 index; /* index of this structure */
+	UINT8 type; /* type of rotate system (see segaic16.h for details) */
+	UINT16 colorbase; /* base color index */
+	INT32 ramsize; /* size of rotate RAM */
+	UINT16* rotateram; /* pointer to rotateram pointer */
+	UINT16* buffer; /* buffered data */
 };
-
-
 
 UINT8 segaic16_display_enable;
-UINT16 *segaic16_tileram_0;
-UINT16 *segaic16_textram_0;
-UINT16 *segaic16_spriteram_0;
-UINT16 *segaic16_spriteram_1;
-UINT16 *segaic16_roadram_0;
-UINT16 *segaic16_rotateram_0;
-
-
+UINT16* segaic16_tileram_0;
+UINT16* segaic16_textram_0;
+UINT16* segaic16_spriteram_0;
+UINT16* segaic16_spriteram_1;
+UINT16* segaic16_roadram_0;
+UINT16* segaic16_rotateram_0;
 
 static struct palette_info palette;
 static struct tilemap_info bg_tilemap[SEGAIC16_MAX_TILEMAPS];
@@ -439,18 +420,14 @@ static struct sprite_info sprites[SEGAIC16_MAX_SPRITES];
 static struct road_info road[SEGAIC16_MAX_ROADS];
 static struct rotate_info rotate[SEGAIC16_MAX_ROTATE];
 
-
 void segaic16_set_display_enable(int enable)
 {
 	enable = (enable != 0);
-	if (segaic16_display_enable != enable)
-	{
+	if (segaic16_display_enable != enable) {
 		force_partial_update(cpu_getscanline());
 		segaic16_display_enable = enable;
 	}
 }
-
-
 
 /**
  * Color generation details
@@ -470,8 +447,8 @@ void segaic16_set_display_enable(int enable)
  */
 void segaic16_palette_init(int entries)
 {
-	static const int resistances_normal[6] = { 3900, 2000, 1000, 1000/2, 1000/4, 0   };
-	static const int resistances_sh[6]     = { 3900, 2000, 1000, 1000/2, 1000/4, 470 };
+	static const int resistances_normal[6] = { 3900, 2000, 1000, 1000 / 2, 1000 / 4, 0 };
+	static const int resistances_sh[6] = { 3900, 2000, 1000, 1000 / 2, 1000 / 4, 470 };
 	double weights[2][6];
 	int i;
 
@@ -491,8 +468,7 @@ void segaic16_palette_init(int entries)
 		0, NULL, NULL, 0, 0);
 
 	/* compute R, G, B for each weight */
-	for (i = 0; i < 32; i++)
-	{
+	for (i = 0; i < 32; i++) {
 		int i4 = (i >> 4) & 1;
 		int i3 = (i >> 3) & 1;
 		int i2 = (i >> 2) & 1;
@@ -505,9 +481,7 @@ void segaic16_palette_init(int entries)
 	}
 }
 
-
-
-WRITE16_HANDLER( segaic16_philko_paletteram_w )
+WRITE16_HANDLER(segaic16_philko_paletteram_w)
 {
 	UINT16 value = paletteram16[offset];
 	int r, g, b;
@@ -521,7 +495,7 @@ WRITE16_HANDLER( segaic16_philko_paletteram_w )
 	palette_set_color(offset + 2 * palette.entries, palette.hilight[r], palette.hilight[g], palette.hilight[b]);
 }
 
-WRITE16_HANDLER( segaic16_paletteram_w )
+WRITE16_HANDLER(segaic16_paletteram_w)
 {
 	UINT16 newval;
 	int r, g, b;
@@ -539,18 +513,16 @@ WRITE16_HANDLER( segaic16_paletteram_w )
 	b = ((newval >> 14) & 0x01) | ((newval >> 7) & 0x1e);
 
 	/* normal colors */
-	palette_set_color(offset + 0 * palette.entries, palette.normal[r],  palette.normal[g],  palette.normal[b]);
-	palette_set_color(offset + 1 * palette.entries, palette.shadow[r],  palette.shadow[g],  palette.shadow[b]);
+	palette_set_color(offset + 0 * palette.entries, palette.normal[r], palette.normal[g], palette.normal[b]);
+	palette_set_color(offset + 1 * palette.entries, palette.shadow[r], palette.shadow[g], palette.shadow[b]);
 	palette_set_color(offset + 2 * palette.entries, palette.hilight[r], palette.hilight[g], palette.hilight[b]);
 }
-
-
 
 /**
  * Draw a split tilemap in up to
  * four pieces
  */
-void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitmap, const rectangle *cliprect, UINT16 pages, UINT16 xscroll, UINT16 yscroll, UINT32 flags, UINT32 priority)
+void segaic16_draw_virtual_tilemap(struct tilemap_info* info, mame_bitmap* bitmap, const rectangle* cliprect, UINT16 pages, UINT16 xscroll, UINT16 yscroll, UINT32 flags, UINT32 priority)
 {
 	int leftmin = -1, leftmax = -1, rightmin = -1, rightmax = -1;
 	int topmin = -1, topmax = -1, bottommin = -1, bottommax = -1;
@@ -558,84 +530,65 @@ void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitma
 	int page;
 
 	/* which half/halves of the virtual tilemap do we intersect in the X direction? */
-	if (xscroll < 64*8 - Machine->drv->screen_width)
-	{
+	if (xscroll < 64 * 8 - Machine->drv->screen_width) {
 		leftmin = 0;
 		leftmax = Machine->drv->screen_width - 1;
 		rightmin = -1;
-	}
-	else if (xscroll < 64*8)
-	{
+	} else if (xscroll < 64 * 8) {
 		leftmin = 0;
-		leftmax = 64*8 - xscroll - 1;
+		leftmax = 64 * 8 - xscroll - 1;
 		rightmin = leftmax + 1;
 		rightmax = Machine->drv->screen_width - 1;
-	}
-	else if (xscroll < 128*8 - Machine->drv->screen_width)
-	{
+	} else if (xscroll < 128 * 8 - Machine->drv->screen_width) {
 		rightmin = 0;
 		rightmax = Machine->drv->screen_width - 1;
 		leftmin = -1;
-	}
-	else
-	{
+	} else {
 		rightmin = 0;
-		rightmax = 128*8 - xscroll - 1;
+		rightmax = 128 * 8 - xscroll - 1;
 		leftmin = rightmax + 1;
 		leftmax = Machine->drv->screen_width - 1;
 	}
 
 	/* which half/halves of the virtual tilemap do we intersect in the Y direction? */
-	if (yscroll < 32*8 - Machine->drv->screen_height)
-	{
+	if (yscroll < 32 * 8 - Machine->drv->screen_height) {
 		topmin = 0;
 		topmax = Machine->drv->screen_height - 1;
 		bottommin = -1;
-	}
-	else if (yscroll < 32*8)
-	{
+	} else if (yscroll < 32 * 8) {
 		topmin = 0;
-		topmax = 32*8 - yscroll - 1;
+		topmax = 32 * 8 - yscroll - 1;
 		bottommin = topmax + 1;
 		bottommax = Machine->drv->screen_height - 1;
-	}
-	else if (yscroll < 64*8 - Machine->drv->screen_height)
-	{
+	} else if (yscroll < 64 * 8 - Machine->drv->screen_height) {
 		bottommin = 0;
 		bottommax = Machine->drv->screen_height - 1;
 		topmin = -1;
-	}
-	else
-	{
+	} else {
 		bottommin = 0;
-		bottommax = 64*8 - yscroll - 1;
+		bottommax = 64 * 8 - yscroll - 1;
 		topmin = bottommax + 1;
 		topmax = Machine->drv->screen_height - 1;
 	}
 
 	/* if the tilemap is flipped, we need to flip our sense within each quadrant */
-	if (info->flip)
-	{
-		if (leftmin != -1)
-		{
+	if (info->flip) {
+		if (leftmin != -1) {
 			int temp = leftmin;
 			leftmin = Machine->drv->screen_width - 1 - leftmax;
 			leftmax = Machine->drv->screen_width - 1 - temp;
 		}
-		if (rightmin != -1)
-		{
+		if (rightmin != -1) {
 			int temp = rightmin;
 			rightmin = Machine->drv->screen_width - 1 - rightmax;
 			rightmax = Machine->drv->screen_width - 1 - temp;
 		}
-		if (topmin != -1)
-		{
+		if (topmin != -1) {
 			int temp = topmin;
 			topmin = Machine->drv->screen_height - 1 - topmax;
 			topmax = Machine->drv->screen_height - 1 - temp;
 		}
-		if (bottommin != -1)
-		{
+		if (bottommin != -1) {
 			int temp = bottommin;
 			bottommin = Machine->drv->screen_height - 1 - bottommax;
 			bottommax = Machine->drv->screen_height - 1 - temp;
@@ -643,14 +596,12 @@ void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitma
 	}
 
 	/* draw the upper-left chunk */
-	if (leftmin != -1 && topmin != -1)
-	{
+	if (leftmin != -1 && topmin != -1) {
 		pageclip.min_x = (leftmin < cliprect->min_x) ? cliprect->min_x : leftmin;
 		pageclip.max_x = (leftmax > cliprect->max_x) ? cliprect->max_x : leftmax;
 		pageclip.min_y = (topmin < cliprect->min_y) ? cliprect->min_y : topmin;
 		pageclip.max_y = (topmax > cliprect->max_y) ? cliprect->max_y : topmax;
-		if (pageclip.min_x <= pageclip.max_x && pageclip.min_y <= pageclip.max_y)
-		{
+		if (pageclip.min_x <= pageclip.max_x && pageclip.min_y <= pageclip.max_y) {
 			page = (pages >> 0) & 0xf;
 			tilemap_set_scrollx(info->tilemaps[page], 0, xscroll);
 			tilemap_set_scrolly(info->tilemaps[page], 0, yscroll);
@@ -659,14 +610,12 @@ void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitma
 	}
 
 	/* draw the upper-right chunk */
-	if (rightmin != -1 && topmin != -1)
-	{
+	if (rightmin != -1 && topmin != -1) {
 		pageclip.min_x = (rightmin < cliprect->min_x) ? cliprect->min_x : rightmin;
 		pageclip.max_x = (rightmax > cliprect->max_x) ? cliprect->max_x : rightmax;
 		pageclip.min_y = (topmin < cliprect->min_y) ? cliprect->min_y : topmin;
 		pageclip.max_y = (topmax > cliprect->max_y) ? cliprect->max_y : topmax;
-		if (pageclip.min_x <= pageclip.max_x && pageclip.min_y <= pageclip.max_y)
-		{
+		if (pageclip.min_x <= pageclip.max_x && pageclip.min_y <= pageclip.max_y) {
 			page = (pages >> 4) & 0xf;
 			tilemap_set_scrollx(info->tilemaps[page], 0, xscroll);
 			tilemap_set_scrolly(info->tilemaps[page], 0, yscroll);
@@ -675,14 +624,12 @@ void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitma
 	}
 
 	/* draw the lower-left chunk */
-	if (leftmin != -1 && bottommin != -1)
-	{
+	if (leftmin != -1 && bottommin != -1) {
 		pageclip.min_x = (leftmin < cliprect->min_x) ? cliprect->min_x : leftmin;
 		pageclip.max_x = (leftmax > cliprect->max_x) ? cliprect->max_x : leftmax;
 		pageclip.min_y = (bottommin < cliprect->min_y) ? cliprect->min_y : bottommin;
 		pageclip.max_y = (bottommax > cliprect->max_y) ? cliprect->max_y : bottommax;
-		if (pageclip.min_x <= pageclip.max_x && pageclip.min_y <= pageclip.max_y)
-		{
+		if (pageclip.min_x <= pageclip.max_x && pageclip.min_y <= pageclip.max_y) {
 			page = (pages >> 8) & 0xf;
 			tilemap_set_scrollx(info->tilemaps[page], 0, xscroll);
 			tilemap_set_scrolly(info->tilemaps[page], 0, yscroll);
@@ -691,14 +638,12 @@ void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitma
 	}
 
 	/* draw the lower-right chunk */
-	if (rightmin != -1 && bottommin != -1)
-	{
+	if (rightmin != -1 && bottommin != -1) {
 		pageclip.min_x = (rightmin < cliprect->min_x) ? cliprect->min_x : rightmin;
 		pageclip.max_x = (rightmax > cliprect->max_x) ? cliprect->max_x : rightmax;
 		pageclip.min_y = (bottommin < cliprect->min_y) ? cliprect->min_y : bottommin;
 		pageclip.max_y = (bottommax > cliprect->max_y) ? cliprect->max_y : bottommax;
-		if (pageclip.min_x <= pageclip.max_x && pageclip.min_y <= pageclip.max_y)
-		{
+		if (pageclip.min_x <= pageclip.max_x && pageclip.min_y <= pageclip.max_y) {
 			page = (pages >> 12) & 0xf;
 			tilemap_set_scrollx(info->tilemaps[page], 0, xscroll);
 			tilemap_set_scrolly(info->tilemaps[page], 0, yscroll);
@@ -706,8 +651,6 @@ void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitma
 		}
 	}
 }
-
-
 
 /**
  * Hang On/System 16A-style tilemaps
@@ -748,7 +691,7 @@ void segaic16_draw_virtual_tilemap(struct tilemap_info *info, mame_bitmap *bitma
  */
 static void segaic16_tilemap_16a_tile_info(int tile_index)
 {
-	const struct tilemap_callback_info *info = tile_info.user_data;
+	const struct tilemap_callback_info* info = tile_info.user_data;
 	UINT16 data = info->rambase[tile_index];
 	int code = ((data >> 1) & 0x1000) | (data & 0xfff);
 	int color = (data >> 5) & 0x7f;
@@ -757,10 +700,9 @@ static void segaic16_tilemap_16a_tile_info(int tile_index)
 	tile_info.priority = (data >> 12) & 1;
 }
 
-
 static void segaic16_tilemap_16a_text_info(int tile_index)
 {
-	const struct tilemap_callback_info *info = tile_info.user_data;
+	const struct tilemap_callback_info* info = tile_info.user_data;
 	UINT16 data = info->rambase[tile_index];
 	int color = (data >> 8) & 0x07;
 	int code = data & 0xff;
@@ -769,16 +711,15 @@ static void segaic16_tilemap_16a_text_info(int tile_index)
 	tile_info.priority = (data >> 11) & 1;
 }
 
-
-static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitmap *bitmap, const rectangle *cliprect, int which, int flags, int priority)
+static void segaic16_tilemap_16a_draw_layer(struct tilemap_info* info, mame_bitmap* bitmap, const rectangle* cliprect, int which, int flags, int priority)
 {
-	UINT16 *textram = info->textram;
+	UINT16* textram = info->textram;
 
 	/* note that the scrolling for these games can only scroll as much as the top-left */
 	/* page; in order to scroll beyond that they swap pages and reset the scroll value */
-	UINT16 xscroll = textram[0xff8/2 + which] & 0x1ff;
-	UINT16 yscroll = textram[0xf24/2 + which] & 0x0ff;
-	UINT16 pages = textram[(info->flip ? 0xe8e/2 : 0xe9e/2) - which];
+	UINT16 xscroll = textram[0xff8 / 2 + which] & 0x1ff;
+	UINT16 yscroll = textram[0xf24 / 2 + which] & 0x0ff;
+	UINT16 pages = textram[(info->flip ? 0xe8e / 2 : 0xe9e / 2) - which];
 	int x, y;
 
 	/* pages are swapped along the X direction, and there are only 8 of them */
@@ -787,13 +728,11 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 		pages &= 0x3333;
 
 	/* column AND row scroll */
-	if (info->colscroll && info->rowscroll)
-	{
+	if (info->colscroll && info->rowscroll) {
 		if (PRINT_UNUSUAL_MODES) printf("Column AND row scroll\n");
 
 		/* loop over row chunks */
-		for (y = cliprect->min_y & ~7; y <= cliprect->max_y; y += 8)
-		{
+		for (y = cliprect->min_y & ~7; y <= cliprect->max_y; y += 8) {
 			int rowscrollindex = (info->flip ? (216 - y) : y) / 8;
 			rectangle rowcolclip;
 
@@ -802,8 +741,7 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 			rowcolclip.max_y = (y + 7 > cliprect->max_y) ? cliprect->max_y : y + 7;
 
 			/* loop over column chunks */
-			for (x = cliprect->min_x & ~15; x <= cliprect->max_x; x += 16)
-			{
+			for (x = cliprect->min_x & ~15; x <= cliprect->max_x; x += 16) {
 				UINT16 effxscroll, effyscroll;
 
 				/* adjust to clip this column only */
@@ -811,8 +749,8 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 				rowcolclip.max_x = (x + 15 > cliprect->max_x) ? cliprect->max_x : x + 15;
 
 				/* get the effective scroll values */
-				effxscroll = textram[0xf80/2 + rowscrollindex * 2 + which] & 0x1ff;
-				effyscroll = textram[0xf30/2 + (x/16) * 2 + which] & 0x0ff;
+				effxscroll = textram[0xf80 / 2 + rowscrollindex * 2 + which] & 0x1ff;
+				effyscroll = textram[0xf30 / 2 + (x / 16) * 2 + which] & 0x0ff;
 
 				/* adjust the xscroll for flipped screen */
 				if (info->flip)
@@ -824,14 +762,11 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 				segaic16_draw_virtual_tilemap(info, bitmap, &rowcolclip, pages, effxscroll, effyscroll, flags, priority);
 			}
 		}
-	}
-	else if (info->colscroll)
-	{
+	} else if (info->colscroll) {
 		if (PRINT_UNUSUAL_MODES) printf("Column scroll\n");
 
 		/* loop over column chunks */
-		for (x = cliprect->min_x & ~15; x <= cliprect->max_x; x += 16)
-		{
+		for (x = cliprect->min_x & ~15; x <= cliprect->max_x; x += 16) {
 			rectangle colclip = *cliprect;
 			UINT16 effxscroll, effyscroll;
 
@@ -841,7 +776,7 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 
 			/* get the effective scroll values */
 			effxscroll = xscroll;
-			effyscroll = textram[0xf30/2 + (x/16) * 2 + which] & 0x0ff;
+			effyscroll = textram[0xf30 / 2 + (x / 16) * 2 + which] & 0x0ff;
 
 			/* adjust the xscroll for flipped screen */
 			if (info->flip)
@@ -852,14 +787,11 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 			effyscroll = effyscroll & 0x1ff;
 			segaic16_draw_virtual_tilemap(info, bitmap, &colclip, pages, effxscroll, effyscroll, flags, priority);
 		}
-	}
-	else if (info->rowscroll)
-	{
+	} else if (info->rowscroll) {
 		if (PRINT_UNUSUAL_MODES) printf("Row scroll\n");
 
 		/* loop over row chunks */
-		for (y = cliprect->min_y & ~7; y <= cliprect->max_y; y += 8)
-		{
+		for (y = cliprect->min_y & ~7; y <= cliprect->max_y; y += 8) {
 			int rowscrollindex = (info->flip ? (216 - y) : y) / 8;
 			rectangle rowclip = *cliprect;
 			UINT16 effxscroll, effyscroll;
@@ -869,7 +801,7 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 			rowclip.max_y = (y + 7 > cliprect->max_y) ? cliprect->max_y : y + 7;
 
 			/* get the effective scroll values */
-			effxscroll = textram[0xf80/2 + rowscrollindex * 2 + which] & 0x1ff;
+			effxscroll = textram[0xf80 / 2 + rowscrollindex * 2 + which] & 0x1ff;
 			effyscroll = yscroll;
 
 			/* adjust the xscroll for flipped screen */
@@ -881,9 +813,7 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 			effyscroll = effyscroll & 0x1ff;
 			segaic16_draw_virtual_tilemap(info, bitmap, &rowclip, pages, effxscroll, effyscroll, flags, priority);
 		}
-	}
-	else
-	{
+	} else {
 		/* adjust the xscroll for flipped screen */
 		if (info->flip)
 			xscroll += 17;
@@ -892,8 +822,6 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
 		segaic16_draw_virtual_tilemap(info, bitmap, cliprect, pages, xscroll, yscroll, flags, priority);
 	}
 }
-
-
 
 /**
  * System 16B-style tilemaps
@@ -957,7 +885,7 @@ static void segaic16_tilemap_16a_draw_layer(struct tilemap_info *info, mame_bitm
  */
 static void segaic16_tilemap_16b_tile_info(int tile_index)
 {
-	const struct tilemap_callback_info *info = tile_info.user_data;
+	const struct tilemap_callback_info* info = tile_info.user_data;
 	UINT16 data = info->rambase[tile_index];
 	int color = (data >> 6) & 0x7f;
 	int code = data & 0x1fff;
@@ -968,10 +896,9 @@ static void segaic16_tilemap_16b_tile_info(int tile_index)
 	tile_info.priority = (data >> 15) & 1;
 }
 
-
 static void segaic16_tilemap_16b_text_info(int tile_index)
 {
-	const struct tilemap_callback_info *info = tile_info.user_data;
+	const struct tilemap_callback_info* info = tile_info.user_data;
 	UINT16 data = info->rambase[tile_index];
 	int bank = info->bank[0];
 	int color = (data >> 9) & 0x07;
@@ -981,10 +908,9 @@ static void segaic16_tilemap_16b_text_info(int tile_index)
 	tile_info.priority = (data >> 15) & 1;
 }
 
-
 static void segaic16_tilemap_16b_alt_tile_info(int tile_index)
 {
-	const struct tilemap_callback_info *info = tile_info.user_data;
+	const struct tilemap_callback_info* info = tile_info.user_data;
 	UINT16 data = info->rambase[tile_index];
 	int color = (data >> 5) & 0x7f;
 	int code = data & 0x1fff;
@@ -995,10 +921,9 @@ static void segaic16_tilemap_16b_alt_tile_info(int tile_index)
 	tile_info.priority = (data >> 15) & 1;
 }
 
-
 static void segaic16_tilemap_16b_alt_text_info(int tile_index)
 {
-	const struct tilemap_callback_info *info = tile_info.user_data;
+	const struct tilemap_callback_info* info = tile_info.user_data;
 	UINT16 data = info->rambase[tile_index];
 	int bank = info->bank[0];
 	int color = (data >> 8) & 0x07;
@@ -1008,10 +933,9 @@ static void segaic16_tilemap_16b_alt_text_info(int tile_index)
 	tile_info.priority = (data >> 15) & 1;
 }
 
-
-static void segaic16_tilemap_16b_draw_layer(struct tilemap_info *info, mame_bitmap *bitmap, const rectangle *cliprect, int which, int flags, int priority)
+static void segaic16_tilemap_16b_draw_layer(struct tilemap_info* info, mame_bitmap* bitmap, const rectangle* cliprect, int which, int flags, int priority)
 {
-	UINT16 *textram = info->textram;
+	UINT16* textram = info->textram;
 	UINT16 xscroll, yscroll, pages;
 	int x, y;
 
@@ -1021,13 +945,11 @@ static void segaic16_tilemap_16b_draw_layer(struct tilemap_info *info, mame_bitm
 	pages = info->latched_pageselect[which];
 
 	/* column scroll? */
-	if (yscroll & 0x8000)
-	{
+	if (yscroll & 0x8000) {
 		if (PRINT_UNUSUAL_MODES) printf("Column AND row scroll\n");
 
 		/* loop over row chunks */
-		for (y = cliprect->min_y & ~7; y <= cliprect->max_y; y += 8)
-		{
+		for (y = cliprect->min_y & ~7; y <= cliprect->max_y; y += 8) {
 			int rowscrollindex = (info->flip ? (216 - y) : y) / 8;
 			rectangle rowcolclip;
 
@@ -1036,8 +958,7 @@ static void segaic16_tilemap_16b_draw_layer(struct tilemap_info *info, mame_bitm
 			rowcolclip.max_y = (y + 7 > cliprect->max_y) ? cliprect->max_y : y + 7;
 
 			/* loop over column chunks */
-			for (x = ((cliprect->min_x + 8) & ~15) - 8; x <= cliprect->max_x; x += 16)
-			{
+			for (x = ((cliprect->min_x + 8) & ~15) - 8; x <= cliprect->max_x; x += 16) {
 				UINT16 effxscroll, effyscroll, rowscroll;
 				UINT16 effpages = pages;
 
@@ -1046,13 +967,12 @@ static void segaic16_tilemap_16b_draw_layer(struct tilemap_info *info, mame_bitm
 				rowcolclip.max_x = (x + 15 > cliprect->max_x) ? cliprect->max_x : x + 15;
 
 				/* get the effective scroll values */
-				rowscroll = textram[0xf80/2 + 0x40/2 * which + rowscrollindex];
+				rowscroll = textram[0xf80 / 2 + 0x40 / 2 * which + rowscrollindex];
 				effxscroll = (xscroll & 0x8000) ? rowscroll : xscroll;
-				effyscroll = textram[0xf16/2 + 0x40/2 * which + (x+8)/16];
+				effyscroll = textram[0xf16 / 2 + 0x40 / 2 * which + (x + 8) / 16];
 
 				/* are we using an alternate? */
-				if (rowscroll & 0x8000)
-				{
+				if (rowscroll & 0x8000) {
 					effxscroll = info->latched_xscroll[which + 2];
 					effyscroll = info->latched_yscroll[which + 2];
 					effpages = info->latched_pageselect[which + 2];
@@ -1064,14 +984,11 @@ static void segaic16_tilemap_16b_draw_layer(struct tilemap_info *info, mame_bitm
 				segaic16_draw_virtual_tilemap(info, bitmap, &rowcolclip, effpages, effxscroll, effyscroll, flags, priority);
 			}
 		}
-	}
-	else
-	{
+	} else {
 		if (PRINT_UNUSUAL_MODES) printf("Row scroll\n");
 
 		/* loop over row chunks */
-		for (y = cliprect->min_y & ~7; y <= cliprect->max_y; y += 8)
-		{
+		for (y = cliprect->min_y & ~7; y <= cliprect->max_y; y += 8) {
 			int rowscrollindex = (info->flip ? (216 - y) : y) / 8;
 			rectangle rowclip = *cliprect;
 			UINT16 effxscroll, effyscroll, rowscroll;
@@ -1082,13 +999,12 @@ static void segaic16_tilemap_16b_draw_layer(struct tilemap_info *info, mame_bitm
 			rowclip.max_y = (y + 7 > cliprect->max_y) ? cliprect->max_y : y + 7;
 
 			/* get the effective scroll values */
-			rowscroll = textram[0xf80/2 + 0x40/2 * which + rowscrollindex];
+			rowscroll = textram[0xf80 / 2 + 0x40 / 2 * which + rowscrollindex];
 			effxscroll = (xscroll & 0x8000) ? rowscroll : xscroll;
 			effyscroll = yscroll;
 
 			/* are we using an alternate? */
-			if (rowscroll & 0x8000)
-			{
+			if (rowscroll & 0x8000) {
 				effxscroll = info->latched_xscroll[which + 2];
 				effyscroll = info->latched_yscroll[which + 2];
 				effpages = info->latched_pageselect[which + 2];
@@ -1102,37 +1018,32 @@ static void segaic16_tilemap_16b_draw_layer(struct tilemap_info *info, mame_bitm
 	}
 }
 
-
 static void segaic16_tilemap_16b_latch_values(int param)
 {
-	struct tilemap_info *info = &bg_tilemap[param];
-	UINT16 *textram = info->textram;
+	struct tilemap_info* info = &bg_tilemap[param];
+	UINT16* textram = info->textram;
 	int i;
 
 	/* latch the scroll and page select values */
-	for (i = 0; i < 4; i++)
-	{
-		info->latched_pageselect[i] = textram[0xe80/2 + i];
-		info->latched_yscroll[i] = textram[0xe90/2 + i];
-		info->latched_xscroll[i] = textram[0xe98/2 + i];
+	for (i = 0; i < 4; i++) {
+		info->latched_pageselect[i] = textram[0xe80 / 2 + i];
+		info->latched_yscroll[i] = textram[0xe90 / 2 + i];
+		info->latched_xscroll[i] = textram[0xe98 / 2 + i];
 	}
 
 	/* set a timer to do this again next frame */
 	timer_set(cpu_getscanlinetime(261), param, segaic16_tilemap_16b_latch_values);
 }
 
-
-void segaic16_tilemap_16b_reset(struct tilemap_info *info)
+void segaic16_tilemap_16b_reset(struct tilemap_info* info)
 {
 	/* set a timer to latch values on scanline 261 */
 	timer_set(cpu_getscanlinetime(261), info->index, segaic16_tilemap_16b_latch_values);
 }
 
-
-
 int segaic16_tilemap_init(int which, int type, int colorbase, int xoffs, int numbanks)
 {
-	struct tilemap_info *info = &bg_tilemap[which];
+	struct tilemap_info* info = &bg_tilemap[which];
 	void (*get_text_info)(int);
 	void (*get_tile_info)(int);
 	int pagenum;
@@ -1148,58 +1059,56 @@ int segaic16_tilemap_init(int which, int type, int colorbase, int xoffs, int num
 	info->xoffs = xoffs;
 
 	/* set up based on which tilemap */
-	switch (which)
-	{
-		case 0:
-			info->textram = segaic16_textram_0;
-			info->tileram = segaic16_tileram_0;
-			break;
+	switch (which) {
+	case 0 :
+		info->textram = segaic16_textram_0;
+		info->tileram = segaic16_tileram_0;
+		break;
 
-		default:
-			fatalerror("Invalid tilemap index specified in segaic16_tilemap_init");
+	default :
+		fatalerror("Invalid tilemap index specified in segaic16_tilemap_init");
 	}
 
 	/* determine the parameters of the tilemaps */
-	switch (type)
-	{
-		case SEGAIC16_TILEMAP_HANGON:
-			get_text_info = segaic16_tilemap_16a_text_info;
-			get_tile_info = segaic16_tilemap_16a_tile_info;
-			info->numpages = 4;
-			info->draw_layer = segaic16_tilemap_16a_draw_layer;
-			info->reset = NULL;
-			break;
+	switch (type) {
+	case SEGAIC16_TILEMAP_HANGON :
+		get_text_info = segaic16_tilemap_16a_text_info;
+		get_tile_info = segaic16_tilemap_16a_tile_info;
+		info->numpages = 4;
+		info->draw_layer = segaic16_tilemap_16a_draw_layer;
+		info->reset = NULL;
+		break;
 
-		case SEGAIC16_TILEMAP_16A:
-			get_text_info = segaic16_tilemap_16a_text_info;
-			get_tile_info = segaic16_tilemap_16a_tile_info;
-			info->numpages = 8;
-			info->draw_layer = segaic16_tilemap_16a_draw_layer;
-			info->reset = NULL;
-			break;
+	case SEGAIC16_TILEMAP_16A :
+		get_text_info = segaic16_tilemap_16a_text_info;
+		get_tile_info = segaic16_tilemap_16a_tile_info;
+		info->numpages = 8;
+		info->draw_layer = segaic16_tilemap_16a_draw_layer;
+		info->reset = NULL;
+		break;
 
-		case SEGAIC16_TILEMAP_16B:
-			get_text_info = segaic16_tilemap_16b_text_info;
-			get_tile_info = segaic16_tilemap_16b_tile_info;
-			info->numpages = 16;
-			info->draw_layer = segaic16_tilemap_16b_draw_layer;
-			info->reset = segaic16_tilemap_16b_reset;
-			break;
+	case SEGAIC16_TILEMAP_16B :
+		get_text_info = segaic16_tilemap_16b_text_info;
+		get_tile_info = segaic16_tilemap_16b_tile_info;
+		info->numpages = 16;
+		info->draw_layer = segaic16_tilemap_16b_draw_layer;
+		info->reset = segaic16_tilemap_16b_reset;
+		break;
 
-		case SEGAIC16_TILEMAP_16B_ALT:
-			get_text_info = segaic16_tilemap_16b_alt_text_info;
-			get_tile_info = segaic16_tilemap_16b_alt_tile_info;
-			info->numpages = 16;
-			info->draw_layer = segaic16_tilemap_16b_draw_layer;
-			info->reset = segaic16_tilemap_16b_reset;
-			break;
+	case SEGAIC16_TILEMAP_16B_ALT :
+		get_text_info = segaic16_tilemap_16b_alt_text_info;
+		get_tile_info = segaic16_tilemap_16b_alt_tile_info;
+		info->numpages = 16;
+		info->draw_layer = segaic16_tilemap_16b_draw_layer;
+		info->reset = segaic16_tilemap_16b_reset;
+		break;
 
-		default:
-			fatalerror("Invalid tilemap type specified in segaic16_tilemap_init");
+	default :
+		fatalerror("Invalid tilemap type specified in segaic16_tilemap_init");
 	}
 
 	/* create the tilemap for the text layer */
-	info->textmap = tilemap_create(get_text_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,8, 64,28);
+	info->textmap = tilemap_create(get_text_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 28);
 	if (!info->textmap)
 		return 1;
 
@@ -1210,18 +1119,17 @@ int segaic16_tilemap_init(int which, int type, int colorbase, int xoffs, int num
 	tilemap_set_user_data(info->textmap, &info->textmap_info);
 	tilemap_set_palette_offset(info->textmap, colorbase);
 	tilemap_set_transparent_pen(info->textmap, 0);
-	tilemap_set_scrolldx(info->textmap, -24*8 + xoffs, -24*8 + xoffs);
+	tilemap_set_scrolldx(info->textmap, -24 * 8 + xoffs, -24 * 8 + xoffs);
 
 	/* create the tilemaps for the tile pages */
-	for (pagenum = 0; pagenum < info->numpages; pagenum++)
-	{
+	for (pagenum = 0; pagenum < info->numpages; pagenum++) {
 		/* each page is 64x32 */
-		info->tilemaps[pagenum] = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,8, 64,32);
+		info->tilemaps[pagenum] = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 		if (!info->tilemaps[pagenum])
 			return 1;
 
 		/* configure the tilemap */
-		info->tilemap_info[pagenum].rambase = info->tileram + pagenum * 64*32;
+		info->tilemap_info[pagenum].rambase = info->tileram + pagenum * 64 * 32;
 		info->tilemap_info[pagenum].bank = info->bank;
 		info->tilemap_info[pagenum].banksize = info->banksize;
 		tilemap_set_user_data(info->tilemaps[pagenum], &info->tilemap_info[pagenum]);
@@ -1231,11 +1139,9 @@ int segaic16_tilemap_init(int which, int type, int colorbase, int xoffs, int num
 	return 0;
 }
 
-
-
-void segaic16_tilemap_draw(int which, mame_bitmap *bitmap, const rectangle *cliprect, int map, int priority, int priority_mark)
+void segaic16_tilemap_draw(int which, mame_bitmap* bitmap, const rectangle* cliprect, int map, int priority, int priority_mark)
 {
-	struct tilemap_info *info = &bg_tilemap[which];
+	struct tilemap_info* info = &bg_tilemap[which];
 
 	/* text layer is a special common case */
 	if (map == SEGAIC16_TILEMAP_TEXT)
@@ -1246,40 +1152,32 @@ void segaic16_tilemap_draw(int which, mame_bitmap *bitmap, const rectangle *clip
 		(*info->draw_layer)(info, bitmap, cliprect, map, priority, priority_mark);
 }
 
-
-
 void segaic16_tilemap_reset(int which)
 {
-	struct tilemap_info *info = &bg_tilemap[which];
+	struct tilemap_info* info = &bg_tilemap[which];
 
 	if (info->reset)
 		(*info->reset)(info);
 }
 
-
-
 void segaic16_tilemap_set_bank(int which, int banknum, int offset)
 {
-	struct tilemap_info *info = &bg_tilemap[which];
+	struct tilemap_info* info = &bg_tilemap[which];
 
-	if (info->bank[banknum] != offset)
-	{
+	if (info->bank[banknum] != offset) {
 		force_partial_update(cpu_getscanline());
 		info->bank[banknum] = offset;
 		tilemap_mark_all_tiles_dirty(NULL);
 	}
 }
 
-
-
 void segaic16_tilemap_set_flip(int which, int flip)
 {
-	struct tilemap_info *info = &bg_tilemap[which];
+	struct tilemap_info* info = &bg_tilemap[which];
 	int pagenum;
 
 	flip = (flip != 0);
-	if (info->flip != flip)
-	{
+	if (info->flip != flip) {
 		force_partial_update(cpu_getscanline());
 		info->flip = flip;
 		tilemap_set_flip(info->textmap, flip ? (TILEMAP_FLIPX | TILEMAP_FLIPY) : 0);
@@ -1288,54 +1186,43 @@ void segaic16_tilemap_set_flip(int which, int flip)
 	}
 }
 
-
-
 void segaic16_tilemap_set_rowscroll(int which, int enable)
 {
-	struct tilemap_info *info = &bg_tilemap[which];
+	struct tilemap_info* info = &bg_tilemap[which];
 
 	enable = (enable != 0);
-	if (info->rowscroll != enable)
-	{
+	if (info->rowscroll != enable) {
 		force_partial_update(cpu_getscanline());
 		info->rowscroll = enable;
 	}
 }
 
-
-
 void segaic16_tilemap_set_colscroll(int which, int enable)
 {
-	struct tilemap_info *info = &bg_tilemap[which];
+	struct tilemap_info* info = &bg_tilemap[which];
 
 	enable = (enable != 0);
-	if (info->colscroll != enable)
-	{
+	if (info->colscroll != enable) {
 		force_partial_update(cpu_getscanline());
 		info->colscroll = enable;
 	}
 }
 
-
-
-WRITE16_HANDLER( segaic16_tileram_0_w )
+WRITE16_HANDLER(segaic16_tileram_0_w)
 {
 	COMBINE_DATA(&segaic16_tileram_0[offset]);
-	tilemap_mark_tile_dirty(bg_tilemap[0].tilemaps[offset / (64*32)], offset % (64*32));
+	tilemap_mark_tile_dirty(bg_tilemap[0].tilemaps[offset / (64 * 32)], offset % (64 * 32));
 }
 
-
-WRITE16_HANDLER( segaic16_textram_0_w )
+WRITE16_HANDLER(segaic16_textram_0_w)
 {
 	/* certain ranges need immediate updates */
-	if (offset >= 0xe80/2)
+	if (offset >= 0xe80 / 2)
 		force_partial_update(cpu_getscanline());
 
 	COMBINE_DATA(&segaic16_textram_0[offset]);
 	tilemap_mark_tile_dirty(bg_tilemap[0].textmap, offset);
 }
-
-
 
 /*
  * Hang On-style sprites
@@ -1364,53 +1251,52 @@ WRITE16_HANDLER( segaic16_textram_0_w )
  *     at the beginning of a bank.
  */
 
-#define hangon_draw_pixel()													\
-	/* only draw if onscreen, not 0 or 15 */								\
-	if (pix != 0 && pix != 15)												\
-	{																		\
-		/* are we high enough priority to be visible? */					\
-		if (sprpri > pri[x])												\
-		{																	\
-			/* shadow/hilight mode? */										\
-			if (color == info->colorbase + (0x3f << 4))						\
-				dest[x] += info->shadow ? palette.entries*2 : palette.entries;	\
-																			\
-			/* regular draw */												\
-			else															\
-				dest[x] = pix | color;										\
-		}																	\
-																			\
-		/* always mark priority so no one else draws here */				\
-		pri[x] = 0xff;														\
-	}																		\
+#define hangon_draw_pixel() \
+	/* only draw if onscreen, not 0 or 15 */ \
+	if (pix != 0 && pix != 15) \
+	{ \
+		/* are we high enough priority to be visible? */ \
+		if (sprpri > pri[x]) \
+		{ \
+			/* shadow/hilight mode? */ \
+			if (color == info->colorbase + (0x3f << 4)) \
+			dest[x] += info->shadow ? palette.entries * 2 : palette.entries; \
+ \
+			/* regular draw */ \
+			else \
+			dest[x] = pix | color; \
+		} \
+ \
+		/* always mark priority so no one else draws here */ \
+		pri[x] = 0xff; \
+	} \
 
-static void segaic16_sprites_hangon_draw(struct sprite_info *info, mame_bitmap *bitmap, const rectangle *cliprect)
+static void segaic16_sprites_hangon_draw(struct sprite_info* info, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	UINT8 numbanks = memory_region_length(REGION_GFX2) / 0x10000;
-	const UINT16 *spritebase = (const UINT16 *)memory_region(REGION_GFX2);
-	const UINT8 *zoom = (const UINT8 *)memory_region(REGION_PROMS);
-	UINT16 *data;
+	const UINT16* spritebase = (const UINT16*)memory_region(REGION_GFX2);
+	const UINT8* zoom = (const UINT8*)memory_region(REGION_PROMS);
+	UINT16* data;
 
 	/* first scan forward to find the end of the list */
-	for (data = info->spriteram; data < info->spriteram + info->ramsize/2; data += 8)
+	for (data = info->spriteram; data < info->spriteram + info->ramsize / 2; data += 8)
 		if ((data[0] >> 8) > 0xf0)
 			break;
 
 	/* now scan backwards and render the sprites in order */
-	for (data -= 8; data >= info->spriteram; data -= 8)
-	{
-		int bottom  = (data[0] >> 8) + 1;
-		int top     = (data[0] & 0xff) + 1;
-		int bank    = info->bank[(data[1] >> 12) & 0xf];
-		int xpos    = (data[1] & 0x1ff) - 0xbd;
-		int pitch   = (INT16)data[2];
+	for (data -= 8; data >= info->spriteram; data -= 8) {
+		int bottom = (data[0] >> 8) + 1;
+		int top = (data[0] & 0xff) + 1;
+		int bank = info->bank[(data[1] >> 12) & 0xf];
+		int xpos = (data[1] & 0x1ff) - 0xbd;
+		int pitch = (INT16)data[2];
 		UINT16 addr = data[3];
-		int color   = info->colorbase + (((data[4] >> 8) & 0x3f) << 4);
-		int vzoom   = (data[4] >> 2) & 0x3f;
-		int hzoom   = vzoom << 1;
-		int sprpri  = 1 << ((data[4] >> 0) & 0x3);
+		int color = info->colorbase + (((data[4] >> 8) & 0x3f) << 4);
+		int vzoom = (data[4] >> 2) & 0x3f;
+		int hzoom = vzoom << 1;
+		int sprpri = 1 << ((data[4] >> 0) & 0x3);
 		int x, y, pix, zaddr, zmask;
-		const UINT16 *spritedata;
+		const UINT16* spritedata;
 
 		/* initialize the end address to the start address */
 		data[7] = addr;
@@ -1429,8 +1315,7 @@ static void segaic16_sprites_hangon_draw(struct sprite_info *info, mame_bitmap *
 		zmask = 1 << (vzoom & 7);
 
 		/* loop from top to bottom */
-		for (y = top; y < bottom; y++)
-		{
+		for (y = top; y < bottom; y++) {
 			/* advance a row */
 			addr += pitch;
 
@@ -1439,10 +1324,9 @@ static void segaic16_sprites_hangon_draw(struct sprite_info *info, mame_bitmap *
 				addr += pitch;
 
 			/* skip drawing if not within the cliprect */
-			if (y >= cliprect->min_y && y <= cliprect->max_y)
-			{
-				UINT16 *dest = (UINT16 *)bitmap->line[y];
-				UINT8 *pri = (UINT8 *)priority_bitmap->line[y];
+			if (y >= cliprect->min_y && y <= cliprect->max_y) {
+				UINT16* dest = (UINT16*)bitmap->line[y];
+				UINT8* pri = (UINT8*)priority_bitmap->line[y];
 				int xacc = 0x00;
 
 				/* note that the System 16A sprites have a design flaw that allows the address */
@@ -1450,40 +1334,51 @@ static void segaic16_sprites_hangon_draw(struct sprite_info *info, mame_bitmap *
 				/* to emulate this as the games compensate for it */
 
 				/* non-flipped case */
-				if (!(addr & 0x8000))
-				{
+				if (!(addr & 0x8000)) {
 					/* start at the word before because we preincrement below */
 					data[7] = addr - 1;
-					for (x = xpos; x <= cliprect->max_x; )
-					{
+					for (x = xpos; x <= cliprect->max_x; ) {
 						UINT16 pixels = spritedata[++data[7] & 0x7fff];
 
 						/* draw four pixels */
-						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) hangon_draw_pixel(); x++; }
-						pix = (pixels >>  8) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) hangon_draw_pixel(); x++; }
-						pix = (pixels >>  4) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) hangon_draw_pixel(); x++; }
-						pix = (pixels >>  0) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) hangon_draw_pixel(); x++; }
+						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) hangon_draw_pixel(); x++;
+						}
+						pix = (pixels >> 8) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) hangon_draw_pixel(); x++;
+						}
+						pix = (pixels >> 4) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) hangon_draw_pixel(); x++;
+						}
+						pix = (pixels >> 0) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) hangon_draw_pixel(); x++;
+						}
 
 						/* stop if the last pixel in the group was 0xf */
 						if (pix == 15)
 							break;
 					}
 				}
-
 				/* flipped case */
-				else
-				{
+				else {
 					/* start at the word after because we predecrement below */
 					data[7] = addr + 1;
-					for (x = xpos; x <= cliprect->max_x; )
-					{
+					for (x = xpos; x <= cliprect->max_x; ) {
 						UINT16 pixels = spritedata[--data[7] & 0x7fff];
 
 						/* draw four pixels */
-						pix = (pixels >>  0) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) hangon_draw_pixel(); x++; }
-						pix = (pixels >>  4) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) hangon_draw_pixel(); x++; }
-						pix = (pixels >>  8) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) hangon_draw_pixel(); x++; }
-						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) hangon_draw_pixel(); x++; }
+						pix = (pixels >> 0) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) hangon_draw_pixel(); x++;
+						}
+						pix = (pixels >> 4) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) hangon_draw_pixel(); x++;
+						}
+						pix = (pixels >> 8) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) hangon_draw_pixel(); x++;
+						}
+						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) hangon_draw_pixel(); x++;
+						}
 
 						/* stop if the last pixel in the group was 0xf */
 						if (pix == 15)
@@ -1494,8 +1389,6 @@ static void segaic16_sprites_hangon_draw(struct sprite_info *info, mame_bitmap *
 		}
 	}
 }
-
-
 
 /*
  * Space Harrier-style sprites
@@ -1526,54 +1419,53 @@ static void segaic16_sprites_hangon_draw(struct sprite_info *info, mame_bitmap *
  *     at the beginning of a bank.
  */
 
-#define sharrier_draw_pixel()												\
-	/* only draw if onscreen, not 0 or 15 */								\
-	if (pix != 0 && pix != 15)												\
-	{																		\
-		/* are we high enough priority to be visible? */					\
-		if (sprpri > pri[x])												\
-		{																	\
-			/* shadow/hilight mode? */										\
-			if (shadow && pix == 0xa)										\
-				dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries*2 : palette.entries;	\
-																			\
-			/* regular draw */												\
-			else															\
-				dest[x] = pix | color;										\
-		}																	\
-																			\
-		/* always mark priority so no one else draws here */				\
-		pri[x] = 0xff;														\
-	}																		\
+#define sharrier_draw_pixel() \
+	/* only draw if onscreen, not 0 or 15 */ \
+	if (pix != 0 && pix != 15) \
+	{ \
+		/* are we high enough priority to be visible? */ \
+		if (sprpri > pri[x]) \
+		{ \
+			/* shadow/hilight mode? */ \
+			if (shadow && pix == 0xa) \
+			dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries * 2 : palette.entries; \
+ \
+			/* regular draw */ \
+			else \
+			dest[x] = pix | color; \
+		} \
+ \
+		/* always mark priority so no one else draws here */ \
+		pri[x] = 0xff; \
+	} \
 
-static void segaic16_sprites_sharrier_draw(struct sprite_info *info, mame_bitmap *bitmap, const rectangle *cliprect)
+static void segaic16_sprites_sharrier_draw(struct sprite_info* info, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	UINT8 numbanks = memory_region_length(REGION_GFX2) / 0x20000;
-	const UINT32 *spritebase = (const UINT32 *)memory_region(REGION_GFX2);
-	const UINT8 *zoom = (const UINT8 *)memory_region(REGION_PROMS);
-	UINT16 *data;
+	const UINT32* spritebase = (const UINT32*)memory_region(REGION_GFX2);
+	const UINT8* zoom = (const UINT8*)memory_region(REGION_PROMS);
+	UINT16* data;
 
 	/* first scan forward to find the end of the list */
-	for (data = info->spriteram; data < info->spriteram + info->ramsize/2; data += 8)
+	for (data = info->spriteram; data < info->spriteram + info->ramsize / 2; data += 8)
 		if ((data[0] >> 8) > 0xf0)
 			break;
 
 	/* now scan backwards and render the sprites in order */
-	for (data -= 8; data >= info->spriteram; data -= 8)
-	{
-		int bottom  = (data[0] >> 8) + 1;
-		int top     = (data[0] & 0xff) + 1;
-		int bank    = info->bank[(data[1] >> 12) & 0x7];
-		int xpos    = (data[1] & 0x1ff) - 0xbd;
-		int shadow  = (~data[2] >> 15) & 1;
-		int sprpri  = ((data[2] >> 14) & 1) ? (1<<3) : (1<<1);
-		int color   = info->colorbase + (((data[2] >> 8) & 0x3f) << 4);
-		int pitch   = (INT16)(data[2] << 9) >> 9;
+	for (data -= 8; data >= info->spriteram; data -= 8) {
+		int bottom = (data[0] >> 8) + 1;
+		int top = (data[0] & 0xff) + 1;
+		int bank = info->bank[(data[1] >> 12) & 0x7];
+		int xpos = (data[1] & 0x1ff) - 0xbd;
+		int shadow = (~data[2] >> 15) & 1;
+		int sprpri = ((data[2] >> 14) & 1) ? (1 << 3) : (1 << 1);
+		int color = info->colorbase + (((data[2] >> 8) & 0x3f) << 4);
+		int pitch = (INT16)(data[2] << 9) >> 9;
 		UINT16 addr = data[3];
-		int hzoom   = ((data[4] >> 8) & 0x3f) << 1;
-		int vzoom   = (data[4] >> 0) & 0x3f;
+		int hzoom = ((data[4] >> 8) & 0x3f) << 1;
+		int vzoom = (data[4] >> 0) & 0x3f;
 		int x, y, pix, zaddr, zmask;
-		const UINT32 *spritedata;
+		const UINT32* spritedata;
 
 		/* initialize the end address to the start address */
 		data[7] = addr;
@@ -1592,8 +1484,7 @@ static void segaic16_sprites_sharrier_draw(struct sprite_info *info, mame_bitmap
 		zmask = 1 << (vzoom & 7);
 
 		/* loop from top to bottom */
-		for (y = top; y < bottom; y++)
-		{
+		for (y = top; y < bottom; y++) {
 			/* advance a row */
 			addr += pitch;
 
@@ -1602,10 +1493,9 @@ static void segaic16_sprites_sharrier_draw(struct sprite_info *info, mame_bitmap
 				addr += pitch;
 
 			/* skip drawing if not within the cliprect */
-			if (y >= cliprect->min_y && y <= cliprect->max_y)
-			{
-				UINT16 *dest = (UINT16 *)bitmap->line[y];
-				UINT8 *pri = (UINT8 *)priority_bitmap->line[y];
+			if (y >= cliprect->min_y && y <= cliprect->max_y) {
+				UINT16* dest = (UINT16*)bitmap->line[y];
+				UINT8* pri = (UINT8*)priority_bitmap->line[y];
 				int xacc = 0x00;
 
 				/* note that the System 16A sprites have a design flaw that allows the address */
@@ -1613,48 +1503,75 @@ static void segaic16_sprites_sharrier_draw(struct sprite_info *info, mame_bitmap
 				/* to emulate this as the games compensate for it */
 
 				/* non-flipped case */
-				if (!(addr & 0x8000))
-				{
+				if (!(addr & 0x8000)) {
 					/* start at the word before because we preincrement below */
 					data[7] = addr - 1;
-					for (x = xpos; x <= cliprect->max_x; )
-					{
+					for (x = xpos; x <= cliprect->max_x; ) {
 						UINT32 pixels = spritedata[++data[7] & 0x7fff];
 
 						/* draw 8 pixels */
-						pix = (pixels >> 28) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >> 24) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >> 20) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >> 16) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >>  8) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >>  4) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >>  0) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
+						pix = (pixels >> 28) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 24) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 20) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 16) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 8) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 4) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 0) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
 
 						/* stop if the last pixel in the group was 0xf */
 						if (pix == 15)
 							break;
 					}
 				}
-
 				/* flipped case */
-				else
-				{
+				else {
 					/* start at the word after because we predecrement below */
 					data[7] = addr + 1;
-					for (x = xpos; x <= cliprect->max_x; )
-					{
+					for (x = xpos; x <= cliprect->max_x; ) {
 						UINT32 pixels = spritedata[--data[7] & 0x7fff];
 
 						/* draw 8 pixels */
-						pix = (pixels >>  0) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >>  4) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >>  8) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >> 16) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >> 20) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >> 24) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
-						pix = (pixels >> 28) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) { if (x >= cliprect->min_x) sharrier_draw_pixel(); x++; }
+						pix = (pixels >> 0) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 4) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 8) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 16) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 20) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 24) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
+						pix = (pixels >> 28) & 0xf; xacc = (xacc & 0xff) + hzoom; if (xacc < 0x100) {
+							if (x >= cliprect->min_x) sharrier_draw_pixel(); x++;
+						}
 
 						/* stop if the last pixel in the group was 0xf */
 						if (pix == 15)
@@ -1665,8 +1582,6 @@ static void segaic16_sprites_sharrier_draw(struct sprite_info *info, mame_bitmap
 		}
 	}
 }
-
-
 
 /*
  * System 16A-style sprites
@@ -1694,49 +1609,48 @@ static void segaic16_sprites_sharrier_draw(struct sprite_info *info, mame_bitmap
  *     at the beginning of a bank.
  */
 
-#define system16a_draw_pixel()												\
-	/* only draw if onscreen, not 0 or 15 */								\
+#define system16a_draw_pixel() \
+	/* only draw if onscreen, not 0 or 15 */ \
 	if (x >= cliprect->min_x && x <= cliprect->max_x && pix != 0 && pix != 15) \
-	{																		\
-		/* are we high enough priority to be visible? */					\
-		if (sprpri > pri[x])												\
-		{																	\
-			/* shadow/hilight mode? */										\
-			if (color == info->colorbase + (0x3f << 4))						\
-				dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries*2 : palette.entries;	\
-																			\
-			/* regular draw */												\
-			else															\
-				dest[x] = pix | color;										\
-		}																	\
-																			\
-		/* always mark priority so no one else draws here */				\
-		pri[x] = 0xff;														\
-	}																		\
+	{ \
+		/* are we high enough priority to be visible? */ \
+		if (sprpri > pri[x]) \
+		{ \
+			/* shadow/hilight mode? */ \
+			if (color == info->colorbase + (0x3f << 4)) \
+			dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries * 2 : palette.entries; \
+ \
+			/* regular draw */ \
+			else \
+			dest[x] = pix | color; \
+		} \
+ \
+		/* always mark priority so no one else draws here */ \
+		pri[x] = 0xff; \
+	} \
 
-static void segaic16_sprites_16a_draw(struct sprite_info *info, mame_bitmap *bitmap, const rectangle *cliprect)
+static void segaic16_sprites_16a_draw(struct sprite_info* info, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	UINT8 numbanks = memory_region_length(REGION_GFX2) / 0x10000;
-	const UINT16 *spritebase = (const UINT16 *)memory_region(REGION_GFX2);
-	UINT16 *data;
+	const UINT16* spritebase = (const UINT16*)memory_region(REGION_GFX2);
+	UINT16* data;
 
 	/* first scan forward to find the end of the list */
-	for (data = info->spriteram; data < info->spriteram + info->ramsize/2; data += 8)
+	for (data = info->spriteram; data < info->spriteram + info->ramsize / 2; data += 8)
 		if ((data[0] >> 8) > 0xf0)
 			break;
 
 	/* now scan backwards and render the sprites in order */
-	for (data -= 8; data >= info->spriteram; data -= 8)
-	{
-		int bottom  = (data[0] >> 8) + 1;
-		int top     = (data[0] & 0xff) + 1;
-		int xpos    = (data[1] & 0x1ff) - 0xbd;
-		int pitch   = (INT16)data[2];
+	for (data -= 8; data >= info->spriteram; data -= 8) {
+		int bottom = (data[0] >> 8) + 1;
+		int top = (data[0] & 0xff) + 1;
+		int xpos = (data[1] & 0x1ff) - 0xbd;
+		int pitch = (INT16)data[2];
 		UINT16 addr = data[3];
-		int color   = info->colorbase + (((data[4] >> 8) & 0x3f) << 4);
-		int bank    = info->bank[(data[4] >> 4) & 0x7];
-		int sprpri  = 1 << ((data[4] >> 0) & 0x3);
-		const UINT16 *spritedata;
+		int color = info->colorbase + (((data[4] >> 8) & 0x3f) << 4);
+		int bank = info->bank[(data[4] >> 4) & 0x7];
+		int sprpri = 1 << ((data[4] >> 0) & 0x3);
+		const UINT16* spritedata;
 		int x, y, pix, xdelta = 1;
 
 		/* initialize the end address to the start address */
@@ -1752,8 +1666,7 @@ static void segaic16_sprites_16a_draw(struct sprite_info *info, mame_bitmap *bit
 		spritedata = spritebase + 0x8000 * bank;
 
 		/* adjust positions for screen flipping */
-		if (info->flip)
-		{
+		if (info->flip) {
 			int temp = top;
 			top = 224 - bottom;
 			bottom = 224 - temp;
@@ -1762,55 +1675,48 @@ static void segaic16_sprites_16a_draw(struct sprite_info *info, mame_bitmap *bit
 		}
 
 		/* loop from top to bottom */
-		for (y = top; y < bottom; y++)
-		{
+		for (y = top; y < bottom; y++) {
 			/* advance a row */
 			addr += pitch;
 
 			/* skip drawing if not within the cliprect */
-			if (y >= cliprect->min_y && y <= cliprect->max_y)
-			{
-				UINT16 *dest = (UINT16 *)bitmap->line[y];
-				UINT8 *pri = (UINT8 *)priority_bitmap->line[y];
+			if (y >= cliprect->min_y && y <= cliprect->max_y) {
+				UINT16* dest = (UINT16*)bitmap->line[y];
+				UINT8* pri = (UINT8*)priority_bitmap->line[y];
 
 				/* note that the System 16A sprites have a design flaw that allows the address */
 				/* to carry into the flip flag, which is the topmost bit -- it is very important */
 				/* to emulate this as the games compensate for it */
 
 				/* non-flipped case */
-				if (!(addr & 0x8000))
-				{
+				if (!(addr & 0x8000)) {
 					/* start at the word before because we preincrement below */
 					data[7] = addr - 1;
-					for (x = xpos; ((xpos - x) & 0x1ff) != 1; )
-					{
+					for (x = xpos; ((xpos - x) & 0x1ff) != 1; ) {
 						UINT16 pixels = spritedata[++data[7] & 0x7fff];
 
 						/* draw four pixels */
 						pix = (pixels >> 12) & 0xf; system16a_draw_pixel(); x += xdelta;
-						pix = (pixels >>  8) & 0xf; system16a_draw_pixel(); x += xdelta;
-						pix = (pixels >>  4) & 0xf; system16a_draw_pixel(); x += xdelta;
-						pix = (pixels >>  0) & 0xf; system16a_draw_pixel(); x += xdelta;
+						pix = (pixels >> 8) & 0xf; system16a_draw_pixel(); x += xdelta;
+						pix = (pixels >> 4) & 0xf; system16a_draw_pixel(); x += xdelta;
+						pix = (pixels >> 0) & 0xf; system16a_draw_pixel(); x += xdelta;
 
 						/* stop if the last pixel in the group was 0xf */
 						if (pix == 15)
 							break;
 					}
 				}
-
 				/* flipped case */
-				else
-				{
+				else {
 					/* start at the word after because we predecrement below */
 					data[7] = addr + 1;
-					for (x = xpos; ((xpos - x) & 0x1ff) != 1; )
-					{
+					for (x = xpos; ((xpos - x) & 0x1ff) != 1; ) {
 						UINT16 pixels = spritedata[--data[7] & 0x7fff];
 
 						/* draw four pixels */
-						pix = (pixels >>  0) & 0xf; system16a_draw_pixel(); x += xdelta;
-						pix = (pixels >>  4) & 0xf; system16a_draw_pixel(); x += xdelta;
-						pix = (pixels >>  8) & 0xf; system16a_draw_pixel(); x += xdelta;
+						pix = (pixels >> 0) & 0xf; system16a_draw_pixel(); x += xdelta;
+						pix = (pixels >> 4) & 0xf; system16a_draw_pixel(); x += xdelta;
+						pix = (pixels >> 8) & 0xf; system16a_draw_pixel(); x += xdelta;
 						pix = (pixels >> 12) & 0xf; system16a_draw_pixel(); x += xdelta;
 
 						/* stop if the last pixel in the group was 0xf */
@@ -1822,8 +1728,6 @@ static void segaic16_sprites_16a_draw(struct sprite_info *info, mame_bitmap *bit
 		}
 	}
 }
-
-
 
 /*
  * System 16B-style sprites
@@ -1847,59 +1751,58 @@ static void segaic16_sprites_16a_draw(struct sprite_info *info, mame_bitmap *bit
  * Note that the zooming described below is 100% accurate to the real board.
  */
 
-#define system16b_draw_pixel() 												\
-	/* only draw if onscreen, not 0 or 15 */								\
+#define system16b_draw_pixel() \
+	/* only draw if onscreen, not 0 or 15 */ \
 	if (x >= cliprect->min_x && x <= cliprect->max_x && pix != 0 && pix != 15) \
-	{																		\
-		/* are we high enough priority to be visible? */					\
-		if (sprpri > pri[x])												\
-		{																	\
-			/* shadow/hilight mode? */										\
-			if (color == info->colorbase + (0x3f << 4))						\
-				dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries*2 : palette.entries;	\
-																			\
-			/* regular draw */												\
-			else															\
-				dest[x] = pix | color;										\
-		}																	\
-																			\
-		/* always mark priority so no one else draws here */				\
-		pri[x] = 0xff;														\
-	}																		\
+	{ \
+		/* are we high enough priority to be visible? */ \
+		if (sprpri > pri[x]) \
+		{ \
+			/* shadow/hilight mode? */ \
+			if (color == info->colorbase + (0x3f << 4)) \
+			dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries * 2 : palette.entries; \
+ \
+			/* regular draw */ \
+			else \
+			dest[x] = pix | color; \
+		} \
+ \
+		/* always mark priority so no one else draws here */ \
+		pri[x] = 0xff; \
+	} \
 
-static void segaic16_sprites_16b_draw(struct sprite_info *info, mame_bitmap *bitmap, const rectangle *cliprect)
+static void segaic16_sprites_16b_draw(struct sprite_info* info, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	UINT8 numbanks;
-	const UINT16 *spritebase;
-  	UINT16 *data;
+	const UINT16* spritebase;
+	UINT16* data;
 
 	if (!memory_region(REGION_GFX2))
 		return;
 
-	spritebase = (const UINT16 *)memory_region(REGION_GFX2);
+	spritebase = (const UINT16*)memory_region(REGION_GFX2);
 	numbanks = memory_region_length(REGION_GFX2) / 0x20000;
 
 	/* first scan forward to find the end of the list */
-	for (data = info->spriteram; data < info->spriteram + info->ramsize/2; data += 8)
+	for (data = info->spriteram; data < info->spriteram + info->ramsize / 2; data += 8)
 		if (data[2] & 0x8000)
 			break;
 
 	/* now scan backwards and render the sprites in order */
-	for (data -= 8; data >= info->spriteram; data -= 8)
-	{
-		int bottom  = data[0] >> 8;
-		int top     = data[0] & 0xff;
-		int xpos    = (data[1] & 0x1ff) - 0xb8;
-		int hide    = data[2] & 0x4000;
-		int flip    = data[2] & 0x100;
-		int pitch   = (INT8)(data[2] & 0xff);
+	for (data -= 8; data >= info->spriteram; data -= 8) {
+		int bottom = data[0] >> 8;
+		int top = data[0] & 0xff;
+		int xpos = (data[1] & 0x1ff) - 0xb8;
+		int hide = data[2] & 0x4000;
+		int flip = data[2] & 0x100;
+		int pitch = (INT8)(data[2] & 0xff);
 		UINT16 addr = data[3];
-		int bank    = info->bank[(data[4] >> 8) & 0xf];
-		int sprpri  = 1 << ((data[4] >> 6) & 0x3);
-		int color   = info->colorbase + ((data[4] & 0x3f) << 4);
-		int vzoom   = (data[5] >> 5) & 0x1f;
-		int hzoom   = data[5] & 0x1f;
-		const UINT16 *spritedata;
+		int bank = info->bank[(data[4] >> 8) & 0xf];
+		int sprpri = 1 << ((data[4] >> 6) & 0x3);
+		int color = info->colorbase + ((data[4] & 0x3f) << 4);
+		int vzoom = (data[5] >> 5) & 0x1f;
+		int hzoom = data[5] & 0x1f;
+		const UINT16* spritedata;
 		int x, y, pix, xdelta = 1;
 
 		/* initialize the end address to the start address */
@@ -1918,8 +1821,7 @@ static void segaic16_sprites_16b_draw(struct sprite_info *info, mame_bitmap *bit
 		data[5] &= 0x03ff;
 
 		/* adjust positions for screen flipping */
-		if (info->flip)
-		{
+		if (info->flip) {
 			int temp = top;
 			top = 224 - bottom;
 			bottom = 224 - temp;
@@ -1928,64 +1830,72 @@ static void segaic16_sprites_16b_draw(struct sprite_info *info, mame_bitmap *bit
 		}
 
 		/* loop from top to bottom */
-		for (y = top; y < bottom; y++)
-		{
+		for (y = top; y < bottom; y++) {
 			/* advance a row */
 			addr += pitch;
 
 			/* accumulate zoom factors; if we carry into the high bit, skip an extra row */
 			data[5] += vzoom << 10;
-			if (data[5] & 0x8000)
-			{
+			if (data[5] & 0x8000) {
 				addr += pitch;
 				data[5] &= ~0x8000;
 			}
 
 			/* skip drawing if not within the cliprect */
-			if (y >= cliprect->min_y && y <= cliprect->max_y)
-			{
-				UINT16 *dest = (UINT16 *)bitmap->line[y];
-				UINT8 *pri = (UINT8 *)priority_bitmap->line[y];
+			if (y >= cliprect->min_y && y <= cliprect->max_y) {
+				UINT16* dest = (UINT16*)bitmap->line[y];
+				UINT8* pri = (UINT8*)priority_bitmap->line[y];
 				int xacc;
 
 				/* compute the initial X zoom accumulator; this is verified on the real PCB */
 				xacc = 4 * hzoom;
 
 				/* non-flipped case */
-				if (!flip)
-				{
+				if (!flip) {
 					/* start at the word before because we preincrement below */
 					data[7] = addr - 1;
-					for (x = xpos; ((xpos - x) & 0x1ff) != 1; )
-					{
+					for (x = xpos; ((xpos - x) & 0x1ff) != 1; ) {
 						UINT16 pixels = spritedata[++data[7]];
 
 						/* draw four pixels */
-						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { system16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  8) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { system16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  4) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { system16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  0) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { system16b_draw_pixel(); x += xdelta; }
+						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							system16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 8) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							system16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 4) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							system16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 0) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							system16b_draw_pixel(); x += xdelta;
+						}
 
 						/* stop if the last pixel in the group was 0xf */
 						if (pix == 15)
 							break;
 					}
 				}
-
 				/* flipped case */
-				else
-				{
+				else {
 					/* start at the word after because we predecrement below */
 					data[7] = addr + 1;
-					for (x = xpos; ((xpos - x) & 0x1ff) != 1; )
-					{
+					for (x = xpos; ((xpos - x) & 0x1ff) != 1; ) {
 						UINT16 pixels = spritedata[--data[7]];
 
 						/* draw four pixels */
-						pix = (pixels >>  0) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { system16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  4) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { system16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  8) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { system16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { system16b_draw_pixel(); x += xdelta; }
+						pix = (pixels >> 0) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							system16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 4) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							system16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 8) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							system16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							system16b_draw_pixel(); x += xdelta;
+						}
 
 						/* stop if the last pixel in the group was 0xf */
 						if (pix == 15)
@@ -1996,60 +1906,58 @@ static void segaic16_sprites_16b_draw(struct sprite_info *info, mame_bitmap *bit
 		}
 	}
 }
-
 
 /*
  * The Y-board variant has different mixing properties. The sprite implementation itself
  * is identical, however.
  */
 
-#define yboard_16b_draw_pixel() 											\
-	/* only draw if onscreen, not 0 or 15 */								\
+#define yboard_16b_draw_pixel() \
+	/* only draw if onscreen, not 0 or 15 */ \
 	if (x >= cliprect->min_x && x <= cliprect->max_x && pix != 0 && pix != 15) \
-	{																		\
-		/* are we high enough priority to be visible? */					\
-		if ((sprpri & 0x1f) < (pri[x] & 0x1f))								\
-		{																	\
-			/* shadow/hilight mode? */										\
-			if (pix == 14)													\
-				dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries*2 : palette.entries;	\
-																			\
-			/* regular draw */												\
-			else															\
-				dest[x] = pix | color;										\
-		}																	\
-																			\
-		/* always mark priority so no one else draws here */				\
-		pri[x] = 0;															\
-	}																		\
+	{ \
+		/* are we high enough priority to be visible? */ \
+		if ((sprpri & 0x1f) < (pri[x] & 0x1f)) \
+		{ \
+			/* shadow/hilight mode? */ \
+			if (pix == 14) \
+			dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries * 2 : palette.entries; \
+ \
+			/* regular draw */ \
+			else \
+			dest[x] = pix | color; \
+		} \
+ \
+		/* always mark priority so no one else draws here */ \
+		pri[x] = 0; \
+	} \
 
-static void segaic16_sprites_yboard_16b_draw(struct sprite_info *info, mame_bitmap *bitmap, const rectangle *cliprect)
+static void segaic16_sprites_yboard_16b_draw(struct sprite_info* info, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	UINT8 numbanks = memory_region_length(REGION_GFX2) / 0x20000;
-	const UINT16 *spritebase = (const UINT16 *)memory_region(REGION_GFX2);
-	UINT16 *data;
+	const UINT16* spritebase = (const UINT16*)memory_region(REGION_GFX2);
+	UINT16* data;
 
 	/* first scan forward to find the end of the list */
-	for (data = info->spriteram; data < info->spriteram + info->ramsize/2; data += 8)
+	for (data = info->spriteram; data < info->spriteram + info->ramsize / 2; data += 8)
 		if (data[2] & 0x8000)
 			break;
 
 	/* now scan backwards and render the sprites in order */
-	for (data -= 8; data >= info->spriteram; data -= 8)
-	{
-		int bottom  = data[0] >> 8;
-		int top     = data[0] & 0xff;
-		int xpos    = (data[1] & 0x1ff) - 0xb8;
-		int sprpri  = (data[1] >> 8) & 0x1e;	/* 0x00 = high, 0x7f = low -- 0x71 = ship in gforce, 0x31 = strike fighter logo */
-		int hide    = data[2] & 0x4000;
-		int flip    = data[2] & 0x100;
-		int pitch   = (INT8)(data[2] & 0xff);
+	for (data -= 8; data >= info->spriteram; data -= 8) {
+		int bottom = data[0] >> 8;
+		int top = data[0] & 0xff;
+		int xpos = (data[1] & 0x1ff) - 0xb8;
+		int sprpri = (data[1] >> 8) & 0x1e; /* 0x00 = high, 0x7f = low -- 0x71 = ship in gforce, 0x31 = strike fighter logo */
+		int hide = data[2] & 0x4000;
+		int flip = data[2] & 0x100;
+		int pitch = (INT8)(data[2] & 0xff);
 		UINT16 addr = data[3];
-		int bank    = info->bank[(data[4] >> 8) & 0xf];
-		int color   = info->colorbase + ((data[4] & 0x7f) << 4);
-		int vzoom   = (data[5] >> 5) & 0x1f;
-		int hzoom   = data[5] & 0x1f;
-		const UINT16 *spritedata;
+		int bank = info->bank[(data[4] >> 8) & 0xf];
+		int color = info->colorbase + ((data[4] & 0x7f) << 4);
+		int vzoom = (data[5] >> 5) & 0x1f;
+		int hzoom = data[5] & 0x1f;
+		const UINT16* spritedata;
 		int x, y, pix, xdelta = 1;
 
 		/* initialize the end address to the start address */
@@ -2068,8 +1976,7 @@ static void segaic16_sprites_yboard_16b_draw(struct sprite_info *info, mame_bitm
 		data[5] &= 0x03ff;
 
 		/* adjust positions for screen flipping */
-		if (info->flip)
-		{
+		if (info->flip) {
 			int temp = top;
 			top = 224 - bottom;
 			bottom = 224 - temp;
@@ -2078,64 +1985,72 @@ static void segaic16_sprites_yboard_16b_draw(struct sprite_info *info, mame_bitm
 		}
 
 		/* loop from top to bottom */
-		for (y = top; y < bottom; y++)
-		{
+		for (y = top; y < bottom; y++) {
 			/* advance a row */
 			addr += pitch;
 
 			/* accumulate zoom factors; if we carry into the high bit, skip an extra row */
 			data[5] += vzoom << 10;
-			if (data[5] & 0x8000)
-			{
+			if (data[5] & 0x8000) {
 				addr += pitch;
 				data[5] &= ~0x8000;
 			}
 
 			/* skip drawing if not within the cliprect */
-			if (y >= cliprect->min_y && y <= cliprect->max_y)
-			{
-				UINT16 *dest = (UINT16 *)bitmap->line[y];
-				UINT8 *pri = (UINT8 *)priority_bitmap->line[y];
+			if (y >= cliprect->min_y && y <= cliprect->max_y) {
+				UINT16* dest = (UINT16*)bitmap->line[y];
+				UINT8* pri = (UINT8*)priority_bitmap->line[y];
 				int xacc;
 
 				/* compute the initial X zoom accumulator; this is verified on the real PCB */
 				xacc = 4 * hzoom;
 
 				/* non-flipped case */
-				if (!flip)
-				{
+				if (!flip) {
 					/* start at the word before because we preincrement below */
 					data[7] = addr - 1;
-					for (x = xpos; ((xpos - x) & 0x1ff) != 1; )
-					{
+					for (x = xpos; ((xpos - x) & 0x1ff) != 1; ) {
 						UINT16 pixels = spritedata[++data[7]];
 
 						/* draw four pixels */
-						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { yboard_16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  8) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { yboard_16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  4) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { yboard_16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  0) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { yboard_16b_draw_pixel(); x += xdelta; }
+						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							yboard_16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 8) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							yboard_16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 4) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							yboard_16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 0) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							yboard_16b_draw_pixel(); x += xdelta;
+						}
 
 						/* stop if the last pixel in the group was 0xf */
 						if (pix == 15)
 							break;
 					}
 				}
-
 				/* flipped case */
-				else
-				{
+				else {
 					/* start at the word after because we predecrement below */
 					data[7] = addr + 1;
-					for (x = xpos; ((xpos - x) & 0x1ff) != 1; )
-					{
+					for (x = xpos; ((xpos - x) & 0x1ff) != 1; ) {
 						UINT16 pixels = spritedata[--data[7]];
 
 						/* draw four pixels */
-						pix = (pixels >>  0) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { yboard_16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  4) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { yboard_16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >>  8) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { yboard_16b_draw_pixel(); x += xdelta; }
-						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) { yboard_16b_draw_pixel(); x += xdelta; }
+						pix = (pixels >> 0) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							yboard_16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 4) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							yboard_16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 8) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							yboard_16b_draw_pixel(); x += xdelta;
+						}
+						pix = (pixels >> 12) & 0xf; xacc = (xacc & 0x3f) + hzoom; if (xacc < 0x40) {
+							yboard_16b_draw_pixel(); x += xdelta;
+						}
 
 						/* stop if the last pixel in the group was 0xf */
 						if (pix == 15)
@@ -2146,8 +2061,6 @@ static void segaic16_sprites_yboard_16b_draw(struct sprite_info *info, mame_bitm
 		}
 	}
 }
-
-
 
 /*
  * Out Run/X-Board-style sprites
@@ -2178,57 +2091,56 @@ static void segaic16_sprites_yboard_16b_draw(struct sprite_info *info, mame_bitm
  *      +C   -------- cccccccc  Sprite color palette
  */
 
-#define outrun_draw_pixel() 												\
-	/* only draw if onscreen, not 0 or 15 */								\
+#define outrun_draw_pixel() \
+	/* only draw if onscreen, not 0 or 15 */ \
 	if (x >= cliprect->min_x && x <= cliprect->max_x && pix != 0 && pix != 15) \
-	{																		\
-		/* are we high enough priority to be visible? */					\
-		if (sprpri > pri[x])												\
-		{																	\
-			/* shadow/hilight mode? */										\
-			if (shadow && pix == 0xa)										\
-				dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries*2 : palette.entries;	\
-																			\
-			/* regular draw */												\
-			else															\
-				dest[x] = pix | color;										\
-		}																	\
-																			\
-		/* always mark priority so no one else draws here */				\
-		pri[x] = 0xff;														\
-	}																		\
+	{ \
+		/* are we high enough priority to be visible? */ \
+		if (sprpri > pri[x]) \
+		{ \
+			/* shadow/hilight mode? */ \
+			if (shadow && pix == 0xa) \
+			dest[x] += (paletteram16[dest[x]] & 0x8000) ? palette.entries * 2 : palette.entries; \
+ \
+			/* regular draw */ \
+			else \
+			dest[x] = pix | color; \
+		} \
+ \
+		/* always mark priority so no one else draws here */ \
+		pri[x] = 0xff; \
+	} \
 
-static void segaic16_sprites_outrun_draw(struct sprite_info *info, mame_bitmap *bitmap, const rectangle *cliprect)
+static void segaic16_sprites_outrun_draw(struct sprite_info* info, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	UINT8 numbanks = memory_region_length(REGION_GFX2) / 0x40000;
-	const UINT32 *spritebase = (const UINT32 *)memory_region(REGION_GFX2);
-	UINT16 *data;
+	const UINT32* spritebase = (const UINT32*)memory_region(REGION_GFX2);
+	UINT16* data;
 
 	/* first scan forward to find the end of the list */
-	for (data = info->buffer; data < info->buffer + info->ramsize/2; data += 8)
+	for (data = info->buffer; data < info->buffer + info->ramsize / 2; data += 8)
 		if (data[0] & 0x8000)
 			break;
 
 	/* now scan backwards and render the sprites in order */
-	for (data -= 8; data >= info->buffer; data -= 8)
-	{
-		int hide    = (data[0] & 0x5000);
-		int bank    = (data[0] >> 9) & 7;
-		int top     = (data[0] & 0x1ff) - 0x100;
+	for (data -= 8; data >= info->buffer; data -= 8) {
+		int hide = (data[0] & 0x5000);
+		int bank = (data[0] >> 9) & 7;
+		int top = (data[0] & 0x1ff) - 0x100;
 		UINT16 addr = data[1];
-		int pitch   = (INT16)((data[2] >> 1) | ((data[4] & 0x1000) << 3)) >> 8;
-		int xpos    = data[2] & 0x1ff;
-		int shadow  = (data[3] >> 14) & 1;
-		int sprpri  = 1 << ((data[3] >> 12) & 3);
-		int vzoom   = data[3] & 0x7ff;
-		int ydelta  = (data[4] & 0x8000) ? 1 : -1;
-		int flip    = (~data[4] >> 14) & 1;
-		int xdelta  = (data[4] & 0x2000) ? 1 : -1;
-		int hzoom   = data[4] & 0x7ff;
-		int height  = ((info->type == SEGAIC16_SPRITES_OUTRUN) ? (data[5] >> 8) : (data[5] & 0xfff)) + 1;
-		int color   = info->colorbase + (((info->type == SEGAIC16_SPRITES_OUTRUN) ? (data[5] & 0x7f) : (data[6] & 0xff)) << 4);
+		int pitch = (INT16)((data[2] >> 1) | ((data[4] & 0x1000) << 3)) >> 8;
+		int xpos = data[2] & 0x1ff;
+		int shadow = (data[3] >> 14) & 1;
+		int sprpri = 1 << ((data[3] >> 12) & 3);
+		int vzoom = data[3] & 0x7ff;
+		int ydelta = (data[4] & 0x8000) ? 1 : -1;
+		int flip = (~data[4] >> 14) & 1;
+		int xdelta = (data[4] & 0x2000) ? 1 : -1;
+		int hzoom = data[4] & 0x7ff;
+		int height = ((info->type == SEGAIC16_SPRITES_OUTRUN) ? (data[5] >> 8) : (data[5] & 0xfff)) + 1;
+		int color = info->colorbase + (((info->type == SEGAIC16_SPRITES_OUTRUN) ? (data[5] & 0x7f) : (data[6] & 0xff)) << 4);
 		int x, y, ytarget, yacc = 0, pix;
-		const UINT32 *spritedata;
+		const UINT32* spritedata;
 
 		/* adjust X coordinate */
 		/* note: the threshhold below is a guess. If it is too high, rachero will draw garbage */
@@ -2255,58 +2167,99 @@ static void segaic16_sprites_outrun_draw(struct sprite_info *info, mame_bitmap *
 
 		/* loop from top to bottom */
 		ytarget = top + ydelta * height;
-		for (y = top; y != ytarget; y += ydelta)
-		{
+		for (y = top; y != ytarget; y += ydelta) {
 			/* skip drawing if not within the cliprect */
-			if (y >= cliprect->min_y && y <= cliprect->max_y)
-			{
-				UINT16 *dest = (UINT16 *)bitmap->line[y];
-				UINT8 *pri = (UINT8 *)priority_bitmap->line[y];
+			if (y >= cliprect->min_y && y <= cliprect->max_y) {
+				UINT16* dest = (UINT16*)bitmap->line[y];
+				UINT8* pri = (UINT8*)priority_bitmap->line[y];
 				int xacc = 0;
 
 				/* non-flipped case */
-				if (!flip)
-				{
+				if (!flip) {
 					/* start at the word before because we preincrement below */
 					data[7] = addr - 1;
-					for (x = xpos; (xdelta > 0 && x <= cliprect->max_x) || (xdelta < 0 && x >= cliprect->min_x); )
-					{
+					for (x = xpos; (xdelta > 0 && x <= cliprect->max_x) || (xdelta < 0 && x >= cliprect->min_x); ) {
 						UINT32 pixels = spritedata[++data[7]];
 
 						/* draw four pixels */
-						pix = (pixels >> 28) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >> 24) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >> 20) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >> 16) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >> 12) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >>  8) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >>  4) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >>  0) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
+						pix = (pixels >> 28) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 24) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 20) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 16) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 12) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 8) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 4) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 0) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
 
 						/* stop if the second-to-last pixel in the group was 0xf */
 						if ((pixels & 0x000000f0) == 0x000000f0)
 							break;
 					}
 				}
-
 				/* flipped case */
-				else
-				{
+				else {
 					/* start at the word after because we predecrement below */
 					data[7] = addr + 1;
-					for (x = xpos; (xdelta > 0 && x <= cliprect->max_x) || (xdelta < 0 && x >= cliprect->min_x); )
-					{
+					for (x = xpos; (xdelta > 0 && x <= cliprect->max_x) || (xdelta < 0 && x >= cliprect->min_x); ) {
 						UINT32 pixels = spritedata[--data[7]];
 
 						/* draw four pixels */
-						pix = (pixels >>  0) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >>  4) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >>  8) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >> 12) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >> 16) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >> 20) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >> 24) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
-						pix = (pixels >> 28) & 0xf; while (xacc < 0x200) { outrun_draw_pixel(); x += xdelta; xacc += hzoom; } xacc -= 0x200;
+						pix = (pixels >> 0) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 4) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 8) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 12) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 16) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 20) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 24) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
+						pix = (pixels >> 28) & 0xf; while (xacc < 0x200) {
+							outrun_draw_pixel(); x += xdelta; xacc += hzoom;
+						}
+						xacc -= 0x200;
 
 						/* stop if the second-to-last pixel in the group was 0xf */
 						if ((pixels & 0x0f000000) == 0x0f000000)
@@ -2322,8 +2275,6 @@ static void segaic16_sprites_outrun_draw(struct sprite_info *info, mame_bitmap *
 		}
 	}
 }
-
-
 
 /*
  * Y-Board-style sprites
@@ -2352,18 +2303,18 @@ static void segaic16_sprites_outrun_draw(struct sprite_info *info, mame_bitmap *
  * sprites without rotation RAM.
  */
 
-#define yboard_draw_pixel() 												\
-	/* only draw if onscreen */												\
-	if (x >= minx && x <= maxx && ind < 0x1fe)								\
-		dest[x] = ind | colorpri;											\
+#define yboard_draw_pixel() \
+	/* only draw if onscreen */ \
+	if (x >= minx && x <= maxx && ind < 0x1fe) \
+	dest[x] = ind | colorpri; \
 
-static void segaic16_sprites_yboard_draw(struct sprite_info *info, mame_bitmap *bitmap, const rectangle *cliprect)
+static void segaic16_sprites_yboard_draw(struct sprite_info* info, mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	UINT8 numbanks = memory_region_length(REGION_GFX1) / 0x80000;
-	const UINT64 *spritebase = (const UINT64 *)memory_region(REGION_GFX1);
-	const UINT16 *rotatebase = rotate[0].buffer ? rotate[0].buffer : rotate[0].rotateram;
+	const UINT64* spritebase = (const UINT64*)memory_region(REGION_GFX1);
+	const UINT16* rotatebase = rotate[0].buffer ? rotate[0].buffer : rotate[0].rotateram;
 	UINT8 visited[0x1000];
-	UINT16 *data;
+	UINT16* data;
 	int next = 0;
 	int y;
 
@@ -2373,26 +2324,25 @@ static void segaic16_sprites_yboard_draw(struct sprite_info *info, mame_bitmap *
 	/* clear out any scanlines we might be using */
 	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
 		if (!(rotatebase[y & ~1] & 0xc000))
-			memset(&((UINT16 *)bitmap->line[y])[cliprect->min_x], 0xff, (cliprect->max_x - cliprect->min_x + 1) * sizeof(UINT16));
+			memset(&((UINT16*)bitmap->line[y])[cliprect->min_x], 0xff, (cliprect->max_x - cliprect->min_x + 1) * sizeof(UINT16));
 
 	/* now scan backwards and render the sprites in order */
-	for (data = info->spriteram; !(data[0] & 0x8000) && !visited[next]; data = info->spriteram + next * 8)
-	{
-		int hide    = (data[0] & 0x5000);
-		UINT16 *indirect = info->spriteram + ((data[0] & 0x7ff) << 4);
-		int bank    = ((data[1] >> 8) & 0x10) | ((data[2] >> 12) & 0x0f);
-		int xpos    = (data[1] & 0xfff) - 0x600;
-		int top     = (data[2] & 0xfff) - 0x600;
+	for (data = info->spriteram; !(data[0] & 0x8000) && !visited[next]; data = info->spriteram + next * 8) {
+		int hide = (data[0] & 0x5000);
+		UINT16* indirect = info->spriteram + ((data[0] & 0x7ff) << 4);
+		int bank = ((data[1] >> 8) & 0x10) | ((data[2] >> 12) & 0x0f);
+		int xpos = (data[1] & 0xfff) - 0x600;
+		int top = (data[2] & 0xfff) - 0x600;
 		UINT16 addr = data[3];
-		int height  = data[4];
-		int ydelta  = (data[5] & 0x4000) ? 1 : -1;
-		int flip    = (~data[5] >> 13) & 1;
-		int xdelta  = (data[5] & 0x1000) ? 1 : -1;
-		int zoom    = data[5] & 0x7ff;
-		int colorpri= (data[6] << 1) & 0xfe00;
-		int pitch   = (INT8)data[6];
+		int height = data[4];
+		int ydelta = (data[5] & 0x4000) ? 1 : -1;
+		int flip = (~data[5] >> 13) & 1;
+		int xdelta = (data[5] & 0x1000) ? 1 : -1;
+		int zoom = data[5] & 0x7ff;
+		int colorpri = (data[6] << 1) & 0xfe00;
+		int pitch = (INT8)data[6];
 		int x, y, ytarget, yacc = 0, pix, ind;
-		const UINT64 *spritedata;
+		const UINT64* spritedata;
 		UINT16 offs;
 
 		/* note that we've visited this entry and get the offset of the next one */
@@ -2413,14 +2363,12 @@ static void segaic16_sprites_yboard_draw(struct sprite_info *info, mame_bitmap *
 
 		/* loop from top to bottom */
 		ytarget = top + ydelta * height;
-		for (y = top; y != ytarget; y += ydelta)
-		{
+		for (y = top; y != ytarget; y += ydelta) {
 			/* skip drawing if not within the cliprect */
-			if (y >= cliprect->min_y && y <= cliprect->max_y)
-			{
-				UINT16 *dest = (UINT16 *)bitmap->line[y];
+			if (y >= cliprect->min_y && y <= cliprect->max_y) {
+				UINT16* dest = (UINT16*)bitmap->line[y];
 				int minx = rotatebase[y & ~1];
-				int maxx = rotatebase[y |  1];
+				int maxx = rotatebase[y | 1];
 				int xacc = 0;
 
 				/* bit 0x8000 from rotate RAM means that Y is above the top of the screen */
@@ -2432,8 +2380,7 @@ static void segaic16_sprites_yboard_draw(struct sprite_info *info, mame_bitmap *
 					break;
 
 				/* if either bit is set, skip the rest for this scanline */
-				if (!(minx & 0xc000))
-				{
+				if (!(minx & 0xc000)) {
 					/* clamp min/max to the cliprect */
 					minx -= 0x600;
 					maxx -= 0x600;
@@ -2443,64 +2390,155 @@ static void segaic16_sprites_yboard_draw(struct sprite_info *info, mame_bitmap *
 						maxx = cliprect->max_x;
 
 					/* non-flipped case */
-					if (!flip)
-					{
+					if (!flip) {
 						/* start at the word before because we preincrement below */
 						offs = addr - 1;
-						for (x = xpos; (xdelta > 0 && x <= maxx) || (xdelta < 0 && x >= minx); )
-						{
+						for (x = xpos; (xdelta > 0 && x <= maxx) || (xdelta < 0 && x >= minx); ) {
 							UINT64 pixels = spritedata[++offs];
 
 							/* draw four pixels */
-							pix = (pixels >> 60) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 56) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 52) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 48) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 44) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 40) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 36) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 32) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 28) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 24) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 20) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 16) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 12) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >>  8) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >>  4) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >>  0) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
+							pix = (pixels >> 60) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 56) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 52) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 48) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 44) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 40) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 36) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 32) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 28) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 24) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 20) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 16) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 12) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 8) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 4) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 0) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
 
 							/* stop if the second-to-last pixel in the group was 0xf */
 							if (pix == 0x0f)
 								break;
 						}
 					}
-
 					/* flipped case */
-					else
-					{
+					else {
 						/* start at the word after because we predecrement below */
 						offs = addr + 1;
-						for (x = xpos; (xdelta > 0 && x <= maxx) || (xdelta < 0 && x >= minx); )
-						{
+						for (x = xpos; (xdelta > 0 && x <= maxx) || (xdelta < 0 && x >= minx); ) {
 							UINT64 pixels = spritedata[--offs];
 
 							/* draw four pixels */
-							pix = (pixels >>  0) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >>  4) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >>  8) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 12) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 16) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 20) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 24) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 28) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 32) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 36) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 40) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 44) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 48) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 52) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 56) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
-							pix = (pixels >> 60) & 0xf; ind = indirect[pix]; while (xacc < 0x200) { yboard_draw_pixel(); x += xdelta; xacc += zoom; } xacc -= 0x200;
+							pix = (pixels >> 0) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 4) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 8) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 12) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 16) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 20) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 24) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 28) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 32) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 36) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 40) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 44) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 48) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 52) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 56) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
+							pix = (pixels >> 60) & 0xf; ind = indirect[pix]; while (xacc < 0x200) {
+								yboard_draw_pixel(); x += xdelta; xacc += zoom;
+							}
+							xacc -= 0x200;
 
 							/* stop if the second-to-last pixel in the group was 0xf */
 							if (pix == 0x0f)
@@ -2518,11 +2556,9 @@ static void segaic16_sprites_yboard_draw(struct sprite_info *info, mame_bitmap *
 	}
 }
 
-
-
 int segaic16_sprites_init(int which, int type, int colorbase, int xoffs)
 {
-	struct sprite_info *info = &sprites[which];
+	struct sprite_info* info = &sprites[which];
 	int i, buffer = 0;
 
 	/* reset the sprite info */
@@ -2535,62 +2571,60 @@ int segaic16_sprites_init(int which, int type, int colorbase, int xoffs)
 	info->xoffs = xoffs;
 
 	/* set up based on which sprite system */
-	switch (which)
-	{
-		case 0:
-			info->spriteram = segaic16_spriteram_0;
-			break;
+	switch (which) {
+	case 0 :
+		info->spriteram = segaic16_spriteram_0;
+		break;
 
-		case 1:
-			info->spriteram = segaic16_spriteram_1;
-			break;
+	case 1 :
+		info->spriteram = segaic16_spriteram_1;
+		break;
 
-		default:
-			fatalerror("Invalid sprite index specified in segaic16_sprites_init");
+	default :
+		fatalerror("Invalid sprite index specified in segaic16_sprites_init");
 	}
 
 	/* determine the parameters of the sprites */
-	switch (type)
-	{
-		case SEGAIC16_SPRITES_HANGON:
-			info->draw = segaic16_sprites_hangon_draw;
-			info->ramsize = 0x800;
-			break;
+	switch (type) {
+	case SEGAIC16_SPRITES_HANGON :
+		info->draw = segaic16_sprites_hangon_draw;
+		info->ramsize = 0x800;
+		break;
 
-		case SEGAIC16_SPRITES_16A:
-			info->draw = segaic16_sprites_16a_draw;
-			info->ramsize = 0x800;
-			break;
+	case SEGAIC16_SPRITES_16A :
+		info->draw = segaic16_sprites_16a_draw;
+		info->ramsize = 0x800;
+		break;
 
-		case SEGAIC16_SPRITES_16B:
-			info->draw = segaic16_sprites_16b_draw;
-			info->ramsize = 0x800;
-			break;
+	case SEGAIC16_SPRITES_16B :
+		info->draw = segaic16_sprites_16b_draw;
+		info->ramsize = 0x800;
+		break;
 
-		case SEGAIC16_SPRITES_SHARRIER:
-			info->draw = segaic16_sprites_sharrier_draw;
-			info->ramsize = 0x1000;
-			break;
+	case SEGAIC16_SPRITES_SHARRIER :
+		info->draw = segaic16_sprites_sharrier_draw;
+		info->ramsize = 0x1000;
+		break;
 
-		case SEGAIC16_SPRITES_OUTRUN:
-		case SEGAIC16_SPRITES_XBOARD:
-			info->draw = segaic16_sprites_outrun_draw;
-			info->ramsize = 0x1000;
-			buffer = 1;
-			break;
+	case SEGAIC16_SPRITES_OUTRUN :
+	case SEGAIC16_SPRITES_XBOARD :
+		info->draw = segaic16_sprites_outrun_draw;
+		info->ramsize = 0x1000;
+		buffer = 1;
+		break;
 
-		case SEGAIC16_SPRITES_YBOARD:
-			info->draw = segaic16_sprites_yboard_draw;
-			info->ramsize = 0x10000;
-			break;
+	case SEGAIC16_SPRITES_YBOARD :
+		info->draw = segaic16_sprites_yboard_draw;
+		info->ramsize = 0x10000;
+		break;
 
-		case SEGAIC16_SPRITES_YBOARD_16B:
-			info->draw = segaic16_sprites_yboard_16b_draw;
-			info->ramsize = 0x800;
-			break;
+	case SEGAIC16_SPRITES_YBOARD_16B :
+		info->draw = segaic16_sprites_yboard_16b_draw;
+		info->ramsize = 0x800;
+		break;
 
-		default:
-			fatalerror("Invalid sprite system specified in segaic16_sprites_init");
+	default :
+		fatalerror("Invalid sprite system specified in segaic16_sprites_init");
 	}
 
 	/* if the sprites need buffering, allocate memory for the buffer */
@@ -2603,73 +2637,58 @@ int segaic16_sprites_init(int which, int type, int colorbase, int xoffs)
 	state_save_register_item("segaic16_sp", which, info->colorbase);
 	state_save_register_item("segaic16_sp", which, info->xoffs);
 	if (buffer)
-		state_save_register_item_pointer("segaic16_sp", which, ((UINT8 *) info->buffer), info->ramsize);
+		state_save_register_item_pointer("segaic16_sp", which, ((UINT8*)info->buffer), info->ramsize);
 
 	return 0;
 }
 
-
-
-void segaic16_sprites_draw(int which, mame_bitmap *bitmap, const rectangle *cliprect)
+void segaic16_sprites_draw(int which, mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	struct sprite_info *info = &sprites[which];
+	struct sprite_info* info = &sprites[which];
 	(*info->draw)(info, bitmap, cliprect);
 }
 
-
-
 void segaic16_sprites_set_bank(int which, int banknum, int offset)
 {
-	struct sprite_info *info = &sprites[which];
+	struct sprite_info* info = &sprites[which];
 
-	if (info->bank[banknum] != offset)
-	{
+	if (info->bank[banknum] != offset) {
 		force_partial_update(cpu_getscanline());
 		info->bank[banknum] = offset;
 	}
 }
 
-
-
 void segaic16_sprites_set_flip(int which, int flip)
 {
-	struct sprite_info *info = &sprites[which];
+	struct sprite_info* info = &sprites[which];
 
 	flip = (flip != 0);
-	if (info->flip != flip)
-	{
+	if (info->flip != flip) {
 		force_partial_update(cpu_getscanline());
 		info->flip = flip;
 	}
 }
 
-
-
 void segaic16_sprites_set_shadow(int which, int shadow)
 {
-	struct sprite_info *info = &sprites[which];
+	struct sprite_info* info = &sprites[which];
 
 	shadow = (shadow != 0);
-	if (info->shadow != shadow)
-	{
+	if (info->shadow != shadow) {
 		force_partial_update(cpu_getscanline());
 		info->shadow = shadow;
 	}
 }
 
-
-
-static void segaic16_sprites_buffer(struct sprite_info *info)
+static void segaic16_sprites_buffer(struct sprite_info* info)
 {
-	if (info->buffer)
-	{
-		UINT32 *src = (UINT32 *)info->spriteram;
-		UINT32 *dst = (UINT32 *)info->buffer;
+	if (info->buffer) {
+		UINT32* src = (UINT32*)info->spriteram;
+		UINT32* dst = (UINT32*)info->buffer;
 		int i;
 
 		/* swap the halves of the sprite RAM */
-		for (i = 0; i < info->ramsize/4; i++)
-		{
+		for (i = 0; i < info->ramsize / 4; i++) {
 			UINT32 temp = *src;
 			*src++ = *dst;
 			*dst++ = temp;
@@ -2682,19 +2701,15 @@ static void segaic16_sprites_buffer(struct sprite_info *info)
 	/* we will render the sprites when the video update happens */
 }
 
-
-WRITE16_HANDLER( segaic16_sprites_draw_0_w )
+WRITE16_HANDLER(segaic16_sprites_draw_0_w)
 {
 	segaic16_sprites_buffer(&sprites[0]);
 }
 
-
-WRITE16_HANDLER( segaic16_sprites_draw_1_w )
+WRITE16_HANDLER(segaic16_sprites_draw_1_w)
 {
 	segaic16_sprites_buffer(&sprites[1]);
 }
-
-
 
 /**
  * Hang On/Space Harrier-style road chip
@@ -2731,7 +2746,7 @@ WRITE16_HANDLER( segaic16_sprites_draw_1_w )
  *
  *     The pixel color information is looked up using the index in the table at 600-7FF.
  */
-static void segaic16_road_hangon_decode(struct road_info *info)
+static void segaic16_road_hangon_decode(struct road_info* info)
 {
 	int x, y;
 
@@ -2739,52 +2754,45 @@ static void segaic16_road_hangon_decode(struct road_info *info)
 	info->gfx = auto_malloc(256 * 512);
 
 	/* loop over rows */
-	for (y = 0; y < 256; y++)
-	{
-		UINT8 *src = memory_region(REGION_GFX3) + ((y & 0xff) * 0x40) % memory_region_length(REGION_GFX3);
-		UINT8 *dst = info->gfx + y * 512;
+	for (y = 0; y < 256; y++) {
+		UINT8* src = memory_region(REGION_GFX3) + ((y & 0xff) * 0x40) % memory_region_length(REGION_GFX3);
+		UINT8* dst = info->gfx + y * 512;
 
 		/* loop over columns */
 		for (x = 0; x < 512; x++)
-			dst[x] = (((src[x/8] >> (~x & 7)) & 1) << 0) | (((src[x/8 + 0x4000] >> (~x & 7)) & 1) << 1);
+			dst[x] = (((src[x / 8] >> (~x & 7)) & 1) << 0) | (((src[x / 8 + 0x4000] >> (~x & 7)) & 1) << 1);
 	}
 }
 
-
-static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitmap, const rectangle *cliprect, int priority)
+static void segaic16_road_hangon_draw(struct road_info* info, mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
-	UINT16 *roadram = info->roadram;
+	UINT16* roadram = info->roadram;
 	int x, y;
 
 	/* for debugging road issues */
-	if (DEBUG_ROAD)
-	{
-		static int dx,dy;
+	if (DEBUG_ROAD) {
+		static int dx, dy;
 		if (code_pressed(KEYCODE_J)) dx--;
 		if (code_pressed(KEYCODE_L)) dx++;
 		if (code_pressed(KEYCODE_I)) dy--;
 		if (code_pressed(KEYCODE_K)) dy++;
 		ui_popup("X=%d Y=%d", dx, dy);
 
-		if (code_pressed(KEYCODE_D))
-		{
+		if (code_pressed(KEYCODE_D)) {
 			palette_set_color(0, 0, 0, 255);
 			palette_set_color(1, 0, 255, 0);
 			palette_set_color(2, 255, 0, 0);
 			palette_set_color(3, 255, 0, 255);
 			palette_set_color(7, 255, 255, 255);
 
-			for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-			{
-				UINT16 *dest = (UINT16 *)bitmap->line[y];
-				UINT8 *src = info->gfx + ((y + dy) & 0xff) * 512;
+			for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+				UINT16* dest = (UINT16*)bitmap->line[y];
+				UINT8* src = info->gfx + ((y + dy) & 0xff) * 512;
 				for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 					dest[x] = src[(x + dx) & 0x3ff];
 			}
 			return;
-		}
-		else
-		{
+		} else {
 			for (x = 0; x < 8; x++)
 				segaic16_paletteram_w(x, paletteram16[x], 0);
 		}
@@ -2792,15 +2800,14 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 	}
 
 	/* loop over scanlines */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT16 *dest = (UINT16 *)bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT16* dest = (UINT16*)bitmap->line[y];
 		int control = roadram[0x000 + y];
 		int hpos = roadram[0x100 + (control & 0xff)];
 		int color0 = roadram[0x200 + (control & 0xff)];
 		int color1 = roadram[0x300 + (control & 0xff)];
 		int ff9j1, ff9j2, ctr9m, ctr9n9p, ctr9n9p_ena, ss8j, plycont;
-		UINT8 *src;
+		UINT8* src;
 
 		/* the PLYCONT signal controls the road layering */
 		plycont = (control >> 10) & 3;
@@ -2829,8 +2836,7 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 		ss8j = 0;
 
 		/* draw this scanline from the beginning */
-		for (x = -24; x <= cliprect->max_x; x++)
-		{
+		for (x = -24; x <= cliprect->max_x; x++) {
 			int md, color, select;
 
 			/* the following logic all happens constantly */
@@ -2859,8 +2865,7 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 			if (info->type != SEGAIC16_ROAD_SHARRIER || !(control & 0x200))
 
 				/* the /OE line on the road ROM is linked to the AND of bits 2 & 3 of the counter at 9N */
-				if ((ctr9n9p & 0xc0) == 0xc0)
-				{
+				if ((ctr9n9p & 0xc0) == 0xc0) {
 					/* note that the pixel logic is hidden in a custom at 9S; this is just a guess */
 					if (ss8j & 1)
 						md = src[((ctr9n9p & 0x3f) << 3) | ctr9m];
@@ -2875,17 +2880,14 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 			/* check the flip-flop at 9J (upper half) to determine if we should use the background color; */
 			/* the output of this is ANDed with M0 and M1 so it only affects pixels with a value of 3; */
 			/* this is done by the AND gates at 9L and 7K */
-			if (ff9j2 && md == 3)
-			{
+			if (ff9j2 && md == 3) {
 				/* in this case, the "select" signal is used to select which background color to use */
 				/* since the color0 control word contains two selections */
 				color = (color0 >> (select ? 0 : 8)) & 0x3f;
 				color |= info->colorbase2;
 			}
-
 			/* if we're not using the background color, we select pixel data from an alternate path */
-			else
-			{
+			else {
 				/* the AND gates at 7L, 9K, and 7K clamp the pixel value to 0 if bit 7 of the color 1 */
 				/* signal is 1 and if the pixel value is 3 (both M0 and M1 == 1) */
 				if ((color1 & 0x80) && md == 3)
@@ -2911,8 +2913,7 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 			ctr9m = (ctr9m + 1) & 7;
 
 			/* if enabled, clock on the two cascaded 4-bit counters at 9P and 9N */
-			if (ctr9n9p_ena)
-			{
+			if (ctr9n9p_ena) {
 				if (ff9j1)
 					ctr9n9p++;
 				else
@@ -2927,8 +2928,6 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
 		}
 	}
 }
-
-
 
 /**
  * Out Run/X-Board-style road chip
@@ -3021,7 +3020,7 @@ static void segaic16_road_hangon_draw(struct road_info *info, mame_bitmap *bitma
  *     | !CENTB & (RDB == 3) & (CTRL == 3)
  *     | !CENTA & (RDA == 3) & (CTRL == 0)
  */
-static void segaic16_road_outrun_decode(struct road_info *info)
+static void segaic16_road_outrun_decode(struct road_info* info)
 {
 	int x, y;
 
@@ -3029,18 +3028,16 @@ static void segaic16_road_outrun_decode(struct road_info *info)
 	info->gfx = auto_malloc((256 * 2 + 1) * 512);
 
 	/* loop over rows */
-	for (y = 0; y < 256 * 2; y++)
-	{
-		UINT8 *src = memory_region(REGION_GFX3) + ((y & 0xff) * 0x40 + (y >> 8) * 0x8000) % memory_region_length(REGION_GFX3);
-		UINT8 *dst = info->gfx + y * 512;
+	for (y = 0; y < 256 * 2; y++) {
+		UINT8* src = memory_region(REGION_GFX3) + ((y & 0xff) * 0x40 + (y >> 8) * 0x8000) % memory_region_length(REGION_GFX3);
+		UINT8* dst = info->gfx + y * 512;
 
 		/* loop over columns */
-		for (x = 0; x < 512; x++)
-		{
-			dst[x] = (((src[x/8] >> (~x & 7)) & 1) << 0) | (((src[x/8 + 0x4000] >> (~x & 7)) & 1) << 1);
+		for (x = 0; x < 512; x++) {
+			dst[x] = (((src[x / 8] >> (~x & 7)) & 1) << 0) | (((src[x / 8 + 0x4000] >> (~x & 7)) & 1) << 1);
 
 			/* pre-mark road data in the "stripe" area with a high bit */
-			if (x >= 256-8 && x < 256 && dst[x] == 3)
+			if (x >= 256 - 8 && x < 256 && dst[x] == 3)
 				dst[x] |= 4;
 		}
 	}
@@ -3049,17 +3046,14 @@ static void segaic16_road_outrun_decode(struct road_info *info)
 	memset(info->gfx + 256 * 2 * 512, 3, 512);
 }
 
-
-static void segaic16_road_outrun_draw(struct road_info *info, mame_bitmap *bitmap, const rectangle *cliprect, int priority)
+static void segaic16_road_outrun_draw(struct road_info* info, mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
-	UINT16 *roadram = info->buffer;
+	UINT16* roadram = info->buffer;
 	int x, y;
 
 	/* for debugging road issues */
-	if (DEBUG_ROAD)
-	{
-		if (code_pressed(KEYCODE_D))
-		{
+	if (DEBUG_ROAD) {
+		if (code_pressed(KEYCODE_D)) {
 			palette_set_color(info->colorbase1 ^ 0, 0, 0, 255);
 			palette_set_color(info->colorbase1 ^ 1, 0, 0, 255);
 			palette_set_color(info->colorbase1 ^ 2, 0, 255, 0);
@@ -3070,9 +3064,7 @@ static void segaic16_road_outrun_draw(struct road_info *info, mame_bitmap *bitma
 			palette_set_color(info->colorbase1 ^ 7, 255, 255, 255);
 			for (x = 0; x < 16; x++)
 				palette_set_color(info->colorbase2 ^ x, 255, 0, 255);
-		}
-		else
-		{
+		} else {
 			for (x = 0; x < 8; x++)
 				segaic16_paletteram_w(info->colorbase1 ^ x, paletteram16[info->colorbase1 ^ x], 0);
 			for (x = 0; x < 16; x++)
@@ -3081,71 +3073,65 @@ static void segaic16_road_outrun_draw(struct road_info *info, mame_bitmap *bitma
 	}
 
 	/* loop over scanlines */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
 		static const UINT8 priority_map[2][8] =
 		{
-			{ 0x80,0x81,0x81,0x87,0,0,0,0x00 },
-			{ 0x81,0x81,0x81,0x8f,0,0,0,0x80 }
+			{ 0x80, 0x81, 0x81, 0x87, 0, 0, 0, 0x00 },
+			{ 0x81, 0x81, 0x81, 0x8f, 0, 0, 0, 0x80 }
 /*
  * Original guesses from X-board priorities:
  *          { 0x80,0x81,0x81,0x83,0,0,0,0x00 },
  *          { 0x81,0x87,0x87,0x8f,0,0,0,0x00 }
  */
 		};
-		UINT16 *dest = (UINT16 *)bitmap->line[y];
+		UINT16* dest = (UINT16*)bitmap->line[y];
 		int data0 = roadram[0x000 + y];
 		int data1 = roadram[0x100 + y];
 
 		/* background case: look for solid fill scanlines */
-		if (priority == SEGAIC16_ROAD_BACKGROUND)
-		{
+		if (priority == SEGAIC16_ROAD_BACKGROUND) {
 			int color = -1;
 
 			/* based on the info->control, we can figure out which sky to draw */
-			switch (info->control & 3)
-			{
-				case 0:
-					if (data0 & 0x800)
-						color = data0 & 0x7f;
-					break;
+			switch (info->control & 3) {
+			case 0 :
+				if (data0 & 0x800)
+					color = data0 & 0x7f;
+				break;
 
-				case 1:
-					if (data0 & 0x800)
-						color = data0 & 0x7f;
-					else if (data1 & 0x800)
-						color = data1 & 0x7f;
-					break;
+			case 1 :
+				if (data0 & 0x800)
+					color = data0 & 0x7f;
+				else if (data1 & 0x800)
+					color = data1 & 0x7f;
+				break;
 
-				case 2:
-					if (data1 & 0x800)
-						color = data1 & 0x7f;
-					else if (data0 & 0x800)
-						color = data0 & 0x7f;
-					break;
+			case 2 :
+				if (data1 & 0x800)
+					color = data1 & 0x7f;
+				else if (data0 & 0x800)
+					color = data0 & 0x7f;
+				break;
 
-				case 3:
-					if (data1 & 0x800)
-						color = data1 & 0x7f;
-					break;
+			case 3 :
+				if (data1 & 0x800)
+					color = data1 & 0x7f;
+				break;
 			}
 
 			/* fill the scanline with color */
-			if (color != -1)
-			{
+			if (color != -1) {
 				color |= info->colorbase3;
 				for (x = cliprect->min_x; x <= cliprect->max_x; x++)
 					dest[x] = color;
 			}
 		}
-
 		/* foreground case: render from ROM */
-		else
-		{
+		else {
 			int hpos0, hpos1, color0, color1;
 			int control = info->control & 3;
 			UINT16 color_table[32];
-			UINT8 *src0, *src1;
+			UINT8* src0, * src1;
 			UINT8 bgcolor;
 
 			/* if both roads are low priority, skip */
@@ -3179,73 +3165,66 @@ static void segaic16_road_outrun_draw(struct road_info *info, mame_bitmap *bitma
 			color_table[0x17] = info->colorbase1 ^ 0x0e ^ ((color1 >> 7) & 1);
 
 			/* draw the road */
-			switch (control)
-			{
-				case 0:
-					if (data0 & 0x800)
-						continue;
-					hpos0 = (hpos0 - (0x5f8 + info->xoffs)) & 0xfff;
-					for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-					{
-						int pix0 = (hpos0 < 0x200) ? src0[hpos0] : 3;
-						dest[x] = color_table[0x00 + pix0];
-						hpos0 = (hpos0 + 1) & 0xfff;
-					}
-					break;
+			switch (control) {
+			case 0 :
+				if (data0 & 0x800)
+					continue;
+				hpos0 = (hpos0 - (0x5f8 + info->xoffs)) & 0xfff;
+				for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
+					int pix0 = (hpos0 < 0x200) ? src0[hpos0] : 3;
+					dest[x] = color_table[0x00 + pix0];
+					hpos0 = (hpos0 + 1) & 0xfff;
+				}
+				break;
 
-				case 1:
-					hpos0 = (hpos0 - (0x5f8 + info->xoffs)) & 0xfff;
-					hpos1 = (hpos1 - (0x5f8 + info->xoffs)) & 0xfff;
-					for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-					{
-						int pix0 = (hpos0 < 0x200) ? src0[hpos0] : 3;
-						int pix1 = (hpos1 < 0x200) ? src1[hpos1] : 3;
-						if ((priority_map[0][pix0] >> pix1) & 1)
-							dest[x] = color_table[0x10 + pix1];
-						else
-							dest[x] = color_table[0x00 + pix0];
-						hpos0 = (hpos0 + 1) & 0xfff;
-						hpos1 = (hpos1 + 1) & 0xfff;
-					}
-					break;
-
-				case 2:
-					hpos0 = (hpos0 - (0x5f8 + info->xoffs)) & 0xfff;
-					hpos1 = (hpos1 - (0x5f8 + info->xoffs)) & 0xfff;
-					for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-					{
-						int pix0 = (hpos0 < 0x200) ? src0[hpos0] : 3;
-						int pix1 = (hpos1 < 0x200) ? src1[hpos1] : 3;
-						if ((priority_map[1][pix0] >> pix1) & 1)
-							dest[x] = color_table[0x10 + pix1];
-						else
-							dest[x] = color_table[0x00 + pix0];
-						hpos0 = (hpos0 + 1) & 0xfff;
-						hpos1 = (hpos1 + 1) & 0xfff;
-					}
-					break;
-
-				case 3:
-					if (data1 & 0x800)
-						continue;
-					hpos1 = (hpos1 - (0x5f8 + info->xoffs)) & 0xfff;
-					for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-					{
-						int pix1 = (hpos1 < 0x200) ? src1[hpos1] : 3;
+			case 1 :
+				hpos0 = (hpos0 - (0x5f8 + info->xoffs)) & 0xfff;
+				hpos1 = (hpos1 - (0x5f8 + info->xoffs)) & 0xfff;
+				for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
+					int pix0 = (hpos0 < 0x200) ? src0[hpos0] : 3;
+					int pix1 = (hpos1 < 0x200) ? src1[hpos1] : 3;
+					if ((priority_map[0][pix0] >> pix1) & 1)
 						dest[x] = color_table[0x10 + pix1];
-						hpos1 = (hpos1 + 1) & 0xfff;
-					}
-					break;
+					else
+						dest[x] = color_table[0x00 + pix0];
+					hpos0 = (hpos0 + 1) & 0xfff;
+					hpos1 = (hpos1 + 1) & 0xfff;
+				}
+				break;
+
+			case 2 :
+				hpos0 = (hpos0 - (0x5f8 + info->xoffs)) & 0xfff;
+				hpos1 = (hpos1 - (0x5f8 + info->xoffs)) & 0xfff;
+				for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
+					int pix0 = (hpos0 < 0x200) ? src0[hpos0] : 3;
+					int pix1 = (hpos1 < 0x200) ? src1[hpos1] : 3;
+					if ((priority_map[1][pix0] >> pix1) & 1)
+						dest[x] = color_table[0x10 + pix1];
+					else
+						dest[x] = color_table[0x00 + pix0];
+					hpos0 = (hpos0 + 1) & 0xfff;
+					hpos1 = (hpos1 + 1) & 0xfff;
+				}
+				break;
+
+			case 3 :
+				if (data1 & 0x800)
+					continue;
+				hpos1 = (hpos1 - (0x5f8 + info->xoffs)) & 0xfff;
+				for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
+					int pix1 = (hpos1 < 0x200) ? src1[hpos1] : 3;
+					dest[x] = color_table[0x10 + pix1];
+					hpos1 = (hpos1 + 1) & 0xfff;
+				}
+				break;
 			}
 		}
 	}
 }
 
-
-
 int segaic16_road_init(int which, int type, int colorbase1, int colorbase2, int colorbase3, int xoffs)
 {
-	struct road_info *info = &road[which];
+	struct road_info* info = &road[which];
 
 	/* reset the tilemap info */
 	memset(info, 0, sizeof(*info));
@@ -3257,61 +3236,53 @@ int segaic16_road_init(int which, int type, int colorbase1, int colorbase2, int 
 	info->xoffs = xoffs;
 
 	/* set up based on which road generator */
-	switch (which)
-	{
-		case 0:
-			info->roadram = segaic16_roadram_0;
-			break;
+	switch (which) {
+	case 0 :
+		info->roadram = segaic16_roadram_0;
+		break;
 
-		default:
-			fatalerror("Invalid road index specified in segaic16_road_init");
+	default :
+		fatalerror("Invalid road index specified in segaic16_road_init");
 	}
 
 	/* determine the parameters of the road */
-	switch (type)
-	{
-		case SEGAIC16_ROAD_HANGON:
-		case SEGAIC16_ROAD_SHARRIER:
-			info->draw = segaic16_road_hangon_draw;
-			segaic16_road_hangon_decode(info);
-			break;
+	switch (type) {
+	case SEGAIC16_ROAD_HANGON :
+	case SEGAIC16_ROAD_SHARRIER :
+		info->draw = segaic16_road_hangon_draw;
+		segaic16_road_hangon_decode(info);
+		break;
 
-		case SEGAIC16_ROAD_OUTRUN:
-		case SEGAIC16_ROAD_XBOARD:
-			info->buffer = auto_malloc(0x1000);
-			info->draw = segaic16_road_outrun_draw;
-			segaic16_road_outrun_decode(info);
-			break;
+	case SEGAIC16_ROAD_OUTRUN :
+	case SEGAIC16_ROAD_XBOARD :
+		info->buffer = auto_malloc(0x1000);
+		info->draw = segaic16_road_outrun_draw;
+		segaic16_road_outrun_decode(info);
+		break;
 
-		default:
-			fatalerror("Invalid road system specified in segaic16_road_init");
+	default :
+		fatalerror("Invalid road system specified in segaic16_road_init");
 	}
 	return 0;
 }
 
-
-
-void segaic16_road_draw(int which, mame_bitmap *bitmap, const rectangle *cliprect, int priority)
+void segaic16_road_draw(int which, mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
-	struct road_info *info = &road[which];
+	struct road_info* info = &road[which];
 	(*info->draw)(info, bitmap, cliprect, priority);
 }
 
-
-
-READ16_HANDLER( segaic16_road_control_0_r )
+READ16_HANDLER(segaic16_road_control_0_r)
 {
-	struct road_info *info = &road[0];
+	struct road_info* info = &road[0];
 
-	if (info->buffer)
-	{
-		UINT32 *src = (UINT32 *)info->roadram;
-		UINT32 *dst = (UINT32 *)info->buffer;
+	if (info->buffer) {
+		UINT32* src = (UINT32*)info->roadram;
+		UINT32* dst = (UINT32*)info->buffer;
 		int i;
 
 		/* swap the halves of the road RAM */
-		for (i = 0; i < 0x1000/4; i++)
-		{
+		for (i = 0; i < 0x1000 / 4; i++) {
 			UINT32 temp = *src;
 			*src++ = *dst;
 			*dst++ = temp;
@@ -3321,22 +3292,18 @@ READ16_HANDLER( segaic16_road_control_0_r )
 	return 0xffff;
 }
 
-
-WRITE16_HANDLER( segaic16_road_control_0_w )
+WRITE16_HANDLER(segaic16_road_control_0_w)
 {
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		road[0].control = data & ((road[0].type == SEGAIC16_ROAD_OUTRUN) ? 3 : 7);
 		if (DEBUG_ROAD)
 			printf("road_control = %02X\n", data & 7);
 	}
 }
 
-
-
 int segaic16_rotate_init(int which, int type, int colorbase)
 {
-	struct rotate_info *info = &rotate[which];
+	struct rotate_info* info = &rotate[which];
 
 	/* reset the tilemap info */
 	memset(info, 0, sizeof(*info));
@@ -3345,41 +3312,37 @@ int segaic16_rotate_init(int which, int type, int colorbase)
 	info->colorbase = colorbase;
 
 	/* set up based on which road generator */
-	switch (which)
-	{
-		case 0:
-			info->rotateram = segaic16_rotateram_0;
-			break;
+	switch (which) {
+	case 0 :
+		info->rotateram = segaic16_rotateram_0;
+		break;
 
-		default:
-			fatalerror("Invalid rotate index specified in segaic16_rotate_init");
+	default :
+		fatalerror("Invalid rotate index specified in segaic16_rotate_init");
 	}
 
 	/* determine the parameters of the rotate */
-	switch (type)
-	{
-		case SEGAIC16_ROTATE_YBOARD:
-			info->ramsize = 0x800;
-			break;
+	switch (type) {
+	case SEGAIC16_ROTATE_YBOARD :
+		info->ramsize = 0x800;
+		break;
 
-		default:
-			fatalerror("Invalid rotate system specified in segaic16_rotate_init");
+	default :
+		fatalerror("Invalid rotate system specified in segaic16_rotate_init");
 	}
 
 	/* allocate a buffer for swapping */
 	info->buffer = auto_malloc(info->ramsize);
 
 	state_save_register_item("segaic16_rot", which, info->colorbase);
-	state_save_register_item_pointer("segaic16_rot", which, ((UINT8 *) info->buffer), info->ramsize);
+	state_save_register_item_pointer("segaic16_rot", which, ((UINT8*)info->buffer), info->ramsize);
 
 	return 0;
 }
 
-
-
-void segaic16_rotate_draw(int which, mame_bitmap *bitmap, const rectangle *cliprect, mame_bitmap *srcbitmap)
+void segaic16_rotate_draw(int which, mame_bitmap* bitmap, const rectangle* cliprect, mame_bitmap* srcbitmap)
 {
-	struct rotate_info *info = &rotate[which];
+	struct rotate_info* info = &rotate[which];
 	INT32 currx = (info->buffer[0x3f0] << 16) | info->buffer[0x3f1];
 	INT32 curry = (info->buffer[0x3f2] << 16) | info->buffer[0x3f3];
 	INT32 dyy = (info->buffer[0x3f4] << 16) | info->buffer[0x3f5];
@@ -3393,30 +3356,25 @@ void segaic16_rotate_draw(int which, mame_bitmap *bitmap, const rectangle *clipr
 	curry += dyx * (cliprect->min_x + 27) + dyy * cliprect->min_y;
 
 	/* loop over screen Y coordinates */
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT16 *dest = (UINT16 *)bitmap->line[y];
-		UINT16 *src = (UINT16 *)srcbitmap->base;
-		UINT8 *pri = (UINT8 *)priority_bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT16* dest = (UINT16*)bitmap->line[y];
+		UINT16* src = (UINT16*)srcbitmap->base;
+		UINT8* pri = (UINT8*)priority_bitmap->line[y];
 		INT32 tx = currx;
 		INT32 ty = curry;
 
 		/* loop over screen X coordinates */
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-		{
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 			/* fetch the pixel from the source bitmap */
 			int sx = (tx >> 14) & 0x1ff;
 			int sy = (ty >> 14) & 0x1ff;
 			int pix = src[sy * srcbitmap->rowpixels + (sx & 0x1ff)];
 
 			/* non-zero pixels get written; everything else is the scanline color */
-			if (pix != 0xffff)
-			{
+			if (pix != 0xffff) {
 				*dest++ = (pix & 0x1ff) | ((pix >> 6) & 0x200) | ((pix >> 3) & 0xc00) | 0x1000;
 				*pri++ = (pix >> 8) | 1;
-			}
-			else
-			{
+			} else {
 				*dest++ = info->colorbase + sy;
 				*pri++ = 0xff;
 			}
@@ -3432,21 +3390,17 @@ void segaic16_rotate_draw(int which, mame_bitmap *bitmap, const rectangle *clipr
 	}
 }
 
-
-
-READ16_HANDLER( segaic16_rotate_control_0_r )
+READ16_HANDLER(segaic16_rotate_control_0_r)
 {
-	struct rotate_info *info = &rotate[0];
+	struct rotate_info* info = &rotate[0];
 
-	if (info->buffer)
-	{
-		UINT32 *src = (UINT32 *)info->rotateram;
-		UINT32 *dst = (UINT32 *)info->buffer;
+	if (info->buffer) {
+		UINT32* src = (UINT32*)info->rotateram;
+		UINT32* dst = (UINT32*)info->buffer;
 		int i;
 
 		/* swap the halves of the rotation RAM */
-		for (i = 0; i < info->ramsize/4; i++)
-		{
+		for (i = 0; i < info->ramsize / 4; i++) {
 			UINT32 temp = *src;
 			*src++ = *dst;
 			*dst++ = temp;
@@ -3455,3 +3409,4 @@ READ16_HANDLER( segaic16_rotate_control_0_r )
 
 	return 0xffff;
 }
+

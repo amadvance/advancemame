@@ -2,21 +2,20 @@
 // copyright-holders:Nicola Salmoria
 #include "driver.h"
 
-UINT8 *kopunch_videoram2;
+UINT8* kopunch_videoram2;
 
 static INT8 scroll[2]; /* REMOVE */
 static int gfxbank, gfxflip;
 
-static tilemap *bg_tilemap, *fg_tilemap;
+static tilemap* bg_tilemap, * fg_tilemap;
 
-PALETTE_INIT( kopunch )
+PALETTE_INIT(kopunch)
 {
 	int i;
 
-	color_prom+=24;	/* first 24 colors are black */
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	color_prom += 24; /* first 24 colors are black */
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -34,45 +33,42 @@ PALETTE_INIT( kopunch )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 }
 
-WRITE8_HANDLER( kopunch_videoram_w )
+WRITE8_HANDLER(kopunch_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( kopunch_videoram2_w )
+WRITE8_HANDLER(kopunch_videoram2_w)
 {
-	if (kopunch_videoram2[offset] != data)
-	{
+	if (kopunch_videoram2[offset] != data) {
 		kopunch_videoram2[offset] = data;
 		tilemap_mark_tile_dirty(fg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( kopunch_scroll_x_w )
+WRITE8_HANDLER(kopunch_scroll_x_w)
 {
 	scroll[0] = data; /* REMOVE */
 	tilemap_set_scrollx(fg_tilemap, 0, data);
 }
 
-WRITE8_HANDLER( kopunch_scroll_y_w )
+WRITE8_HANDLER(kopunch_scroll_y_w)
 {
 	scroll[1] = data; /* REMOVE */
 	tilemap_set_scrolly(fg_tilemap, 0, data);
 }
 
-WRITE8_HANDLER( kopunch_gfxbank_w )
+WRITE8_HANDLER(kopunch_gfxbank_w)
 {
-	if (gfxbank != (data & 0x07))
-	{
+	if (gfxbank != (data & 0x07)) {
 		gfxbank = data & 0x07;
 		tilemap_mark_all_tiles_dirty(fg_tilemap);
 	}
@@ -96,18 +92,18 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(1, code, 0, 0);
 }
 
-VIDEO_START( kopunch )
+VIDEO_START(kopunch)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows,
-		TILEMAP_TRANSPARENT, 8, 8, 16, 16);
+			TILEMAP_TRANSPARENT, 8, 8, 16, 16);
 
-	if ( !fg_tilemap )
+	if (!fg_tilemap)
 		return 1;
 
 	tilemap_set_transparent_pen(fg_tilemap, 0);
@@ -115,24 +111,24 @@ VIDEO_START( kopunch )
 	return 0;
 }
 
-VIDEO_UPDATE( kopunch )
+VIDEO_UPDATE(kopunch)
 {
 	int offs;
 
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 
-	for (offs = 1023;offs >= 0;offs--)
-	{
-		int sx,sy;
+	for (offs = 1023; offs >= 0; offs--) {
+		int sx, sy;
 
 		sx = offs % 16;
 		sy = offs / 16;
 
-		drawgfx(bitmap,Machine->gfx[1],
-				(kopunch_videoram2[offs] & 0x7f) + 128 * gfxbank,
-				0,
-				0,gfxflip,
-				8*(sx+8)+scroll[0],8*(8+(gfxflip ? 15-sy : sy))+scroll[1],
-				&Machine->visible_area,TRANSPARENCY_PEN,0);
+		drawgfx(bitmap, Machine->gfx[1],
+			(kopunch_videoram2[offs] & 0x7f) + 128 * gfxbank,
+			0,
+			0, gfxflip,
+			8 * (sx + 8) + scroll[0], 8 * (8 + (gfxflip ? 15 - sy : sy)) + scroll[1],
+			&Machine->visible_area, TRANSPARENCY_PEN, 0);
 	}
 }
+

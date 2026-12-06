@@ -6,12 +6,11 @@
 
 /* CPU reference numbers */
 
-#define CPU_MASTER	0
-#define CPU_SLAVE	1
-#define CPU_SOUND	2
-#define CPU_MCU 	3
-#define CPU_GPU 	4
-
+#define CPU_MASTER 0
+#define CPU_SLAVE 1
+#define CPU_SOUND 2
+#define CPU_MCU 3
+#define CPU_GPU 4
 
 /*
  * IF GAME SPECIFIC HACKS ARE REQUIRED THEN
@@ -19,8 +18,7 @@
  * OUT WHAT GAME IS RUNNING
  */
 
-enum
-{
+enum {
 	/* Namco System 2 */
 	NAMCOS2_ASSAULT = 0x1000,
 	NAMCOS2_ASSAULT_JP,
@@ -84,120 +82,120 @@ enum
 
 #define NAMCOS21_NUM_COLORS 0x8000
 
-VIDEO_START( namcos2 );
-VIDEO_UPDATE( namcos2_default );
+VIDEO_START(namcos2);
+VIDEO_UPDATE(namcos2_default);
 
-VIDEO_START( finallap );
-VIDEO_UPDATE( finallap );
+VIDEO_START(finallap);
+VIDEO_UPDATE(finallap);
 
-VIDEO_START( luckywld );
-VIDEO_UPDATE( luckywld );
+VIDEO_START(luckywld);
+VIDEO_UPDATE(luckywld);
 
-VIDEO_START( metlhawk );
-VIDEO_UPDATE( metlhawk );
+VIDEO_START(metlhawk);
+VIDEO_UPDATE(metlhawk);
 
-VIDEO_START( sgunner );
-VIDEO_UPDATE( sgunner );
+VIDEO_START(sgunner);
+VIDEO_UPDATE(sgunner);
 
-extern UINT16 *namcos2_sprite_ram;
-WRITE16_HANDLER( namcos2_sprite_ram_w );
-READ16_HANDLER( namcos2_sprite_ram_r );
+extern UINT16* namcos2_sprite_ram;
+WRITE16_HANDLER(namcos2_sprite_ram_w);
+READ16_HANDLER(namcos2_sprite_ram_r);
 
-int namcos2_GetPosIrqScanline( void );
+int namcos2_GetPosIrqScanline(void);
 
-WRITE16_HANDLER( namcos2_gfx_ctrl_w );
-READ16_HANDLER( namcos2_gfx_ctrl_r );
+WRITE16_HANDLER(namcos2_gfx_ctrl_w);
+READ16_HANDLER(namcos2_gfx_ctrl_r);
 
-READ16_HANDLER( namcos2_68k_video_palette_r );
-WRITE16_HANDLER( namcos2_68k_video_palette_w );
+READ16_HANDLER(namcos2_68k_video_palette_r);
+WRITE16_HANDLER(namcos2_68k_video_palette_w);
 
 #define VIRTUAL_PALETTE_BANKS 30
-extern UINT16 *namcos2_68k_palette_ram;
+extern UINT16* namcos2_68k_palette_ram;
 extern size_t namcos2_68k_palette_size;
 
 /* ROZ - Rotate & Zoom memory function handlers */
 
-WRITE16_HANDLER( namcos2_68k_roz_ctrl_w );
-READ16_HANDLER( namcos2_68k_roz_ctrl_r );
+WRITE16_HANDLER(namcos2_68k_roz_ctrl_w);
+READ16_HANDLER(namcos2_68k_roz_ctrl_r);
 
-WRITE16_HANDLER( namcos2_68k_roz_ram_w );
-READ16_HANDLER( namcos2_68k_roz_ram_r );
-extern UINT16 *namcos2_68k_roz_ram;
+WRITE16_HANDLER(namcos2_68k_roz_ram_w);
+READ16_HANDLER(namcos2_68k_roz_ram_r);
+extern UINT16* namcos2_68k_roz_ram;
 
 extern int namcos2_gametype;
 
-MACHINE_RESET( namcos2 );
+MACHINE_RESET(namcos2);
 
-READ16_HANDLER( namcos2_flap_prot_r );
+READ16_HANDLER(namcos2_flap_prot_r);
 
-#define NAMCOS2_68K_EEPROM_W	namcos2_68k_eeprom_w
-#define NAMCOS2_68K_EEPROM_R	namcos2_68k_eeprom_r
-NVRAM_HANDLER( namcos2 );
-WRITE16_HANDLER( namcos2_68k_eeprom_w );
-READ16_HANDLER( namcos2_68k_eeprom_r );
-extern UINT16 *namcos2_eeprom;
+#define NAMCOS2_68K_EEPROM_W namcos2_68k_eeprom_w
+#define NAMCOS2_68K_EEPROM_R namcos2_68k_eeprom_r
+NVRAM_HANDLER(namcos2);
+WRITE16_HANDLER(namcos2_68k_eeprom_w);
+READ16_HANDLER(namcos2_68k_eeprom_r);
+extern UINT16* namcos2_eeprom;
 extern size_t namcos2_eeprom_size;
 
-READ16_HANDLER( namcos2_68k_data_rom_r );
+READ16_HANDLER(namcos2_68k_data_rom_r);
 
-READ16_HANDLER( namcos2_68k_serial_comms_ram_r );
-WRITE16_HANDLER( namcos2_68k_serial_comms_ram_w );
-READ16_HANDLER( namcos2_68k_serial_comms_ctrl_r );
-WRITE16_HANDLER( namcos2_68k_serial_comms_ctrl_w );
+READ16_HANDLER(namcos2_68k_serial_comms_ram_r);
+WRITE16_HANDLER(namcos2_68k_serial_comms_ram_w);
+READ16_HANDLER(namcos2_68k_serial_comms_ctrl_r);
+WRITE16_HANDLER(namcos2_68k_serial_comms_ctrl_w);
 
-extern UINT16  namcos2_68k_serial_comms_ctrl[];
-extern UINT16 *namcos2_68k_serial_comms_ram;
+extern UINT16 namcos2_68k_serial_comms_ctrl[];
+extern UINT16* namcos2_68k_serial_comms_ram;
 
-READ16_HANDLER( namcos2_68k_key_r );
-WRITE16_HANDLER( namcos2_68k_key_w );
+READ16_HANDLER(namcos2_68k_key_r);
+WRITE16_HANDLER(namcos2_68k_key_w);
 
-#define NAMCOS2_C148_0			0		/* 0x1c0000 */
-#define NAMCOS2_C148_1			1		/* 0x1c2000 */
-#define NAMCOS2_C148_2			2		/* 0x1c4000 */
-#define NAMCOS2_C148_CPUIRQ 	3		/* 0x1c6000 */
-#define NAMCOS2_C148_EXIRQ		4		/* 0x1c8000 */
-#define NAMCOS2_C148_POSIRQ 	5		/* 0x1ca000 */
-#define NAMCOS2_C148_SERIRQ 	6		/* 0x1cc000 */
-#define NAMCOS2_C148_VBLANKIRQ	7		/* 0x1ce000 */
+#define NAMCOS2_C148_0 0 /* 0x1c0000 */
+#define NAMCOS2_C148_1 1 /* 0x1c2000 */
+#define NAMCOS2_C148_2 2 /* 0x1c4000 */
+#define NAMCOS2_C148_CPUIRQ 3 /* 0x1c6000 */
+#define NAMCOS2_C148_EXIRQ 4 /* 0x1c8000 */
+#define NAMCOS2_C148_POSIRQ 5 /* 0x1ca000 */
+#define NAMCOS2_C148_SERIRQ 6 /* 0x1cc000 */
+#define NAMCOS2_C148_VBLANKIRQ 7 /* 0x1ce000 */
 
 extern UINT16 namcos2_68k_master_C148[];
 extern UINT16 namcos2_68k_slave_C148[];
 
-WRITE16_HANDLER( namcos2_68k_master_C148_w );
-READ16_HANDLER( namcos2_68k_master_C148_r );
-INTERRUPT_GEN( namcos2_68k_master_vblank );
-void namcos2_68k_master_posirq( int moog );
+WRITE16_HANDLER(namcos2_68k_master_C148_w);
+READ16_HANDLER(namcos2_68k_master_C148_r);
+INTERRUPT_GEN(namcos2_68k_master_vblank);
+void namcos2_68k_master_posirq(int moog);
 
-WRITE16_HANDLER( namcos2_68k_slave_C148_w );
-READ16_HANDLER( namcos2_68k_slave_C148_r );
-INTERRUPT_GEN( namcos2_68k_slave_vblank );
-void namcos2_68k_slave_posirq( int moog );
+WRITE16_HANDLER(namcos2_68k_slave_C148_w);
+READ16_HANDLER(namcos2_68k_slave_C148_r);
+INTERRUPT_GEN(namcos2_68k_slave_vblank);
+void namcos2_68k_slave_posirq(int moog);
 
-#define NAMCOS2_68K_MASTER_RAM_W	MWA16_BANK3
-#define NAMCOS2_68K_MASTER_RAM_R	MRA16_BANK3
+#define NAMCOS2_68K_MASTER_RAM_W MWA16_BANK3
+#define NAMCOS2_68K_MASTER_RAM_R MRA16_BANK3
 
-#define NAMCOS2_68K_SLAVE_RAM_W 	MWA16_BANK4
-#define NAMCOS2_68K_SLAVE_RAM_R 	MRA16_BANK4
+#define NAMCOS2_68K_SLAVE_RAM_W MWA16_BANK4
+#define NAMCOS2_68K_SLAVE_RAM_R MRA16_BANK4
 
-#define BANKED_SOUND_ROM_R		MRA8_BANK6
-#define CPU3_ROM1				6			/* Bank number */
+#define BANKED_SOUND_ROM_R MRA8_BANK6
+#define CPU3_ROM1 6 /* Bank number */
 
-WRITE8_HANDLER( namcos2_sound_bankselect_w );
+WRITE8_HANDLER(namcos2_sound_bankselect_w);
 
-WRITE8_HANDLER( namcos2_mcu_analog_ctrl_w );
-READ8_HANDLER( namcos2_mcu_analog_ctrl_r );
+WRITE8_HANDLER(namcos2_mcu_analog_ctrl_w);
+READ8_HANDLER(namcos2_mcu_analog_ctrl_r);
 
-WRITE8_HANDLER( namcos2_mcu_analog_port_w );
-READ8_HANDLER( namcos2_mcu_analog_port_r );
+WRITE8_HANDLER(namcos2_mcu_analog_port_w);
+READ8_HANDLER(namcos2_mcu_analog_port_r);
 
-WRITE8_HANDLER( namcos2_mcu_port_d_w );
-READ8_HANDLER( namcos2_mcu_port_d_r );
+WRITE8_HANDLER(namcos2_mcu_port_d_w);
+READ8_HANDLER(namcos2_mcu_port_d_r);
 
-READ8_HANDLER( namcos2_input_port_0_r );
-READ8_HANDLER( namcos2_input_port_10_r );
-READ8_HANDLER( namcos2_input_port_12_r );
-
+READ8_HANDLER(namcos2_input_port_0_r);
+READ8_HANDLER(namcos2_input_port_10_r);
+READ8_HANDLER(namcos2_input_port_12_r);
 
 READ16_HANDLER(namcos2_68k_gpu_C148_r);
 WRITE16_HANDLER(namcos2_68k_gpu_C148_w);
 INTERRUPT_GEN(namcos2_68k_gpu_vblank);
+

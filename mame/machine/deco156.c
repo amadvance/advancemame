@@ -34,13 +34,11 @@
 
 #include "driver.h"
 
-
-static void decrypt(UINT32 *src, UINT32 *dst, int length)
+static void decrypt(UINT32* src, UINT32* dst, int length)
 {
 	int a;
 
-	for (a = 0; a < length/4; a++)
-	{
+	for (a = 0; a < length / 4; a++) {
 		int addr, dword;
 
 		addr = (a & 0xff0000) | 0x92c6;
@@ -83,56 +81,54 @@ static void decrypt(UINT32 *src, UINT32 *dst, int length)
 		if (a & 0x10000) dword ^= 0x02100000;
 		if (a & 0x20000) dword ^= 0x00800800;
 
-		switch (a & 3)
-		{
-			case 0:
-				dword = BITSWAP32( dword ^ 0xec63197a,
-					 1,	 4,	 7,	28,	22,	18,	20,	 9,
-					16,	10,	30,	 2,	31,	24,	19,	29,
-					 6,	21,	23,	11,	12,	13,	 5,	 0,
-					 8,	26,	27,	15,	14,	17,	25,	 3 );
-				break;
+		switch (a & 3) {
+		case 0 :
+			dword = BITSWAP32(dword ^ 0xec63197a,
+					1, 4, 7, 28, 22, 18, 20, 9,
+					16, 10, 30, 2, 31, 24, 19, 29,
+					6, 21, 23, 11, 12, 13, 5, 0,
+					8, 26, 27, 15, 14, 17, 25, 3);
+			break;
 
-			case 1:
-				dword = BITSWAP32( dword ^ 0x58a5a55f,
-					14,	23,	28,	29,	 6,	24,	10,	 1,
-					 5,	16,	 7,	 2,	30,	 8,	18,	 3,
-					31,	22,	25,	20,	17,	 0,	19,	27,
-					 9,	12,	21,	15,	26,	13,	 4,	11 );
-				break;
+		case 1 :
+			dword = BITSWAP32(dword ^ 0x58a5a55f,
+					14, 23, 28, 29, 6, 24, 10, 1,
+					5, 16, 7, 2, 30, 8, 18, 3,
+					31, 22, 25, 20, 17, 0, 19, 27,
+					9, 12, 21, 15, 26, 13, 4, 11);
+			break;
 
-			case 2:
-				dword = BITSWAP32( dword ^ 0xe3a65f16,
-					19,	30,	21,	 4,	 2,	18,	15,	 1,
-					12,	25,	 8,	 0,	24,	20,	17,	23,
-					22,	26,	28,	16,	 9,	27,	 6,	11,
-					31,	10,	 3,	13,	14,	 7,	29,	 5 );
-				break;
+		case 2 :
+			dword = BITSWAP32(dword ^ 0xe3a65f16,
+					19, 30, 21, 4, 2, 18, 15, 1,
+					12, 25, 8, 0, 24, 20, 17, 23,
+					22, 26, 28, 16, 9, 27, 6, 11,
+					31, 10, 3, 13, 14, 7, 29, 5);
+			break;
 
-			case 3:
-				dword = BITSWAP32( dword ^ 0x28d93783,
-					30,	 6,	15,	 0,	31,	18,	26,	22,
-					14,	23,	19,	17,	10,	 8,	11,	20,
-					 1,	28,	 2,	 4,	 9,	24,	25,	27,
-					 7,	21,	13,	29,	 5,	 3,	16,	12 );
-				break;
+		case 3 :
+			dword = BITSWAP32(dword ^ 0x28d93783,
+					30, 6, 15, 0, 31, 18, 26, 22,
+					14, 23, 19, 17, 10, 8, 11, 20,
+					1, 28, 2, 4, 9, 24, 25, 27,
+					7, 21, 13, 29, 5, 3, 16, 12);
+			break;
 		}
 
 		dst[a] = dword;
 	}
 }
 
-
 void decrypt156(void)
 {
-	UINT32 *rom = (UINT32 *)memory_region(REGION_CPU1);
+	UINT32* rom = (UINT32*)memory_region(REGION_CPU1);
 	int length = memory_region_length(REGION_CPU1);
-	UINT32 *buf = malloc(length);
+	UINT32* buf = malloc(length);
 
-	if (buf)
-	{
+	if (buf) {
 		memcpy(buf, rom, length);
 		decrypt(buf, rom, length);
 		free(buf);
 	}
 }
+

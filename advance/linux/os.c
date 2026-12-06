@@ -182,7 +182,6 @@ static void os_restore(void)
 	log_abort();
 }
 
-
 static void os_quit_signal(int signum)
 {
 	OS.is_quit = 1;
@@ -553,7 +552,7 @@ int os_inner_init(const char* title)
 	/* set some signal handlers */
 
 	/* STANDARD signals */
-	term_action.sa_handler = (void (*)(int))os_signal;
+	term_action.sa_handler = (void (*)(int)) os_signal;
 	/* block external generated signals in the signal handler */
 	sigemptyset(&term_action.sa_mask);
 	sigaddset(&term_action.sa_mask, SIGALRM);
@@ -719,7 +718,7 @@ void os_poll(void)
 			inputb_sdl_event_press(event.key.key);
 #endif
 #else
-		case SDL_KEYDOWN:
+		case SDL_KEYDOWN :
 #ifdef USE_KEYBOARD_SDL
 			keyb_sdl_event_press(event.key.keysym.scancode);
 #endif
@@ -737,7 +736,7 @@ void os_poll(void)
 			inputb_sdl_event_release(event.key.key);
 #endif
 #else
-		case SDL_KEYUP:
+		case SDL_KEYUP :
 #ifdef USE_KEYBOARD_SDL
 			keyb_sdl_event_release(event.key.keysym.scancode);
 #endif
@@ -749,7 +748,7 @@ void os_poll(void)
 #if SDL_MAJOR_VERSION == 3
 		case SDL_EVENT_MOUSE_MOTION :
 #else
-		case SDL_MOUSEMOTION:
+		case SDL_MOUSEMOTION :
 #endif
 #ifdef USE_MOUSE_SDL
 			mouseb_sdl_event_move(event.motion.xrel, event.motion.yrel);
@@ -758,7 +757,7 @@ void os_poll(void)
 #if SDL_MAJOR_VERSION == 3
 		case SDL_EVENT_MOUSE_BUTTON_DOWN :
 #else
-		case SDL_MOUSEBUTTONDOWN:
+		case SDL_MOUSEBUTTONDOWN :
 #endif
 #ifdef USE_MOUSE_SDL
 			if (event.button.button > 0)
@@ -768,7 +767,7 @@ void os_poll(void)
 #if SDL_MAJOR_VERSION == 3
 		case SDL_EVENT_MOUSE_BUTTON_UP :
 #else
-		case SDL_MOUSEBUTTONUP:
+		case SDL_MOUSEBUTTONUP :
 #endif
 #ifdef USE_MOUSE_SDL
 			if (event.button.button > 0)
@@ -778,7 +777,7 @@ void os_poll(void)
 #if SDL_MAJOR_VERSION == 3
 		case SDL_EVENT_QUIT :
 #else
-		case SDL_QUIT:
+		case SDL_QUIT :
 #endif
 			OS.is_quit = 1;
 			break;

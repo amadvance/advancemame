@@ -7,10 +7,8 @@
 
 #include "driver.h"
 
-
-static unsigned char from_main,from_mcu;
-static int mcu_sent = 0,main_sent = 0;
-
+static unsigned char from_main, from_mcu;
+static int mcu_sent = 0, main_sent = 0;
 
 /*
  * Fairy Land Story 68705 protection interface
@@ -20,24 +18,22 @@ static int mcu_sent = 0,main_sent = 0;
  * It seems, however, to be identical to Buggy Challenge.
  */
 
-static unsigned char portA_in,portA_out,ddrA;
+static unsigned char portA_in, portA_out, ddrA;
 
-READ8_HANDLER( flstory_68705_portA_r )
+READ8_HANDLER(flstory_68705_portA_r)
 {
 	return (portA_out & ddrA) | (portA_in & ~ddrA);
 }
 
-WRITE8_HANDLER( flstory_68705_portA_w )
+WRITE8_HANDLER(flstory_68705_portA_w)
 {
 	portA_out = data;
 }
 
-WRITE8_HANDLER( flstory_68705_ddrA_w )
+WRITE8_HANDLER(flstory_68705_ddrA_w)
 {
 	ddrA = data;
 }
-
-
 
 /*
  * Port B connections:
@@ -48,26 +44,24 @@ WRITE8_HANDLER( flstory_68705_ddrA_w )
  * 2   W  when 0->1, copies port A to the latch for the main CPU
  */
 
-static unsigned char portB_in,portB_out,ddrB;
+static unsigned char portB_in, portB_out, ddrB;
 
-READ8_HANDLER( flstory_68705_portB_r )
+READ8_HANDLER(flstory_68705_portB_r)
 {
 	return (portB_out & ddrB) | (portB_in & ~ddrB);
 }
 
-WRITE8_HANDLER( flstory_68705_portB_w )
+WRITE8_HANDLER(flstory_68705_portB_w)
 {
 
-	if ((ddrB & 0x02) && (~data & 0x02) && (portB_out & 0x02))
-	{
+	if ((ddrB & 0x02) && (~data & 0x02) && (portB_out & 0x02)) {
 		portA_in = from_main;
-		if (main_sent) cpunum_set_input_line(2,0,CLEAR_LINE);
+		if (main_sent) cpunum_set_input_line(2, 0, CLEAR_LINE);
 		main_sent = 0;
-logerror("read command %02x from main cpu\n",portA_in);
+		logerror("read command %02x from main cpu\n", portA_in);
 	}
-	if ((ddrB & 0x04) && (data & 0x04) && (~portB_out & 0x04))
-	{
-logerror("send command %02x to main cpu\n",portA_out);
+	if ((ddrB & 0x04) && (data & 0x04) && (~portB_out & 0x04)) {
+		logerror("send command %02x to main cpu\n", portA_out);
 		from_mcu = portA_out;
 		mcu_sent = 1;
 	}
@@ -75,15 +69,14 @@ logerror("send command %02x to main cpu\n",portA_out);
 	portB_out = data;
 }
 
-WRITE8_HANDLER( flstory_68705_ddrB_w )
+WRITE8_HANDLER(flstory_68705_ddrB_w)
 {
 	ddrB = data;
 }
 
+static unsigned char portC_in, portC_out, ddrC;
 
-static unsigned char portC_in,portC_out,ddrC;
-
-READ8_HANDLER( flstory_68705_portC_r )
+READ8_HANDLER(flstory_68705_portC_r)
 {
 	portC_in = 0;
 	if (main_sent) portC_in |= 0x01;
@@ -91,33 +84,33 @@ READ8_HANDLER( flstory_68705_portC_r )
 	return (portC_out & ddrC) | (portC_in & ~ddrC);
 }
 
-WRITE8_HANDLER( flstory_68705_portC_w )
+WRITE8_HANDLER(flstory_68705_portC_w)
 {
-logerror("%04x: 68705 port C write %02x\n",activecpu_get_pc(),data);
+	logerror("%04x: 68705 port C write %02x\n", activecpu_get_pc(), data);
 	portC_out = data;
 }
 
-WRITE8_HANDLER( flstory_68705_ddrC_w )
+WRITE8_HANDLER(flstory_68705_ddrC_w)
 {
 	ddrC = data;
 }
 
-WRITE8_HANDLER( flstory_mcu_w )
+WRITE8_HANDLER(flstory_mcu_w)
 {
-logerror("%04x: mcu_w %02x\n",activecpu_get_pc(),data);
+	logerror("%04x: mcu_w %02x\n", activecpu_get_pc(), data);
 	from_main = data;
 	main_sent = 1;
-	cpunum_set_input_line(2,0,ASSERT_LINE);
+	cpunum_set_input_line(2, 0, ASSERT_LINE);
 }
 
-READ8_HANDLER( flstory_mcu_r )
+READ8_HANDLER(flstory_mcu_r)
 {
-logerror("%04x: mcu_r %02x\n",activecpu_get_pc(),from_mcu);
+	logerror("%04x: mcu_r %02x\n", activecpu_get_pc(), from_mcu);
 	mcu_sent = 0;
 	return from_mcu;
 }
 
-READ8_HANDLER( flstory_mcu_status_r )
+READ8_HANDLER(flstory_mcu_status_r)
 {
 	int res = 0;
 
@@ -128,7 +121,6 @@ READ8_HANDLER( flstory_mcu_status_r )
 
 	return res;
 }
-
 
 #define VICTNINE_MCU_SEED (victnine_workram[0x685])
 
@@ -169,50 +161,41 @@ static UINT8 victnine_mcu_data[0x100] =
 };
 
 static int mcu_select = 0;
-extern UINT8 *victnine_workram;
+extern UINT8* victnine_workram;
 
-WRITE8_HANDLER( victnine_mcu_w )
+WRITE8_HANDLER(victnine_mcu_w)
 {
 	UINT8 seed = VICTNINE_MCU_SEED;
 
-	if (!seed && (data & 0x37) == 0x37)
-	{
+	if (!seed && (data & 0x37) == 0x37) {
 		from_mcu = 0xa6;
 		logerror("mcu initialize (%02x)\n", data);
-	}
-	else
-	{
+	} else {
 		data += seed;
 
-		if ((data & ~0x1f) == 0xa0)
-		{
+		if ((data & ~0x1f) == 0xa0) {
 			mcu_select = data & 0x1f;
-		}
-		else if (data < 0x20)
-		{
+		} else if (data < 0x20) {
 			int offset = mcu_select * 8 + data;
 
 			from_mcu = victnine_mcu_data[offset];
-		}
-		else if (data >= 0x38 && data <= 0x3a)
-		{
+		} else if (data >= 0x38 && data <= 0x3a) {
 			from_mcu = victnine_workram[0x691 - 0x38 + data];
-		}
-		else
-		{
+		} else {
 		}
 	}
 }
 
-READ8_HANDLER( victnine_mcu_r )
+READ8_HANDLER(victnine_mcu_r)
 {
 
 	return from_mcu - VICTNINE_MCU_SEED;
 }
 
-READ8_HANDLER( victnine_mcu_status_r )
+READ8_HANDLER(victnine_mcu_status_r)
 {
 	int res = 3;
 
 	return res;
 }
+

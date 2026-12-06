@@ -8,10 +8,10 @@
 #include "driver.h"
 #include "sound/samples.h"
 
-static mame_bitmap *ship1_vid;
-static mame_bitmap *ship2_vid;
-static mame_bitmap *proj1_vid;
-static mame_bitmap *proj2_vid;
+static mame_bitmap* ship1_vid;
+static mame_bitmap* ship2_vid;
+static mame_bitmap* proj1_vid;
+static mame_bitmap* proj2_vid;
 
 static int s1_x = 0;
 static int s1_y = 0;
@@ -52,152 +52,148 @@ int starcrus_explode_sound_playing = 0;
 int starcrus_launch1_sound_playing = 0;
 int starcrus_launch2_sound_playing = 0;
 
-WRITE8_HANDLER( starcrus_s1_x_w ) { s1_x = data^0xff; }
-WRITE8_HANDLER( starcrus_s1_y_w ) { s1_y = data^0xff; }
-WRITE8_HANDLER( starcrus_s2_x_w ) { s2_x = data^0xff; }
-WRITE8_HANDLER( starcrus_s2_y_w ) { s2_y = data^0xff; }
-WRITE8_HANDLER( starcrus_p1_x_w ) { p1_x = data^0xff; }
-WRITE8_HANDLER( starcrus_p1_y_w ) { p1_y = data^0xff; }
-WRITE8_HANDLER( starcrus_p2_x_w ) { p2_x = data^0xff; }
-WRITE8_HANDLER( starcrus_p2_y_w ) { p2_y = data^0xff; }
-
-VIDEO_START( starcrus )
+WRITE8_HANDLER(starcrus_s1_x_w)
 {
-	if ((ship1_vid = auto_bitmap_alloc(16,16)) == 0)
+	s1_x = data ^ 0xff;
+}
+WRITE8_HANDLER(starcrus_s1_y_w)
+{
+	s1_y = data ^ 0xff;
+}
+WRITE8_HANDLER(starcrus_s2_x_w)
+{
+	s2_x = data ^ 0xff;
+}
+WRITE8_HANDLER(starcrus_s2_y_w)
+{
+	s2_y = data ^ 0xff;
+}
+WRITE8_HANDLER(starcrus_p1_x_w)
+{
+	p1_x = data ^ 0xff;
+}
+WRITE8_HANDLER(starcrus_p1_y_w)
+{
+	p1_y = data ^ 0xff;
+}
+WRITE8_HANDLER(starcrus_p2_x_w)
+{
+	p2_x = data ^ 0xff;
+}
+WRITE8_HANDLER(starcrus_p2_y_w)
+{
+	p2_y = data ^ 0xff;
+}
+
+VIDEO_START(starcrus)
+{
+	if ((ship1_vid = auto_bitmap_alloc(16, 16)) == 0)
 		return 1;
 
-	if ((ship2_vid = auto_bitmap_alloc(16,16)) == 0)
+	if ((ship2_vid = auto_bitmap_alloc(16, 16)) == 0)
 		return 1;
 
-	if ((proj1_vid = auto_bitmap_alloc(16,16)) == 0)
+	if ((proj1_vid = auto_bitmap_alloc(16, 16)) == 0)
 		return 1;
 
-	if ((proj2_vid = auto_bitmap_alloc(16,16)) == 0)
+	if ((proj2_vid = auto_bitmap_alloc(16, 16)) == 0)
 		return 1;
 
 	return 0;
 }
 
-WRITE8_HANDLER( starcrus_ship_parm_1_w )
+WRITE8_HANDLER(starcrus_ship_parm_1_w)
 {
-    s1_sprite = data&0x1f;
-    engine1_on = ((data&0x20)>>5)^0x01;
+	s1_sprite = data & 0x1f;
+	engine1_on = ((data & 0x20) >> 5) ^ 0x01;
 
-    if (engine1_on || engine2_on)
-    {
-		if (starcrus_engine_sound_playing == 0)
-		{
-        	starcrus_engine_sound_playing = 1;
-        	sample_start(0,0,1);	/* engine sample */
+	if (engine1_on || engine2_on) {
+		if (starcrus_engine_sound_playing == 0) {
+			starcrus_engine_sound_playing = 1;
+			sample_start(0, 0, 1); /* engine sample */
 
 		}
-    }
-    else
-    {
-		if (starcrus_engine_sound_playing == 1)
-		{
-        	starcrus_engine_sound_playing = 0;
+	} else {
+		if (starcrus_engine_sound_playing == 1) {
+			starcrus_engine_sound_playing = 0;
 			sample_stop(0);
 		}
 	}
 }
 
-WRITE8_HANDLER( starcrus_ship_parm_2_w )
+WRITE8_HANDLER(starcrus_ship_parm_2_w)
 {
-    s2_sprite = data&0x1f;
-    set_led_status(2,~data & 0x80); 		/* game over lamp */
-    coin_counter_w(0, ((data&0x40)>>6)^0x01); 	/* coin counter */
-    engine2_on = ((data&0x20)>>5)^0x01;
+	s2_sprite = data & 0x1f;
+	set_led_status(2, ~data & 0x80); /* game over lamp */
+	coin_counter_w(0, ((data & 0x40) >> 6) ^ 0x01); /* coin counter */
+	engine2_on = ((data & 0x20) >> 5) ^ 0x01;
 
-    if (engine1_on || engine2_on)
-    {
-		if (starcrus_engine_sound_playing == 0)
-		{
-        	starcrus_engine_sound_playing = 1;
-        	sample_start(0,0,1);	/* engine sample */
+	if (engine1_on || engine2_on) {
+		if (starcrus_engine_sound_playing == 0) {
+			starcrus_engine_sound_playing = 1;
+			sample_start(0, 0, 1); /* engine sample */
 		}
-    }
-    else
-    {
-		if (starcrus_engine_sound_playing == 1)
-		{
-        	starcrus_engine_sound_playing = 0;
+	} else {
+		if (starcrus_engine_sound_playing == 1) {
+			starcrus_engine_sound_playing = 0;
 			sample_stop(0);
 		}
 	}
 
 }
 
-WRITE8_HANDLER( starcrus_proj_parm_1_w )
+WRITE8_HANDLER(starcrus_proj_parm_1_w)
 {
-    p1_sprite = data&0x0f;
-    launch1_on = ((data&0x20)>>5)^0x01;
-    explode1_on = ((data&0x10)>>4)^0x01;
+	p1_sprite = data & 0x0f;
+	launch1_on = ((data & 0x20) >> 5) ^ 0x01;
+	explode1_on = ((data & 0x10) >> 4) ^ 0x01;
 
-    if (explode1_on || explode2_on)
-    {
-		if (starcrus_explode_sound_playing == 0)
-		{
+	if (explode1_on || explode2_on) {
+		if (starcrus_explode_sound_playing == 0) {
 			starcrus_explode_sound_playing = 1;
-			sample_start(1,1,1);	/* explosion initial sample */
+			sample_start(1, 1, 1); /* explosion initial sample */
 		}
-	}
-	else
-    {
-		if (starcrus_explode_sound_playing == 1)
-		{
+	} else {
+		if (starcrus_explode_sound_playing == 1) {
 			starcrus_explode_sound_playing = 0;
-			sample_start(1,2,0);	/* explosion ending sample */
+			sample_start(1, 2, 0); /* explosion ending sample */
 		}
 	}
 
-	if (launch1_on)
-	{
-		if (starcrus_launch1_sound_playing == 0)
-		{
+	if (launch1_on) {
+		if (starcrus_launch1_sound_playing == 0) {
 			starcrus_launch1_sound_playing = 1;
-			sample_start(2,3,0);	/* launch sample */
+			sample_start(2, 3, 0); /* launch sample */
 		}
-	}
-	else
-	{
+	} else {
 		starcrus_launch1_sound_playing = 0;
 	}
 }
 
-WRITE8_HANDLER( starcrus_proj_parm_2_w )
+WRITE8_HANDLER(starcrus_proj_parm_2_w)
 {
-    p2_sprite = data&0x0f;
-    launch2_on = ((data&0x20)>>5)^0x01;
-    explode2_on = ((data&0x10)>>4)^0x01;
+	p2_sprite = data & 0x0f;
+	launch2_on = ((data & 0x20) >> 5) ^ 0x01;
+	explode2_on = ((data & 0x10) >> 4) ^ 0x01;
 
-    if (explode1_on || explode2_on)
-    {
-		if (starcrus_explode_sound_playing == 0)
-		{
+	if (explode1_on || explode2_on) {
+		if (starcrus_explode_sound_playing == 0) {
 			starcrus_explode_sound_playing = 1;
-			sample_start(1,1,1);	/* explosion initial sample */
+			sample_start(1, 1, 1); /* explosion initial sample */
 		}
-	}
-	else
-    {
-		if (starcrus_explode_sound_playing == 1)
-		{
+	} else {
+		if (starcrus_explode_sound_playing == 1) {
 			starcrus_explode_sound_playing = 0;
-			sample_start(1,2,0);	/* explosion ending sample */
+			sample_start(1, 2, 0); /* explosion ending sample */
 		}
 	}
 
-	if (launch2_on)
-	{
-		if (starcrus_launch2_sound_playing == 0)
-		{
+	if (launch2_on) {
+		if (starcrus_launch2_sound_playing == 0) {
 			starcrus_launch2_sound_playing = 1;
-			sample_start(3,3,0);	/* launch sample */
+			sample_start(3, 3, 0); /* launch sample */
 		}
-	}
-	else
-	{
+	} else {
 		starcrus_launch2_sound_playing = 0;
 	}
 }
@@ -208,13 +204,13 @@ int starcrus_collision_check_s1s2(void)
 	int sx, sy;
 	rectangle clip;
 
-    clip.min_x=0;
-    clip.max_x=15;
-    clip.min_y=0;
-    clip.max_y=15;
+	clip.min_x = 0;
+	clip.max_x = 15;
+	clip.min_y = 0;
+	clip.max_y = 15;
 
-    fillbitmap(ship1_vid,Machine->pens[0],&clip);
-    fillbitmap(ship2_vid,Machine->pens[0],&clip);
+	fillbitmap(ship1_vid, Machine->pens[0], &clip);
+	fillbitmap(ship2_vid, Machine->pens[0], &clip);
 
 	/* origin is with respect to ship1 */
 
@@ -222,42 +218,39 @@ int starcrus_collision_check_s1s2(void)
 	org_y = s1_y;
 
 	/* Draw ship 1 */
-    drawgfx(ship1_vid,
-            Machine->gfx[8+((s1_sprite&0x04)>>2)],
-            (s1_sprite&0x03)^0x03,
-            0,
-            (s1_sprite&0x08)>>3,(s1_sprite&0x10)>>4,
-            s1_x-org_x,s1_y-org_y,
-            &clip,
-            TRANSPARENCY_NONE,
-            0);
+	drawgfx(ship1_vid,
+		Machine->gfx[8 + ((s1_sprite & 0x04) >> 2)],
+		(s1_sprite & 0x03) ^ 0x03,
+		0,
+		(s1_sprite & 0x08) >> 3, (s1_sprite & 0x10) >> 4,
+		s1_x - org_x, s1_y - org_y,
+		&clip,
+		TRANSPARENCY_NONE,
+		0);
 
 	/* Draw ship 2 */
-    drawgfx(ship2_vid,
-            Machine->gfx[10+((s2_sprite&0x04)>>2)],
-            (s2_sprite&0x03)^0x03,
-            0,
-            (s2_sprite&0x08)>>3,(s2_sprite&0x10)>>4,
-            s2_x-org_x,s2_y-org_y,
-            &clip,
-            TRANSPARENCY_NONE,
-            0);
+	drawgfx(ship2_vid,
+		Machine->gfx[10 + ((s2_sprite & 0x04) >> 2)],
+		(s2_sprite & 0x03) ^ 0x03,
+		0,
+		(s2_sprite & 0x08) >> 3, (s2_sprite & 0x10) >> 4,
+		s2_x - org_x, s2_y - org_y,
+		&clip,
+		TRANSPARENCY_NONE,
+		0);
 
-    /* Now check for collisions */
-    for (sy=0;sy<16;sy++)
-    {
-        for (sx=0;sx<16;sx++)
-        {
-        	if (read_pixel(ship1_vid, sx, sy)==Machine->pens[1])
-           	{
-        		/* Condition 1 - ship 1 = ship 2 */
-				if (read_pixel(ship2_vid, sx, sy)==Machine->pens[1])
-                	return 1;
+	/* Now check for collisions */
+	for (sy = 0; sy < 16; sy++) {
+		for (sx = 0; sx < 16; sx++) {
+			if (read_pixel(ship1_vid, sx, sy) == Machine->pens[1]) {
+				/* Condition 1 - ship 1 = ship 2 */
+				if (read_pixel(ship2_vid, sx, sy) == Machine->pens[1])
+					return 1;
 			}
-        }
-    }
+		}
+	}
 
-    return 0;
+	return 0;
 }
 
 int starcrus_collision_check_p1p2(void)
@@ -267,68 +260,62 @@ int starcrus_collision_check_p1p2(void)
 	rectangle clip;
 
 	/* if both are scores, return */
-	if ( ((p1_sprite & 0x08) == 0) &&
-         ((p2_sprite & 0x08) == 0) )
-	{
+	if (((p1_sprite & 0x08) == 0) &&
+		((p2_sprite & 0x08) == 0)) {
 		return 0;
 	}
 
-    clip.min_x=0;
-    clip.max_x=15;
-    clip.min_y=0;
-    clip.max_y=15;
+	clip.min_x = 0;
+	clip.max_x = 15;
+	clip.min_y = 0;
+	clip.max_y = 15;
 
-    fillbitmap(proj1_vid,Machine->pens[0],&clip);
-    fillbitmap(proj2_vid,Machine->pens[0],&clip);
+	fillbitmap(proj1_vid, Machine->pens[0], &clip);
+	fillbitmap(proj2_vid, Machine->pens[0], &clip);
 
 	/* origin is with respect to proj1 */
 
 	org_x = p1_x;
 	org_y = p1_y;
 
-	if (p1_sprite & 0x08)	/* if p1 is a projectile */
-	{
+	if (p1_sprite & 0x08) { /* if p1 is a projectile */
 		/* Draw score/projectile 1 */
 		drawgfx(proj1_vid,
-				Machine->gfx[(p1_sprite&0x0c)>>2],
-				(p1_sprite&0x03)^0x03,
-				0,
-				0,0,
-				p1_x-org_x,p1_y-org_y,
-				&clip,
-				TRANSPARENCY_NONE,
-				0);
+			Machine->gfx[(p1_sprite & 0x0c) >> 2],
+			(p1_sprite & 0x03) ^ 0x03,
+			0,
+			0, 0,
+			p1_x - org_x, p1_y - org_y,
+			&clip,
+			TRANSPARENCY_NONE,
+			0);
 	}
 
-	if (p2_sprite & 0x08)	/* if p2 is a projectile */
-	{
+	if (p2_sprite & 0x08) { /* if p2 is a projectile */
 		/* Draw score/projectile 2 */
 		drawgfx(proj2_vid,
-				Machine->gfx[4+((p2_sprite&0x0c)>>2)],
-				(p2_sprite&0x03)^0x03,
-				0,
-				0,0,
-				p2_x-org_x,p2_y-org_y,
-				&clip,
-				TRANSPARENCY_NONE,
-				0);
+			Machine->gfx[4 + ((p2_sprite & 0x0c) >> 2)],
+			(p2_sprite & 0x03) ^ 0x03,
+			0,
+			0, 0,
+			p2_x - org_x, p2_y - org_y,
+			&clip,
+			TRANSPARENCY_NONE,
+			0);
 	}
 
-    /* Now check for collisions */
-    for (sy=0;sy<16;sy++)
-    {
-        for (sx=0;sx<16;sx++)
-        {
-        	if (read_pixel(proj1_vid, sx, sy)==Machine->pens[1])
-           	{
-        		/* Condition 1 - proj 1 = proj 2 */
-				if (read_pixel(proj2_vid, sx, sy)==Machine->pens[1])
-                	return 1;
+	/* Now check for collisions */
+	for (sy = 0; sy < 16; sy++) {
+		for (sx = 0; sx < 16; sx++) {
+			if (read_pixel(proj1_vid, sx, sy) == Machine->pens[1]) {
+				/* Condition 1 - proj 1 = proj 2 */
+				if (read_pixel(proj2_vid, sx, sy) == Machine->pens[1])
+					return 1;
 			}
-        }
-    }
+		}
+	}
 
-    return 0;
+	return 0;
 }
 
 int starcrus_collision_check_s1p1p2(void)
@@ -338,20 +325,19 @@ int starcrus_collision_check_s1p1p2(void)
 	rectangle clip;
 
 	/* if both are scores, return */
-	if ( ((p1_sprite & 0x08) == 0) &&
-         ((p2_sprite & 0x08) == 0) )
-	{
+	if (((p1_sprite & 0x08) == 0) &&
+		((p2_sprite & 0x08) == 0)) {
 		return 0;
 	}
 
-    clip.min_x=0;
-    clip.max_x=15;
-    clip.min_y=0;
-    clip.max_y=15;
+	clip.min_x = 0;
+	clip.max_x = 15;
+	clip.min_y = 0;
+	clip.max_y = 15;
 
-    fillbitmap(ship1_vid,Machine->pens[0],&clip);
-    fillbitmap(proj1_vid,Machine->pens[0],&clip);
-    fillbitmap(proj2_vid,Machine->pens[0],&clip);
+	fillbitmap(ship1_vid, Machine->pens[0], &clip);
+	fillbitmap(proj1_vid, Machine->pens[0], &clip);
+	fillbitmap(proj2_vid, Machine->pens[0], &clip);
 
 	/* origin is with respect to ship1 */
 
@@ -359,62 +345,57 @@ int starcrus_collision_check_s1p1p2(void)
 	org_y = s1_y;
 
 	/* Draw ship 1 */
-    drawgfx(ship1_vid,
-            Machine->gfx[8+((s1_sprite&0x04)>>2)],
-            (s1_sprite&0x03)^0x03,
-            0,
-            (s1_sprite&0x08)>>3,(s1_sprite&0x10)>>4,
-            s1_x-org_x,s1_y-org_y,
-            &clip,
-            TRANSPARENCY_NONE,
-            0);
+	drawgfx(ship1_vid,
+		Machine->gfx[8 + ((s1_sprite & 0x04) >> 2)],
+		(s1_sprite & 0x03) ^ 0x03,
+		0,
+		(s1_sprite & 0x08) >> 3, (s1_sprite & 0x10) >> 4,
+		s1_x - org_x, s1_y - org_y,
+		&clip,
+		TRANSPARENCY_NONE,
+		0);
 
-	if (p1_sprite & 0x08)	/* if p1 is a projectile */
-	{
+	if (p1_sprite & 0x08) { /* if p1 is a projectile */
 		/* Draw projectile 1 */
 		drawgfx(proj1_vid,
-				Machine->gfx[(p1_sprite&0x0c)>>2],
-				(p1_sprite&0x03)^0x03,
-				0,
-				0,0,
-				p1_x-org_x,p1_y-org_y,
-				&clip,
-				TRANSPARENCY_NONE,
-				0);
+			Machine->gfx[(p1_sprite & 0x0c) >> 2],
+			(p1_sprite & 0x03) ^ 0x03,
+			0,
+			0, 0,
+			p1_x - org_x, p1_y - org_y,
+			&clip,
+			TRANSPARENCY_NONE,
+			0);
 	}
 
-	if (p2_sprite & 0x08)	/* if p2 is a projectile */
-	{
+	if (p2_sprite & 0x08) { /* if p2 is a projectile */
 		/* Draw projectile 2 */
 		drawgfx(proj2_vid,
-				Machine->gfx[4+((p2_sprite&0x0c)>>2)],
-				(p2_sprite&0x03)^0x03,
-				0,
-				0,0,
-				p2_x-org_x,p2_y-org_y,
-				&clip,
-				TRANSPARENCY_NONE,
-				0);
+			Machine->gfx[4 + ((p2_sprite & 0x0c) >> 2)],
+			(p2_sprite & 0x03) ^ 0x03,
+			0,
+			0, 0,
+			p2_x - org_x, p2_y - org_y,
+			&clip,
+			TRANSPARENCY_NONE,
+			0);
 	}
 
-    /* Now check for collisions */
-    for (sy=0;sy<16;sy++)
-    {
-        for (sx=0;sx<16;sx++)
-        {
-        	if (read_pixel(ship1_vid, sx, sy)==Machine->pens[1])
-           	{
-        		/* Condition 1 - ship 1 = proj 1 */
-				if (read_pixel(proj1_vid, sx, sy)==Machine->pens[1])
-                	return 1;
-        		/* Condition 2 - ship 1 = proj 2 */
-        		if (read_pixel(proj2_vid, sx, sy)==Machine->pens[1])
-                	return 1;
-            }
-        }
-    }
+	/* Now check for collisions */
+	for (sy = 0; sy < 16; sy++) {
+		for (sx = 0; sx < 16; sx++) {
+			if (read_pixel(ship1_vid, sx, sy) == Machine->pens[1]) {
+				/* Condition 1 - ship 1 = proj 1 */
+				if (read_pixel(proj1_vid, sx, sy) == Machine->pens[1])
+					return 1;
+				/* Condition 2 - ship 1 = proj 2 */
+				if (read_pixel(proj2_vid, sx, sy) == Machine->pens[1])
+					return 1;
+			}
+		}
+	}
 
-    return 0;
+	return 0;
 }
 
 int starcrus_collision_check_s2p1p2(void)
@@ -424,20 +405,19 @@ int starcrus_collision_check_s2p1p2(void)
 	rectangle clip;
 
 	/* if both are scores, return */
-	if ( ((p1_sprite & 0x08) == 0) &&
-         ((p2_sprite & 0x08) == 0) )
-	{
+	if (((p1_sprite & 0x08) == 0) &&
+		((p2_sprite & 0x08) == 0)) {
 		return 0;
 	}
 
-    clip.min_x=0;
-    clip.max_x=15;
-    clip.min_y=0;
-    clip.max_y=15;
+	clip.min_x = 0;
+	clip.max_x = 15;
+	clip.min_y = 0;
+	clip.max_y = 15;
 
-    fillbitmap(ship2_vid,Machine->pens[0],&clip);
-    fillbitmap(proj1_vid,Machine->pens[0],&clip);
-    fillbitmap(proj2_vid,Machine->pens[0],&clip);
+	fillbitmap(ship2_vid, Machine->pens[0], &clip);
+	fillbitmap(proj1_vid, Machine->pens[0], &clip);
+	fillbitmap(proj2_vid, Machine->pens[0], &clip);
 
 	/* origin is with respect to ship2 */
 
@@ -445,141 +425,133 @@ int starcrus_collision_check_s2p1p2(void)
 	org_y = s2_y;
 
 	/* Draw ship 2 */
-    drawgfx(ship2_vid,
-            Machine->gfx[10+((s2_sprite&0x04)>>2)],
-            (s2_sprite&0x03)^0x03,
-            0,
-            (s2_sprite&0x08)>>3,(s2_sprite&0x10)>>4,
-            s2_x-org_x,s2_y-org_y,
-            &clip,
-            TRANSPARENCY_NONE,
-            0);
+	drawgfx(ship2_vid,
+		Machine->gfx[10 + ((s2_sprite & 0x04) >> 2)],
+		(s2_sprite & 0x03) ^ 0x03,
+		0,
+		(s2_sprite & 0x08) >> 3, (s2_sprite & 0x10) >> 4,
+		s2_x - org_x, s2_y - org_y,
+		&clip,
+		TRANSPARENCY_NONE,
+		0);
 
-	if (p1_sprite & 0x08)	/* if p1 is a projectile */
-	{
+	if (p1_sprite & 0x08) { /* if p1 is a projectile */
 		/* Draw projectile 1 */
 		drawgfx(proj1_vid,
-				Machine->gfx[(p1_sprite&0x0c)>>2],
-				(p1_sprite&0x03)^0x03,
-				0,
-				0,0,
-				p1_x-org_x,p1_y-org_y,
-				&clip,
-				TRANSPARENCY_NONE,
-				0);
+			Machine->gfx[(p1_sprite & 0x0c) >> 2],
+			(p1_sprite & 0x03) ^ 0x03,
+			0,
+			0, 0,
+			p1_x - org_x, p1_y - org_y,
+			&clip,
+			TRANSPARENCY_NONE,
+			0);
 	}
 
-	if (p2_sprite & 0x08)	/* if p2 is a projectile */
-	{
+	if (p2_sprite & 0x08) { /* if p2 is a projectile */
 		/* Draw projectile 2 */
 		drawgfx(proj2_vid,
-				Machine->gfx[4+((p2_sprite&0x0c)>>2)],
-				(p2_sprite&0x03)^0x03,
-				0,
-				0,0,
-				p2_x-org_x,p2_y-org_y,
-				&clip,
-				TRANSPARENCY_NONE,
-				0);
+			Machine->gfx[4 + ((p2_sprite & 0x0c) >> 2)],
+			(p2_sprite & 0x03) ^ 0x03,
+			0,
+			0, 0,
+			p2_x - org_x, p2_y - org_y,
+			&clip,
+			TRANSPARENCY_NONE,
+			0);
 	}
 
-    /* Now check for collisions */
-    for (sy=0;sy<16;sy++)
-    {
-        for (sx=0;sx<16;sx++)
-        {
-        	if (read_pixel(ship2_vid, sx, sy)==Machine->pens[1])
-           	{
-        		/* Condition 1 - ship 2 = proj 1 */
-				if (read_pixel(proj1_vid, sx, sy)==Machine->pens[1])
-                	return 1;
-        		/* Condition 2 - ship 2 = proj 2 */
-        		if (read_pixel(proj2_vid, sx, sy)==Machine->pens[1])
-                	return 1;
-            }
-        }
-    }
+	/* Now check for collisions */
+	for (sy = 0; sy < 16; sy++) {
+		for (sx = 0; sx < 16; sx++) {
+			if (read_pixel(ship2_vid, sx, sy) == Machine->pens[1]) {
+				/* Condition 1 - ship 2 = proj 1 */
+				if (read_pixel(proj1_vid, sx, sy) == Machine->pens[1])
+					return 1;
+				/* Condition 2 - ship 2 = proj 2 */
+				if (read_pixel(proj2_vid, sx, sy) == Machine->pens[1])
+					return 1;
+			}
+		}
+	}
 
-    return 0;
+	return 0;
 }
 
-VIDEO_UPDATE( starcrus )
+VIDEO_UPDATE(starcrus)
 {
-    fillbitmap(bitmap,Machine->pens[0],&Machine->visible_area);
+	fillbitmap(bitmap, Machine->pens[0], &Machine->visible_area);
 
 	/* Draw ship 1 */
-    drawgfx(bitmap,
-            Machine->gfx[8+((s1_sprite&0x04)>>2)],
-            (s1_sprite&0x03)^0x03,
-            0,
-            (s1_sprite&0x08)>>3,(s1_sprite&0x10)>>4,
-            s1_x,s1_y,
-            &Machine->visible_area,
-            TRANSPARENCY_PEN,
-            0);
+	drawgfx(bitmap,
+		Machine->gfx[8 + ((s1_sprite & 0x04) >> 2)],
+		(s1_sprite & 0x03) ^ 0x03,
+		0,
+		(s1_sprite & 0x08) >> 3, (s1_sprite & 0x10) >> 4,
+		s1_x, s1_y,
+		&Machine->visible_area,
+		TRANSPARENCY_PEN,
+		0);
 
 	/* Draw ship 2 */
-    drawgfx(bitmap,
-            Machine->gfx[10+((s2_sprite&0x04)>>2)],
-            (s2_sprite&0x03)^0x03,
-            0,
-            (s2_sprite&0x08)>>3,(s2_sprite&0x10)>>4,
-            s2_x,s2_y,
-            &Machine->visible_area,
-            TRANSPARENCY_PEN,
-            0);
+	drawgfx(bitmap,
+		Machine->gfx[10 + ((s2_sprite & 0x04) >> 2)],
+		(s2_sprite & 0x03) ^ 0x03,
+		0,
+		(s2_sprite & 0x08) >> 3, (s2_sprite & 0x10) >> 4,
+		s2_x, s2_y,
+		&Machine->visible_area,
+		TRANSPARENCY_PEN,
+		0);
 
 	/* Draw score/projectile 1 */
 	drawgfx(bitmap,
-            Machine->gfx[(p1_sprite&0x0c)>>2],
-            (p1_sprite&0x03)^0x03,
-            0,
-            0,0,
-            p1_x,p1_y,
-            &Machine->visible_area,
-            TRANSPARENCY_PEN,
-            0);
+		Machine->gfx[(p1_sprite & 0x0c) >> 2],
+		(p1_sprite & 0x03) ^ 0x03,
+		0,
+		0, 0,
+		p1_x, p1_y,
+		&Machine->visible_area,
+		TRANSPARENCY_PEN,
+		0);
 
 	/* Draw score/projectile 2 */
 	drawgfx(bitmap,
-            Machine->gfx[4+((p2_sprite&0x0c)>>2)],
-            (p2_sprite&0x03)^0x03,
-            0,
-            0,0,
-            p2_x,p2_y,
-            &Machine->visible_area,
-            TRANSPARENCY_PEN,
-            0);
+		Machine->gfx[4 + ((p2_sprite & 0x0c) >> 2)],
+		(p2_sprite & 0x03) ^ 0x03,
+		0,
+		0, 0,
+		p2_x, p2_y,
+		&Machine->visible_area,
+		TRANSPARENCY_PEN,
+		0);
 
-    /* Collision detection */
+	/* Collision detection */
 
-    collision_reg = 0x00;
+	collision_reg = 0x00;
 
 	/* Check for collisions between ship1 and ship2 */
-    if (starcrus_collision_check_s1s2())
-    {
-        collision_reg |= 0x08;
-    }
+	if (starcrus_collision_check_s1s2()) {
+		collision_reg |= 0x08;
+	}
 	/* Check for collisions between ship1 and projectiles */
-    if (starcrus_collision_check_s1p1p2())
-    {
-        collision_reg |= 0x02;
-    }
-    /* Check for collisions between ship1 and projectiles */
-    if (starcrus_collision_check_s2p1p2())
-    {
-        collision_reg |= 0x01;
-    }
-    /* Check for collisions between ship1 and projectiles */
-    /* Note: I don't think this is used by the game */
-    if (starcrus_collision_check_p1p2())
-    {
-        collision_reg |= 0x04;
-    }
+	if (starcrus_collision_check_s1p1p2()) {
+		collision_reg |= 0x02;
+	}
+	/* Check for collisions between ship1 and projectiles */
+	if (starcrus_collision_check_s2p1p2()) {
+		collision_reg |= 0x01;
+	}
+	/* Check for collisions between ship1 and projectiles */
+	/* Note: I don't think this is used by the game */
+	if (starcrus_collision_check_p1p2()) {
+		collision_reg |= 0x04;
+	}
 
 }
 
-READ8_HANDLER( starcrus_coll_det_r )
+READ8_HANDLER(starcrus_coll_det_r)
 {
-    return collision_reg ^ 0xff;
+	return collision_reg ^ 0xff;
 }
+

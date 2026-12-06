@@ -6,9 +6,9 @@
 
 #include "driver.h"
 
-extern UINT8* sbugger_videoram, *sbugger_videoram_attr;
+extern UINT8* sbugger_videoram, * sbugger_videoram_attr;
 
-static tilemap *sbugger_tilemap;
+static tilemap* sbugger_tilemap;
 
 static void get_sbugger_tile_info(int tile_index)
 {
@@ -17,25 +17,25 @@ static void get_sbugger_tile_info(int tile_index)
 	tileno = sbugger_videoram[tile_index];
 	color = sbugger_videoram_attr[tile_index];
 
-	SET_TILE_INFO(0,tileno,color,0);
+	SET_TILE_INFO(0, tileno, color, 0);
 }
 
-WRITE8_HANDLER( sbugger_videoram_w )
+WRITE8_HANDLER(sbugger_videoram_w)
 {
 	sbugger_videoram[offset] = data;
-	tilemap_mark_tile_dirty(sbugger_tilemap,offset);
+	tilemap_mark_tile_dirty(sbugger_tilemap, offset);
 }
 
-WRITE8_HANDLER( sbugger_videoram_attr_w )
+WRITE8_HANDLER(sbugger_videoram_attr_w)
 {
 	sbugger_videoram_attr[offset] = data;
-	tilemap_mark_tile_dirty(sbugger_tilemap,offset);
+	tilemap_mark_tile_dirty(sbugger_tilemap, offset);
 }
 
 VIDEO_START(sbugger)
 {
 
-	sbugger_tilemap = tilemap_create(get_sbugger_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE, 8, 16,64,16);
+	sbugger_tilemap = tilemap_create(get_sbugger_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 16, 64, 16);
 
 	if (!sbugger_tilemap)
 		return 1;
@@ -45,7 +45,7 @@ VIDEO_START(sbugger)
 
 VIDEO_UPDATE(sbugger)
 {
-	tilemap_draw(bitmap,cliprect,sbugger_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, sbugger_tilemap, 0, 0);
 }
 
 /**
@@ -56,16 +56,16 @@ PALETTE_INIT(sbugger)
 	/* just some random colours for now */
 	int i;
 
-	for (i = 0;i < 256;i++)
-	{
-		int r = mame_rand()|0x80;
-		int g = mame_rand()|0x80;
-		int b = mame_rand()|0x80;
+	for (i = 0; i < 256; i++) {
+		int r = mame_rand() | 0x80;
+		int g = mame_rand() | 0x80;
+		int b = mame_rand() | 0x80;
 		if (i == 0) r = g = b = 0;
 
-		palette_set_color(i*2+1,r,g,b);
-		palette_set_color(i*2,0,0,0);
+		palette_set_color(i * 2 + 1, r, g, b);
+		palette_set_color(i * 2, 0, 0, 0);
 
 	}
 
 }
+

@@ -103,9 +103,11 @@ static inline void osd_mkdir(const char* dir)
 #define PATH_SEPARATOR_STR "/" /* LEGACY: Still used in MESS  */
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #ifdef __MSDOS__
 int rpl_snprintf(char* str, size_t count, const char* fmt, ...);
@@ -135,9 +137,11 @@ int rpl_isunordered(double x, double y);
 #endif
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

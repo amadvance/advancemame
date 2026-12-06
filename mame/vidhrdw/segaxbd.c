@@ -8,13 +8,9 @@
 #include "segaic16.h"
 #include "includes/system16.h"
 
-
-
 static UINT8 road_priority;
 
-
-
-VIDEO_START( xboard )
+VIDEO_START(xboard)
 {
 	/* compute palette info */
 	segaic16_palette_init(0x2000);
@@ -34,21 +30,16 @@ VIDEO_START( xboard )
 	return 0;
 }
 
-
-
 void xboard_set_road_priority(int priority)
 {
 	/* this is only set at init time */
 	road_priority = priority;
 }
 
-
-
-VIDEO_UPDATE( xboard )
+VIDEO_UPDATE(xboard)
 {
 	/* if no drawing is happening, fill with black and get out */
-	if (!segaic16_display_enable)
-	{
+	if (!segaic16_display_enable) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -80,3 +71,4 @@ VIDEO_UPDATE( xboard )
 	/* draw the sprites */
 	segaic16_sprites_draw(0, bitmap, cliprect);
 }
+

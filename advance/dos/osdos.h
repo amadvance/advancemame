@@ -35,9 +35,11 @@
 #ifndef __OSDOS_H
 #define __OSDOS_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Internal */
@@ -59,9 +61,11 @@ adv_bool os_internal_brokenint10_active(void);
 void os_internal_svgaline_mode_reset(void);
 #endif
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

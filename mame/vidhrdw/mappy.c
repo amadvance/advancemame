@@ -2,15 +2,13 @@
 // copyright-holders:Nicola Salmoria
 #include "driver.h"
 
-
-UINT8 *mappy_videoram;
-UINT8 *mappy_spriteram;
+UINT8* mappy_videoram;
+UINT8* mappy_spriteram;
 
 static UINT8 mappy_scroll;
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
-static mame_bitmap *sprite_bitmap;
-
+static mame_bitmap* sprite_bitmap;
 
 /**
  * Convert the color PROMs.
@@ -36,13 +34,12 @@ static mame_bitmap *sprite_bitmap;
  * one pen to be over high priority tiles (used by Pac & Pal for ghost eyes),
  * which isn't present in Mappy.
  */
-PALETTE_INIT( superpac )
+PALETTE_INIT(superpac)
 {
 	int i;
 
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		bit0 = (*color_prom >> 0) & 0x01;
 		bit1 = (*color_prom >> 1) & 0x01;
@@ -57,26 +54,25 @@ PALETTE_INIT( superpac )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	/* characters */
-	for (i = 0; i < 64*4; i++)
+	for (i = 0; i < 64 * 4; i++)
 		colortable[i] = (color_prom[i] & 0x0f) ^ 0x1f;
 
 	/* sprites */
-	for (i = 64*4; i < 128*4; i++)
+	for (i = 64 * 4; i < 128 * 4; i++)
 		colortable[i] = color_prom[i] & 0x0f;
 }
 
-PALETTE_INIT( mappy )
+PALETTE_INIT(mappy)
 {
 	int i;
 
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		bit0 = (*color_prom >> 0) & 0x01;
 		bit1 = (*color_prom >> 1) & 0x01;
@@ -91,19 +87,18 @@ PALETTE_INIT( mappy )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	/* characters */
-	for (i = 0*4;i < 64*4;i++)
-		colortable[i] = (color_prom[i^3] & 0x0f) + 0x10;
+	for (i = 0 * 4; i < 64 * 4; i++)
+		colortable[i] = (color_prom[i ^ 3] & 0x0f) + 0x10;
 
 	/* sprites */
-	for (i = 64*4;i < Machine->drv->color_table_len;i++)
+	for (i = 64 * 4; i < Machine->drv->color_table_len; i++)
 		colortable[i] = color_prom[i] & 0x0f;
 }
-
 
 /**
  * In Phozon, the palette PROMs are connected to the RGB output this way:
@@ -113,14 +108,14 @@ PALETTE_INIT( mappy )
  *       -- 1  kohm resistor  -- RED/GREEN/BLUE
  * bit 0 -- 2.2kohm resistor  -- RED/GREEN/BLUE
  */
-PALETTE_INIT( phozon )
+PALETTE_INIT(phozon)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
-	for (i = 0; i < Machine->drv->total_colors; i++){
-		int bit0,bit1,bit2,bit3,r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, bit3, r, g, b;
 
 		/* red component */
 		bit0 = (color_prom[i] >> 0) & 0x01;
@@ -141,7 +136,7 @@ PALETTE_INIT( phozon )
 		bit3 = (color_prom[i + 0x200] >> 3) & 0x01;
 		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
 	color_prom += 0x300;
@@ -149,18 +144,16 @@ PALETTE_INIT( phozon )
 
 	/* characters */
 	for (i = 0; i < TOTAL_COLORS(0); i++)
-		COLOR(0,i) = (*(color_prom++) & 0x0f);
+		COLOR(0, i) = (*(color_prom++) & 0x0f);
 	/* sprites */
 	for (i = 0; i < TOTAL_COLORS(1); i++)
-		COLOR(1,i) = (*(color_prom++) & 0x0f) + 0x10;
+		COLOR(1, i) = (*(color_prom++) & 0x0f) + 0x10;
 }
-
-
 
 /**
  * Convert from 32x32 to 36x28
  */
-static UINT32 superpac_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 superpac_tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	int offs;
 
@@ -177,24 +170,22 @@ static UINT32 superpac_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32
 /**
  * Tilemap is a composition of a 32x60 scrolling portion and two 2x28 fixed portions on the sides
  */
-static UINT32 mappy_tilemap_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+static UINT32 mappy_tilemap_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
 	int offs;
 
 	col -= 2;
-	if (col & 0x20)
-	{
+	if (col & 0x20) {
 		/*
 		 * in the following code, note the +2 followed by & 0x0f. This causes unintuitive
 		 * mapping from logical to hardware coordinates, which is true to the hardware.
 		 * Not doing it that way would cause missing tiles in motos and todruaga
 		 */
 		if (row & 0x20)
-			offs = 0x7ff;	/* outside visible area */
+			offs = 0x7ff; /* outside visible area */
 		else
 			offs = ((row + 2) & 0x0f) + (row & 0x10) + ((col & 3) << 5) + 0x780;
-	}
-	else
+	} else
 		offs = col + (row << 5);
 
 	return offs;
@@ -205,10 +196,10 @@ static void superpac_get_tile_info(int tile_index)
 	unsigned char attr = mappy_videoram[tile_index + 0x400];
 	tile_info.priority = (attr & 0x40) >> 6;
 	SET_TILE_INFO(
-			0,
-			mappy_videoram[tile_index],
-			attr & 0x3f,
-			0);
+		0,
+		mappy_videoram[tile_index],
+		attr & 0x3f,
+		0);
 }
 
 static void phozon_get_tile_info(int tile_index)
@@ -216,10 +207,10 @@ static void phozon_get_tile_info(int tile_index)
 	unsigned char attr = mappy_videoram[tile_index + 0x400];
 	tile_info.priority = (attr & 0x40) >> 6;
 	SET_TILE_INFO(
-			0,
-			mappy_videoram[tile_index] + ((attr & 0x80) << 1),
-			attr & 0x3f,
-			0);
+		0,
+		mappy_videoram[tile_index] + ((attr & 0x80) << 1),
+		attr & 0x3f,
+		0);
 }
 
 static void mappy_get_tile_info(int tile_index)
@@ -227,21 +218,19 @@ static void mappy_get_tile_info(int tile_index)
 	unsigned char attr = mappy_videoram[tile_index + 0x800];
 	tile_info.priority = (attr & 0x40) >> 6;
 	SET_TILE_INFO(
-			0,
-			mappy_videoram[tile_index],
-			attr & 0x3f,
-			0);
+		0,
+		mappy_videoram[tile_index],
+		attr & 0x3f,
+		0);
 }
-
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( superpac )
+VIDEO_START(superpac)
 {
-	bg_tilemap = tilemap_create(superpac_get_tile_info,superpac_tilemap_scan,TILEMAP_TRANSPARENT_COLOR,8,8,36,28);
-	sprite_bitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height);
+	bg_tilemap = tilemap_create(superpac_get_tile_info, superpac_tilemap_scan, TILEMAP_TRANSPARENT_COLOR, 8, 8, 36, 28);
+	sprite_bitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 
 	if (!bg_tilemap || !sprite_bitmap)
 		return 1;
@@ -255,9 +244,9 @@ VIDEO_START( superpac )
 	return 0;
 }
 
-VIDEO_START( phozon )
+VIDEO_START(phozon)
 {
-	bg_tilemap = tilemap_create(phozon_get_tile_info,superpac_tilemap_scan,TILEMAP_TRANSPARENT_COLOR,8,8,36,28);
+	bg_tilemap = tilemap_create(phozon_get_tile_info, superpac_tilemap_scan, TILEMAP_TRANSPARENT_COLOR, 8, 8, 36, 28);
 
 	if (!bg_tilemap)
 		return 1;
@@ -271,9 +260,9 @@ VIDEO_START( phozon )
 	return 0;
 }
 
-VIDEO_START( mappy )
+VIDEO_START(mappy)
 {
-	bg_tilemap = tilemap_create(mappy_get_tile_info,mappy_tilemap_scan,TILEMAP_TRANSPARENT_COLOR,8,8,36,60);
+	bg_tilemap = tilemap_create(mappy_get_tile_info, mappy_tilemap_scan, TILEMAP_TRANSPARENT_COLOR, 8, 8, 36, 60);
 
 	if (!bg_tilemap)
 		return 1;
@@ -288,93 +277,83 @@ VIDEO_START( mappy )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( superpac_videoram_w )
+WRITE8_HANDLER(superpac_videoram_w)
 {
 	mappy_videoram[offset] = data;
-	tilemap_mark_tile_dirty(bg_tilemap,offset & 0x3ff);
+	tilemap_mark_tile_dirty(bg_tilemap, offset & 0x3ff);
 }
 
-WRITE8_HANDLER( mappy_videoram_w )
+WRITE8_HANDLER(mappy_videoram_w)
 {
 	mappy_videoram[offset] = data;
-	tilemap_mark_tile_dirty(bg_tilemap,offset & 0x7ff);
+	tilemap_mark_tile_dirty(bg_tilemap, offset & 0x7ff);
 }
 
-WRITE8_HANDLER( superpac_flipscreen_w )
+WRITE8_HANDLER(superpac_flipscreen_w)
 {
 	flip_screen_set(data & 1);
 }
 
-READ8_HANDLER( superpac_flipscreen_r )
+READ8_HANDLER(superpac_flipscreen_r)
 {
 	flip_screen_set(1);
 	return 0xff;
 }
 
-WRITE8_HANDLER( mappy_scroll_w )
+WRITE8_HANDLER(mappy_scroll_w)
 {
 	mappy_scroll = offset >> 3;
 }
 
-
-
 /**
  * Also used by toypop.c
  */
-void mappy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int xoffs, int yoffs, int trans_color )
+void mappy_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int xoffs, int yoffs, int trans_color)
 {
 	int offs;
 
-	for (offs = 0;offs < 0x80;offs += 2)
-	{
+	for (offs = 0; offs < 0x80; offs += 2) {
 		/* is it on? */
-		if ((spriteram_3[offs+1] & 2) == 0)
-		{
+		if ((spriteram_3[offs + 1] & 2) == 0) {
 			static int gfx_offs[2][2] =
 			{
 				{ 0, 1 },
 				{ 2, 3 }
 			};
 			int sprite = spriteram[offs];
-			int color = spriteram[offs+1];
-			int sx = spriteram_2[offs+1] + 0x100 * (spriteram_3[offs+1] & 1) - 40 + xoffs;
-			int sy = 256 - spriteram_2[offs] + yoffs + 1;	/* sprites are buffered and delayed by one scanline */
+			int color = spriteram[offs + 1];
+			int sx = spriteram_2[offs + 1] + 0x100 * (spriteram_3[offs + 1] & 1) - 40 + xoffs;
+			int sy = 256 - spriteram_2[offs] + yoffs + 1; /* sprites are buffered and delayed by one scanline */
 			int flipx = (spriteram_3[offs] & 0x01);
 			int flipy = (spriteram_3[offs] & 0x02) >> 1;
 			int sizex = (spriteram_3[offs] & 0x04) >> 2;
 			int sizey = (spriteram_3[offs] & 0x08) >> 3;
-			int x,y;
+			int x, y;
 
 			sprite &= ~sizex;
 			sprite &= ~(sizey << 1);
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				flipx ^= 1;
 				flipy ^= 1;
 			}
 
 			sy -= 16 * sizey;
-			sy = (sy & 0xff) - 32;	/* fix wraparound */
+			sy = (sy & 0xff) - 32; /* fix wraparound */
 
-			for (y = 0;y <= sizey;y++)
-			{
-				for (x = 0;x <= sizex;x++)
-				{
-					drawgfx(bitmap,Machine->gfx[1],
+			for (y = 0; y <= sizey; y++) {
+				for (x = 0; x <= sizex; x++) {
+					drawgfx(bitmap, Machine->gfx[1],
 						sprite + gfx_offs[y ^ (sizey * flipy)][x ^ (sizex * flipx)],
 						color,
-						flipx,flipy,
-						sx + 16*x,sy + 16*y,
-						cliprect,TRANSPARENCY_COLOR,trans_color);
+						flipx, flipy,
+						sx + 16 * x, sy + 16 * y,
+						cliprect, TRANSPARENCY_COLOR, trans_color);
 				}
 			}
 		}
 	}
 }
-
 
 /**
  * Sprite format:
@@ -396,110 +375,103 @@ void mappy_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect, int xof
  * 1   ------x-  disable
  * 1   -------x  X position MSB
  */
-static void phozon_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void phozon_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = 0;offs < 0x80;offs += 2)
-	{
+	for (offs = 0; offs < 0x80; offs += 2) {
 		/* is it on? */
-		if ((spriteram_3[offs+1] & 2) == 0)
-		{
-			static int size[4] = { 1, 0, 3, 0 };	/* 16, 8, 32 pixels; fourth combination unused? */
+		if ((spriteram_3[offs + 1] & 2) == 0) {
+			static int size[4] = { 1, 0, 3, 0 }; /* 16, 8, 32 pixels; fourth combination unused? */
 			static int gfx_offs[4][4] =
 			{
 				{ 0, 1, 4, 5 },
 				{ 2, 3, 6, 7 },
-				{ 8, 9,12,13 },
-				{10,11,14,15 }
+				{ 8, 9, 12, 13 },
+				{ 10, 11, 14, 15 }
 			};
 			int sprite = (spriteram[offs] << 2) | ((spriteram_3[offs] & 0xc0) >> 6);
-			int color = spriteram[offs+1] & 0x3f;
-			int sx = spriteram_2[offs+1] + 0x100 * (spriteram_3[offs+1] & 1) - 69;
+			int color = spriteram[offs + 1] & 0x3f;
+			int sx = spriteram_2[offs + 1] + 0x100 * (spriteram_3[offs + 1] & 1) - 69;
 			int sy = 256 - spriteram_2[offs];
 			int flipx = (spriteram_3[offs] & 0x01);
 			int flipy = (spriteram_3[offs] & 0x02) >> 1;
 			int sizex = size[(spriteram_3[offs] & 0x0c) >> 2];
 			int sizey = size[(spriteram_3[offs] & 0x30) >> 4];
-			int x,y;
+			int x, y;
 
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				flipx ^= 1;
 				flipy ^= 1;
 			}
 
 			sy -= 8 * sizey;
-			sy = (sy & 0xff) - 32;	/* fix wraparound */
+			sy = (sy & 0xff) - 32; /* fix wraparound */
 
-			for (y = 0;y <= sizey;y++)
-			{
-				for (x = 0;x <= sizex;x++)
-				{
-					drawgfx(bitmap,Machine->gfx[1],
+			for (y = 0; y <= sizey; y++) {
+				for (x = 0; x <= sizex; x++) {
+					drawgfx(bitmap, Machine->gfx[1],
 						sprite + gfx_offs[y ^ (sizey * flipy)][x ^ (sizex * flipx)],
 						color,
-						flipx,flipy,
-						sx + 8*x,sy + 8*y,
-						cliprect,TRANSPARENCY_COLOR,31);
+						flipx, flipy,
+						sx + 8 * x, sy + 8 * y,
+						cliprect, TRANSPARENCY_COLOR, 31);
 				}
 			}
 		}
 	}
 }
 
-
-VIDEO_UPDATE( superpac )
+VIDEO_UPDATE(superpac)
 {
-	int x,y;
+	int x, y;
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0|TILEMAP_IGNORE_TRANSPARENCY,0);
-	tilemap_draw(bitmap,cliprect,bg_tilemap,1|TILEMAP_IGNORE_TRANSPARENCY,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0 | TILEMAP_IGNORE_TRANSPARENCY, 0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 1 | TILEMAP_IGNORE_TRANSPARENCY, 0);
 
-	fillbitmap(sprite_bitmap,15,cliprect);
-	mappy_draw_sprites(sprite_bitmap,cliprect,0,0,15);
-	copybitmap(bitmap,sprite_bitmap,0,0,0,0,cliprect,TRANSPARENCY_PEN,15);
+	fillbitmap(sprite_bitmap, 15, cliprect);
+	mappy_draw_sprites(sprite_bitmap, cliprect, 0, 0, 15);
+	copybitmap(bitmap, sprite_bitmap, 0, 0, 0, 0, cliprect, TRANSPARENCY_PEN, 15);
 
 	/* Redraw the high priority characters */
-	tilemap_draw(bitmap,cliprect,bg_tilemap,1,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 1, 0);
 
 	/* sprite color 0 still has priority over that (ghost eyes in Pac 'n Pal) */
-	for (y = 0;y < sprite_bitmap->height;y++)
-	{
-		for (x = 0;x < sprite_bitmap->width;x++)
-		{
-			if (read_pixel(sprite_bitmap,x,y) == 0)
-				plot_pixel(bitmap,x,y,0);
+	for (y = 0; y < sprite_bitmap->height; y++) {
+		for (x = 0; x < sprite_bitmap->width; x++) {
+			if (read_pixel(sprite_bitmap, x, y) == 0)
+				plot_pixel(bitmap, x, y, 0);
 		}
 	}
 }
 
-VIDEO_UPDATE( phozon )
+VIDEO_UPDATE(phozon)
 {
 	/* flip screen control is embedded in RAM */
-	flip_screen_set(mappy_spriteram[0x1f7f-0x800] & 1);
+	flip_screen_set(mappy_spriteram[0x1f7f - 0x800] & 1);
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0|TILEMAP_IGNORE_TRANSPARENCY,0);
-	tilemap_draw(bitmap,cliprect,bg_tilemap,1|TILEMAP_IGNORE_TRANSPARENCY,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0 | TILEMAP_IGNORE_TRANSPARENCY, 0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 1 | TILEMAP_IGNORE_TRANSPARENCY, 0);
 
-	phozon_draw_sprites(bitmap,cliprect);
+	phozon_draw_sprites(bitmap, cliprect);
 
 	/* Redraw the high priority characters */
-	tilemap_draw(bitmap,cliprect,bg_tilemap,1,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 1, 0);
 }
 
-VIDEO_UPDATE( mappy )
+VIDEO_UPDATE(mappy)
 {
 	int offs;
 
-	for (offs = 2;offs < 34;offs++)
-		tilemap_set_scrolly(bg_tilemap,offs,mappy_scroll);
+	for (offs = 2; offs < 34; offs++)
+		tilemap_set_scrolly(bg_tilemap, offs, mappy_scroll);
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0|TILEMAP_IGNORE_TRANSPARENCY,0);
-	tilemap_draw(bitmap,cliprect,bg_tilemap,1|TILEMAP_IGNORE_TRANSPARENCY,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0 | TILEMAP_IGNORE_TRANSPARENCY, 0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 1 | TILEMAP_IGNORE_TRANSPARENCY, 0);
 
-	mappy_draw_sprites(bitmap,cliprect,0,0,15);
+	mappy_draw_sprites(bitmap, cliprect, 0, 0, 15);
 
 	/* Redraw the high priority characters */
-	tilemap_draw(bitmap,cliprect,bg_tilemap,1,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 1, 0);
 }
+

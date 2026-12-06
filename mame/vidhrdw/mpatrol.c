@@ -17,7 +17,6 @@ static unsigned char bgcontrol;
 static tilemap* bg_tilemap;
 static int alpha1v_video;
 
-
 /**
  * Convert the color PROMs into a more useable format.
  *
@@ -49,17 +48,15 @@ static int alpha1v_video;
  *       -- 470 ohm resistor  -- BLUE
  * bit 0 -- 1  kohm resistor  -- BLUE
  */
-PALETTE_INIT( mpatrol )
+PALETTE_INIT(mpatrol)
 {
 	int i;
-	#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
-	#define COLOR(gfxn,offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
-
+#define TOTAL_COLORS(gfxn) (Machine->gfx[gfxn]->total_colors * Machine->gfx[gfxn]->color_granularity)
+#define COLOR(gfxn, offs) (colortable[Machine->drv->gfxdecodeinfo[gfxn].color_codes_start + offs])
 
 	/* character palette */
-	for (i = 0;i < 512;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < 512; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		COLOR(0, i) = i;
 
@@ -79,15 +76,13 @@ PALETTE_INIT( mpatrol )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 
 	/* background palette */
-	for (i = 0;i < 32;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < 32; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -105,17 +100,15 @@ PALETTE_INIT( mpatrol )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i+512,r,g,b);
+		palette_set_color(i + 512, r, g, b);
 		color_prom++;
 	}
 
 	/* color_prom now points to the beginning of the sprite palette */
 
 	/* sprite palette */
-	for (i = 0;i < 32;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
-
+	for (i = 0; i < 32; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = 0;
@@ -133,16 +126,15 @@ PALETTE_INIT( mpatrol )
 		bit2 = (*color_prom >> 2) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i+512+32,r,g,b);
+		palette_set_color(i + 512 + 32, r, g, b);
 		color_prom++;
 	}
 
 	/* color_prom now points to the beginning of the sprite lookup table */
 
 	/* sprite lookup table */
-	for (i = 0;i < TOTAL_COLORS(1);i++)
-	{
-		COLOR(1,i) = 512+32 + (*color_prom++);
+	for (i = 0; i < TOTAL_COLORS(1); i++) {
+		COLOR(1, i) = 512 + 32 + (*color_prom++);
 		/* Two-bit sprites use four entries out of each eight-entry PROM group. */
 		if (Machine->gfx[1]->color_granularity == 4 && i % 4 == 3) color_prom += 4;
 	}
@@ -153,21 +145,19 @@ PALETTE_INIT( mpatrol )
 	/* xbb00: mountains */
 	/* 0xxbb: hills */
 	/* 1xxbb: city */
-	COLOR(2,0) = 512;
-	COLOR(2,1) = 512+4;
-	COLOR(2,2) = 512+8;
-	COLOR(2,3) = 512+12;
-	COLOR(3,0) = 512;
-	COLOR(3,1) = 512+1;
-	COLOR(3,2) = 512+2;
-	COLOR(3,3) = 512+3;
-	COLOR(4,0) = 512;
-	COLOR(4,1) = 512+16+1;
-	COLOR(4,2) = 512+16+2;
-	COLOR(4,3) = 512+16+3;
+	COLOR(2, 0) = 512;
+	COLOR(2, 1) = 512 + 4;
+	COLOR(2, 2) = 512 + 8;
+	COLOR(2, 3) = 512 + 12;
+	COLOR(3, 0) = 512;
+	COLOR(3, 1) = 512 + 1;
+	COLOR(3, 2) = 512 + 2;
+	COLOR(3, 3) = 512 + 3;
+	COLOR(4, 0) = 512;
+	COLOR(4, 1) = 512 + 16 + 1;
+	COLOR(4, 2) = 512 + 16 + 2;
+	COLOR(4, 3) = 512 + 16 + 3;
 }
-
-
 
 static void get_tile_info(int tile_index)
 {
@@ -179,22 +169,18 @@ static void get_tile_info(int tile_index)
 
 	code = video;
 
-	if (color & 0x80)
-	{
+	if (color & 0x80) {
 		code |= 0x100;
 	}
 
-	if (tile_index / 32 <= 6)
-	{
+	if (tile_index / 32 <= 6) {
 		flag |= TILE_IGNORE_TRANSPARENCY; /* lines 0 to 6 are opaqe? */
 	}
 
 	SET_TILE_INFO(0, code, color & (alpha1v_video ? 0x7f : 0x3f), flag);
 }
 
-
-
-VIDEO_START( mpatrol )
+VIDEO_START(mpatrol)
 {
 	alpha1v_video = 0;
 	bg_tilemap = tilemap_create(get_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
@@ -209,63 +195,51 @@ VIDEO_START( mpatrol )
 	return 0;
 }
 
-
-
-WRITE8_HANDLER( mpatrol_scroll_w )
+WRITE8_HANDLER(mpatrol_scroll_w)
 {
 	tilemap_set_scrollx(bg_tilemap, offset, -data);
 }
 
-
-
-WRITE8_HANDLER( mpatrol_videoram_w )
+WRITE8_HANDLER(mpatrol_videoram_w)
 {
-	if (data != videoram[offset])
-	{
+	if (data != videoram[offset]) {
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 
 	videoram[offset] = data;
 }
 
-
-
-WRITE8_HANDLER( mpatrol_colorram_w )
+WRITE8_HANDLER(mpatrol_colorram_w)
 {
-	if (data != colorram[offset])
-	{
+	if (data != colorram[offset]) {
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 
 	colorram[offset] = data;
 }
 
-
-
-WRITE8_HANDLER( mpatrol_bg1ypos_w )
+WRITE8_HANDLER(mpatrol_bg1ypos_w)
 {
 	bg1ypos = data;
 }
-WRITE8_HANDLER( mpatrol_bg1xpos_w )
+WRITE8_HANDLER(mpatrol_bg1xpos_w)
 {
 	bg1xpos = data;
 }
-WRITE8_HANDLER( mpatrol_bg2xpos_w )
+WRITE8_HANDLER(mpatrol_bg2xpos_w)
 {
 	bg2xpos = data;
 }
-WRITE8_HANDLER( mpatrol_bg2ypos_w )
+WRITE8_HANDLER(mpatrol_bg2ypos_w)
 {
 	bg2ypos = data;
 }
-WRITE8_HANDLER( mpatrol_bgcontrol_w )
+WRITE8_HANDLER(mpatrol_bgcontrol_w)
 {
 	bgcontrol = data;
 }
 
-
-
-WRITE8_HANDLER( mpatrol_flipscreen_w )
+WRITE8_HANDLER(mpatrol_flipscreen_w)
 {
 	coin_counter_w(0, data & 0x02);
 	coin_counter_w(1, data & 0x20);
@@ -275,14 +249,11 @@ WRITE8_HANDLER( mpatrol_flipscreen_w )
 	flip_screen_set((data ^ ~readinputport(4)) & 1);
 }
 
-
-
-static void draw_background(mame_bitmap *bitmap, int xpos, int ypos, int image)
+static void draw_background(mame_bitmap* bitmap, int xpos, int ypos, int image)
 {
 	rectangle rect;
 
-	if (flip_screen)
-	{
+	if (flip_screen) {
 		xpos = 255 - xpos;
 		ypos = 255 - ypos - BGHEIGHT;
 	}
@@ -308,40 +279,31 @@ static void draw_background(mame_bitmap *bitmap, int xpos, int ypos, int image)
 	rect.min_x = Machine->visible_area.min_x;
 	rect.max_x = Machine->visible_area.max_x;
 
-	if (flip_screen)
-	{
+	if (flip_screen) {
 		rect.min_y = ypos - BGHEIGHT;
 		rect.max_y = ypos - 1;
-	}
-	else
-	{
+	} else {
 		rect.min_y = ypos + BGHEIGHT;
 		rect.max_y = ypos + 2 * BGHEIGHT - 1;
-}
+	}
 
 	fillbitmap(bitmap, Machine->gfx[image]->colortable[3], &rect);
 }
 
-
-
-VIDEO_UPDATE( mpatrol )
+VIDEO_UPDATE(mpatrol)
 {
 	int offs;
 
 	fillbitmap(bitmap, 0, cliprect);
 
-	if (!(bgcontrol & 0x20))
-	{
-		if (!(bgcontrol & 0x10))
-		{
+	if (!(bgcontrol & 0x20)) {
+		if (!(bgcontrol & 0x10)) {
 			draw_background(bitmap, bg2xpos, bg2ypos, 2); /* distant mountains */
 		}
-		if (!(bgcontrol & 0x02))
-		{
+		if (!(bgcontrol & 0x02)) {
 			draw_background(bitmap, bg1xpos, bg1ypos, 3); /* hills */
 		}
-		if (!(bgcontrol & 0x04))
-		{
+		if (!(bgcontrol & 0x04)) {
 			draw_background(bitmap, bg1xpos, bg1ypos, 4); /* cityscape */
 		}
 	}
@@ -352,12 +314,10 @@ VIDEO_UPDATE( mpatrol )
 
 	/* draw the sprites */
 
-	for (offs = spriteram_size - 4; offs >= 0; offs -= 4)
-	{
-		int sx,sy,flipx,flipy;
+	for (offs = spriteram_size - 4; offs >= 0; offs -= 4) {
+		int sx, sy, flipx, flipy;
 
-		if (!(offs & 0x60))
-		{
+		if (!(offs & 0x60)) {
 			continue; /* some addresses in sprite RAM are skipped? */
 		}
 
@@ -366,8 +326,7 @@ VIDEO_UPDATE( mpatrol )
 		flipx = spriteram[offs + 1] & 0x40;
 		flipy = spriteram[offs + 1] & 0x80;
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			flipx = !flipx;
 			flipy = !flipy;
 			sx = 240 - sx;
@@ -381,11 +340,11 @@ VIDEO_UPDATE( mpatrol )
 			spriteram[offs + 1] & 0x3f,
 			flipx, flipy,
 			sx, sy,
-			cliprect, TRANSPARENCY_COLOR, 512+32);
+			cliprect, TRANSPARENCY_COLOR, 512 + 32);
 	}
 }
 
-WRITE8_HANDLER( alpha1v_scroll_w )
+WRITE8_HANDLER(alpha1v_scroll_w)
 {
 	int row;
 	/* The status row stays fixed while the three playfield rows scroll together. */
@@ -394,7 +353,7 @@ WRITE8_HANDLER( alpha1v_scroll_w )
 		tilemap_set_scrollx(bg_tilemap, row, -(data + 1));
 }
 
-VIDEO_START( alpha1v )
+VIDEO_START(alpha1v)
 {
 	int ret = video_start_mpatrol();
 	alpha1v_video = 1;
@@ -405,10 +364,9 @@ VIDEO_START( alpha1v )
 	return ret;
 }
 
-static void alpha1v_background(mame_bitmap *bitmap, const rectangle *cliprect, int x, int y, int image)
+static void alpha1v_background(mame_bitmap* bitmap, const rectangle* cliprect, int x, int y, int image)
 {
-	if (flip_screen)
-	{
+	if (flip_screen) {
 		x = 264 - x;
 		y = 264 - y - 128;
 	}
@@ -420,12 +378,11 @@ static void alpha1v_background(mame_bitmap *bitmap, const rectangle *cliprect, i
 		x - 256, y, cliprect, TRANSPARENCY_PEN, 0);
 }
 
-VIDEO_UPDATE( alpha1v )
+VIDEO_UPDATE(alpha1v)
 {
 	int block, offs;
 	fillbitmap(bitmap, Machine->remapped_colortable[512], cliprect);
-	if (!(bgcontrol & 0x20))
-	{
+	if (!(bgcontrol & 0x20)) {
 		if (!(bgcontrol & 0x10)) alpha1v_background(bitmap, cliprect, bg2xpos, bg2ypos, 2);
 		if (!(bgcontrol & 0x02)) alpha1v_background(bitmap, cliprect, bg1xpos, bg1ypos, 3);
 		else if (!(bgcontrol & 0x04)) alpha1v_background(bitmap, cliprect, bg1xpos, bg1ypos, 4);
@@ -434,14 +391,12 @@ VIDEO_UPDATE( alpha1v )
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 	/* Each block has its own sprite priority order; all eight blocks are visible. */
 	for (block = 0; block < 0x200; block += 0x40)
-		for (offs = block + 0x3c; offs >= block; offs -= 4)
-		{
+		for (offs = block + 0x3c; offs >= block; offs -= 4) {
 			int sx = spriteram[offs + 3];
 			int sy = 257 - spriteram[offs];
 			int flipx = spriteram[offs + 1] & 0x40;
 			int flipy = spriteram[offs + 1] & 0x80;
-			if (flip_screen)
-			{
+			if (flip_screen) {
 				flipx = !flipx;
 				flipy = !flipy;
 				sx = 238 - sx;
@@ -451,3 +406,4 @@ VIDEO_UPDATE( alpha1v )
 				flipx, flipy, sx + 129, sy, cliprect, TRANSPARENCY_COLOR, 544);
 		}
 }
+

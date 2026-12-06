@@ -37,9 +37,11 @@
 
 #include "mousedrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \addtogroup Mouse */
 /*@{*/
@@ -52,9 +54,11 @@ extern mouseb_driver mouseb_none_driver;
 
 /*@}*/
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

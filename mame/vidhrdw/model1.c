@@ -22,55 +22,47 @@
 #include "vidhrdw/segaic24.h"
 #include "includes/model1.h"
 
-
 /* Model 1 geometrizer TGP and rasterizer simulation */
-#define FRAC_SHIFT	16
-#define MOIRE		0x01000000
+#define FRAC_SHIFT 16
+#define MOIRE 0x01000000
 
 /* std::min / std::max with the exact same NaN behaviour */
-#define STD_MIN(a, b)	(((b) < (a)) ? (b) : (a))
-#define STD_MAX(a, b)	(((a) < (b)) ? (b) : (a))
+#define STD_MIN(a, b) (((b) < (a)) ? (b) : (a))
+#define STD_MAX(a, b) (((a) < (b)) ? (b) : (a))
 
 enum { RENDER_BELOW_HUD = 0, RENDER_ABOVE_HUD = 1 };
 
-UINT16 *model1_display_list0, *model1_display_list1;
-UINT16 *model1_color_xlat;
+UINT16* model1_display_list0, * model1_display_list1;
+UINT16* model1_color_xlat;
 
-
-struct m1_vec3
-{
+struct m1_vec3 {
 	float x, y, z;
 };
 
-struct m1_spoint
-{
+struct m1_spoint {
 	INT32 x, y;
 };
 
-struct m1_point
-{
+struct m1_point {
 	float x, y, z;
 	float xx, yy;
 	struct m1_spoint s;
 };
 
-struct m1_quad
-{
-	struct m1_point *p[4];
+struct m1_quad {
+	struct m1_point* p[4];
 	float z;
 	int col;
 };
 
-struct m1_lightparam
-{
+struct m1_lightparam {
 	float a;
 	float d;
 	float s;
 	int p;
 };
 
-struct m1_view
-{
+struct m1_view {
 	int xc, yc, x1, y1, x2, y2;
 	float zoomx, zoomy, viewx, viewy;
 	float a_bottom, a_top, a_left, a_right;
@@ -81,37 +73,33 @@ struct m1_view
 	struct m1_lightparam lightparams[256];
 };
 
-struct m1_clipper
-{
-	int  (*isclipped)(struct m1_view *view, struct m1_point *p);
-	void (*clip)(struct m1_view *view, struct m1_point *pt, struct m1_point *p1, struct m1_point *p2);
+struct m1_clipper {
+	int (*isclipped)(struct m1_view* view, struct m1_point* p);
+	void (*clip)(struct m1_view* view, struct m1_point* pt, struct m1_point* p1, struct m1_point* p2);
 };
 
-
 static struct m1_view m1view;
-static struct m1_view *m_view = &m1view;
+static struct m1_view* m_view = &m1view;
 
-static struct m1_point *m_pointdb, *m_pointpt;
-static struct m1_quad *m_quaddb, *m_quadpt;
-static struct m1_quad **m_quadind;
+static struct m1_point* m_pointdb, * m_pointpt;
+static struct m1_quad* m_quaddb, * m_quadpt;
+static struct m1_quad** m_quadind;
 
-static UINT32 *m_poly_rom, *m_poly_ram;
-static UINT16 *m_tgp_ram;
+static UINT32* m_poly_rom, * m_poly_ram;
+static UINT16* m_tgp_ram;
 static UINT16 m_listctl[2];
-static UINT16 *m_display_list_current;
+static UINT16* m_display_list_current;
 static int m_render_done;
-static int m_above_hud;		/* the display list has objects drawn above the HUD */
+static int m_above_hud; /* the display list has objects drawn above the HUD */
 
 static struct m1_clipper m_clipfn[4];
 
 static int m_overlay_stride;
-static UINT8 *m_overlay_block;
-static UINT32 *m_overlay_hud_snapshot;
+static UINT8* m_overlay_block;
+static UINT32* m_overlay_hud_snapshot;
 
 /* frame number of the last vblank-start processing (see model1_video_vblank_start) */
 static int m_vblank_frame;
-
-
 
 /**
  * Float to int as x86 converts it (MAME's reference): NaN and values out
@@ -131,14 +119,11 @@ static int f2i(double v)
 static int m1_lround(double v)
 {
 	double r;
-	if (v >= 0.0)
-	{
+	if (v >= 0.0) {
 		r = floor(v);
 		if (v - r >= 0.5)
 			r += 1.0;
-	}
-	else
-	{
+	} else {
 		r = ceil(v);
 		if (r - v >= 0.5)
 			r -= 1.0;
@@ -146,7 +131,7 @@ static int m1_lround(double v)
 	return (int)(long)r;
 }
 
-INLINE float vec3_dot(const struct m1_vec3 *a, const struct m1_vec3 *b)
+INLINE float vec3_dot(const struct m1_vec3* a, const struct m1_vec3* b)
 {
 	return a->x * b->x + a->y * b->y + a->z * b->z;
 }
@@ -154,7 +139,7 @@ INLINE float vec3_dot(const struct m1_vec3 *a, const struct m1_vec3 *b)
 /**
  * glm::normalize: v * inversesqrt(dot(v, v))
  */
-INLINE void vec3_normalize(struct m1_vec3 *v)
+INLINE void vec3_normalize(struct m1_vec3* v)
 {
 	float inv = 1.0f / (float)sqrt((double)vec3_dot(v, v));
 	v->x *= inv;
@@ -167,18 +152,16 @@ INLINE void vec3_normalize(struct m1_vec3 *v)
  * direct_rgb_components (set once per frame, see pen_layout)
  */
 static int m_pen_shift[3];
-static UINT32 m_pen_max;	/* 0xff (32 bit) or 0x1f (15 bit) */
+static UINT32 m_pen_max; /* 0xff (32 bit) or 0x1f (15 bit) */
 
 static void pen_layout(void)
 {
 	int i;
 	m_pen_max = (Machine->color_depth == 32) ? 0xff : 0x1f;
-	for (i = 0; i < 3; i++)
-	{
+	for (i = 0; i < 3; i++) {
 		UINT32 c = direct_rgb_components[i];
 		int sh = 0;
-		while (c && !(c & 1))
-		{
+		while (c && !(c & 1)) {
 			c >>= 1;
 			sh++;
 		}
@@ -192,8 +175,7 @@ static void pen_layout(void)
 static UINT32 rgb_to_pen(UINT32 rgb)
 {
 	UINT32 r = (rgb >> 16) & 0xff, g = (rgb >> 8) & 0xff, b = rgb & 0xff;
-	if (m_pen_max != 0xff)
-	{
+	if (m_pen_max != 0xff) {
 		r >>= 3;
 		g >>= 3;
 		b >>= 3;
@@ -201,21 +183,20 @@ static UINT32 rgb_to_pen(UINT32 rgb)
 	return (r << m_pen_shift[0]) | (g << m_pen_shift[1]) | (b << m_pen_shift[2]);
 }
 
-INLINE UINT32 get_pixel(mame_bitmap *bitmap, int x, int y)
+INLINE UINT32 get_pixel(mame_bitmap* bitmap, int x, int y)
 {
 	if (bitmap->depth == 32)
-		return ((UINT32 *)bitmap->line[y])[x];
-	return ((UINT16 *)bitmap->line[y])[x];
+		return ((UINT32*)bitmap->line[y])[x];
+	return ((UINT16*)bitmap->line[y])[x];
 }
 
-INLINE void set_pixel(mame_bitmap *bitmap, int x, int y, UINT32 pen)
+INLINE void set_pixel(mame_bitmap* bitmap, int x, int y, UINT32 pen)
 {
 	if (bitmap->depth == 32)
-		((UINT32 *)bitmap->line[y])[x] = pen;
+		((UINT32*)bitmap->line[y])[x] = pen;
 	else
-		((UINT16 *)bitmap->line[y])[x] = (UINT16)pen;
+		((UINT16*)bitmap->line[y])[x] = (UINT16)pen;
 }
-
 
 static UINT32 readi(int adr)
 {
@@ -232,19 +213,18 @@ static float readf(int adr)
 	return u2f(readi(adr));
 }
 
-
-static void transform_point(const struct m1_view *v, struct m1_point *p)
+static void transform_point(const struct m1_view* v, struct m1_point* p)
 {
 	struct m1_point q = *p;
 	float xx, zz;
-	xx   = v->translation[0] * q.x + v->translation[3] * q.y + v->translation[6] * q.z + v->translation[ 9] + v->vxx;
+	xx = v->translation[0] * q.x + v->translation[3] * q.y + v->translation[6] * q.z + v->translation[ 9] + v->vxx;
 	p->y = v->translation[1] * q.x + v->translation[4] * q.y + v->translation[7] * q.z + v->translation[10] + v->vyy;
-	zz   = v->translation[2] * q.x + v->translation[5] * q.y + v->translation[8] * q.z + v->translation[11] + v->vzz;
+	zz = v->translation[2] * q.x + v->translation[5] * q.y + v->translation[8] * q.z + v->translation[11] + v->vzz;
 	p->x = v->ayyc * xx - v->ayys * zz;
 	p->z = v->ayys * xx + v->ayyc * zz;
 }
 
-static void transform_vector(const struct m1_view *v, struct m1_vec3 *p)
+static void transform_vector(const struct m1_view* v, struct m1_vec3* p)
 {
 	struct m1_vec3 q = *p;
 	struct m1_vec3 row1, row2, row3;
@@ -256,7 +236,7 @@ static void transform_vector(const struct m1_view *v, struct m1_vec3 *p)
 	p->z = vec3_dot(&q, &row3);
 }
 
-static float view_determinant(const struct m1_point *p1, const struct m1_point *p2, const struct m1_point *p3)
+static float view_determinant(const struct m1_point* p1, const struct m1_point* p2, const struct m1_point* p3)
 {
 	float x1 = p2->x - p1->x;
 	float y1 = p2->y - p1->y;
@@ -268,7 +248,7 @@ static float view_determinant(const struct m1_point *p1, const struct m1_point *
 	return p1->x * (y1 * z2 - y2 * z1) + p1->y * (z1 * x2 - z2 * x1) + p1->z * (x1 * y2 - x2 * y1);
 }
 
-static void project_point(const struct m1_view *v, struct m1_point *p)
+static void project_point(const struct m1_view* v, struct m1_point* p)
 {
 	p->xx = p->x / p->z;
 	p->yy = p->y / p->z;
@@ -276,7 +256,7 @@ static void project_point(const struct m1_view *v, struct m1_point *p)
 	p->s.y = f2i(v->yc - (p->yy * v->zoomy + v->viewy));
 }
 
-static void project_point_direct(const struct m1_view *v, struct m1_point *p)
+static void project_point_direct(const struct m1_view* v, struct m1_point* p)
 {
 	p->xx = p->x /*/ p->z*/;
 	p->yy = p->y /*/ p->z*/;
@@ -301,15 +281,15 @@ static void project_point_direct(const struct m1_view *v, struct m1_point *p)
  * => t*(x1-x2+a*(z2-z1) = -x2+a*z2
  * => t = (z2*a-x2)/((z2-z1)*a-(x2-x1))
  */
-static void recompute_frustum(struct m1_view *v)
+static void recompute_frustum(struct m1_view* v)
 {
-	v->a_left   = ( v->x1 - v->xc - v->viewx) / v->zoomx;
-	v->a_right  = ( v->x2 - v->xc - v->viewx) / v->zoomx;
+	v->a_left = (v->x1 - v->xc - v->viewx) / v->zoomx;
+	v->a_right = (v->x2 - v->xc - v->viewx) / v->zoomx;
 	v->a_bottom = (-v->y1 + v->yc - v->viewy) / v->zoomy;
-	v->a_top    = (-v->y2 + v->yc - v->viewy) / v->zoomy;
+	v->a_top = (-v->y2 + v->yc - v->viewy) / v->zoomy;
 }
 
-static void init_translation_matrix(struct m1_view *v)
+static void init_translation_matrix(struct m1_view* v)
 {
 	memset(v->translation, 0, sizeof(v->translation));
 	v->translation[0] = 1.0;
@@ -317,7 +297,7 @@ static void init_translation_matrix(struct m1_view *v)
 	v->translation[8] = 1.0;
 }
 
-static void set_viewport(struct m1_view *v, float xcenter, float ycenter, float xl, float xr, float yb, float yt)
+static void set_viewport(struct m1_view* v, float xcenter, float ycenter, float xl, float xr, float yb, float yt)
 {
 	v->xc = xcenter;
 	v->yc = ycenter;
@@ -329,7 +309,7 @@ static void set_viewport(struct m1_view *v, float xcenter, float ycenter, float 
 	recompute_frustum(v);
 }
 
-static void set_lightparam(struct m1_view *v, int index, float diffuse, float ambient, float specular, int power)
+static void set_lightparam(struct m1_view* v, int index, float diffuse, float ambient, float specular, int power)
 {
 	v->lightparams[index].d = diffuse;
 	v->lightparams[index].a = ambient;
@@ -337,7 +317,7 @@ static void set_lightparam(struct m1_view *v, int index, float diffuse, float am
 	v->lightparams[index].p = power;
 }
 
-static void set_zoom(struct m1_view *v, float x, float y)
+static void set_zoom(struct m1_view* v, float x, float y)
 {
 	v->zoomx = x;
 	v->zoomy = y;
@@ -345,7 +325,7 @@ static void set_zoom(struct m1_view *v, float x, float y)
 	recompute_frustum(v);
 }
 
-static void set_light_direction(struct m1_view *v, float x, float y, float z)
+static void set_light_direction(struct m1_view* v, float x, float y, float z)
 {
 	v->light.x = x;
 	v->light.y = y;
@@ -353,14 +333,14 @@ static void set_light_direction(struct m1_view *v, float x, float y, float z)
 	vec3_normalize(&v->light);
 }
 
-static void set_translation_matrix(struct m1_view *v, const float *mat)
+static void set_translation_matrix(struct m1_view* v, const float* mat)
 {
 	int i;
 	for (i = 0; i < 12; i++)
 		v->translation[i] = mat[i];
 }
 
-static void set_view_translation(struct m1_view *v, float x, float y)
+static void set_view_translation(struct m1_view* v, float x, float y)
 {
 	v->viewx = x;
 	v->viewy = y;
@@ -368,48 +348,37 @@ static void set_view_translation(struct m1_view *v, float x, float y)
 	recompute_frustum(v);
 }
 
-
-static void draw_hline(mame_bitmap *bitmap, int x1, int x2, int y, int color)
+static void draw_hline(mame_bitmap* bitmap, int x1, int x2, int y, int color)
 {
 	UINT32 pen = color & ~MOIRE;
-	if (bitmap->depth == 32)
-	{
-		UINT32 *base = (UINT32 *)bitmap->line[y];
-		while (x1 <= x2)
-		{
+	if (bitmap->depth == 32) {
+		UINT32* base = (UINT32*)bitmap->line[y];
+		while (x1 <= x2) {
 			base[x1] = pen;
 			x1++;
 		}
-	}
-	else
-	{
-		UINT16 *base = (UINT16 *)bitmap->line[y];
-		while (x1 <= x2)
-		{
+	} else {
+		UINT16* base = (UINT16*)bitmap->line[y];
+		while (x1 <= x2) {
 			base[x1] = (UINT16)pen;
 			x1++;
 		}
 	}
 }
 
-static void draw_hline_moired(mame_bitmap *bitmap, int x1, int x2, int y, int color)
+static void draw_hline_moired(mame_bitmap* bitmap, int x1, int x2, int y, int color)
 {
 	UINT32 pen = color & ~MOIRE;
-	if (bitmap->depth == 32)
-	{
-		UINT32 *base = (UINT32 *)bitmap->line[y];
-		while (x1 <= x2)
-		{
+	if (bitmap->depth == 32) {
+		UINT32* base = (UINT32*)bitmap->line[y];
+		while (x1 <= x2) {
 			if (!((x1 ^ y) & 1))
 				base[x1] = pen;
 			x1++;
 		}
-	}
-	else
-	{
-		UINT16 *base = (UINT16 *)bitmap->line[y];
-		while (x1 <= x2)
-		{
+	} else {
+		UINT16* base = (UINT16*)bitmap->line[y];
+		while (x1 <= x2) {
 			if (!((x1 ^ y) & 1))
 				base[x1] = (UINT16)pen;
 			x1++;
@@ -417,13 +386,12 @@ static void draw_hline_moired(mame_bitmap *bitmap, int x1, int x2, int y, int co
 	}
 }
 
-static void fill_slope(mame_bitmap *bitmap, struct m1_view *view, int color, INT32 x1, INT32 x2, INT32 sl1, INT32 sl2, INT32 y1, INT32 y2, INT32 *nx1, INT32 *nx2)
+static void fill_slope(mame_bitmap* bitmap, struct m1_view* view, int color, INT32 x1, INT32 x2, INT32 sl1, INT32 sl2, INT32 y1, INT32 y2, INT32* nx1, INT32* nx2)
 {
 	if (y1 > view->y2)
 		return;
 
-	if (y2 <= view->y1)
-	{
+	if (y2 <= view->y1) {
 		int delta = y2 - y1;
 		*nx1 = x1 + delta * sl1;
 		*nx2 = x2 + delta * sl2;
@@ -433,18 +401,16 @@ static void fill_slope(mame_bitmap *bitmap, struct m1_view *view, int color, INT
 	if (y2 > view->y2)
 		y2 = view->y2 + 1;
 
-	if (y1 < view->y1)
-	{
+	if (y1 < view->y1) {
 		int delta = view->y1 - y1;
 		x1 += delta * sl1;
 		x2 += delta * sl2;
 		y1 = view->y1;
 	}
 
-	if (x1 > x2 || (x1 == x2 && sl1 > sl2))
-	{
+	if (x1 > x2 || (x1 == x2 && sl1 > sl2)) {
 		INT32 t;
-		INT32 *tp;
+		INT32* tp;
 
 		t = x1;
 		x1 = x2;
@@ -459,14 +425,11 @@ static void fill_slope(mame_bitmap *bitmap, struct m1_view *view, int color, INT
 		nx2 = tp;
 	}
 
-	while (y1 < y2)
-	{
-		if (y1 >= view->y1)
-		{
+	while (y1 < y2) {
+		if (y1 >= view->y1) {
 			int xx1 = x1 >> FRAC_SHIFT;
 			int xx2 = x2 >> FRAC_SHIFT;
-			if (xx1 <= view->x2 || xx2 >= view->x1)
-			{
+			if (xx1 <= view->x2 || xx2 >= view->x1) {
 				if (xx1 < view->x1)
 					xx1 = view->x1;
 				if (xx2 > view->x2)
@@ -487,7 +450,7 @@ static void fill_slope(mame_bitmap *bitmap, struct m1_view *view, int color, INT
 	*nx2 = x2;
 }
 
-static void fill_line(mame_bitmap *bitmap, struct m1_view *view, int color, INT32 y, INT32 x1, INT32 x2)
+static void fill_line(mame_bitmap* bitmap, struct m1_view* view, int color, INT32 y, INT32 x1, INT32 x2)
 {
 	int xx1 = x1 >> FRAC_SHIFT;
 	int xx2 = x2 >> FRAC_SHIFT;
@@ -495,8 +458,7 @@ static void fill_line(mame_bitmap *bitmap, struct m1_view *view, int color, INT3
 	if (y > view->y2 || y < view->y1)
 		return;
 
-	if (xx1 <= view->x2 || xx2 >= view->x1)
-	{
+	if (xx1 <= view->x2 || xx2 >= view->x1) {
 		if (xx1 < view->x1)
 			xx1 = view->x1;
 		if (xx2 > view->x2)
@@ -520,7 +482,7 @@ static void fill_line(mame_bitmap *bitmap, struct m1_view *view, int color, INT3
  * like fill_slope() does for the filler - unclipped, wingwar hung during boot
  * walking a ~2^31-pixel line.
  */
-static void draw_wireframe_line(mame_bitmap *bitmap, int cleft, int cright, int ctop, int cbottom, int x1, int y1, int x2, int y2, UINT32 color, int moire)
+static void draw_wireframe_line(mame_bitmap* bitmap, int cleft, int cright, int ctop, int cbottom, int x1, int y1, int x2, int y2, UINT32 color, int moire)
 {
 	/*
 	 * Liang-Barsky clip against the viewport rectangle (doubles hold every
@@ -538,15 +500,11 @@ static void draw_wireframe_line(mame_bitmap *bitmap, int cleft, int cright, int 
 	p[0] = -cdx; p[1] = cdx; p[2] = -cdy; p[3] = cdy;
 	q[0] = lx1 - cleft; q[1] = cright - lx1; q[2] = ly1 - ctop; q[3] = cbottom - ly1;
 
-	for (i = 0; i < 4; i++)
-	{
-		if (p[i] == 0.0)
-		{
+	for (i = 0; i < 4; i++) {
+		if (p[i] == 0.0) {
 			if (q[i] < 0.0)
 				return; /* parallel to this edge and outside it */
-		}
-		else
-		{
+		} else {
 			double t = q[i] / p[i];
 			if (p[i] < 0.0)
 				t0 = STD_MAX(t0, t);
@@ -557,13 +515,11 @@ static void draw_wireframe_line(mame_bitmap *bitmap, int cleft, int cright, int 
 	if (t0 > t1)
 		return; /* entirely outside the viewport */
 
-	if (t1 < 1.0)
-	{
+	if (t1 < 1.0) {
 		x2 = m1_lround(lx1 + t1 * cdx);
 		y2 = m1_lround(ly1 + t1 * cdy);
 	}
-	if (t0 > 0.0)
-	{
+	if (t0 > 0.0) {
 		x1 = m1_lround(lx1 + t0 * cdx);
 		y1 = m1_lround(ly1 + t0 * cdy);
 	}
@@ -573,8 +529,7 @@ static void draw_wireframe_line(mame_bitmap *bitmap, int cleft, int cright, int 
 	sx = x1 < x2 ? 1 : -1;
 	sy = y1 < y2 ? 1 : -1;
 	err = dx - dy;
-	for (;;)
-	{
+	for (;;) {
 		int e2;
 		if (x1 >= 0 && x1 < bitmap->width && y1 >= 0 && y1 < bitmap->height)
 			if (!moire || !((x1 ^ y1) & 1))
@@ -582,12 +537,16 @@ static void draw_wireframe_line(mame_bitmap *bitmap, int cleft, int cright, int 
 		if (x1 == x2 && y1 == y2)
 			break;
 		e2 = 2 * err;
-		if (e2 > -dy) { err -= dy; x1 += sx; }
-		if (e2 < dx)  { err += dx; y1 += sy; }
+		if (e2 > -dy) {
+			err -= dy; x1 += sx;
+		}
+		if (e2 < dx) {
+			err += dx; y1 += sy;
+		}
 	}
 }
 
-static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1_quad *q)
+static void fill_quad(mame_bitmap* bitmap, struct m1_view* view, const struct m1_quad* q)
 {
 	struct m1_spoint p[8];
 	int color = q->col;
@@ -612,41 +571,34 @@ static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1
 	{
 		int ax = q->p[0]->s.x, ay = q->p[0]->s.y;
 		int bx = ax, by = ay, ndist = 1;
-		for (i = 1; i < 4; i++)
-		{
+		for (i = 1; i < 4; i++) {
 			int vx = q->p[i]->s.x, vy = q->p[i]->s.y;
 			if (vx == ax && vy == ay)
 				continue;
-			if (ndist == 1)
-			{
+			if (ndist == 1) {
 				bx = vx;
 				by = vy;
 				ndist = 2;
-			}
-			else if (vx != bx || vy != by)
-			{
+			} else if (vx != bx || vy != by) {
 				ndist = 3;
 				break;
 			}
 		}
-		if (ndist == 2)
-		{
+		if (ndist == 2) {
 			/* clip to the viewport, exactly like the scanline filler below does */
 			draw_wireframe_line(bitmap, view->x1, view->x2, view->y1, view->y2, ax, ay, bx, by, color & ~MOIRE, (color & MOIRE) != 0);
 			return;
 		}
 	}
 
-	for (i = 0; i < 4; i++)
-	{
-		p[i].x = p[i+4].x = q->p[i]->s.x << FRAC_SHIFT;
-		p[i].y = p[i+4].y = q->p[i]->s.y;
+	for (i = 0; i < 4; i++) {
+		p[i].x = p[i + 4].x = q->p[i]->s.x << FRAC_SHIFT;
+		p[i].y = p[i + 4].y = q->p[i]->s.y;
 	}
 
 	pmin = 0;
 	pmax = 0;
-	for (i = 1; i < 4; i++)
-	{
+	for (i = 1; i < 4; i++) {
 		if (p[i].y < p[pmin].y)
 			pmin = i;
 		if (p[i].y > p[pmax].y)
@@ -656,12 +608,10 @@ static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1
 	cury = p[pmin].y;
 	limy = p[pmax].y;
 
-	if (cury == limy)
-	{
+	if (cury == limy) {
 		x1 = p[0].x;
 		x2 = p[0].x;
-		for (i = 1; i < 4; i++)
-		{
+		for (i = 1; i < 4; i++) {
 			if (p[i].x < x1)
 				x1 = p[i].x;
 			if (p[i].x > x2)
@@ -684,10 +634,8 @@ static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1
 
 	goto startup;
 
-	for (;;)
-	{
-		if (p[ps1 - 1].y == p[ps2 + 1].y)
-		{
+	for (;;) {
+		if (p[ps1 - 1].y == p[ps2 + 1].y) {
 			fill_slope(bitmap, view, color, x1, x2, sl1, sl2, cury, p[ps1 - 1].y, &x1, &x2);
 			cury = p[ps1 - 1].y;
 			if (cury >= limy)
@@ -695,7 +643,7 @@ static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1
 			ps1--;
 			ps2++;
 
-		startup:
+startup:
 			while (p[ps1 - 1].y == cury)
 				ps1--;
 			while (p[ps2 + 1].y == cury)
@@ -704,9 +652,7 @@ static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1
 			x2 = p[ps2].x;
 			sl1 = (x1 - p[ps1 - 1].x) / (cury - p[ps1 - 1].y);
 			sl2 = (x2 - p[ps2 + 1].x) / (cury - p[ps2 + 1].y);
-		}
-		else if (p[ps1 - 1].y < p[ps2 + 1].y)
-		{
+		} else if (p[ps1 - 1].y < p[ps2 + 1].y) {
 			fill_slope(bitmap, view, color, x1, x2, sl1, sl2, cury, p[ps1 - 1].y, &x1, &x2);
 			cury = p[ps1 - 1].y;
 			if (cury >= limy)
@@ -716,9 +662,7 @@ static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1
 				ps1--;
 			x1 = p[ps1].x;
 			sl1 = (x1 - p[ps1 - 1].x) / (cury - p[ps1 - 1].y);
-		}
-		else
-		{
+		} else {
 			fill_slope(bitmap, view, color, x1, x2, sl1, sl2, cury, p[ps2 + 1].y, &x1, &x2);
 			cury = p[ps2 + 1].y;
 			if (cury >= limy)
@@ -734,8 +678,7 @@ static void fill_quad(mame_bitmap *bitmap, struct m1_view *view, const struct m1
 		fill_line(bitmap, view, color, cury, x1, x2);
 }
 
-
-static int quad_compare(const struct m1_quad *self, const struct m1_quad *other)
+static int quad_compare(const struct m1_quad* self, const struct m1_quad* other)
 {
 	float z2 = other->z;
 
@@ -750,10 +693,10 @@ static int quad_compare(const struct m1_quad *self, const struct m1_quad *other)
 	return +1;
 }
 
-static int comp_quads(const void *q1, const void *q2)
+static int comp_quads(const void* q1, const void* q2)
 {
-	const struct m1_quad *const *c1 = (const struct m1_quad *const *)q1;
-	const struct m1_quad *const *c2 = (const struct m1_quad *const *)q2;
+	const struct m1_quad* const* c1 = (const struct m1_quad* const*)q1;
+	const struct m1_quad* const* c2 = (const struct m1_quad* const*)q2;
 
 	return quad_compare(*c1, *c2);
 }
@@ -764,12 +707,12 @@ static void sort_quads(void)
 	int i;
 	for (i = 0; i < count; i++)
 		m_quadind[i] = &m_quaddb[i];
-	qsort(m_quadind, count, sizeof(struct m1_quad *), comp_quads);
+	qsort(m_quadind, count, sizeof(struct m1_quad*), comp_quads);
 }
 
-static void draw_quads(mame_bitmap *bitmap, const rectangle *cliprect)
+static void draw_quads(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	struct m1_view *view = m_view;
+	struct m1_view* view = m_view;
 	int count = m_quadpt - m_quaddb;
 	int i;
 
@@ -792,13 +735,12 @@ static void draw_quads(mame_bitmap *bitmap, const rectangle *cliprect)
 	view->y2 = save_y2;
 }
 
-
-static int fclip_isc_bottom(struct m1_view *view, struct m1_point *p)
+static int fclip_isc_bottom(struct m1_view* view, struct m1_point* p)
 {
 	return p->y > (p->z * view->a_bottom);
 }
 
-static void fclip_clip_bottom(struct m1_view *view, struct m1_point *pt, struct m1_point *p1, struct m1_point *p2)
+static void fclip_clip_bottom(struct m1_view* view, struct m1_point* pt, struct m1_point* p1, struct m1_point* p2)
 {
 	float t = (p2->z * view->a_bottom - p2->y) / ((p2->z - p1->z) * view->a_bottom - (p2->y - p1->y));
 	pt->x = p1->x * t + p2->x * (1 - t);
@@ -807,12 +749,12 @@ static void fclip_clip_bottom(struct m1_view *view, struct m1_point *pt, struct 
 	project_point(view, pt);
 }
 
-static int fclip_isc_top(struct m1_view *view, struct m1_point *p)
+static int fclip_isc_top(struct m1_view* view, struct m1_point* p)
 {
 	return p->y < (p->z * view->a_top);
 }
 
-static void fclip_clip_top(struct m1_view *view, struct m1_point *pt, struct m1_point *p1, struct m1_point *p2)
+static void fclip_clip_top(struct m1_view* view, struct m1_point* pt, struct m1_point* p1, struct m1_point* p2)
 {
 	float t = (p2->z * view->a_top - p2->y) / ((p2->z - p1->z) * view->a_top - (p2->y - p1->y));
 	pt->x = p1->x * t + p2->x * (1 - t);
@@ -821,12 +763,12 @@ static void fclip_clip_top(struct m1_view *view, struct m1_point *pt, struct m1_
 	project_point(view, pt);
 }
 
-static int fclip_isc_left(struct m1_view *view, struct m1_point *p)
+static int fclip_isc_left(struct m1_view* view, struct m1_point* p)
 {
 	return p->x < (p->z * view->a_left);
 }
 
-static void fclip_clip_left(struct m1_view *view, struct m1_point *pt, struct m1_point *p1, struct m1_point *p2)
+static void fclip_clip_left(struct m1_view* view, struct m1_point* pt, struct m1_point* p1, struct m1_point* p2)
 {
 	float t = (p2->z * view->a_left - p2->x) / ((p2->z - p1->z) * view->a_left - (p2->x - p1->x));
 	pt->x = p1->x * t + p2->x * (1 - t);
@@ -835,12 +777,12 @@ static void fclip_clip_left(struct m1_view *view, struct m1_point *pt, struct m1
 	project_point(view, pt);
 }
 
-static int fclip_isc_right(struct m1_view *view, struct m1_point *p)
+static int fclip_isc_right(struct m1_view* view, struct m1_point* p)
 {
 	return p->x > (p->z * view->a_right);
 }
 
-static void fclip_clip_right(struct m1_view *view, struct m1_point *pt, struct m1_point *p1, struct m1_point *p2)
+static void fclip_clip_right(struct m1_view* view, struct m1_point* pt, struct m1_point* p1, struct m1_point* p2)
 {
 	float t = (p2->z * view->a_right - p2->x) / ((p2->z - p1->z) * view->a_right - (p2->x - p1->x));
 	pt->x = p1->x * t + p2->x * (1 - t);
@@ -849,9 +791,9 @@ static void fclip_clip_right(struct m1_view *view, struct m1_point *pt, struct m
 	project_point(view, pt);
 }
 
-static void fclip_push_quad(int level, struct m1_quad *q);
+static void fclip_push_quad(int level, struct m1_quad* q);
 
-static void fclip_push_quad_next(int level, struct m1_quad *q, struct m1_point *p1, struct m1_point *p2, struct m1_point *p3, struct m1_point *p4)
+static void fclip_push_quad_next(int level, struct m1_quad* q, struct m1_point* p1, struct m1_point* p2, struct m1_point* p3, struct m1_point* p4)
 {
 	struct m1_quad cquad;
 	cquad.col = q->col;
@@ -863,16 +805,15 @@ static void fclip_push_quad_next(int level, struct m1_quad *q, struct m1_point *
 	fclip_push_quad(level + 1, &cquad);
 }
 
-static void fclip_push_quad(int level, struct m1_quad *q)
+static void fclip_push_quad(int level, struct m1_quad* q)
 {
-	struct m1_view *view = m_view;
+	struct m1_view* view = m_view;
 	int is_out[4], is_out2[4];
-	struct m1_point *pt[4];
-	struct m1_point *pi1, *pi2;
+	struct m1_point* pt[4];
+	struct m1_point* pi1, * pi2;
 	int i, j;
 
-	if (level == 4)
-	{
+	if (level == 4) {
 		*m_quadpt = *q;
 		m_quadpt++;
 		return;
@@ -882,8 +823,7 @@ static void fclip_push_quad(int level, struct m1_quad *q)
 		is_out[i] = m_clipfn[level].isclipped(view, q->p[i]);
 
 	/* No clipping */
-	if (!is_out[0] && !is_out[1] && !is_out[2] && !is_out[3])
-	{
+	if (!is_out[0] && !is_out[1] && !is_out[2] && !is_out[3]) {
 		fclip_push_quad(level + 1, q);
 		return;
 	}
@@ -897,26 +837,21 @@ static void fclip_push_quad(int level, struct m1_quad *q)
 		if (is_out[i] && !is_out[(i - 1) & 3])
 			break;
 
-	for (j = 0; j < 4; j++)
-	{
+	for (j = 0; j < 4; j++) {
 		pt[j] = q->p[(i + j) & 3];
 		is_out2[j] = is_out[(i + j) & 3];
 	}
 
 	/* At this point, pt[0] is clipped out and pt[3] isn't.  Test for the 4 possible cases */
-	if (is_out2[1])
-	{
-		if (is_out2[2])
-		{
+	if (is_out2[1]) {
+		if (is_out2[2]) {
 			/* pt 0,1,2 clipped out, one triangle left */
 			m_clipfn[level].clip(view, m_pointpt, pt[2], pt[3]);
 			pi1 = m_pointpt++;
 			m_clipfn[level].clip(view, m_pointpt, pt[3], pt[0]);
 			pi2 = m_pointpt++;
 			fclip_push_quad_next(level, q, pi1, pt[3], pi2, pi2);
-		}
-		else
-		{
+		} else {
 			/* pt 0,1 clipped out, one quad left */
 			m_clipfn[level].clip(view, m_pointpt, pt[1], pt[2]);
 			pi1 = m_pointpt++;
@@ -924,11 +859,8 @@ static void fclip_push_quad(int level, struct m1_quad *q)
 			pi2 = m_pointpt++;
 			fclip_push_quad_next(level, q, pi1, pt[2], pt[3], pi2);
 		}
-	}
-	else
-	{
-		if (is_out2[2])
-		{
+	} else {
+		if (is_out2[2]) {
 			/* pt 0,2 clipped out, shouldn't happen, two triangles */
 			m_clipfn[level].clip(view, m_pointpt, pt[0], pt[1]);
 			pi1 = m_pointpt++;
@@ -940,9 +872,7 @@ static void fclip_push_quad(int level, struct m1_quad *q)
 			m_clipfn[level].clip(view, m_pointpt, pt[3], pt[0]);
 			pi2 = m_pointpt++;
 			fclip_push_quad_next(level, q, pi1, pt[3], pi2, pi2);
-		}
-		else
-		{
+		} else {
 			/* pt 0 clipped out, one decagon left, split in quad+tri */
 			m_clipfn[level].clip(view, m_pointpt, pt[0], pt[1]);
 			pi1 = m_pointpt++;
@@ -978,10 +908,9 @@ static float max4f(float a, float b, float c, float d)
 	return m;
 }
 
-
-static float compute_specular(const struct m1_vec3 *normal, const struct m1_vec3 *light, float diffuse, int lmode)
+static float compute_specular(const struct m1_vec3* normal, const struct m1_vec3* light, float diffuse, int lmode)
 {
-	const struct m1_lightparam *lp;
+	const struct m1_lightparam* lp;
 	float s;
 
 	if (!m_view->spec_enable)
@@ -1009,7 +938,6 @@ static float compute_specular(const struct m1_vec3 *normal, const struct m1_vec3
 	return STD_MIN(s, 1.0f);
 }
 
-
 /**
  * old_z is the flat-z "reuse" register (poly zmode 0 = keep previous poly's
  * sort z). It persists ACROSS objects within a display-list walk: NetMerc's
@@ -1018,10 +946,10 @@ static float compute_specular(const struct m1_vec3 *normal, const struct m1_vec3
  * capture); resetting per object made them sort at z=0 (nearest) and paint
  * through the wall.
  */
-static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old_z)
+static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float* old_z)
 {
-	const UINT32 *poly_data;
-	struct m1_point *old_p0, *old_p1;
+	const UINT32* poly_data;
+	struct m1_point* old_p0, * old_p1;
 	UINT32 i;
 
 	/* Protect against bad data when attacking a super destroyer */
@@ -1062,11 +990,10 @@ static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old
 
 	poly_adr += 6;
 
-	for (i = 0; i < size; i++)
-	{
+	for (i = 0; i < size; i++) {
 		UINT32 flags = poly_data[poly_adr];
 		int type, lightmode, link;
-		struct m1_point *p0, *p1;
+		struct m1_point* p0, * p1;
 		struct m1_vec3 vn;
 		struct m1_quad cquad;
 
@@ -1098,8 +1025,7 @@ static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old
 		p1->y = u2f(poly_data[poly_adr + 8]);
 		p1->z = u2f(poly_data[poly_adr + 9]);
 
-		if (type == 2)
-		{
+		if (type == 2) {
 			p1->x = p0->x;
 			p1->y = p0->y;
 			p1->z = p0->z;
@@ -1134,21 +1060,20 @@ static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old
 		cquad.p[2] = p0;
 		cquad.p[3] = p1;
 
-		switch ((flags >> 10) & 3)
-		{
-			case 0:
-				cquad.z = *old_z;
-				break;
-			case 1:
-				cquad.z = *old_z = min4f(old_p1->z, old_p0->z, p0->z, p1->z);
-				break;
-			case 2:
-				cquad.z = *old_z = max4f(old_p1->z, old_p0->z, p0->z, p1->z);
-				break;
-			case 3:
-			default:
-				cquad.z = 0.0;
-				break;
+		switch ((flags >> 10) & 3) {
+		case 0 :
+			cquad.z = *old_z;
+			break;
+		case 1 :
+			cquad.z = *old_z = min4f(old_p1->z, old_p0->z, p0->z, p1->z);
+			break;
+		case 2 :
+			cquad.z = *old_z = max4f(old_p1->z, old_p0->z, p0->z, p1->z);
+			break;
+		case 3 :
+		default :
+			cquad.z = 0.0;
+			break;
 		}
 
 		{
@@ -1166,8 +1091,7 @@ static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old
 			int r = (color >> 0x0) & 0x1f;
 			int g = (color >> 0x5) & 0x1f;
 			int b = (color >> 0xA) & 0x1f;
-			if (((tex_data >> 10) & 3) == 1 && (cpu_getcurrentframe() & 1))
-			{
+			if (((tex_data >> 10) & 3) == 1 && (cpu_getcurrentframe() & 1)) {
 				/* rotate b -> g -> r -> b */
 				int tmp = b;
 				b = r;
@@ -1196,21 +1120,20 @@ static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old
 
 		fclip_push_quad(0, &cquad);
 
-	next:
+next:
 		poly_adr += 10;
-		switch (link)
-		{
-			case 0:
-			case 2:
-				old_p0 = p0;
-				old_p1 = p1;
-				break;
-			case 1:
-				old_p1 = p0;
-				break;
-			case 3:
-				old_p0 = p1;
-				break;
+		switch (link) {
+		case 0 :
+		case 2 :
+			old_p0 = p0;
+			old_p1 = p1;
+			break;
+		case 1 :
+			old_p1 = p0;
+			break;
+		case 3 :
+			old_p0 = p1;
+			break;
 		}
 	}
 }
@@ -1218,7 +1141,7 @@ static void push_object(UINT32 tex_adr, UINT32 poly_adr, UINT32 size, float *old
 static int push_direct(int list_offset)
 {
 	UINT32 tex_adr = readi(list_offset + 2);
-	struct m1_point *old_p0, *old_p1;
+	struct m1_point* old_p0, * old_p1;
 
 	old_p0 = m_pointpt++;
 	old_p1 = m_pointpt++;
@@ -1242,13 +1165,12 @@ static int push_direct(int list_offset)
 
 	list_offset += 18;
 
-	for (;;)
-	{
+	for (;;) {
 		UINT32 flags = readi(list_offset + 2);
 		UINT32 lum;
 		int type, link;
 		float z;
-		struct m1_point *p0, *p1;
+		struct m1_point* p0, * p1;
 		struct m1_quad cquad;
 
 		type = flags & 3;
@@ -1270,17 +1192,14 @@ static int push_direct(int list_offset)
 		lum = readi(list_offset + 2 + 2);
 
 		z = 0;
-		if (type == 2)
-		{
+		if (type == 2) {
 			p0->x = readf(list_offset + 2 + 6);
 			p0->y = readf(list_offset + 2 + 8);
 			p0->z = readf(list_offset + 2 + 10);
 			z = p0->z;
 			*p1 = *p0;
 			list_offset += 12;
-		}
-		else
-		{
+		} else {
 			p0->x = readf(list_offset + 2 + 6);
 			p0->y = readf(list_offset + 2 + 8);
 			p0->z = readf(list_offset + 2 + 10);
@@ -1318,8 +1237,7 @@ static int push_direct(int list_offset)
 			b = (model1_color_xlat[(b << 8) | lumval | 0x4000] >> 3) & 0x1f;
 			cquad.col = (pal5bit(r) << 16) | (pal5bit(g) << 8) | (pal5bit(b) << 0);
 		}
-		if (flags & 0x00002000)
-		{
+		if (flags & 0x00002000) {
 			cquad.col |= MOIRE;
 			/*
 			 * A moire (stipple-translucent) direct poly whose flat colour resolves
@@ -1330,8 +1248,7 @@ static int push_direct(int list_offset)
 			 * Paint the backdrop pen (palette[0]) so the stipple reads
 			 * backdrop/scene.
 			 */
-			if ((m_tgp_ram[tex_adr - 0x40000] & 0x3ff) == 0)
-			{
+			if ((m_tgp_ram[tex_adr - 0x40000] & 0x3ff) == 0) {
 				UINT8 pr, pg, pb;
 				palette_get_color(0, &pr, &pg, &pb);
 				cquad.col = MOIRE | (pr << 16) | (pg << 8) | pb;
@@ -1358,18 +1275,17 @@ static int push_direct(int list_offset)
 		 */
 		*m_quadpt++ = cquad;
 
-	next:
-		switch (link)
-		{
-		case 0:
-		case 2:
+next:
+		switch (link) {
+		case 0 :
+		case 2 :
 			old_p0 = p0;
 			old_p1 = p1;
 			break;
-		case 1:
+		case 1 :
 			old_p1 = p0;
 			break;
-		case 3:
+		case 3 :
 			old_p0 = p1;
 			break;
 		}
@@ -1382,8 +1298,7 @@ static int skip_direct(int list_offset)
 {
 	list_offset += 18;
 
-	for (;;)
-	{
+	for (;;) {
 		UINT32 flags = readi(list_offset + 2);
 
 		int type = flags & 3;
@@ -1399,10 +1314,9 @@ static int skip_direct(int list_offset)
 	return list_offset;
 }
 
-static void draw_objects(mame_bitmap *bitmap, const rectangle *cliprect)
+static void draw_objects(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	if (m_quadpt != m_quaddb)
-	{
+	if (m_quadpt != m_quaddb) {
 		sort_quads();
 		draw_quads(bitmap, cliprect);
 	}
@@ -1415,7 +1329,6 @@ static void draw_objects(mame_bitmap *bitmap, const rectangle *cliprect)
  * draw_direct() / unsort_quads() are unused in current MAME (direct polys go
  * through push_direct in the below-HUD pass); not ported.
  */
-
 
 static void set_current_render_list(void)
 {
@@ -1430,7 +1343,7 @@ static void end_frame(void)
 		m_listctl[0] ^= 0x40;
 }
 
-READ16_HANDLER( model1_listctl_r )
+READ16_HANDLER(model1_listctl_r)
 {
 	if (!offset)
 		return m_listctl[0] | 0x30;
@@ -1438,12 +1351,12 @@ READ16_HANDLER( model1_listctl_r )
 		return m_listctl[1];
 }
 
-WRITE16_HANDLER( model1_listctl_w )
+WRITE16_HANDLER(model1_listctl_w)
 {
 	COMBINE_DATA(m_listctl + offset);
 }
 
-WRITE16_HANDLER( model1_paletteram_w )
+WRITE16_HANDLER(model1_paletteram_w)
 {
 	UINT16 v;
 	int r, g, b;
@@ -1459,8 +1372,7 @@ WRITE16_HANDLER( model1_paletteram_w )
 	 * it to render dimmed (e.g. Star Wars Arcade's grey menu backdrop pen 0x7777).
 	 * Halve the channels when it is clear so those pens stop reading too bright.
 	 */
-	if (!(v & 0x8000))
-	{
+	if (!(v & 0x8000)) {
 		r >>= 1;
 		g >>= 1;
 		b >>= 1;
@@ -1468,12 +1380,10 @@ WRITE16_HANDLER( model1_paletteram_w )
 	palette_set_color(offset, r, g, b);
 }
 
-
-static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
+static void tgp_render(mame_bitmap* bitmap, const rectangle* cliprect, int pass)
 {
 	m_render_done = 1;
-	if ((m_listctl[1] & 0x1f) == 0x1f)
-	{
+	if ((m_listctl[1] & 0x1f) == 0x1f) {
 		float old_z = 0;
 		int list_offset = 0;
 
@@ -1481,29 +1391,27 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 
 		init_translation_matrix(m_view);
 
-		for (;;)
-		{
+		for (;;) {
 			int type = readi(list_offset + 0);
 
-			switch (type)
-			{
-			case 0:
+			switch (type) {
+			case 0 :
 				list_offset += 2;
 				break;
-			case 1:
+			case 1 :
 				/* command 0x01 = object drawn below the cat1 HUD tilemaps */
 				if (pass == RENDER_BELOW_HUD)
 					push_object(readi(list_offset + 2), readi(list_offset + 4), readi(list_offset + 6), &old_z);
 				list_offset += 8;
 				break;
-			case 0x41:
+			case 0x41 :
 				/* command 0x41 = object drawn above the HUD (e.g. SWA radar blips) */
 				m_above_hud = 1;
 				if (pass == RENDER_ABOVE_HUD)
 					push_object(readi(list_offset + 2), readi(list_offset + 4), readi(list_offset + 6), &old_z);
 				list_offset += 8;
 				break;
-			case 2:
+			case 2 :
 				/*
 				 * direct (2D-projected) polys; push them in the below-HUD pass so
 				 * they share the per-viewport z-sort with the 0x01 objects
@@ -1513,7 +1421,7 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 				else
 					list_offset = skip_direct(list_offset);
 				break;
-			case 3:
+			case 3 :
 			{
 				float xc, yc, x1, y1, x2, y2;
 
@@ -1531,7 +1439,7 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 				list_offset += 16;
 				break;
 			}
-			case 4:
+			case 4 :
 			{
 				int adr = readi(list_offset + 2);
 				int len = readi(list_offset + 4) + 1;
@@ -1541,7 +1449,7 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 				list_offset += 6 + len * 2;
 				break;
 			}
-			case 5:
+			case 5 :
 			{
 				int adr = readi(list_offset + 2);
 				int len = readi(list_offset + 4);
@@ -1551,13 +1459,12 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 				list_offset += 6 + len * 2;
 				break;
 			}
-			case 6:
+			case 6 :
 			{
 				int adr = readi(list_offset + 2);
 				int len = readi(list_offset + 4);
 				int i;
-				for (i = 0; i < len; i++)
-				{
+				for (i = 0; i < len; i++) {
 					int v = readi(list_offset + 6 + i * 2);
 					float diffuse = ((float)(v & 0xff)) / 255.0f;
 					float ambient = ((float)((v >> 8) & 0xff)) / 255.0f;
@@ -1568,7 +1475,7 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 				list_offset += 6 + len * 2;
 				break;
 			}
-			case 7:
+			case 7 :
 				/*
 				 * Mode word, as in the Model 2 GEO command 7: bit 0 enables the
 				 * specular term (netmerc toggles it mid-list, on for the enemy
@@ -1578,18 +1485,18 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 				m_view->spec_enable = readi(list_offset + 2) & 1;
 				list_offset += 4;
 				break;
-			case 8:
+			case 8 :
 				list_offset += 4;
 				break;
-			case 9:
+			case 9 :
 				set_zoom(m_view, readf(list_offset + 2) * 4, readf(list_offset + 4) * 4);
 				list_offset += 6;
 				break;
-			case 0xa:
+			case 0xa :
 				set_light_direction(m_view, readf(list_offset + 2), readf(list_offset + 4), readf(list_offset + 6));
 				list_offset += 8;
 				break;
-			case 0xb:
+			case 0xb :
 			{
 				float mat[12];
 				int i;
@@ -1599,122 +1506,117 @@ static void tgp_render(mame_bitmap *bitmap, const rectangle *cliprect, int pass)
 				list_offset += 26;
 				break;
 			}
-			case 0xc:
+			case 0xc :
 				set_view_translation(m_view, readf(list_offset + 2), readf(list_offset + 4));
 				list_offset += 6;
 				break;
-			case 0xf:
+			case 0xf :
 				goto end;
-			default:
+			default :
 				goto end;
 			}
 		}
-	end:
+end:
 		draw_objects(bitmap, cliprect);
 	}
 }
 
 static void tgp_scan(void)
 {
-	if (!m_render_done && (m_listctl[1] & 0x1f) == 0x1f)
-	{
+	if (!m_render_done && (m_listctl[1] & 0x1f) == 0x1f) {
 		int list_offset = 0;
 
 		set_current_render_list();
 		/* Skip everything but the data uploads */
 
-		for (;;)
-		{
+		for (;;) {
 			int type = readi(list_offset + 0);
-			switch (type)
+			switch (type) {
+			case 0 :
+				list_offset += 2;
+				break;
+			case 1 :
+			case 0x41 :
+				list_offset += 8;
+				break;
+			case 2 :
+				list_offset = skip_direct(list_offset);
+				break;
+			case 3 :
+				list_offset += 16;
+				break;
+			case 4 :
 			{
-				case 0:
-					list_offset += 2;
-					break;
-				case 1:
-				case 0x41:
-					list_offset += 8;
-					break;
-				case 2:
-					list_offset = skip_direct(list_offset);
-					break;
-				case 3:
-					list_offset += 16;
-					break;
-				case 4:
-				{
-					int adr = readi(list_offset + 2);
-					int len = readi(list_offset + 4) + 1;
-					int i;
-					for (i = 0; i < len; i++)
-						m_tgp_ram[adr - 0x40000 + i] = readi16(list_offset + 6 + 2 * i);
-					list_offset += 6 + len * 2;
-					break;
+				int adr = readi(list_offset + 2);
+				int len = readi(list_offset + 4) + 1;
+				int i;
+				for (i = 0; i < len; i++)
+					m_tgp_ram[adr - 0x40000 + i] = readi16(list_offset + 6 + 2 * i);
+				list_offset += 6 + len * 2;
+				break;
+			}
+			case 5 :
+			{
+				int adr = readi(list_offset + 2);
+				int len = readi(list_offset + 4);
+				int i;
+				for (i = 0; i < len; i++)
+					m_poly_ram[adr - 0x800000 + i] = readi(list_offset + 2 * i + 6);
+				list_offset += 6 + len * 2;
+				break;
+			}
+			case 6 :
+			{
+				int adr = readi(list_offset + 2);
+				int len = readi(list_offset + 4);
+				int i;
+				for (i = 0; i < len; i++) {
+					int v = readi(list_offset + 6 + i * 2);
+					m_view->lightparams[i + adr].d = ((float)(v & 0xff)) / 255.0f;
+					m_view->lightparams[i + adr].a = ((float)((v >> 8) & 0xff)) / 255.0f;
+					m_view->lightparams[i + adr].s = ((float)((v >> 16) & 0xff)) / 255.0f;
+					m_view->lightparams[i + adr].p = (v >> 24) & 0xff;
 				}
-				case 5:
-				{
-					int adr = readi(list_offset + 2);
-					int len = readi(list_offset + 4);
-					int i;
-					for (i = 0; i < len; i++)
-						m_poly_ram[adr - 0x800000 + i] = readi(list_offset + 2 * i + 6);
-					list_offset += 6 + len * 2;
-					break;
-				}
-				case 6:
-				{
-					int adr = readi(list_offset + 2);
-					int len = readi(list_offset + 4);
-					int i;
-					for (i = 0; i < len; i++)
-					{
-						int v = readi(list_offset + 6 + i * 2);
-						m_view->lightparams[i + adr].d = ((float)(v & 0xff)) / 255.0f;
-						m_view->lightparams[i + adr].a = ((float)((v >> 8) & 0xff)) / 255.0f;
-						m_view->lightparams[i + adr].s = ((float)((v >> 16) & 0xff)) / 255.0f;
-						m_view->lightparams[i + adr].p = (v >> 24) & 0xff;
-					}
-					list_offset += 6 + len * 2;
-					break;
-				}
-				case 7:
-					list_offset += 4;
-					break;
-				case 8:
-					list_offset += 4;
-					break;
-				case 9:
-					list_offset += 6;
-					break;
-				case 0xa:
-					list_offset += 8;
-					break;
-				case 0xb:
-					list_offset += 26;
-					break;
-				case 0xc:
-					list_offset += 6;
-					break;
-				case 0xf:
-				case -1:
-					goto end;
-				default:
-					goto end;
+				list_offset += 6 + len * 2;
+				break;
+			}
+			case 7 :
+				list_offset += 4;
+				break;
+			case 8 :
+				list_offset += 4;
+				break;
+			case 9 :
+				list_offset += 6;
+				break;
+			case 0xa :
+				list_offset += 8;
+				break;
+			case 0xb :
+				list_offset += 26;
+				break;
+			case 0xc :
+				list_offset += 6;
+				break;
+			case 0xf :
+			case -1 :
+				goto end;
+			default :
+				goto end;
 			}
 		}
-	end:
+end:
 		;
 	}
 	m_render_done = 0;
 }
-
 
 /**
  * Snapshot the HUD after the cat1 tilemaps are composited: a pixel is a bright
  * "feature" (grid lines, struts) when any channel rises above near-black,
  * otherwise it is transparent/screen background where the above-HUD blips show.
  */
-static void build_overlay_mask(mame_bitmap *bitmap, const rectangle *cliprect)
+static void build_overlay_mask(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/*
 	 * anything darker than 8 (of 255) counts as HUD background: in 5-bit
@@ -1724,10 +1626,8 @@ static void build_overlay_mask(mame_bitmap *bitmap, const rectangle *cliprect)
 	const UINT32 mx = m_pen_max;
 	const int s0 = m_pen_shift[0], s1 = m_pen_shift[1], s2 = m_pen_shift[2];
 	int x, y;
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-		{
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 			UINT32 pix = get_pixel(bitmap, x, y);
 			int i = y * m_overlay_stride + x;
 			m_overlay_block[i] = ((pix >> s0) & mx) > level || ((pix >> s1) & mx) > level || ((pix >> s2) & mx) > level;
@@ -1740,20 +1640,17 @@ static void build_overlay_mask(mame_bitmap *bitmap, const rectangle *cliprect)
  * Restore the bright HUD features over the above-HUD blip pass, so blips only
  * remain where the HUD pixel was transparent / near-black.
  */
-static void apply_overlay_stencil(mame_bitmap *bitmap, const rectangle *cliprect)
+static void apply_overlay_stencil(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int x, y;
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-		{
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 			int i = y * m_overlay_stride + x;
 			if (m_overlay_block[i])
 				set_pixel(bitmap, x, y, m_overlay_hud_snapshot[i]);
 		}
 	}
 }
-
 
 /*
  * The view (viewport, zoom, light, light parameters) is set by display
@@ -1766,8 +1663,8 @@ static INT32 m_save_lp_p[256];
 
 static void view_presave(void)
 {
-	struct m1_view *v = m_view;
-	float *f = m_save_view_f;
+	struct m1_view* v = m_view;
+	float* f = m_save_view_f;
 	int i;
 
 	m_save_view_i[0] = v->xc;
@@ -1785,8 +1682,7 @@ static void view_presave(void)
 	for (i = 0; i < 12; i++)
 		*f++ = v->translation[i];
 	*f++ = v->light.x; *f++ = v->light.y; *f++ = v->light.z;
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		m_save_lp_f[i * 3 + 0] = v->lightparams[i].a;
 		m_save_lp_f[i * 3 + 1] = v->lightparams[i].d;
 		m_save_lp_f[i * 3 + 2] = v->lightparams[i].s;
@@ -1796,8 +1692,8 @@ static void view_presave(void)
 
 static void view_postload(void)
 {
-	struct m1_view *v = m_view;
-	const float *f = m_save_view_f;
+	struct m1_view* v = m_view;
+	const float* f = m_save_view_f;
 	int i;
 
 	v->xc = m_save_view_i[0];
@@ -1814,8 +1710,7 @@ static void view_postload(void)
 	for (i = 0; i < 12; i++)
 		v->translation[i] = *f++;
 	v->light.x = *f++; v->light.y = *f++; v->light.z = *f++;
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		v->lightparams[i].a = m_save_lp_f[i * 3 + 0];
 		v->lightparams[i].d = m_save_lp_f[i * 3 + 1];
 		v->lightparams[i].s = m_save_lp_f[i * 3 + 2];
@@ -1824,7 +1719,7 @@ static void view_postload(void)
 	m_display_list_current = m_listctl[0] & 0x40 ? model1_display_list1 : model1_display_list0;
 }
 
-VIDEO_START( model1 )
+VIDEO_START(model1)
 {
 	int overlay_pixels;
 
@@ -1834,12 +1729,12 @@ VIDEO_START( model1 )
 	if (sys24_tile_vh_start(0x3fff))
 		return 1;
 
-	m_poly_rom = (UINT32 *)memory_region(REGION_USER1);
+	m_poly_rom = (UINT32*)memory_region(REGION_USER1);
 	m_poly_ram = auto_malloc(0x400000 * sizeof(UINT32));
 	m_tgp_ram = auto_malloc((0x100000 - 0x40000) * sizeof(UINT16));
 	m_pointdb = auto_malloc(1000000 * 2 * sizeof(struct m1_point));
-	m_quaddb  = auto_malloc(1000000 * sizeof(struct m1_quad));
-	m_quadind = auto_malloc(1000000 * sizeof(struct m1_quad *));
+	m_quaddb = auto_malloc(1000000 * sizeof(struct m1_quad));
+	m_quadind = auto_malloc(1000000 * sizeof(struct m1_quad*));
 	m_overlay_stride = Machine->drv->screen_width;
 	overlay_pixels = m_overlay_stride * Machine->drv->screen_height;
 	m_overlay_block = auto_malloc(overlay_pixels);
@@ -1850,7 +1745,7 @@ VIDEO_START( model1 )
 
 	memset(m_poly_ram, 0, 0x400000 * sizeof(UINT32));
 	memset(m_tgp_ram, 0, (0x100000 - 0x40000) * sizeof(UINT16));
-	memset(m_quadind, 0, 1000000 * sizeof(struct m1_quad *));
+	memset(m_quadind, 0, 1000000 * sizeof(struct m1_quad*));
 
 	m_pointpt = m_pointdb;
 	m_quadpt = m_quaddb;
@@ -1881,9 +1776,9 @@ VIDEO_START( model1 )
 	return 0;
 }
 
-VIDEO_UPDATE( model1 )
+VIDEO_UPDATE(model1)
 {
-	struct m1_view *view = m_view;
+	struct m1_view* view = m_view;
 
 	sys24_tile_update();
 	pen_layout();
@@ -1918,8 +1813,7 @@ VIDEO_UPDATE( model1 )
 	 * only lets them through "background" HUD pixels. Snapshot the HUD, draw the
 	 * above-HUD pass, then restore the bright HUD features over it.
 	 */
-	if (m_above_hud)
-	{
+	if (m_above_hud) {
 		build_overlay_mask(bitmap, cliprect);
 		tgp_render(bitmap, cliprect, RENDER_ABOVE_HUD);
 		apply_overlay_stencil(bitmap, cliprect);
@@ -1940,12 +1834,12 @@ void model1_video_vblank_start(void)
 	end_frame();
 }
 
-VIDEO_EOF( model1 )
+VIDEO_EOF(model1)
 {
-	if (m_vblank_frame != cpu_getcurrentframe())
-	{
+	if (m_vblank_frame != cpu_getcurrentframe()) {
 		m_vblank_frame = cpu_getcurrentframe();
 		tgp_scan();
 		end_frame();
 	}
 }
+

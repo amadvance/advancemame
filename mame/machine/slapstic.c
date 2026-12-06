@@ -171,15 +171,11 @@
 #include "slapstic.h"
 #include "cpu/m68000/m68000.h"
 
-
-struct mask_value
-{
+struct mask_value {
 	int mask, value;
 };
 
-
-struct slapstic_data
-{
+struct slapstic_data {
 	int bankstart;
 	int bank[4];
 
@@ -203,28 +199,24 @@ struct slapstic_data
 	struct mask_value add3;
 };
 
-
-
 #define UNKNOWN 0xffff
-#define NO_BITWISE			\
-	{ UNKNOWN,UNKNOWN },	\
-	{ UNKNOWN,UNKNOWN },	\
-	{ UNKNOWN,UNKNOWN },	\
-	{ UNKNOWN,UNKNOWN },	\
-	{ UNKNOWN,UNKNOWN },	\
-	{ UNKNOWN,UNKNOWN }
-#define NO_ADDITIVE			\
-	{ UNKNOWN,UNKNOWN },	\
-	{ UNKNOWN,UNKNOWN },	\
-	{ UNKNOWN,UNKNOWN },	\
-	{ UNKNOWN,UNKNOWN },	\
-	{ UNKNOWN,UNKNOWN }
+#define NO_BITWISE \
+	{ UNKNOWN, UNKNOWN }, \
+	{ UNKNOWN, UNKNOWN }, \
+	{ UNKNOWN, UNKNOWN }, \
+	{ UNKNOWN, UNKNOWN }, \
+	{ UNKNOWN, UNKNOWN }, \
+	{ UNKNOWN, UNKNOWN }
+#define NO_ADDITIVE \
+	{ UNKNOWN, UNKNOWN }, \
+	{ UNKNOWN, UNKNOWN }, \
+	{ UNKNOWN, UNKNOWN }, \
+	{ UNKNOWN, UNKNOWN }, \
+	{ UNKNOWN, UNKNOWN }
 
-#define MATCHES_MASK_VALUE(val, maskval)	(((val) & (maskval).mask) == (maskval).value)
+#define MATCHES_MASK_VALUE(val, maskval) (((val) & (maskval).mask) == (maskval).value)
 
-
-enum state_type
-{
+enum state_type {
 	DISABLED,
 	ENABLED,
 	ALTERNATE1,
@@ -238,468 +230,447 @@ enum state_type
 	ADDITIVE3
 };
 
-#define LOG_SLAPSTIC	0
-
-
+#define LOG_SLAPSTIC 0
 
 /* slapstic 137412-101: Empire Strikes Back/Tetris (NOT confirmed) */
 static struct slapstic_data slapstic101 =
 {
 	/* basic banking */
-	3,								/* starting bank */
-	{ 0x0080,0x0090,0x00a0,0x00b0 },/* bank select values */
+	3, /* starting bank */
+	{ 0x0080, 0x0090, 0x00a0, 0x00b0 }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,UNKNOWN },				/* 1st mask/value in sequence */
-	{ 0x1fff,0x1dfe },				/* 2nd mask/value in sequence */
-	{ 0x1ffc,0x1b5c },				/* 3rd mask/value in sequence */
-	{ 0x1fcf,0x0080 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, UNKNOWN }, /* 1st mask/value in sequence */
+	{ 0x1fff, 0x1dfe }, /* 2nd mask/value in sequence */
+	{ 0x1ffc, 0x1b5c }, /* 3rd mask/value in sequence */
+	{ 0x1fcf, 0x0080 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
-	{ 0x1ff0,0x1540 },				/* 1st mask/value in sequence */
-	{ 0x1ff3,0x1540 },				/* clear bit 0 value */
-	{ 0x1ff3,0x1541 },				/*   set bit 0 value */
-	{ 0x1ff3,0x1542 },				/* clear bit 1 value */
-	{ 0x1ff3,0x1543 },				/*   set bit 1 value */
-	{ 0x1ff8,0x1550 },				/* final mask/value in sequence */
+	{ 0x1ff0, 0x1540 }, /* 1st mask/value in sequence */
+	{ 0x1ff3, 0x1540 }, /* clear bit 0 value */
+	{ 0x1ff3, 0x1541 }, /*   set bit 0 value */
+	{ 0x1ff3, 0x1542 }, /* clear bit 1 value */
+	{ 0x1ff3, 0x1543 }, /*   set bit 1 value */
+	{ 0x1ff8, 0x1550 }, /* final mask/value in sequence */
 
 	/* additive banking */
 	NO_ADDITIVE
 };
-
 
 /* slapstic 137412-103: Marble Madness (confirmed) */
 static struct slapstic_data slapstic103 =
 {
 	/* basic banking */
-	3,								/* starting bank */
-	{ 0x0040,0x0050,0x0060,0x0070 },/* bank select values */
+	3, /* starting bank */
+	{ 0x0040, 0x0050, 0x0060, 0x0070 }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x002d },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x3d14 },				/* 2nd mask/value in sequence */
-	{ 0x3ffc,0x3d24 },				/* 3rd mask/value in sequence */
-	{ 0x3fcf,0x0040 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x002d }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x3d14 }, /* 2nd mask/value in sequence */
+	{ 0x3ffc, 0x3d24 }, /* 3rd mask/value in sequence */
+	{ 0x3fcf, 0x0040 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
-	{ 0x3ff0,0x34c0 },				/* 1st mask/value in sequence */
-	{ 0x3ff3,0x34c0 },				/* clear bit 0 value */
-	{ 0x3ff3,0x34c1 },				/*   set bit 0 value */
-	{ 0x3ff3,0x34c2 },				/* clear bit 1 value */
-	{ 0x3ff3,0x34c3 },				/*   set bit 1 value */
-	{ 0x3ff8,0x34d0 },				/* final mask/value in sequence */
+	{ 0x3ff0, 0x34c0 }, /* 1st mask/value in sequence */
+	{ 0x3ff3, 0x34c0 }, /* clear bit 0 value */
+	{ 0x3ff3, 0x34c1 }, /*   set bit 0 value */
+	{ 0x3ff3, 0x34c2 }, /* clear bit 1 value */
+	{ 0x3ff3, 0x34c3 }, /*   set bit 1 value */
+	{ 0x3ff8, 0x34d0 }, /* final mask/value in sequence */
 
 	/* additive banking */
 	NO_ADDITIVE
 };
-
 
 /* slapstic 137412-104: Gauntlet (confirmed) */
 static struct slapstic_data slapstic104 =
 {
 	/* basic banking */
-	3,								/* starting bank */
-	{ 0x0020,0x0028,0x0030,0x0038 },/* bank select values */
+	3, /* starting bank */
+	{ 0x0020, 0x0028, 0x0030, 0x0038 }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x0069 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x3735 },				/* 2nd mask/value in sequence */
-	{ 0x3ffc,0x3764 },				/* 3rd mask/value in sequence */
-	{ 0x3fe7,0x0020 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x0069 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x3735 }, /* 2nd mask/value in sequence */
+	{ 0x3ffc, 0x3764 }, /* 3rd mask/value in sequence */
+	{ 0x3fe7, 0x0020 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
-	{ 0x3ff0,0x3d90 },				/* 1st mask/value in sequence */
-	{ 0x3ff3,0x3d90 },				/* clear bit 0 value */
-	{ 0x3ff3,0x3d91 },				/*   set bit 0 value */
-	{ 0x3ff3,0x3d92 },				/* clear bit 1 value */
-	{ 0x3ff3,0x3d93 },				/*   set bit 1 value */
-	{ 0x3ff8,0x3da0 },				/* final mask/value in sequence */
+	{ 0x3ff0, 0x3d90 }, /* 1st mask/value in sequence */
+	{ 0x3ff3, 0x3d90 }, /* clear bit 0 value */
+	{ 0x3ff3, 0x3d91 }, /*   set bit 0 value */
+	{ 0x3ff3, 0x3d92 }, /* clear bit 1 value */
+	{ 0x3ff3, 0x3d93 }, /*   set bit 1 value */
+	{ 0x3ff8, 0x3da0 }, /* final mask/value in sequence */
 
 	/* additive banking */
 	NO_ADDITIVE
 };
-
 
 /* slapstic 137412-105: Indiana Jones/Paperboy (confirmed) */
 static struct slapstic_data slapstic105 =
 {
 	/* basic banking */
-	3,								/* starting bank */
-	{ 0x0010,0x0014,0x0018,0x001c },/* bank select values */
+	3, /* starting bank */
+	{ 0x0010, 0x0014, 0x0018, 0x001c }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x003d },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x0092 },				/* 2nd mask/value in sequence */
-	{ 0x3ffc,0x00a4 },				/* 3rd mask/value in sequence */
-	{ 0x3ff3,0x0010 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x003d }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x0092 }, /* 2nd mask/value in sequence */
+	{ 0x3ffc, 0x00a4 }, /* 3rd mask/value in sequence */
+	{ 0x3ff3, 0x0010 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
-	{ 0x3ff0,0x35b0 },				/* 1st mask/value in sequence */
-	{ 0x3ff3,0x35b0 },				/* clear bit 0 value */
-	{ 0x3ff3,0x35b1 },				/*   set bit 0 value */
-	{ 0x3ff3,0x35b2 },				/* clear bit 1 value */
-	{ 0x3ff3,0x35b3 },				/*   set bit 1 value */
-	{ 0x3ff8,0x35c0 },				/* final mask/value in sequence */
+	{ 0x3ff0, 0x35b0 }, /* 1st mask/value in sequence */
+	{ 0x3ff3, 0x35b0 }, /* clear bit 0 value */
+	{ 0x3ff3, 0x35b1 }, /*   set bit 0 value */
+	{ 0x3ff3, 0x35b2 }, /* clear bit 1 value */
+	{ 0x3ff3, 0x35b3 }, /*   set bit 1 value */
+	{ 0x3ff8, 0x35c0 }, /* final mask/value in sequence */
 
 	/* additive banking */
 	NO_ADDITIVE
 };
-
 
 /* slapstic 137412-106: Gauntlet II (confirmed) */
 static struct slapstic_data slapstic106 =
 {
 	/* basic banking */
-	3,								/* starting bank */
-	{ 0x0008,0x000a,0x000c,0x000e },/* bank select values */
+	3, /* starting bank */
+	{ 0x0008, 0x000a, 0x000c, 0x000e }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x002b },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x0052 },				/* 2nd mask/value in sequence */
-	{ 0x3ffc,0x0064 },				/* 3rd mask/value in sequence */
-	{ 0x3ff9,0x0008 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x002b }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x0052 }, /* 2nd mask/value in sequence */
+	{ 0x3ffc, 0x0064 }, /* 3rd mask/value in sequence */
+	{ 0x3ff9, 0x0008 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
-	{ 0x3ff0,0x3da0 },				/* 1st mask/value in sequence */
-	{ 0x3ff3,0x3da0 },				/* clear bit 0 value */
-	{ 0x3ff3,0x3da1 },				/*   set bit 0 value */
-	{ 0x3ff3,0x3da2 },				/* clear bit 1 value */
-	{ 0x3ff3,0x3da3 },				/*   set bit 1 value */
-	{ 0x3ff8,0x3db0 },				/* final mask/value in sequence */
+	{ 0x3ff0, 0x3da0 }, /* 1st mask/value in sequence */
+	{ 0x3ff3, 0x3da0 }, /* clear bit 0 value */
+	{ 0x3ff3, 0x3da1 }, /*   set bit 0 value */
+	{ 0x3ff3, 0x3da2 }, /* clear bit 1 value */
+	{ 0x3ff3, 0x3da3 }, /*   set bit 1 value */
+	{ 0x3ff8, 0x3db0 }, /* final mask/value in sequence */
 
 	/* additive banking */
 	NO_ADDITIVE
 };
-
 
 /* slapstic 137412-107: Peter Packrat/Xybots/2p Gauntlet/720 (confirmed) */
 static struct slapstic_data slapstic107 =
 {
 	/* basic banking */
-	3,								/* starting bank */
-	{ 0x0018,0x001a,0x001c,0x001e },/* bank select values */
+	3, /* starting bank */
+	{ 0x0018, 0x001a, 0x001c, 0x001e }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x006b },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x3d52 },				/* 2nd mask/value in sequence */
-	{ 0x3ffc,0x3d64 },				/* 3rd mask/value in sequence */
-	{ 0x3ff9,0x0018 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x006b }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x3d52 }, /* 2nd mask/value in sequence */
+	{ 0x3ffc, 0x3d64 }, /* 3rd mask/value in sequence */
+	{ 0x3ff9, 0x0018 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
-	{ 0x3ff0,0x00a0 },				/* 1st mask/value in sequence */
-	{ 0x3ff3,0x00a0 },				/* clear bit 0 value */
-	{ 0x3ff3,0x00a1 },				/*   set bit 0 value */
-	{ 0x3ff3,0x00a2 },				/* clear bit 1 value */
-	{ 0x3ff3,0x00a3 },				/*   set bit 1 value */
-	{ 0x3ff8,0x00b0 },				/* final mask/value in sequence */
+	{ 0x3ff0, 0x00a0 }, /* 1st mask/value in sequence */
+	{ 0x3ff3, 0x00a0 }, /* clear bit 0 value */
+	{ 0x3ff3, 0x00a1 }, /*   set bit 0 value */
+	{ 0x3ff3, 0x00a2 }, /* clear bit 1 value */
+	{ 0x3ff3, 0x00a3 }, /*   set bit 1 value */
+	{ 0x3ff8, 0x00b0 }, /* final mask/value in sequence */
 
 	/* additive banking */
 	NO_ADDITIVE
 };
-
 
 /* slapstic 137412-108: Road Runner/Super Sprint (confirmed) */
 static struct slapstic_data slapstic108 =
 {
 	/* basic banking */
-	3,								/* starting bank */
-	{ 0x0028,0x002a,0x002c,0x002e },/* bank select values */
+	3, /* starting bank */
+	{ 0x0028, 0x002a, 0x002c, 0x002e }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x001f },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x3772 },				/* 2nd mask/value in sequence */
-	{ 0x3ffc,0x3764 },				/* 3rd mask/value in sequence */
-	{ 0x3ff9,0x0028 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x001f }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x3772 }, /* 2nd mask/value in sequence */
+	{ 0x3ffc, 0x3764 }, /* 3rd mask/value in sequence */
+	{ 0x3ff9, 0x0028 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
-	{ 0x3ff0,0x0060 },				/* 1st mask/value in sequence */
-	{ 0x3ff3,0x0060 },				/* clear bit 0 value */
-	{ 0x3ff3,0x0061 },				/*   set bit 0 value */
-	{ 0x3ff3,0x0062 },				/* clear bit 1 value */
-	{ 0x3ff3,0x0063 },				/*   set bit 1 value */
-	{ 0x3ff8,0x0070 },				/* final mask/value in sequence */
+	{ 0x3ff0, 0x0060 }, /* 1st mask/value in sequence */
+	{ 0x3ff3, 0x0060 }, /* clear bit 0 value */
+	{ 0x3ff3, 0x0061 }, /*   set bit 0 value */
+	{ 0x3ff3, 0x0062 }, /* clear bit 1 value */
+	{ 0x3ff3, 0x0063 }, /*   set bit 1 value */
+	{ 0x3ff8, 0x0070 }, /* final mask/value in sequence */
 
 	/* additive banking */
 	NO_ADDITIVE
 };
-
 
 /* slapstic 137412-109: Championship Sprint/Road Blasters (confirmed) */
 static struct slapstic_data slapstic109 =
 {
 	/* basic banking */
-	3,								/* starting bank */
-	{ 0x0008,0x000a,0x000c,0x000e },/* bank select values */
+	3, /* starting bank */
+	{ 0x0008, 0x000a, 0x000c, 0x000e }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x002b },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x0052 },				/* 2nd mask/value in sequence */
-	{ 0x3ffc,0x0064 },				/* 3rd mask/value in sequence */
-	{ 0x3ff9,0x0008 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x002b }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x0052 }, /* 2nd mask/value in sequence */
+	{ 0x3ffc, 0x0064 }, /* 3rd mask/value in sequence */
+	{ 0x3ff9, 0x0008 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
-	{ 0x3ff0,0x3da0 },				/* 1st mask/value in sequence */
-	{ 0x3ff3,0x3da0 },				/* clear bit 0 value */
-	{ 0x3ff3,0x3da1 },				/*   set bit 0 value */
-	{ 0x3ff3,0x3da2 },				/* clear bit 1 value */
-	{ 0x3ff3,0x3da3 },				/*   set bit 1 value */
-	{ 0x3ff8,0x3db0 },				/* final mask/value in sequence */
+	{ 0x3ff0, 0x3da0 }, /* 1st mask/value in sequence */
+	{ 0x3ff3, 0x3da0 }, /* clear bit 0 value */
+	{ 0x3ff3, 0x3da1 }, /*   set bit 0 value */
+	{ 0x3ff3, 0x3da2 }, /* clear bit 1 value */
+	{ 0x3ff3, 0x3da3 }, /*   set bit 1 value */
+	{ 0x3ff8, 0x3db0 }, /* final mask/value in sequence */
 
 	/* additive banking */
 	NO_ADDITIVE
 };
-
 
 /* slapstic 137412-110: Road Blasters/APB (confirmed) */
 static struct slapstic_data slapstic110 =
 {
 	/* basic banking */
-	3,								/* starting bank */
-	{ 0x0040,0x0050,0x0060,0x0070 },/* bank select values */
+	3, /* starting bank */
+	{ 0x0040, 0x0050, 0x0060, 0x0070 }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x002d },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x3d14 },				/* 2nd mask/value in sequence */
-	{ 0x3ffc,0x3d24 },				/* 3rd mask/value in sequence */
-	{ 0x3fcf,0x0040 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x002d }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x3d14 }, /* 2nd mask/value in sequence */
+	{ 0x3ffc, 0x3d24 }, /* 3rd mask/value in sequence */
+	{ 0x3fcf, 0x0040 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
-	{ 0x3ff0,0x34c0 },				/* 1st mask/value in sequence */
-	{ 0x3ff3,0x34c0 },				/* clear bit 0 value */
-	{ 0x3ff3,0x34c1 },				/*   set bit 0 value */
-	{ 0x3ff3,0x34c2 },				/* clear bit 1 value */
-	{ 0x3ff3,0x34c3 },				/*   set bit 1 value */
-	{ 0x3ff8,0x34d0 },				/* final mask/value in sequence */
+	{ 0x3ff0, 0x34c0 }, /* 1st mask/value in sequence */
+	{ 0x3ff3, 0x34c0 }, /* clear bit 0 value */
+	{ 0x3ff3, 0x34c1 }, /*   set bit 0 value */
+	{ 0x3ff3, 0x34c2 }, /* clear bit 1 value */
+	{ 0x3ff3, 0x34c3 }, /*   set bit 1 value */
+	{ 0x3ff8, 0x34d0 }, /* final mask/value in sequence */
 
 	/* additive banking */
 	NO_ADDITIVE
 };
 
-
-
 /* slapstic 137412-111: Pit Fighter (confirmed) */
 static struct slapstic_data slapstic111 =
 {
 	/* basic banking */
-	0,								/* starting bank */
-	{ 0x0042,0x0052,0x0062,0x0072 },/* bank select values */
+	0, /* starting bank */
+	{ 0x0042, 0x0052, 0x0062, 0x0072 }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x000a },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x28a4 },				/* 2nd mask/value in sequence */
-	{ 0x0784,0x0080 },				/* 3rd mask/value in sequence */
-	{ 0x3fcf,0x0042 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x000a }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x28a4 }, /* 2nd mask/value in sequence */
+	{ 0x0784, 0x0080 }, /* 3rd mask/value in sequence */
+	{ 0x3fcf, 0x0042 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
 	NO_BITWISE,
 
 	/* additive banking */
-	{ 0x3fff,0x00a1 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x00a2 },				/* 2nd mask/value in sequence */
-	{ 0x3c4f,0x284d },				/* +1 mask/value */
-	{ 0x3a5f,0x285d },				/* +2 mask/value */
-	{ 0x3ff8,0x2800 }				/* final mask/value in sequence */
+	{ 0x3fff, 0x00a1 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x00a2 }, /* 2nd mask/value in sequence */
+	{ 0x3c4f, 0x284d }, /* +1 mask/value */
+	{ 0x3a5f, 0x285d }, /* +2 mask/value */
+	{ 0x3ff8, 0x2800 } /* final mask/value in sequence */
 };
-
 
 /* slapstic 137412-112: Pit Fighter (Japan) (confirmed) */
 static struct slapstic_data slapstic112 =
 {
 	/* basic banking */
-	0,								/* starting bank */
-	{ 0x002c,0x003c,0x006c,0x007c },/* bank select values */
+	0, /* starting bank */
+	{ 0x002c, 0x003c, 0x006c, 0x007c }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x0014 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x29a0 },				/* 2nd mask/value in sequence */
-	{ 0x0073,0x0010 },				/* 3rd mask/value in sequence */
-	{ 0x3faf,0x002c },				/* 4th mask/value in sequence */
-	2,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x0014 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x29a0 }, /* 2nd mask/value in sequence */
+	{ 0x0073, 0x0010 }, /* 3rd mask/value in sequence */
+	{ 0x3faf, 0x002c }, /* 4th mask/value in sequence */
+	2, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
 	NO_BITWISE,
 
 	/* additive banking */
-	{ 0x3fff,0x2dce },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x2dcf },				/* 2nd mask/value in sequence */
-	{ 0x3def,0x15e2 },				/* +1 mask/value */
-	{ 0x3fbf,0x15a2 },				/* +2 mask/value */
-	{ 0x3ffc,0x1450 }				/* final mask/value in sequence */
+	{ 0x3fff, 0x2dce }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x2dcf }, /* 2nd mask/value in sequence */
+	{ 0x3def, 0x15e2 }, /* +1 mask/value */
+	{ 0x3fbf, 0x15a2 }, /* +2 mask/value */
+	{ 0x3ffc, 0x1450 } /* final mask/value in sequence */
 };
-
 
 /* slapstic 137412-113: Unknown (Europe) (confirmed) */
 static struct slapstic_data slapstic113 =
 {
 	/* basic banking */
-	0,								/* starting bank */
-	{ 0x0008,0x0018,0x0028,0x0038 },/* bank select values */
+	0, /* starting bank */
+	{ 0x0008, 0x0018, 0x0028, 0x0038 }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x0059 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x11a5 },				/* 2nd mask/value in sequence */
-	{ 0x0860,0x0800 },				/* 3rd mask/value in sequence */
-	{ 0x3fcf,0x0008 },				/* 4th mask/value in sequence */
-	3,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x0059 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x11a5 }, /* 2nd mask/value in sequence */
+	{ 0x0860, 0x0800 }, /* 3rd mask/value in sequence */
+	{ 0x3fcf, 0x0008 }, /* 4th mask/value in sequence */
+	3, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
 	NO_BITWISE,
 
 	/* additive banking */
-	{ 0x3fff,0x049b },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x049c },				/* 2nd mask/value in sequence */
-	{ 0x3fcf,0x3ec7 },				/* +1 mask/value */
-	{ 0x3edf,0x3ed7 },				/* +2 mask/value */
-	{ 0x3fff,0x3fb2 }				/* final mask/value in sequence */
+	{ 0x3fff, 0x049b }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x049c }, /* 2nd mask/value in sequence */
+	{ 0x3fcf, 0x3ec7 }, /* +1 mask/value */
+	{ 0x3edf, 0x3ed7 }, /* +2 mask/value */
+	{ 0x3fff, 0x3fb2 } /* final mask/value in sequence */
 };
-
 
 /* slapstic 137412-114: Unknown (Europe) (unconfirmed) */
 static struct slapstic_data slapstic114 =
 {
 	/* basic banking */
-	0,								/* starting bank */
-	{ 0x0040,0x0048,0x0050,0x0058 },/* bank select values */
+	0, /* starting bank */
+	{ 0x0040, 0x0048, 0x0050, 0x0058 }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x0016 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x24de },				/* 2nd mask/value in sequence */
-	{ 0x3871,0x0000 },				/* 3rd mask/value in sequence */
-	{ 0x3fe7,0x0040 },				/* 4th mask/value in sequence */
-	1,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x0016 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x24de }, /* 2nd mask/value in sequence */
+	{ 0x3871, 0x0000 }, /* 3rd mask/value in sequence */
+	{ 0x3fe7, 0x0040 }, /* 4th mask/value in sequence */
+	1, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
 	NO_BITWISE,
 
 	/* additive banking */
-	{ 0x3fff,0x0ab7 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x0ab8 },				/* 2nd mask/value in sequence */
-	{ 0x3f63,0x0d40 },				/* +1 mask/value */
-	{ 0x3fd9,0x0dc8 },				/* +2 mask/value */
-	{ 0x3fff,0x0ab0 }				/* final mask/value in sequence */
+	{ 0x3fff, 0x0ab7 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x0ab8 }, /* 2nd mask/value in sequence */
+	{ 0x3f63, 0x0d40 }, /* +1 mask/value */
+	{ 0x3fd9, 0x0dc8 }, /* +2 mask/value */
+	{ 0x3fff, 0x0ab0 } /* final mask/value in sequence */
 };
-
 
 /* slapstic 137412-115: Race Drivin' DSK board (confirmed) */
 static struct slapstic_data slapstic115 =
 {
 	/* basic banking */
-	0,								/* starting bank */
-	{ 0x0020,0x0022,0x0024,0x0026 },/* bank select values */
+	0, /* starting bank */
+	{ 0x0020, 0x0022, 0x0024, 0x0026 }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x0054 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x3e01 },				/* 2nd mask/value in sequence */
-	{ 0x3879,0x0029 },				/* 3rd mask/value in sequence */
-	{ 0x3ff9,0x0020 },				/* 4th mask/value in sequence */
-	1,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x0054 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x3e01 }, /* 2nd mask/value in sequence */
+	{ 0x3879, 0x0029 }, /* 3rd mask/value in sequence */
+	{ 0x3ff9, 0x0020 }, /* 4th mask/value in sequence */
+	1, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
 	NO_BITWISE,
 
 	/* additive banking */
-	{ 0x3fff,0x2591 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x2592 },				/* 2nd mask/value in sequence */
-	{ 0x3fe6,0x3402 },				/* +1 mask/value */
-	{ 0x3fb4,0x3410 },				/* +2 mask/value */
-	{ 0x3fff,0x34a2 }				/* final mask/value in sequence */
+	{ 0x3fff, 0x2591 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x2592 }, /* 2nd mask/value in sequence */
+	{ 0x3fe6, 0x3402 }, /* +1 mask/value */
+	{ 0x3fb4, 0x3410 }, /* +2 mask/value */
+	{ 0x3fff, 0x34a2 } /* final mask/value in sequence */
 };
-
 
 /* slapstic 137412-116: Hydra (confirmed) */
 static struct slapstic_data slapstic116 =
 {
 	/* basic banking */
-	0,								/* starting bank */
-	{ 0x0044,0x004c,0x0054,0x005c },/* bank select values */
+	0, /* starting bank */
+	{ 0x0044, 0x004c, 0x0054, 0x005c }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x0069 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x2bab },				/* 2nd mask/value in sequence */
-	{ 0x387c,0x0808 },				/* 3rd mask/value in sequence */
-	{ 0x3fe7,0x0044 },				/* 4th mask/value in sequence */
-	0,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x0069 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x2bab }, /* 2nd mask/value in sequence */
+	{ 0x387c, 0x0808 }, /* 3rd mask/value in sequence */
+	{ 0x3fe7, 0x0044 }, /* 4th mask/value in sequence */
+	0, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
 	NO_BITWISE,
 
 	/* additive banking */
-	{ 0x3fff,0x3f7c },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x3f7d },				/* 2nd mask/value in sequence */
-	{ 0x3db2,0x3c12 },				/* +1 mask/value */
-	{ 0x3fe3,0x3e43 },				/* +2 mask/value */
-	{ 0x3fff,0x2ba8 }				/* final mask/value in sequence */
+	{ 0x3fff, 0x3f7c }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x3f7d }, /* 2nd mask/value in sequence */
+	{ 0x3db2, 0x3c12 }, /* +1 mask/value */
+	{ 0x3fe3, 0x3e43 }, /* +2 mask/value */
+	{ 0x3fff, 0x2ba8 } /* final mask/value in sequence */
 };
-
 
 /* slapstic 137412-117: Race Drivin' main board (confirmed) */
 static struct slapstic_data slapstic117 =
 {
 	/* basic banking */
-	0,								/* starting bank */
-	{ 0x0008,0x001a,0x002c,0x003e },/* bank select values */
+	0, /* starting bank */
+	{ 0x0008, 0x001a, 0x002c, 0x003e }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x007d },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x3580 },				/* 2nd mask/value in sequence */
-	{ 0x0079,0x0020 },				/* 3rd mask/value in sequence */
-	{ 0x3fc9,0x0008 },				/* 4th mask/value in sequence */
-	1,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x007d }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x3580 }, /* 2nd mask/value in sequence */
+	{ 0x0079, 0x0020 }, /* 3rd mask/value in sequence */
+	{ 0x3fc9, 0x0008 }, /* 4th mask/value in sequence */
+	1, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
 	NO_BITWISE,
 
 	/* additive banking */
-	{ 0x3fff,0x0676 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x0677 },				/* 2nd mask/value in sequence */
-	{ 0x3e62,0x1a42 },				/* +1 mask/value */
-	{ 0x3e35,0x1a11 },				/* +2 mask/value */
-	{ 0x3fff,0x1a42 }				/* final mask/value in sequence */
+	{ 0x3fff, 0x0676 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x0677 }, /* 2nd mask/value in sequence */
+	{ 0x3e62, 0x1a42 }, /* +1 mask/value */
+	{ 0x3e35, 0x1a11 }, /* +2 mask/value */
+	{ 0x3fff, 0x1a42 } /* final mask/value in sequence */
 };
-
 
 /* slapstic 137412-118: Rampart/Vindicators II (confirmed) */
 static struct slapstic_data slapstic118 =
 {
 	/* basic banking */
-	0,								/* starting bank */
-	{ 0x0014,0x0034,0x0054,0x0074 },/* bank select values */
+	0, /* starting bank */
+	{ 0x0014, 0x0034, 0x0054, 0x0074 }, /* bank select values */
 
 	/* alternate banking */
-	{ 0x007f,0x0002 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x1950 },				/* 2nd mask/value in sequence */
-	{ 0x0067,0x0020 },				/* 3rd mask/value in sequence */
-	{ 0x3f9f,0x0014 },				/* 4th mask/value in sequence */
-	3,								/* shift to get bank from 3rd */
+	{ 0x007f, 0x0002 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x1950 }, /* 2nd mask/value in sequence */
+	{ 0x0067, 0x0020 }, /* 3rd mask/value in sequence */
+	{ 0x3f9f, 0x0014 }, /* 4th mask/value in sequence */
+	3, /* shift to get bank from 3rd */
 
 	/* bitwise banking */
 	NO_BITWISE,
 
 	/* additive banking */
-	{ 0x3fff,0x1958 },				/* 1st mask/value in sequence */
-	{ 0x3fff,0x1959 },				/* 2nd mask/value in sequence */
-	{ 0x3f73,0x3052 },				/* +1 mask/value */
-	{ 0x3f67,0x3042 },				/* +2 mask/value */
-	{ 0x3ff8,0x30e0 }				/* final mask/value in sequence */
+	{ 0x3fff, 0x1958 }, /* 1st mask/value in sequence */
+	{ 0x3fff, 0x1959 }, /* 2nd mask/value in sequence */
+	{ 0x3f73, 0x3052 }, /* +1 mask/value */
+	{ 0x3f67, 0x3042 }, /* +2 mask/value */
+	{ 0x3ff8, 0x30e0 } /* final mask/value in sequence */
 };
 
-
-
 /* master table */
-static struct slapstic_data *slapstic_table[] =
+static struct slapstic_data* slapstic_table[] =
 {
-	&slapstic101,	/* NOT confirmed! */
-	NULL,			/* never seen */
+	&slapstic101, /* NOT confirmed! */
+	NULL, /* never seen */
 	&slapstic103,
 	&slapstic104,
 	&slapstic105,
@@ -718,8 +689,6 @@ static struct slapstic_data *slapstic_table[] =
 	&slapstic118
 };
 
-
-
 static enum state_type state;
 static INT8 current_bank;
 static int access_68k;
@@ -731,15 +700,12 @@ static UINT8 bit_xor;
 
 static struct slapstic_data slapstic;
 
-
 #if LOG_SLAPSTIC
-	static void slapstic_log(offs_t offset);
-	static FILE *slapsticlog;
+static void slapstic_log(offs_t offset);
+static FILE* slapsticlog;
 #else
-	#define slapstic_log(o)
+#define slapstic_log(o)
 #endif
-
-
 
 void slapstic_init(int chip)
 {
@@ -757,9 +723,8 @@ void slapstic_init(int chip)
 
 	/* see if we're 68k or 6502/6809 based */
 	access_68k = (Machine->drv->cpu[0].cpu_type != CPU_M6809 &&
-				  Machine->drv->cpu[0].cpu_type != CPU_M6502);
+		Machine->drv->cpu[0].cpu_type != CPU_M6502);
 }
-
 
 void slapstic_reset(void)
 {
@@ -770,34 +735,26 @@ void slapstic_reset(void)
 	current_bank = slapstic.bankstart;
 }
 
-
-
 int slapstic_bank(void)
 {
 	return current_bank;
 }
 
-
-
 static int alt2_kludge(offs_t offset)
 {
 	/* 68k case is fairly complex: we need to look for special triplets */
-	if (access_68k)
-	{
+	if (access_68k) {
 		UINT32 pc = activecpu_get_previouspc();
 
 		/* first verify that the prefetched PC matches the first alternate */
-		if (MATCHES_MASK_VALUE((pc + 2) >> 1, slapstic.alt1))
-		{
+		if (MATCHES_MASK_VALUE((pc + 2) >> 1, slapstic.alt1)) {
 			/* now look for a move.w (An),(An) or cmpm.w (An)+,(An)+ */
 			UINT16 opcode = cpu_readop16(pc & 0xffffff);
-			if ((opcode & 0xf1f8) == 0x3090 || (opcode & 0xf1f8) == 0xb148)
-			{
+			if ((opcode & 0xf1f8) == 0x3090 || (opcode & 0xf1f8) == 0xb148) {
 				/* fetch the value of the register for the second operand, and see */
 				/* if it matches the third alternate */
 				UINT32 regval = activecpu_get_reg(M68K_A0 + ((opcode >> 9) & 7)) >> 1;
-				if (MATCHES_MASK_VALUE(regval, slapstic.alt3))
-				{
+				if (MATCHES_MASK_VALUE(regval, slapstic.alt3)) {
 					alt_bank = (regval >> slapstic.altshift) & 3;
 					return ALTERNATE3;
 				}
@@ -814,216 +771,170 @@ static int alt2_kludge(offs_t offset)
 	return ALTERNATE2;
 }
 
-
-
 /**
  * Call this *after* every access
  */
 int slapstic_tweak(offs_t offset)
 {
 	/* reset is universal */
-	if (offset == 0x0000)
-	{
+	if (offset == 0x0000) {
 		state = ENABLED;
 	}
-
 	/* otherwise, use the state machine */
-	else
-	{
-		switch (state)
-		{
-			/* DISABLED state: everything is ignored except a reset */
-			case DISABLED:
-				break;
+	else {
+		switch (state) {
+		/* DISABLED state: everything is ignored except a reset */
+		case DISABLED :
+			break;
 
-			/* ENABLED state: the chip has been activated and is ready for a bankswitch */
-			case ENABLED:
+		/* ENABLED state: the chip has been activated and is ready for a bankswitch */
+		case ENABLED :
 
-				/* check for request to enter bitwise state */
-				if (MATCHES_MASK_VALUE(offset, slapstic.bit1))
-				{
-					state = BITWISE1;
-				}
+			/* check for request to enter bitwise state */
+			if (MATCHES_MASK_VALUE(offset, slapstic.bit1)) {
+				state = BITWISE1;
+			}
+			/* check for request to enter additive state */
+			else if (MATCHES_MASK_VALUE(offset, slapstic.add1)) {
+				state = ADDITIVE1;
+			}
+			/* check for request to enter alternate state */
+			else if (MATCHES_MASK_VALUE(offset, slapstic.alt1)) {
+				state = ALTERNATE1;
+			}
+			/* special kludge for catching the second alternate address if */
+			/* the first one was missed (since it's usually an opcode fetch) */
+			else if (MATCHES_MASK_VALUE(offset, slapstic.alt2)) {
+				state = alt2_kludge(offset);
+			}
+			/* check for standard bankswitches */
+			else if (offset == slapstic.bank[0]) {
+				state = DISABLED;
+				current_bank = 0;
+			} else if (offset == slapstic.bank[1]) {
+				state = DISABLED;
+				current_bank = 1;
+			} else if (offset == slapstic.bank[2]) {
+				state = DISABLED;
+				current_bank = 2;
+			} else if (offset == slapstic.bank[3]) {
+				state = DISABLED;
+				current_bank = 3;
+			}
+			break;
 
-				/* check for request to enter additive state */
-				else if (MATCHES_MASK_VALUE(offset, slapstic.add1))
-				{
-					state = ADDITIVE1;
-				}
+		/* ALTERNATE1 state: look for alternate2 offset, or else fall back to ENABLED */
+		case ALTERNATE1 :
+			if (MATCHES_MASK_VALUE(offset, slapstic.alt2)) {
+				state = ALTERNATE2;
+			} else {
+				state = ENABLED;
+			}
+			break;
 
-				/* check for request to enter alternate state */
-				else if (MATCHES_MASK_VALUE(offset, slapstic.alt1))
-				{
-					state = ALTERNATE1;
-				}
+		/* ALTERNATE2 state: look for altbank offset, or else fall back to ENABLED */
+		case ALTERNATE2 :
+			if (MATCHES_MASK_VALUE(offset, slapstic.alt3)) {
+				state = ALTERNATE3;
+				alt_bank = (offset >> slapstic.altshift) & 3;
+			} else {
+				state = ENABLED;
+			}
+			break;
 
-				/* special kludge for catching the second alternate address if */
-				/* the first one was missed (since it's usually an opcode fetch) */
-				else if (MATCHES_MASK_VALUE(offset, slapstic.alt2))
-				{
-					state = alt2_kludge(offset);
-				}
+		/* ALTERNATE3 state: wait for the final value to finish the transaction */
+		case ALTERNATE3 :
+			if (MATCHES_MASK_VALUE(offset, slapstic.alt4)) {
+				state = DISABLED;
+				current_bank = alt_bank;
+			}
+			break;
 
-				/* check for standard bankswitches */
-				else if (offset == slapstic.bank[0])
-				{
-					state = DISABLED;
-					current_bank = 0;
-				}
-				else if (offset == slapstic.bank[1])
-				{
-					state = DISABLED;
-					current_bank = 1;
-				}
-				else if (offset == slapstic.bank[2])
-				{
-					state = DISABLED;
-					current_bank = 2;
-				}
-				else if (offset == slapstic.bank[3])
-				{
-					state = DISABLED;
-					current_bank = 3;
-				}
-				break;
+		/* BITWISE1 state: waiting for a bank to enter the BITWISE state */
+		case BITWISE1 :
+			if (offset == slapstic.bank[0] || offset == slapstic.bank[1] ||
+				offset == slapstic.bank[2] || offset == slapstic.bank[3]) {
+				state = BITWISE2;
+				bit_bank = current_bank;
+				bit_xor = 0;
+			}
+			break;
 
-			/* ALTERNATE1 state: look for alternate2 offset, or else fall back to ENABLED */
-			case ALTERNATE1:
-				if (MATCHES_MASK_VALUE(offset, slapstic.alt2))
-				{
-					state = ALTERNATE2;
-				}
-				else
-				{
-					state = ENABLED;
-				}
-				break;
+		/* BITWISE2 state: watch for twiddling and the escape mechanism */
+		case BITWISE2 :
 
-			/* ALTERNATE2 state: look for altbank offset, or else fall back to ENABLED */
-			case ALTERNATE2:
-				if (MATCHES_MASK_VALUE(offset, slapstic.alt3))
-				{
-					state = ALTERNATE3;
-					alt_bank = (offset >> slapstic.altshift) & 3;
-				}
-				else
-				{
-					state = ENABLED;
-				}
-				break;
+			/* check for clear bit 0 case */
+			if (MATCHES_MASK_VALUE(offset ^ bit_xor, slapstic.bit2c0)) {
+				bit_bank &= ~1;
+				bit_xor ^= 3;
+			}
+			/* check for set bit 0 case */
+			else if (MATCHES_MASK_VALUE(offset ^ bit_xor, slapstic.bit2s0)) {
+				bit_bank |= 1;
+				bit_xor ^= 3;
+			}
+			/* check for clear bit 1 case */
+			else if (MATCHES_MASK_VALUE(offset ^ bit_xor, slapstic.bit2c1)) {
+				bit_bank &= ~2;
+				bit_xor ^= 3;
+			}
+			/* check for set bit 1 case */
+			else if (MATCHES_MASK_VALUE(offset ^ bit_xor, slapstic.bit2s1)) {
+				bit_bank |= 2;
+				bit_xor ^= 3;
+			}
+			/* check for escape case */
+			else if (MATCHES_MASK_VALUE(offset, slapstic.bit3)) {
+				state = BITWISE3;
+			}
+			break;
 
-			/* ALTERNATE3 state: wait for the final value to finish the transaction */
-			case ALTERNATE3:
-				if (MATCHES_MASK_VALUE(offset, slapstic.alt4))
-				{
-					state = DISABLED;
-					current_bank = alt_bank;
-				}
-				break;
+		/* BITWISE3 state: waiting for a bank to seal the deal */
+		case BITWISE3 :
+			if (offset == slapstic.bank[0] || offset == slapstic.bank[1] ||
+				offset == slapstic.bank[2] || offset == slapstic.bank[3]) {
+				state = DISABLED;
+				current_bank = bit_bank;
+			}
+			break;
 
-			/* BITWISE1 state: waiting for a bank to enter the BITWISE state */
-			case BITWISE1:
-				if (offset == slapstic.bank[0] || offset == slapstic.bank[1] ||
-					offset == slapstic.bank[2] || offset == slapstic.bank[3])
-				{
-					state = BITWISE2;
-					bit_bank = current_bank;
-					bit_xor = 0;
-				}
-				break;
+		/* ADDITIVE1 state: look for add2 offset, or else fall back to ENABLED */
+		case ADDITIVE1 :
+			if (MATCHES_MASK_VALUE(offset, slapstic.add2)) {
+				state = ADDITIVE2;
+				add_bank = current_bank;
+			} else {
+				state = ENABLED;
+			}
+			break;
 
-			/* BITWISE2 state: watch for twiddling and the escape mechanism */
-			case BITWISE2:
+		/* ADDITIVE2 state: watch for twiddling and the escape mechanism */
+		case ADDITIVE2 :
 
-				/* check for clear bit 0 case */
-				if (MATCHES_MASK_VALUE(offset ^ bit_xor, slapstic.bit2c0))
-				{
-					bit_bank &= ~1;
-					bit_xor ^= 3;
-				}
+			/* check for add 1 case -- can intermix */
+			if (MATCHES_MASK_VALUE(offset, slapstic.addplus1)) {
+				add_bank = (add_bank + 1) & 3;
+			}
 
-				/* check for set bit 0 case */
-				else if (MATCHES_MASK_VALUE(offset ^ bit_xor, slapstic.bit2s0))
-				{
-					bit_bank |= 1;
-					bit_xor ^= 3;
-				}
+			/* check for add 2 case -- can intermix */
+			if (MATCHES_MASK_VALUE(offset, slapstic.addplus2)) {
+				add_bank = (add_bank + 2) & 3;
+			}
 
-				/* check for clear bit 1 case */
-				else if (MATCHES_MASK_VALUE(offset ^ bit_xor, slapstic.bit2c1))
-				{
-					bit_bank &= ~2;
-					bit_xor ^= 3;
-				}
+			/* check for escape case -- can intermix with the above */
+			if (MATCHES_MASK_VALUE(offset, slapstic.add3)) {
+				state = ADDITIVE3;
+			}
+			break;
 
-				/* check for set bit 1 case */
-				else if (MATCHES_MASK_VALUE(offset ^ bit_xor, slapstic.bit2s1))
-				{
-					bit_bank |= 2;
-					bit_xor ^= 3;
-				}
-
-				/* check for escape case */
-				else if (MATCHES_MASK_VALUE(offset, slapstic.bit3))
-				{
-					state = BITWISE3;
-				}
-				break;
-
-			/* BITWISE3 state: waiting for a bank to seal the deal */
-			case BITWISE3:
-				if (offset == slapstic.bank[0] || offset == slapstic.bank[1] ||
-					offset == slapstic.bank[2] || offset == slapstic.bank[3])
-				{
-					state = DISABLED;
-					current_bank = bit_bank;
-				}
-				break;
-
-			/* ADDITIVE1 state: look for add2 offset, or else fall back to ENABLED */
-			case ADDITIVE1:
-				if (MATCHES_MASK_VALUE(offset, slapstic.add2))
-				{
-					state = ADDITIVE2;
-					add_bank = current_bank;
-				}
-				else
-				{
-					state = ENABLED;
-				}
-				break;
-
-			/* ADDITIVE2 state: watch for twiddling and the escape mechanism */
-			case ADDITIVE2:
-
-				/* check for add 1 case -- can intermix */
-				if (MATCHES_MASK_VALUE(offset, slapstic.addplus1))
-				{
-					add_bank = (add_bank + 1) & 3;
-				}
-
-				/* check for add 2 case -- can intermix */
-				if (MATCHES_MASK_VALUE(offset, slapstic.addplus2))
-				{
-					add_bank = (add_bank + 2) & 3;
-				}
-
-				/* check for escape case -- can intermix with the above */
-				if (MATCHES_MASK_VALUE(offset, slapstic.add3))
-				{
-					state = ADDITIVE3;
-				}
-				break;
-
-			/* ADDITIVE3 state: waiting for a bank to seal the deal */
-			case ADDITIVE3:
-				if (offset == slapstic.bank[0] || offset == slapstic.bank[1] ||
-					offset == slapstic.bank[2] || offset == slapstic.bank[3])
-				{
-					state = DISABLED;
-					current_bank = add_bank;
-				}
-				break;
+		/* ADDITIVE3 state: waiting for a bank to seal the deal */
+		case ADDITIVE3 :
+			if (offset == slapstic.bank[0] || offset == slapstic.bank[1] ||
+				offset == slapstic.bank[2] || offset == slapstic.bank[3]) {
+				state = DISABLED;
+				current_bank = add_bank;
+			}
+			break;
 		}
 	}
 
@@ -1034,8 +945,6 @@ int slapstic_tweak(offs_t offset)
 	return current_bank;
 }
 
-
-
 #if LOG_SLAPSTIC
 static void slapstic_log(offs_t offset)
 {
@@ -1043,8 +952,7 @@ static void slapstic_log(offs_t offset)
 
 	if (!slapsticlog)
 		slapsticlog = fopen("slapstic.log", "w");
-	if (slapsticlog)
-	{
+	if (slapsticlog) {
 		double time = timer_get_time();
 
 		if (time - last_time > 1.0)
@@ -1052,43 +960,43 @@ static void slapstic_log(offs_t offset)
 		last_time = time;
 
 		fprintf(slapsticlog, "%06X: %04X B=%d ", activecpu_get_previouspc(), offset, current_bank);
-		switch (state)
-		{
-			case DISABLED:
-				fprintf(slapsticlog, "DISABLED\n");
-				break;
-			case ENABLED:
-				fprintf(slapsticlog, "ENABLED\n");
-				break;
-			case ALTERNATE1:
-				fprintf(slapsticlog, "ALTERNATE1\n");
-				break;
-			case ALTERNATE2:
-				fprintf(slapsticlog, "ALTERNATE2\n");
-				break;
-			case ALTERNATE3:
-				fprintf(slapsticlog, "ALTERNATE3\n");
-				break;
-			case BITWISE1:
-				fprintf(slapsticlog, "BITWISE1\n");
-				break;
-			case BITWISE2:
-				fprintf(slapsticlog, "BITWISE2\n");
-				break;
-			case BITWISE3:
-				fprintf(slapsticlog, "BITWISE3\n");
-				break;
-			case ADDITIVE1:
-				fprintf(slapsticlog, "ADDITIVE1\n");
-				break;
-			case ADDITIVE2:
-				fprintf(slapsticlog, "ADDITIVE2\n");
-				break;
-			case ADDITIVE3:
-				fprintf(slapsticlog, "ADDITIVE3\n");
-				break;
+		switch (state) {
+		case DISABLED :
+			fprintf(slapsticlog, "DISABLED\n");
+			break;
+		case ENABLED :
+			fprintf(slapsticlog, "ENABLED\n");
+			break;
+		case ALTERNATE1 :
+			fprintf(slapsticlog, "ALTERNATE1\n");
+			break;
+		case ALTERNATE2 :
+			fprintf(slapsticlog, "ALTERNATE2\n");
+			break;
+		case ALTERNATE3 :
+			fprintf(slapsticlog, "ALTERNATE3\n");
+			break;
+		case BITWISE1 :
+			fprintf(slapsticlog, "BITWISE1\n");
+			break;
+		case BITWISE2 :
+			fprintf(slapsticlog, "BITWISE2\n");
+			break;
+		case BITWISE3 :
+			fprintf(slapsticlog, "BITWISE3\n");
+			break;
+		case ADDITIVE1 :
+			fprintf(slapsticlog, "ADDITIVE1\n");
+			break;
+		case ADDITIVE2 :
+			fprintf(slapsticlog, "ADDITIVE2\n");
+			break;
+		case ADDITIVE3 :
+			fprintf(slapsticlog, "ADDITIVE3\n");
+			break;
 		}
 		fflush(slapsticlog);
 	}
 }
 #endif
+

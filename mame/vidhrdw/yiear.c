@@ -8,7 +8,7 @@
 
 int yiear_nmi_enable;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 /**
  * Convert the color PROMs into a more useable format.
@@ -25,14 +25,12 @@ static tilemap *bg_tilemap;
  *       -- 470 ohm resistor  -- RED
  * bit 0 -- 1  kohm resistor  -- RED
  */
-PALETTE_INIT( yiear )
+PALETTE_INIT(yiear)
 {
 	int i;
 
-
-	for (i = 0;i < Machine->drv->total_colors;i++)
-	{
-		int bit0,bit1,bit2,r,g,b;
+	for (i = 0; i < Machine->drv->total_colors; i++) {
+		int bit0, bit1, bit2, r, g, b;
 
 		/* red component */
 		bit0 = (*color_prom >> 0) & 0x01;
@@ -52,26 +50,24 @@ PALETTE_INIT( yiear )
 		bit2 = (*color_prom >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 		color_prom++;
 	}
 }
 
-WRITE8_HANDLER( yiear_videoram_w )
+WRITE8_HANDLER(yiear_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset / 2);
 	}
 }
 
-WRITE8_HANDLER( yiear_control_w )
+WRITE8_HANDLER(yiear_control_w)
 {
 	/* bit 0 flips screen */
 
-	if (flip_screen != (data & 0x01))
-	{
+	if (flip_screen != (data & 0x01)) {
 		flip_screen_set(data & 0x01);
 		tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 	}
@@ -100,23 +96,22 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, 0, flags);
 }
 
-VIDEO_START( yiear )
+VIDEO_START(yiear)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
 	return 0;
 }
 
-static void yiear_draw_sprites( mame_bitmap *bitmap )
+static void yiear_draw_sprites(mame_bitmap* bitmap)
 {
 	int offs;
 
-	for (offs = spriteram_size - 2;offs >= 0;offs -= 2)
-	{
+	for (offs = spriteram_size - 2; offs >= 0; offs -= 2) {
 		int attr = spriteram[offs];
 		int code = spriteram_2[offs + 1] + 256 * (attr & 0x01);
 		int color = 0;
@@ -125,15 +120,13 @@ static void yiear_draw_sprites( mame_bitmap *bitmap )
 		int sy = 240 - spriteram[offs + 1];
 		int sx = spriteram_2[offs];
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sy = 240 - sy;
 			flipy = !flipy;
 		}
 
-		if (offs < 0x26)
-		{
-			sy++;	/* fix title screen & garbage at the bottom of the screen */
+		if (offs < 0x26) {
+			sy++; /* fix title screen & garbage at the bottom of the screen */
 		}
 
 		drawgfx(bitmap, Machine->gfx[1],
@@ -145,8 +138,9 @@ static void yiear_draw_sprites( mame_bitmap *bitmap )
 	}
 }
 
-VIDEO_UPDATE( yiear )
+VIDEO_UPDATE(yiear)
 {
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
 	yiear_draw_sprites(bitmap);
 }
+

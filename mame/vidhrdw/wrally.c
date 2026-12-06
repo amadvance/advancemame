@@ -8,11 +8,11 @@
 
 #include "driver.h"
 
-UINT16 *wrally_spriteram;
-UINT16 *wrally_vregs;
-UINT16 *wrally_videoram;
+UINT16* wrally_spriteram;
+UINT16* wrally_vregs;
+UINT16* wrally_videoram;
 
-tilemap *wrally_pant[2];
+tilemap* wrally_pant[2];
 
 /**
  * Tile format
@@ -43,8 +43,8 @@ static void get_tile_info_wrally_screen0(int tile_index)
 
 static void get_tile_info_wrally_screen1(int tile_index)
 {
-	int data = wrally_videoram[(0x2000/2) + (tile_index << 1)];
-	int data2 = wrally_videoram[(0x2000/2) + (tile_index << 1) + 1];
+	int data = wrally_videoram[(0x2000 / 2) + (tile_index << 1)];
+	int data2 = wrally_videoram[(0x2000 / 2) + (tile_index << 1) + 1];
 	int code = data & 0x3fff;
 
 	tile_info.priority = (data2 >> 5) & 0x01;
@@ -55,16 +55,16 @@ static void get_tile_info_wrally_screen1(int tile_index)
 /**
  * Start/Stop the video hardware emulation.
  */
-VIDEO_START( wrally )
+VIDEO_START(wrally)
 {
-	wrally_pant[0] = tilemap_create(get_tile_info_wrally_screen0,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
-	wrally_pant[1] = tilemap_create(get_tile_info_wrally_screen1,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,32);
+	wrally_pant[0] = tilemap_create(get_tile_info_wrally_screen0, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 32);
+	wrally_pant[1] = tilemap_create(get_tile_info_wrally_screen1, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 32);
 
 	if (!wrally_pant[0] || !wrally_pant[1])
 		return 1;
 
-	tilemap_set_transparent_pen(wrally_pant[0],0);
-	tilemap_set_transparent_pen(wrally_pant[1],0);
+	tilemap_set_transparent_pen(wrally_pant[0], 0);
+	tilemap_set_transparent_pen(wrally_pant[1], 0);
 
 	return 0;
 }
@@ -90,16 +90,16 @@ VIDEO_START( wrally )
  * palette (from the 8 available) based on the gfx pen of the sprite. Only pens
  * in the range 0x8-0xf are used.
  */
-static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
 	int i, px, py;
-	const gfx_element *gfx = Machine->gfx[0];
+	const gfx_element* gfx = Machine->gfx[0];
 
-	for (i = 6/2; i < (0x1000 - 6)/2; i += 4) {
-		int sx = wrally_spriteram[i+2] & 0x03ff;
+	for (i = 6 / 2; i < (0x1000 - 6) / 2; i += 4) {
+		int sx = wrally_spriteram[i + 2] & 0x03ff;
 		int sy = (240 - (wrally_spriteram[i] & 0x00ff)) & 0x00ff;
-		int number = wrally_spriteram[i+3] & 0x3fff;
-		int color = (wrally_spriteram[i+2] & 0x7c00) >> 10;
+		int number = wrally_spriteram[i + 3] & 0x3fff;
+		int color = (wrally_spriteram[i + 2] & 0x7c00) >> 10;
 		int attr = (wrally_spriteram[i] & 0xfe00) >> 9;
 
 		int xflip = attr & 0x20;
@@ -115,28 +115,28 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri
 		}
 
 		if (!color_effect) {
-			drawgfx(bitmap,gfx,number,
-					0x20 + color,xflip,yflip,
-					sx - 0x0f,sy,
-					cliprect,TRANSPARENCY_PEN,0);
+			drawgfx(bitmap, gfx, number,
+				0x20 + color, xflip, yflip,
+				sx - 0x0f, sy,
+				cliprect, TRANSPARENCY_PEN, 0);
 		} else {
 			/* get a pointer to the current sprite's gfx data */
-			UINT8 *gfx_src = gfx->gfxdata + (number % gfx->total_elements)*gfx->char_modulo;
+			UINT8* gfx_src = gfx->gfxdata + (number % gfx->total_elements) * gfx->char_modulo;
 
-			for (py = 0; py < gfx->height; py++){
+			for (py = 0; py < gfx->height; py++) {
 				/* get a pointer to the current line in the screen bitmap */
 				int ypos = ((sy + py) & 0x1ff);
 				int gfx_py = yflip ? (gfx->height - 1 - py) : py;
-				UINT16 *srcy;
+				UINT16* srcy;
 
 				if ((ypos < cliprect->min_y) || (ypos > cliprect->max_y)) continue;
 
-				srcy = (UINT16 *)bitmap->line[ypos];
+				srcy = (UINT16*)bitmap->line[ypos];
 
-				for (px = 0; px < gfx->width; px++){
+				for (px = 0; px < gfx->width; px++) {
 					/* get current pixel */
 					int xpos = (((sx + px) & 0x3ff) - 0x0f) & 0x3ff;
-					UINT16 *pixel;
+					UINT16* pixel;
 					int src_color;
 					int gfx_px = xflip ? (gfx->width - 1 - px) : px;
 					int gfx_pen;
@@ -147,25 +147,25 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int pri
 					src_color = *pixel;
 
 					/* get associated pen for the current sprite pixel */
-					gfx_pen = gfx_src[gfx->line_modulo*gfx_py + gfx_px];
+					gfx_pen = gfx_src[gfx->line_modulo * gfx_py + gfx_px];
 
 					/* pens 8..15 are used to select a palette */
 					if ((gfx_pen < 8) || (gfx_pen >= 16)) continue;
 
 					/* modify the color of the tile */
-					*pixel = src_color + (gfx_pen-8)*1024;
+					*pixel = src_color + (gfx_pen - 8) * 1024;
 				}
 			}
 		}
 	}
 }
 
-VIDEO_UPDATE( wrally )
+VIDEO_UPDATE(wrally)
 {
 	/* set scroll registers */
 	if (!flip_screen) {
 		tilemap_set_scrolly(wrally_pant[0], 0, wrally_vregs[0]);
-		tilemap_set_scrollx(wrally_pant[0], 0, wrally_vregs[1]+4);
+		tilemap_set_scrollx(wrally_pant[0], 0, wrally_vregs[1] + 4);
 		tilemap_set_scrolly(wrally_pant[1], 0, wrally_vregs[2]);
 		tilemap_set_scrollx(wrally_pant[1], 0, wrally_vregs[3]);
 	} else {
@@ -176,13 +176,14 @@ VIDEO_UPDATE( wrally )
 	}
 
 	/* draw tilemaps + sprites */
-	tilemap_draw(bitmap,cliprect,wrally_pant[1],TILEMAP_IGNORE_TRANSPARENCY,0);
-	tilemap_draw(bitmap,cliprect,wrally_pant[0],0,0);
+	tilemap_draw(bitmap, cliprect, wrally_pant[1], TILEMAP_IGNORE_TRANSPARENCY, 0);
+	tilemap_draw(bitmap, cliprect, wrally_pant[0], 0, 0);
 
-	draw_sprites(bitmap,cliprect,0);
+	draw_sprites(bitmap, cliprect, 0);
 
-	tilemap_draw(bitmap,cliprect,wrally_pant[1],1,0);
-	tilemap_draw(bitmap,cliprect,wrally_pant[0],1,0);
+	tilemap_draw(bitmap, cliprect, wrally_pant[1], 1, 0);
+	tilemap_draw(bitmap, cliprect, wrally_pant[0], 1, 0);
 
-	draw_sprites(bitmap,cliprect,1);
+	draw_sprites(bitmap, cliprect, 1);
 }
+

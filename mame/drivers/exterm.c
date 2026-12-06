@@ -59,42 +59,31 @@
 #include "sound/2151intf.h"
 #include "exterm.h"
 
-
-
 static UINT8 aimpos[2];
 static UINT8 trackball_old[2];
 
-static mame_timer *sound_nmi_timer;
+static mame_timer* sound_nmi_timer;
 static UINT8 master_sound_latch;
 static UINT8 slave_sound_latch;
 static UINT8 sound_control;
 static UINT8 dac_value[2];
 
-
-
 static void master_sound_nmi_callback(int param);
 
-
-
-static MACHINE_RESET( exterm )
+static MACHINE_RESET(exterm)
 {
 	sound_nmi_timer = timer_alloc(master_sound_nmi_callback);
 }
 
-
-
-WRITE16_HANDLER( exterm_host_data_w )
+WRITE16_HANDLER(exterm_host_data_w)
 {
 	tms34010_host_w(1, offset / TOWORD(0x00100000), data);
 }
 
-
-READ16_HANDLER( exterm_host_data_r )
+READ16_HANDLER(exterm_host_data_r)
 {
 	return tms34010_host_r(1, offset / TOWORD(0x00100000));
 }
-
-
 
 static UINT16 exterm_trackball_port_r(int which, UINT16 mem_mask)
 {
@@ -118,32 +107,27 @@ static UINT16 exterm_trackball_port_r(int which, UINT16 mem_mask)
 
 	/* Combine it with the standard input bits */
 	port = which ? input_port_1_word_r(0, mem_mask) :
-				   input_port_0_word_r(0, mem_mask);
+		input_port_0_word_r(0, mem_mask);
 
 	return (port & 0xc0ff) | (aimpos[which] << 8);
 }
 
-
-READ16_HANDLER( exterm_input_port_0_r )
+READ16_HANDLER(exterm_input_port_0_r)
 {
 	return exterm_trackball_port_r(0, mem_mask);
 }
 
-
-READ16_HANDLER( exterm_input_port_1_r )
+READ16_HANDLER(exterm_input_port_1_r)
 {
 	return exterm_trackball_port_r(1, mem_mask);
 }
 
-
-
-WRITE16_HANDLER( exterm_output_port_0_w )
+WRITE16_HANDLER(exterm_output_port_0_w)
 {
 	/* All the outputs are activated on the rising edge */
 	static UINT16 last = 0;
 
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		/* Bit 0-1= Resets analog controls */
 		if ((data & 0x0001) && !(last & 0x0001))
 			aimpos[0] = 0;
@@ -151,8 +135,7 @@ WRITE16_HANDLER( exterm_output_port_0_w )
 			aimpos[1] = 0;
 	}
 
-	if (ACCESSING_MSB)
-	{
+	if (ACCESSING_MSB) {
 		/* Bit 13 = Resets the slave CPU */
 		if ((data & 0x2000) && !(last & 0x2000))
 			cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
@@ -165,7 +148,6 @@ WRITE16_HANDLER( exterm_output_port_0_w )
 	COMBINE_DATA(&last);
 }
 
-
 static void sound_delayed_w(int data)
 {
 	/* data is latched independently for both sound CPUs */
@@ -174,14 +156,11 @@ static void sound_delayed_w(int data)
 	cpunum_set_input_line(3, M6502_IRQ_LINE, ASSERT_LINE);
 }
 
-
-static WRITE16_HANDLER( sound_latch_w )
+static WRITE16_HANDLER(sound_latch_w)
 {
 	if (ACCESSING_LSB)
 		timer_set(TIME_NOW, data & 0xff, sound_delayed_w);
 }
-
-
 
 static void master_sound_nmi_callback(int param)
 {
@@ -190,8 +169,7 @@ static void master_sound_nmi_callback(int param)
 		cpunum_set_input_line(2, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-
-static WRITE8_HANDLER( ym2151_data_latch_w )
+static WRITE8_HANDLER(ym2151_data_latch_w)
 {
 	/* bit 7 of the sound control selects which port */
 	if (sound_control & 0x80)
@@ -200,51 +178,45 @@ static WRITE8_HANDLER( ym2151_data_latch_w )
 		YM2151_register_port_0_w(offset, data);
 }
 
-
-static WRITE8_HANDLER( sound_nmi_rate_w )
+static WRITE8_HANDLER(sound_nmi_rate_w)
 {
 	/* rate is controlled by the value written here */
 	/* this value is latched into up-counters, which are clocked at the */
 	/* input clock / 256 */
-	double input_clock = TIME_IN_HZ(4000000/16);
+	double input_clock = TIME_IN_HZ(4000000 / 16);
 	double nmi_rate = input_clock * 256 * (256 - data);
 	timer_adjust(sound_nmi_timer, nmi_rate, 0, nmi_rate);
 }
 
-
-static READ8_HANDLER( sound_master_latch_r )
+static READ8_HANDLER(sound_master_latch_r)
 {
 	/* read latch and clear interrupt */
 	cpunum_set_input_line(2, M6502_IRQ_LINE, CLEAR_LINE);
 	return master_sound_latch;
 }
 
-
-static READ8_HANDLER( sound_slave_latch_r )
+static READ8_HANDLER(sound_slave_latch_r)
 {
 	/* read latch and clear interrupt */
 	cpunum_set_input_line(3, M6502_IRQ_LINE, CLEAR_LINE);
 	return slave_sound_latch;
 }
 
-
-static WRITE8_HANDLER( sound_slave_dac_w )
+static WRITE8_HANDLER(sound_slave_dac_w)
 {
 	/* DAC A is used to modulate DAC B */
 	dac_value[offset & 1] = data;
 	DAC_data_16_w(0, (dac_value[0] ^ 0xff) * dac_value[1]);
 }
 
-
-static READ8_HANDLER( sound_nmi_to_slave_r )
+static READ8_HANDLER(sound_nmi_to_slave_r)
 {
 	/* a read from here triggers an NMI pulse to the slave */
 	cpunum_set_input_line(3, INPUT_LINE_NMI, PULSE_LINE);
 	return 0xff;
 }
 
-
-static WRITE8_HANDLER( sound_control_w )
+static WRITE8_HANDLER(sound_control_w)
 {
 /*
  * D7 = to S4-15
@@ -256,9 +228,7 @@ static WRITE8_HANDLER( sound_control_w )
 	sound_control = data;
 }
 
-
-
-static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(master_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xc0000000, 0xc00001ff) AM_READWRITE(tms34010_io_register_r, tms34010_io_register_w)
 	AM_RANGE(0x00000000, 0x000fffff) AM_MIRROR(0xfc700000) AM_RAM AM_BASE(&exterm_master_videoram)
 	AM_RANGE(0x00800000, 0x00bfffff) AM_MIRROR(0xfc400000) AM_RAM
@@ -274,16 +244,13 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x03000000, 0x03ffffff) AM_MIRROR(0xfc000000) AM_ROM AM_REGION(REGION_USER1, 0)
 ADDRESS_MAP_END
 
-
-static ADDRESS_MAP_START( slave_map, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(slave_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0xc0000000, 0xc00001ff) AM_READWRITE(tms34010_io_register_r, tms34010_io_register_w)
 	AM_RANGE(0x00000000, 0x000fffff) AM_MIRROR(0xfbf00000) AM_RAM AM_BASE(&exterm_slave_videoram)
 	AM_RANGE(0x04000000, 0x047fffff) AM_MIRROR(0xfb800000) AM_RAM
 ADDRESS_MAP_END
 
-
-
-static ADDRESS_MAP_START( sound_master_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(sound_master_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x07ff) AM_MIRROR(0x1800) AM_RAM
 	AM_RANGE(0x4000, 0x5fff) AM_WRITE(ym2151_data_latch_w)
 	AM_RANGE(0x6000, 0x67ff) AM_WRITE(sound_nmi_rate_w)
@@ -294,116 +261,109 @@ static ADDRESS_MAP_START( sound_master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-
-static ADDRESS_MAP_START( sound_slave_map, ADDRESS_SPACE_PROGRAM, 8 )
+static ADDRESS_MAP_START(sound_slave_map, ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x0000, 0x07ff) AM_MIRROR(0x3800) AM_RAM
 	AM_RANGE(0x4000, 0x5fff) AM_READ(sound_slave_latch_r)
 	AM_RANGE(0x8000, 0xbfff) AM_WRITE(sound_slave_dac_w)
 	AM_RANGE(0x8000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
+INPUT_PORTS_START(exterm)
+	PORT_START /* IN0 */
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x3f00, IP_ACTIVE_LOW, IPT_SPECIAL) /* trackball data */
+	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_SERVICE(0x8000, IP_ACTIVE_LOW)
 
+	PORT_START /* IN1 */
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x3f00, IP_ACTIVE_LOW, IPT_SPECIAL) /* trackball data */
+	PORT_BIT(0xc000, IP_ACTIVE_LOW, IPT_UNUSED)
 
-INPUT_PORTS_START( exterm )
-	PORT_START      /* IN0 */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0x3f00, IP_ACTIVE_LOW, IPT_SPECIAL) /* trackball data */
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_SERVICE( 0x8000, IP_ACTIVE_LOW )
-
-	PORT_START      /* IN1 */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0x3f00, IP_ACTIVE_LOW, IPT_SPECIAL) /* trackball data */
-	PORT_BIT( 0xc000, IP_ACTIVE_LOW, IPT_UNUSED )
-
-	PORT_START	/* DSW */
-	PORT_DIPNAME( 0x0001, 0x0001, DEF_STR( Unused ) ) /* According to the test screen */
-	PORT_DIPSETTING(	  0x0001, DEF_STR( Off ) )
-	PORT_DIPSETTING(	  0x0000, DEF_STR( On ) )
+	PORT_START /* DSW */
+	PORT_DIPNAME(0x0001, 0x0001, DEF_STR( Unused )) /* According to the test screen */
+	PORT_DIPSETTING(0x0001, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
 	/*
 	 * Note that the coin settings don't match the setting shown on the test screen,
 	 * but instead what the game appears to used. This is either a bug in the game,
 	 * or I don't know what else.
 	 */
-	PORT_DIPNAME( 0x0006, 0x0006, DEF_STR( Coin_A ) )
-	PORT_DIPSETTING(      0x0006, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(      0x0002, DEF_STR( 1C_2C ) )
-	PORT_DIPSETTING(      0x0004, DEF_STR( 1C_3C ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( 1C_4C ) )
-	PORT_DIPNAME( 0x0038, 0x0038, DEF_STR( Coin_B ) )
-	PORT_DIPSETTING(      0x0038, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING(      0x0018, DEF_STR( 1C_2C ) )
-	PORT_DIPSETTING(      0x0028, DEF_STR( 1C_3C ) )
-	PORT_DIPSETTING(      0x0008, DEF_STR( 1C_4C ) )
-	PORT_DIPSETTING(      0x0030, DEF_STR( 1C_5C ) )
-	PORT_DIPSETTING(      0x0010, DEF_STR( 1C_6C ) )
-	PORT_DIPSETTING(      0x0020, DEF_STR( 1C_7C ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( 1C_8C ) )
-	PORT_DIPNAME( 0x0040, 0x0040, "Memory Test" )
-	PORT_DIPSETTING(      0x0040, "Once" )
-	PORT_DIPSETTING(      0x0000, "Continous" )
-	PORT_DIPNAME( 0x0080, 0x0080, DEF_STR( Free_Play ) )
-	PORT_DIPSETTING(      0x0080, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_BIT( 0xff00, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_DIPNAME(0x0006, 0x0006, DEF_STR(Coin_A))
+	PORT_DIPSETTING(0x0006, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x0002, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0x0004, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x0000, DEF_STR(1C_4C))
+	PORT_DIPNAME(0x0038, 0x0038, DEF_STR(Coin_B))
+	PORT_DIPSETTING(0x0038, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x0018, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0x0028, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x0008, DEF_STR(1C_4C))
+	PORT_DIPSETTING(0x0030, DEF_STR(1C_5C))
+	PORT_DIPSETTING(0x0010, DEF_STR(1C_6C))
+	PORT_DIPSETTING(0x0020, DEF_STR(1C_7C))
+	PORT_DIPSETTING(0x0000, DEF_STR(1C_8C))
+	PORT_DIPNAME(0x0040, 0x0040, "Memory Test")
+	PORT_DIPSETTING(0x0040, "Once")
+	PORT_DIPSETTING(0x0000, "Continous")
+	PORT_DIPNAME(0x0080, 0x0080, DEF_STR(Free_Play))
+	PORT_DIPSETTING(0x0080, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_BIT(0xff00, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START /* IN3, fake trackball input port */
-	PORT_BIT( 0xff, 0x00, IPT_DIAL ) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(1) PORT_CODE_DEC(KEYCODE_Z) PORT_CODE_INC(KEYCODE_X)
+	PORT_BIT(0xff, 0x00, IPT_DIAL) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(1) PORT_CODE_DEC(KEYCODE_Z) PORT_CODE_INC(KEYCODE_X)
 
 	PORT_START /* IN4, fake trackball input port. */
-	PORT_BIT( 0xff, 0x00, IPT_DIAL ) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(2) PORT_CODE_DEC(KEYCODE_N) PORT_CODE_INC(KEYCODE_M)
+	PORT_BIT(0xff, 0x00, IPT_DIAL) PORT_SENSITIVITY(50) PORT_KEYDELTA(10) PORT_REVERSE PORT_PLAYER(2) PORT_CODE_DEC(KEYCODE_N) PORT_CODE_INC(KEYCODE_M)
 INPUT_PORTS_END
-
-
 
 static struct tms34010_config master_config =
 {
-	0,							/* halt on reset */
-	NULL,						/* generate interrupt */
-	exterm_to_shiftreg_master,	/* write to shiftreg function */
-	exterm_from_shiftreg_master	/* read from shiftreg function */
+	0, /* halt on reset */
+	NULL, /* generate interrupt */
+	exterm_to_shiftreg_master, /* write to shiftreg function */
+	exterm_from_shiftreg_master /* read from shiftreg function */
 };
 
 static struct tms34010_config slave_config =
 {
-	1,							/* halt on reset */
-	NULL,						/* generate interrupt */
-	exterm_to_shiftreg_slave,	/* write to shiftreg function */
-	exterm_from_shiftreg_slave	/* read from shiftreg function */
+	1, /* halt on reset */
+	NULL, /* generate interrupt */
+	exterm_to_shiftreg_slave, /* write to shiftreg function */
+	exterm_from_shiftreg_slave /* read from shiftreg function */
 };
 
-
-
-static MACHINE_DRIVER_START( exterm )
+static MACHINE_DRIVER_START(exterm)
 
 	/* basic machine hardware */
-	MDRV_CPU_ADD(TMS34010, 40000000/TMS34010_CLOCK_DIVIDER)
+	MDRV_CPU_ADD(TMS34010, 40000000 / TMS34010_CLOCK_DIVIDER)
 	MDRV_CPU_CONFIG(master_config)
-	MDRV_CPU_PROGRAM_MAP(master_map,0)
+	MDRV_CPU_PROGRAM_MAP(master_map, 0)
 
-	MDRV_CPU_ADD(TMS34010, 40000000/TMS34010_CLOCK_DIVIDER)
+	MDRV_CPU_ADD(TMS34010, 40000000 / TMS34010_CLOCK_DIVIDER)
 	MDRV_CPU_CONFIG(slave_config)
-	MDRV_CPU_PROGRAM_MAP(slave_map,0)
+	MDRV_CPU_PROGRAM_MAP(slave_map, 0)
 
 	MDRV_CPU_ADD(M6502, 2000000)
-	MDRV_CPU_PROGRAM_MAP(sound_master_map,0)
+	MDRV_CPU_PROGRAM_MAP(sound_master_map, 0)
 
 	MDRV_CPU_ADD(M6502, 2000000)
-	MDRV_CPU_PROGRAM_MAP(sound_slave_map,0)
+	MDRV_CPU_PROGRAM_MAP(sound_slave_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION((1000000 * (263 - 240)) / (60 * 263))
@@ -416,7 +376,7 @@ static MACHINE_DRIVER_START( exterm )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(256, 240)
 	MDRV_VISIBLE_AREA(0, 255, 0, 239)
-	MDRV_PALETTE_LENGTH(4096+32768)
+	MDRV_PALETTE_LENGTH(4096 + 32768)
 
 	MDRV_PALETTE_INIT(exterm)
 	MDRV_VIDEO_UPDATE(exterm)
@@ -431,38 +391,35 @@ static MACHINE_DRIVER_START( exterm )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
+ROM_START(exterm)
+	ROM_REGION(0x10000, REGION_CPU3, 0) /* 64k for YM2151 code */
+	ROM_LOAD("v101y1", 0x8000, 0x8000, CRC(cbeaa837) SHA1(87d8a258f059512dbf9bc0e7cfff728ef9e616f1))
 
+	ROM_REGION(0x10000, REGION_CPU4, 0) /* 64k for DAC code */
+	ROM_LOAD("v101d1", 0x8000, 0x8000, CRC(83268b7d) SHA1(a9139e80e2382122e9919c0555937e120d4414cf))
 
-ROM_START( exterm )
-	ROM_REGION( 0x10000, REGION_CPU3, 0 )		/* 64k for YM2151 code */
-	ROM_LOAD( "v101y1", 0x8000, 0x8000, CRC(cbeaa837) SHA1(87d8a258f059512dbf9bc0e7cfff728ef9e616f1) )
-
-	ROM_REGION( 0x10000, REGION_CPU4, 0 )		/* 64k for DAC code */
-	ROM_LOAD( "v101d1", 0x8000, 0x8000, CRC(83268b7d) SHA1(a9139e80e2382122e9919c0555937e120d4414cf) )
-
-	ROM_REGION16_LE( 0x200000, REGION_USER1, 0 )	/* 2MB for 34010 code */
-	ROM_LOAD16_BYTE( "v101bg0",  0x000000, 0x10000, CRC(8c8e72cf) SHA1(5e0fa805334f54f7e0293ea400bacb0e3e79ed56) )
-	ROM_LOAD16_BYTE( "v101bg1",  0x000001, 0x10000, CRC(cc2da0d8) SHA1(4ac23048d3ca771e315388603ad3b1b25030d6ff) )
-	ROM_LOAD16_BYTE( "v101bg2",  0x020000, 0x10000, CRC(2dcb3653) SHA1(2d74b58b02ae0587e3789d69feece268f582f226) )
-	ROM_LOAD16_BYTE( "v101bg3",  0x020001, 0x10000, CRC(4aedbba0) SHA1(73b7e4864b1e71103229edd3cae268ab91144ef2) )
-	ROM_LOAD16_BYTE( "v101bg4",  0x040000, 0x10000, CRC(576922d4) SHA1(c8cdfb0727c9f1f6e2d2008611372f386fd35fc4) )
-	ROM_LOAD16_BYTE( "v101bg5",  0x040001, 0x10000, CRC(a54a4bc2) SHA1(e0f3648454cafeee1f3f58af03489d3256f66965) )
-	ROM_LOAD16_BYTE( "v101bg6",  0x060000, 0x10000, CRC(7584a676) SHA1(c9bc651f90ab752f73e735cb80e5bb109e2cac5f) )
-	ROM_LOAD16_BYTE( "v101bg7",  0x060001, 0x10000, CRC(a4f24ff6) SHA1(adabbe1c93beb4fcc6fa2f13e687a866fb54fbdb) )
-	ROM_LOAD16_BYTE( "v101bg8",  0x080000, 0x10000, CRC(fda165d6) SHA1(901bdede00a936c0160d9fea8a2975ff893e52d0) )
-	ROM_LOAD16_BYTE( "v101bg9",  0x080001, 0x10000, CRC(e112a4c4) SHA1(8938d6857b3c5cd3f5560496e087e3b3ff3dab81) )
-	ROM_LOAD16_BYTE( "v101bg10", 0x0a0000, 0x10000, CRC(f1a5cf54) SHA1(749531036a1100e092b7edfba14097d5aaab26aa) )
-	ROM_LOAD16_BYTE( "v101bg11", 0x0a0001, 0x10000, CRC(8677e754) SHA1(dd8135de8819096150914798ab37a17ae396af32) )
-	ROM_LOAD16_BYTE( "v101fg0",  0x180000, 0x10000, CRC(38230d7d) SHA1(edd575192c0376183c415c61a3c3f19555522549) )
-	ROM_LOAD16_BYTE( "v101fg1",  0x180001, 0x10000, CRC(22a2bd61) SHA1(59ed479b8ae8328014be4e2a5575d00105fd83f3) )
-	ROM_LOAD16_BYTE( "v101fg2",  0x1a0000, 0x10000, CRC(9420e718) SHA1(1fd9784d40e496ebc4772baff472eb25b5106725) )
-	ROM_LOAD16_BYTE( "v101fg3",  0x1a0001, 0x10000, CRC(84992aa2) SHA1(7dce2bef695c2a9b5a03d217bbff8fbece459a92) )
-	ROM_LOAD16_BYTE( "v101fg4",  0x1c0000, 0x10000, CRC(38da606b) SHA1(59479ff99b1748ddc36de32b368dd38cb2965868) )
-	ROM_LOAD16_BYTE( "v101fg5",  0x1c0001, 0x10000, CRC(842de63a) SHA1(0b292a8b7f4b86a2d3bd6b5b7ec0287e2bf88263) )
-	ROM_LOAD16_BYTE( "v101p0",   0x1e0000, 0x10000, CRC(6c8ee79a) SHA1(aa051e33e3ed6eed475a37e5dae1be0ac6471b12) )
-	ROM_LOAD16_BYTE( "v101p1",   0x1e0001, 0x10000, CRC(557bfc84) SHA1(8d0f1b40adbf851a85f626663956f3726ca8026d) )
+	ROM_REGION16_LE(0x200000, REGION_USER1, 0) /* 2MB for 34010 code */
+	ROM_LOAD16_BYTE("v101bg0", 0x000000, 0x10000, CRC(8c8e72cf) SHA1(5e0fa805334f54f7e0293ea400bacb0e3e79ed56))
+	ROM_LOAD16_BYTE("v101bg1", 0x000001, 0x10000, CRC(cc2da0d8) SHA1(4ac23048d3ca771e315388603ad3b1b25030d6ff))
+	ROM_LOAD16_BYTE("v101bg2", 0x020000, 0x10000, CRC(2dcb3653) SHA1(2d74b58b02ae0587e3789d69feece268f582f226))
+	ROM_LOAD16_BYTE("v101bg3", 0x020001, 0x10000, CRC(4aedbba0) SHA1(73b7e4864b1e71103229edd3cae268ab91144ef2))
+	ROM_LOAD16_BYTE("v101bg4", 0x040000, 0x10000, CRC(576922d4) SHA1(c8cdfb0727c9f1f6e2d2008611372f386fd35fc4))
+	ROM_LOAD16_BYTE("v101bg5", 0x040001, 0x10000, CRC(a54a4bc2) SHA1(e0f3648454cafeee1f3f58af03489d3256f66965))
+	ROM_LOAD16_BYTE("v101bg6", 0x060000, 0x10000, CRC(7584a676) SHA1(c9bc651f90ab752f73e735cb80e5bb109e2cac5f))
+	ROM_LOAD16_BYTE("v101bg7", 0x060001, 0x10000, CRC(a4f24ff6) SHA1(adabbe1c93beb4fcc6fa2f13e687a866fb54fbdb))
+	ROM_LOAD16_BYTE("v101bg8", 0x080000, 0x10000, CRC(fda165d6) SHA1(901bdede00a936c0160d9fea8a2975ff893e52d0))
+	ROM_LOAD16_BYTE("v101bg9", 0x080001, 0x10000, CRC(e112a4c4) SHA1(8938d6857b3c5cd3f5560496e087e3b3ff3dab81))
+	ROM_LOAD16_BYTE("v101bg10", 0x0a0000, 0x10000, CRC(f1a5cf54) SHA1(749531036a1100e092b7edfba14097d5aaab26aa))
+	ROM_LOAD16_BYTE("v101bg11", 0x0a0001, 0x10000, CRC(8677e754) SHA1(dd8135de8819096150914798ab37a17ae396af32))
+	ROM_LOAD16_BYTE("v101fg0", 0x180000, 0x10000, CRC(38230d7d) SHA1(edd575192c0376183c415c61a3c3f19555522549))
+	ROM_LOAD16_BYTE("v101fg1", 0x180001, 0x10000, CRC(22a2bd61) SHA1(59ed479b8ae8328014be4e2a5575d00105fd83f3))
+	ROM_LOAD16_BYTE("v101fg2", 0x1a0000, 0x10000, CRC(9420e718) SHA1(1fd9784d40e496ebc4772baff472eb25b5106725))
+	ROM_LOAD16_BYTE("v101fg3", 0x1a0001, 0x10000, CRC(84992aa2) SHA1(7dce2bef695c2a9b5a03d217bbff8fbece459a92))
+	ROM_LOAD16_BYTE("v101fg4", 0x1c0000, 0x10000, CRC(38da606b) SHA1(59479ff99b1748ddc36de32b368dd38cb2965868))
+	ROM_LOAD16_BYTE("v101fg5", 0x1c0001, 0x10000, CRC(842de63a) SHA1(0b292a8b7f4b86a2d3bd6b5b7ec0287e2bf88263))
+	ROM_LOAD16_BYTE("v101p0", 0x1e0000, 0x10000, CRC(6c8ee79a) SHA1(aa051e33e3ed6eed475a37e5dae1be0ac6471b12))
+	ROM_LOAD16_BYTE("v101p1", 0x1e0001, 0x10000, CRC(557bfc84) SHA1(8d0f1b40adbf851a85f626663956f3726ca8026d))
 ROM_END
 
+GAME(1989, exterm, 0, exterm, exterm, 0, ROT0, "Gottlieb / Premier Technology", "Exterminator", 0)
 
-
-GAME( 1989, exterm, 0, exterm, exterm, 0, ROT0, "Gottlieb / Premier Technology", "Exterminator", 0 )

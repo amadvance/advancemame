@@ -41,35 +41,33 @@
 
 /* Variables needed by drivers: */
 
-UINT16 *afega_vram_0, *afega_scroll_0;
-UINT16 *afega_vram_1, *afega_scroll_1;
-
+UINT16* afega_vram_0, * afega_scroll_0;
+UINT16* afega_vram_1, * afega_scroll_1;
 
 /**
  * Palette - RRRRGGGGBBBB????
  */
-WRITE16_HANDLER( afega_palette_w )
+WRITE16_HANDLER(afega_palette_w)
 {
-	int r,g,b;
+	int r, g, b;
 	data = COMBINE_DATA(&paletteram16[offset]);
 	b = ((data & 0x00F0) >> 0) + ((data & 0x0002) << 2);
 	g = ((data & 0x0F00) >> 4) + ((data & 0x0004) << 1);
 	r = ((data & 0xF000) >> 8) + ((data & 0x0008) << 0);
-	palette_set_color( offset, r , g , b );
+	palette_set_color(offset, r, g, b);
 }
 
 /**
  * This game uses 8 bit tiles, so it ignores the color codes and just
  * uses the same 256 colors for every tile
  */
-PALETTE_INIT( grdnstrm )
+PALETTE_INIT(grdnstrm)
 {
 	int color, pen;
-	for( color = 0; color < 16; color++ )
-		for( pen = 0; pen < 256; pen++ )
-			colortable[color * 256 + pen + 256*3] = 256*0 + pen;
+	for ( color = 0; color < 16; color++ )
+		for ( pen = 0; pen < 256; pen++ )
+			colortable[color * 256 + pen + 256 * 3] = 256 * 0 + pen;
 }
-
 
 /*
  *                             Tilemaps
@@ -80,110 +78,108 @@ PALETTE_INIT( grdnstrm )
  *             ---- ba98 7654 3210     Code
  */
 
-#define TILES_PER_PAGE_X	(0x10)
-#define TILES_PER_PAGE_Y	(0x10)
-#define PAGES_PER_TMAP_X	(0x4)
-#define PAGES_PER_TMAP_Y	(0x4)
-#define FIREHAWK_PAGES_PER_TMAP_X	(0x1)
-#define FIREHAWK_PAGES_PER_TMAP_Y	(0x1)
+#define TILES_PER_PAGE_X (0x10)
+#define TILES_PER_PAGE_Y (0x10)
+#define PAGES_PER_TMAP_X (0x4)
+#define PAGES_PER_TMAP_Y (0x4)
+#define FIREHAWK_PAGES_PER_TMAP_X (0x1)
+#define FIREHAWK_PAGES_PER_TMAP_Y (0x1)
 
-UINT32 afega_tilemap_scan_pages(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+UINT32 afega_tilemap_scan_pages(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
-	return	(row / TILES_PER_PAGE_Y) * TILES_PER_PAGE_X * TILES_PER_PAGE_Y * PAGES_PER_TMAP_X +
-			(row % TILES_PER_PAGE_Y) +
+	return (row / TILES_PER_PAGE_Y) * TILES_PER_PAGE_X * TILES_PER_PAGE_Y * PAGES_PER_TMAP_X +
+		(row % TILES_PER_PAGE_Y) +
 
-			(col / TILES_PER_PAGE_X) * TILES_PER_PAGE_X * TILES_PER_PAGE_Y +
-			(col % TILES_PER_PAGE_X) * TILES_PER_PAGE_Y;
+		(col / TILES_PER_PAGE_X) * TILES_PER_PAGE_X * TILES_PER_PAGE_Y +
+		(col % TILES_PER_PAGE_X) * TILES_PER_PAGE_Y;
 }
 
-UINT32 firehawk_tilemap_scan_pages(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
+UINT32 firehawk_tilemap_scan_pages(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
-	return	(row / TILES_PER_PAGE_Y) * TILES_PER_PAGE_X * TILES_PER_PAGE_Y * FIREHAWK_PAGES_PER_TMAP_X +
-			(row % TILES_PER_PAGE_Y) +
+	return (row / TILES_PER_PAGE_Y) * TILES_PER_PAGE_X * TILES_PER_PAGE_Y * FIREHAWK_PAGES_PER_TMAP_X +
+		(row % TILES_PER_PAGE_Y) +
 
-			(col / TILES_PER_PAGE_X) * TILES_PER_PAGE_X * TILES_PER_PAGE_Y +
-			(col % TILES_PER_PAGE_X) * TILES_PER_PAGE_Y;
+		(col / TILES_PER_PAGE_X) * TILES_PER_PAGE_X * TILES_PER_PAGE_Y +
+		(col % TILES_PER_PAGE_X) * TILES_PER_PAGE_Y;
 }
 
-static tilemap *tilemap_0, *tilemap_1;
-static UINT16 *stagger1_sprites;
+static tilemap* tilemap_0, * tilemap_1;
+static UINT16* stagger1_sprites;
 static int stagger1_video;
 
 static void get_tile_info_0(int tile_index)
 {
 	UINT16 code = afega_vram_0[tile_index];
 	SET_TILE_INFO(
-			1,
-			code,
-			(code & 0xf000) >> 12,
-			0);
+		1,
+		code,
+		(code & 0xf000) >> 12,
+		0);
 }
 static void get_tile_info_1(int tile_index)
 {
 	UINT16 code = afega_vram_1[tile_index];
 	SET_TILE_INFO(
-			2,
-			code,
-			(code & 0xf000) >> 12,
-			0);
+		2,
+		code,
+		(code & 0xf000) >> 12,
+		0);
 }
 
-WRITE16_HANDLER( afega_vram_0_w )
+WRITE16_HANDLER(afega_vram_0_w)
 {
-	UINT16 old_data	=	afega_vram_0[offset];
-	UINT16 new_data	=	COMBINE_DATA(&afega_vram_0[offset]);
-	if (old_data != new_data)	tilemap_mark_tile_dirty(tilemap_0,offset);
+	UINT16 old_data = afega_vram_0[offset];
+	UINT16 new_data = COMBINE_DATA(&afega_vram_0[offset]);
+	if (old_data != new_data) tilemap_mark_tile_dirty(tilemap_0, offset);
 }
-WRITE16_HANDLER( afega_vram_1_w )
+WRITE16_HANDLER(afega_vram_1_w)
 {
-	UINT16 old_data	=	afega_vram_1[offset];
-	UINT16 new_data	=	COMBINE_DATA(&afega_vram_1[offset]);
-	if (old_data != new_data)	tilemap_mark_tile_dirty(tilemap_1,offset);
+	UINT16 old_data = afega_vram_1[offset];
+	UINT16 new_data = COMBINE_DATA(&afega_vram_1[offset]);
+	if (old_data != new_data) tilemap_mark_tile_dirty(tilemap_1, offset);
 }
 
-
-VIDEO_START( afega )
+VIDEO_START(afega)
 {
 	stagger1_video = 0;
-	tilemap_0 = tilemap_create(	get_tile_info_0, afega_tilemap_scan_pages,
-								TILEMAP_OPAQUE,
-								16,16,
-								TILES_PER_PAGE_X*PAGES_PER_TMAP_X,TILES_PER_PAGE_Y*PAGES_PER_TMAP_Y);
+	tilemap_0 = tilemap_create(get_tile_info_0, afega_tilemap_scan_pages,
+			TILEMAP_OPAQUE,
+			16, 16,
+			TILES_PER_PAGE_X * PAGES_PER_TMAP_X, TILES_PER_PAGE_Y * PAGES_PER_TMAP_Y);
 
-	tilemap_1 = tilemap_create(	get_tile_info_1, tilemap_scan_cols,
-								TILEMAP_TRANSPARENT,
-								8,8,
-								32,32);
+	tilemap_1 = tilemap_create(get_tile_info_1, tilemap_scan_cols,
+			TILEMAP_TRANSPARENT,
+			8, 8,
+			32, 32);
 
-	if ( !tilemap_0 || !tilemap_1 )
+	if (!tilemap_0 || !tilemap_1)
 		return 1;
 
-	tilemap_set_transparent_pen(tilemap_0,0x0);
-	tilemap_set_transparent_pen(tilemap_1,0xf);
+	tilemap_set_transparent_pen(tilemap_0, 0x0);
+	tilemap_set_transparent_pen(tilemap_1, 0xf);
 	return 0;
 }
 
-VIDEO_START( firehawk )
+VIDEO_START(firehawk)
 {
 	stagger1_video = 0;
-	tilemap_0 = tilemap_create(	get_tile_info_0, firehawk_tilemap_scan_pages,
-								TILEMAP_OPAQUE,
-								16,16,
-								TILES_PER_PAGE_X*FIREHAWK_PAGES_PER_TMAP_X,TILES_PER_PAGE_Y*FIREHAWK_PAGES_PER_TMAP_Y);
+	tilemap_0 = tilemap_create(get_tile_info_0, firehawk_tilemap_scan_pages,
+			TILEMAP_OPAQUE,
+			16, 16,
+			TILES_PER_PAGE_X * FIREHAWK_PAGES_PER_TMAP_X, TILES_PER_PAGE_Y * FIREHAWK_PAGES_PER_TMAP_Y);
 
-	tilemap_1 = tilemap_create(	get_tile_info_1, tilemap_scan_cols,
-								TILEMAP_TRANSPARENT,
-								8,8,
-								32,32);
+	tilemap_1 = tilemap_create(get_tile_info_1, tilemap_scan_cols,
+			TILEMAP_TRANSPARENT,
+			8, 8,
+			32, 32);
 
-	if ( !tilemap_0 || !tilemap_1 )
+	if (!tilemap_0 || !tilemap_1)
 		return 1;
 
-	tilemap_set_transparent_pen(tilemap_0,0x0);
-	tilemap_set_transparent_pen(tilemap_1,0xf);
+	tilemap_set_transparent_pen(tilemap_0, 0x0);
+	tilemap_set_transparent_pen(tilemap_1, 0xf);
 	return 0;
 }
-
 
 /**
  *                             Sprites Drawing
@@ -215,84 +211,87 @@ VIDEO_START( firehawk )
  *     E.w     fedc ba98 7654 ----
  *             ---- ---- ---- 3210     Color
  */
-static void afega_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect, UINT16 attr_mask)
+static void afega_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect, UINT16 attr_mask)
 {
 	int offs;
 
-	int max_x		=	Machine->drv->screen_width;
-	int max_y		=	Machine->drv->screen_height;
+	int max_x = Machine->drv->screen_width;
+	int max_y = Machine->drv->screen_height;
 
-	for ( offs = 0; offs < spriteram_size/2; offs += 16/2 )
-	{
+	for ( offs = 0; offs < spriteram_size / 2; offs += 16 / 2 ) {
 		int attr, dim, code, sx, sy, color, flipx, flipy;
 
 		int x, xnum, xstart, xend, xinc;
 		int y, ynum, ystart, yend, yinc;
 
-		attr	=		spriteram16[offs + 0x0/2];
-		if (!(attr & attr_mask))	continue;
-		dim		=		spriteram16[offs + 0x2/2];
-		code	=		spriteram16[offs + 0x6/2];
-		sx		=		spriteram16[offs + 0x8/2];
-		sy		=		spriteram16[offs + 0xc/2];
-		color	=		spriteram16[offs + 0xe/2];
+		attr = spriteram16[offs + 0x0 / 2];
+		if (!(attr & attr_mask)) continue;
+		dim = spriteram16[offs + 0x2 / 2];
+		code = spriteram16[offs + 0x6 / 2];
+		sx = spriteram16[offs + 0x8 / 2];
+		sy = spriteram16[offs + 0xc / 2];
+		color = spriteram16[offs + 0xe / 2];
 
 		flipx = stagger1_video ? (dim & 0x0100) : 0;
 		flipy = stagger1_video ? (dim & 0x0200) : 0;
 
-		xnum		=		((dim >> 0) & 0xf) + 1;
-		ynum		=		((dim >> 4) & 0xf) + 1;
+		xnum = ((dim >> 0) & 0xf) + 1;
+		ynum = ((dim >> 4) & 0xf) + 1;
 
 		sx = (sx & 0xff) - (sx & 0x100);
 		sy = (sy & 0xff) - (sy & 0x100);
 
-		if (flip_screen_x)	{	flipx = !flipx;		sx = max_x - sx - xnum * 16;	}
-		if (flip_screen_y)	{	flipy = !flipy;		sy = max_y - sy - ynum * 16;	}
+		if (flip_screen_x) {
+			flipx = !flipx; sx = max_x - sx - xnum * 16;
+		}
+		if (flip_screen_y) {
+			flipy = !flipy; sy = max_y - sy - ynum * 16;
+		}
 
-		if (flipx)	{ xstart = xnum-1;  xend = -1;    xinc = -1; }
-		else		{ xstart = 0;       xend = xnum;  xinc = +1; }
+		if (flipx) {
+			xstart = xnum - 1; xend = -1; xinc = -1;
+		} else {
+			xstart = 0; xend = xnum; xinc = +1;
+		}
 
-		if (flipy)	{ ystart = ynum-1;  yend = -1;    yinc = -1; }
-		else		{ ystart = 0;       yend = ynum;  yinc = +1; }
+		if (flipy) {
+			ystart = ynum - 1; yend = -1; yinc = -1;
+		} else {
+			ystart = 0; yend = ynum; yinc = +1;
+		}
 
-		for (y = ystart; y != yend; y += yinc)
-		{
-			for (x = xstart; x != xend; x += xinc)
-			{
-				drawgfx( bitmap,Machine->gfx[0],
-								code++,
-								color,
-								flipx, flipy,
-								sx + x * 16, sy + y * 16,
-								cliprect,TRANSPARENCY_PEN,15 );
+		for (y = ystart; y != yend; y += yinc) {
+			for (x = xstart; x != xend; x += xinc) {
+				drawgfx(bitmap, Machine->gfx[0],
+					code++,
+					color,
+					flipx, flipy,
+					sx + x * 16, sy + y * 16,
+					cliprect, TRANSPARENCY_PEN, 15);
 			}
 		}
 
 #ifdef MAME_DEBUG
 #if 1
-if (code_pressed(KEYCODE_X))
-{	/* Display some info on each sprite */
-	char buf[10];
-	sprintf(buf, "%X",(spriteram16[offs + 0x0/2]&6)/2);
-	ui_draw_text(buf, sy, sx);
-}
+		if (code_pressed(KEYCODE_X)) { /* Display some info on each sprite */
+			char buf[10];
+			sprintf(buf, "%X", (spriteram16[offs + 0x0 / 2] & 6) / 2);
+			ui_draw_text(buf, sy, sx);
+		}
 #endif
 #endif
 	}
 }
 
-
-
-static void video_update(int screen, mame_bitmap *bitmap, const rectangle *cliprect,
-	int dsw_flipscreen,			/* 1 = Horizontal and vertical screen flip are hardwired to 2 dip switches */
-	int xoffset, int yoffset,	/* tilemap_0 offsets */
-	int attr_mask				/* "sprite active" mask */
-	)
+static void video_update(int screen, mame_bitmap* bitmap, const rectangle* cliprect,
+	int dsw_flipscreen, /* 1 = Horizontal and vertical screen flip are hardwired to 2 dip switches */
+	int xoffset, int yoffset, /* tilemap_0 offsets */
+	int attr_mask /* "sprite active" mask */
+)
 {
 	int layers_ctrl = -1;
 
-	if (dsw_flipscreen)
-	{
+	if (dsw_flipscreen) {
 
 		flip_screen_x_set(~readinputport(2) & 0x0100);
 		flip_screen_y_set(~readinputport(2) & 0x0200);
@@ -305,36 +304,49 @@ static void video_update(int screen, mame_bitmap *bitmap, const rectangle *clipr
 	tilemap_set_scrolly(tilemap_1, 0, afega_scroll_1[0]);
 
 #ifdef MAME_DEBUG
-if ( code_pressed(KEYCODE_Z) )
-{	int msk = 0;
-	if (code_pressed(KEYCODE_Q))	msk |= 1;
-	if (code_pressed(KEYCODE_W))	msk |= 2;
-	if (code_pressed(KEYCODE_A))	msk |= 4;
-	if (msk != 0) layers_ctrl &= msk;	}
+	if (code_pressed(KEYCODE_Z)) {
+		int msk = 0;
+		if (code_pressed(KEYCODE_Q)) msk |= 1;
+		if (code_pressed(KEYCODE_W)) msk |= 2;
+		if (code_pressed(KEYCODE_A)) msk |= 4;
+		if (msk != 0) layers_ctrl &= msk;
+	}
 #endif
 
-	if (layers_ctrl & 1)	tilemap_draw(bitmap,cliprect,tilemap_0,0,0);
-	else					fillbitmap(bitmap,get_black_pen(),cliprect);
+	if (layers_ctrl & 1) tilemap_draw(bitmap, cliprect, tilemap_0, 0, 0);
+	else fillbitmap(bitmap, get_black_pen(), cliprect);
 
-	if (layers_ctrl & 4) 	afega_draw_sprites(bitmap,cliprect, attr_mask);
+	if (layers_ctrl & 4) afega_draw_sprites(bitmap, cliprect, attr_mask);
 
-	if (layers_ctrl & 2)	tilemap_draw(bitmap,cliprect,tilemap_1,0,0);
+	if (layers_ctrl & 2) tilemap_draw(bitmap, cliprect, tilemap_1, 0, 0);
 }
 
-VIDEO_UPDATE( afega )		{	video_update(screen,bitmap,cliprect, 1, -0x100,+0x000, 0x0001);	}
-VIDEO_UPDATE( bubl2000 )	{	video_update(screen,bitmap,cliprect, 0, -0x100,+0x000, 0x0001);	}	/* no flipscreen support, I really would confirmation from the schematics */
-VIDEO_UPDATE( redhawkb )	{	video_update(screen,bitmap,cliprect, 0, +0x000,+0x100, 0x0001);	}
-VIDEO_UPDATE( twinactn )	{	video_update(screen,bitmap,cliprect, 0, +0x000,+0x000, 0x0100);	}
+VIDEO_UPDATE(afega)
+{
+	video_update(screen, bitmap, cliprect, 1, -0x100, +0x000, 0x0001);
+}
+VIDEO_UPDATE(bubl2000)
+{
+	video_update(screen, bitmap, cliprect, 0, -0x100, +0x000, 0x0001);
+} /* no flipscreen support, I really would confirmation from the schematics */
+VIDEO_UPDATE(redhawkb)
+{
+	video_update(screen, bitmap, cliprect, 0, +0x000, +0x100, 0x0001);
+}
+VIDEO_UPDATE(twinactn)
+{
+	video_update(screen, bitmap, cliprect, 0, +0x000, +0x000, 0x0100);
+}
 
-VIDEO_UPDATE( firehawk )
+VIDEO_UPDATE(firehawk)
 {
 	tilemap_set_scrolly(tilemap_0, 0, afega_scroll_1[1] + 0x100);
 	tilemap_set_scrollx(tilemap_0, 0, afega_scroll_1[0]);
 
-	tilemap_draw(bitmap,cliprect,tilemap_0,0,0);
-	afega_draw_sprites(bitmap,cliprect,1);
+	tilemap_draw(bitmap, cliprect, tilemap_0, 0, 0);
+	afega_draw_sprites(bitmap, cliprect, 1);
 
-	tilemap_draw(bitmap,cliprect,tilemap_1,0,0);
+	tilemap_draw(bitmap, cliprect, tilemap_1, 0, 0);
 }
 
 static UINT32 stagger1_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
@@ -342,28 +354,29 @@ static UINT32 stagger1_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_
 	return (row & 0x0f) + (col << 4) + ((row & 0x10) << 8);
 }
 
-VIDEO_START( stagger1 )
+VIDEO_START(stagger1)
 {
 	stagger1_video = 1;
-	tilemap_0 = tilemap_create(get_tile_info_0,stagger1_scan,TILEMAP_OPAQUE,16,16,256,32);
-	tilemap_1 = tilemap_create(get_tile_info_1,tilemap_scan_cols,TILEMAP_TRANSPARENT,8,8,32,32);
+	tilemap_0 = tilemap_create(get_tile_info_0, stagger1_scan, TILEMAP_OPAQUE, 16, 16, 256, 32);
+	tilemap_1 = tilemap_create(get_tile_info_1, tilemap_scan_cols, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 	stagger1_sprites = auto_malloc(0x1000);
 	if (!tilemap_0 || !tilemap_1 || !stagger1_sprites)
 		return 1;
-	memset(stagger1_sprites,0,0x1000);
-	tilemap_set_transparent_pen(tilemap_1,15);
+	memset(stagger1_sprites, 0, 0x1000);
+	tilemap_set_transparent_pen(tilemap_1, 15);
 	return 0;
 }
 
-VIDEO_EOF( stagger1 )
+VIDEO_EOF(stagger1)
 {
-	memcpy(stagger1_sprites,spriteram16,0x1000);
+	memcpy(stagger1_sprites, spriteram16, 0x1000);
 }
 
-VIDEO_UPDATE( stagger1 )
+VIDEO_UPDATE(stagger1)
 {
-	UINT16 *live_sprites = spriteram16;
+	UINT16* live_sprites = spriteram16;
 	spriteram16 = stagger1_sprites;
-	video_update(screen,bitmap,cliprect,1,-0x100,0,1);
+	video_update(screen, bitmap, cliprect, 1, -0x100, 0, 1);
 	spriteram16 = live_sprites;
 }
+

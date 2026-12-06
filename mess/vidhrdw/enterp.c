@@ -12,7 +12,7 @@
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( enterprise )
+VIDEO_START(enterprise)
 {
 	Nick_vh_start();
 	return 0;
@@ -23,7 +23,7 @@ VIDEO_START( enterprise )
  * Do NOT call osd_update_display() from this function,
  * it will be called by the main emulation engine.
  */
-VIDEO_UPDATE( enterprise )
+VIDEO_UPDATE(enterprise)
 {
 	Nick_DoScreen(bitmap);
 }

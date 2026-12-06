@@ -9,7 +9,7 @@
 
 #include "formats/flopimg.h"
 
-
 FLOPPY_OPTIONS_EXTERN(pc);
 
 #endif /* PC_DSK_H */
+

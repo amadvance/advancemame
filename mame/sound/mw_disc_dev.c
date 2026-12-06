@@ -5,8 +5,7 @@
  * (c) D.Renaud 2003-2004
  */
 
-
-#define MW_DEFAULT_555_CAP_BLEED        RES_M(10)
+#define MW_DEFAULT_555_CAP_BLEED RES_M(10)
 
 struct mw_dsd_555_astbl_context {
 	int error;
@@ -103,15 +102,15 @@ static int mw_test_555(double threshold, double trigger, double v555, int node)
 }
 
 #define mw_DSD_555_ASTBL__RESET (!*(node->input[0]))
-#define mw_DSD_555_ASTBL__R1            (*(node->input[1]))
-#define mw_DSD_555_ASTBL__R2            (*(node->input[2]))
-#define mw_DSD_555_ASTBL__C             (*(node->input[3]))
+#define mw_DSD_555_ASTBL__R1 (*(node->input[1]))
+#define mw_DSD_555_ASTBL__R2 (*(node->input[2]))
+#define mw_DSD_555_ASTBL__C (*(node->input[3]))
 #define mw_DSD_555_ASTBL__CTRLV (*(node->input[4]))
 
-void mw_dsd_555_astbl_step(node_description *node)
+void mw_dsd_555_astbl_step(node_description* node)
 {
-	const mw_discrete_555_desc *info = node->custom;
-	struct mw_dsd_555_astbl_context *context = node->context;
+	const mw_discrete_555_desc* info = node->custom;
+	struct mw_dsd_555_astbl_context* context = node->context;
 
 	int count_f = 0;
 	int count_r = 0;
@@ -206,41 +205,41 @@ void mw_dsd_555_astbl_step(node_description *node)
 	xTime = xTime / discrete_current_context->sample_time;
 
 	switch (context->output_type) {
-	case MW_DISC_555_OUT_SQW:
+	case MW_DISC_555_OUT_SQW :
 		node->output = context->flip_flop * context->output_high_voltage + context->ac_shift;
 		break;
-	case MW_DISC_555_OUT_CAP:
+	case MW_DISC_555_OUT_CAP :
 		node->output = vCnext;
 
 		if (context->output_is_ac)
 			node->output -= context->threshold * 3.0 / 4.0;
 		break;
-	case MW_DISC_555_OUT_ENERGY:
+	case MW_DISC_555_OUT_ENERGY :
 		node->output = context->output_high_voltage * (context->flip_flop ? xTime : (1 - xTime));
 		node->output += context->ac_shift;
 		break;
-	case MW_DISC_555_OUT_LOGIC_X:
+	case MW_DISC_555_OUT_LOGIC_X :
 		node->output = context->flip_flop + xTime;
 		break;
-	case MW_DISC_555_OUT_COUNT_F_X:
+	case MW_DISC_555_OUT_COUNT_F_X :
 		node->output = count_f ? count_f + xTime : count_f;
 		break;
-	case MW_DISC_555_OUT_COUNT_R_X:
+	case MW_DISC_555_OUT_COUNT_R_X :
 		node->output = count_r ? count_r + xTime : count_r;
 		break;
-	case MW_DISC_555_OUT_COUNT_F:
+	case MW_DISC_555_OUT_COUNT_F :
 		node->output = count_f;
 		break;
-	case MW_DISC_555_OUT_COUNT_R:
+	case MW_DISC_555_OUT_COUNT_R :
 		node->output = count_r;
 		break;
 	}
 }
 
-void mw_dsd_555_astbl_reset(node_description *node)
+void mw_dsd_555_astbl_reset(node_description* node)
 {
-	const mw_discrete_555_desc *info = node->custom;
-	struct mw_dsd_555_astbl_context *context = node->context;
+	const mw_discrete_555_desc* info = node->custom;
+	struct mw_dsd_555_astbl_context* context = node->context;
 
 	context->use_ctrlv = (node->input_is_node >> 4) & 1;
 	context->output_type = info->options & MW_DISC_555_OUT_MASK;
@@ -262,7 +261,7 @@ void mw_dsd_555_astbl_reset(node_description *node)
 
 	context->error = mw_test_555(context->threshold, context->trigger, info->v555, node->node);
 
-	context->v555 = (info->options & MW_DISC_555_ASTABLE_HAS_FAST_CHARGE_DIODE) ? info->v555 - 0.5: info->v555;
+	context->v555 = (info->options & MW_DISC_555_ASTABLE_HAS_FAST_CHARGE_DIODE) ? info->v555 - 0.5 : info->v555;
 	context->flip_flop = 1;
 	context->cap_voltage = 0;
 
@@ -274,14 +273,14 @@ void mw_dsd_555_astbl_reset(node_description *node)
 }
 
 #define mw_DSD_555_MSTBL__RESET (!*(node->input[0]))
-#define mw_DSD_555_MSTBL__TRIGGER       (*(node->input[1]))
-#define mw_DSD_555_MSTBL__R             (*(node->input[2]))
-#define mw_DSD_555_MSTBL__C             (*(node->input[3]))
+#define mw_DSD_555_MSTBL__TRIGGER (*(node->input[1]))
+#define mw_DSD_555_MSTBL__R (*(node->input[2]))
+#define mw_DSD_555_MSTBL__C (*(node->input[3]))
 
-void mw_dsd_555_mstbl_step(node_description *node)
+void mw_dsd_555_mstbl_step(node_description* node)
 {
-	const mw_discrete_555_desc *info = node->custom;
-	struct mw_dsd_555_mstbl_context *context = node->context;
+	const mw_discrete_555_desc* info = node->custom;
+	struct mw_dsd_555_mstbl_context* context = node->context;
 
 	double vC;
 	double vCnext = 0;
@@ -329,13 +328,13 @@ void mw_dsd_555_mstbl_step(node_description *node)
 			context->cap_voltage = vCnext;
 
 			switch (info->options & MW_DISC_555_OUT_MASK) {
-			case MW_DISC_555_OUT_SQW:
+			case MW_DISC_555_OUT_SQW :
 				node->output = context->flip_flop * context->output_high_voltage;
 
 				if (context->output_is_ac)
 					node->output -= context->output_high_voltage / 2.0;
 				break;
-			case MW_DISC_555_OUT_CAP:
+			case MW_DISC_555_OUT_CAP :
 				node->output = vCnext;
 
 				if (context->output_is_ac)
@@ -346,10 +345,10 @@ void mw_dsd_555_mstbl_step(node_description *node)
 	}
 }
 
-void mw_dsd_555_mstbl_reset(node_description *node)
+void mw_dsd_555_mstbl_reset(node_description* node)
 {
-	const mw_discrete_555_desc *info = node->custom;
-	struct mw_dsd_555_mstbl_context *context = node->context;
+	const mw_discrete_555_desc* info = node->custom;
+	struct mw_dsd_555_mstbl_context* context = node->context;
 
 	context->output_type = info->options & MW_DISC_555_OUT_MASK;
 	if ((context->output_type == MW_DISC_555_OUT_COUNT_F) || (context->output_type == MW_DISC_555_OUT_COUNT_R)) {
@@ -367,8 +366,8 @@ void mw_dsd_555_mstbl_reset(node_description *node)
 
 	context->error = mw_test_555(context->threshold, context->trigger, info->v555, node->node);
 
-	context->trig_is_logic = (info->options & MW_DISC_555_TRIGGER_IS_VOLTAGE) ? 0: 1;
-	context->trig_discharges_cap = (info->options & MW_DISC_555_TRIGGER_DISCHARGES_CAP) ? 1: 0;
+	context->trig_is_logic = (info->options & MW_DISC_555_TRIGGER_IS_VOLTAGE) ? 0 : 1;
+	context->trig_discharges_cap = (info->options & MW_DISC_555_TRIGGER_DISCHARGES_CAP) ? 1 : 0;
 
 	context->flip_flop = 0;
 	context->cap_voltage = 0;
@@ -376,18 +375,18 @@ void mw_dsd_555_mstbl_reset(node_description *node)
 	node->output = 0;
 }
 
-#define mw_DSD_555_CC__RESET    (!*(node->input[0]))
-#define mw_DSD_555_CC__VIN              (*(node->input[1]))
-#define mw_DSD_555_CC__R                (*(node->input[2]))
-#define mw_DSD_555_CC__C                (*(node->input[3]))
-#define mw_DSD_555_CC__RBIAS    (*(node->input[4]))
-#define mw_DSD_555_CC__RGND     (*(node->input[5]))
-#define mw_DSD_555_CC__RDIS     (*(node->input[6]))
+#define mw_DSD_555_CC__RESET (!*(node->input[0]))
+#define mw_DSD_555_CC__VIN (*(node->input[1]))
+#define mw_DSD_555_CC__R (*(node->input[2]))
+#define mw_DSD_555_CC__C (*(node->input[3]))
+#define mw_DSD_555_CC__RBIAS (*(node->input[4]))
+#define mw_DSD_555_CC__RGND (*(node->input[5]))
+#define mw_DSD_555_CC__RDIS (*(node->input[6]))
 
-void mw_dsd_555_cc_step(node_description *node)
+void mw_dsd_555_cc_step(node_description* node)
 {
-	const mw_discrete_555_cc_desc *info = node->custom;
-	struct mw_dsd_555_cc_context *context = node->context;
+	const mw_discrete_555_cc_desc* info = node->custom;
+	struct mw_dsd_555_cc_context* context = node->context;
 
 	int count_f = 0;
 	int count_r = 0;
@@ -425,33 +424,33 @@ void mw_dsd_555_cc_step(node_description *node)
 		vi = i * mw_DSD_555_CC__RDIS;
 	} else
 		switch (context->type) {
-		case 1:
+		case 1 :
 			rD = mw_DSD_555_CC__RDIS;
-		case 0:
+		case 0 :
 			break;
-		case 3:
+		case 3 :
 			rD = (mw_DSD_555_CC__RDIS * mw_DSD_555_CC__RGND) / (mw_DSD_555_CC__RDIS + mw_DSD_555_CC__RGND);
-		case 2:
+		case 2 :
 			rC = mw_DSD_555_CC__RGND;
 			vi = i * rC;
 			break;
-		case 4:
+		case 4 :
 			rC = mw_DSD_555_CC__RBIAS;
 			vi = i * rC;
 			vB = info->v555;
 			break;
-		case 5:
+		case 5 :
 			rC = mw_DSD_555_CC__RBIAS + mw_DSD_555_CC__RDIS;
 			vi = i * mw_DSD_555_CC__RBIAS;
 			vB = info->v555;
 			rD = mw_DSD_555_CC__RDIS;
 			break;
-		case 6:
+		case 6 :
 			rC = (mw_DSD_555_CC__RBIAS * mw_DSD_555_CC__RGND) / (mw_DSD_555_CC__RBIAS + mw_DSD_555_CC__RGND);
 			vi = i * rC;
 			vB = info->v555 * (mw_DSD_555_CC__RGND / (mw_DSD_555_CC__RBIAS + mw_DSD_555_CC__RGND));
 			break;
-		case 7:
+		case 7 :
 			rTemp = mw_DSD_555_CC__RBIAS + mw_DSD_555_CC__RDIS;
 			rC = (rTemp * mw_DSD_555_CC__RGND) / (rTemp + mw_DSD_555_CC__RGND);
 			rTemp += mw_DSD_555_CC__RGND;
@@ -566,7 +565,7 @@ void mw_dsd_555_cc_step(node_description *node)
 	xTime = xTime / discrete_current_context->sample_time;
 
 	switch (context->output_type) {
-	case MW_DISC_555_OUT_SQW:
+	case MW_DISC_555_OUT_SQW :
 		if (count_r && (~context->type & 0x01)) {
 
 			node->output = 0;
@@ -575,35 +574,35 @@ void mw_dsd_555_cc_step(node_description *node)
 
 		node->output += context->ac_shift;
 		break;
-	case MW_DISC_555_OUT_CAP:
+	case MW_DISC_555_OUT_CAP :
 		node->output = vCnext + context->ac_shift;
 		break;
-	case MW_DISC_555_OUT_ENERGY:
+	case MW_DISC_555_OUT_ENERGY :
 		node->output = context->output_high_voltage * (context->flip_flop ? xTime : (1 - xTime));
 		node->output += context->ac_shift;
 		break;
-	case MW_DISC_555_OUT_LOGIC_X:
+	case MW_DISC_555_OUT_LOGIC_X :
 		node->output = context->flip_flop + xTime;
 		break;
-	case MW_DISC_555_OUT_COUNT_F_X:
+	case MW_DISC_555_OUT_COUNT_F_X :
 		node->output = count_f + xTime;
 		break;
-	case MW_DISC_555_OUT_COUNT_R_X:
+	case MW_DISC_555_OUT_COUNT_R_X :
 		node->output = count_r + xTime;
 		break;
-	case MW_DISC_555_OUT_COUNT_F:
+	case MW_DISC_555_OUT_COUNT_F :
 		node->output = count_f;
 		break;
-	case MW_DISC_555_OUT_COUNT_R:
+	case MW_DISC_555_OUT_COUNT_R :
 		node->output = count_r;
 		break;
 	}
 }
 
-void mw_dsd_555_cc_reset(node_description *node)
+void mw_dsd_555_cc_reset(node_description* node)
 {
-	const mw_discrete_555_cc_desc *info = node->custom;
-	struct mw_dsd_555_cc_context *context = node->context;
+	const mw_discrete_555_cc_desc* info = node->custom;
+	struct mw_dsd_555_cc_context* context = node->context;
 
 	context->flip_flop = 1;
 	context->cap_voltage = 0;
@@ -629,14 +628,14 @@ void mw_dsd_555_cc_reset(node_description *node)
 	mw_dsd_555_cc_step(node);
 }
 
-#define mw_DSD_555_VCO1__RESET  (*(node->input[0]))
-#define mw_DSD_555_VCO1__VIN1   (*(node->input[1]))
-#define mw_DSD_555_VCO1__VIN2   (*(node->input[2]))
+#define mw_DSD_555_VCO1__RESET (*(node->input[0]))
+#define mw_DSD_555_VCO1__VIN1 (*(node->input[1]))
+#define mw_DSD_555_VCO1__VIN2 (*(node->input[2]))
 
-void mw_dsd_555_vco1_step(node_description *node)
+void mw_dsd_555_vco1_step(node_description* node)
 {
-	const mw_discrete_555_vco1_desc *info = node->custom;
-	struct mw_dsd_555_vco1_context *context = node->context;
+	const mw_discrete_555_vco1_desc* info = node->custom;
+	struct mw_dsd_555_vco1_context* context = node->context;
 
 	int count_f = 0;
 	int count_r = 0;
@@ -721,41 +720,41 @@ void mw_dsd_555_vco1_step(node_description *node)
 	xTime = xTime / discrete_current_context->sample_time;
 
 	switch (context->output_type) {
-	case MW_DISC_555_OUT_SQW:
+	case MW_DISC_555_OUT_SQW :
 		node->output = context->flip_flop * context->output_high_voltage + context->ac_shift;
 		break;
-	case MW_DISC_555_OUT_CAP:
+	case MW_DISC_555_OUT_CAP :
 		node->output = vCnext;
 
 		if (context->output_is_ac)
 			node->output -= context->threshold * 3.0 / 4.0;
 		break;
-	case MW_DISC_555_OUT_ENERGY:
+	case MW_DISC_555_OUT_ENERGY :
 		node->output = context->output_high_voltage * (context->flip_flop ? xTime : (1 - xTime));
 		node->output += context->ac_shift;
 		break;
-	case MW_DISC_555_OUT_LOGIC_X:
+	case MW_DISC_555_OUT_LOGIC_X :
 		node->output = context->flip_flop + xTime;
 		break;
-	case MW_DISC_555_OUT_COUNT_F_X:
+	case MW_DISC_555_OUT_COUNT_F_X :
 		node->output = count_f ? count_f + xTime : count_f;
 		break;
-	case MW_DISC_555_OUT_COUNT_R_X:
+	case MW_DISC_555_OUT_COUNT_R_X :
 		node->output = count_r ? count_r + xTime : count_r;
 		break;
-	case MW_DISC_555_OUT_COUNT_F:
+	case MW_DISC_555_OUT_COUNT_F :
 		node->output = count_f;
 		break;
-	case MW_DISC_555_OUT_COUNT_R:
+	case MW_DISC_555_OUT_COUNT_R :
 		node->output = count_r;
 		break;
 	}
 }
 
-void mw_dsd_555_vco1_reset(node_description *node)
+void mw_dsd_555_vco1_reset(node_description* node)
 {
-	const mw_discrete_555_vco1_desc *info = node->custom;
-	struct mw_dsd_555_vco1_context *context = node->context;
+	const mw_discrete_555_vco1_desc* info = node->custom;
+	struct mw_dsd_555_vco1_context* context = node->context;
 
 	double v_ratio_r3, v_ratio_r4_1, r_in_1;
 
@@ -790,15 +789,15 @@ void mw_dsd_555_vco1_reset(node_description *node)
 	context->ac_shift = context->output_is_ac ? -context->output_high_voltage / 2.0 : 0;
 }
 
-#define mw_DSD_566__ENABLE      (*(node->input[0]))
-#define mw_DSD_566__VMOD        (*(node->input[1]))
-#define mw_DSD_566__R           (*(node->input[2]))
-#define mw_DSD_566__C           (*(node->input[3]))
+#define mw_DSD_566__ENABLE (*(node->input[0]))
+#define mw_DSD_566__VMOD (*(node->input[1]))
+#define mw_DSD_566__R (*(node->input[2]))
+#define mw_DSD_566__C (*(node->input[3]))
 
-void mw_dsd_566_step(node_description *node)
+void mw_dsd_566_step(node_description* node)
 {
-	const mw_discrete_566_desc *info = node->custom;
-	struct mw_dsd_566_context *context = node->context;
+	const mw_discrete_566_desc* info = node->custom;
+	struct mw_dsd_566_context* context = node->context;
 
 	double i;
 	double dt;
@@ -849,8 +848,8 @@ void mw_dsd_566_step(node_description *node)
 		context->cap_voltage = vCnext;
 
 		switch (info->options & MW_DISC_566_OUT_MASK) {
-		case MW_DISC_566_OUT_SQUARE:
-		case MW_DISC_566_OUT_LOGIC:
+		case MW_DISC_566_OUT_SQUARE :
+		case MW_DISC_566_OUT_LOGIC :
 
 			if (node->output && context->state[0]) {
 				node->output = 0;
@@ -864,7 +863,7 @@ void mw_dsd_566_step(node_description *node)
 			if ((info->options & MW_DISC_566_OUT_MASK) != MW_DISC_566_OUT_LOGIC)
 				node->output = context->flip_flop ? context->vSqrHigh : context->vSqrLow;
 			break;
-		case MW_DISC_566_OUT_TRIANGLE:
+		case MW_DISC_566_OUT_TRIANGLE :
 
 			node->output = vCnext;
 			if (info->options & MW_DISC_566_OUT_AC)
@@ -875,10 +874,10 @@ void mw_dsd_566_step(node_description *node)
 		node->output = 0;
 }
 
-void mw_dsd_566_reset(node_description *node)
+void mw_dsd_566_reset(node_description* node)
 {
-	const mw_discrete_566_desc *info = node->custom;
-	struct mw_dsd_566_context *context = node->context;
+	const mw_discrete_566_desc* info = node->custom;
+	struct mw_dsd_566_context* context = node->context;
 
 	double temp;
 
@@ -908,3 +907,4 @@ void mw_dsd_566_reset(node_description *node)
 
 	mw_dsd_566_step(node);
 }
+

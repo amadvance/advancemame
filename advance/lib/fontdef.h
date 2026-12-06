@@ -38,17 +38,21 @@
 #ifndef __FONTDEF_H
 #define __FONTDEF_H
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 #include "font.h"
 
 adv_font* adv_font_default(unsigned sizex, unsigned sizey, adv_bool disable_alpha);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

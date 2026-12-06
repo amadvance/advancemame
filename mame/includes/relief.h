@@ -4,5 +4,6 @@
  * Atari "Round" hardware
  */
 
-VIDEO_START( relief );
-VIDEO_UPDATE( relief );
+VIDEO_START(relief);
+VIDEO_UPDATE(relief);
+

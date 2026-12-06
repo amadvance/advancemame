@@ -15,30 +15,27 @@
 #include "streams.h"
 #include "namco.h"
 
-
 /* 8 voices max */
 #define MAX_VOICES 8
 
 #define MAX_VOLUME 16
 
 /* quality parameter: internal sample rate is 192 KHz, output is 48 KHz */
-#define INTERNAL_RATE	192000
+#define INTERNAL_RATE 192000
 
 /* 16 bits: sample bits of the stream buffer */
 /* 4 bits:  volume */
 /* 4 bits:  prom sample bits */
-#define MIXLEVEL	(1 << (16 - 4 - 4))
+#define MIXLEVEL (1 << (16 - 4 - 4))
 
 /* stream output level */
-#define OUTPUT_LEVEL(n)		((n) * MIXLEVEL / chip->num_voices)
+#define OUTPUT_LEVEL(n) ((n) * MIXLEVEL / chip->num_voices)
 
 /* a position of waveform sample */
-#define WAVEFORM_POSITION(n)	(((n) >> chip->f_fracbits) & 0x1f)
-
+#define WAVEFORM_POSITION(n) (((n) >> chip->f_fracbits) & 0x1f)
 
 /* this structure defines the parameters for a channel */
-typedef struct
-{
+typedef struct {
 	UINT32 frequency;
 	UINT32 counter;
 	INT32 volume[2];
@@ -50,53 +47,46 @@ typedef struct
 	INT32 waveform_select;
 } sound_channel;
 
-
 /* globals available to everyone */
-UINT8 *namco_soundregs;
-UINT8 *namco_wavedata;
+UINT8* namco_soundregs;
+UINT8* namco_wavedata;
 
-struct namco_sound
-{
+struct namco_sound {
 	/* data about the sound system */
 	sound_channel channel_list[MAX_VOICES];
-	sound_channel *last_channel;
+	sound_channel* last_channel;
 
 	/* global sound parameters */
 	int wave_size;
 	INT32 num_voices;
 	INT32 sound_enable;
-	sound_stream * stream;
+	sound_stream* stream;
 	int namco_clock;
 	int sample_rate;
 	int f_fracbits;
 	int stereo;
 
 	/* decoded waveform table */
-	INT16 *waveform[MAX_VOLUME];
+	INT16* waveform[MAX_VOLUME];
 };
-
 
 /**
  * Update the decoded waveform data
  */
-static void update_namco_waveform(struct namco_sound *chip, int offset, UINT8 data)
+static void update_namco_waveform(struct namco_sound* chip, int offset, UINT8 data)
 {
-	if (chip->wave_size == 1)
-	{
+	if (chip->wave_size == 1) {
 		INT16 wdata;
 		int v;
 
 		/* use full byte, first 4 high bits, then low 4 bits */
-		for (v = 0; v < MAX_VOLUME; v++)
-		{
+		for (v = 0; v < MAX_VOLUME; v++) {
 			wdata = ((data >> 4) & 0x0f) - 8;
 			chip->waveform[v][offset * 2] = OUTPUT_LEVEL(wdata * v);
 			wdata = (data & 0x0f) - 8;
 			chip->waveform[v][offset * 2 + 1] = OUTPUT_LEVEL(wdata * v);
 		}
-	}
-	else
-	{
+	} else {
 		int v;
 
 		/* use only low 4 bits */
@@ -105,33 +95,28 @@ static void update_namco_waveform(struct namco_sound *chip, int offset, UINT8 da
 	}
 }
 
-
 /**
  * Build the decoded waveform table
  */
-static int build_decoded_waveform(struct namco_sound *chip, int region)
+static int build_decoded_waveform(struct namco_sound* chip, int region)
 {
-	INT16 *p;
+	INT16* p;
 	int size;
 	int offset;
 	int v;
 
 	/* 20pacgal has waves in RAM but old sound system */
-	if (region == -1 && chip->num_voices != 3)
-	{
+	if (region == -1 && chip->num_voices != 3) {
 		chip->wave_size = 1;
-		size = 32 * 16;		/* 32 samples, 16 waveforms */
-	}
-	else
-	{
+		size = 32 * 16; /* 32 samples, 16 waveforms */
+	} else {
 		chip->wave_size = 0;
-		size = 32 * 8;		/* 32 samples, 8 waveforms */
+		size = 32 * 8; /* 32 samples, 8 waveforms */
 	}
 
-	p = auto_malloc(size * MAX_VOLUME * sizeof (INT16));
+	p = auto_malloc(size * MAX_VOLUME * sizeof(INT16));
 
-	for (v = 0; v < MAX_VOLUME; v++)
-	{
+	for (v = 0; v < MAX_VOLUME; v++) {
 		chip->waveform[v] = p;
 		p += size;
 	}
@@ -140,8 +125,7 @@ static int build_decoded_waveform(struct namco_sound *chip, int region)
 		namco_wavedata = memory_region(region);
 
 	/* We need waveform data. It fails if region is not specified. */
-	if (namco_wavedata)
-	{
+	if (namco_wavedata) {
 		for (offset = 0; offset < 256; offset++)
 			update_namco_waveform(chip, offset, namco_wavedata[offset]);
 	}
@@ -149,14 +133,12 @@ static int build_decoded_waveform(struct namco_sound *chip, int region)
 	return 0;
 }
 
-
 /**
  * Generate sound by oversampling
  */
-INLINE UINT32 namco_update_one(struct namco_sound *chip, stream_sample_t *buffer, int length, const INT16 *wave, UINT32 counter, UINT32 freq)
+INLINE UINT32 namco_update_one(struct namco_sound* chip, stream_sample_t* buffer, int length, const INT16* wave, UINT32 counter, UINT32 freq)
 {
-	while (length-- > 0)
-	{
+	while (length-- > 0) {
 		*buffer++ += wave[WAVEFORM_POSITION(counter)];
 		counter += freq;
 	}
@@ -164,15 +146,14 @@ INLINE UINT32 namco_update_one(struct namco_sound *chip, stream_sample_t *buffer
 	return counter;
 }
 
-
 /**
  * Generate sound to the mix buffer in mono
  */
-static void namco_update_mono(void *param, stream_sample_t **inputs, stream_sample_t **_buffer, int length)
+static void namco_update_mono(void* param, stream_sample_t** inputs, stream_sample_t** _buffer, int length)
 {
-	struct namco_sound *chip = param;
-	stream_sample_t *buffer = _buffer[0];
-	sound_channel *voice;
+	struct namco_sound* chip = param;
+	stream_sample_t* buffer = _buffer[0];
+	sound_channel* voice;
 
 	/* zap the contents of the buffer */
 	memset(buffer, 0, length * sizeof(*buffer));
@@ -182,18 +163,15 @@ static void namco_update_mono(void *param, stream_sample_t **inputs, stream_samp
 		return;
 
 	/* loop over each voice and add its contribution */
-	for (voice = chip->channel_list; voice < chip->last_channel; voice++)
-	{
-		stream_sample_t *mix = buffer;
+	for (voice = chip->channel_list; voice < chip->last_channel; voice++) {
+		stream_sample_t* mix = buffer;
 		int v = voice->volume[0];
 
-		if (voice->noise_sw)
-		{
+		if (voice->noise_sw) {
 			int f = voice->frequency & 0xff;
 
 			/* only update if we have non-zero volume and frequency */
-			if (v && f)
-			{
+			if (v && f) {
 				int hold_time = 1 << (chip->f_fracbits - 16);
 				int hold = voice->noise_hold;
 				UINT32 delta = f << 4;
@@ -202,8 +180,7 @@ static void namco_update_mono(void *param, stream_sample_t **inputs, stream_samp
 				int i;
 
 				/* add our contribution */
-				for (i = 0; i < length; i++)
-				{
+				for (i = 0; i < length; i++) {
 					int cnt;
 
 					if (voice->noise_state)
@@ -211,19 +188,17 @@ static void namco_update_mono(void *param, stream_sample_t **inputs, stream_samp
 					else
 						*mix++ -= noise_data;
 
-					if (hold)
-					{
+					if (hold) {
 						hold--;
 						continue;
 					}
 
-					hold = 	hold_time;
+					hold = hold_time;
 
 					c += delta;
 					cnt = (c >> 12);
 					c &= (1 << 12) - 1;
-					for( ;cnt > 0; cnt--)
-					{
+					for ( ; cnt > 0; cnt--) {
 						if ((voice->noise_seed + 1) & 2) voice->noise_state ^= 1;
 						if (voice->noise_seed & 1) voice->noise_seed ^= 0x28000;
 						voice->noise_seed >>= 1;
@@ -234,13 +209,10 @@ static void namco_update_mono(void *param, stream_sample_t **inputs, stream_samp
 				voice->noise_counter = c;
 				voice->noise_hold = hold;
 			}
-		}
-		else
-		{
+		} else {
 			/* only update if we have non-zero volume and frequency */
-			if (v && voice->frequency)
-			{
-				const INT16 *w = &chip->waveform[v][voice->waveform_select * 32];
+			if (v && voice->frequency) {
+				const INT16* w = &chip->waveform[v][voice->waveform_select * 32];
 
 				/* generate sound into buffer and update the counter for this voice */
 				voice->counter = namco_update_one(chip, mix, length, w, voice->counter, voice->frequency);
@@ -249,14 +221,13 @@ static void namco_update_mono(void *param, stream_sample_t **inputs, stream_samp
 	}
 }
 
-
 /**
  * Generate sound to the mix buffer in stereo
  */
-static void namco_update_stereo(void *param, stream_sample_t **inputs, stream_sample_t **buffer, int length)
+static void namco_update_stereo(void* param, stream_sample_t** inputs, stream_sample_t** buffer, int length)
 {
-	struct namco_sound *chip = param;
-	sound_channel *voice;
+	struct namco_sound* chip = param;
+	sound_channel* voice;
 
 	/* zap the contents of the buffers */
 	memset(buffer[0], 0, length * sizeof(*buffer[0]));
@@ -267,20 +238,17 @@ static void namco_update_stereo(void *param, stream_sample_t **inputs, stream_sa
 		return;
 
 	/* loop over each voice and add its contribution */
-	for (voice = chip->channel_list; voice < chip->last_channel; voice++)
-	{
-		stream_sample_t *lmix = buffer[0];
-		stream_sample_t *rmix = buffer[1];
+	for (voice = chip->channel_list; voice < chip->last_channel; voice++) {
+		stream_sample_t* lmix = buffer[0];
+		stream_sample_t* rmix = buffer[1];
 		int lv = voice->volume[0];
 		int rv = voice->volume[1];
 
-		if (voice->noise_sw)
-		{
+		if (voice->noise_sw) {
 			int f = voice->frequency & 0xff;
 
 			/* only update if we have non-zero volume and frequency */
-			if ((lv || rv) && f)
-			{
+			if ((lv || rv) && f) {
 				int hold_time = 1 << (chip->f_fracbits - 16);
 				int hold = voice->noise_hold;
 				UINT32 delta = f << 4;
@@ -290,34 +258,28 @@ static void namco_update_stereo(void *param, stream_sample_t **inputs, stream_sa
 				int i;
 
 				/* add our contribution */
-				for (i = 0; i < length; i++)
-				{
+				for (i = 0; i < length; i++) {
 					int cnt;
 
-					if (voice->noise_state)
-					{
+					if (voice->noise_state) {
 						*lmix++ += l_noise_data;
 						*rmix++ += r_noise_data;
-					}
-					else
-					{
+					} else {
 						*lmix++ -= l_noise_data;
 						*rmix++ -= r_noise_data;
 					}
 
-					if (hold)
-					{
+					if (hold) {
 						hold--;
 						continue;
 					}
 
-					hold = 	hold_time;
+					hold = hold_time;
 
 					c += delta;
 					cnt = (c >> 12);
 					c &= (1 << 12) - 1;
-					for( ;cnt > 0; cnt--)
-					{
+					for ( ; cnt > 0; cnt--) {
 						if ((voice->noise_seed + 1) & 2) voice->noise_state ^= 1;
 						if (voice->noise_seed & 1) voice->noise_seed ^= 0x28000;
 						voice->noise_seed >>= 1;
@@ -328,28 +290,23 @@ static void namco_update_stereo(void *param, stream_sample_t **inputs, stream_sa
 				voice->noise_counter = c;
 				voice->noise_hold = hold;
 			}
-		}
-		else
-		{
+		} else {
 			/* only update if we have non-zero frequency */
-			if (voice->frequency)
-			{
+			if (voice->frequency) {
 				/* save the counter for this voice */
 				UINT32 c = voice->counter;
 
 				/* only update if we have non-zero left volume */
-				if (lv)
-				{
-					const INT16 *lw = &chip->waveform[lv][voice->waveform_select * 32];
+				if (lv) {
+					const INT16* lw = &chip->waveform[lv][voice->waveform_select * 32];
 
 					/* generate sound into the buffer */
 					c = namco_update_one(chip, lmix, length, lw, voice->counter, voice->frequency);
 				}
 
 				/* only update if we have non-zero right volume */
-				if (rv)
-				{
-					const INT16 *rw = &chip->waveform[rv][voice->waveform_select * 32];
+				if (rv) {
+					const INT16* rw = &chip->waveform[rv][voice->waveform_select * 32];
 
 					/* generate sound into the buffer */
 					c = namco_update_one(chip, rmix, length, rw, voice->counter, voice->frequency);
@@ -362,13 +319,12 @@ static void namco_update_stereo(void *param, stream_sample_t **inputs, stream_sa
 	}
 }
 
-
-static void *namco_start(int sndindex, int clock, const void *config)
+static void* namco_start(int sndindex, int clock, const void* config)
 {
-	sound_channel *voice;
-	const struct namco_interface *intf = config;
+	sound_channel* voice;
+	const struct namco_interface* intf = config;
 	int clock_multiple;
-	struct namco_sound *chip;
+	struct namco_sound* chip;
 
 	chip = auto_malloc(sizeof(*chip));
 	memset(chip, 0, sizeof(*chip));
@@ -408,8 +364,7 @@ static void *namco_start(int sndindex, int clock, const void *config)
 	state_save_register_item("namco", sndindex, chip->sound_enable);
 
 	/* reset all the voices */
-	for (voice = chip->channel_list; voice < chip->last_channel; voice++)
-	{
+	for (voice = chip->channel_list; voice < chip->last_channel; voice++) {
 		int state_index = sndindex * MAX_VOICES + (voice - chip->channel_list);
 
 		voice->frequency = 0;
@@ -437,7 +392,6 @@ static void *namco_start(int sndindex, int clock, const void *config)
 	return chip;
 }
 
-
 /**
  * Pacman register map
  *  0x05:       ch 0    waveform select
@@ -454,16 +408,16 @@ static void *namco_start(int sndindex, int clock, const void *config)
  *  0x1b-0x1e:  ch 2    frequency
  *  0x1f:       ch 2    volume
  */
-WRITE8_HANDLER( pacman_sound_enable_w )
+WRITE8_HANDLER(pacman_sound_enable_w)
 {
-	struct namco_sound *chip = sndti_token(SOUND_NAMCO, 0);
+	struct namco_sound* chip = sndti_token(SOUND_NAMCO, 0);
 	chip->sound_enable = data;
 }
 
-WRITE8_HANDLER( pacman_sound_w )
+WRITE8_HANDLER(pacman_sound_w)
 {
-	struct namco_sound *chip = sndti_token(SOUND_NAMCO, 0);
-	sound_channel *voice;
+	struct namco_sound* chip = sndti_token(SOUND_NAMCO, 0);
+	sound_channel* voice;
 	int ch;
 
 	data &= 0x0f;
@@ -488,32 +442,30 @@ WRITE8_HANDLER( pacman_sound_w )
 
 	/* recompute the voice parameters */
 	voice = chip->channel_list + ch;
-	switch (offset - ch * 5)
-	{
-	case 0x05:
+	switch (offset - ch * 5) {
+	case 0x05 :
 		voice->waveform_select = data & 7;
 		break;
 
-	case 0x10:
-	case 0x11:
-	case 0x12:
-	case 0x13:
-	case 0x14:
+	case 0x10 :
+	case 0x11 :
+	case 0x12 :
+	case 0x13 :
+	case 0x14 :
 		/* the frequency has 20 bits */
 		/* the first voice has extra frequency bits */
 		voice->frequency = (ch == 0) ? namco_soundregs[0x10] : 0;
 		voice->frequency += (namco_soundregs[ch * 5 + 0x11] << 4);
 		voice->frequency += (namco_soundregs[ch * 5 + 0x12] << 8);
 		voice->frequency += (namco_soundregs[ch * 5 + 0x13] << 12);
-		voice->frequency += (namco_soundregs[ch * 5 + 0x14] << 16);	/* always 0 */
+		voice->frequency += (namco_soundregs[ch * 5 + 0x14] << 16); /* always 0 */
 		break;
 
-	case 0x15:
+	case 0x15 :
 		voice->volume[0] = data;
 		break;
 	}
 }
-
 
 /**
  * Polepos register map
@@ -551,14 +503,14 @@ WRITE8_HANDLER( pacman_sound_w )
  */
 void polepos_sound_enable(int enable)
 {
-	struct namco_sound *chip = sndti_token(SOUND_NAMCO, 0);
+	struct namco_sound* chip = sndti_token(SOUND_NAMCO, 0);
 	chip->sound_enable = enable;
 }
 
-WRITE8_HANDLER( polepos_sound_w )
+WRITE8_HANDLER(polepos_sound_w)
 {
-	struct namco_sound *chip = sndti_token(SOUND_NAMCO, 0);
-	sound_channel *voice;
+	struct namco_sound* chip = sndti_token(SOUND_NAMCO, 0);
+	sound_channel* voice;
 	int ch;
 
 	if (namco_soundregs[offset] == data)
@@ -574,20 +526,19 @@ WRITE8_HANDLER( polepos_sound_w )
 
 	/* recompute the voice parameters */
 	voice = chip->channel_list + ch;
-	switch (offset & 0x23)
-	{
-	case 0x00:
-	case 0x01:
+	switch (offset & 0x23) {
+	case 0x00 :
+	case 0x01 :
 		/* the frequency has 16 bits */
 		voice->frequency = namco_soundregs[ch * 4 + 0x00];
 		voice->frequency += namco_soundregs[ch * 4 + 0x01] << 8;
 		break;
 
-	case 0x23:
+	case 0x23 :
 		voice->waveform_select = data & 7;
-		/* fall through */
-	case 0x02:
-	case 0x03:
+	/* fall through */
+	case 0x02 :
+	case 0x03 :
 		voice->volume[0] = voice->volume[1] = 0;
 		/* front speakers ? */
 		voice->volume[0] += namco_soundregs[ch * 4 + 0x03] >> 4;
@@ -605,7 +556,6 @@ WRITE8_HANDLER( polepos_sound_w )
 		break;
 	}
 }
-
 
 /**
  * 15XX register map
@@ -627,14 +577,14 @@ WRITE8_HANDLER( polepos_sound_w )
  */
 void mappy_sound_enable(int enable)
 {
-	struct namco_sound *chip = sndti_token(SOUND_NAMCO_15XX, 0);
+	struct namco_sound* chip = sndti_token(SOUND_NAMCO_15XX, 0);
 	chip->sound_enable = enable;
 }
 
-WRITE8_HANDLER( namco_15xx_w )
+WRITE8_HANDLER(namco_15xx_w)
 {
-	struct namco_sound *chip = sndti_token(SOUND_NAMCO_15XX, 0);
-	sound_channel *voice;
+	struct namco_sound* chip = sndti_token(SOUND_NAMCO_15XX, 0);
+	sound_channel* voice;
 	int ch;
 
 	if (namco_soundregs[offset] == data)
@@ -652,24 +602,22 @@ WRITE8_HANDLER( namco_15xx_w )
 
 	/* recompute the voice parameters */
 	voice = chip->channel_list + ch;
-	switch (offset - ch * 8)
-	{
-	case 0x03:
+	switch (offset - ch * 8) {
+	case 0x03 :
 		voice->volume[0] = data & 0x0f;
 		break;
 
-	case 0x06:
+	case 0x06 :
 		voice->waveform_select = (data >> 4) & 7;
-	case 0x04:
-	case 0x05:
+	case 0x04 :
+	case 0x05 :
 		/* the frequency has 20 bits */
 		voice->frequency = namco_soundregs[ch * 8 + 0x04];
 		voice->frequency += namco_soundregs[ch * 8 + 0x05] << 8;
-		voice->frequency += (namco_soundregs[ch * 8 + 0x06] & 15) << 16;	/* high bits are from here */
+		voice->frequency += (namco_soundregs[ch * 8 + 0x06] & 15) << 16; /* high bits are from here */
 		break;
 	}
 }
-
 
 /**
  * namcos1 register map
@@ -695,17 +643,15 @@ WRITE8_HANDLER( namco_15xx_w )
  *  0x3c        ch 7    right volume AND
  *  0x3c        ch 0    noise sw
  */
-static WRITE8_HANDLER( namcos1_sound_w )
+static WRITE8_HANDLER(namcos1_sound_w)
 {
-	struct namco_sound *chip = sndti_token(SOUND_NAMCO_CUS30, 0);
-	sound_channel *voice;
+	struct namco_sound* chip = sndti_token(SOUND_NAMCO_CUS30, 0);
+	sound_channel* voice;
 	int ch;
 	int nssw;
 
-
 	/* verify the offset */
-	if (offset > 63)
-	{
+	if (offset > 63) {
 		logerror("NAMCOS1 sound: Attempting to write past the 64 registers segment\n");
 		return;
 	}
@@ -716,7 +662,7 @@ static WRITE8_HANDLER( namcos1_sound_w )
 		return;
 
 	/* update the streams */
-	stream_update(chip->stream,0);
+	stream_update(chip->stream, 0);
 
 	/* set the register */
 	namco_soundregs[offset] = data;
@@ -727,23 +673,22 @@ static WRITE8_HANDLER( namcos1_sound_w )
 
 	/* recompute the voice parameters */
 	voice = chip->channel_list + ch;
-	switch (offset - ch * 8)
-	{
-	case 0x00:
+	switch (offset - ch * 8) {
+	case 0x00 :
 		voice->volume[0] = data & 0x0f;
 		break;
 
-	case 0x01:
+	case 0x01 :
 		voice->waveform_select = (data >> 4) & 15;
-	case 0x02:
-	case 0x03:
+	case 0x02 :
+	case 0x03 :
 		/* the frequency has 20 bits */
-		voice->frequency = (namco_soundregs[ch * 8 + 0x01] & 15) << 16;	/* high bits are from here */
+		voice->frequency = (namco_soundregs[ch * 8 + 0x01] & 15) << 16; /* high bits are from here */
 		voice->frequency += namco_soundregs[ch * 8 + 0x02] << 8;
 		voice->frequency += namco_soundregs[ch * 8 + 0x03];
 		break;
 
-	case 0x04:
+	case 0x04 :
 		voice->volume[1] = data & 0x0f;
 
 		nssw = ((data & 0x80) >> 7);
@@ -754,145 +699,125 @@ static WRITE8_HANDLER( namcos1_sound_w )
 	}
 }
 
-WRITE8_HANDLER( namcos1_cus30_w )
+WRITE8_HANDLER(namcos1_cus30_w)
 {
-	if (offset < 0x100)
-	{
-		if (namco_wavedata[offset] != data)
-		{
-			struct namco_sound *chip = sndti_token(SOUND_NAMCO_CUS30, 0);
+	if (offset < 0x100) {
+		if (namco_wavedata[offset] != data) {
+			struct namco_sound* chip = sndti_token(SOUND_NAMCO_CUS30, 0);
 			/* update the streams */
-			stream_update(chip->stream,0);
+			stream_update(chip->stream, 0);
 
 			namco_wavedata[offset] = data;
 
 			/* update the decoded waveform table */
 			update_namco_waveform(chip, offset, data);
 		}
-	}
-	else if (offset < 0x140)
-		namcos1_sound_w(offset - 0x100,data);
+	} else if (offset < 0x140)
+		namcos1_sound_w(offset - 0x100, data);
 	else
 		namco_wavedata[offset] = data;
 }
 
-READ8_HANDLER( namcos1_cus30_r )
+READ8_HANDLER(namcos1_cus30_r)
 {
 	return namco_wavedata[offset];
 }
 
-
-WRITE8_HANDLER( snkwave_w )
+WRITE8_HANDLER(snkwave_w)
 {
-	struct namco_sound *chip = sndti_token(SOUND_NAMCO, 0);
+	struct namco_sound* chip = sndti_token(SOUND_NAMCO, 0);
 	static int freq0 = 0xff;
-	sound_channel *voice = chip->channel_list;
-	if( offset==0 ) freq0 = data;
-	if( offset==1 )
-	{
+	sound_channel* voice = chip->channel_list;
+	if (offset == 0) freq0 = data;
+	if (offset == 1) {
 		stream_update(chip->stream, 0);
-		if( data==0xff || freq0==0 )
-		{
+		if (data == 0xff || freq0 == 0) {
 			voice->volume[0] = 0x0;
-		}
-		else
-		{
+		} else {
 			voice->volume[0] = 0x8;
-			voice->frequency = (data<<16)/freq0;
+			voice->frequency = (data << 16) / freq0;
 		}
 	}
 }
 
-
-
-
-static void namco_set_info(void *token, UINT32 state, sndinfo *info)
+static void namco_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void namco_get_info(void *token, UINT32 state, sndinfo *info)
+void namco_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = namco_set_info;		break;
-		case SNDINFO_PTR_START:							info->start = namco_start;				break;
-		case SNDINFO_PTR_STOP:							/* Nothing */							break;
-		case SNDINFO_PTR_RESET:							/* Nothing */							break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = namco_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = namco_start; break;
+	case SNDINFO_PTR_STOP : /* Nothing */ break;
+	case SNDINFO_PTR_RESET : /* Nothing */ break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "Namco";						break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "Namco custom";				break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "Namco"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "Namco custom"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
 
-static void namco_15xx_set_info(void *token, UINT32 state, sndinfo *info)
+static void namco_15xx_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void namco_15xx_get_info(void *token, UINT32 state, sndinfo *info)
+void namco_15xx_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = namco_15xx_set_info;	break;
-		case SNDINFO_PTR_START:							info->start = namco_start;				break;
-		case SNDINFO_PTR_STOP:							/* Nothing */							break;
-		case SNDINFO_PTR_RESET:							/* Nothing */							break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = namco_15xx_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = namco_start; break;
+	case SNDINFO_PTR_STOP : /* Nothing */ break;
+	case SNDINFO_PTR_RESET : /* Nothing */ break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "Namco 15XX";					break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "Namco custom";				break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "Namco 15XX"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "Namco custom"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
 
-static void namco_cus30_set_info(void *token, UINT32 state, sndinfo *info)
+static void namco_cus30_set_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* no parameters to set */
+	switch (state) {
+	/* no parameters to set */
 	}
 }
 
-
-void namco_cus30_get_info(void *token, UINT32 state, sndinfo *info)
+void namco_cus30_get_info(void* token, UINT32 state, sndinfo* info)
 {
-	switch (state)
-	{
-		/* the following bits of info are returned as 64-bit signed integers */
+	switch (state) {
+	/* the following bits of info are returned as 64-bit signed integers */
 
-		/* the following bits of info are returned as pointers to data or functions */
-		case SNDINFO_PTR_SET_INFO:						info->set_info = namco_cus30_set_info;	break;
-		case SNDINFO_PTR_START:							info->start = namco_start;				break;
-		case SNDINFO_PTR_STOP:							/* Nothing */							break;
-		case SNDINFO_PTR_RESET:							/* Nothing */							break;
+	/* the following bits of info are returned as pointers to data or functions */
+	case SNDINFO_PTR_SET_INFO :                                              info->set_info = namco_cus30_set_info; break;
+	case SNDINFO_PTR_START :                                                 info->start = namco_start; break;
+	case SNDINFO_PTR_STOP : /* Nothing */ break;
+	case SNDINFO_PTR_RESET : /* Nothing */ break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case SNDINFO_STR_NAME:							info->s = "Namco CUS30";				break;
-		case SNDINFO_STR_CORE_FAMILY:					info->s = "Namco custom";				break;
-		case SNDINFO_STR_CORE_VERSION:					info->s = "1.0";						break;
-		case SNDINFO_STR_CORE_FILE:						info->s = __FILE__;						break;
-		case SNDINFO_STR_CORE_CREDITS:					info->s = "Copyright (c) 2004, The MAME Team"; break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case SNDINFO_STR_NAME :                                                  info->s = "Namco CUS30"; break;
+	case SNDINFO_STR_CORE_FAMILY :                                   info->s = "Namco custom"; break;
+	case SNDINFO_STR_CORE_VERSION :                                  info->s = "1.0"; break;
+	case SNDINFO_STR_CORE_FILE :                                             info->s = __FILE__; break;
+	case SNDINFO_STR_CORE_CREDITS :                                  info->s = "Copyright (c) 2004, The MAME Team"; break;
 	}
 }
 

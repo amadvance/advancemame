@@ -6,90 +6,83 @@
 
 #include "driver.h"
 
-UINT16 *bloodbro_txvideoram;
-UINT16 *bloodbro_bgvideoram,*bloodbro_fgvideoram;
-UINT16 *bloodbro_scroll;
+UINT16* bloodbro_txvideoram;
+UINT16* bloodbro_bgvideoram, * bloodbro_fgvideoram;
+UINT16* bloodbro_scroll;
 
-static tilemap *bg_tilemap,*fg_tilemap,*tx_tilemap;
-
+static tilemap* bg_tilemap, * fg_tilemap, * tx_tilemap;
 
 static void get_bg_tile_info(int tile_index)
 {
 	int code = bloodbro_bgvideoram[tile_index];
 	SET_TILE_INFO(
-			1,
-			code & 0xfff,
-			code >> 12,
-			0);
+		1,
+		code & 0xfff,
+		code >> 12,
+		0);
 }
 
 static void get_fg_tile_info(int tile_index)
 {
 	int code = bloodbro_fgvideoram[tile_index];
 	SET_TILE_INFO(
-			2,
-			code & 0xfff,
-			code >> 12,
-			0);
+		2,
+		code & 0xfff,
+		code >> 12,
+		0);
 }
 
 static void get_tx_tile_info(int tile_index)
 {
 	int code = bloodbro_txvideoram[tile_index];
 	SET_TILE_INFO(
-			0,
-			code & 0xfff,
-			code >> 12,
-			0);
+		0,
+		code & 0xfff,
+		code >> 12,
+		0);
 }
-
-
 
 /**
  * Start the video hardware emulation.
  */
-VIDEO_START( bloodbro )
+VIDEO_START(bloodbro)
 {
-	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_rows,TILEMAP_OPAQUE,     16,16,32,16);
-	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,32,16);
-	tx_tilemap = tilemap_create(get_tx_tile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT, 8, 8,32,32);
+	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 32, 16);
+	fg_tilemap = tilemap_create(get_fg_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 32, 16);
+	tx_tilemap = tilemap_create(get_tx_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 
 	if (!bg_tilemap || !fg_tilemap || !tx_tilemap)
 		return 1;
 
-	tilemap_set_transparent_pen(fg_tilemap,15);
-	tilemap_set_transparent_pen(tx_tilemap,15);
+	tilemap_set_transparent_pen(fg_tilemap, 15);
+	tilemap_set_transparent_pen(tx_tilemap, 15);
 
 	return 0;
 }
 
-
-
-WRITE16_HANDLER( bloodbro_bgvideoram_w )
+WRITE16_HANDLER(bloodbro_bgvideoram_w)
 {
 	int oldword = bloodbro_bgvideoram[offset];
 	COMBINE_DATA(&bloodbro_bgvideoram[offset]);
 	if (oldword != bloodbro_bgvideoram[offset])
-		tilemap_mark_tile_dirty(bg_tilemap,offset);
+		tilemap_mark_tile_dirty(bg_tilemap, offset);
 }
 
-WRITE16_HANDLER( bloodbro_fgvideoram_w )
+WRITE16_HANDLER(bloodbro_fgvideoram_w)
 {
 	int oldword = bloodbro_fgvideoram[offset];
 	COMBINE_DATA(&bloodbro_fgvideoram[offset]);
 	if (oldword != bloodbro_fgvideoram[offset])
-		tilemap_mark_tile_dirty(fg_tilemap,offset);
+		tilemap_mark_tile_dirty(fg_tilemap, offset);
 }
 
-WRITE16_HANDLER( bloodbro_txvideoram_w )
+WRITE16_HANDLER(bloodbro_txvideoram_w)
 {
 	int oldword = bloodbro_txvideoram[offset];
 	COMBINE_DATA(&bloodbro_txvideoram[offset]);
 	if (oldword != bloodbro_txvideoram[offset])
-		tilemap_mark_tile_dirty(tx_tilemap,offset);
+		tilemap_mark_tile_dirty(tx_tilemap, offset);
 }
-
-
 
 /*
  * Display refresh
@@ -134,40 +127,37 @@ WRITE16_HANDLER( bloodbro_txvideoram_w )
  * -------X XXXXXXXX
  * -------- YYYYYYYY
  */
-static void bloodbro_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
+static void bloodbro_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
-	for (offs = 0;offs < spriteram_size/2;offs += 4)
-	{
-		int sx,sy,x,y,width,height,attributes,tile_number,color,flipx,flipy,pri_mask;
+	for (offs = 0; offs < spriteram_size / 2; offs += 4) {
+		int sx, sy, x, y, width, height, attributes, tile_number, color, flipx, flipy, pri_mask;
 
-		attributes = spriteram16[offs+0];
-		if (attributes & 0x8000) continue;	/* disabled */
+		attributes = spriteram16[offs + 0];
+		if (attributes & 0x8000) continue; /* disabled */
 
-		width = ((attributes>>7)&7);
-		height = ((attributes>>4)&7);
+		width = ((attributes >> 7) & 7);
+		height = ((attributes >> 4) & 7);
 		pri_mask = (attributes & 0x0800) ? 0x02 : 0;
-		tile_number = spriteram16[offs+1]&0x1fff;
-		sx = spriteram16[offs+2]&0x1ff;
-		sy = spriteram16[offs+3]&0x1ff;
+		tile_number = spriteram16[offs + 1] & 0x1fff;
+		sx = spriteram16[offs + 2] & 0x1ff;
+		sy = spriteram16[offs + 3] & 0x1ff;
 		if (sx >= 256) sx -= 512;
 		if (sy >= 256) sy -= 512;
 
 		flipx = attributes & 0x2000;
-		flipy = attributes & 0x4000;	/* ?? */
+		flipy = attributes & 0x4000; /* ?? */
 		color = attributes & 0xf;
 
-		for (x = 0;x <= width;x++)
-		{
-			for (y = 0;y <= height;y++)
-			{
-				pdrawgfx(bitmap,Machine->gfx[3],
-						tile_number++,
-						color,
-						flipx,flipy,
-						flipx ? (sx + 16*(width-x)) : (sx + 16*x),flipy ? (sy + 16*(height-y)) : (sy + 16*y),
-						cliprect,TRANSPARENCY_PEN,15,
-						pri_mask);
+		for (x = 0; x <= width; x++) {
+			for (y = 0; y <= height; y++) {
+				pdrawgfx(bitmap, Machine->gfx[3],
+					tile_number++,
+					color,
+					flipx, flipy,
+					flipx ? (sx + 16 * (width - x)) : (sx + 16 * x), flipy ? (sy + 16 * (height - y)) : (sy + 16 * y),
+					cliprect, TRANSPARENCY_PEN, 15,
+					pri_mask);
 			}
 		}
 	}
@@ -181,82 +171,77 @@ static void bloodbro_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprec
  * CCCC--F? -?--????  Priority??
  * -------X XXXXXXXX
  */
-static void weststry_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect)
+static void weststry_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
 	/* TODO: the last two entries are not sprites - control registers? */
-	for (offs = 0;offs < spriteram_size/2 - 8;offs += 4)
-	{
-		int data = spriteram16[offs+2];
-		int data0 = spriteram16[offs+0];
-		int code = spriteram16[offs+1]&0x1fff;
-		int sx = spriteram16[offs+3]&0x1ff;
-		int sy = 0xf0-(data0&0xff);
+	for (offs = 0; offs < spriteram_size / 2 - 8; offs += 4) {
+		int data = spriteram16[offs + 2];
+		int data0 = spriteram16[offs + 0];
+		int code = spriteram16[offs + 1] & 0x1fff;
+		int sx = spriteram16[offs + 3] & 0x1ff;
+		int sy = 0xf0 - (data0 & 0xff);
 		int flipx = data & 0x200;
-		int flipy = data & 0x400;	/* ??? */
-		int color = (data&0xf000)>>12;
+		int flipy = data & 0x400; /* ??? */
+		int color = (data & 0xf000) >> 12;
 		int pri_mask = (data & 0x0080) ? 0x02 : 0;
 
 		if (sx >= 256) sx -= 512;
 
-		if (data0 & 0x8000) continue;	/* disabled */
+		if (data0 & 0x8000) continue; /* disabled */
 
 		/* Remap code 0x800 <-> 0x1000 */
-		code = (code&0x7ff) | ((code&0x800)<<1) | ((code&0x1000)>>1);
+		code = (code & 0x7ff) | ((code & 0x800) << 1) | ((code & 0x1000) >> 1);
 
-		pdrawgfx(bitmap,Machine->gfx[3],
-				code,
-				color,
-				flipx,flipy,
-				sx,sy,
-				cliprect,TRANSPARENCY_PEN,15,
-				pri_mask);
+		pdrawgfx(bitmap, Machine->gfx[3],
+			code,
+			color,
+			flipx, flipy,
+			sx, sy,
+			cliprect, TRANSPARENCY_PEN, 15,
+			pri_mask);
 	}
 }
 
-
-
-VIDEO_UPDATE( bloodbro )
+VIDEO_UPDATE(bloodbro)
 {
-	tilemap_set_scrollx(bg_tilemap,0,bloodbro_scroll[0x10]);	/* ? */
-	tilemap_set_scrolly(bg_tilemap,0,bloodbro_scroll[0x11]);	/* ? */
-	tilemap_set_scrollx(fg_tilemap,0,bloodbro_scroll[0x12]);
-	tilemap_set_scrolly(fg_tilemap,0,bloodbro_scroll[0x13]);
+	tilemap_set_scrollx(bg_tilemap, 0, bloodbro_scroll[0x10]); /* ? */
+	tilemap_set_scrolly(bg_tilemap, 0, bloodbro_scroll[0x11]); /* ? */
+	tilemap_set_scrollx(fg_tilemap, 0, bloodbro_scroll[0x12]);
+	tilemap_set_scrolly(fg_tilemap, 0, bloodbro_scroll[0x13]);
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
-	tilemap_draw(bitmap,cliprect,fg_tilemap,0,1);
-	bloodbro_draw_sprites(bitmap,cliprect);
-	tilemap_draw(bitmap,cliprect,tx_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 1);
+	bloodbro_draw_sprites(bitmap, cliprect);
+	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
 }
 
-VIDEO_UPDATE( weststry )
+VIDEO_UPDATE(weststry)
 {
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
-	tilemap_draw(bitmap,cliprect,fg_tilemap,0,1);
-	weststry_draw_sprites(bitmap,cliprect);
-	tilemap_draw(bitmap,cliprect,tx_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 1);
+	weststry_draw_sprites(bitmap, cliprect);
+	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
 }
 
-
-VIDEO_UPDATE( skysmash )
+VIDEO_UPDATE(skysmash)
 {
-	tilemap_set_scrollx(bg_tilemap,0,bloodbro_scroll[0x08]);
-	tilemap_set_scrolly(bg_tilemap,0,bloodbro_scroll[0x09]);	/* ? */
-	tilemap_set_scrollx(fg_tilemap,0,bloodbro_scroll[0x0a]);
-	tilemap_set_scrolly(fg_tilemap,0,bloodbro_scroll[0x0b]);	/* ? */
+	tilemap_set_scrollx(bg_tilemap, 0, bloodbro_scroll[0x08]);
+	tilemap_set_scrolly(bg_tilemap, 0, bloodbro_scroll[0x09]); /* ? */
+	tilemap_set_scrollx(fg_tilemap, 0, bloodbro_scroll[0x0a]);
+	tilemap_set_scrolly(fg_tilemap, 0, bloodbro_scroll[0x0b]); /* ? */
 
-	fillbitmap(priority_bitmap,0,cliprect);
+	fillbitmap(priority_bitmap, 0, cliprect);
 
-	tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
-	tilemap_draw(bitmap,cliprect,fg_tilemap,0,1);
-	bloodbro_draw_sprites(bitmap,cliprect);
-	tilemap_draw(bitmap,cliprect,tx_tilemap,0,0);
+	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
+	tilemap_draw(bitmap, cliprect, fg_tilemap, 0, 1);
+	bloodbro_draw_sprites(bitmap, cliprect);
+	tilemap_draw(bitmap, cliprect, tx_tilemap, 0, 0);
 }
-
 

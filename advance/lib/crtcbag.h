@@ -41,9 +41,11 @@
 #include "crtc.h"
 #include "conf.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /***************************************************************************/
 /* Video crtc container */
@@ -88,9 +90,11 @@ adv_error crtc_container_insert_default_bios_vbe(adv_crtc_container* cc);
 void crtc_container_insert_default_active(adv_crtc_container* cc);
 void crtc_container_insert_default_all(adv_crtc_container* cc);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

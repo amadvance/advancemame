@@ -126,32 +126,29 @@
 #include "driver.h"
 #include "machine/eeprom.h"
 
-
 static struct EEPROM_interface eeprom_interface =
 {
-	6,				/* address bits */
-	16,				/* data bits */
-	"*110",			/*  read command */
-	"*101",			/* write command */
-	NULL,			/* erase command */
-	"*10000xxxx",	/* lock command */
-	"*10011xxxx" 	/* unlock command */
+	6, /* address bits */
+	16, /* data bits */
+	"*110", /*  read command */
+	"*101", /* write command */
+	NULL, /* erase command */
+	"*10000xxxx", /* lock command */
+	"*10011xxxx" /* unlock command */
 };
 
-static NVRAM_HANDLER( pntnpuzl )
+static NVRAM_HANDLER(pntnpuzl)
 {
 	if (read_or_write)
 		EEPROM_save(file);
-	else
-	{
+	else {
 		EEPROM_init(&eeprom_interface);
 
 		if (file)
 			EEPROM_load(file);
-		else
-		{
+		else {
 			int length;
-			UINT8 *dat;
+			UINT8* dat;
 
 			dat = EEPROM_get_data_pointer(&length);
 			memset(dat, 0, length);
@@ -161,13 +158,13 @@ static NVRAM_HANDLER( pntnpuzl )
 
 static UINT16 pntnpuzl_eeprom;
 
-READ16_HANDLER( pntnpuzl_eeprom_r )
+READ16_HANDLER(pntnpuzl_eeprom_r)
 {
 	/* bit 11 is EEPROM data */
-	return (pntnpuzl_eeprom & 0xf4ff) | (EEPROM_read_bit()<<11) | (readinputport(3) & 0x0300);
+	return (pntnpuzl_eeprom & 0xf4ff) | (EEPROM_read_bit() << 11) | (readinputport(3) & 0x0300);
 }
 
-WRITE16_HANDLER( pntnpuzl_eeprom_w )
+WRITE16_HANDLER(pntnpuzl_eeprom_w)
 {
 	pntnpuzl_eeprom = data;
 
@@ -180,96 +177,83 @@ WRITE16_HANDLER( pntnpuzl_eeprom_w )
 	EEPROM_set_clock_line((data & 0x2000) ? ASSERT_LINE : CLEAR_LINE);
 }
 
-
-
-
 UINT16* pntnpuzl_3a0000ram;
 UINT16* pntnpuzl_bank;
 /**
  * Vid
  */
-VIDEO_START( pntnpuzl )
+VIDEO_START(pntnpuzl)
 {
-	pntnpuzl_3a0000ram=auto_malloc(0x100000);
+	pntnpuzl_3a0000ram = auto_malloc(0x100000);
 
 	return 0;
 }
 
-VIDEO_UPDATE( pntnpuzl )
+VIDEO_UPDATE(pntnpuzl)
 {
-	int x,y;
+	int x, y;
 	int count;
-	static int xxx=0x18f;
-	static int yyy=512;
-	static int sss=0xa8;
+	static int xxx = 0x18f;
+	static int yyy = 512;
+	static int sss = 0xa8;
 
+	count = sss;
 
-	count=sss;
-
-	for(y=0;y<yyy;y++)
-	{
-		for(x=0;x<xxx;x+=2)
-		{
-			plot_pixel(bitmap, x,y, (pntnpuzl_3a0000ram[count]&0x1f00)>>8);
-			plot_pixel(bitmap, x+1,y, (pntnpuzl_3a0000ram[count]&0x001f)>>0);
+	for (y = 0; y < yyy; y++) {
+		for (x = 0; x < xxx; x += 2) {
+			plot_pixel(bitmap, x, y, (pntnpuzl_3a0000ram[count] & 0x1f00) >> 8);
+			plot_pixel(bitmap, x + 1, y, (pntnpuzl_3a0000ram[count] & 0x001f) >> 0);
 			count++;
 		}
 	}
 
 	{
-		int sx,sy;
+		int sx, sy;
 
 		sx = readinputport(1) * 400 / 128;
 		sy = (0x7f - readinputport(2)) * 240 / 128;
 
-		draw_crosshair(bitmap,sx,sy,cliprect,0);
+		draw_crosshair(bitmap, sx, sy, cliprect, 0);
 	}
 }
 
-WRITE16_HANDLER( pntnpuzl_palette_w )
+WRITE16_HANDLER(pntnpuzl_palette_w)
 {
-	static int indx,sub,rgb[3];
+	static int indx, sub, rgb[3];
 
-	if (ACCESSING_MSB)
-	{
+	if (ACCESSING_MSB) {
 		indx = data >> 8;
 		sub = 0;
 	}
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		rgb[sub++] = data & 0xff;
-		if (sub == 3)
-		{
-			palette_set_color(indx++,rgb[0]<<2,rgb[1]<<2,rgb[2]<<2);
+		if (sub == 3) {
+			palette_set_color(indx++, rgb[0] << 2, rgb[1] << 2, rgb[2] << 2);
 			sub = 0;
 			if (indx == 256) indx = 0;
 		}
 	}
 }
 
-
-
-READ16_HANDLER ( pntnpuzl_random_r )
+READ16_HANDLER(pntnpuzl_random_r)
 {
 	return mame_rand();
 }
 
-READ16_HANDLER( pntnpuzl_vid_r )
+READ16_HANDLER(pntnpuzl_vid_r)
 {
-	return pntnpuzl_3a0000ram[offset+ (pntnpuzl_bank[0]&0x0001)*0x8000 ];
+	return pntnpuzl_3a0000ram[offset + (pntnpuzl_bank[0] & 0x0001) * 0x8000 ];
 }
 
-WRITE16_HANDLER( pntnpuzl_vid_w )
+WRITE16_HANDLER(pntnpuzl_vid_w)
 {
-	COMBINE_DATA(&pntnpuzl_3a0000ram[offset+ (pntnpuzl_bank[0]&0x0001)*0x8000 ]);
+	COMBINE_DATA(&pntnpuzl_3a0000ram[offset + (pntnpuzl_bank[0] & 0x0001) * 0x8000 ]);
 }
 
-READ16_HANDLER( pntnpuzl_vblank_r )
+READ16_HANDLER(pntnpuzl_vblank_r)
 {
 	return (readinputport(0) & 1) << 11;
 }
-
-
 
 /*
  * reading works this way:
@@ -292,70 +276,62 @@ READ16_HANDLER( pntnpuzl_vblank_r )
  * 01 53 45 32 0d                       ---> 80 0c
  * 01 03 46 31 38 0d                    ---> 80 0c
  */
-static UINT16 pntpzl_200000, serial, serial_out,read_count;
+static UINT16 pntpzl_200000, serial, serial_out, read_count;
 
-WRITE16_HANDLER( pntnpuzl_200000_w )
+WRITE16_HANDLER(pntnpuzl_200000_w)
 {
 	/* bit 12: set to 1 when going to serial output to 280018 */
-	if ((pntpzl_200000 & 0x1000) && !(data & 0x1000))
-	{
-		serial_out = (serial>>1) & 0xff;
+	if ((pntpzl_200000 & 0x1000) && !(data & 0x1000)) {
+		serial_out = (serial >> 1) & 0xff;
 		read_count = 0;
-		logerror("serial out: %02x\n",serial_out);
+		logerror("serial out: %02x\n", serial_out);
 	}
 
 	pntpzl_200000 = data;
 }
 
-WRITE16_HANDLER( pntnpuzl_280018_w )
+WRITE16_HANDLER(pntnpuzl_280018_w)
 {
 	serial >>= 1;
 	if (data & 0x2000)
 		serial |= 0x400;
 }
 
-READ16_HANDLER( pntnpuzl_280014_r )
+READ16_HANDLER(pntnpuzl_280014_r)
 {
 	static int startup[3] = { 0x80, 0x0c, 0x00 };
 	int res;
 
-	if (serial_out == 0x11)
-	{
+	if (serial_out == 0x11) {
 		static int touchscr[5];
-		if (readinputport(0) & 0x10)
-		{
+		if (readinputport(0) & 0x10) {
 			touchscr[0] = 0x1b;
-			touchscr[2] = BITSWAP8(readinputport(1),0,1,2,3,4,5,6,7);
-			touchscr[4] = BITSWAP8(readinputport(2),0,1,2,3,4,5,6,7);
-		}
-		else
+			touchscr[2] = BITSWAP8(readinputport(1), 0, 1, 2, 3, 4, 5, 6, 7);
+			touchscr[4] = BITSWAP8(readinputport(2), 0, 1, 2, 3, 4, 5, 6, 7);
+		} else
 			touchscr[0] = 0;
 
 		if (read_count >= 10) read_count = 0;
-		res = touchscr[read_count/2];
+		res = touchscr[read_count / 2];
 		read_count++;
-	}
-	else
-	{
+	} else {
 		if (read_count >= 6) read_count = 0;
-		res = startup[read_count/2];
+		res = startup[read_count / 2];
 		read_count++;
 	}
-	logerror("read 280014: %02x\n",res);
+	logerror("read 280014: %02x\n", res);
 	return res << 8;
 }
 
-READ16_HANDLER( pntnpuzl_28001a_r )
+READ16_HANDLER(pntnpuzl_28001a_r)
 {
 	return 0x4c00;
 }
 
-
-
-static ADDRESS_MAP_START( pntnpuzl_map, ADDRESS_SPACE_PROGRAM, 16 )
+static ADDRESS_MAP_START(pntnpuzl_map, ADDRESS_SPACE_PROGRAM, 16)
 	AM_RANGE(0x000000, 0x07ffff) AM_ROM
 	AM_RANGE(0x080000, 0x080001) AM_READ(MRA16_NOP) /* | */
-	AM_RANGE(0x100000, 0x100001) AM_READ(MRA16_NOP)	/* | irq lines clear */
+	AM_RANGE(0x100000, 0x100001) AM_READ(MRA16_NOP) /* | irq lines clear */
 	AM_RANGE(0x180000, 0x180001) AM_READ(MRA16_NOP) /* | */
 	AM_RANGE(0x200000, 0x200001) AM_WRITE(pntnpuzl_200000_w)
 	AM_RANGE(0x280000, 0x280001) AM_READ(pntnpuzl_eeprom_r)
@@ -380,53 +356,50 @@ static ADDRESS_MAP_START( pntnpuzl_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x400000, 0x407fff) AM_RAM
 ADDRESS_MAP_END
 
-
-INTERRUPT_GEN( pntnpuzl_irq )
+INTERRUPT_GEN(pntnpuzl_irq)
 {
-	if (readinputport(0) & 0x02)	/* coin */
+	if (readinputport(0) & 0x02) /* coin */
 		cpunum_set_input_line(0, 1, PULSE_LINE);
-	else if (readinputport(0) & 0x04)	/* service */
+	else if (readinputport(0) & 0x04) /* service */
 		cpunum_set_input_line(0, 2, PULSE_LINE);
-	else if (readinputport(0) & 0x08)	/* coin */
+	else if (readinputport(0) & 0x08) /* coin */
 		cpunum_set_input_line(0, 4, PULSE_LINE);
 }
 
-INPUT_PORTS_START( pntnpuzl )
-	PORT_START	/* fake inputs */
-	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_VBLANK )
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_COIN1 ) PORT_IMPULSE(1)
-	PORT_SERVICE_NO_TOGGLE( 0x04, IP_ACTIVE_HIGH ) PORT_IMPULSE(1)
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_COIN2 ) PORT_IMPULSE(1)
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 )
+INPUT_PORTS_START(pntnpuzl)
+	PORT_START /* fake inputs */
+	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_VBLANK)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_COIN1) PORT_IMPULSE(1)
+	PORT_SERVICE_NO_TOGGLE(0x04, IP_ACTIVE_HIGH) PORT_IMPULSE(1)
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_COIN2) PORT_IMPULSE(1)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_BUTTON1)
 
 	/* game uses a touch screen */
 	PORT_START
-	PORT_BIT( 0x7f, 0x40, IPT_LIGHTGUN_Y ) PORT_MINMAX(0,0x7f) PORT_SENSITIVITY(25) PORT_KEYDELTA(13)
+	PORT_BIT(0x7f, 0x40, IPT_LIGHTGUN_Y) PORT_MINMAX(0, 0x7f) PORT_SENSITIVITY(25) PORT_KEYDELTA(13)
 
 	PORT_START
-	PORT_BIT( 0x7f, 0x40, IPT_LIGHTGUN_X ) PORT_MINMAX(0,0x7f) PORT_SENSITIVITY(25) PORT_KEYDELTA(13)
+	PORT_BIT(0x7f, 0x40, IPT_LIGHTGUN_X) PORT_MINMAX(0, 0x7f) PORT_SENSITIVITY(25) PORT_KEYDELTA(13)
 
 	PORT_START
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_S)
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_A)
+	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_S)
+	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_A)
 
 	PORT_START
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_B)
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_V)
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_C)
-	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_X)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_Z)
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_G)
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_F)
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_OTHER ) PORT_CODE(KEYCODE_D)
+	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_B)
+	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_V)
+	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_C)
+	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_X)
+	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_Z)
+	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_G)
+	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_F)
+	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_OTHER) PORT_CODE(KEYCODE_D)
 INPUT_PORTS_END
 
-
-
-static MACHINE_DRIVER_START( pntnpuzl )
+static MACHINE_DRIVER_START(pntnpuzl)
 	MDRV_CPU_ADD_TAG("main", M68000, 12000000) /* ?? */
-	MDRV_CPU_PROGRAM_MAP(pntnpuzl_map,0)
-	MDRV_CPU_VBLANK_INT(pntnpuzl_irq,1)	/* irq1 = coin irq2 = service irq4 = coin */
+	MDRV_CPU_PROGRAM_MAP(pntnpuzl_map, 0)
+	MDRV_CPU_VBLANK_INT(pntnpuzl_irq, 1) /* irq1 = coin irq2 = service irq4 = coin */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -434,23 +407,23 @@ static MACHINE_DRIVER_START( pntnpuzl )
 	MDRV_NVRAM_HANDLER(pntnpuzl)
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	MDRV_SCREEN_SIZE(64*8, 64*8)
-	MDRV_VISIBLE_AREA(0*8, 50*8-1, 0*8, 30*8-1)
+	MDRV_SCREEN_SIZE(64 * 8, 64 * 8)
+	MDRV_VISIBLE_AREA(0 * 8, 50 * 8 - 1, 0 * 8, 30 * 8 - 1)
 	MDRV_PALETTE_LENGTH(256)
 
 	MDRV_VIDEO_START(pntnpuzl)
 	MDRV_VIDEO_UPDATE(pntnpuzl)
 MACHINE_DRIVER_END
 
-ROM_START( pntnpuzl )
-	ROM_REGION( 0x80000, REGION_CPU1, 0 ) /* 68000 Code */
-	ROM_LOAD16_BYTE( "pntnpuzl.u2", 0x00001, 0x40000, CRC(dfda3f73) SHA1(cca8ccdd501a26cba07365b1238d7b434559bbc6) )
-	ROM_LOAD16_BYTE( "pntnpuzl.u3", 0x00000, 0x40000, CRC(4173f250) SHA1(516fe6f91b925f71c36b97532608b82e63bda436) )
+ROM_START(pntnpuzl)
+	ROM_REGION(0x80000, REGION_CPU1, 0) /* 68000 Code */
+	ROM_LOAD16_BYTE("pntnpuzl.u2", 0x00001, 0x40000, CRC(dfda3f73) SHA1(cca8ccdd501a26cba07365b1238d7b434559bbc6))
+	ROM_LOAD16_BYTE("pntnpuzl.u3", 0x00000, 0x40000, CRC(4173f250) SHA1(516fe6f91b925f71c36b97532608b82e63bda436))
 ROM_END
-
 
 static DRIVER_INIT(pip)
 {
 }
 
-GAME( 199?, pntnpuzl,    0, pntnpuzl,    pntnpuzl,    pip, ROT90,  "Century?", "Paint & Puzzle",GAME_NO_SOUND|GAME_NOT_WORKING )
+GAME(199 ? , pntnpuzl, 0, pntnpuzl, pntnpuzl, pip, ROT90, "Century?", "Paint & Puzzle", GAME_NO_SOUND | GAME_NOT_WORKING)
+

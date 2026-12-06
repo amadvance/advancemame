@@ -20,3 +20,4 @@ READ16_HANDLER(roland_rpp324_status_r);
 READ16_HANDLER(roland_rpp324_control_r);
 WRITE16_HANDLER(roland_rpp324_control_w);
 #endif
+

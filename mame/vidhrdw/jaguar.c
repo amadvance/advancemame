@@ -136,13 +136,11 @@
 #include "includes/jaguar.h"
 #include "jagblit.h"
 
-
-#define LOG_BLITS			0
-#define LOG_BAD_BLITS		0
-#define LOG_BLITTER_STATS	0
-#define LOG_BLITTER_WRITE	0
-#define LOG_UNHANDLED_BLITS	0
-
+#define LOG_BLITS 0
+#define LOG_BAD_BLITS 0
+#define LOG_BLITTER_STATS 0
+#define LOG_BLITTER_WRITE 0
+#define LOG_UNHANDLED_BLITS 0
 
 /*
  * interrupts to main CPU:
@@ -153,47 +151,39 @@
  *  4 = jerry
  */
 
-
 /* GPU registers */
-enum
-{
-	MEMCON1,	MEMCON2,	HC,			VC,
-	LPH,		LPV,		GPU0,		GPU1,
-	OB_HH,		OB_HL,		OB_LH,		OB_LL,
-	GPU2,		GPU3,		GPU4,		GPU5,
-	OLP_L,		OLP_H,		GPU6,		OBF,
-	VMODE,		BORD1,		BORD2,		HP,
-	HBB,		HBE,		HSYNC,		HVS,
-	HDB1,		HDB2,		HDE,		VP,
-	VBB,		VBE,		VS,			VDB,
-	VDE,		VEB,		VEE,		VI,
-	PIT0,		PIT1,		HEQ,		GPU7,
+enum {
+	MEMCON1, MEMCON2, HC, VC,
+	LPH, LPV, GPU0, GPU1,
+	OB_HH, OB_HL, OB_LH, OB_LL,
+	GPU2, GPU3, GPU4, GPU5,
+	OLP_L, OLP_H, GPU6, OBF,
+	VMODE, BORD1, BORD2, HP,
+	HBB, HBE, HSYNC, HVS,
+	HDB1, HDB2, HDE, VP,
+	VBB, VBE, VS, VDB,
+	VDE, VEB, VEE, VI,
+	PIT0, PIT1, HEQ, GPU7,
 	BG,
-	INT1 = 0xe0/2,
+	INT1 = 0xe0 / 2,
 	INT2,
 	GPU_REGS
 };
 
-
-
 UINT8 cojag_draw_crosshair;
-
-
 
 /* blitter variables */
 static UINT32 blitter_regs[BLITTER_REGS];
 static UINT16 gpu_regs[GPU_REGS];
 
-static void *vi_timer;
+static void* vi_timer;
 static UINT8 cpu_irq_state;
 
-static pen_t *pen_table;
-
-
+static pen_t* pen_table;
 
 /* from jagobj.c */
 static int jagobj_init(void);
-static void process_object_list(mame_bitmap *bitmap, const rectangle *cliprect);
+static void process_object_list(mame_bitmap* bitmap, const rectangle* cliprect);
 
 /* from jagblit.c */
 static void generic_blitter(UINT32 command, UINT32 a1flags, UINT32 a2flags);
@@ -209,31 +199,24 @@ static void blitter_01800001_xxxxxx_xxxxxx(UINT32 command, UINT32 a1flags, UINT3
 static void blitter_x1800x01_xxxxxx_xxxxxx(UINT32 command, UINT32 a1flags, UINT32 a2flags);
 #endif
 
-
-
 /**
  * Compute X/Y coordinates
  */
-INLINE void get_crosshair_xy(int player, int *x, int *y)
+INLINE void get_crosshair_xy(int player, int* x, int* y)
 {
 	*x = ((readinputport(3 + player * 2) & 0xff) * Machine->drv->screen_width) >> 8;
 	*y = ((readinputport(4 + player * 2) & 0xff) * Machine->drv->screen_height) >> 8;
 }
-
-
 
 void jaguar_gpu_suspend(void)
 {
 	cpunum_suspend(1, SUSPEND_REASON_SPIN, 1);
 }
 
-
 void jaguar_gpu_resume(void)
 {
 	cpunum_resume(1, SUSPEND_REASON_SPIN);
 }
-
-
 
 static void update_cpu_irq(void)
 {
@@ -243,7 +226,6 @@ static void update_cpu_irq(void)
 		cpunum_set_input_line(0, cojag_is_r3000 ? R3000_IRQ4 : MC68000_IRQ_6, CLEAR_LINE);
 }
 
-
 static void vi_callback(int scanline)
 {
 	cpu_irq_state |= 1;
@@ -251,13 +233,11 @@ static void vi_callback(int scanline)
 	timer_adjust(vi_timer, cpu_getscanlinetime(scanline), scanline, 0);
 }
 
-
 void jaguar_gpu_cpu_int(void)
 {
 	cpu_irq_state |= 2;
 	update_cpu_irq();
 }
-
 
 void jaguar_dsp_cpu_int(void)
 {
@@ -265,181 +245,168 @@ void jaguar_dsp_cpu_int(void)
 	update_cpu_irq();
 }
 
-
-
 void jaguar_set_palette(UINT16 vmode)
 {
 	static const UINT8 red_lookup[256] =
 	{
-		  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
-		 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 19,  0,
-		 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 64, 43, 21,  0,
-		102,102,102,102,102,102,102,102,102,102,102, 95, 71, 47, 23,  0,
-		135,135,135,135,135,135,135,135,135,135,130,104, 78, 52, 26,  0,
-		169,169,169,169,169,169,169,169,169,170,141,113, 85, 56, 28,  0,
-		203,203,203,203,203,203,203,203,203,183,153,122, 91, 61, 30,  0,
-		237,237,237,237,237,237,237,237,230,197,164,131, 98, 65, 32,  0,
-		255,255,255,255,255,255,255,255,247,214,181,148,115, 82, 49, 17,
-		255,255,255,255,255,255,255,255,255,235,204,173,143,112, 81, 51,
-		255,255,255,255,255,255,255,255,255,255,227,198,170,141,113, 85,
-		255,255,255,255,255,255,255,255,255,255,249,223,197,171,145,119,
-		255,255,255,255,255,255,255,255,255,255,255,248,224,200,177,153,
-		255,255,255,255,255,255,255,255,255,255,255,255,252,230,208,187,
-		255,255,255,255,255,255,255,255,255,255,255,255,255,255,240,221,
-		255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+		34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 19, 0,
+		68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 64, 43, 21, 0,
+		102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 95, 71, 47, 23, 0,
+		135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 130, 104, 78, 52, 26, 0,
+		169, 169, 169, 169, 169, 169, 169, 169, 169, 170, 141, 113, 85, 56, 28, 0,
+		203, 203, 203, 203, 203, 203, 203, 203, 203, 183, 153, 122, 91, 61, 30, 0,
+		237, 237, 237, 237, 237, 237, 237, 237, 230, 197, 164, 131, 98, 65, 32, 0,
+		255, 255, 255, 255, 255, 255, 255, 255, 247, 214, 181, 148, 115, 82, 49, 17,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 235, 204, 173, 143, 112, 81, 51,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 227, 198, 170, 141, 113, 85,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 249, 223, 197, 171, 145, 119,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 248, 224, 200, 177, 153,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 252, 230, 208, 187,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 240, 221,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255
 	};
 
 	static const UINT8 grn_lookup[256] =
 	{
-		  0, 17, 34, 51, 68, 85,102,119,136,153,170,187,204,221,238,255,
-		  0, 19, 38, 57, 77, 96,115,134,154,173,182,211,231,250,255,255,
-		  0, 21, 43, 64, 86,107,129,150,172,193,215,236,255,255,255,255,
-		  0, 23, 47, 71, 96,119,142,166,190,214,238,255,255,255,255,255,
-		  0, 26, 52, 78,104,130,156,182,208,234,255,255,255,255,255,255,
-		  0, 28, 56, 85,113,141,170,198,226,255,255,255,255,255,255,255,
-		  0, 30, 61, 91,122,153,183,214,244,255,255,255,255,255,255,255,
-		  0, 32, 65, 98,131,164,197,230,255,255,255,255,255,255,255,255,
-		  0, 32, 65, 98,131,164,197,230,255,255,255,255,255,255,255,255,
-		  0, 30, 61, 91,122,153,183,214,244,255,255,255,255,255,255,255,
-		  0, 28, 56, 85,113,141,170,198,226,255,255,255,255,255,255,255,
-		  0, 26, 52, 78,104,130,156,182,208,234,255,255,255,255,255,255,
-		  0, 23, 47, 71, 96,119,142,166,190,214,238,255,255,255,255,255,
-		  0, 21, 43, 64, 86,107,129,150,172,193,215,236,255,255,255,255,
-		  0, 19, 38, 57, 77, 96,115,134,154,173,182,211,231,250,255,255,
-		  0, 17, 34, 51, 68, 85,102,119,136,153,170,187,204,221,238,255
+		0, 17, 34, 51, 68, 85, 102, 119, 136, 153, 170, 187, 204, 221, 238, 255,
+		0, 19, 38, 57, 77, 96, 115, 134, 154, 173, 182, 211, 231, 250, 255, 255,
+		0, 21, 43, 64, 86, 107, 129, 150, 172, 193, 215, 236, 255, 255, 255, 255,
+		0, 23, 47, 71, 96, 119, 142, 166, 190, 214, 238, 255, 255, 255, 255, 255,
+		0, 26, 52, 78, 104, 130, 156, 182, 208, 234, 255, 255, 255, 255, 255, 255,
+		0, 28, 56, 85, 113, 141, 170, 198, 226, 255, 255, 255, 255, 255, 255, 255,
+		0, 30, 61, 91, 122, 153, 183, 214, 244, 255, 255, 255, 255, 255, 255, 255,
+		0, 32, 65, 98, 131, 164, 197, 230, 255, 255, 255, 255, 255, 255, 255, 255,
+		0, 32, 65, 98, 131, 164, 197, 230, 255, 255, 255, 255, 255, 255, 255, 255,
+		0, 30, 61, 91, 122, 153, 183, 214, 244, 255, 255, 255, 255, 255, 255, 255,
+		0, 28, 56, 85, 113, 141, 170, 198, 226, 255, 255, 255, 255, 255, 255, 255,
+		0, 26, 52, 78, 104, 130, 156, 182, 208, 234, 255, 255, 255, 255, 255, 255,
+		0, 23, 47, 71, 96, 119, 142, 166, 190, 214, 238, 255, 255, 255, 255, 255,
+		0, 21, 43, 64, 86, 107, 129, 150, 172, 193, 215, 236, 255, 255, 255, 255,
+		0, 19, 38, 57, 77, 96, 115, 134, 154, 173, 182, 211, 231, 250, 255, 255,
+		0, 17, 34, 51, 68, 85, 102, 119, 136, 153, 170, 187, 204, 221, 238, 255
 	};
 
 	static const UINT8 blu_lookup[256] =
 	{
-		255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,255,
-		255,255,255,255,255,255,255,255,255,255,255,255,255,255,240,221,
-		255,255,255,255,255,255,255,255,255,255,255,255,252,230,208,187,
-		255,255,255,255,255,255,255,255,255,255,255,248,224,200,177,153,
-		255,255,255,255,255,255,255,255,255,255,249,223,197,171,145,119,
-		255,255,255,255,255,255,255,255,255,255,227,198,170,141,113, 85,
-		255,255,255,255,255,255,255,255,255,235,204,173,143,112, 81, 51,
-		255,255,255,255,255,255,255,255,247,214,181,148,115, 82, 49, 17,
-		237,237,237,237,237,237,237,237,230,197,164,131, 98, 65, 32,  0,
-		203,203,203,203,203,203,203,203,203,183,153,122, 91, 61, 30,  0,
-		169,169,169,169,169,169,169,169,169,170,141,113, 85, 56, 28,  0,
-		135,135,135,135,135,135,135,135,135,135,130,104, 78, 52, 26,  0,
-		102,102,102,102,102,102,102,102,102,102,102, 95, 71, 47, 23,  0,
-		 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 64, 43, 21,  0,
-		 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 19,  0,
-		  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 240, 221,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 252, 230, 208, 187,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 248, 224, 200, 177, 153,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 249, 223, 197, 171, 145, 119,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 227, 198, 170, 141, 113, 85,
+		255, 255, 255, 255, 255, 255, 255, 255, 255, 235, 204, 173, 143, 112, 81, 51,
+		255, 255, 255, 255, 255, 255, 255, 255, 247, 214, 181, 148, 115, 82, 49, 17,
+		237, 237, 237, 237, 237, 237, 237, 237, 230, 197, 164, 131, 98, 65, 32, 0,
+		203, 203, 203, 203, 203, 203, 203, 203, 203, 183, 153, 122, 91, 61, 30, 0,
+		169, 169, 169, 169, 169, 169, 169, 169, 169, 170, 141, 113, 85, 56, 28, 0,
+		135, 135, 135, 135, 135, 135, 135, 135, 135, 135, 130, 104, 78, 52, 26, 0,
+		102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 102, 95, 71, 47, 23, 0,
+		68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 64, 43, 21, 0,
+		34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 34, 19, 0,
+		0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	};
 
 	int i, colors = 0;
 
 	/* switch off the mode */
-	switch (vmode & 0x106)
+	switch (vmode & 0x106) {
+	/* YCC full */
+	case 0x000 :
 	{
-		/* YCC full */
-		case 0x000:
-		{
-			/* set color 0 to black */
-			palette_set_color(colors++, 0, 0, 0);
+		/* set color 0 to black */
+		palette_set_color(colors++, 0, 0, 0);
 
-			/* due to the way YCC colorspace maps onto RGB, there are multiple entries for black */
-			/* take advantage of this so we don't have to use all 64k colors */
-			for (i = 0; i < 65536; i++)
-			{
-				UINT8 r = (red_lookup[i >> 8] * (i & 0xff)) >> 8;
-				UINT8 g = (grn_lookup[i >> 8] * (i & 0xff)) >> 8;
-				UINT8 b = (blu_lookup[i >> 8] * (i & 0xff)) >> 8;
+		/* due to the way YCC colorspace maps onto RGB, there are multiple entries for black */
+		/* take advantage of this so we don't have to use all 64k colors */
+		for (i = 0; i < 65536; i++) {
+			UINT8 r = (red_lookup[i >> 8] * (i & 0xff)) >> 8;
+			UINT8 g = (grn_lookup[i >> 8] * (i & 0xff)) >> 8;
+			UINT8 b = (blu_lookup[i >> 8] * (i & 0xff)) >> 8;
 
-				if (r == 0 && g == 0 && b == 0)
-					pen_table[i] = 0;
-				else
-				{
-					pen_table[i] = colors;
-					palette_set_color(colors++, r, g, b);
-				}
-			}
-			break;
-		}
-
-		/* YCC/RGB VARMOD */
-		case 0x100:
-		case 0x107:
-		{
-			/* set color 0 to black */
-			palette_set_color(colors++, 0, 0, 0);
-
-			/* due to the way YCC colorspace maps onto RGB, there are multiple entries for black */
-			/* take advantage of this so we don't have to use all 64k colors */
-			for (i = 0; i < 65536; i++)
-			{
-				UINT8 r = (red_lookup[i >> 8] * (i & 0xff)) >> 8;
-				UINT8 g = (grn_lookup[i >> 8] * (i & 0xff)) >> 8;
-				UINT8 b = (blu_lookup[i >> 8] * (i & 0xff)) >> 8;
-
-				/* if the low bit is set, treat it as 5-5-5 RGB instead */
-				if (i & 1)
-				{
-					r = (i >> 11) & 31;
-					g = (i >> 1) & 31;
-					b = (i >> 6) & 31;
-					r = (r << 3) | (r >> 2);
-					g = (g << 3) | (g >> 2);
-					b = (b << 3) | (b >> 2);
-				}
-
-				if (r == 0 && g == 0 && b == 0)
-					pen_table[i] = 0;
-				else
-				{
-					pen_table[i] = colors;
-					palette_set_color(colors++, r, g, b);
-				}
-			}
-			break;
-		}
-
-		/* RGB full */
-		case 0x006:
-		{
-			/* we cheat a little here to squeeze into 65534 colors */
-			palette_set_color(colors++, 0,  0, 0);
-			palette_set_color(colors++, 0,  8, 0);
-			palette_set_color(colors++, 0, 16, 0);
-			pen_table[0] = 0;
-			pen_table[1] = 1;
-			pen_table[2] = 1;
-			pen_table[3] = 2;
-			pen_table[4] = 2;
-
-			/* map the remaining colors normally */
-			for (i = 5; i < 65536; i++)
-			{
-				UINT8 r = (i >> 11) & 31;
-				UINT8 g = i & 63;
-				UINT8 b = (i >> 6) & 31;
-				r = (r << 3) | (r >> 2);
-				g = (g << 2) | (g >> 4);
-				b = (b << 3) | (b >> 2);
-
+			if (r == 0 && g == 0 && b == 0)
+				pen_table[i] = 0;
+			else {
 				pen_table[i] = colors;
 				palette_set_color(colors++, r, g, b);
 			}
-			break;
 		}
+		break;
+	}
 
-		/* others */
-		default:
-			logerror("Can't handle mode %X\n", vmode);
-			break;
+	/* YCC/RGB VARMOD */
+	case 0x100 :
+	case 0x107 :
+	{
+		/* set color 0 to black */
+		palette_set_color(colors++, 0, 0, 0);
+
+		/* due to the way YCC colorspace maps onto RGB, there are multiple entries for black */
+		/* take advantage of this so we don't have to use all 64k colors */
+		for (i = 0; i < 65536; i++) {
+			UINT8 r = (red_lookup[i >> 8] * (i & 0xff)) >> 8;
+			UINT8 g = (grn_lookup[i >> 8] * (i & 0xff)) >> 8;
+			UINT8 b = (blu_lookup[i >> 8] * (i & 0xff)) >> 8;
+
+			/* if the low bit is set, treat it as 5-5-5 RGB instead */
+			if (i & 1) {
+				r = (i >> 11) & 31;
+				g = (i >> 1) & 31;
+				b = (i >> 6) & 31;
+				r = (r << 3) | (r >> 2);
+				g = (g << 3) | (g >> 2);
+				b = (b << 3) | (b >> 2);
+			}
+
+			if (r == 0 && g == 0 && b == 0)
+				pen_table[i] = 0;
+			else {
+				pen_table[i] = colors;
+				palette_set_color(colors++, r, g, b);
+			}
+		}
+		break;
+	}
+
+	/* RGB full */
+	case 0x006 :
+	{
+		/* we cheat a little here to squeeze into 65534 colors */
+		palette_set_color(colors++, 0, 0, 0);
+		palette_set_color(colors++, 0, 8, 0);
+		palette_set_color(colors++, 0, 16, 0);
+		pen_table[0] = 0;
+		pen_table[1] = 1;
+		pen_table[2] = 1;
+		pen_table[3] = 2;
+		pen_table[4] = 2;
+
+		/* map the remaining colors normally */
+		for (i = 5; i < 65536; i++) {
+			UINT8 r = (i >> 11) & 31;
+			UINT8 g = i & 63;
+			UINT8 b = (i >> 6) & 31;
+			r = (r << 3) | (r >> 2);
+			g = (g << 2) | (g >> 4);
+			b = (b << 3) | (b >> 2);
+
+			pen_table[i] = colors;
+			palette_set_color(colors++, r, g, b);
+		}
+		break;
+	}
+
+	/* others */
+	default :
+		logerror("Can't handle mode %X\n", vmode);
+		break;
 	}
 }
 
-
-
-static UINT8 *get_jaguar_memory(UINT32 offset)
+static UINT8* get_jaguar_memory(UINT32 offset)
 {
 	return memory_get_read_ptr(1, ADDRESS_SPACE_PROGRAM, offset);
 }
-
-
 
 static void blitter_run(void)
 {
@@ -449,113 +416,98 @@ static void blitter_run(void)
 
 	profiler_mark(PROFILER_USER1);
 
-	if (a1flags == a2flags)
-	{
-		if (command == 0x09800001 && a1flags == 0x010020)
-		{
+	if (a1flags == a2flags) {
+		if (command == 0x09800001 && a1flags == 0x010020) {
 			blitter_09800001_010020_010020(blitter_regs[B_CMD], blitter_regs[A1_FLAGS], blitter_regs[A2_FLAGS]);
 			return;
 		}
-		if (command == 0x09800009 && a1flags == 0x000020)
-		{
+		if (command == 0x09800009 && a1flags == 0x000020) {
 			blitter_09800009_000020_000020(blitter_regs[B_CMD], blitter_regs[A1_FLAGS], blitter_regs[A2_FLAGS]);
 			return;
 		}
-		if (command == 0x01800009 && a1flags == 0x000028)
-		{
+		if (command == 0x01800009 && a1flags == 0x000028) {
 			blitter_01800009_000028_000028(blitter_regs[B_CMD], blitter_regs[A1_FLAGS], blitter_regs[A2_FLAGS]);
 			return;
 		}
 
-		if (command == 0x01800001 && a1flags == 0x000018)
-		{
+		if (command == 0x01800001 && a1flags == 0x000018) {
 			blitter_01800001_000018_000018(blitter_regs[B_CMD], blitter_regs[A1_FLAGS], blitter_regs[A2_FLAGS]);
 			return;
 		}
 
-		if (command == 0x01c00001 && a1flags == 0x000018)
-		{
+		if (command == 0x01c00001 && a1flags == 0x000018) {
 			blitter_01c00001_000018_000018(blitter_regs[B_CMD], blitter_regs[A1_FLAGS], blitter_regs[A2_FLAGS]);
 			return;
 		}
 	}
 
 #ifdef MESS
-	if (command == 0x00010000)
-	{
+	if (command == 0x00010000) {
 		blitter_00010000_xxxxxx_xxxxxx(blitter_regs[B_CMD], blitter_regs[A1_FLAGS], blitter_regs[A2_FLAGS]);
 		return;
 	}
 
-	if (command == 0x01800001)
-	{
+	if (command == 0x01800001) {
 		blitter_01800001_xxxxxx_xxxxxx(blitter_regs[B_CMD], blitter_regs[A1_FLAGS], blitter_regs[A2_FLAGS]);
 		return;
 	}
 
-	if ((command & 0x0ffff0ff) == 0x01800001)
-	{
+	if ((command & 0x0ffff0ff) == 0x01800001) {
 		blitter_x1800x01_xxxxxx_xxxxxx(blitter_regs[B_CMD], blitter_regs[A1_FLAGS], blitter_regs[A2_FLAGS]);
 		return;
 	}
 #endif
 
-
 #if LOG_BLITTER_STATS
-{
-static UINT32 blitter_stats[1000][4];
-static UINT64 blitter_pixels[1000];
-static int blitter_count = 0;
-static int reps = 0;
-int i;
-for (i = 0; i < blitter_count; i++)
-	if (blitter_stats[i][0] == (blitter_regs[B_CMD] & STATIC_COMMAND_MASK) &&
-		blitter_stats[i][1] == (blitter_regs[A1_FLAGS] & STATIC_FLAGS_MASK) &&
-		blitter_stats[i][2] == (blitter_regs[A2_FLAGS] & STATIC_FLAGS_MASK))
-		break;
-if (i == blitter_count)
-{
-	blitter_stats[i][0] = blitter_regs[B_CMD] & STATIC_COMMAND_MASK;
-	blitter_stats[i][1] = blitter_regs[A1_FLAGS] & STATIC_FLAGS_MASK;
-	blitter_stats[i][2] = blitter_regs[A2_FLAGS] & STATIC_FLAGS_MASK;
-	blitter_stats[i][3] = 0;
-	blitter_pixels[i] = 0;
-	blitter_count++;
-}
-blitter_stats[i][3]++;
-blitter_pixels[i] += (blitter_regs[B_COUNT] & 0xffff) * (blitter_regs[B_COUNT] >> 16);
-if (++reps % 100 == 99)
-{
-	printf("---\nBlitter stats:\n");
-	for (i = 0; i < blitter_count; i++)
-		printf("  CMD=%08X A1=%08X A2=%08X %6d times, %08X%08X pixels\n",
-				blitter_stats[i][0], blitter_stats[i][1], blitter_stats[i][2],
-				blitter_stats[i][3], (UINT32)(blitter_pixels[i] >> 32), (UINT32)(blitter_pixels[i]));
-	printf("---\n");
-}
-}
+	{
+		static UINT32 blitter_stats[1000][4];
+		static UINT64 blitter_pixels[1000];
+		static int blitter_count = 0;
+		static int reps = 0;
+		int i;
+		for (i = 0; i < blitter_count; i++)
+			if (blitter_stats[i][0] == (blitter_regs[B_CMD] & STATIC_COMMAND_MASK) &&
+				blitter_stats[i][1] == (blitter_regs[A1_FLAGS] & STATIC_FLAGS_MASK) &&
+				blitter_stats[i][2] == (blitter_regs[A2_FLAGS] & STATIC_FLAGS_MASK))
+				break;
+		if (i == blitter_count) {
+			blitter_stats[i][0] = blitter_regs[B_CMD] & STATIC_COMMAND_MASK;
+			blitter_stats[i][1] = blitter_regs[A1_FLAGS] & STATIC_FLAGS_MASK;
+			blitter_stats[i][2] = blitter_regs[A2_FLAGS] & STATIC_FLAGS_MASK;
+			blitter_stats[i][3] = 0;
+			blitter_pixels[i] = 0;
+			blitter_count++;
+		}
+		blitter_stats[i][3]++;
+		blitter_pixels[i] += (blitter_regs[B_COUNT] & 0xffff) * (blitter_regs[B_COUNT] >> 16);
+		if (++reps % 100 == 99) {
+			printf("---\nBlitter stats:\n");
+			for (i = 0; i < blitter_count; i++)
+				printf("  CMD=%08X A1=%08X A2=%08X %6d times, %08X%08X pixels\n",
+					blitter_stats[i][0], blitter_stats[i][1], blitter_stats[i][2],
+					blitter_stats[i][3], (UINT32)(blitter_pixels[i] >> 32), (UINT32)(blitter_pixels[i]));
+			printf("---\n");
+		}
+	}
 #endif
 
 	generic_blitter(blitter_regs[B_CMD], blitter_regs[A1_FLAGS], blitter_regs[A2_FLAGS]);
 	profiler_mark(PROFILER_END);
 }
 
-
-READ32_HANDLER( jaguar_blitter_r )
+READ32_HANDLER(jaguar_blitter_r)
 {
-	switch (offset)
-	{
-		case B_CMD:	/* B_CMD */
-			return 0x00000001;
+	switch (offset) {
+	case B_CMD : /* B_CMD */
+		return 0x00000001;
 
-		default:
-			logerror("%08X:Blitter read register @ F022%02X\n", activecpu_get_previouspc(), offset * 4);
-			return 0;
+	default :
+		logerror("%08X:Blitter read register @ F022%02X\n", activecpu_get_previouspc(), offset * 4);
+		return 0;
 	}
 }
 
-
-WRITE32_HANDLER( jaguar_blitter_w )
+WRITE32_HANDLER(jaguar_blitter_w)
 {
 	COMBINE_DATA(&blitter_regs[offset]);
 	if (offset == B_CMD)
@@ -566,52 +518,46 @@ WRITE32_HANDLER( jaguar_blitter_w )
 #endif
 }
 
-
-
-READ16_HANDLER( jaguar_tom_regs_r )
+READ16_HANDLER(jaguar_tom_regs_r)
 {
 	if (offset != INT1 && offset != INT2 && offset != HC && offset != VC)
 		logerror("%08X:TOM read register @ F00%03X\n", activecpu_get_previouspc(), offset * 2);
 
-	switch (offset)
-	{
-		case INT1:
-			return cpu_irq_state;
+	switch (offset) {
+	case INT1 :
+		return cpu_irq_state;
 
-		case HC:
-			return cpu_gethorzbeampos() % (Machine->drv->screen_width / 2);
+	case HC :
+		return cpu_gethorzbeampos() % (Machine->drv->screen_width / 2);
 
-		case VC:
-			return cpu_getscanline() * 2 + gpu_regs[VBE];
+	case VC :
+		return cpu_getscanline() * 2 + gpu_regs[VBE];
 	}
 
 	return gpu_regs[offset];
 }
 
-
-WRITE16_HANDLER( jaguar_tom_regs_w )
+WRITE16_HANDLER(jaguar_tom_regs_w)
 {
 	int scanline;
 
-	if (offset < GPU_REGS)
-	{
+	if (offset < GPU_REGS) {
 		COMBINE_DATA(&gpu_regs[offset]);
 
-		switch (offset)
-		{
-			case VI:
-				scanline = (gpu_regs[VI] - gpu_regs[VBE]) / 2;
-				timer_adjust(vi_timer, cpu_getscanlinetime(scanline), scanline, 0);
-				break;
+		switch (offset) {
+		case VI :
+			scanline = (gpu_regs[VI] - gpu_regs[VBE]) / 2;
+			timer_adjust(vi_timer, cpu_getscanlinetime(scanline), scanline, 0);
+			break;
 
-			case INT1:
-				cpu_irq_state &= ~(gpu_regs[INT1] >> 8);
-				update_cpu_irq();
-				break;
+		case INT1 :
+			cpu_irq_state &= ~(gpu_regs[INT1] >> 8);
+			update_cpu_irq();
+			break;
 
-			case VMODE:
-				jaguar_set_palette(gpu_regs[VMODE]);
-				break;
+		case VMODE :
+			jaguar_set_palette(gpu_regs[VMODE]);
+			break;
 		}
 	}
 
@@ -619,15 +565,12 @@ WRITE16_HANDLER( jaguar_tom_regs_w )
 		logerror("%08X:TOM write register @ F00%03X = %04X\n", activecpu_get_previouspc(), offset * 2, data);
 }
 
-
-
-READ32_HANDLER( jaguar_tom_regs32_r )
+READ32_HANDLER(jaguar_tom_regs32_r)
 {
 	return (jaguar_tom_regs_r(offset * 2, 0) << 16) | jaguar_tom_regs_r(offset * 2 + 1, 0);
 }
 
-
-WRITE32_HANDLER( jaguar_tom_regs32_w )
+WRITE32_HANDLER(jaguar_tom_regs32_w)
 {
 	if (ACCESSING_MSW32)
 		jaguar_tom_regs_w(offset * 2, data >> 16, mem_mask >> 16);
@@ -635,35 +578,30 @@ WRITE32_HANDLER( jaguar_tom_regs32_w )
 		jaguar_tom_regs_w(offset * 2 + 1, data, mem_mask);
 }
 
-
-
-READ32_HANDLER( cojag_gun_input_r )
+READ32_HANDLER(cojag_gun_input_r)
 {
 	int beamx, beamy;
 
-	switch (offset)
-	{
-		case 0:
-			get_crosshair_xy(1, &beamx, &beamy);
-			beamx += 52;
-			beamy += 17;
-			return (beamy << 16) | (beamx ^ 0x1ff);
+	switch (offset) {
+	case 0 :
+		get_crosshair_xy(1, &beamx, &beamy);
+		beamx += 52;
+		beamy += 17;
+		return (beamy << 16) | (beamx ^ 0x1ff);
 
-		case 1:
-			get_crosshair_xy(0, &beamx, &beamy);
-			beamx += 52;
-			beamy += 17;
-			return (beamy << 16) | (beamx ^ 0x1ff);
+	case 1 :
+		get_crosshair_xy(0, &beamx, &beamy);
+		beamx += 52;
+		beamy += 17;
+		return (beamy << 16) | (beamx ^ 0x1ff);
 
-		case 2:
-			return readinputport(7) << 16;
+	case 2 :
+		return readinputport(7) << 16;
 	}
 	return 0;
 }
 
-
-
-VIDEO_START( cojag )
+VIDEO_START(cojag)
 {
 	if (jagobj_init())
 		return 1;
@@ -680,13 +618,10 @@ VIDEO_START( cojag )
 	return 0;
 }
 
-
-
-VIDEO_UPDATE( cojag )
+VIDEO_UPDATE(cojag)
 {
 	/* if not enabled, just blank */
-	if (!(gpu_regs[VMODE] & 1))
-	{
+	if (!(gpu_regs[VMODE] & 1)) {
 		fillbitmap(bitmap, 0, cliprect);
 		return;
 	}
@@ -695,8 +630,7 @@ VIDEO_UPDATE( cojag )
 	process_object_list(bitmap, cliprect);
 
 	/* render the crosshair */
-	if (cojag_draw_crosshair)
-	{
+	if (cojag_draw_crosshair) {
 		int beamx, beamy;
 
 		/* draw player 1's crosshair */
@@ -709,18 +643,14 @@ VIDEO_UPDATE( cojag )
 	}
 }
 
-
-
 #define INCLUDE_OBJECT_PROCESSOR
 #include "jagobj.c"
 
-
-
 /* generic blitters */
-#define FUNCNAME	generic_blitter
-#define COMMAND		command
-#define A1FIXED		a1flags
-#define A2FIXED		a2flags
+#define FUNCNAME generic_blitter
+#define COMMAND command
+#define A1FIXED a1flags
+#define A2FIXED a2flags
 #include "jagblit.c"
 #undef A2FIXED
 #undef A1FIXED
@@ -728,50 +658,50 @@ VIDEO_UPDATE( cojag )
 #undef FUNCNAME
 
 /* optimized common blitters */
-#define FUNCNAME	blitter_09800001_010020_010020
-#define COMMAND		0x09800001
-#define A1FIXED		0x010020
-#define A2FIXED		0x010020
+#define FUNCNAME blitter_09800001_010020_010020
+#define COMMAND 0x09800001
+#define A1FIXED 0x010020
+#define A2FIXED 0x010020
 #include "jagblit.c"
 #undef A2FIXED
 #undef A1FIXED
 #undef COMMAND
 #undef FUNCNAME
 
-#define FUNCNAME	blitter_09800009_000020_000020
-#define COMMAND		0x09800009
-#define A1FIXED		0x000020
-#define A2FIXED		0x000020
+#define FUNCNAME blitter_09800009_000020_000020
+#define COMMAND 0x09800009
+#define A1FIXED 0x000020
+#define A2FIXED 0x000020
 #include "jagblit.c"
 #undef A2FIXED
 #undef A1FIXED
 #undef COMMAND
 #undef FUNCNAME
 
-#define FUNCNAME	blitter_01800009_000028_000028
-#define COMMAND		0x01800009
-#define A1FIXED		0x000028
-#define A2FIXED		0x000028
+#define FUNCNAME blitter_01800009_000028_000028
+#define COMMAND 0x01800009
+#define A1FIXED 0x000028
+#define A2FIXED 0x000028
 #include "jagblit.c"
 #undef A2FIXED
 #undef A1FIXED
 #undef COMMAND
 #undef FUNCNAME
 
-#define FUNCNAME	blitter_01800001_000018_000018
-#define COMMAND		0x01800001
-#define A1FIXED		0x000018
-#define A2FIXED		0x000018
+#define FUNCNAME blitter_01800001_000018_000018
+#define COMMAND 0x01800001
+#define A1FIXED 0x000018
+#define A2FIXED 0x000018
 #include "jagblit.c"
 #undef A2FIXED
 #undef A1FIXED
 #undef COMMAND
 #undef FUNCNAME
 
-#define FUNCNAME	blitter_01c00001_000018_000018
-#define COMMAND		0x01c00001
-#define A1FIXED		0x000018
-#define A2FIXED		0x000018
+#define FUNCNAME blitter_01c00001_000018_000018
+#define COMMAND 0x01c00001
+#define A1FIXED 0x000018
+#define A2FIXED 0x000018
 #include "jagblit.c"
 #undef A2FIXED
 #undef A1FIXED
@@ -780,30 +710,30 @@ VIDEO_UPDATE( cojag )
 
 #ifdef MESS
 
-#define FUNCNAME	blitter_00010000_xxxxxx_xxxxxx
-#define COMMAND		0x00010000
-#define A1FIXED		a1flags
-#define A2FIXED		a2flags
+#define FUNCNAME blitter_00010000_xxxxxx_xxxxxx
+#define COMMAND 0x00010000
+#define A1FIXED a1flags
+#define A2FIXED a2flags
 #include "jagblit.c"
 #undef A2FIXED
 #undef A1FIXED
 #undef COMMAND
 #undef FUNCNAME
 
-#define FUNCNAME	blitter_01800001_xxxxxx_xxxxxx
-#define COMMAND		0x01800001
-#define A1FIXED		a1flags
-#define A2FIXED		a2flags
+#define FUNCNAME blitter_01800001_xxxxxx_xxxxxx
+#define COMMAND 0x01800001
+#define A1FIXED a1flags
+#define A2FIXED a2flags
 #include "jagblit.c"
 #undef A2FIXED
 #undef A1FIXED
 #undef COMMAND
 #undef FUNCNAME
 
-#define FUNCNAME	blitter_x1800x01_xxxxxx_xxxxxx
-#define COMMAND		((command & 0xf0000f00) | 0x01800001)
-#define A1FIXED		a1flags
-#define A2FIXED		a2flags
+#define FUNCNAME blitter_x1800x01_xxxxxx_xxxxxx
+#define COMMAND ((command & 0xf0000f00) | 0x01800001)
+#define A1FIXED a1flags
+#define A2FIXED a2flags
 #include "jagblit.c"
 #undef A2FIXED
 #undef A1FIXED
@@ -811,3 +741,4 @@ VIDEO_UPDATE( cojag )
 #undef FUNCNAME
 
 #endif /* MESS */
+

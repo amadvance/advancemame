@@ -110,7 +110,7 @@
  * a14 16
  */
 
-static UINT8 *svision_reg;
+static UINT8* svision_reg;
 /*
  * 0x2000 0xa0 something to do with video dma?
  * 0x2001 0xa0 something to do with video dma?
@@ -137,44 +137,43 @@ static UINT8 *svision_reg;
  * 0x3041-
  */
 
-struct
-{
-    mame_timer *timer1;
-    int timer1_shot;
+struct {
+	mame_timer* timer1;
+	int timer1_shot;
 } svision;
 
 static void svision_timer(int param)
 {
-    svision.timer1_shot = TRUE;
-    cpunum_set_input_line(0, M65C02_IRQ_LINE, ASSERT_LINE);
+	svision.timer1_shot = TRUE;
+	cpunum_set_input_line(0, M65C02_IRQ_LINE, ASSERT_LINE);
 }
 
 static void svision_update_banks(void)
 {
-	UINT8 *cart_rom = memory_region(REGION_USER1);
+	UINT8* cart_rom = memory_region(REGION_USER1);
 	memory_set_bankptr(1, cart_rom + ((svision_reg[0x26] & 0x60) << 9));
 	memory_set_bankptr(2, cart_rom + 0xC000);
 }
 
-static  READ8_HANDLER(svision_r)
+static READ8_HANDLER(svision_r)
 {
 	int data = svision_reg[offset];
 	switch (offset) {
-	case 0x20:
+	case 0x20 :
 		data = readinputport(0);
 		break;
 
-	case 0x27:
+	case 0x27 :
 		if (svision.timer1_shot)
 			data |= 1; /* crystball irq routine */
 		break;
 
-	case 0x24:
-	case 0x25: /* deltahero irq routine read */
+	case 0x24 :
+	case 0x25 : /* deltahero irq routine read */
 		break;
 
-	default:
-		logerror("%.6f svision read %04x %02x\n",timer_get_time(),offset,data);
+	default :
+		logerror("%.6f svision read %04x %02x\n", timer_get_time(), offset, data);
 		break;
 	}
 
@@ -185,53 +184,53 @@ static WRITE8_HANDLER(svision_w)
 {
 	svision_reg[offset] = data;
 	switch (offset) {
-	case 0x26: /* bits 5,6 memory management for a000? */
+	case 0x26 : /* bits 5,6 memory management for a000? */
 		svision_update_banks();
 		break;
 
-	case 0x23:	/* delta hero irq routine write */
+	case 0x23 : /* delta hero irq routine write */
 		cpunum_set_input_line(0, M65C02_IRQ_LINE, CLEAR_LINE);
-		svision.timer1_shot=FALSE;
-		timer_reset(svision.timer1, TIME_IN_CYCLES(data*256, 0));
+		svision.timer1_shot = FALSE;
+		timer_reset(svision.timer1, TIME_IN_CYCLES(data * 256, 0));
 		break;
 
-	case 0x10:
-	case 0x11:
-	case 0x12:
-		svision_soundport_w(svision_channel+0, offset&3, data);
+	case 0x10 :
+	case 0x11 :
+	case 0x12 :
+		svision_soundport_w(svision_channel + 0, offset & 3, data);
 		break;
 
-	case 0x14:
-	case 0x15:
-	case 0x16:
-		svision_soundport_w(svision_channel+1, offset&3, data);
+	case 0x14 :
+	case 0x15 :
+	case 0x16 :
+		svision_soundport_w(svision_channel + 1, offset & 3, data);
 		break;
 
-	default:
-		logerror("%.6f svision write %04x %02x\n",timer_get_time(),offset,data);
+	default :
+		logerror("%.6f svision write %04x %02x\n", timer_get_time(), offset, data);
 		break;
 	}
 }
 
-static ADDRESS_MAP_START( svision_mem , ADDRESS_SPACE_PROGRAM, 8)
-    AM_RANGE( 0x0000, 0x1fff) AM_RAM
-    AM_RANGE( 0x2000, 0x3fff) AM_READWRITE(svision_r, svision_w) AM_BASE(&svision_reg)
-    AM_RANGE( 0x4000, 0x5fff) AM_RAM AM_BASE(&videoram)
-	AM_RANGE( 0x6000, 0x7fff) AM_ROM
-	AM_RANGE( 0x8000, 0xbfff) AM_ROMBANK(1)
-	AM_RANGE( 0xc000, 0xffff) AM_ROMBANK(2)
+static ADDRESS_MAP_START(svision_mem, ADDRESS_SPACE_PROGRAM, 8)
+	AM_RANGE(0x0000, 0x1fff) AM_RAM
+	AM_RANGE(0x2000, 0x3fff) AM_READWRITE(svision_r, svision_w) AM_BASE(&svision_reg)
+	AM_RANGE(0x4000, 0x5fff) AM_RAM AM_BASE(&videoram)
+	AM_RANGE(0x6000, 0x7fff) AM_ROM
+	AM_RANGE(0x8000, 0xbfff) AM_ROMBANK(1)
+	AM_RANGE(0xc000, 0xffff) AM_ROMBANK(2)
 ADDRESS_MAP_END
 
-INPUT_PORTS_START( svision )
+INPUT_PORTS_START(svision)
 	PORT_START
-    PORT_BIT(		0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT)
-    PORT_BIT(		0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT )
-    PORT_BIT(		0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN )
-    PORT_BIT(		0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_UP   )
-	PORT_BIT(	0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("B") 
-	PORT_BIT(	0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("A") 
-	PORT_BIT(	0x40, IP_ACTIVE_LOW, IPT_SELECT) PORT_NAME("Select") 
-	PORT_BIT(	0x80, IP_ACTIVE_LOW, IPT_START) PORT_NAME("Start/Pause") 
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT)
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT)
+	PORT_BIT(0x04, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN)
+	PORT_BIT(0x08, IP_ACTIVE_LOW, IPT_JOYSTICK_UP)
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_NAME("B")
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_NAME("A")
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_SELECT) PORT_NAME("Select")
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_START) PORT_NAME("Start/Pause")
 INPUT_PORTS_END
 
 /*
@@ -252,26 +251,24 @@ static unsigned char svision_palette[] =
 	0x12, 0x12, 0x12
 };
 
-static PALETTE_INIT( svision )
+static PALETTE_INIT(svision)
 {
 	palette_set_colors(0, svision_palette, sizeof(svision_palette) / 3);
 }
 
-static VIDEO_UPDATE( svision )
+static VIDEO_UPDATE(svision)
 {
 	int x, y;
-	UINT8 *vram = videoram + (svision_reg[2] / 4);
-	UINT8 *vram_line;
-	UINT16 *line;
+	UINT8* vram = videoram + (svision_reg[2] / 4);
+	UINT8* vram_line;
+	UINT16* line;
 	UINT8 b;
 
-	for (y = 0; y < 160; y++)
-	{
-		line = (UINT16 *) bitmap->line[y];
+	for (y = 0; y < 160; y++) {
+		line = (UINT16*)bitmap->line[y];
 		vram_line = &vram[y * 0x30];
 
-		for (x = 0; x < 160; x += 4)
-		{
+		for (x = 0; x < 160; x += 4) {
 			b = *(vram_line++);
 			line[3] = ((b >> 6) & 0x03) + 2;
 			line[2] = ((b >> 4) & 0x03) + 2;
@@ -282,19 +279,19 @@ static VIDEO_UPDATE( svision )
 	}
 }
 
-static INTERRUPT_GEN( svision_frame_int )
+static INTERRUPT_GEN(svision_frame_int)
 {
 	cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-static DRIVER_INIT( svision )
+static DRIVER_INIT(svision)
 {
 	svision.timer1 = timer_alloc(svision_timer);
 }
 
-static MACHINE_RESET( svision )
+static MACHINE_RESET(svision)
 {
-    svision.timer1_shot = FALSE;
+	svision.timer1_shot = FALSE;
 	svision_update_banks();
 }
 
@@ -303,27 +300,26 @@ struct CustomSound_interface svision_sound_interface =
 	svision_custom_start
 };
 
-
-static MACHINE_DRIVER_START( svision )
+static MACHINE_DRIVER_START(svision)
 	/* basic machine hardware */
-	MDRV_CPU_ADD(M65C02, 4000000)        /* ? stz used! speed? */
+	MDRV_CPU_ADD(M65C02, 4000000) /* ? stz used! speed? */
 	MDRV_CPU_PROGRAM_MAP(svision_mem, 0)
 	MDRV_CPU_VBLANK_INT(svision_frame_int, 1)
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
 	MDRV_INTERLEAVE(1)
 
-	MDRV_MACHINE_RESET( svision )
+	MDRV_MACHINE_RESET(svision)
 
-    /* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)	/* lcd */
+	/* video hardware */
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER) /* lcd */
 	MDRV_ASPECT_RATIO(160, 160)
 	MDRV_SCREEN_SIZE(160, 160)
-	MDRV_VISIBLE_AREA(0, 160-1, 0, 160-1)
+	MDRV_VISIBLE_AREA(0, 160 - 1, 0, 160 - 1)
 	MDRV_PALETTE_LENGTH(sizeof(svision_palette) / (sizeof(svision_palette[0]) * 3))
-	MDRV_PALETTE_INIT( svision )
+	MDRV_PALETTE_INIT(svision)
 
-	MDRV_VIDEO_UPDATE( svision )
+	MDRV_VIDEO_UPDATE(svision)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
@@ -334,7 +330,7 @@ static MACHINE_DRIVER_START( svision )
 MACHINE_DRIVER_END
 
 ROM_START(svision)
-	ROM_REGION( 0x8000, REGION_CPU1, 0)
+	ROM_REGION(0x8000, REGION_CPU1, 0)
 
 	ROM_REGION(0x10000, REGION_USER1, 0)
 	ROM_CART_LOAD(0, "bin\0ws\0sv\0", 0x0000, 0x10000, ROM_MIRROR)
@@ -359,10 +355,10 @@ ROM_END
  */
 
 SYSTEM_CONFIG_START(svision)
-	CONFIG_DEVICE(cartslot_device_getinfo)
+CONFIG_DEVICE(cartslot_device_getinfo)
 SYSTEM_CONFIG_END
 
 /* YEAR  NAME		PARENT	COMPAT	MACHINE		INPUT		INIT		CONFIG		COMPANY		FULLNAME */
-CONS(1992,	svision,	0,		0,		svision,	svision,	svision,	svision,	"Watara",	"Supervision", GAME_IMPERFECT_SOUND)
+CONS(1992, svision, 0, 0, svision, svision, svision, svision, "Watara", "Supervision", GAME_IMPERFECT_SOUND)
 /* marketed under a ton of firms and names */
 

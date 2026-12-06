@@ -14,18 +14,12 @@
 #include "debugvw.h"
 #include <ctype.h>
 
+#define NUM_TEMP_VARIABLES 10
 
+FILE* debug_source_file;
+symbol_table* global_symtable;
 
-#define NUM_TEMP_VARIABLES	10
-
-
-
-
-
-FILE *debug_source_file;
-symbol_table *global_symtable;
-
-static const char *address_space_name[] = { "program", "data", "I/O" };
+static const char* address_space_name[] = { "program", "data", "I/O" };
 
 static UINT64 wpdata;
 static UINT64 wpaddr;
@@ -54,10 +48,8 @@ static debug_cpu_info debug_cpuinfo[MAX_CPU];
 
 static UINT64 tempvar[NUM_TEMP_VARIABLES];
 
-
-
 static void debug_cpu_exit(void);
-static void perform_trace(debug_cpu_info *info);
+static void perform_trace(debug_cpu_info* info);
 static void prepare_for_step_overout(void);
 static void process_source_file(void);
 static UINT64 get_wpaddr(UINT32 ref);
@@ -75,8 +67,6 @@ static void set_cpu_reg(UINT32 ref, UINT64 value);
 static void check_watchpoints(int cpunum, int spacenum, int type, offs_t address, offs_t size, UINT64 value_to_write);
 static void check_hotspots(int cpunum, int spacenum, offs_t address);
 
-
-
 /**
  * Start up all subsections
  */
@@ -92,7 +82,6 @@ void mame_debug_init(void)
 	add_logerror_callback(debug_errorlog_write_line);
 }
 
-
 /**
  * Break into the debugger
  */
@@ -100,8 +89,6 @@ void mame_debug_break(void)
 {
 	debug_halt_on_next_instruction();
 }
-
-
 
 /**
  * Initialize the CPU information for debugging
@@ -137,8 +124,7 @@ void debug_cpu_init(void)
 	symtable_add_register(global_symtable, "beamy", 0, get_beamy, NULL);
 
 	/* add the temporary variables to the global symbol table */
-	for (regnum = 0; regnum < NUM_TEMP_VARIABLES; regnum++)
-	{
+	for (regnum = 0; regnum < NUM_TEMP_VARIABLES; regnum++) {
 		char symname[10];
 		sprintf(symname, "temp%d", regnum);
 		symtable_add_register(global_symtable, symname, regnum, get_tempvar, set_tempvar);
@@ -148,8 +134,7 @@ void debug_cpu_init(void)
 	memset(debug_cpuinfo, 0, sizeof(debug_cpuinfo));
 
 	/* loop over CPUs and build up their info */
-	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
-	{
+	for (cpunum = 0; cpunum < MAX_CPU; cpunum++) {
 		int cputype = Machine->drv->cpu[cpunum].cpu_type;
 
 		/* if this is a dummy, stop looking */
@@ -164,19 +149,18 @@ void debug_cpu_init(void)
 		debug_cpuinfo[cpunum].temp_breakpoint_pc = ~0;
 
 		/* fetch the memory accessors */
-		debug_cpuinfo[cpunum].translate = (int (*)(int, offs_t *))cpunum_get_info_fct(cpunum, CPUINFO_PTR_TRANSLATE);
-		debug_cpuinfo[cpunum].read = (int (*)(int, UINT32, int, UINT64 *))cpunum_get_info_fct(cpunum, CPUINFO_PTR_READ);
+		debug_cpuinfo[cpunum].translate = (int (*)(int, offs_t*))cpunum_get_info_fct(cpunum, CPUINFO_PTR_TRANSLATE);
+		debug_cpuinfo[cpunum].read = (int (*)(int, UINT32, int, UINT64*))cpunum_get_info_fct(cpunum, CPUINFO_PTR_READ);
 		debug_cpuinfo[cpunum].write = (int (*)(int, UINT32, int, UINT64))cpunum_get_info_fct(cpunum, CPUINFO_PTR_WRITE);
-		debug_cpuinfo[cpunum].readop = (int (*)(UINT32, int, UINT64 *))cpunum_get_info_fct(cpunum, CPUINFO_PTR_READOP);
+		debug_cpuinfo[cpunum].readop = (int (*)(UINT32, int, UINT64*))cpunum_get_info_fct(cpunum, CPUINFO_PTR_READOP);
 
 		/* allocate a symbol table */
 		debug_cpuinfo[cpunum].symtable = symtable_alloc(global_symtable);
 
 		/* add all registers into it */
-		for (regnum = 0; regnum < MAX_REGS; regnum++)
-		{
-			const char *str = cpunum_reg_string(cpunum, regnum);
-			const char *colon;
+		for (regnum = 0; regnum < MAX_REGS; regnum++) {
+			const char* str = cpunum_reg_string(cpunum, regnum);
+			const char* colon;
 			char symname[256];
 			int charnum;
 
@@ -200,9 +184,8 @@ void debug_cpu_init(void)
 		}
 
 		/* loop over address spaces and get info */
-		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
-		{
-			debug_space_info *spaceinfo = &debug_cpuinfo[cpunum].space[spacenum];
+		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++) {
+			debug_space_info* spaceinfo = &debug_cpuinfo[cpunum].space[spacenum];
 			int datawidth = cpunum_databus_width(cpunum, spacenum);
 			int logwidth = cpunum_logaddr_width(cpunum, spacenum);
 			int physwidth = cpunum_addrbus_width(cpunum, spacenum);
@@ -217,7 +200,7 @@ void debug_cpu_init(void)
 
 			/* left/right shifts to convert addresses to bytes */
 			spaceinfo->addr2byte_lshift = (addrshift < 0) ? -addrshift : 0;
-			spaceinfo->addr2byte_rshift = (addrshift > 0) ?  addrshift : 0;
+			spaceinfo->addr2byte_rshift = (addrshift > 0) ? addrshift : 0;
 
 			/* number of character used to display addresses */
 			spaceinfo->physchars = (physwidth + 3) / 4;
@@ -236,7 +219,6 @@ void debug_cpu_init(void)
 	add_exit_callback(debug_cpu_exit);
 }
 
-
 /**
  * Free all memory
  */
@@ -245,8 +227,7 @@ static void debug_cpu_exit(void)
 	int cpunum, spacenum;
 
 	/* loop over all watchpoints and breakpoints to free their memory */
-	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
-	{
+	for (cpunum = 0; cpunum < MAX_CPU; cpunum++) {
 		/* close any tracefiles */
 		if (debug_cpuinfo[cpunum].trace.file)
 			fclose(debug_cpuinfo[cpunum].trace.file);
@@ -262,8 +243,7 @@ static void debug_cpu_exit(void)
 			debug_breakpoint_clear(debug_cpuinfo[cpunum].first_bp->index);
 
 		/* loop over all address spaces */
-		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
-		{
+		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++) {
 			/* free all watchpoints */
 			while (debug_cpuinfo[cpunum].space[spacenum].first_wp)
 				debug_watchpoint_clear(debug_cpuinfo[cpunum].space[spacenum].first_wp->index);
@@ -275,8 +255,6 @@ static void debug_cpu_exit(void)
 		symtable_free(global_symtable);
 }
 
-
-
 /**
  * Single step past the requested number of instructions
  */
@@ -287,7 +265,6 @@ void debug_cpu_single_step(int numsteps)
 	steps_until_stop = numsteps;
 	execution_state = EXECUTION_STATE_STEP_INTO;
 }
-
 
 /**
  * Single step over a single instruction
@@ -301,7 +278,6 @@ void debug_cpu_single_step_over(int numsteps)
 	execution_state = EXECUTION_STATE_STEP_OVER;
 }
 
-
 /**
  * Single step out of the current function
  */
@@ -314,7 +290,6 @@ void debug_cpu_single_step_out(void)
 	execution_state = EXECUTION_STATE_STEP_OUT;
 }
 
-
 /**
  * Resume execution
  */
@@ -325,7 +300,6 @@ void debug_cpu_go(offs_t targetpc)
 	execution_state = EXECUTION_STATE_RUNNING;
 	debug_cpuinfo[cpu_getactivecpu()].temp_breakpoint_pc = targetpc;
 }
-
 
 /**
  * Run until the next VBLANK
@@ -338,7 +312,6 @@ void debug_cpu_go_vblank(void)
 	debug_cpuinfo[cpu_getactivecpu()].temp_breakpoint_pc = ~0;
 	break_on_vblank = 1;
 }
-
 
 /**
  * Run until the specified interrupt fires
@@ -353,7 +326,6 @@ void debug_cpu_go_interrupt(int irqline)
 	break_on_interrupt_cpunum = cpu_getactivecpu();
 	break_on_interrupt_irqline = irqline;
 }
-
 
 /**
  * Run until the specified delay elapses
@@ -370,7 +342,6 @@ void debug_cpu_go_milliseconds(UINT64 milliseconds)
 		make_mame_time(milliseconds / 1000, (milliseconds % 1000) * (MAX_SUBSECONDS / 1000)));
 }
 
-
 /**
  * Execute until we hit the next CPU
  */
@@ -380,7 +351,6 @@ void debug_cpu_next_cpu(void)
 		return;
 	execution_state = EXECUTION_STATE_NEXT_CPU;
 }
-
 
 /**
  * Ignore/observe a given CPU
@@ -394,11 +364,10 @@ void debug_cpu_ignore_cpu(int cpunum, int ignore)
 		execution_state = EXECUTION_STATE_NEXT_CPU;
 }
 
-
 /**
  * Trace execution of a given CPU
  */
-void debug_cpu_trace(int cpunum, FILE *file, int trace_over, const char *action)
+void debug_cpu_trace(int cpunum, FILE* file, int trace_over, const char* action)
 {
 	/* close existing files and delete expressions */
 	if (debug_cpuinfo[cpunum].trace.file)
@@ -412,8 +381,7 @@ void debug_cpu_trace(int cpunum, FILE *file, int trace_over, const char *action)
 	/* open any new files */
 	debug_cpuinfo[cpunum].trace.file = file;
 	debug_cpuinfo[cpunum].trace.action = NULL;
-	if (action)
-	{
+	if (action) {
 		debug_cpuinfo[cpunum].trace.action = malloc(strlen(action) + 1);
 		if (debug_cpuinfo[cpunum].trace.action)
 			strcpy(debug_cpuinfo[cpunum].trace.action, action);
@@ -423,16 +391,13 @@ void debug_cpu_trace(int cpunum, FILE *file, int trace_over, const char *action)
 	debug_cpuinfo[cpunum].trace.trace_over_target = trace_over ? ~0 : 0;
 }
 
-
-
 /**
  * Returns the cpu info block for a given CPU
  */
-const debug_cpu_info *debug_get_cpu_info(int cpunum)
+const debug_cpu_info* debug_get_cpu_info(int cpunum)
 {
 	return &debug_cpuinfo[cpunum];
 }
-
 
 /**
  * Halt in the debugger on the next instruction
@@ -441,7 +406,6 @@ void debug_halt_on_next_instruction(void)
 {
 	execution_state = EXECUTION_STATE_STOPPED;
 }
-
 
 /**
  * Redraw the current video display
@@ -453,7 +417,6 @@ void debug_refresh_display(void)
 	update_video_and_audio();
 }
 
-
 /**
  * Return the current execution state
  */
@@ -461,7 +424,6 @@ int debug_get_execution_state(void)
 {
 	return execution_state;
 }
-
 
 /**
  * Return the current execution counter
@@ -471,7 +433,6 @@ UINT32 debug_get_execution_counter(void)
 	return execution_counter;
 }
 
-
 /**
  * Getter callback for the 'wpaddr' symbol
  */
@@ -479,7 +440,6 @@ static UINT64 get_wpaddr(UINT32 ref)
 {
 	return wpaddr;
 }
-
 
 /**
  * Getter callback for the 'wpdata' symbol
@@ -489,7 +449,6 @@ static UINT64 get_wpdata(UINT32 ref)
 	return wpdata;
 }
 
-
 /**
  * Getter callback for the 'cycles' symbol
  */
@@ -497,7 +456,6 @@ static UINT64 get_cycles(UINT32 ref)
 {
 	return activecpu_get_icount();
 }
-
 
 /**
  * Getter callback for the 'cpunum' symbol
@@ -507,7 +465,6 @@ static UINT64 get_cpunum(UINT32 ref)
 	return cpu_getactivecpu();
 }
 
-
 /**
  * Getter callback for the 'tempX' symbols
  */
@@ -515,7 +472,6 @@ static UINT64 get_tempvar(UINT32 ref)
 {
 	return tempvar[ref];
 }
-
 
 /**
  * Setter callback for the 'tempX' symbols
@@ -525,7 +481,6 @@ static void set_tempvar(UINT32 ref, UINT64 value)
 	tempvar[ref] = value;
 }
 
-
 /**
  * Getter callback for the logumap symbols
  */
@@ -533,7 +488,6 @@ static UINT64 get_logunmap(UINT32 ref)
 {
 	return memory_get_log_unmap(ref);
 }
-
 
 /**
  * Get beam horizontal position
@@ -543,7 +497,6 @@ static UINT64 get_beamx(UINT32 ref)
 	return cpu_gethorzbeampos();
 }
 
-
 /**
  * Get beam vertical position
  */
@@ -551,7 +504,6 @@ static UINT64 get_beamy(UINT32 ref)
 {
 	return cpu_getscanline();
 }
-
 
 /**
  * Setter callback for the logumap symbols
@@ -561,7 +513,6 @@ static void set_logunmap(UINT32 ref, UINT64 value)
 	memory_set_log_unmap(ref, value ? 1 : 0);
 }
 
-
 /**
  * Getter callback for a CPU's register symbols
  */
@@ -569,7 +520,6 @@ static UINT64 get_cpu_reg(UINT32 ref)
 {
 	return activecpu_get_reg(ref);
 }
-
 
 /**
  * Setter callback for a CPU's register symbols
@@ -579,15 +529,13 @@ static void set_cpu_reg(UINT32 ref, UINT64 value)
 	activecpu_set_reg(ref, value);
 }
 
-
-
 /**
  * Called by the CPU cores before executing each instruction
  */
 void mame_debug_hook(void)
 {
 	int cpunum = cpu_getactivecpu();
-	debug_cpu_info *info = &debug_cpuinfo[cpunum];
+	debug_cpu_info* info = &debug_cpuinfo[cpunum];
 
 	/* quick out if we are ignoring */
 	if (info->ignoring)
@@ -604,35 +552,30 @@ void mame_debug_hook(void)
 		perform_trace(info);
 
 	/* check for execution breakpoints */
-	if (execution_state != EXECUTION_STATE_STOPPED)
-	{
+	if (execution_state != EXECUTION_STATE_STOPPED) {
 		/* see if we hit an interrupt break */
-		if (break_on_interrupt == 2 && break_on_interrupt_cpunum == cpunum)
-		{
+		if (break_on_interrupt == 2 && break_on_interrupt_cpunum == cpunum) {
 			debug_console_printf("Stopped on interrupt (CPU %d, IRQ %d)\n", break_on_interrupt_cpunum, break_on_interrupt_irqline);
 			break_on_interrupt = 0;
 			execution_state = EXECUTION_STATE_STOPPED;
 		}
 
 		/* see if we hit a target time */
-		if (break_on_time && (compare_mame_times(mame_timer_get_time(), break_on_time_target) > 0))
-		{
+		if (break_on_time && (compare_mame_times(mame_timer_get_time(), break_on_time_target) > 0)) {
 			debug_console_printf("Stopped at time interval %.1g\n", timer_get_time());
 			break_on_time = 0;
 			execution_state = EXECUTION_STATE_STOPPED;
 		}
 
 		/* see if the CPU changed and break if we are waiting for that to happen */
-		if (cpunum != last_cpunum)
-		{
+		if (cpunum != last_cpunum) {
 			if (execution_state == EXECUTION_STATE_NEXT_CPU)
 				execution_state = EXECUTION_STATE_STOPPED;
 			last_cpunum = cpunum;
 		}
 
 		/* check the temp running breakpoint and break if we hit it */
-		if (info->temp_breakpoint_pc != ~0 && execution_state == EXECUTION_STATE_RUNNING && activecpu_get_pc() == info->temp_breakpoint_pc)
-		{
+		if (info->temp_breakpoint_pc != ~0 && execution_state == EXECUTION_STATE_RUNNING && activecpu_get_pc() == info->temp_breakpoint_pc) {
 			execution_state = EXECUTION_STATE_STOPPED;
 			debug_console_printf("Stopped at temporary breakpoint %X on CPU %d\n", info->temp_breakpoint_pc, cpunum);
 			info->temp_breakpoint_pc = ~0;
@@ -643,11 +586,9 @@ void mame_debug_hook(void)
 			debug_check_breakpoints(cpunum, activecpu_get_pc());
 
 		/* handle single stepping */
-		if (steps_until_stop > 0 && (execution_state >= EXECUTION_STATE_STEP_INTO && execution_state <= EXECUTION_STATE_STEP_OUT))
-		{
+		if (steps_until_stop > 0 && (execution_state >= EXECUTION_STATE_STEP_INTO && execution_state <= EXECUTION_STATE_STEP_OUT)) {
 			/* is this an actual step? */
-			if (step_overout_breakpoint == ~0 || (cpunum == step_overout_cpunum && activecpu_get_pc() == step_overout_breakpoint))
-			{
+			if (step_overout_breakpoint == ~0 || (cpunum == step_overout_cpunum && activecpu_get_pc() == step_overout_breakpoint)) {
 				/* decrement the count and reset the breakpoint */
 				steps_until_stop--;
 				step_overout_breakpoint = ~0;
@@ -655,8 +596,7 @@ void mame_debug_hook(void)
 				/* if we hit 0, stop; otherwise, we might want to update everything */
 				if (steps_until_stop == 0)
 					execution_state = EXECUTION_STATE_STOPPED;
-				else if (execution_state != EXECUTION_STATE_STEP_OUT && (steps_until_stop < 200 || steps_until_stop % 100 == 0))
-				{
+				else if (execution_state != EXECUTION_STATE_STEP_OUT && (steps_until_stop < 200 || steps_until_stop % 100 == 0)) {
 					debug_view_update_all();
 					debug_refresh_display();
 				}
@@ -664,18 +604,15 @@ void mame_debug_hook(void)
 		}
 
 		/* check for debug keypresses */
-		if (execution_state != EXECUTION_STATE_STOPPED && ++key_check_counter > 10000)
-		{
+		if (execution_state != EXECUTION_STATE_STOPPED && ++key_check_counter > 10000) {
 			key_check_counter = 0;
-			if (input_ui_pressed(IPT_UI_DEBUG_BREAK))
-			{
+			if (input_ui_pressed(IPT_UI_DEBUG_BREAK)) {
 				execution_state = EXECUTION_STATE_STOPPED;
 				debug_console_printf("User-initiated break\n");
 			}
 
 			/* while we're here, check for a periodic update */
-			if (cpunum == last_stopped_cpunum && execution_state != EXECUTION_STATE_STOPPED && osd_cycles() > last_periodic_update_time + osd_cycles_per_second()/4)
-			{
+			if (cpunum == last_stopped_cpunum && execution_state != EXECUTION_STATE_STOPPED && osd_cycles() > last_periodic_update_time + osd_cycles_per_second() / 4) {
 				debug_view_update_all();
 				last_periodic_update_time = osd_cycles();
 			}
@@ -683,8 +620,7 @@ void mame_debug_hook(void)
 	}
 
 	/* if we are supposed to halt, do it now */
-	if (execution_state == EXECUTION_STATE_STOPPED)
-	{
+	if (execution_state == EXECUTION_STATE_STOPPED) {
 		/* reset the state */
 		steps_until_stop = 0;
 		step_overout_breakpoint = ~0;
@@ -695,8 +631,7 @@ void mame_debug_hook(void)
 
 		/* wait for the debugger; during this time, disable sound output */
 		osd_sound_enable(0);
-		while (execution_state == EXECUTION_STATE_STOPPED)
-		{
+		while (execution_state == EXECUTION_STATE_STOPPED) {
 			/* clear the memory modified flag and wait */
 			memory_modified = 0;
 			osd_wait_for_debugger();
@@ -726,16 +661,14 @@ void mame_debug_hook(void)
 	within_debugger_code = 0;
 }
 
-
 /**
  * perform_trace - log to the tracefile the
  * data for a given instruction
  */
-static UINT32 dasm_wrapped(char *buffer, offs_t pc)
+static UINT32 dasm_wrapped(char* buffer, offs_t pc)
 {
-	if (activecpu_get_info_fct(CPUINFO_PTR_DISASSEMBLE_NEW) != NULL)
-	{
-		const debug_cpu_info *cpuinfo = debug_get_cpu_info(cpu_getactivecpu());
+	if (activecpu_get_info_fct(CPUINFO_PTR_DISASSEMBLE_NEW) != NULL) {
+		const debug_cpu_info* cpuinfo = debug_get_cpu_info(cpu_getactivecpu());
 		int maxbytes = activecpu_max_instruction_bytes();
 		UINT8 opbuf[64], argbuf[64];
 		offs_t pcbyte;
@@ -743,8 +676,7 @@ static UINT32 dasm_wrapped(char *buffer, offs_t pc)
 
 		/* fetch the bytes up to the maximum */
 		pcbyte = ADDR2BYTE_MASKED(pc, cpuinfo, ADDRESS_SPACE_PROGRAM);
-		for (numbytes = 0; numbytes < maxbytes; numbytes++)
-		{
+		for (numbytes = 0; numbytes < maxbytes; numbytes++) {
 			opbuf[numbytes] = debug_read_opcode(pcbyte + numbytes, 1, FALSE);
 			argbuf[numbytes] = debug_read_opcode(pcbyte + numbytes, 1, TRUE);
 		}
@@ -754,8 +686,7 @@ static UINT32 dasm_wrapped(char *buffer, offs_t pc)
 	return activecpu_dasm(buffer, pc);
 }
 
-
-static void perform_trace(debug_cpu_info *info)
+static void perform_trace(debug_cpu_info* info)
 {
 	offs_t pc = activecpu_get_pc();
 	int offset, count, i;
@@ -763,8 +694,7 @@ static void perform_trace(debug_cpu_info *info)
 	offs_t dasmresult;
 
 	/* are we in trace over mode and in a subroutine? */
-	if (info->trace.trace_over_target && (info->trace.trace_over_target != ~0))
-	{
+	if (info->trace.trace_over_target && (info->trace.trace_over_target != ~0)) {
 		if (info->trace.trace_over_target != pc)
 			return;
 		info->trace.trace_over_target = ~0;
@@ -776,8 +706,7 @@ static void perform_trace(debug_cpu_info *info)
 			count++;
 
 	/* if no more than 1 hit, process normally */
-	if (count <= 1)
-	{
+	if (count <= 1) {
 		/* if we just finished looping, indicate as much */
 		if (info->trace.loops)
 			fprintf(info->trace.file, "\n   (loops for %d instructions)\n\n", info->trace.loops);
@@ -798,8 +727,7 @@ static void perform_trace(debug_cpu_info *info)
 
 		/* do we need to step the trace over this instruction? */
 		if (info->trace.trace_over_target && (dasmresult & DASMFLAG_SUPPORTED)
-			&& (dasmresult & DASMFLAG_STEP_OVER))
-		{
+			&& (dasmresult & DASMFLAG_STEP_OVER)) {
 			int extraskip = (dasmresult & DASMFLAG_OVERINSTMASK) >> DASMFLAG_OVERINSTSHIFT;
 			offs_t trace_over_target = pc + (dasmresult & DASMFLAG_LENGTHMASK);
 
@@ -814,12 +742,10 @@ static void perform_trace(debug_cpu_info *info)
 		info->trace.nextdex = (info->trace.nextdex + 1) % TRACE_LOOPS;
 		info->trace.history[info->trace.nextdex] = pc;
 	}
-
 	/* else just count the loop */
 	else
 		info->trace.loops++;
 }
-
 
 /**
  * Prepare things for stepping over an instruction
@@ -834,8 +760,7 @@ static void prepare_for_step_overout(void)
 	dasmresult = dasm_wrapped(dasmbuffer, pc);
 
 	/* if flags are supported and it's a call-style opcode, set a temp breakpoint after that instruction */
-	if ((dasmresult & DASMFLAG_SUPPORTED) && (dasmresult & DASMFLAG_STEP_OVER))
-	{
+	if ((dasmresult & DASMFLAG_SUPPORTED) && (dasmresult & DASMFLAG_STEP_OVER)) {
 		int extraskip = (dasmresult & DASMFLAG_OVERINSTMASK) >> DASMFLAG_OVERINSTSHIFT;
 		pc += dasmresult & DASMFLAG_LENGTHMASK;
 
@@ -846,8 +771,7 @@ static void prepare_for_step_overout(void)
 	}
 
 	/* if we're stepping out and this isn't a step out instruction, reset the steps until stop to a high number */
-	if (execution_state == EXECUTION_STATE_STEP_OUT)
-	{
+	if (execution_state == EXECUTION_STATE_STEP_OUT) {
 		if ((dasmresult & DASMFLAG_SUPPORTED) && !(dasmresult & DASMFLAG_STEP_OUT))
 			steps_until_stop = 100;
 		else
@@ -855,22 +779,19 @@ static void prepare_for_step_overout(void)
 	}
 }
 
-
 /**
  * Executes commands from a source file
  */
 static void process_source_file(void)
 {
 	/* loop until the file is exhausted or until we are executing again */
-	while (debug_source_file && (execution_state == EXECUTION_STATE_STOPPED))
-	{
+	while (debug_source_file && (execution_state == EXECUTION_STATE_STOPPED)) {
 		char buf[512];
 		int i;
-		char *s;
+		char* s;
 
 		/* stop at the end of file */
-		if (feof(debug_source_file))
-		{
+		if (feof(debug_source_file)) {
 			fclose(debug_source_file);
 			debug_source_file = NULL;
 			return;
@@ -887,7 +808,7 @@ static void process_source_file(void)
 
 		/* strip whitespace */
 		i = strlen(buf);
-		while((i > 0) && (isspace(buf[i-1])))
+		while ((i > 0) && (isspace(buf[i - 1])))
 			buf[--i] = '\0';
 
 		/* execute the command */
@@ -896,21 +817,18 @@ static void process_source_file(void)
 	}
 }
 
-
 /**
  * Called when the real VBLANK hits
  */
 void debug_vblank_hook(void)
 {
 	/* if we're configured to stop on VBLANK, break */
-	if (break_on_vblank)
-	{
+	if (break_on_vblank) {
 		execution_state = EXECUTION_STATE_STOPPED;
 		debug_console_printf("Stopped at VBLANK\n");
 		break_on_vblank = 0;
 	}
 }
-
 
 /**
  * debug_vblank_hook - called when an interrupt
@@ -919,20 +837,18 @@ void debug_vblank_hook(void)
 void debug_interrupt_hook(int cpunum, int irqline)
 {
 	/* if we're configured to stop on interrupt, break */
-	if (break_on_interrupt && cpunum == break_on_interrupt_cpunum && (break_on_interrupt_irqline == -1 || irqline == break_on_interrupt_irqline))
-	{
+	if (break_on_interrupt && cpunum == break_on_interrupt_cpunum && (break_on_interrupt_irqline == -1 || irqline == break_on_interrupt_irqline)) {
 		break_on_interrupt = 2;
 		break_on_interrupt_irqline = irqline;
 	}
 }
-
 
 /**
  * Standard read hook
  */
 static void standard_debug_hook_read(int spacenum, int size, offs_t address)
 {
-	debug_cpu_info *info = &debug_cpuinfo[memory_hook_cpunum];
+	debug_cpu_info* info = &debug_cpuinfo[memory_hook_cpunum];
 
 	/* check watchpoints */
 	if (info->read_watchpoints)
@@ -943,24 +859,22 @@ static void standard_debug_hook_read(int spacenum, int size, offs_t address)
 		check_hotspots(memory_hook_cpunum, spacenum, address);
 }
 
-
 /**
  * Standard write hook
  */
 static void standard_debug_hook_write(int spacenum, int size, offs_t address, UINT64 data)
 {
-	debug_cpu_info *info = &debug_cpuinfo[memory_hook_cpunum];
+	debug_cpu_info* info = &debug_cpuinfo[memory_hook_cpunum];
 
 	/* check watchpoints */
 	if (info->write_watchpoints)
 		check_watchpoints(memory_hook_cpunum, spacenum, WATCHPOINT_WRITE, address, size, data);
 }
 
-
 /**
  * Get memory hooks for the specified CPU
  */
-void debug_get_memory_hooks(int cpunum, debug_hook_read_ptr *read, debug_hook_write_ptr *write)
+void debug_get_memory_hooks(int cpunum, debug_hook_read_ptr* read, debug_hook_write_ptr* write)
 {
 	memory_hook_cpunum = cpunum;
 
@@ -975,14 +889,12 @@ void debug_get_memory_hooks(int cpunum, debug_hook_read_ptr *read, debug_hook_wr
 		*write = NULL;
 }
 
-
-
 /**
  * Check the breakpoints for a given CPU
  */
 void debug_check_breakpoints(int cpunum, offs_t pc)
 {
-	debug_cpu_breakpoint *bp;
+	debug_cpu_breakpoint* bp;
 	UINT64 result;
 
 	/* see if we match */
@@ -990,8 +902,7 @@ void debug_check_breakpoints(int cpunum, offs_t pc)
 		if (bp->enabled && bp->address == pc)
 
 			/* if we do, evaluate the condition */
-			if (bp->condition == NULL || (expression_execute(bp->condition, &result) == EXPRERR_NONE && result))
-			{
+			if (bp->condition == NULL || (expression_execute(bp->condition, &result) == EXPRERR_NONE && result)) {
 				/* halt in the debugger by default */
 				execution_state = EXECUTION_STATE_STOPPED;
 
@@ -1006,14 +917,13 @@ void debug_check_breakpoints(int cpunum, offs_t pc)
 			}
 }
 
-
 /**
  * debug_breakpoint_first - find the first
  * breakpoint for a given CPU
  */
-static debug_cpu_breakpoint *find_breakpoint(int bpnum)
+static debug_cpu_breakpoint* find_breakpoint(int bpnum)
 {
-	debug_cpu_breakpoint *bp;
+	debug_cpu_breakpoint* bp;
 	int cpunum;
 
 	/* loop over CPUs and find the requested breakpoint */
@@ -1025,22 +935,20 @@ static debug_cpu_breakpoint *find_breakpoint(int bpnum)
 	return NULL;
 }
 
-
 /**
  * Return the first breakpoint for a given CPU
  */
-debug_cpu_breakpoint *debug_breakpoint_first(int cpunum)
+debug_cpu_breakpoint* debug_breakpoint_first(int cpunum)
 {
 	return (cpunum < MAX_CPU) ? debug_cpuinfo[cpunum].first_bp : NULL;
 }
 
-
 /**
  * Set a new breakpoint
  */
-int debug_breakpoint_set(int cpunum, offs_t address, parsed_expression *condition, const char *action)
+int debug_breakpoint_set(int cpunum, offs_t address, parsed_expression* condition, const char* action)
 {
-	debug_cpu_breakpoint *bp;
+	debug_cpu_breakpoint* bp;
 
 	assert_always((cpunum >= 0) && (cpunum < cpu_gettotalcpu()), "debug_breakpoint_set() called with invalid cpunum!");
 
@@ -1057,8 +965,7 @@ int debug_breakpoint_set(int cpunum, offs_t address, parsed_expression *conditio
 	bp->address = address;
 	bp->condition = condition;
 	bp->action = NULL;
-	if (action)
-	{
+	if (action) {
 		bp->action = malloc(strlen(action) + 1);
 		if (bp->action)
 			strcpy(bp->action, action);
@@ -1070,20 +977,18 @@ int debug_breakpoint_set(int cpunum, offs_t address, parsed_expression *conditio
 	return bp->index;
 }
 
-
 /**
  * Clear a breakpoint
  */
 int debug_breakpoint_clear(int bpnum)
 {
-	debug_cpu_breakpoint *bp, *pbp;
+	debug_cpu_breakpoint* bp, * pbp;
 	int cpunum;
 
 	/* loop over CPUs and find the requested breakpoint */
 	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
 		for (pbp = NULL, bp = debug_cpuinfo[cpunum].first_bp; bp; pbp = bp, bp = bp->next)
-			if (bp->index == bpnum)
-			{
+			if (bp->index == bpnum) {
 				/* unlink us from the list */
 				if (pbp == NULL)
 					debug_cpuinfo[cpunum].first_bp = bp->next;
@@ -1103,31 +1008,27 @@ int debug_breakpoint_clear(int bpnum)
 	return 0;
 }
 
-
 /**
  * Enable/disable a breakpoint
  */
 int debug_breakpoint_enable(int bpnum, int enable)
 {
-	debug_cpu_breakpoint *bp = find_breakpoint(bpnum);
+	debug_cpu_breakpoint* bp = find_breakpoint(bpnum);
 
 	/* if we found it, set it */
-	if (bp != NULL)
-	{
+	if (bp != NULL) {
 		bp->enabled = (enable != 0);
 		return 1;
 	}
 	return 0;
 }
 
-
-
 /**
  * Check the breakpoints for a given CPU and address space
  */
 static void check_watchpoints(int cpunum, int spacenum, int type, offs_t address, offs_t size, UINT64 value_to_write)
 {
-	debug_cpu_watchpoint *wp;
+	debug_cpu_watchpoint* wp;
 	UINT64 result;
 
 	/* if we're within debugger code, don't stop */
@@ -1146,9 +1047,8 @@ static void check_watchpoints(int cpunum, int spacenum, int type, offs_t address
 		if (wp->enabled && (wp->type & type) && address + size > wp->address && address < wp->address + wp->length)
 
 			/* if we do, evaluate the condition */
-			if (wp->condition == NULL || (expression_execute(wp->condition, &result) == EXPRERR_NONE && result))
-			{
-				static const char *sizes[] =
+			if (wp->condition == NULL || (expression_execute(wp->condition, &result) == EXPRERR_NONE && result)) {
+				static const char* sizes[] =
 				{
 					"0bytes", "byte", "word", "3bytes", "dword", "5bytes", "6bytes", "7bytes", "qword"
 				};
@@ -1162,17 +1062,14 @@ static void check_watchpoints(int cpunum, int spacenum, int type, offs_t address
 					debug_console_execute_command(wp->action, 0);
 
 				/* print a notification, unless the action made us go again */
-				if (execution_state == EXECUTION_STATE_STOPPED)
-				{
-					if (type & WATCHPOINT_WRITE)
-					{
+				if (execution_state == EXECUTION_STATE_STOPPED) {
+					if (type & WATCHPOINT_WRITE) {
 						sprintf(buffer, "Stopped at watchpoint %X writing %s to %08X", wp->index, sizes[size], address);
 						if (value_to_write >> 32)
 							sprintf(&buffer[strlen(buffer)], " (data=%X%08X)", (UINT32)(value_to_write >> 32), (UINT32)value_to_write);
 						else
 							sprintf(&buffer[strlen(buffer)], " (data=%X)", (UINT32)value_to_write);
-					}
-					else
+					} else
 						sprintf(buffer, "Stopped at watchpoint %X reading %s from %08X", wp->index, sizes[size], address);
 					debug_console_printf("%s\n", buffer);
 				}
@@ -1182,14 +1079,13 @@ static void check_watchpoints(int cpunum, int spacenum, int type, offs_t address
 	within_debugger_code = 0;
 }
 
-
 /**
  * debug_watchpoint_first - find the first
  * watchpoint for a given CPU
  */
-static debug_cpu_watchpoint *find_watchpoint(int wpnum)
+static debug_cpu_watchpoint* find_watchpoint(int wpnum)
 {
-	debug_cpu_watchpoint *wp;
+	debug_cpu_watchpoint* wp;
 	int cpunum, spacenum;
 
 	/* loop over CPUs and address spaces and find the requested watchpoint */
@@ -1202,22 +1098,20 @@ static debug_cpu_watchpoint *find_watchpoint(int wpnum)
 	return NULL;
 }
 
-
 /**
  * Return the first watchpoint for a given CPU
  */
-debug_cpu_watchpoint *debug_watchpoint_first(int cpunum, int spacenum)
+debug_cpu_watchpoint* debug_watchpoint_first(int cpunum, int spacenum)
 {
 	return (cpunum < MAX_CPU && spacenum < ADDRESS_SPACES) ? debug_cpuinfo[cpunum].space[spacenum].first_wp : NULL;
 }
 
-
 /**
  * Set a new watchpoint
  */
-int debug_watchpoint_set(int cpunum, int spacenum, int type, offs_t address, offs_t length, parsed_expression *condition, const char *action)
+int debug_watchpoint_set(int cpunum, int spacenum, int type, offs_t address, offs_t length, parsed_expression* condition, const char* action)
 {
-	debug_cpu_watchpoint *wp = malloc(sizeof(*wp));
+	debug_cpu_watchpoint* wp = malloc(sizeof(*wp));
 
 	/* if we can't allocate, return failure */
 	if (!wp)
@@ -1231,8 +1125,7 @@ int debug_watchpoint_set(int cpunum, int spacenum, int type, offs_t address, off
 	wp->length = ADDR2BYTE(length, &debug_cpuinfo[cpunum], spacenum);
 	wp->condition = condition;
 	wp->action = NULL;
-	if (action)
-	{
+	if (action) {
 		wp->action = malloc(strlen(action) + 1);
 		if (wp->action)
 			strcpy(wp->action, action);
@@ -1248,21 +1141,19 @@ int debug_watchpoint_set(int cpunum, int spacenum, int type, offs_t address, off
 	return wp->index;
 }
 
-
 /**
  * Clear a watchpoint
  */
 int debug_watchpoint_clear(int wpnum)
 {
-	debug_cpu_watchpoint *wp, *pwp;
+	debug_cpu_watchpoint* wp, * pwp;
 	int cpunum, spacenum;
 
 	/* loop over CPUs and find the requested watchpoint */
 	for (cpunum = 0; cpunum < MAX_CPU; cpunum++)
 		for (spacenum = 0; spacenum < ADDRESS_SPACES; spacenum++)
 			for (pwp = NULL, wp = debug_cpuinfo[cpunum].space[spacenum].first_wp; wp; pwp = wp, wp = wp->next)
-				if (wp->index == wpnum)
-				{
+				if (wp->index == wpnum) {
 					/* unlink us from the list */
 					if (pwp == NULL)
 						debug_cpuinfo[cpunum].space[spacenum].first_wp = wp->next;
@@ -1286,31 +1177,27 @@ int debug_watchpoint_clear(int wpnum)
 	return 0;
 }
 
-
 /**
  * Enable/disable a watchpoint
  */
 int debug_watchpoint_enable(int wpnum, int enable)
 {
-	debug_cpu_watchpoint *wp = find_watchpoint(wpnum);
+	debug_cpu_watchpoint* wp = find_watchpoint(wpnum);
 
 	/* if we found it, set it */
-	if (wp != NULL)
-	{
+	if (wp != NULL) {
 		wp->enabled = (enable != 0);
 		return 1;
 	}
 	return 0;
 }
 
-
-
 /**
  * Enable/disable tracking of hotspots
  */
 int debug_hotspot_track(int cpunum, int numspots, int threshhold)
 {
-	debug_cpu_info *info = &debug_cpuinfo[cpunum];
+	debug_cpu_info* info = &debug_cpuinfo[cpunum];
 
 	/* if we already have tracking info, kill it */
 	if (info->hotspots)
@@ -1318,8 +1205,7 @@ int debug_hotspot_track(int cpunum, int numspots, int threshhold)
 	info->hotspots = NULL;
 
 	/* only start tracking if we have a non-zero count */
-	if (numspots > 0)
-	{
+	if (numspots > 0) {
 		/* allocate memory for hotspots */
 		info->hotspots = malloc(sizeof(*info->hotspots) * numspots);
 		if (!info->hotspots)
@@ -1334,13 +1220,12 @@ int debug_hotspot_track(int cpunum, int numspots, int threshhold)
 	return 1;
 }
 
-
 /**
  * Check for hotspots on a memory read access
  */
 static void check_hotspots(int cpunum, int spacenum, offs_t address)
 {
-	debug_cpu_info *info = &debug_cpuinfo[cpunum];
+	debug_cpu_info* info = &debug_cpuinfo[cpunum];
 	offs_t pc = activecpu_get_pc();
 	int hotindex;
 
@@ -1350,10 +1235,9 @@ static void check_hotspots(int cpunum, int spacenum, offs_t address)
 			break;
 
 	/* if we didn't find any, make a new entry */
-	if (hotindex == info->hotspot_count)
-	{
+	if (hotindex == info->hotspot_count) {
 		/* if the bottom of the list is over the threshhold, print it */
-		debug_hotspot_entry *spot = &info->hotspots[info->hotspot_count - 1];
+		debug_hotspot_entry* spot = &info->hotspots[info->hotspot_count - 1];
 		if (spot->count > info->hotspot_threshhold)
 			debug_console_printf("Hotspot @ %s %08X (PC=%08X) hit %d times (fell off bottom)\n", address_space_name[spot->spacenum], spot->access, spot->pc, spot->count);
 
@@ -1364,13 +1248,10 @@ static void check_hotspots(int cpunum, int spacenum, offs_t address)
 		info->hotspots[0].spacenum = spacenum;
 		info->hotspots[0].count = 1;
 	}
-
 	/* if we did find one, increase the count and move it to the top */
-	else
-	{
+	else {
 		info->hotspots[hotindex].count++;
-		if (hotindex != 0)
-		{
+		if (hotindex != 0) {
 			debug_hotspot_entry temp = info->hotspots[hotindex];
 			memmove(&info->hotspots[1], &info->hotspots[0], sizeof(info->hotspots[0]) * hotindex);
 			info->hotspots[0] = temp;
@@ -1378,13 +1259,12 @@ static void check_hotspots(int cpunum, int spacenum, offs_t address)
 	}
 }
 
-
 /**
  * Return a byte from the current cpu in the specified memory space
  */
 UINT8 debug_read_byte(int spacenum, offs_t address)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 	UINT64 custom;
 	UINT8 result;
 
@@ -1411,13 +1291,12 @@ UINT8 debug_read_byte(int spacenum, offs_t address)
 	return result;
 }
 
-
 /**
  * Return a word from the current cpu in the specified memory space
  */
 UINT16 debug_read_word(int spacenum, offs_t address)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 	UINT64 custom;
 	UINT16 result;
 
@@ -1425,8 +1304,7 @@ UINT16 debug_read_word(int spacenum, offs_t address)
 	address &= info->space[spacenum].logbytemask;
 
 	/* if this is misaligned read, or if there are no word readers, just read two bytes */
-	if ((address & 1) || !active_address_space[spacenum].accessors->read_word)
-	{
+	if ((address & 1) || !active_address_space[spacenum].accessors->read_word) {
 		UINT8 byte0 = debug_read_byte(spacenum, address + 0);
 		UINT8 byte1 = debug_read_byte(spacenum, address + 1);
 
@@ -1436,10 +1314,8 @@ UINT16 debug_read_word(int spacenum, offs_t address)
 		else
 			result = byte1 | (byte0 << 8);
 	}
-
 	/* otherwise, this proceeds like the byte case */
-	else
-	{
+	else {
 		/* all accesses from this point on are for the debugger */
 		memory_set_debugger_access(1);
 
@@ -1462,13 +1338,12 @@ UINT16 debug_read_word(int spacenum, offs_t address)
 	return result;
 }
 
-
 /**
  * Return a dword from the current cpu in the specified memory space
  */
 UINT32 debug_read_dword(int spacenum, offs_t address)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 	UINT64 custom;
 	UINT32 result;
 
@@ -1476,8 +1351,7 @@ UINT32 debug_read_dword(int spacenum, offs_t address)
 	address &= info->space[spacenum].logbytemask;
 
 	/* if this is misaligned read, or if there are no dword readers, just read two words */
-	if ((address & 3) || !active_address_space[spacenum].accessors->read_dword)
-	{
+	if ((address & 3) || !active_address_space[spacenum].accessors->read_dword) {
 		UINT16 word0 = debug_read_word(spacenum, address + 0);
 		UINT16 word1 = debug_read_word(spacenum, address + 2);
 
@@ -1487,10 +1361,8 @@ UINT32 debug_read_dword(int spacenum, offs_t address)
 		else
 			result = word1 | (word0 << 16);
 	}
-
 	/* otherwise, this proceeds like the byte case */
-	else
-	{
+	else {
 		/* all accesses from this point on are for the debugger */
 		memory_set_debugger_access(1);
 
@@ -1513,13 +1385,12 @@ UINT32 debug_read_dword(int spacenum, offs_t address)
 	return result;
 }
 
-
 /**
  * Return a qword from the current cpu in the specified memory space
  */
 UINT64 debug_read_qword(int spacenum, offs_t address)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 	UINT64 custom;
 	UINT64 result;
 
@@ -1527,8 +1398,7 @@ UINT64 debug_read_qword(int spacenum, offs_t address)
 	address &= info->space[spacenum].logbytemask;
 
 	/* if this is misaligned read, or if there are no qword readers, just read two dwords */
-	if ((address & 7) || !active_address_space[spacenum].accessors->read_qword)
-	{
+	if ((address & 7) || !active_address_space[spacenum].accessors->read_qword) {
 		UINT32 dword0 = debug_read_dword(spacenum, address + 0);
 		UINT32 dword1 = debug_read_dword(spacenum, address + 4);
 
@@ -1538,10 +1408,8 @@ UINT64 debug_read_qword(int spacenum, offs_t address)
 		else
 			result = dword1 | ((UINT64)dword0 << 32);
 	}
-
 	/* otherwise, this proceeds like the byte case */
-	else
-	{
+	else {
 		/* all accesses from this point on are for the debugger */
 		memory_set_debugger_access(1);
 
@@ -1564,13 +1432,12 @@ UINT64 debug_read_qword(int spacenum, offs_t address)
 	return result;
 }
 
-
 /**
  * Write a byte to the current cpu in the specified memory space
  */
 void debug_write_byte(int spacenum, offs_t address, UINT8 data)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 
 	/* mask against the logical byte mask */
 	address &= info->space[spacenum].logbytemask;
@@ -1595,35 +1462,28 @@ void debug_write_byte(int spacenum, offs_t address, UINT8 data)
 	memory_modified = 1;
 }
 
-
 /**
  * Write a word to the current cpu in the specified memory space
  */
 void debug_write_word(int spacenum, offs_t address, UINT16 data)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 
 	/* mask against the logical byte mask */
 	address &= info->space[spacenum].logbytemask;
 
 	/* if this is a misaligned write, or if there are no word writers, just read two bytes */
-	if ((address & 1) || !active_address_space[spacenum].accessors->write_word)
-	{
-		if (debug_cpuinfo[cpu_getactivecpu()].endianness == CPU_IS_LE)
-		{
+	if ((address & 1) || !active_address_space[spacenum].accessors->write_word) {
+		if (debug_cpuinfo[cpu_getactivecpu()].endianness == CPU_IS_LE) {
 			debug_write_byte(spacenum, address + 0, data >> 0);
 			debug_write_byte(spacenum, address + 1, data >> 8);
-		}
-		else
-		{
+		} else {
 			debug_write_byte(spacenum, address + 0, data >> 8);
 			debug_write_byte(spacenum, address + 1, data >> 0);
 		}
 	}
-
 	/* otherwise, this proceeds like the byte case */
-	else
-	{
+	else {
 		/* all accesses from this point on are for the debugger */
 		memory_set_debugger_access(1);
 
@@ -1645,35 +1505,28 @@ void debug_write_word(int spacenum, offs_t address, UINT16 data)
 	}
 }
 
-
 /**
  * Write a dword to the current cpu in the specified memory space
  */
 void debug_write_dword(int spacenum, offs_t address, UINT32 data)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 
 	/* mask against the logical byte mask */
 	address &= info->space[spacenum].logbytemask;
 
 	/* if this is a misaligned write, or if there are no dword writers, just read two words */
-	if ((address & 3) || !active_address_space[spacenum].accessors->write_dword)
-	{
-		if (debug_cpuinfo[cpu_getactivecpu()].endianness == CPU_IS_LE)
-		{
+	if ((address & 3) || !active_address_space[spacenum].accessors->write_dword) {
+		if (debug_cpuinfo[cpu_getactivecpu()].endianness == CPU_IS_LE) {
 			debug_write_word(spacenum, address + 0, data >> 0);
 			debug_write_word(spacenum, address + 2, data >> 16);
-		}
-		else
-		{
+		} else {
 			debug_write_word(spacenum, address + 0, data >> 16);
 			debug_write_word(spacenum, address + 2, data >> 0);
 		}
 	}
-
 	/* otherwise, this proceeds like the byte case */
-	else
-	{
+	else {
 		/* all accesses from this point on are for the debugger */
 		memory_set_debugger_access(1);
 
@@ -1695,34 +1548,28 @@ void debug_write_dword(int spacenum, offs_t address, UINT32 data)
 	}
 }
 
-
 /**
  * Write a qword to the current cpu in the specified memory space
  */
 void debug_write_qword(int spacenum, offs_t address, UINT64 data)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 
 	/* mask against the logical byte mask */
 	address &= info->space[spacenum].logbytemask;
 
 	/* if this is a misaligned write, or if there are no qword writers, just read two dwords */
-	if ((address & 7) || !active_address_space[spacenum].accessors->write_qword)
-	{
-		if (debug_cpuinfo[cpu_getactivecpu()].endianness == CPU_IS_LE)
-		{
+	if ((address & 7) || !active_address_space[spacenum].accessors->write_qword) {
+		if (debug_cpuinfo[cpu_getactivecpu()].endianness == CPU_IS_LE) {
 			debug_write_dword(spacenum, address + 0, data >> 0);
 			debug_write_dword(spacenum, address + 4, data >> 32);
-		}
-		else
-		{
+		} else {
 			debug_write_dword(spacenum, address + 0, data >> 32);
 			debug_write_dword(spacenum, address + 4, data >> 0);
 		}
 	}
 	/* otherwise, this proceeds like the byte case */
-	else
-	{
+	else {
 		/* all accesses from this point on are for the debugger */
 		memory_set_debugger_access(1);
 
@@ -1744,18 +1591,16 @@ void debug_write_qword(int spacenum, offs_t address, UINT64 data)
 	}
 }
 
-
 /**
  * Read 1,2,4 or 8 bytes at the given offset from opcode space
  */
 UINT64 debug_read_opcode(offs_t address, int size, int arg)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
-	const void *ptr;
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
+	const void* ptr;
 
 	/* shortcut if we have a custom routine */
-	if (info->readop)
-	{
+	if (info->readop) {
 		UINT64 result;
 		if ((*info->readop)(address, size, &result))
 			return result;
@@ -1763,162 +1608,150 @@ UINT64 debug_read_opcode(offs_t address, int size, int arg)
 
 	/* translate to physical first */
 	if (info->translate && !(*info->translate)(ADDRESS_SPACE_PROGRAM, &address))
-		return ~(UINT64)0 & (~(UINT64)0 >> (64 - 8*size));
+		return ~(UINT64)0 & (~(UINT64)0 >> (64 - 8 * size));
 
 	/* adjust the address */
 	memory_set_opbase(address);
 
-	switch (info->space[ADDRESS_SPACE_PROGRAM].databytes * 10 + size)
-	{
-		/* dump opcodes in bytes from a byte-sized bus */
-		case 11:
-			break;
+	switch (info->space[ADDRESS_SPACE_PROGRAM].databytes * 10 + size) {
+	/* dump opcodes in bytes from a byte-sized bus */
+	case 11 :
+		break;
 
-		/* dump opcodes in bytes from a word-sized bus */
-		case 21:
-			address ^= (info->endianness == CPU_IS_LE) ? BYTE_XOR_LE(0) : BYTE_XOR_BE(0);
-			break;
+	/* dump opcodes in bytes from a word-sized bus */
+	case 21 :
+		address ^= (info->endianness == CPU_IS_LE) ? BYTE_XOR_LE(0) : BYTE_XOR_BE(0);
+		break;
 
-		/* dump opcodes in words from a word-sized bus */
-		case 22:
-			break;
+	/* dump opcodes in words from a word-sized bus */
+	case 22 :
+		break;
 
-		/* dump opcodes in bytes from a dword-sized bus */
-		case 41:
-			address ^= (info->endianness == CPU_IS_LE) ? BYTE4_XOR_LE(0) : BYTE4_XOR_BE(0);
-			break;
+	/* dump opcodes in bytes from a dword-sized bus */
+	case 41 :
+		address ^= (info->endianness == CPU_IS_LE) ? BYTE4_XOR_LE(0) : BYTE4_XOR_BE(0);
+		break;
 
-		/* dump opcodes in words from a dword-sized bus */
-		case 42:
-			address ^= (info->endianness == CPU_IS_LE) ? WORD_XOR_LE(0) : WORD_XOR_BE(0);
-			break;
+	/* dump opcodes in words from a dword-sized bus */
+	case 42 :
+		address ^= (info->endianness == CPU_IS_LE) ? WORD_XOR_LE(0) : WORD_XOR_BE(0);
+		break;
 
-		/* dump opcodes in dwords from a dword-sized bus */
-		case 44:
-			break;
+	/* dump opcodes in dwords from a dword-sized bus */
+	case 44 :
+		break;
 
-		/* dump opcodes in bytes from a qword-sized bus */
-		case 81:
-			address ^= (info->endianness == CPU_IS_LE) ? BYTE8_XOR_LE(0) : BYTE8_XOR_BE(0);
-			break;
+	/* dump opcodes in bytes from a qword-sized bus */
+	case 81 :
+		address ^= (info->endianness == CPU_IS_LE) ? BYTE8_XOR_LE(0) : BYTE8_XOR_BE(0);
+		break;
 
-		/* dump opcodes in words from a qword-sized bus */
-		case 82:
-			address ^= (info->endianness == CPU_IS_LE) ? WORD2_XOR_LE(0) : WORD2_XOR_BE(0);
-			break;
+	/* dump opcodes in words from a qword-sized bus */
+	case 82 :
+		address ^= (info->endianness == CPU_IS_LE) ? WORD2_XOR_LE(0) : WORD2_XOR_BE(0);
+		break;
 
-		/* dump opcodes in dwords from a qword-sized bus */
-		case 84:
-			address ^= (info->endianness == CPU_IS_LE) ? DWORD_XOR_LE(0) : DWORD_XOR_BE(0);
-			break;
+	/* dump opcodes in dwords from a qword-sized bus */
+	case 84 :
+		address ^= (info->endianness == CPU_IS_LE) ? DWORD_XOR_LE(0) : DWORD_XOR_BE(0);
+		break;
 
-		/* dump opcodes in qwords from a qword-sized bus */
-		case 88:
-			break;
+	/* dump opcodes in qwords from a qword-sized bus */
+	case 88 :
+		break;
 
-		default:
-			fatalerror("debug_read_opcode: unknown type = %d", info->space[ADDRESS_SPACE_PROGRAM].databytes * 10 + size);
-			break;
+	default :
+		fatalerror("debug_read_opcode: unknown type = %d", info->space[ADDRESS_SPACE_PROGRAM].databytes * 10 + size);
+		break;
 	}
 
 	/* get pointer to data */
 	ptr = memory_get_op_ptr(cpu_getactivecpu(), address, arg);
 	if (!ptr)
-		return ~(UINT64)0 & (~(UINT64)0 >> (64 - 8*size));
+		return ~(UINT64)0 & (~(UINT64)0 >> (64 - 8 * size));
 
 	/* return based on the size */
-	switch (size)
-	{
-		case 1:	return *(UINT8 *) ptr;
-		case 2:	return *(UINT16 *)ptr;
-		case 4:	return *(UINT32 *)ptr;
-		case 8:	return *(UINT64 *)ptr;
+	switch (size) {
+	case 1 : return *(UINT8*)ptr;
+	case 2 : return *(UINT16*)ptr;
+	case 4 : return *(UINT32*)ptr;
+	case 8 : return *(UINT64*)ptr;
 	}
 
-	return 0;	/* appease compiler */
+	return 0; /* appease compiler */
 }
-
 
 /**
  * Read 1,2,4 or 8 bytes at the given offset in the given address space
  */
 UINT64 external_read_memory(int space, UINT32 offset, int size)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 	if (info->space[space].databytes == 0)
 		return ~0;
 
 	/* adjust the address into a byte address */
 	offset = ADDR2BYTE(offset, info, space);
-	switch (size)
-	{
-		case 1:		return debug_read_byte(space, offset);
-		case 2:		return debug_read_word(space, offset);
-		case 4:		return debug_read_dword(space, offset);
-		case 8:		return debug_read_qword(space, offset);
+	switch (size) {
+	case 1 :         return debug_read_byte(space, offset);
+	case 2 :         return debug_read_word(space, offset);
+	case 4 :         return debug_read_dword(space, offset);
+	case 8 :         return debug_read_qword(space, offset);
 	}
 	return ~0;
 }
-
 
 /**
  * Write 1,2,4 or 8 bytes to the given offset in the given address space
  */
 void external_write_memory(int space, UINT32 offset, int size, UINT64 value)
 {
-	const debug_cpu_info *info = &debug_cpuinfo[cpu_getactivecpu()];
+	const debug_cpu_info* info = &debug_cpuinfo[cpu_getactivecpu()];
 	if (info->space[space].databytes == 0)
 		return;
 
 	/* adjust the address into a byte address */
 	offset = ADDR2BYTE(offset, info, space);
-	switch (size)
-	{
-		case 1:		debug_write_byte(space, offset, value); break;
-		case 2:		debug_write_word(space, offset, value); break;
-		case 4:		debug_write_dword(space, offset, value); break;
-		case 8:		debug_write_qword(space, offset, value); break;
+	switch (size) {
+	case 1 :         debug_write_byte(space, offset, value); break;
+	case 2 :         debug_write_word(space, offset, value); break;
+	case 4 :         debug_write_dword(space, offset, value); break;
+	case 8 :         debug_write_qword(space, offset, value); break;
 	}
 }
-
 
 /**
  * Writes text to a given CPU's trace file
  */
-void debug_trace_printf(int cpunum, const char *fmt, ...)
+void debug_trace_printf(int cpunum, const char* fmt, ...)
 {
 	va_list va;
 
-	debug_cpu_info *info = &debug_cpuinfo[cpunum];
+	debug_cpu_info* info = &debug_cpuinfo[cpunum];
 
-	if (info->trace.file)
-	{
+	if (info->trace.file) {
 		va_start(va, fmt);
 		vfprintf(info->trace.file, fmt, va);
 		va_end(va);
 	}
 }
 
-
 /**
  * Specifies a debug command script to use
  */
-void debug_source_script(const char *file)
+void debug_source_script(const char* file)
 {
-	if (debug_source_file)
-	{
+	if (debug_source_file) {
 		fclose(debug_source_file);
 		debug_source_file = NULL;
 	}
 
-	if (file)
-	{
+	if (file) {
 		debug_source_file = fopen(file, "r");
 		if (!debug_source_file)
 			debug_console_printf("Cannot open command file '%s'\n", file);
 	}
 }
-
 
 /**
  * Flushes all traces; this is useful if a trace is going on when we fatalerror
@@ -1927,9 +1760,9 @@ void debug_flush_traces(void)
 {
 	int cpunum;
 
-	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++)
-	{
+	for (cpunum = 0; cpunum < cpu_gettotalcpu(); cpunum++) {
 		if (debug_cpuinfo[cpunum].trace.file)
 			fflush(debug_cpuinfo[cpunum].trace.file);
 	}
 }
+

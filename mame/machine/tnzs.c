@@ -13,13 +13,12 @@
 #include "driver.h"
 #include "cpu/i8x41/i8x41.h"
 
-extern unsigned char *tnzs_sharedram;
+extern unsigned char* tnzs_sharedram;
 
 static int mcu_type;
 static int tnzs_input_select;
 
-enum
-{
+enum {
 	MCU_NONE_INSECTX,
 	MCU_NONE_KAGEKI,
 	MCU_NONE_TNZSB,
@@ -32,33 +31,27 @@ enum
 	MCU_TNZS
 };
 
-static int mcu_initializing,mcu_coinage_init,mcu_command,mcu_readcredits;
+static int mcu_initializing, mcu_coinage_init, mcu_command, mcu_readcredits;
 static int mcu_reportcoin;
 static unsigned char mcu_coinage[4];
-static unsigned char mcu_coinsA,mcu_coinsB,mcu_credits;
+static unsigned char mcu_coinsA, mcu_coinsB, mcu_credits;
 
-
-
-static READ8_HANDLER( mcu_tnzs_r )
+static READ8_HANDLER(mcu_tnzs_r)
 {
 	unsigned char data;
 
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		data = cpunum_get_reg(2, I8X41_DATA);
 		cpu_yield();
-	}
-	else
-	{
+	} else {
 		data = cpunum_get_reg(2, I8X41_STAT);
 		cpu_yield();
 	}
 
-
 	return data;
 }
 
-static WRITE8_HANDLER( mcu_tnzs_w )
+static WRITE8_HANDLER(mcu_tnzs_w)
 {
 
 	if (offset == 0)
@@ -67,60 +60,49 @@ static WRITE8_HANDLER( mcu_tnzs_w )
 		cpunum_set_reg(2, I8X41_CMND, data);
 }
 
-
-READ8_HANDLER( tnzs_port1_r )
+READ8_HANDLER(tnzs_port1_r)
 {
 	int data = 0;
 
-	switch (tnzs_input_select & 0x0f)
-	{
-		case 0x0a:	data = input_port_4_r(0); break;
-		case 0x0c:	data = input_port_2_r(0); break;
-		case 0x0d:	data = input_port_3_r(0); break;
-		default:	data = 0xff; break;
+	switch (tnzs_input_select & 0x0f) {
+	case 0x0a :      data = input_port_4_r(0); break;
+	case 0x0c :      data = input_port_2_r(0); break;
+	case 0x0d :      data = input_port_3_r(0); break;
+	default :        data = 0xff; break;
 	}
-
 
 	return data;
 }
 
-READ8_HANDLER( tnzs_port2_r )
+READ8_HANDLER(tnzs_port2_r)
 {
 	int data = input_port_4_r(0);
 
-
 	return data;
 }
 
-WRITE8_HANDLER( tnzs_port2_w )
+WRITE8_HANDLER(tnzs_port2_w)
 {
 
-	coin_lockout_w( 0, (data & 0x40) );
-	coin_lockout_w( 1, (data & 0x80) );
-	coin_counter_w( 0, (~data & 0x10) );
-	coin_counter_w( 1, (~data & 0x20) );
+	coin_lockout_w(0, (data & 0x40));
+	coin_lockout_w(1, (data & 0x80));
+	coin_counter_w(0, (~data & 0x10));
+	coin_counter_w(1, (~data & 0x20));
 
 	tnzs_input_select = data;
 }
 
-
-
-READ8_HANDLER( arknoid2_sh_f000_r )
+READ8_HANDLER(arknoid2_sh_f000_r)
 {
 	int val;
 
-
-	val = readinputport(7 + offset/2);
-	if (offset & 1)
-	{
-		return ((val >> 8) & 0xff);
-	}
-	else
-	{
+	val = readinputport(7 + offset / 2);
+	if (offset & 1) {
+		return (val >> 8) & 0xff;
+	} else {
 		return val & 0xff;
 	}
 }
-
 
 static void mcu_reset(void)
 {
@@ -146,56 +128,42 @@ static void mcu_handle_coins(int coin)
 	/* Credits are limited to 9, so more coins should be rejected */
 	/* Coin/Play settings must also be taken into consideration */
 
-	if (coin & 0x08)	/* tilt */
+	if (coin & 0x08) /* tilt */
 		mcu_reportcoin = coin;
-	else if (coin && coin != insertcoin)
-	{
-		if (coin & 0x01)	/* coin A */
-		{
-			coin_counter_w(0,1); coin_counter_w(0,0); /* Count slot A */
+	else if (coin && coin != insertcoin) {
+		if (coin & 0x01) { /* coin A */
+			coin_counter_w(0, 1); coin_counter_w(0, 0); /* Count slot A */
 			mcu_coinsA++;
-			if (mcu_coinsA >= mcu_coinage[0])
-			{
+			if (mcu_coinsA >= mcu_coinage[0]) {
 				mcu_coinsA -= mcu_coinage[0];
 				mcu_credits += mcu_coinage[1];
-				if (mcu_credits >= 9)
-				{
+				if (mcu_credits >= 9) {
 					mcu_credits = 9;
 					coin_lockout_global_w(1); /* Lock all coin slots */
-				}
-				else
-				{
+				} else {
 					coin_lockout_global_w(0); /* Unlock all coin slots */
 				}
 			}
 		}
-		if (coin & 0x02)	/* coin B */
-		{
-			coin_counter_w(1,1); coin_counter_w(1,0); /* Count slot B */
+		if (coin & 0x02) { /* coin B */
+			coin_counter_w(1, 1); coin_counter_w(1, 0); /* Count slot B */
 			mcu_coinsB++;
-			if (mcu_coinsB >= mcu_coinage[2])
-			{
+			if (mcu_coinsB >= mcu_coinage[2]) {
 				mcu_coinsB -= mcu_coinage[2];
 				mcu_credits += mcu_coinage[3];
-				if (mcu_credits >= 9)
-				{
+				if (mcu_credits >= 9) {
 					mcu_credits = 9;
 					coin_lockout_global_w(1); /* Lock all coin slots */
-				}
-				else
-				{
+				} else {
 					coin_lockout_global_w(0); /* Unlock all coin slots */
 				}
 			}
 		}
-		if (coin & 0x04)	/* service */
-		{
+		if (coin & 0x04) { /* service */
 			mcu_credits++;
 		}
 		mcu_reportcoin = coin;
-	}
-	else
-	{
+	} else {
 		if (mcu_credits < 9)
 			coin_lockout_global_w(0); /* Unlock all coin slots */
 		mcu_reportcoin = 0;
@@ -203,50 +171,38 @@ static void mcu_handle_coins(int coin)
 	insertcoin = coin;
 }
 
-
-
-static READ8_HANDLER( mcu_arknoid2_r )
+static READ8_HANDLER(mcu_arknoid2_r)
 {
 	static const char mcu_startup[] = "\x55\xaa\x5a";
 
-
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		/* if the mcu has just been reset, return startup code */
-		if (mcu_initializing)
-		{
+		if (mcu_initializing) {
 			mcu_initializing--;
 			return mcu_startup[2 - mcu_initializing];
 		}
 
-		switch (mcu_command)
-		{
-			case 0x41:
-				return mcu_credits;
+		switch (mcu_command) {
+		case 0x41 :
+			return mcu_credits;
 
-			case 0xc1:
-				/* Read the credit counter or the inputs */
-				if (mcu_readcredits == 0)
-				{
-					mcu_readcredits = 1;
-					if (mcu_reportcoin & 0x08)
-					{
-						mcu_initializing = 3;
-						return 0xee;	/* tilt */
-					}
-					else return mcu_credits;
-				}
-				else return readinputport(2);	/* buttons */
+		case 0xc1 :
+			/* Read the credit counter or the inputs */
+			if (mcu_readcredits == 0) {
+				mcu_readcredits = 1;
+				if (mcu_reportcoin & 0x08) {
+					mcu_initializing = 3;
+					return 0xee; /* tilt */
+				} else return mcu_credits;
+			} else return readinputport(2); /* buttons */
 
-			default:
-				logerror("error, unknown mcu command\n");
-				/* should not happen */
-				return 0xff;
-				break;
+		default :
+			logerror("error, unknown mcu command\n");
+			/* should not happen */
+			return 0xff;
+			break;
 		}
-	}
-	else
-	{
+	} else {
 		/*
 		 * status bits:
 		 * 0 = mcu is ready to send data (read from c000)
@@ -258,25 +214,21 @@ static READ8_HANDLER( mcu_arknoid2_r )
 		 *       1,2,3 = coin switch pressed
 		 *       e = tilt
 		 */
-		if (mcu_reportcoin & 0x08) return 0xe1;	/* tilt */
-		if (mcu_reportcoin & 0x01) return 0x11;	/* coin 1 (will trigger "coin inserted" sound) */
-		if (mcu_reportcoin & 0x02) return 0x21;	/* coin 2 (will trigger "coin inserted" sound) */
-		if (mcu_reportcoin & 0x04) return 0x31;	/* coin 3 (will trigger "coin inserted" sound) */
+		if (mcu_reportcoin & 0x08) return 0xe1; /* tilt */
+		if (mcu_reportcoin & 0x01) return 0x11; /* coin 1 (will trigger "coin inserted" sound) */
+		if (mcu_reportcoin & 0x02) return 0x21; /* coin 2 (will trigger "coin inserted" sound) */
+		if (mcu_reportcoin & 0x04) return 0x31; /* coin 3 (will trigger "coin inserted" sound) */
 		return 0x01;
 	}
 }
 
-static WRITE8_HANDLER( mcu_arknoid2_w )
+static WRITE8_HANDLER(mcu_arknoid2_w)
 {
-	if (offset == 0)
-	{
-		if (mcu_command == 0x41)
-		{
+	if (offset == 0) {
+		if (mcu_command == 0x41) {
 			mcu_credits = (mcu_credits + data) & 0xff;
 		}
-	}
-	else
-	{
+	} else {
 		/*
 		 * 0xc1: read number of credits, then buttons
 		 * 0x54+0x41: add value to number of credits
@@ -287,18 +239,16 @@ static WRITE8_HANDLER( mcu_arknoid2_w )
 		 * during initialization, a sequence of 4 bytes sets coin/credit settings
 		 */
 
-		if (mcu_initializing)
-		{
+		if (mcu_initializing) {
 			/* set up coin/credit settings */
 			mcu_coinage[mcu_coinage_init++] = data;
-			if (mcu_coinage_init == 4) mcu_coinage_init = 0;	/* must not happen */
+			if (mcu_coinage_init == 4) mcu_coinage_init = 0; /* must not happen */
 		}
 
 		if (data == 0xc1)
-			mcu_readcredits = 0;	/* reset input port number */
+			mcu_readcredits = 0; /* reset input port number */
 
-		if (data == 0x15)
-		{
+		if (data == 0x15) {
 			mcu_credits = (mcu_credits - 1) & 0xff;
 			if (mcu_credits == 0xff) mcu_credits = 0;
 		}
@@ -306,71 +256,59 @@ static WRITE8_HANDLER( mcu_arknoid2_w )
 	}
 }
 
-
-static READ8_HANDLER( mcu_extrmatn_r )
+static READ8_HANDLER(mcu_extrmatn_r)
 {
 	static const char mcu_startup[] = "\x5a\xa5\x55";
 
-
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		/* if the mcu has just been reset, return startup code */
-		if (mcu_initializing)
-		{
+		if (mcu_initializing) {
 			mcu_initializing--;
 			return mcu_startup[2 - mcu_initializing];
 		}
 
-		switch (mcu_command)
-		{
-			case 0x01:
-				return readinputport(2) ^ 0xff;	/* player 1 joystick + buttons */
+		switch (mcu_command) {
+		case 0x01 :
+			return readinputport(2) ^ 0xff; /* player 1 joystick + buttons */
 
-			case 0x02:
-				return readinputport(3) ^ 0xff;	/* player 2 joystick + buttons */
+		case 0x02 :
+			return readinputport(3) ^ 0xff; /* player 2 joystick + buttons */
 
-			case 0x1a:
-				return (readinputport(5) | (readinputport(6) << 1));
+		case 0x1a :
+			return readinputport(5) | (readinputport(6) << 1);
 
-			case 0x21:
-				return readinputport(4) & 0x0f;
+		case 0x21 :
+			return readinputport(4) & 0x0f;
 
-			case 0x41:
-				return mcu_credits;
+		case 0x41 :
+			return mcu_credits;
 
-			case 0xa0:
-				/* Read the credit counter */
-				if (mcu_reportcoin & 0x08)
-				{
+		case 0xa0 :
+			/* Read the credit counter */
+			if (mcu_reportcoin & 0x08) {
+				mcu_initializing = 3;
+				return 0xee; /* tilt */
+			} else return mcu_credits;
+
+		case 0xa1 :
+			/* Read the credit counter or the inputs */
+			if (mcu_readcredits == 0) {
+				mcu_readcredits = 1;
+				if (mcu_reportcoin & 0x08) {
 					mcu_initializing = 3;
-					return 0xee;	/* tilt */
-				}
-				else return mcu_credits;
+					return 0xee; /* tilt */
+				} else return mcu_credits;
+			}
+			/* buttons */
+			else return ((readinputport(2) & 0xf0) | (readinputport(3) >> 4)) ^ 0xff;
 
-			case 0xa1:
-				/* Read the credit counter or the inputs */
-				if (mcu_readcredits == 0)
-				{
-					mcu_readcredits = 1;
-					if (mcu_reportcoin & 0x08)
-					{
-						mcu_initializing = 3;
-						return 0xee;	/* tilt */
-					}
-					else return mcu_credits;
-				}
-				/* buttons */
-				else return ((readinputport(2) & 0xf0) | (readinputport(3) >> 4)) ^ 0xff;
-
-			default:
-				logerror("error, unknown mcu command\n");
-				/* should not happen */
-				return 0xff;
-				break;
+		default :
+			logerror("error, unknown mcu command\n");
+			/* should not happen */
+			return 0xff;
+			break;
 		}
-	}
-	else
-	{
+	} else {
 		/*
 		 * status bits:
 		 * 0 = mcu is ready to send data (read from c000)
@@ -382,25 +320,21 @@ static READ8_HANDLER( mcu_extrmatn_r )
 		 *       1,2,3 = coin switch pressed
 		 *       e = tilt
 		 */
-		if (mcu_reportcoin & 0x08) return 0xe1;	/* tilt */
-		if (mcu_reportcoin & 0x01) return 0x11;	/* coin 1 (will trigger "coin inserted" sound) */
-		if (mcu_reportcoin & 0x02) return 0x21;	/* coin 2 (will trigger "coin inserted" sound) */
-		if (mcu_reportcoin & 0x04) return 0x31;	/* coin 3 (will trigger "coin inserted" sound) */
+		if (mcu_reportcoin & 0x08) return 0xe1; /* tilt */
+		if (mcu_reportcoin & 0x01) return 0x11; /* coin 1 (will trigger "coin inserted" sound) */
+		if (mcu_reportcoin & 0x02) return 0x21; /* coin 2 (will trigger "coin inserted" sound) */
+		if (mcu_reportcoin & 0x04) return 0x31; /* coin 3 (will trigger "coin inserted" sound) */
 		return 0x01;
 	}
 }
 
-static WRITE8_HANDLER( mcu_extrmatn_w )
+static WRITE8_HANDLER(mcu_extrmatn_w)
 {
-	if (offset == 0)
-	{
-		if (mcu_command == 0x41)
-		{
+	if (offset == 0) {
+		if (mcu_command == 0x41) {
 			mcu_credits = (mcu_credits + data) & 0xff;
 		}
-	}
-	else
-	{
+	} else {
 		/*
 		 * 0xa0: read number of credits
 		 * 0xa1: read number of credits, then buttons
@@ -415,28 +349,24 @@ static WRITE8_HANDLER( mcu_extrmatn_w )
 		 * during initialization, a sequence of 4 bytes sets coin/credit settings
 		 */
 
-
-		if (mcu_initializing)
-		{
+		if (mcu_initializing) {
 			/* set up coin/credit settings */
 			mcu_coinage[mcu_coinage_init++] = data;
-			if (mcu_coinage_init == 4) mcu_coinage_init = 0;	/* must not happen */
+			if (mcu_coinage_init == 4) mcu_coinage_init = 0; /* must not happen */
 		}
 
 		if (data == 0xa1)
-			mcu_readcredits = 0;	/* reset input port number */
+			mcu_readcredits = 0; /* reset input port number */
 
 		/* Dr Toppel decrements credits differently. So handle it */
 		if ((data == 0x09) && (mcu_type == MCU_DRTOPPEL || mcu_type == MCU_PLUMPOP))
-			mcu_credits = (mcu_credits - 1) & 0xff;		/* Player 1 start */
+			mcu_credits = (mcu_credits - 1) & 0xff; /* Player 1 start */
 		if ((data == 0x18) && (mcu_type == MCU_DRTOPPEL || mcu_type == MCU_PLUMPOP))
-			mcu_credits = (mcu_credits - 2) & 0xff;		/* Player 2 start */
+			mcu_credits = (mcu_credits - 2) & 0xff; /* Player 2 start */
 
 		mcu_command = data;
 	}
 }
-
-
 
 /**
  * TNZS sync bug kludge
@@ -485,218 +415,206 @@ static void kludge_callback(int param)
 	tnzs_sharedram[0x0f10] = param;
 }
 
-static WRITE8_HANDLER( tnzs_sync_kludge_w )
+static WRITE8_HANDLER(tnzs_sync_kludge_w)
 {
-	mame_timer_set(time_zero,data,kludge_callback);
+	mame_timer_set(time_zero, data, kludge_callback);
 }
 
-
-
-
-DRIVER_INIT( plumpop )
+DRIVER_INIT(plumpop)
 {
 	mcu_type = MCU_PLUMPOP;
 }
 
-DRIVER_INIT( extrmatn )
+DRIVER_INIT(extrmatn)
 {
-	unsigned char *RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 
 	mcu_type = MCU_EXTRMATN;
 
 	/* there's code which falls through from the fixed ROM to bank #7, I have to */
 	/* copy it there otherwise the CPU bank switching support will not catch it. */
-	memcpy(&RAM[0x08000],&RAM[0x2c000],0x4000);
+	memcpy(&RAM[0x08000], &RAM[0x2c000], 0x4000);
 }
 
-DRIVER_INIT( arknoid2 )
+DRIVER_INIT(arknoid2)
 {
-	unsigned char *RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 
 	mcu_type = MCU_ARKANOID;
 
 	/* there's code which falls through from the fixed ROM to bank #2, I have to */
 	/* copy it there otherwise the CPU bank switching support will not catch it. */
-	memcpy(&RAM[0x08000],&RAM[0x18000],0x4000);
+	memcpy(&RAM[0x08000], &RAM[0x18000], 0x4000);
 }
 
-DRIVER_INIT( drtoppel )
+DRIVER_INIT(drtoppel)
 {
-	unsigned char *RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 
 	mcu_type = MCU_DRTOPPEL;
 
 	/* there's code which falls through from the fixed ROM to bank #2, I have to */
 	/* copy it there otherwise the CPU bank switching support will not catch it. */
-	memcpy(&RAM[0x08000],&RAM[0x18000],0x4000);
+	memcpy(&RAM[0x08000], &RAM[0x18000], 0x4000);
 
 	/* drtoppel writes to the palette RAM area even if it has PROMs! We have to patch it out. */
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xf800, 0xfbff, 0, 0, MWA8_NOP);
 }
 
-DRIVER_INIT( chukatai )
+DRIVER_INIT(chukatai)
 {
 	mcu_type = MCU_CHUKATAI;
 }
 
-DRIVER_INIT( tnzs )
+DRIVER_INIT(tnzs)
 {
-	unsigned char *RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 	mcu_type = MCU_TNZS;
 
 	/* there's code which falls through from the fixed ROM to bank #7, I have to */
 	/* copy it there otherwise the CPU bank switching support will not catch it. */
-	memcpy(&RAM[0x08000],&RAM[0x2c000],0x4000);
+	memcpy(&RAM[0x08000], &RAM[0x2c000], 0x4000);
 
 	/* we need to install a kludge to avoid problems with a bug in the original code */
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xef10, 0xef10, 0, 0, tnzs_sync_kludge_w);
 }
 
-DRIVER_INIT( tnzsb )
+DRIVER_INIT(tnzsb)
 {
-	unsigned char *RAM = memory_region(REGION_CPU1);
+	unsigned char* RAM = memory_region(REGION_CPU1);
 	mcu_type = MCU_NONE_TNZSB;
 
 	/* there's code which falls through from the fixed ROM to bank #7, I have to */
 	/* copy it there otherwise the CPU bank switching support will not catch it. */
-	memcpy(&RAM[0x08000],&RAM[0x2c000],0x4000);
+	memcpy(&RAM[0x08000], &RAM[0x2c000], 0x4000);
 
 	/* we need to install a kludge to avoid problems with a bug in the original code */
 	memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0xef10, 0xef10, 0, 0, tnzs_sync_kludge_w);
 }
 
-DRIVER_INIT( kabukiz )
+DRIVER_INIT(kabukiz)
 {
 	mcu_type = MCU_NONE_KABUKIZ;
 }
 
-DRIVER_INIT( insectx )
+DRIVER_INIT(insectx)
 {
 	mcu_type = MCU_NONE_INSECTX;
 
 	/* this game has no mcu, replace the handler with plain input port handlers */
-	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0xc000, 0xc000, 0, 0, input_port_2_r );
-	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0xc001, 0xc001, 0, 0, input_port_3_r );
-	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0xc002, 0xc002, 0, 0, input_port_4_r );
+	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0xc000, 0xc000, 0, 0, input_port_2_r);
+	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0xc001, 0xc001, 0, 0, input_port_3_r);
+	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0xc002, 0xc002, 0, 0, input_port_4_r);
 }
 
-DRIVER_INIT( kageki )
+DRIVER_INIT(kageki)
 {
 	mcu_type = MCU_NONE_KAGEKI;
 }
 
-
-READ8_HANDLER( tnzs_mcu_r )
+READ8_HANDLER(tnzs_mcu_r)
 {
-	switch (mcu_type)
-	{
-		case MCU_TNZS:
-		case MCU_CHUKATAI:
-			return mcu_tnzs_r(offset);
-			break;
-		case MCU_ARKANOID:
-			return mcu_arknoid2_r(offset);
-			break;
-		case MCU_EXTRMATN:
-		case MCU_DRTOPPEL:
-		case MCU_PLUMPOP:
-			return mcu_extrmatn_r(offset);
-			break;
-		default:
-			return 0xff;
-			break;
+	switch (mcu_type) {
+	case MCU_TNZS :
+	case MCU_CHUKATAI :
+		return mcu_tnzs_r(offset);
+		break;
+	case MCU_ARKANOID :
+		return mcu_arknoid2_r(offset);
+		break;
+	case MCU_EXTRMATN :
+	case MCU_DRTOPPEL :
+	case MCU_PLUMPOP :
+		return mcu_extrmatn_r(offset);
+		break;
+	default :
+		return 0xff;
+		break;
 	}
 }
 
-WRITE8_HANDLER( tnzs_mcu_w )
+WRITE8_HANDLER(tnzs_mcu_w)
 {
-	switch (mcu_type)
-	{
-		case MCU_TNZS:
-		case MCU_CHUKATAI:
-			mcu_tnzs_w(offset,data);
-			break;
-		case MCU_ARKANOID:
-			mcu_arknoid2_w(offset,data);
-			break;
-		case MCU_EXTRMATN:
-		case MCU_DRTOPPEL:
-		case MCU_PLUMPOP:
-			mcu_extrmatn_w(offset,data);
-			break;
-		default:
-			break;
+	switch (mcu_type) {
+	case MCU_TNZS :
+	case MCU_CHUKATAI :
+		mcu_tnzs_w(offset, data);
+		break;
+	case MCU_ARKANOID :
+		mcu_arknoid2_w(offset, data);
+		break;
+	case MCU_EXTRMATN :
+	case MCU_DRTOPPEL :
+	case MCU_PLUMPOP :
+		mcu_extrmatn_w(offset, data);
+		break;
+	default :
+		break;
 	}
 }
 
-INTERRUPT_GEN( arknoid2_interrupt )
+INTERRUPT_GEN(arknoid2_interrupt)
 {
 	int coin;
 
-	switch (mcu_type)
-	{
-		case MCU_ARKANOID:
-		case MCU_EXTRMATN:
-		case MCU_DRTOPPEL:
-		case MCU_PLUMPOP:
-			coin  = 0;
-			coin |= ((readinputport(5) & 1) << 0);
-			coin |= ((readinputport(6) & 1) << 1);
-			coin |= ((readinputport(4) & 3) << 2);
-			coin ^= 0x0c;
-			mcu_handle_coins(coin);
-			break;
-		default:
-			break;
+	switch (mcu_type) {
+	case MCU_ARKANOID :
+	case MCU_EXTRMATN :
+	case MCU_DRTOPPEL :
+	case MCU_PLUMPOP :
+		coin = 0;
+		coin |= ((readinputport(5) & 1) << 0);
+		coin |= ((readinputport(6) & 1) << 1);
+		coin |= ((readinputport(4) & 3) << 2);
+		coin ^= 0x0c;
+		mcu_handle_coins(coin);
+		break;
+	default :
+		break;
 	}
 
 	cpunum_set_input_line(0, 0, HOLD_LINE);
 }
 
-MACHINE_RESET( tnzs )
+MACHINE_RESET(tnzs)
 {
 	/* initialize the mcu simulation */
-	switch (mcu_type)
-	{
-		case MCU_ARKANOID:
-		case MCU_EXTRMATN:
-		case MCU_DRTOPPEL:
-		case MCU_PLUMPOP:
-			mcu_reset();
-			break;
-		default:
-			break;
+	switch (mcu_type) {
+	case MCU_ARKANOID :
+	case MCU_EXTRMATN :
+	case MCU_DRTOPPEL :
+	case MCU_PLUMPOP :
+		mcu_reset();
+		break;
+	default :
+		break;
 	}
 
 	/* preset the banks */
 	{
-		unsigned char *RAM;
+		unsigned char* RAM;
 
 		RAM = memory_region(REGION_CPU1);
-		memory_set_bankptr(1,&RAM[0x18000]);
+		memory_set_bankptr(1, &RAM[0x18000]);
 
 		RAM = memory_region(REGION_CPU2);
-		memory_set_bankptr(2,&RAM[0x10000]);
+		memory_set_bankptr(2, &RAM[0x10000]);
 	}
 }
 
-
-READ8_HANDLER( tnzs_sharedram_r )
+READ8_HANDLER(tnzs_sharedram_r)
 {
 	return tnzs_sharedram[offset];
 }
 
-WRITE8_HANDLER( tnzs_sharedram_w )
+WRITE8_HANDLER(tnzs_sharedram_w)
 {
 	tnzs_sharedram[offset] = data;
 }
 
-
-
-WRITE8_HANDLER( tnzs_bankswitch_w )
+WRITE8_HANDLER(tnzs_bankswitch_w)
 {
-	unsigned char *RAM = memory_region(REGION_CPU1);
-
+	unsigned char* RAM = memory_region(REGION_CPU1);
 
 	/* bit 4 resets the second CPU */
 	if (data & 0x10)
@@ -705,56 +623,54 @@ WRITE8_HANDLER( tnzs_bankswitch_w )
 		cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 
 	/* bits 0-2 select RAM/ROM bank */
-	memory_set_bankptr (1, &RAM[0x10000 + 0x4000 * (data & 0x07)]);
+	memory_set_bankptr(1, &RAM[0x10000 + 0x4000 * (data & 0x07)]);
 }
 
-WRITE8_HANDLER( tnzs_bankswitch1_w )
+WRITE8_HANDLER(tnzs_bankswitch1_w)
 {
-	unsigned char *RAM = memory_region(REGION_CPU2);
+	unsigned char* RAM = memory_region(REGION_CPU2);
 
-
-	switch (mcu_type)
-	{
-		case MCU_TNZS:
-		case MCU_CHUKATAI:
-				/* bit 2 resets the mcu */
-				if (data & 0x04)
-				{
-					if (Machine->drv->cpu[2].cpu_type == CPU_I8X41)
-						cpunum_set_input_line(2, INPUT_LINE_RESET, PULSE_LINE);
-				}
-				/* Coin count and lockout is handled by the i8742 */
-				break;
-		case MCU_NONE_INSECTX:
-				coin_lockout_w( 0, (~data & 0x04) );
-				coin_lockout_w( 1, (~data & 0x08) );
-				coin_counter_w( 0, (data & 0x10) );
-				coin_counter_w( 1, (data & 0x20) );
-				break;
-		case MCU_NONE_TNZSB:
-		case MCU_NONE_KABUKIZ:
-				coin_lockout_w( 0, (~data & 0x10) );
-				coin_lockout_w( 1, (~data & 0x20) );
-				coin_counter_w( 0, (data & 0x04) );
-				coin_counter_w( 1, (data & 0x08) );
-				break;
-		case MCU_NONE_KAGEKI:
-				coin_lockout_global_w( (~data & 0x20) );
-				coin_counter_w( 0, (data & 0x04) );
-				coin_counter_w( 1, (data & 0x08) );
-				break;
-		case MCU_ARKANOID:
-		case MCU_EXTRMATN:
-		case MCU_DRTOPPEL:
-		case MCU_PLUMPOP:
-				/* bit 2 resets the mcu */
-				if (data & 0x04)
-					mcu_reset();
-				break;
-		default:
-				break;
+	switch (mcu_type) {
+	case MCU_TNZS :
+	case MCU_CHUKATAI :
+		/* bit 2 resets the mcu */
+		if (data & 0x04) {
+			if (Machine->drv->cpu[2].cpu_type == CPU_I8X41)
+				cpunum_set_input_line(2, INPUT_LINE_RESET, PULSE_LINE);
+		}
+		/* Coin count and lockout is handled by the i8742 */
+		break;
+	case MCU_NONE_INSECTX :
+		coin_lockout_w(0, (~data & 0x04));
+		coin_lockout_w(1, (~data & 0x08));
+		coin_counter_w(0, (data & 0x10));
+		coin_counter_w(1, (data & 0x20));
+		break;
+	case MCU_NONE_TNZSB :
+	case MCU_NONE_KABUKIZ :
+		coin_lockout_w(0, (~data & 0x10));
+		coin_lockout_w(1, (~data & 0x20));
+		coin_counter_w(0, (data & 0x04));
+		coin_counter_w(1, (data & 0x08));
+		break;
+	case MCU_NONE_KAGEKI :
+		coin_lockout_global_w((~data & 0x20));
+		coin_counter_w(0, (data & 0x04));
+		coin_counter_w(1, (data & 0x08));
+		break;
+	case MCU_ARKANOID :
+	case MCU_EXTRMATN :
+	case MCU_DRTOPPEL :
+	case MCU_PLUMPOP :
+		/* bit 2 resets the mcu */
+		if (data & 0x04)
+			mcu_reset();
+		break;
+	default :
+		break;
 	}
 
 	/* bits 0-1 select ROM bank */
-	memory_set_bankptr (2, &RAM[0x10000 + 0x2000 * (data & 3)]);
+	memory_set_bankptr(2, &RAM[0x10000 + 0x2000 * (data & 3)]);
 }
+

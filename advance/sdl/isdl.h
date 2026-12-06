@@ -37,9 +37,11 @@
 
 #include "inputdrv.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /**
  * Input driver "sdl".
@@ -50,10 +52,11 @@ extern inputb_driver inputb_sdl_driver;
 void inputb_sdl_event_press(unsigned code);
 void inputb_sdl_event_release(unsigned code);
 
-
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

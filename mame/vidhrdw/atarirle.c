@@ -17,117 +17,102 @@
 #include "driver.h"
 #include "atarirle.h"
 
-
 /* internal structure containing a word index, shift and mask */
-struct atarirle_mask
-{
-	int					word;				/* word index */
-	int					shift;				/* shift amount */
-	int					mask;				/* final mask */
+struct atarirle_mask {
+	int word; /* word index */
+	int shift; /* shift amount */
+	int mask; /* final mask */
 };
 
 /* internal structure for sorting the motion objects */
-struct mo_sort_entry
-{
-	struct mo_sort_entry *next;
+struct mo_sort_entry {
+	struct mo_sort_entry* next;
 	int entry;
 };
 
 /* internal structure describing each object in the ROMs */
-struct atarirle_info
-{
-	INT16				width;
-	INT16 				height;
-	INT16 				xoffs;
-	INT16 				yoffs;
-	UINT8 				bpp;
-	const UINT16 *	table;
-	const UINT16 *	data;
+struct atarirle_info {
+	INT16 width;
+	INT16 height;
+	INT16 xoffs;
+	INT16 yoffs;
+	UINT8 bpp;
+	const UINT16* table;
+	const UINT16* data;
 };
 
 /* internal structure containing the state of the motion objects */
-struct atarirle_data
-{
-	int					bitmapwidth;		/* width of the full playfield bitmap */
-	int					bitmapheight;		/* height of the full playfield bitmap */
-	int					bitmapxmask;		/* x coordinate mask for the playfield bitmap */
-	int					bitmapymask;		/* y coordinate mask for the playfield bitmap */
+struct atarirle_data {
+	int bitmapwidth; /* width of the full playfield bitmap */
+	int bitmapheight; /* height of the full playfield bitmap */
+	int bitmapxmask; /* x coordinate mask for the playfield bitmap */
+	int bitmapymask; /* y coordinate mask for the playfield bitmap */
 
-	int					spriterammask;		/* combined mask when accessing sprite RAM with raw addresses */
-	int					spriteramsize;		/* total size of sprite RAM, in entries */
+	int spriterammask; /* combined mask when accessing sprite RAM with raw addresses */
+	int spriteramsize; /* total size of sprite RAM, in entries */
 
-	int					palettebase;		/* base palette entry */
-	int					maxcolors;			/* maximum number of colors */
+	int palettebase; /* base palette entry */
+	int maxcolors; /* maximum number of colors */
 
-	rectangle	cliprect;			/* clipping rectangle */
+	rectangle cliprect; /* clipping rectangle */
 
-	struct atarirle_mask codemask;			/* mask for the code index */
-	struct atarirle_mask colormask;			/* mask for the color */
-	struct atarirle_mask xposmask;			/* mask for the X position */
-	struct atarirle_mask yposmask;			/* mask for the Y position */
-	struct atarirle_mask scalemask;			/* mask for the scale factor */
-	struct atarirle_mask hflipmask;			/* mask for the horizontal flip */
-	struct atarirle_mask ordermask;			/* mask for the order */
-	struct atarirle_mask prioritymask;		/* mask for the priority */
-	struct atarirle_mask vrammask;			/* mask for the VRAM target */
+	struct atarirle_mask codemask; /* mask for the code index */
+	struct atarirle_mask colormask; /* mask for the color */
+	struct atarirle_mask xposmask; /* mask for the X position */
+	struct atarirle_mask yposmask; /* mask for the Y position */
+	struct atarirle_mask scalemask; /* mask for the scale factor */
+	struct atarirle_mask hflipmask; /* mask for the horizontal flip */
+	struct atarirle_mask ordermask; /* mask for the order */
+	struct atarirle_mask prioritymask; /* mask for the priority */
+	struct atarirle_mask vrammask; /* mask for the VRAM target */
 
-	const UINT16 *	rombase;			/* pointer to the base of the GFX ROM */
-	int					romlength;			/* length of the GFX ROM */
-	int					objectcount;		/* number of objects in the ROM */
-	struct atarirle_info *info;				/* list of info records */
-	struct atarirle_entry *spriteram;		/* pointer to sprite RAM */
+	const UINT16* rombase; /* pointer to the base of the GFX ROM */
+	int romlength; /* length of the GFX ROM */
+	int objectcount; /* number of objects in the ROM */
+	struct atarirle_info* info; /* list of info records */
+	struct atarirle_entry* spriteram; /* pointer to sprite RAM */
 
-	mame_bitmap *vram[2][2];			/* pointers to VRAM bitmaps and backbuffers */
-	int					partial_scanline;	/* partial update scanline */
+	mame_bitmap* vram[2][2]; /* pointers to VRAM bitmaps and backbuffers */
+	int partial_scanline; /* partial update scanline */
 
-	UINT8				control_bits;		/* current control bits */
-	UINT8				command;			/* current command */
-	UINT8				is32bit;			/* 32-bit or 16-bit? */
-	UINT16				checksums[256];		/* checksums for each 0x40000 bytes */
+	UINT8 control_bits; /* current control bits */
+	UINT8 command; /* current command */
+	UINT8 is32bit; /* 32-bit or 16-bit? */
+	UINT16 checksums[256]; /* checksums for each 0x40000 bytes */
 };
-
-
 
 /* data extraction */
 #define EXTRACT_DATA(_input, _mask) (((_input)->data[(_mask).word] >> (_mask).shift) & (_mask).mask)
 
+UINT16* atarirle_0_spriteram;
+UINT32* atarirle_0_spriteram32;
 
+UINT16* atarirle_0_command;
+UINT32* atarirle_0_command32;
 
-UINT16 *atarirle_0_spriteram;
-UINT32 *atarirle_0_spriteram32;
-
-UINT16 *atarirle_0_command;
-UINT32 *atarirle_0_command32;
-
-UINT16 *atarirle_0_table;
-UINT32 *atarirle_0_table32;
+UINT16* atarirle_0_table;
+UINT32* atarirle_0_table32;
 
 int atarirle_hilite_index = -1;
-
-
 
 static struct atarirle_data atarirle[ATARIRLE_MAX];
 
 static UINT8 rle_bpp[8];
-static UINT16 *rle_table[8];
-
-
+static UINT16* rle_table[8];
 
 static int build_rle_tables(void);
-static int count_objects(const UINT16 *base, int length);
-static void prescan_rle(const struct atarirle_data *mo, int which);
-static void sort_and_render(struct atarirle_data *mo);
-static void compute_checksum(struct atarirle_data *mo);
-static void draw_rle(struct atarirle_data *mo, mame_bitmap *bitmap, int code, int color, int hflip, int vflip,
-		int x, int y, int xscale, int yscale, const rectangle *clip);
-static void draw_rle_zoom(mame_bitmap *bitmap, const struct atarirle_info *gfx,
-		UINT32 palette, int sx, int sy, int scalex, int scaley,
-		const rectangle *clip);
-static void draw_rle_zoom_hflip(mame_bitmap *bitmap, const struct atarirle_info *gfx,
-		UINT32 palette, int sx, int sy, int scalex, int scaley,
-		const rectangle *clip);
-
-
+static int count_objects(const UINT16* base, int length);
+static void prescan_rle(const struct atarirle_data* mo, int which);
+static void sort_and_render(struct atarirle_data* mo);
+static void compute_checksum(struct atarirle_data* mo);
+static void draw_rle(struct atarirle_data* mo, mame_bitmap* bitmap, int code, int color, int hflip, int vflip,
+	int x, int y, int xscale, int yscale, const rectangle* clip);
+static void draw_rle_zoom(mame_bitmap* bitmap, const struct atarirle_info* gfx,
+	UINT32 palette, int sx, int sy, int scalex, int scaley,
+	const rectangle* clip);
+static void draw_rle_zoom_hflip(mame_bitmap* bitmap, const struct atarirle_info* gfx,
+	UINT32 palette, int sx, int sy, int scalex, int scaley,
+	const rectangle* clip);
 
 /**
  * Computes the number of bits necessary to hold a given value. The input must
@@ -146,7 +131,6 @@ INLINE int compute_log(int value)
 	return log;
 }
 
-
 /**
  * Rounds a number up to the nearest power of 2. Even powers of 2 are rounded
  * up to the next greatest power (e.g., 4 returns 8).
@@ -162,7 +146,6 @@ INLINE int round_to_powerof2(int value)
 	return 1 << (log + 1);
 }
 
-
 /**
  * Moving right-to-left, for each 1 bit in the mask, copy the corresponding bit
  * from the input value into the result, packing the bits along the way.
@@ -173,8 +156,7 @@ INLINE int collapse_bits(int value, int mask)
 	int result = 0;
 
 	for (testmask = ormask = 1; testmask != 0; testmask <<= 1)
-		if (mask & testmask)
-		{
+		if (mask & testmask) {
 			if (value & testmask)
 				result |= ormask;
 			ormask <<= 1;
@@ -182,20 +164,18 @@ INLINE int collapse_bits(int value, int mask)
 	return result;
 }
 
-
 /**
  * Converts a 4-word mask into a word index, shift, and adjusted mask. Returns
  * 0 if invalid.
  */
-INLINE int convert_mask(const struct atarirle_entry *input, struct atarirle_mask *result)
+INLINE int convert_mask(const struct atarirle_entry* input, struct atarirle_mask* result)
 {
 	int i, temp;
 
 	/* determine the word and make sure it's only 1 */
 	result->word = -1;
 	for (i = 0; i < 8; i++)
-		if (input->data[i])
-		{
+		if (input->data[i]) {
 			if (result->word == -1)
 				result->word = i;
 			else
@@ -203,8 +183,7 @@ INLINE int convert_mask(const struct atarirle_entry *input, struct atarirle_mask
 		}
 
 	/* if all-zero, it's valid */
-	if (result->word == -1)
-	{
+	if (result->word == -1) {
 		result->word = result->shift = result->mask = 0;
 		return 1;
 	}
@@ -212,8 +191,7 @@ INLINE int convert_mask(const struct atarirle_entry *input, struct atarirle_mask
 	/* determine the shift and final mask */
 	result->shift = 0;
 	temp = input->data[result->word];
-	while (!(temp & 1))
-	{
+	while (!(temp & 1)) {
 		result->shift++;
 		temp >>= 1;
 	}
@@ -221,16 +199,14 @@ INLINE int convert_mask(const struct atarirle_entry *input, struct atarirle_mask
 	return 1;
 }
 
-
-
 /**
  * Configures the motion objects using the input description. Allocates all
  * memory necessary and generates the attribute lookup table.
  */
-int atarirle_init(int map, const struct atarirle_desc *desc)
+int atarirle_init(int map, const struct atarirle_desc* desc)
 {
-	const UINT16 *base = (const UINT16 *)memory_region(desc->region);
-	struct atarirle_data *mo = &atarirle[map];
+	const UINT16* base = (const UINT16*)memory_region(desc->region);
+	struct atarirle_data* mo = &atarirle[map];
 	int i;
 
 	/* verify the map index */
@@ -242,44 +218,42 @@ int atarirle_init(int map, const struct atarirle_desc *desc)
 		return 0;
 
 	/* determine the masks first */
-	convert_mask(&desc->codemask,     &mo->codemask);
-	convert_mask(&desc->colormask,    &mo->colormask);
-	convert_mask(&desc->xposmask,     &mo->xposmask);
-	convert_mask(&desc->yposmask,     &mo->yposmask);
-	convert_mask(&desc->scalemask,    &mo->scalemask);
-	convert_mask(&desc->hflipmask,    &mo->hflipmask);
-	convert_mask(&desc->ordermask,    &mo->ordermask);
+	convert_mask(&desc->codemask, &mo->codemask);
+	convert_mask(&desc->colormask, &mo->colormask);
+	convert_mask(&desc->xposmask, &mo->xposmask);
+	convert_mask(&desc->yposmask, &mo->yposmask);
+	convert_mask(&desc->scalemask, &mo->scalemask);
+	convert_mask(&desc->hflipmask, &mo->hflipmask);
+	convert_mask(&desc->ordermask, &mo->ordermask);
 	convert_mask(&desc->prioritymask, &mo->prioritymask);
-	convert_mask(&desc->vrammask,     &mo->vrammask);
+	convert_mask(&desc->vrammask, &mo->vrammask);
 
 	/* copy in the basic data */
-	mo->bitmapwidth   = round_to_powerof2(mo->xposmask.mask);
-	mo->bitmapheight  = round_to_powerof2(mo->yposmask.mask);
-	mo->bitmapxmask   = mo->bitmapwidth - 1;
-	mo->bitmapymask   = mo->bitmapheight - 1;
+	mo->bitmapwidth = round_to_powerof2(mo->xposmask.mask);
+	mo->bitmapheight = round_to_powerof2(mo->yposmask.mask);
+	mo->bitmapxmask = mo->bitmapwidth - 1;
+	mo->bitmapymask = mo->bitmapheight - 1;
 
 	mo->spriteramsize = desc->spriteramentries;
 	mo->spriterammask = desc->spriteramentries - 1;
 
-	mo->palettebase   = desc->palettebase;
-	mo->maxcolors     = desc->maxcolors / 16;
+	mo->palettebase = desc->palettebase;
+	mo->maxcolors = desc->maxcolors / 16;
 
-	mo->rombase       = base;
-	mo->romlength     = memory_region_length(desc->region);
-	mo->objectcount   = count_objects(base, mo->romlength);
+	mo->rombase = base;
+	mo->romlength = memory_region_length(desc->region);
+	mo->objectcount = count_objects(base, mo->romlength);
 
-	mo->cliprect      = Machine->visible_area;
-	if (desc->rightclip)
-	{
+	mo->cliprect = Machine->visible_area;
+	if (desc->rightclip) {
 		mo->cliprect.min_x = desc->leftclip;
 		mo->cliprect.max_x = desc->rightclip;
 	}
 
 	/* compute the checksums */
 	memset(mo->checksums, 0, sizeof(mo->checksums));
-	for (i = 0; i < mo->romlength / 0x20000; i++)
-	{
-		const UINT16 *csbase = &mo->rombase[0x10000 * i];
+	for (i = 0; i < mo->romlength / 0x20000; i++) {
+		const UINT16* csbase = &mo->rombase[0x10000 * i];
 		int cursum = 0, j;
 		for (j = 0; j < 0x10000; j++)
 			cursum += *csbase++;
@@ -309,8 +283,7 @@ int atarirle_init(int map, const struct atarirle_desc *desc)
 	fillbitmap(mo->vram[0][1], 0, NULL);
 
 	/* allocate alternate bitmaps if needed */
-	if (mo->vrammask.mask != 0)
-	{
+	if (mo->vrammask.mask != 0) {
 		mo->vram[1][0] = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 16);
 		mo->vram[1][1] = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 16);
 		if (!mo->vram[1][0] || !mo->vram[1][1])
@@ -323,17 +296,14 @@ int atarirle_init(int map, const struct atarirle_desc *desc)
 	return 1;
 }
 
-
-
 /**
  * Write handler for MO control bits.
  */
 void atarirle_control_w(int map, UINT8 bits)
 {
-	struct atarirle_data *mo = &atarirle[map];
+	struct atarirle_data* mo = &atarirle[map];
 	int scanline = cpu_getscanline();
 	int oldbits = mo->control_bits;
-
 
 	/* do nothing if nothing changed */
 	if (oldbits == bits)
@@ -343,8 +313,7 @@ void atarirle_control_w(int map, UINT8 bits)
 	force_partial_update(scanline);
 
 	/* if the erase flag was set, erase the front map */
-	if (oldbits & ATARIRLE_CONTROL_ERASE)
-	{
+	if (oldbits & ATARIRLE_CONTROL_ERASE) {
 		rectangle cliprect = mo->cliprect;
 
 		/* compute the top and bottom of the rect */
@@ -352,7 +321,6 @@ void atarirle_control_w(int map, UINT8 bits)
 			cliprect.min_y = mo->partial_scanline + 1;
 		if (scanline < cliprect.max_y)
 			cliprect.max_y = scanline;
-
 
 		/* erase the bitmap */
 		fillbitmap(mo->vram[0][(oldbits & ATARIRLE_CONTROL_FRAME) >> 2], 0, &cliprect);
@@ -364,8 +332,7 @@ void atarirle_control_w(int map, UINT8 bits)
 	mo->control_bits = bits;
 
 	/* if mogo is set, do a render on the rising edge */
-	if (!(oldbits & ATARIRLE_CONTROL_MOGO) && (bits & ATARIRLE_CONTROL_MOGO))
-	{
+	if (!(oldbits & ATARIRLE_CONTROL_MOGO) && (bits & ATARIRLE_CONTROL_MOGO)) {
 		if (mo->command == ATARIRLE_COMMAND_DRAW)
 			sort_and_render(mo);
 		else if (mo->command == ATARIRLE_COMMAND_CHECKSUM)
@@ -376,41 +343,33 @@ void atarirle_control_w(int map, UINT8 bits)
 	mo->partial_scanline = scanline;
 }
 
-
-
 /**
  * atarirle_control_w: Write handler for MO command bits.
  */
 void atarirle_command_w(int map, UINT8 command)
 {
-	struct atarirle_data *mo = &atarirle[map];
+	struct atarirle_data* mo = &atarirle[map];
 	mo->command = command;
 }
-
-
 
 /**
  * video_eof_atarirle: Flush remaining changes.
  */
-VIDEO_EOF( atarirle )
+VIDEO_EOF(atarirle)
 {
 	int i;
 
-
 	/* loop over all RLE handlers */
-	for (i = 0; i < ATARIRLE_MAX; i++)
-	{
-		struct atarirle_data *mo = &atarirle[i];
+	for (i = 0; i < ATARIRLE_MAX; i++) {
+		struct atarirle_data* mo = &atarirle[i];
 
 		/* if the erase flag is set, erase to the end of the screen */
-		if (mo->control_bits & ATARIRLE_CONTROL_ERASE)
-		{
+		if (mo->control_bits & ATARIRLE_CONTROL_ERASE) {
 			rectangle cliprect = mo->cliprect;
 
 			/* compute top only; bottom is equal to visible_area */
 			if (mo->partial_scanline + 1 > cliprect.min_y)
 				cliprect.min_y = mo->partial_scanline + 1;
-
 
 			/* erase the bitmap */
 			fillbitmap(mo->vram[0][(mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2], 0, &cliprect);
@@ -423,12 +382,10 @@ VIDEO_EOF( atarirle )
 	}
 }
 
-
-
 /**
  * Write handler for the spriteram.
  */
-WRITE16_HANDLER( atarirle_0_spriteram_w )
+WRITE16_HANDLER(atarirle_0_spriteram_w)
 {
 	int entry = (offset >> 3) & atarirle[0].spriterammask;
 	int idx = offset & 7;
@@ -441,12 +398,10 @@ WRITE16_HANDLER( atarirle_0_spriteram_w )
 	atarirle[0].is32bit = 0;
 }
 
-
-
 /**
  * Write handler for the spriteram.
  */
-WRITE32_HANDLER( atarirle_0_spriteram32_w )
+WRITE32_HANDLER(atarirle_0_spriteram32_w)
 {
 	int entry = (offset >> 2) & atarirle[0].spriterammask;
 	int idx = 2 * (offset & 3);
@@ -455,30 +410,26 @@ WRITE32_HANDLER( atarirle_0_spriteram32_w )
 	COMBINE_DATA(&atarirle_0_spriteram32[offset]);
 
 	/* store a copy in our local spriteram */
-	atarirle[0].spriteram[entry].data[idx+0] = atarirle_0_spriteram32[offset] >> 16;
-	atarirle[0].spriteram[entry].data[idx+1] = atarirle_0_spriteram32[offset];
+	atarirle[0].spriteram[entry].data[idx + 0] = atarirle_0_spriteram32[offset] >> 16;
+	atarirle[0].spriteram[entry].data[idx + 1] = atarirle_0_spriteram32[offset];
 	atarirle[0].is32bit = 1;
 }
-
-
 
 /**
  * Return the VRAM bitmap.
  */
-mame_bitmap *atarirle_get_vram(int map, int idx)
+mame_bitmap* atarirle_get_vram(int map, int idx)
 {
-	struct atarirle_data *mo = &atarirle[map];
+	struct atarirle_data* mo = &atarirle[map];
 	return mo->vram[idx][(mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2];
 }
-
-
 
 /**
  * Builds internal table for RLE mapping.
  */
 static int build_rle_tables(void)
 {
-	UINT16 *base;
+	UINT16* base;
 	int i;
 
 	/* allocate all 5 tables */
@@ -505,8 +456,7 @@ static int build_rle_tables(void)
 		rle_table[2][i] = (((i & 0xe0) + 0x20) << 3) | (i & 0x1f);
 
 	/* build the special 5bpp table */
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		if ((i & 0x0f) == 0)
 			rle_table[1][i] = (((i & 0xf0) + 0x10) << 4) | (i & 0x0f);
 		else
@@ -518,8 +468,7 @@ static int build_rle_tables(void)
 		rle_table[5][i] = (((i & 0xc0) + 0x40) << 2) | (i & 0x3f);
 
 	/* build the special 6bpp table */
-	for (i = 0; i < 256; i++)
-	{
+	for (i = 0; i < 256; i++) {
 		if ((i & 0x0f) == 0)
 			rle_table[4][i] = (((i & 0xf0) + 0x10) << 4) | (i & 0x0f);
 		else
@@ -529,19 +478,16 @@ static int build_rle_tables(void)
 	return 1;
 }
 
-
-
 /**
  * Determines the number of objects in the motion object ROM.
  */
-int count_objects(const UINT16 *base, int length)
+int count_objects(const UINT16* base, int length)
 {
 	int lowest_address = length;
 	int i;
 
 	/* first determine the lowest address of all objects */
-	for (i = 0; i < lowest_address; i += 4)
-	{
+	for (i = 0; i < lowest_address; i += 4) {
 		int offset = ((base[i + 2] & 0xff) << 16) | base[i + 3];
 		if (offset > i && offset < lowest_address)
 			lowest_address = offset;
@@ -551,18 +497,16 @@ int count_objects(const UINT16 *base, int length)
 	return lowest_address / 4;
 }
 
-
-
 /**
  * Prescans an RLE object, computing the width, height, and other goodies.
  */
-static void prescan_rle(const struct atarirle_data *mo, int which)
+static void prescan_rle(const struct atarirle_data* mo, int which)
 {
-	struct atarirle_info *rledata = &mo->info[which];
-	UINT16 *base = (UINT16 *)&mo->rombase[which * 4];
-	const UINT16 *end = mo->rombase + mo->romlength / 2;
+	struct atarirle_info* rledata = &mo->info[which];
+	UINT16* base = (UINT16*)&mo->rombase[which * 4];
+	const UINT16* end = mo->rombase + mo->romlength / 2;
 	int width = 0, height, flags, offset;
-	const UINT16 *table;
+	const UINT16* table;
 
 	/* look up the offset */
 	rledata->xoffs = (INT16)base[0];
@@ -575,24 +519,21 @@ static void prescan_rle(const struct atarirle_data *mo, int which)
 
 	/* determine the starting offset */
 	offset = ((base[2] & 0xff) << 16) | base[3];
-	rledata->data = base = (UINT16 *)&mo->rombase[offset];
+	rledata->data = base = (UINT16*)&mo->rombase[offset];
 
 	/* make sure it's valid */
-	if (offset < which * 4 || offset >= mo->romlength)
-	{
+	if (offset < which * 4 || offset >= mo->romlength) {
 		memset(rledata, 0, sizeof(*rledata));
 		return;
 	}
 
 	/* first pre-scan to determine the width and height */
-	for (height = 0; height < 1024 && base < end; height++)
-	{
+	for (height = 0; height < 1024 && base < end; height++) {
 		int tempwidth = 0;
 		int entry_count = *base++;
 
 		/* if the high bit is set, assume we're inverted */
-		if (entry_count & 0x8000)
-		{
+		if (entry_count & 0x8000) {
 			entry_count ^= 0xffff;
 
 			/* also change the ROM data so we don't have to do this again at runtime */
@@ -604,8 +545,7 @@ static void prescan_rle(const struct atarirle_data *mo, int which)
 			break;
 
 		/* track the width */
-		while (entry_count-- && base < end)
-		{
+		while (entry_count-- && base < end) {
 			int word = *base++;
 			int count, value;
 
@@ -630,12 +570,10 @@ static void prescan_rle(const struct atarirle_data *mo, int which)
 	rledata->height = height;
 }
 
-
-
 /**
  * Compute the checksum values on the ROMs.
  */
-static void compute_checksum(struct atarirle_data *mo)
+static void compute_checksum(struct atarirle_data* mo)
 {
 	int reqsums = mo->spriteram[0].data[0] + 1;
 	int i;
@@ -645,42 +583,37 @@ static void compute_checksum(struct atarirle_data *mo)
 		reqsums = 256;
 
 	/* stuff them back */
-	if (!mo->is32bit)
-	{
+	if (!mo->is32bit) {
 		for (i = 0; i < reqsums; i++)
 			atarirle_0_spriteram[i] = mo->checksums[i];
-	}
-	else
-	{
+	} else {
 		for (i = 0; i < reqsums; i++)
 			if (i & 1)
-				atarirle_0_spriteram32[i/2] = (atarirle_0_spriteram32[i/2] & 0xffff0000) | mo->checksums[i];
+				atarirle_0_spriteram32[i / 2] = (atarirle_0_spriteram32[i / 2] & 0xffff0000) | mo->checksums[i];
 			else
-				atarirle_0_spriteram32[i/2] = (atarirle_0_spriteram32[i/2] & 0x0000ffff) | (mo->checksums[i] << 16);
+				atarirle_0_spriteram32[i / 2] = (atarirle_0_spriteram32[i / 2] & 0x0000ffff) | (mo->checksums[i] << 16);
 	}
 }
-
 
 /**
  * Render all motion objects in order.
  */
-static void sort_and_render(struct atarirle_data *mo)
+static void sort_and_render(struct atarirle_data* mo)
 {
-	mame_bitmap *bitmap1 = mo->vram[0][(~mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2];
-	mame_bitmap *bitmap2 = mo->vram[1][(~mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2];
-	struct atarirle_entry *obj = mo->spriteram;
+	mame_bitmap* bitmap1 = mo->vram[0][(~mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2];
+	mame_bitmap* bitmap2 = mo->vram[1][(~mo->control_bits & ATARIRLE_CONTROL_FRAME) >> 2];
+	struct atarirle_entry* obj = mo->spriteram;
 	struct mo_sort_entry sort_entry[256];
-	struct mo_sort_entry *list_head[256];
-	struct mo_sort_entry *current;
+	struct mo_sort_entry* list_head[256];
+	struct mo_sort_entry* current;
 	int i;
 
-struct atarirle_entry *hilite = NULL;
-int count = 0;
+	struct atarirle_entry* hilite = NULL;
+	int count = 0;
 
 	/* sort the motion objects into their proper priorities */
 	memset(list_head, 0, sizeof(list_head));
-	for (i = 0; i < 256; i++, obj++)
-	{
+	for (i = 0; i < 256; i++, obj++) {
 		int order = EXTRACT_DATA(obj, mo->ordermask);
 		sort_entry[i].entry = i;
 		sort_entry[i].next = list_head[order];
@@ -690,8 +623,7 @@ int count = 0;
 	/* now loop back and process */
 	count = 0;
 	for (i = 1; i < 256; i++)
-		for (current = list_head[i]; current; current = current->next)
-		{
+		for (current = list_head[i]; current; current = current->next) {
 			int scale, code;
 
 			/* extract scale and code */
@@ -700,8 +632,7 @@ int count = 0;
 			code = EXTRACT_DATA(obj, mo->codemask);
 
 			/* make sure they are in range */
-			if (scale > 0 && code < mo->objectcount)
-			{
+			if (scale > 0 && code < mo->objectcount) {
 				int hflip = EXTRACT_DATA(obj, mo->hflipmask);
 				int color = EXTRACT_DATA(obj, mo->colormask);
 				int priority = EXTRACT_DATA(obj, mo->prioritymask);
@@ -709,8 +640,8 @@ int count = 0;
 				int y = EXTRACT_DATA(obj, mo->yposmask);
 				int which = EXTRACT_DATA(obj, mo->vrammask);
 
-if (count++ == atarirle_hilite_index)
-	hilite = obj;
+				if (count++ == atarirle_hilite_index)
+					hilite = obj;
 
 				if (x & ((mo->xposmask.mask + 1) >> 1))
 					x = (INT16)(x | ~mo->xposmask.mask);
@@ -729,118 +660,111 @@ if (count++ == atarirle_hilite_index)
 			}
 		}
 
-if (hilite)
-{
-	int scale, code, which;
+	if (hilite) {
+		int scale, code, which;
 
-	/* extract scale and code */
-	obj = hilite;
-	scale = EXTRACT_DATA(obj, mo->scalemask);
-	code = EXTRACT_DATA(obj, mo->codemask);
-	which = EXTRACT_DATA(obj, mo->vrammask);
+		/* extract scale and code */
+		obj = hilite;
+		scale = EXTRACT_DATA(obj, mo->scalemask);
+		code = EXTRACT_DATA(obj, mo->codemask);
+		which = EXTRACT_DATA(obj, mo->vrammask);
 
-	/* make sure they are in range */
-	if (scale > 0 && code < mo->objectcount)
-	{
-		int hflip = EXTRACT_DATA(obj, mo->hflipmask);
-		int color = EXTRACT_DATA(obj, mo->colormask);
-		int priority = EXTRACT_DATA(obj, mo->prioritymask);
-		int x = EXTRACT_DATA(obj, mo->xposmask);
-		int y = EXTRACT_DATA(obj, mo->yposmask);
-		int scaled_xoffs, scaled_yoffs;
-		const struct atarirle_info *info;
+		/* make sure they are in range */
+		if (scale > 0 && code < mo->objectcount) {
+			int hflip = EXTRACT_DATA(obj, mo->hflipmask);
+			int color = EXTRACT_DATA(obj, mo->colormask);
+			int priority = EXTRACT_DATA(obj, mo->prioritymask);
+			int x = EXTRACT_DATA(obj, mo->xposmask);
+			int y = EXTRACT_DATA(obj, mo->yposmask);
+			int scaled_xoffs, scaled_yoffs;
+			const struct atarirle_info* info;
 
-		if (x & ((mo->xposmask.mask + 1) >> 1))
-			x = (INT16)(x | ~mo->xposmask.mask);
-		if (y & ((mo->yposmask.mask + 1) >> 1))
-			y = (INT16)(y | ~mo->yposmask.mask);
-		x += mo->cliprect.min_x;
+			if (x & ((mo->xposmask.mask + 1) >> 1))
+				x = (INT16)(x | ~mo->xposmask.mask);
+			if (y & ((mo->yposmask.mask + 1) >> 1))
+				y = (INT16)(y | ~mo->yposmask.mask);
+			x += mo->cliprect.min_x;
 
-		/* merge priority and color */
-		color = (color << 4) | (priority << ATARIRLE_PRIORITY_SHIFT);
+			/* merge priority and color */
+			color = (color << 4) | (priority << ATARIRLE_PRIORITY_SHIFT);
 
-		info = &mo->info[code];
-		scaled_xoffs = (scale * info->xoffs) >> 12;
-		scaled_yoffs = (scale * info->yoffs) >> 12;
+			info = &mo->info[code];
+			scaled_xoffs = (scale * info->xoffs) >> 12;
+			scaled_yoffs = (scale * info->yoffs) >> 12;
 
-		/* we're hflipped, account for it */
-		if (hflip)
-			scaled_xoffs = ((scale * info->width) >> 12) - scaled_xoffs;
+			/* we're hflipped, account for it */
+			if (hflip)
+				scaled_xoffs = ((scale * info->width) >> 12) - scaled_xoffs;
 
-		/* adjust for the x and y offsets */
-		x -= scaled_xoffs;
-		y -= scaled_yoffs;
+			/* adjust for the x and y offsets */
+			x -= scaled_xoffs;
+			y -= scaled_yoffs;
 
-		do
-		{
-			int scaled_width = (scale * info->width + 0x7fff) >> 12;
-			int scaled_height = (scale * info->height + 0x7fff) >> 12;
-			int dx, dy, ex, ey, sx = x, sy = y, tx, ty;
+			do{
+				int scaled_width = (scale * info->width + 0x7fff) >> 12;
+				int scaled_height = (scale * info->height + 0x7fff) >> 12;
+				int dx, dy, ex, ey, sx = x, sy = y, tx, ty;
 
-			/* make sure we didn't end up with 0 */
-			if (scaled_width == 0) scaled_width = 1;
-			if (scaled_height == 0) scaled_height = 1;
+				/* make sure we didn't end up with 0 */
+				if (scaled_width == 0) scaled_width = 1;
+				if (scaled_height == 0) scaled_height = 1;
 
-			/* compute the remaining parameters */
-			dx = (info->width << 12) / scaled_width;
-			dy = (info->height << 12) / scaled_height;
-			ex = sx + scaled_width - 1;
-			ey = sy + scaled_height - 1;
+				/* compute the remaining parameters */
+				dx = (info->width << 12) / scaled_width;
+				dy = (info->height << 12) / scaled_height;
+				ex = sx + scaled_width - 1;
+				ey = sy + scaled_height - 1;
 
-			/* left edge clip */
-			if (sx < Machine->visible_area.min_x)
-				sx = Machine->visible_area.min_x;
-			if (sx > Machine->visible_area.max_x)
-				break;
+				/* left edge clip */
+				if (sx < Machine->visible_area.min_x)
+					sx = Machine->visible_area.min_x;
+				if (sx > Machine->visible_area.max_x)
+					break;
 
-			/* right edge clip */
-			if (ex > Machine->visible_area.max_x)
-				ex = Machine->visible_area.max_x;
-			else if (ex < Machine->visible_area.min_x)
-				break;
+				/* right edge clip */
+				if (ex > Machine->visible_area.max_x)
+					ex = Machine->visible_area.max_x;
+				else if (ex < Machine->visible_area.min_x)
+					break;
 
-			/* top edge clip */
-			if (sy < Machine->visible_area.min_y)
-				sy = Machine->visible_area.min_y;
-			else if (sy > Machine->visible_area.max_y)
-				break;
+				/* top edge clip */
+				if (sy < Machine->visible_area.min_y)
+					sy = Machine->visible_area.min_y;
+				else if (sy > Machine->visible_area.max_y)
+					break;
 
-			/* bottom edge clip */
-			if (ey > Machine->visible_area.max_y)
-				ey = Machine->visible_area.max_y;
-			else if (ey < Machine->visible_area.min_y)
-				break;
+				/* bottom edge clip */
+				if (ey > Machine->visible_area.max_y)
+					ey = Machine->visible_area.max_y;
+				else if (ey < Machine->visible_area.min_y)
+					break;
 
-			for (ty = sy; ty <= ey; ty++)
-			{
-				plot_pixel(bitmap1, sx, ty, mame_rand() & 0xff);
-				plot_pixel(bitmap1, ex, ty, mame_rand() & 0xff);
-			}
-			for (tx = sx; tx <= ex; tx++)
-			{
-				plot_pixel(bitmap1, tx, sy, mame_rand() & 0xff);
-				plot_pixel(bitmap1, tx, ey, mame_rand() & 0xff);
-			}
-		} while (0);
-fprintf(stderr, "   Sprite: c=%04X l=%04X h=%d X=%4d (o=%4d w=%3d) Y=%4d (o=%4d h=%d) s=%04X\n",
-	code, color, hflip,
-	x, -scaled_xoffs, (scale * info->width) >> 12,
-	y, -scaled_yoffs, (scale * info->height) >> 12, scale);
+				for (ty = sy; ty <= ey; ty++) {
+					plot_pixel(bitmap1, sx, ty, mame_rand() & 0xff);
+					plot_pixel(bitmap1, ex, ty, mame_rand() & 0xff);
+				}
+				for (tx = sx; tx <= ex; tx++) {
+					plot_pixel(bitmap1, tx, sy, mame_rand() & 0xff);
+					plot_pixel(bitmap1, tx, ey, mame_rand() & 0xff);
+				}
+			} while (0);
+			fprintf(stderr, "   Sprite: c=%04X l=%04X h=%d X=%4d (o=%4d w=%3d) Y=%4d (o=%4d h=%d) s=%04X\n",
+				code, color, hflip,
+				x, -scaled_xoffs, (scale * info->width) >> 12,
+				y, -scaled_yoffs, (scale * info->height) >> 12, scale);
+		}
+
 	}
-
 }
-}
-
-
 
 /**
  * Render a single RLE-compressed motion object.
  */
-void draw_rle(struct atarirle_data *mo, mame_bitmap *bitmap, int code, int color, int hflip, int vflip,
-	int x, int y, int xscale, int yscale, const rectangle *clip)
+void draw_rle(struct atarirle_data* mo, mame_bitmap* bitmap, int code, int color, int hflip, int vflip,
+	int x, int y, int xscale, int yscale, const rectangle* clip)
 {
 	UINT32 palettebase = mo->palettebase + color;
-	const struct atarirle_info *info = &mo->info[code];
+	const struct atarirle_info* info = &mo->info[code];
 	int scaled_xoffs = (xscale * info->xoffs) >> 12;
 	int scaled_yoffs = (yscale * info->yoffs) >> 12;
 
@@ -857,30 +781,26 @@ void draw_rle(struct atarirle_data *mo, mame_bitmap *bitmap, int code, int color
 		return;
 
 	/* 16-bit case */
-	if (bitmap->depth == 16)
-	{
+	if (bitmap->depth == 16) {
 		if (!hflip)
 			draw_rle_zoom(bitmap, info, palettebase, x, y, xscale << 4, yscale << 4, clip);
 		else
 			draw_rle_zoom_hflip(bitmap, info, palettebase, x, y, xscale << 4, yscale << 4, clip);
 	}
-
 	/* other cases */
 	else
 		logerror("Unsupported bitmap depth = %d\n", bitmap->depth);
 }
 
-
-
 /**
  * Draw an RLE-compressed object to a 16-bit bitmap.
  */
-void draw_rle_zoom(mame_bitmap *bitmap, const struct atarirle_info *gfx,
-		UINT32 palette, int sx, int sy, int scalex, int scaley,
-		const rectangle *clip)
+void draw_rle_zoom(mame_bitmap* bitmap, const struct atarirle_info* gfx,
+	UINT32 palette, int sx, int sy, int scalex, int scaley,
+	const rectangle* clip)
 {
-	const UINT16 *row_start = gfx->data;
-	const UINT16 *table = gfx->table;
+	const UINT16* row_start = gfx->data;
+	const UINT16* table = gfx->table;
 	volatile int current_row = 0;
 
 	int scaled_width = (scalex * gfx->width + 0x7fff) >> 16;
@@ -914,12 +834,10 @@ void draw_rle_zoom(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 		return;
 
 	/* top edge clip */
-	if (sy < clip->min_y)
-	{
+	if (sy < clip->min_y) {
 		sourcey += (clip->min_y - sy) * dy;
 		sy = clip->min_y;
-	}
-	else if (sy > clip->max_y)
+	} else if (sy > clip->max_y)
 		return;
 
 	/* bottom edge clip */
@@ -929,11 +847,10 @@ void draw_rle_zoom(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 		return;
 
 	/* loop top to bottom */
-	for (y = sy; y <= ey; y++, sourcey += dy)
-	{
-		UINT16 *dest = &((UINT16 *)bitmap->line[y])[sx];
+	for (y = sy; y <= ey; y++, sourcey += dy) {
+		UINT16* dest = &((UINT16*)bitmap->line[y])[sx];
 		int j, sourcex = dx / 2, rle_end = 0;
-		const UINT16 *base;
+		const UINT16* base;
 		int entry_count;
 
 		/* loop until we hit the row we're on */
@@ -945,11 +862,9 @@ void draw_rle_zoom(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 		entry_count = *base++;
 
 		/* non-clipped case */
-		if (!xclipped)
-		{
+		if (!xclipped) {
 			/* decode the pixels */
-			for (j = 0; j < entry_count; j++)
-			{
+			for (j = 0; j < entry_count; j++) {
 				int word = *base++;
 				int count, value;
 
@@ -959,14 +874,11 @@ void draw_rle_zoom(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 				rle_end += (count & 0xff00) << 8;
 
 				/* store copies of the value until we pass the end of this chunk */
-				if (value)
-				{
+				if (value) {
 					value += palette;
 					while (sourcex < rle_end)
 						*dest++ = value, sourcex += dx;
-				}
-				else
-				{
+				} else {
 					while (sourcex < rle_end)
 						dest++, sourcex += dx;
 				}
@@ -977,29 +889,23 @@ void draw_rle_zoom(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 				rle_end += (count & 0xff00) << 8;
 
 				/* store copies of the value until we pass the end of this chunk */
-				if (value)
-				{
+				if (value) {
 					value += palette;
 					while (sourcex < rle_end)
 						*dest++ = value, sourcex += dx;
-				}
-				else
-				{
+				} else {
 					while (sourcex < rle_end)
 						dest++, sourcex += dx;
 				}
 			}
 		}
-
 		/* clipped case */
-		else
-		{
-			const UINT16 *end = &((const UINT16 *)bitmap->line[y])[ex];
+		else {
+			const UINT16* end = &((const UINT16*)bitmap->line[y])[ex];
 			int to_be_skipped = pixels_to_skip;
 
 			/* decode the pixels */
-			for (j = 0; j < entry_count && dest <= end; j++)
-			{
+			for (j = 0; j < entry_count && dest <= end; j++) {
 				int word = *base++;
 				int count, value;
 
@@ -1009,66 +915,56 @@ void draw_rle_zoom(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 				rle_end += (count & 0xff00) << 8;
 
 				/* store copies of the value until we pass the end of this chunk */
-				if (to_be_skipped)
-				{
+				if (to_be_skipped) {
 					while (to_be_skipped && sourcex < rle_end)
 						dest++, sourcex += dx, to_be_skipped--;
 					if (to_be_skipped) goto next3;
 				}
-				if (value)
-				{
+				if (value) {
 					value += palette;
 					while (sourcex < rle_end && dest <= end)
 						*dest++ = value, sourcex += dx;
-				}
-				else
-				{
+				} else {
 					while (sourcex < rle_end)
 						dest++, sourcex += dx;
 				}
 
-			next3:
+next3:
 				/* decode the upper byte second */
 				count = table[word >> 8];
 				value = count & 0xff;
 				rle_end += (count & 0xff00) << 8;
 
 				/* store copies of the value until we pass the end of this chunk */
-				if (to_be_skipped)
-				{
+				if (to_be_skipped) {
 					while (to_be_skipped && sourcex < rle_end)
 						dest++, sourcex += dx, to_be_skipped--;
 					if (to_be_skipped) goto next4;
 				}
-				if (value)
-				{
+				if (value) {
 					value += palette;
 					while (sourcex < rle_end && dest <= end)
 						*dest++ = value, sourcex += dx;
-				}
-				else
-				{
+				} else {
 					while (sourcex < rle_end)
 						dest++, sourcex += dx;
 				}
-			next4:
+next4:
 				;
 			}
 		}
 	}
 }
 
-
-
 /**
  * Draw an RLE-compressed object to a 16-bit bitmap with horizontal flip.
  */
-void draw_rle_zoom_hflip(mame_bitmap *bitmap, const struct atarirle_info *gfx,
-		UINT32 palette, int sx, int sy, int scalex, int scaley,
-		const rectangle *clip)
+void draw_rle_zoom_hflip(mame_bitmap* bitmap, const struct atarirle_info* gfx,
+	UINT32 palette, int sx, int sy, int scalex, int scaley,
+	const rectangle* clip)
 {
-	const UINT16 *row_start = gfx->data;
-	const UINT16 *table = gfx->table;
+	const UINT16* row_start = gfx->data;
+	const UINT16* table = gfx->table;
 	volatile int current_row = 0;
 
 	int scaled_width = (scalex * gfx->width + 0x7fff) >> 16;
@@ -1101,12 +997,10 @@ void draw_rle_zoom_hflip(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 		return;
 
 	/* top edge clip */
-	if (sy < clip->min_y)
-	{
+	if (sy < clip->min_y) {
 		sourcey += (clip->min_y - sy) * dy;
 		sy = clip->min_y;
-	}
-	else if (sy > clip->max_y)
+	} else if (sy > clip->max_y)
 		return;
 
 	/* bottom edge clip */
@@ -1116,11 +1010,10 @@ void draw_rle_zoom_hflip(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 		return;
 
 	/* loop top to bottom */
-	for (y = sy; y <= ey; y++, sourcey += dy)
-	{
-		UINT16 *dest = &((UINT16 *)bitmap->line[y])[ex];
+	for (y = sy; y <= ey; y++, sourcey += dy) {
+		UINT16* dest = &((UINT16*)bitmap->line[y])[ex];
 		int j, sourcex = dx / 2, rle_end = 0;
-		const UINT16 *base;
+		const UINT16* base;
 		int entry_count;
 
 		/* loop until we hit the row we're on */
@@ -1132,11 +1025,9 @@ void draw_rle_zoom_hflip(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 		entry_count = *base++;
 
 		/* non-clipped case */
-		if (!xclipped)
-		{
+		if (!xclipped) {
 			/* decode the pixels */
-			for (j = 0; j < entry_count; j++)
-			{
+			for (j = 0; j < entry_count; j++) {
 				int word = *base++;
 				int count, value;
 
@@ -1146,14 +1037,11 @@ void draw_rle_zoom_hflip(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 				rle_end += (count & 0xff00) << 8;
 
 				/* store copies of the value until we pass the end of this chunk */
-				if (value)
-				{
+				if (value) {
 					value += palette;
 					while (sourcex < rle_end)
 						*dest-- = value, sourcex += dx;
-				}
-				else
-				{
+				} else {
 					while (sourcex < rle_end)
 						dest--, sourcex += dx;
 				}
@@ -1164,29 +1052,23 @@ void draw_rle_zoom_hflip(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 				rle_end += (count & 0xff00) << 8;
 
 				/* store copies of the value until we pass the end of this chunk */
-				if (value)
-				{
+				if (value) {
 					value += palette;
 					while (sourcex < rle_end)
 						*dest-- = value, sourcex += dx;
-				}
-				else
-				{
+				} else {
 					while (sourcex < rle_end)
 						dest--, sourcex += dx;
 				}
 			}
 		}
-
 		/* clipped case */
-		else
-		{
-			const UINT16 *start = &((const UINT16 *)bitmap->line[y])[sx];
+		else {
+			const UINT16* start = &((const UINT16*)bitmap->line[y])[sx];
 			int to_be_skipped = pixels_to_skip;
 
 			/* decode the pixels */
-			for (j = 0; j < entry_count && dest >= start; j++)
-			{
+			for (j = 0; j < entry_count && dest >= start; j++) {
 				int word = *base++;
 				int count, value;
 
@@ -1196,55 +1078,46 @@ void draw_rle_zoom_hflip(mame_bitmap *bitmap, const struct atarirle_info *gfx,
 				rle_end += (count & 0xff00) << 8;
 
 				/* store copies of the value until we pass the end of this chunk */
-				if (to_be_skipped)
-				{
+				if (to_be_skipped) {
 					while (to_be_skipped && sourcex < rle_end)
 						dest--, sourcex += dx, to_be_skipped--;
 					if (to_be_skipped) goto next3;
 				}
-				if (value)
-				{
+				if (value) {
 					value += palette;
 					while (sourcex < rle_end && dest >= start)
 						*dest-- = value, sourcex += dx;
-				}
-				else
-				{
+				} else {
 					while (sourcex < rle_end)
 						dest--, sourcex += dx;
 				}
 
-			next3:
+next3:
 				/* decode the upper byte second */
 				count = table[word >> 8];
 				value = count & 0xff;
 				rle_end += (count & 0xff00) << 8;
 
 				/* store copies of the value until we pass the end of this chunk */
-				if (to_be_skipped)
-				{
+				if (to_be_skipped) {
 					while (to_be_skipped && sourcex < rle_end)
 						dest--, sourcex += dx, to_be_skipped--;
 					if (to_be_skipped) goto next4;
 				}
-				if (value)
-				{
+				if (value) {
 					value += palette;
 					while (sourcex < rle_end && dest >= start)
 						*dest-- = value, sourcex += dx;
-				}
-				else
-				{
+				} else {
 					while (sourcex < rle_end)
 						dest--, sourcex += dx;
 				}
-			next4:
+next4:
 				;
 			}
 		}
 	}
 }
-
 
 /*
  * The mapping of the bits from the PROMs is like this:
@@ -1699,3 +1572,4 @@ void draw_rle_zoom_hflip(mame_bitmap *bitmap, const struct atarirle_info *gfx,
  * 18B: 00 C8 00 -> 064 0 0 0
  * 18C: 00 E1 78 -> 070 1 7 8 JUMP 178
  */
+

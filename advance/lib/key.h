@@ -30,9 +30,11 @@
 
 #include "extra.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 /** \name Keys
  * Key definitions.
@@ -279,9 +281,11 @@ const char* key_name(unsigned code);
 unsigned key_code(const char* name);
 adv_bool key_is_defined(unsigned code);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 };
 #endif
+/* *INDENT-ON* */
 
 #endif
 

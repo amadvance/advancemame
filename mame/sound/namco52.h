@@ -18,15 +18,14 @@
  * defaults to the 52xx internal sample clock. (baseclock/384)
  */
 
-struct namco_52xx_interface
-{
-	int		region;			/* memory region */
-	double	play_rate;		/* Playback frequency */
-	double	hp_filt_fc;
-	double	hp_filt_q;
-	double	lp_filt_fc;
-	double	lp_filt_q;
-	double	filt_gain;
+struct namco_52xx_interface {
+	int region; /* memory region */
+	double play_rate; /* Playback frequency */
+	double hp_filt_fc;
+	double hp_filt_q;
+	double lp_filt_fc;
+	double lp_filt_q;
+	double filt_gain;
 };
 
 void namcoio_52XX_write(int data);

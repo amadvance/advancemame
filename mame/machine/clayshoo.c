@@ -12,21 +12,18 @@
 #include "sound/dac.h"
 #include "includes/clayshoo.h"
 
-
 static UINT8 input_port_select;
 static UINT8 analog_port_val;
-static mame_timer *analog_timer[2];
+static mame_timer* analog_timer[2];
 
 static void reset_analog_bit(int bit);
 
-
-static WRITE8_HANDLER( input_port_select_w )
+static WRITE8_HANDLER(input_port_select_w)
 {
 	input_port_select = data;
 }
 
-
-static READ8_HANDLER( input_port_r )
+static READ8_HANDLER(input_port_r)
 {
 	UINT8 data = 0xff;
 	int i;
@@ -38,15 +35,14 @@ static READ8_HANDLER( input_port_r )
 
 static ppi8255_interface ppi8255_intf =
 {
-	2, 							/* 2 chips */
-	{ 0, 0 },					/* Port A read */
-	{ 0, input_port_r },		/* Port B read */
-	{ 0, 0 },					/* Port C read */
-	{ 0, input_port_select_w },	/* Port A write */
-	{ 0, 0 },					/* Port B write */
-	{ 0, 0 /* sound effects */},/* Port C write */
+	2, /* 2 chips */
+	{ 0, 0 }, /* Port A read */
+	{ 0, input_port_r }, /* Port B read */
+	{ 0, 0 }, /* Port C read */
+	{ 0, input_port_select_w }, /* Port A write */
+	{ 0, 0 }, /* Port B write */
+	{ 0, 0 /* sound effects */ }, /* Port C write */
 };
-
 
 static void clayshoo_sound_output(int state)
 {
@@ -63,14 +59,14 @@ static const struct pit8253_config clayshoo_pit =
 	}
 };
 
-MACHINE_START( clayshoo )
+MACHINE_START(clayshoo)
 {
 	analog_timer[0] = timer_alloc(reset_analog_bit);
 	analog_timer[1] = timer_alloc(reset_analog_bit);
 	return pit8253_init(1, &clayshoo_pit);
 }
 
-MACHINE_RESET( clayshoo )
+MACHINE_RESET(clayshoo)
 {
 	ppi8255_init(&ppi8255_intf);
 	pit8253_reset(0);
@@ -80,12 +76,10 @@ MACHINE_RESET( clayshoo )
 	timer_adjust(analog_timer[1], TIME_NEVER, 0, 0);
 }
 
-
 static void reset_analog_bit(int bit)
 {
 	analog_port_val &= ~bit;
 }
-
 
 static double compute_duration(int analog_pos)
 {
@@ -93,11 +87,10 @@ static double compute_duration(int analog_pos)
 	 * the 58 comes from the length of the loop used to
 	 * read the analog position
 	 */
-	return TIME_IN_CYCLES(58*analog_pos, 0);
+	return TIME_IN_CYCLES(58 * analog_pos, 0);
 }
 
-
-WRITE8_HANDLER( clayshoo_analog_reset_w )
+WRITE8_HANDLER(clayshoo_analog_reset_w)
 {
 	/*
 	 * reset the analog value, and start two times that will fire
@@ -111,8 +104,8 @@ WRITE8_HANDLER( clayshoo_analog_reset_w )
 	timer_adjust(analog_timer[1], compute_duration(readinputport(5)), 0x01, 0);
 }
 
-
-READ8_HANDLER( clayshoo_analog_r )
+READ8_HANDLER(clayshoo_analog_r)
 {
 	return analog_port_val;
 }
+

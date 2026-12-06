@@ -15,8 +15,9 @@
 #define M79AMB_WHISTLE_B_EN NODE_08
 
 extern const struct discrete_sound_block m79amb_discrete_interface[];
-WRITE8_HANDLER( ramtek_mask_w );
-WRITE8_HANDLER( ramtek_videoram_w );
-VIDEO_UPDATE( m79amb );
+WRITE8_HANDLER(ramtek_mask_w);
+WRITE8_HANDLER(ramtek_videoram_w);
+VIDEO_UPDATE(m79amb);
 
 #endif
+

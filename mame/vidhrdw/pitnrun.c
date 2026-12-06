@@ -24,10 +24,9 @@ static int pitnrun_ha;
 static int pitnrun_scroll;
 static int pitnrun_char_bank;
 static int pitnrun_color_select;
-static mame_bitmap *tmp_bitmap[4];
-static tilemap *bg, *fg;
+static mame_bitmap* tmp_bitmap[4];
+static tilemap* bg, * fg;
 UINT8* pitnrun_videoram2;
-
 
 static void get_tile_info1(int tile_index)
 {
@@ -46,100 +45,93 @@ static void get_tile_info2(int tile_index)
 	code = pitnrun_videoram2[tile_index];
 	SET_TILE_INFO(
 		1,
-		code + (pitnrun_char_bank<<8),
-		pitnrun_color_select&1,
+		code + (pitnrun_char_bank << 8),
+		pitnrun_color_select & 1,
 		0);
 }
 
-WRITE8_HANDLER( pitnrun_videoram_w )
+WRITE8_HANDLER(pitnrun_videoram_w)
 {
 	videoram[offset] = data;
-	tilemap_mark_all_tiles_dirty( fg );
+	tilemap_mark_all_tiles_dirty(fg);
 }
 
-WRITE8_HANDLER( pitnrun_videoram2_w )
+WRITE8_HANDLER(pitnrun_videoram2_w)
 {
 	pitnrun_videoram2[offset] = data;
-	tilemap_mark_all_tiles_dirty( bg );
+	tilemap_mark_all_tiles_dirty(bg);
 }
 
-
-READ8_HANDLER( pitnrun_videoram_r )
+READ8_HANDLER(pitnrun_videoram_r)
 {
 	return videoram[offset];
 }
 
-READ8_HANDLER( pitnrun_videoram2_r )
+READ8_HANDLER(pitnrun_videoram2_r)
 {
 	return pitnrun_videoram2[offset];
 }
 
-WRITE8_HANDLER( pitnrun_char_bank_select )
+WRITE8_HANDLER(pitnrun_char_bank_select)
 {
-	if(pitnrun_char_bank!=data)
-	{
-		tilemap_mark_all_tiles_dirty( bg );
-		pitnrun_char_bank=data;
+	if (pitnrun_char_bank != data) {
+		tilemap_mark_all_tiles_dirty(bg);
+		pitnrun_char_bank = data;
 	}
 }
 
-
-WRITE8_HANDLER( pitnrun_scroll_w )
+WRITE8_HANDLER(pitnrun_scroll_w)
 {
-	pitnrun_scroll = (pitnrun_scroll & (0xff<<((offset)?0:8))) |( data<<((offset)?8:0));
-	tilemap_set_scrollx( bg, 0, pitnrun_scroll);
+	pitnrun_scroll = (pitnrun_scroll & (0xff << ((offset) ? 0 : 8))) | (data << ((offset) ? 8 : 0));
+	tilemap_set_scrollx(bg, 0, pitnrun_scroll);
 }
 
-WRITE8_HANDLER( pitnrun_scroll_y_w )
+WRITE8_HANDLER(pitnrun_scroll_y_w)
 {
-	tilemap_set_scrolly( bg, 0, data);
+	tilemap_set_scrolly(bg, 0, data);
 }
 
 WRITE8_HANDLER(pitnrun_ha_w)
 {
-	pitnrun_ha=data;
+	pitnrun_ha = data;
 }
 
 WRITE8_HANDLER(pitnrun_h_heed_w)
 {
-	pitnrun_h_heed=data;
+	pitnrun_h_heed = data;
 }
 
 WRITE8_HANDLER(pitnrun_v_heed_w)
 {
-	pitnrun_v_heed=data;
+	pitnrun_v_heed = data;
 }
 
 WRITE8_HANDLER(pitnrun_color_select_w)
 {
-	pitnrun_color_select=data;
+	pitnrun_color_select = data;
 	tilemap_mark_all_tiles_dirty(ALL_TILEMAPS);
 }
 
 void pitnrun_spotlights(void)
 {
-	int x,y,i,b,datapix;
-	unsigned char *ROM = memory_region(REGION_USER1);
-	for(i=0;i<4;i++)
-	 for(y=0;y<128;y++)
-	  for(x=0;x<16;x++)
-	  {
-	  	datapix=ROM[128*16*i+x+y*16];
-	  	for(b=0;b<8;b++)
-	  	{
-			plot_pixel(tmp_bitmap[i],x*8+(7-b), y,(datapix&1));
-			datapix>>=1;
-		}
- 	  }
+	int x, y, i, b, datapix;
+	unsigned char* ROM = memory_region(REGION_USER1);
+	for (i = 0; i < 4; i++)
+		for (y = 0; y < 128; y++)
+			for (x = 0; x < 16; x++) {
+				datapix = ROM[128 * 16 * i + x + y * 16];
+				for (b = 0; b < 8; b++) {
+					plot_pixel(tmp_bitmap[i], x * 8 + (7 - b), y, (datapix & 1));
+					datapix >>= 1;
+				}
+			}
 }
 
-
-PALETTE_INIT (pitnrun)
+PALETTE_INIT(pitnrun)
 {
 	int i;
-	int bit0,bit1,bit2,r,g,b;
-	for (i = 0;i < 32*3; i++)
-	{
+	int bit0, bit1, bit2, r, g, b;
+	for (i = 0; i < 32 * 3; i++) {
 		bit0 = (color_prom[i] >> 0) & 0x01;
 		bit1 = (color_prom[i] >> 1) & 0x01;
 		bit2 = (color_prom[i] >> 2) & 0x01;
@@ -153,12 +145,11 @@ PALETTE_INIT (pitnrun)
 		bit2 = (color_prom[i] >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-		palette_set_color(i,r,g,b);
+		palette_set_color(i, r, g, b);
 	}
 
 	/* fake bg palette for lightning effect */
-	for(i=2*16;i<2*16+16;i++)
-	{
+	for (i = 2 * 16; i < 2 * 16 + 16; i++) {
 		bit0 = (color_prom[i] >> 0) & 0x01;
 		bit1 = (color_prom[i] >> 1) & 0x01;
 		bit2 = (color_prom[i] >> 2) & 0x01;
@@ -171,121 +162,114 @@ PALETTE_INIT (pitnrun)
 		bit1 = (color_prom[i] >> 6) & 0x01;
 		bit2 = (color_prom[i] >> 7) & 0x01;
 		b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
-		r/=3;
-		g/=3;
-		b/=3;
+		r /= 3;
+		g /= 3;
+		b /= 3;
 
-		palette_set_color(i+16,(r>0xff)?0xff:r,(g>0xff)?0xff:g,(b>0xff)?0xff:b);
+		palette_set_color(i + 16, (r > 0xff) ? 0xff : r, (g > 0xff) ? 0xff : g, (b > 0xff) ? 0xff : b);
 
 	}
 }
 
 VIDEO_START(pitnrun)
 {
-	fg = tilemap_create( get_tile_info1,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32 );
-	bg = tilemap_create( get_tile_info2,tilemap_scan_rows,TILEMAP_OPAQUE,8,8,32*4,32 );
-	tilemap_set_transparent_pen( fg, 0 );
-	tmp_bitmap[0] = auto_bitmap_alloc(128,128);
-	tmp_bitmap[1] = auto_bitmap_alloc(128,128);
-	tmp_bitmap[2] = auto_bitmap_alloc(128,128);
-	tmp_bitmap[3] = auto_bitmap_alloc(128,128);
+	fg = tilemap_create(get_tile_info1, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
+	bg = tilemap_create(get_tile_info2, tilemap_scan_rows, TILEMAP_OPAQUE, 8, 8, 32 * 4, 32);
+	tilemap_set_transparent_pen(fg, 0);
+	tmp_bitmap[0] = auto_bitmap_alloc(128, 128);
+	tmp_bitmap[1] = auto_bitmap_alloc(128, 128);
+	tmp_bitmap[2] = auto_bitmap_alloc(128, 128);
+	tmp_bitmap[3] = auto_bitmap_alloc(128, 128);
 	pitnrun_spotlights();
 	return video_start_generic();
 }
 
-static void pitnrun_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void pitnrun_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	int sx, sy, flipx, flipy, offs,pal;
+	int sx, sy, flipx, flipy, offs, pal;
 
-	for (offs = 0 ; offs < 0x100; offs+=4)
-	{
+	for (offs = 0 ; offs < 0x100; offs += 4) {
 
-		pal=spriteram[offs+2]&0x3;
+		pal = spriteram[offs + 2] & 0x3;
 
-		sy = 256-spriteram[offs+0]-16;
-		sx = spriteram[offs+3]+1; /* +1 needed to properly align Jump Kun */
-		flipy = (spriteram[offs+1]&0x80)>>7;
-		flipx = (spriteram[offs+1]&0x40)>>6;
+		sy = 256 - spriteram[offs + 0] - 16;
+		sx = spriteram[offs + 3] + 1; /* +1 needed to properly align Jump Kun */
+		flipy = (spriteram[offs + 1] & 0x80) >> 7;
+		flipx = (spriteram[offs + 1] & 0x40) >> 6;
 
-		if (flip_screen_x)
-		{
+		if (flip_screen_x) {
 			sx = 256 - sx;
 			flipx = !flipx;
 		}
-		if (flip_screen_y)
-		{
+		if (flip_screen_y) {
 			sy = 240 - sy;
 			flipy = !flipy;
 		}
 
-		drawgfx(bitmap,Machine->gfx[2],
- 			(spriteram[offs+1]&0x3f)+((spriteram[offs+2]&0x80)>>1)+((spriteram[offs+2]&0x40)<<1),
+		drawgfx(bitmap, Machine->gfx[2],
+			(spriteram[offs + 1] & 0x3f) + ((spriteram[offs + 2] & 0x80) >> 1) + ((spriteram[offs + 2] & 0x40) << 1),
 			pal,
-			flipx,flipy,
-			sx,sy,
-			cliprect,TRANSPARENCY_PEN,0);
+			flipx, flipy,
+			sx, sy,
+			cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
 
-VIDEO_UPDATE( pitnrun )
+VIDEO_UPDATE(pitnrun)
 {
-	int dx=0,dy=0;
-	rectangle myclip=*cliprect;
+	int dx = 0, dy = 0;
+	rectangle myclip = *cliprect;
 
 #ifdef MAME_DEBUG
-	if (code_pressed_memory(KEYCODE_Q))
-	{
-		unsigned char *ROM = memory_region(REGION_CPU1);
-		ROM[0x84f6]=0; /* lap 0 - normal */
+	if (code_pressed_memory(KEYCODE_Q)) {
+		unsigned char* ROM = memory_region(REGION_CPU1);
+		ROM[0x84f6] = 0; /* lap 0 - normal */
 	}
 
-	if (code_pressed_memory(KEYCODE_W))
-	{
-		unsigned char *ROM = memory_region(REGION_CPU1);
-		ROM[0x84f6]=6; /* lap 6 = spotlight */
+	if (code_pressed_memory(KEYCODE_W)) {
+		unsigned char* ROM = memory_region(REGION_CPU1);
+		ROM[0x84f6] = 6; /* lap 6 = spotlight */
 	}
 
-	if (code_pressed_memory(KEYCODE_E))
-	{
-		unsigned char *ROM = memory_region(REGION_CPU1);
-		ROM[0x84f6]=2; /* lap 3 (trial 2)= lightnings */
-		ROM[0x8102]=1;
+	if (code_pressed_memory(KEYCODE_E)) {
+		unsigned char* ROM = memory_region(REGION_CPU1);
+		ROM[0x84f6] = 2; /* lap 3 (trial 2)= lightnings */
+		ROM[0x8102] = 1;
 	}
 #endif
 
-	fillbitmap(bitmap,0,cliprect);
+	fillbitmap(bitmap, 0, cliprect);
 
-	if(!(pitnrun_ha&4))
-		tilemap_draw(bitmap,cliprect,bg, 0,0);
-	else
-	{
-		dx=128-pitnrun_h_heed+((pitnrun_ha&8)<<5)+3;
-		dy=128-pitnrun_v_heed+((pitnrun_ha&0x10)<<4);
+	if (!(pitnrun_ha & 4))
+		tilemap_draw(bitmap, cliprect, bg, 0, 0);
+	else {
+		dx = 128 - pitnrun_h_heed + ((pitnrun_ha & 8) << 5) + 3;
+		dy = 128 - pitnrun_v_heed + ((pitnrun_ha & 0x10) << 4);
 
 		if (flip_screen_x)
-			dx=128-dx+16;
+			dx = 128 - dx + 16;
 
 		if (flip_screen_y)
-			dy=128-dy;
+			dy = 128 - dy;
 
-		myclip.min_x=dx;
-		myclip.min_y=dy;
-		myclip.max_x=dx+127;
-		myclip.max_y=dy+127;
+		myclip.min_x = dx;
+		myclip.min_y = dy;
+		myclip.max_x = dx + 127;
+		myclip.max_y = dy + 127;
 
+		if (myclip.min_y < cliprect->min_y) myclip.min_y = cliprect->min_y;
+		if (myclip.min_x < cliprect->min_x) myclip.min_x = cliprect->min_x;
 
-		if(myclip.min_y<cliprect->min_y)myclip.min_y=cliprect->min_y;
-		if(myclip.min_x<cliprect->min_x)myclip.min_x=cliprect->min_x;
+		if (myclip.max_y > cliprect->max_y) myclip.max_y = cliprect->max_y;
+		if (myclip.max_x > cliprect->max_x) myclip.max_x = cliprect->max_x;
 
-		if(myclip.max_y>cliprect->max_y)myclip.max_y=cliprect->max_y;
-		if(myclip.max_x>cliprect->max_x)myclip.max_x=cliprect->max_x;
-
-		tilemap_draw(bitmap,&myclip,bg, 0,0);
+		tilemap_draw(bitmap, &myclip, bg, 0, 0);
 	}
 
-	pitnrun_draw_sprites(bitmap,&myclip);
+	pitnrun_draw_sprites(bitmap, &myclip);
 
-	if(pitnrun_ha&4)
-		copybitmap(bitmap,tmp_bitmap[pitnrun_ha&3],flip_screen_x,flip_screen_y,dx,dy,&myclip,TRANSPARENCY_PEN, 1);
-	tilemap_draw(bitmap,cliprect,fg, 0,0);
+	if (pitnrun_ha & 4)
+		copybitmap(bitmap, tmp_bitmap[pitnrun_ha & 3], flip_screen_x, flip_screen_y, dx, dy, &myclip, TRANSPARENCY_PEN, 1);
+	tilemap_draw(bitmap, cliprect, fg, 0, 0);
 }
+

@@ -128,14 +128,14 @@ static void mixer_channel_set(unsigned channel, unsigned rate, unsigned nchannel
 static void mixer_channel_free(unsigned channel)
 {
 	switch (mixer_map[channel].type) {
-	case mixer_raw_file:
+	case mixer_raw_file :
 		fzclose(mixer_map[channel].file);
 		break;
-	case mixer_mp3_file:
+	case mixer_mp3_file :
 		fzclose(mixer_map[channel].file);
 		mp3_done(&mixer_map[channel].mp3);
 		break;
-	default:
+	default :
 		break;
 	}
 
@@ -157,7 +157,7 @@ static inline void mixer_channel_abort(unsigned channel)
 static adv_bool mixer_channel_input_is_empty(unsigned channel)
 {
 	return mixer_map[channel].type == mixer_none
-	       || mixer_map[channel].empty != 0;
+		|| mixer_map[channel].empty != 0;
 }
 
 /**
@@ -168,7 +168,7 @@ static adv_bool mixer_channel_input_is_empty(unsigned channel)
 static adv_bool mixer_channel_output_is_empty(unsigned channel)
 {
 	return mixer_map[channel].type == mixer_none
-	       || (mixer_map[channel].count == 0 && mixer_map[channel].silence_count > mixer_latency_size);
+		|| (mixer_map[channel].count == 0 && mixer_map[channel].silence_count > mixer_latency_size);
 }
 
 /**
@@ -177,7 +177,7 @@ static adv_bool mixer_channel_output_is_empty(unsigned channel)
 static adv_bool mixer_channel_data_is_empty(unsigned channel)
 {
 	return mixer_map[channel].type == mixer_none
-	       || (mixer_map[channel].count == 0);
+		|| (mixer_map[channel].count == 0);
 }
 
 /**
@@ -186,7 +186,7 @@ static adv_bool mixer_channel_data_is_empty(unsigned channel)
 static adv_bool mixer_channel_is_active(unsigned channel)
 {
 	return mixer_map[channel].type != mixer_none
-	       && (!mixer_channel_input_is_empty(channel) || !mixer_channel_output_is_empty(channel));
+		&& (!mixer_channel_input_is_empty(channel) || !mixer_channel_output_is_empty(channel));
 }
 
 static void mixer_pump(unsigned buffered)
@@ -832,15 +832,15 @@ static void mixer_channel_pump(unsigned channel)
 	adv_error r;
 
 	switch (mixer_map[channel].type) {
-	case mixer_none:
+	case mixer_none :
 		break;
-	case mixer_raw_file:
-	case mixer_raw_memory:
+	case mixer_raw_file :
+	case mixer_raw_memory :
 		do {
 			r = mixer_raw_pump(channel);
 		} while (r == 0);
 		break;
-	case mixer_mp3_file:
+	case mixer_mp3_file :
 		do {
 			r = mixer_mp3_pump(channel);
 		} while (r == 0);
@@ -867,7 +867,7 @@ adv_bool mixer_is_playing(unsigned channel)
 adv_bool mixer_is_pushing(unsigned channel)
 {
 	return mixer_map[channel].type != mixer_none
-	       && (!mixer_channel_input_is_empty(channel) || !mixer_channel_data_is_empty(channel));
+		&& (!mixer_channel_input_is_empty(channel) || !mixer_channel_data_is_empty(channel));
 }
 
 /**

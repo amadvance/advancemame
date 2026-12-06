@@ -22,36 +22,31 @@
 /* local vars ///////////////////////////////////////////////////////////// */
 
 static UINT8 lamps[MAX_LAMPS];
-static int   number_lamps;
-
-
+static int number_lamps;
 
 void Lamps_init(int number)
 {
-  if ( number > MAX_LAMPS ) number = MAX_LAMPS;
+	if (number > MAX_LAMPS) number = MAX_LAMPS;
 
-  number_lamps = number;
+	number_lamps = number;
 }
-
 
 int Lamps_GetNumberLamps(void)
 {
-  return number_lamps;
+	return number_lamps;
 }
 
-
-void Lamps_SetBrightness( int start_id, int count, UINT8 *bright )
+void Lamps_SetBrightness(int start_id, int count, UINT8* bright)
 {
-  int id = start_id;
+	int id = start_id;
 
-  while ( id < number_lamps && count-- )
-  {
-	lamps[id++] = *bright++;
-  }
+	while (id < number_lamps && count--) {
+		lamps[id++] = *bright++;
+	}
 }
 
-
-int  Lamps_GetBrightness(int lamp)
+int Lamps_GetBrightness(int lamp)
 {
-  return ( lamp < number_lamps )? lamps[lamp] : 0;
+	return (lamp < number_lamps) ? lamps[lamp] : 0;
 }
+

@@ -16,18 +16,18 @@
 
 void Enterprise_SetupPalette(void);
 
-MACHINE_RESET( enterprise )
+MACHINE_RESET(enterprise)
 {
 	/* initialise the hardware */
 	Enterprise_Initialise();
 }
 
-DEVICE_LOAD( enterprise_floppy )
+DEVICE_LOAD(enterprise_floppy)
 {
-	if (device_load_basicdsk_floppy(image, file)==INIT_PASS)
-	{
+	if (device_load_basicdsk_floppy(image, file) == INIT_PASS) {
 		basicdsk_set_geometry(image, 80, 2, 9, 512, 1, 0, FALSE);
 		return INIT_PASS;
 	}
 	return INIT_FAIL;
 }
+

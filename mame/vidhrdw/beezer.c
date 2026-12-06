@@ -4,36 +4,34 @@
 #include "cpu/m6809/m6809.h"
 #include "machine/6522via.h"
 
-static int scanline=0;
+static int scanline = 0;
 
-INTERRUPT_GEN( beezer_interrupt )
+INTERRUPT_GEN(beezer_interrupt)
 {
 	scanline = (scanline + 1) % 0x80;
-	via_0_ca2_w (0, scanline & 0x10);
+	via_0_ca2_w(0, scanline & 0x10);
 	if ((scanline & 0x78) == 0x78)
 		cpunum_set_input_line(0, M6809_FIRQ_LINE, ASSERT_LINE);
 	else
 		cpunum_set_input_line(0, M6809_FIRQ_LINE, CLEAR_LINE);
 }
 
-VIDEO_UPDATE( beezer )
+VIDEO_UPDATE(beezer)
 {
 	int x, y;
 
 	if (get_vh_global_attribute_changed())
-		for (y = Machine->visible_area.min_y; y <= Machine->visible_area.max_y; y+=2)
-		{
-			for (x = Machine->visible_area.min_x; x <= Machine->visible_area.max_x; x++)
-			{
-				plot_pixel (tmpbitmap, x, y+1, Machine->pens[videoram[0x80*y+x] & 0x0f]);
-				plot_pixel (tmpbitmap, x, y, Machine->pens[(videoram[0x80*y+x] >> 4)& 0x0f]);
+		for (y = Machine->visible_area.min_y; y <= Machine->visible_area.max_y; y += 2) {
+			for (x = Machine->visible_area.min_x; x <= Machine->visible_area.max_x; x++) {
+				plot_pixel(tmpbitmap, x, y + 1, Machine->pens[videoram[0x80 * y + x] & 0x0f]);
+				plot_pixel(tmpbitmap, x, y, Machine->pens[(videoram[0x80 * y + x] >> 4) & 0x0f]);
 			}
 		}
 
-	copybitmap(bitmap,tmpbitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
+	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 }
 
-WRITE8_HANDLER( beezer_map_w )
+WRITE8_HANDLER(beezer_map_w)
 {
 	/*
 	 * bit 7 -- 330  ohm resistor  -- BLUE
@@ -66,22 +64,21 @@ WRITE8_HANDLER( beezer_map_w )
 	palette_set_color(offset, r, g, b);
 }
 
-WRITE8_HANDLER( beezer_ram_w )
+WRITE8_HANDLER(beezer_ram_w)
 {
 	int x, y;
 	x = offset % 0x100;
 	y = (offset / 0x100) * 2;
 
-	if( (y >= Machine->visible_area.min_y) && (y <= Machine->visible_area.max_y) )
-	{
-		plot_pixel (tmpbitmap, x, y+1, Machine->pens[data & 0x0f]);
-		plot_pixel (tmpbitmap, x, y, Machine->pens[(data >> 4)& 0x0f]);
+	if ((y >= Machine->visible_area.min_y) && (y <= Machine->visible_area.max_y)) {
+		plot_pixel(tmpbitmap, x, y + 1, Machine->pens[data & 0x0f]);
+		plot_pixel(tmpbitmap, x, y, Machine->pens[(data >> 4) & 0x0f]);
 	}
 
 	videoram[offset] = data;
 }
 
-READ8_HANDLER( beezer_line_r )
+READ8_HANDLER(beezer_line_r)
 {
 	return (scanline & 0xfe) << 1;
 }

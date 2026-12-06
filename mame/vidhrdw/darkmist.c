@@ -4,74 +4,74 @@
 
 /* defined in drivers/darkmist.c */
 
-extern unsigned char * darkmist_scroll;
+extern unsigned char* darkmist_scroll;
 extern int darkmist_hw;
 
 static int spritebank;
 
 /* vis. flags */
 
-#define DISPLAY_SPR		1
-#define DISPLAY_FG		2 /* 2 or 8 */
-#define DISPLAY_BG		4
-#define DISPLAY_TXT		16
+#define DISPLAY_SPR 1
+#define DISPLAY_FG 2 /* 2 or 8 */
+#define DISPLAY_BG 4
+#define DISPLAY_TXT 16
 
-static tilemap *bgtilemap, *fgtilemap, *txtilemap;
+static tilemap* bgtilemap, * fgtilemap, * txtilemap;
 
 static void get_bgtile_info(int tile_index)
 {
-	int code,attr,pal;
+	int code, attr, pal;
 
-	code=memory_region(REGION_USER1)[tile_index]; /* TTTTTTTT */
-	attr=memory_region(REGION_USER2)[tile_index]; /* -PPP--TT - FIXED BITS (0xxx00xx) */
-	code+=(attr&3)<<8;
-	pal=(attr>>4);
+	code = memory_region(REGION_USER1)[tile_index]; /* TTTTTTTT */
+	attr = memory_region(REGION_USER2)[tile_index]; /* -PPP--TT - FIXED BITS (0xxx00xx) */
+	code += (attr & 3) << 8;
+	pal = (attr >> 4);
 
 	SET_TILE_INFO(
 		1,
-        code,
-        pal,
-        0);
+		code,
+		pal,
+		0);
 }
 
 static void get_fgtile_info(int tile_index)
 {
-	int code,attr,pal;
+	int code, attr, pal;
 
-	code=memory_region(REGION_USER3)[tile_index]; /* TTTTTTTT */
-	attr=memory_region(REGION_USER4)[tile_index]; /* -PPP--TT - FIXED BITS (0xxx00xx) */
-	pal=attr>>4;
+	code = memory_region(REGION_USER3)[tile_index]; /* TTTTTTTT */
+	attr = memory_region(REGION_USER4)[tile_index]; /* -PPP--TT - FIXED BITS (0xxx00xx) */
+	pal = attr >> 4;
 
-	code+=(attr&3)<<8;
+	code += (attr & 3) << 8;
 
-	code+=0x400;
+	code += 0x400;
 
-	pal+=16;
+	pal += 16;
 
 	SET_TILE_INFO(
 		1,
-        code,
-        pal,
-        0);
+		code,
+		pal,
+		0);
 }
 
 static void get_txttile_info(int tile_index)
 {
-	int code,attr,pal;
+	int code, attr, pal;
 
-	code=videoram[tile_index];
-	attr=videoram[tile_index+0x400];
-	pal=(attr>>1);
+	code = videoram[tile_index];
+	attr = videoram[tile_index + 0x400];
+	pal = (attr >> 1);
 
-	code+=(attr&1)<<8;
+	code += (attr & 1) << 8;
 
-	pal+=48;
+	pal += 48;
 
 	SET_TILE_INFO(
 		0,
-        code,
-        pal,
-        0);
+		code,
+		pal,
+		0);
 }
 
 PALETTE_INIT(darkmist)
@@ -79,12 +79,11 @@ PALETTE_INIT(darkmist)
 	int i;
 
 	/* black color */
-	palette_set_color(0x100, 0,0,0);
+	palette_set_color(0x100, 0, 0, 0);
 
 	/* color lookup tables */
 
-	for (i = 0;i < 256;i++)
-	{
+	for (i = 0; i < 256; i++) {
 		if (*color_prom & 0x40)
 			*(colortable++) = 0x100;
 		else
@@ -92,8 +91,7 @@ PALETTE_INIT(darkmist)
 		color_prom++;
 	}
 
-	for (i = 0;i < 256;i++)
-	{
+	for (i = 0; i < 256; i++) {
 		if (*color_prom & 0x40)
 			*(colortable++) = 0x100;
 		else
@@ -101,8 +99,7 @@ PALETTE_INIT(darkmist)
 		color_prom++;
 	}
 
-	for (i = 0;i < 256;i++)
-	{
+	for (i = 0; i < 256; i++) {
 		if (*color_prom & 0x40)
 			*(colortable++) = 0x100;
 		else
@@ -110,8 +107,7 @@ PALETTE_INIT(darkmist)
 		color_prom++;
 	}
 
-	for (i = 0;i < 256;i++)
-	{
+	for (i = 0; i < 256; i++) {
 		if (*color_prom & 0x40)
 			*(colortable++) = 0x100;
 		else
@@ -122,13 +118,13 @@ PALETTE_INIT(darkmist)
 
 WRITE8_HANDLER(darkmist_palette_w)
 {
-	int r,g,b;
+	int r, g, b;
 
-	paletteram[offset]=data;
-	offset&=0xff;
-	r=paletteram[offset+0x200]&0xf;
-	g=(paletteram[offset])>>4;
-	b=paletteram[offset]&0x0f;
+	paletteram[offset] = data;
+	offset &= 0xff;
+	r = paletteram[offset + 0x200] & 0xf;
+	g = (paletteram[offset]) >> 4;
+	b = paletteram[offset] & 0x0f;
 
 	palette_set_color(offset, r * 0x11, g * 0x11, b * 0x11);
 }
@@ -140,24 +136,24 @@ READ8_HANDLER(darkmist_palette_r)
 
 WRITE8_HANDLER(darkmist_spritebank_w)
 {
-	spritebank=data<<8;
+	spritebank = data << 8;
 }
 
 VIDEO_START(darkmist)
 {
-	bgtilemap = tilemap_create( get_bgtile_info,tilemap_scan_rows,TILEMAP_OPAQUE,16,16,512,64 );
-	fgtilemap = tilemap_create( get_fgtile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,16,16,64,256 );
-	txtilemap = tilemap_create( get_txttile_info,tilemap_scan_rows,TILEMAP_TRANSPARENT,8,8,32,32 );
+	bgtilemap = tilemap_create(get_bgtile_info, tilemap_scan_rows, TILEMAP_OPAQUE, 16, 16, 512, 64);
+	fgtilemap = tilemap_create(get_fgtile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 16, 16, 64, 256);
+	txtilemap = tilemap_create(get_txttile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 32, 32);
 	tilemap_set_transparent_pen(fgtilemap, 0);
 	tilemap_set_transparent_pen(txtilemap, 0);
 
 	return 0;
 }
 
-VIDEO_UPDATE( darkmist)
+VIDEO_UPDATE(darkmist)
 {
 
-#define DM_GETSCROLL(n) (((darkmist_scroll[(n)]<<1)&0xff) + ((darkmist_scroll[(n)]&0x80)?1:0) +( ((darkmist_scroll[(n)-1]<<4) | (darkmist_scroll[(n)-1]<<12) )&0xff00))
+#define DM_GETSCROLL(n) (((darkmist_scroll[(n)] << 1) & 0xff) + ((darkmist_scroll[(n)] & 0x80) ? 1 : 0) + (((darkmist_scroll[(n) - 1] << 4) | (darkmist_scroll[(n) - 1] << 12)) & 0xff00))
 
 	tilemap_set_scrollx(bgtilemap, 0, DM_GETSCROLL(0x2));
 	tilemap_set_scrolly(bgtilemap, 0, DM_GETSCROLL(0x6));
@@ -166,19 +162,15 @@ VIDEO_UPDATE( darkmist)
 
 	fillbitmap(bitmap, get_black_pen(), &Machine->visible_area);
 
-	if(darkmist_hw & DISPLAY_BG)
-	{
-		tilemap_draw(bitmap,cliprect,bgtilemap, 0,0);
+	if (darkmist_hw & DISPLAY_BG) {
+		tilemap_draw(bitmap, cliprect, bgtilemap, 0, 0);
 	}
 
-
-	if(darkmist_hw & DISPLAY_FG)
-	{
-		tilemap_draw(bitmap,cliprect,fgtilemap, 0,0);
+	if (darkmist_hw & DISPLAY_FG) {
+		tilemap_draw(bitmap, cliprect, fgtilemap, 0, 0);
 	}
 
-	if(darkmist_hw & DISPLAY_SPR)
-	{
+	if (darkmist_hw & DISPLAY_SPR) {
 /*
  *     Sprites
  *
@@ -189,45 +181,40 @@ VIDEO_UPDATE( darkmist)
  * 2 - YYYY YYYY - y coord
  * 3 - XXXX XXXX - x coord
  */
-	int i,fx,fy,tile,palette;
-	for(i=0;i<spriteram_size;i+=32)
-	{
-		fy=spriteram[i+1]&0x40;
-		fx=spriteram[i+1]&0x80;
+		int i, fx, fy, tile, palette;
+		for (i = 0; i < spriteram_size; i += 32) {
+			fy = spriteram[i + 1] & 0x40;
+			fx = spriteram[i + 1] & 0x80;
 
-		tile=spriteram[i+0];
+			tile = spriteram[i + 0];
 
-		if(spriteram[i+1]&0x20)
-		{
-			tile+=spritebank;
-		}
+			if (spriteram[i + 1] & 0x20) {
+				tile += spritebank;
+			}
 
-		palette=((spriteram[i+1])>>1)&0xf;
+			palette = ((spriteram[i + 1]) >> 1) & 0xf;
 
-		if(spriteram[i+1]&0x1)
-			palette=mame_rand()&15;
+			if (spriteram[i + 1] & 0x1)
+				palette = mame_rand() & 15;
 
-		palette+=32;
+			palette += 32;
 
-		drawgfx(
-               bitmap,Machine->gfx[2],
-               tile,
-               palette,
-               fx,fy,
-               spriteram[i+3],spriteram[i+2],
-               &Machine->visible_area,
-               TRANSPARENCY_PEN,0 );
+			drawgfx(
+				bitmap, Machine->gfx[2],
+				tile,
+				palette,
+				fx, fy,
+				spriteram[i + 3], spriteram[i + 2],
+				&Machine->visible_area,
+				TRANSPARENCY_PEN, 0);
 		}
 
 	}
 
-	if(darkmist_hw & DISPLAY_TXT)
-	{
+	if (darkmist_hw & DISPLAY_TXT) {
 		tilemap_mark_all_tiles_dirty(txtilemap);
-		tilemap_draw(bitmap,cliprect,txtilemap, 0,0);
+		tilemap_draw(bitmap, cliprect, txtilemap, 0, 0);
 	}
-
 
 }
-
 

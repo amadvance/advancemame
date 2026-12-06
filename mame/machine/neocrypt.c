@@ -36,7 +36,6 @@
 #include "driver.h"
 #include "neogeo.h"
 
-
 /*
  * NeoGeo 'C' ROM encryption
  *
@@ -92,16 +91,15 @@
  * analyzed, quickly leading to the algorithm.
  */
 
-static const unsigned char *type0_t03;
-static const unsigned char *type0_t12;
-static const unsigned char *type1_t03;
-static const unsigned char *type1_t12;
-static const unsigned char *address_8_15_xor1;
-static const unsigned char *address_8_15_xor2;
-static const unsigned char *address_16_23_xor1;
-static const unsigned char *address_16_23_xor2;
-static const unsigned char *address_0_7_xor;
-
+static const unsigned char* type0_t03;
+static const unsigned char* type0_t12;
+static const unsigned char* type1_t03;
+static const unsigned char* type1_t12;
+static const unsigned char* address_8_15_xor1;
+static const unsigned char* address_8_15_xor2;
+static const unsigned char* address_16_23_xor1;
+static const unsigned char* address_16_23_xor2;
+static const unsigned char* address_0_7_xor;
 
 static const unsigned char kof99_type0_t03[256] =
 {
@@ -182,8 +180,6 @@ static const unsigned char kof99_type1_t12[256] =
 	0xc9, 0xd9, 0xc7, 0xb1, 0xff, 0x99, 0xd4, 0x5d, 0xb5, 0xa1, 0x87, 0x0d, 0x69, 0x92, 0x13, 0x80,
 	0xd2, 0xd3, 0xfd, 0x1d, 0xf5, 0x3b, 0xa5, 0x7f, 0xef, 0x9a, 0xb6, 0x42, 0xfb, 0x3c, 0xf7, 0x41,
 };
-
-
 
 /* underlined values are wrong (not enough evidence, FF fill in kof99 and garou) */
 /* they correspond to tiles 7d000-7efff */
@@ -288,11 +284,6 @@ static const unsigned char kof99_address_0_7_xor[256] =
 	0x48, 0xac, 0x7f, 0x3f, 0x95, 0xdc, 0x98, 0x9b, 0xbe, 0x23, 0x57, 0x3e, 0x5b, 0xd0, 0x3d, 0xa6,
 };
 
-
-
-
-
-
 static const unsigned char kof2000_type0_t03[256] =
 {
 	0x10, 0x61, 0xf1, 0x78, 0x85, 0x52, 0x68, 0xe3, 0x12, 0x0d, 0xfa, 0xf0, 0xc9, 0x36, 0x5e, 0x3d,
@@ -372,8 +363,6 @@ static const unsigned char kof2000_type1_t12[256] =
 	0xf6, 0x90, 0xde, 0xc8, 0x27, 0x45, 0x7c, 0x1c, 0x85, 0x68, 0x33, 0x19, 0x03, 0x75, 0x15, 0x7a,
 	0x1f, 0x49, 0x8f, 0x4c, 0xc1, 0x44, 0x17, 0x12, 0x6f, 0x32, 0xb7, 0x3e, 0x74, 0x1e, 0x21, 0x6a,
 };
-
-
 
 static const unsigned char kof2000_address_8_15_xor1[256] =
 {
@@ -475,31 +464,24 @@ static const unsigned char kof2000_address_0_7_xor[256] =
 	0x32, 0x3e, 0x45, 0xaf, 0x1e, 0x43, 0x44, 0x8c, 0x53, 0x86, 0x6b, 0xee, 0xa8, 0x8a, 0x8f, 0x17,
 };
 
-
-
-
-static void decrypt(unsigned char *r0, unsigned char *r1,
-		    unsigned char c0,  unsigned char c1,
-		    const unsigned char *table0hi,
-		    const unsigned char *table0lo,
-		    const unsigned char *table1,
-		    int base,
-		    int invert)
-
+static void decrypt(unsigned char* r0, unsigned char* r1,
+	unsigned char c0, unsigned char c1,
+	const unsigned char* table0hi,
+	const unsigned char* table0lo,
+	const unsigned char* table1,
+	int base,
+	int invert)
 {
-	unsigned char tmp,xor0,xor1;
+	unsigned char tmp, xor0, xor1;
 
 	tmp = table1[(base & 0xff) ^ address_0_7_xor[(base >> 8) & 0xff]];
 	xor0 = (table0hi[(base >> 8) & 0xff] & 0xfe) | (tmp & 0x01);
 	xor1 = (tmp & 0xfe) | (table0lo[(base >> 8) & 0xff] & 0x01);
 
-	if (invert)
-	{
+	if (invert) {
 		*r0 = c1 ^ xor0;
 		*r1 = c0 ^ xor1;
-	}
-	else
-	{
+	} else {
 		*r0 = c0 ^ xor0;
 		*r1 = c1 ^ xor1;
 	}
@@ -508,8 +490,8 @@ static void decrypt(unsigned char *r0, unsigned char *r1,
 static void neogeo_gfx_decrypt(int extra_xor)
 {
 	int rom_size;
-	UINT8 *buf;
-	UINT8 *rom;
+	UINT8* buf;
+	UINT8* rom;
 	int rpos;
 
 	rom_size = memory_region_length(REGION_GFX3);
@@ -521,15 +503,13 @@ static void neogeo_gfx_decrypt(int extra_xor)
 	rom = memory_region(REGION_GFX3);
 
 	/* Data xor */
-	for (rpos = 0;rpos < rom_size/4;rpos++)
-	{
-		decrypt(buf+4*rpos+0, buf+4*rpos+3, rom[4*rpos+0], rom[4*rpos+3], type0_t03, type0_t12, type1_t03, rpos, (rpos>>8) & 1);
-		decrypt(buf+4*rpos+1, buf+4*rpos+2, rom[4*rpos+1], rom[4*rpos+2], type0_t12, type0_t03, type1_t12, rpos, ((rpos>>16) ^ address_16_23_xor2[(rpos>>8) & 0xff]) & 1);
+	for (rpos = 0; rpos < rom_size / 4; rpos++) {
+		decrypt(buf + 4 * rpos + 0, buf + 4 * rpos + 3, rom[4 * rpos + 0], rom[4 * rpos + 3], type0_t03, type0_t12, type1_t03, rpos, (rpos >> 8) & 1);
+		decrypt(buf + 4 * rpos + 1, buf + 4 * rpos + 2, rom[4 * rpos + 1], rom[4 * rpos + 2], type0_t12, type0_t03, type1_t12, rpos, ((rpos >> 16) ^ address_16_23_xor2[(rpos >> 8) & 0xff]) & 1);
 	}
 
 	/* Address xor */
-	for (rpos = 0;rpos < rom_size/4;rpos++)
-	{
+	for (rpos = 0; rpos < rom_size / 4; rpos++) {
 		int baser;
 
 		baser = rpos;
@@ -542,28 +522,23 @@ static void neogeo_gfx_decrypt(int extra_xor)
 		baser ^= address_16_23_xor2[(baser >> 8) & 0xff] << 16;
 		baser ^= address_0_7_xor[(baser >> 8) & 0xff];
 
-
-		if (rom_size == 0x3000000) /* special handling for preisle2 */
-		{
-			if (rpos < 0x2000000/4)
-				baser &= (0x2000000/4)-1;
+		if (rom_size == 0x3000000) { /* special handling for preisle2 */
+			if (rpos < 0x2000000 / 4)
+				baser &= (0x2000000 / 4) - 1;
 			else
-				baser = 0x2000000/4 + (baser & ((0x1000000/4)-1));
-		}
-		else if (rom_size == 0x6000000)	/* special handling for kf2k3pcb */
-		{
-			if (rpos < 0x4000000/4)
-				baser &= (0x4000000/4)-1;
+				baser = 0x2000000 / 4 + (baser & ((0x1000000 / 4) - 1));
+		} else if (rom_size == 0x6000000) { /* special handling for kf2k3pcb */
+			if (rpos < 0x4000000 / 4)
+				baser &= (0x4000000 / 4) - 1;
 			else
-				baser = 0x4000000/4 + (baser & ((0x1000000/4)-1));
-		}
-		else /* Clamp to the real rom size */
-			baser &= (rom_size/4)-1;
+				baser = 0x4000000 / 4 + (baser & ((0x1000000 / 4) - 1));
+		} else /* Clamp to the real rom size */
+			baser &= (rom_size / 4) - 1;
 
-		rom[4*rpos+0] = buf[4*baser+0];
-		rom[4*rpos+1] = buf[4*baser+1];
-		rom[4*rpos+2] = buf[4*baser+2];
-		rom[4*rpos+3] = buf[4*baser+3];
+		rom[4 * rpos + 0] = buf[4 * baser + 0];
+		rom[4 * rpos + 1] = buf[4 * baser + 1];
+		rom[4 * rpos + 2] = buf[4 * baser + 2];
+		rom[4 * rpos + 3] = buf[4 * baser + 3];
 	}
 
 	free(buf);
@@ -577,91 +552,88 @@ void neogeo_sfix_decrypt(void)
 	int i;
 	int rom_size = memory_region_length(REGION_GFX3);
 	int tx_size = memory_region_length(REGION_GFX1);
-	UINT8 *src = memory_region(REGION_GFX3)+rom_size-tx_size;
-	UINT8 *dst = memory_region(REGION_GFX1);
+	UINT8* src = memory_region(REGION_GFX3) + rom_size - tx_size;
+	UINT8* dst = memory_region(REGION_GFX1);
 
-	for (i = 0;i < tx_size;i++)
+	for (i = 0; i < tx_size; i++)
 		dst[i] = src[(i & ~0x1f) + ((i & 7) << 2) + ((~i & 8) >> 2) + ((i & 0x10) >> 4)];
 }
-
 
 /* CMC50 M1 ROM decryption, by Andreas Naive. */
 
 static const UINT8 m1_address_8_15_xor[256] =
 {
-		0x0a, 0x72, 0xb7, 0xaf, 0x67, 0xde, 0x1d, 0xb1, 0x78, 0xc4, 0x4f, 0xb5, 0x4b, 0x18, 0x76, 0xdd,
-		0x11, 0xe2, 0x36, 0xa1, 0x82, 0x03, 0x98, 0xa0, 0x10, 0x5f, 0x3f, 0xd6, 0x1f, 0x90, 0x6a, 0x0b,
-		0x70, 0xe0, 0x64, 0xcb, 0x9f, 0x38, 0x8b, 0x53, 0x04, 0xca, 0xf8, 0xd0, 0x07, 0x68, 0x56, 0x32,
-		0xae, 0x1c, 0x2e, 0x48, 0x63, 0x92, 0x9a, 0x9c, 0x44, 0x85, 0x41, 0x40, 0x09, 0xc0, 0xc8, 0xbf,
-		0xea, 0xbb, 0xf7, 0x2d, 0x99, 0x21, 0xf6, 0xba, 0x15, 0xce, 0xab, 0xb0, 0x2a, 0x60, 0xbc, 0xf1,
-		0xf0, 0x9e, 0xd5, 0x97, 0xd8, 0x4e, 0x14, 0x9d, 0x42, 0x4d, 0x2c, 0x5c, 0x2b, 0xa6, 0xe1, 0xa7,
-		0xef, 0x25, 0x33, 0x7a, 0xeb, 0xe7, 0x1b, 0x6d, 0x4c, 0x52, 0x26, 0x62, 0xb6, 0x35, 0xbe, 0x80,
-		0x01, 0xbd, 0xfd, 0x37, 0xf9, 0x47, 0x55, 0x71, 0xb4, 0xf2, 0xff, 0x27, 0xfa, 0x23, 0xc9, 0x83,
-		0x17, 0x39, 0x13, 0x0d, 0xc7, 0x86, 0x16, 0xec, 0x49, 0x6f, 0xfe, 0x34, 0x05, 0x8f, 0x00, 0xe6,
-		0xa4, 0xda, 0x7b, 0xc1, 0xf3, 0xf4, 0xd9, 0x75, 0x28, 0x66, 0x87, 0xa8, 0x45, 0x6c, 0x20, 0xe9,
-		0x77, 0x93, 0x7e, 0x3c, 0x1e, 0x74, 0xf5, 0x8c, 0x3e, 0x94, 0xd4, 0xc2, 0x5a, 0x06, 0x0e, 0xe8,
-		0x3d, 0xa9, 0xb2, 0xe3, 0xe4, 0x22, 0xcf, 0x24, 0x8e, 0x6b, 0x8a, 0x8d, 0x84, 0x4a, 0xd2, 0x91,
-		0x88, 0x79, 0x57, 0xa5, 0x0f, 0xcd, 0xb9, 0xac, 0x3b, 0xaa, 0xb3, 0xd1, 0xee, 0x31, 0x81, 0x7c,
-		0xd7, 0x89, 0xd3, 0x96, 0x43, 0xc5, 0xc6, 0xc3, 0x69, 0x7f, 0x46, 0xdf, 0x30, 0x5b, 0x6e, 0xe5,
-		0x08, 0x95, 0x9b, 0xfb, 0xb8, 0x58, 0x0c, 0x61, 0x50, 0x5d, 0x3a, 0xa2, 0x29, 0x12, 0xfc, 0x51,
-		0x7d, 0x1a, 0x02, 0x65, 0x54, 0x5e, 0x19, 0xcc, 0xdc, 0xdb, 0x73, 0xed, 0xad, 0x59, 0x2f, 0xa3,
+	0x0a, 0x72, 0xb7, 0xaf, 0x67, 0xde, 0x1d, 0xb1, 0x78, 0xc4, 0x4f, 0xb5, 0x4b, 0x18, 0x76, 0xdd,
+	0x11, 0xe2, 0x36, 0xa1, 0x82, 0x03, 0x98, 0xa0, 0x10, 0x5f, 0x3f, 0xd6, 0x1f, 0x90, 0x6a, 0x0b,
+	0x70, 0xe0, 0x64, 0xcb, 0x9f, 0x38, 0x8b, 0x53, 0x04, 0xca, 0xf8, 0xd0, 0x07, 0x68, 0x56, 0x32,
+	0xae, 0x1c, 0x2e, 0x48, 0x63, 0x92, 0x9a, 0x9c, 0x44, 0x85, 0x41, 0x40, 0x09, 0xc0, 0xc8, 0xbf,
+	0xea, 0xbb, 0xf7, 0x2d, 0x99, 0x21, 0xf6, 0xba, 0x15, 0xce, 0xab, 0xb0, 0x2a, 0x60, 0xbc, 0xf1,
+	0xf0, 0x9e, 0xd5, 0x97, 0xd8, 0x4e, 0x14, 0x9d, 0x42, 0x4d, 0x2c, 0x5c, 0x2b, 0xa6, 0xe1, 0xa7,
+	0xef, 0x25, 0x33, 0x7a, 0xeb, 0xe7, 0x1b, 0x6d, 0x4c, 0x52, 0x26, 0x62, 0xb6, 0x35, 0xbe, 0x80,
+	0x01, 0xbd, 0xfd, 0x37, 0xf9, 0x47, 0x55, 0x71, 0xb4, 0xf2, 0xff, 0x27, 0xfa, 0x23, 0xc9, 0x83,
+	0x17, 0x39, 0x13, 0x0d, 0xc7, 0x86, 0x16, 0xec, 0x49, 0x6f, 0xfe, 0x34, 0x05, 0x8f, 0x00, 0xe6,
+	0xa4, 0xda, 0x7b, 0xc1, 0xf3, 0xf4, 0xd9, 0x75, 0x28, 0x66, 0x87, 0xa8, 0x45, 0x6c, 0x20, 0xe9,
+	0x77, 0x93, 0x7e, 0x3c, 0x1e, 0x74, 0xf5, 0x8c, 0x3e, 0x94, 0xd4, 0xc2, 0x5a, 0x06, 0x0e, 0xe8,
+	0x3d, 0xa9, 0xb2, 0xe3, 0xe4, 0x22, 0xcf, 0x24, 0x8e, 0x6b, 0x8a, 0x8d, 0x84, 0x4a, 0xd2, 0x91,
+	0x88, 0x79, 0x57, 0xa5, 0x0f, 0xcd, 0xb9, 0xac, 0x3b, 0xaa, 0xb3, 0xd1, 0xee, 0x31, 0x81, 0x7c,
+	0xd7, 0x89, 0xd3, 0x96, 0x43, 0xc5, 0xc6, 0xc3, 0x69, 0x7f, 0x46, 0xdf, 0x30, 0x5b, 0x6e, 0xe5,
+	0x08, 0x95, 0x9b, 0xfb, 0xb8, 0x58, 0x0c, 0x61, 0x50, 0x5d, 0x3a, 0xa2, 0x29, 0x12, 0xfc, 0x51,
+	0x7d, 0x1a, 0x02, 0x65, 0x54, 0x5e, 0x19, 0xcc, 0xdc, 0xdb, 0x73, 0xed, 0xad, 0x59, 0x2f, 0xa3,
 };
 
 static const UINT8 m1_address_0_7_xor[256] =
 {
-		0xf4, 0xbc, 0x02, 0xf7, 0x2c, 0x3d, 0xe8, 0xd9, 0x50, 0x62, 0xec, 0xbd, 0x53, 0x73, 0x79, 0x61,
-		0x00, 0x34, 0xcf, 0xa2, 0x63, 0x28, 0x90, 0xaf, 0x44, 0x3b, 0xc5, 0x8d, 0x3a, 0x46, 0x07, 0x70,
-		0x66, 0xbe, 0xd8, 0x8b, 0xe9, 0xa0, 0x4b, 0x98, 0xdc, 0xdf, 0xe2, 0x16, 0x74, 0xf1, 0x37, 0xf5,
-		0xb7, 0x21, 0x81, 0x01, 0x1c, 0x1b, 0x94, 0x36, 0x09, 0xa1, 0x4a, 0x91, 0x30, 0x92, 0x9b, 0x9a,
-		0x29, 0xb1, 0x38, 0x4d, 0x55, 0xf2, 0x56, 0x18, 0x24, 0x47, 0x9d, 0x3f, 0x80, 0x1f, 0x22, 0xa4,
-		0x11, 0x54, 0x84, 0x0d, 0x25, 0x48, 0xee, 0xc6, 0x59, 0x15, 0x03, 0x7a, 0xfd, 0x6c, 0xc3, 0x33,
-		0x5b, 0xc4, 0x7b, 0x5a, 0x05, 0x7f, 0xa6, 0x40, 0xa9, 0x5d, 0x41, 0x8a, 0x96, 0x52, 0xd3, 0xf0,
-		0xab, 0x72, 0x10, 0x88, 0x6f, 0x95, 0x7c, 0xa8, 0xcd, 0x9c, 0x5f, 0x32, 0xae, 0x85, 0x39, 0xac,
-		0xe5, 0xd7, 0xfb, 0xd4, 0x08, 0x23, 0x19, 0x65, 0x6b, 0xa7, 0x93, 0xbb, 0x2b, 0xbf, 0xb8, 0x35,
-		0xd0, 0x06, 0x26, 0x68, 0x3e, 0xdd, 0xb9, 0x69, 0x2a, 0xb2, 0xde, 0x87, 0x45, 0x58, 0xff, 0x3c,
-		0x9e, 0x7d, 0xda, 0xed, 0x49, 0x8c, 0x14, 0x8e, 0x75, 0x2f, 0xe0, 0x6e, 0x78, 0x6d, 0x20, 0xd2,
-		0xfa, 0x2d, 0x51, 0xcc, 0xc7, 0xe7, 0x1d, 0x27, 0x97, 0xfc, 0x31, 0xdb, 0xf8, 0x42, 0xe3, 0x99,
-		0x5e, 0x83, 0x0e, 0xb4, 0x2e, 0xf6, 0xc0, 0x0c, 0x4c, 0x57, 0xb6, 0x64, 0x0a, 0x17, 0xa3, 0xc1,
-		0x77, 0x12, 0xfe, 0xe6, 0x8f, 0x13, 0x71, 0xe4, 0xf9, 0xad, 0x9f, 0xce, 0xd5, 0x89, 0x7e, 0x0f,
-		0xc2, 0x86, 0xf3, 0x67, 0xba, 0x60, 0x43, 0xc9, 0x04, 0xb3, 0xb0, 0x1e, 0xb5, 0xc8, 0xeb, 0xa5,
-		0x76, 0xea, 0x5c, 0x82, 0x1a, 0x4f, 0xaa, 0xca, 0xe1, 0x0b, 0x4e, 0xcb, 0x6a, 0xef, 0xd1, 0xd6,
+	0xf4, 0xbc, 0x02, 0xf7, 0x2c, 0x3d, 0xe8, 0xd9, 0x50, 0x62, 0xec, 0xbd, 0x53, 0x73, 0x79, 0x61,
+	0x00, 0x34, 0xcf, 0xa2, 0x63, 0x28, 0x90, 0xaf, 0x44, 0x3b, 0xc5, 0x8d, 0x3a, 0x46, 0x07, 0x70,
+	0x66, 0xbe, 0xd8, 0x8b, 0xe9, 0xa0, 0x4b, 0x98, 0xdc, 0xdf, 0xe2, 0x16, 0x74, 0xf1, 0x37, 0xf5,
+	0xb7, 0x21, 0x81, 0x01, 0x1c, 0x1b, 0x94, 0x36, 0x09, 0xa1, 0x4a, 0x91, 0x30, 0x92, 0x9b, 0x9a,
+	0x29, 0xb1, 0x38, 0x4d, 0x55, 0xf2, 0x56, 0x18, 0x24, 0x47, 0x9d, 0x3f, 0x80, 0x1f, 0x22, 0xa4,
+	0x11, 0x54, 0x84, 0x0d, 0x25, 0x48, 0xee, 0xc6, 0x59, 0x15, 0x03, 0x7a, 0xfd, 0x6c, 0xc3, 0x33,
+	0x5b, 0xc4, 0x7b, 0x5a, 0x05, 0x7f, 0xa6, 0x40, 0xa9, 0x5d, 0x41, 0x8a, 0x96, 0x52, 0xd3, 0xf0,
+	0xab, 0x72, 0x10, 0x88, 0x6f, 0x95, 0x7c, 0xa8, 0xcd, 0x9c, 0x5f, 0x32, 0xae, 0x85, 0x39, 0xac,
+	0xe5, 0xd7, 0xfb, 0xd4, 0x08, 0x23, 0x19, 0x65, 0x6b, 0xa7, 0x93, 0xbb, 0x2b, 0xbf, 0xb8, 0x35,
+	0xd0, 0x06, 0x26, 0x68, 0x3e, 0xdd, 0xb9, 0x69, 0x2a, 0xb2, 0xde, 0x87, 0x45, 0x58, 0xff, 0x3c,
+	0x9e, 0x7d, 0xda, 0xed, 0x49, 0x8c, 0x14, 0x8e, 0x75, 0x2f, 0xe0, 0x6e, 0x78, 0x6d, 0x20, 0xd2,
+	0xfa, 0x2d, 0x51, 0xcc, 0xc7, 0xe7, 0x1d, 0x27, 0x97, 0xfc, 0x31, 0xdb, 0xf8, 0x42, 0xe3, 0x99,
+	0x5e, 0x83, 0x0e, 0xb4, 0x2e, 0xf6, 0xc0, 0x0c, 0x4c, 0x57, 0xb6, 0x64, 0x0a, 0x17, 0xa3, 0xc1,
+	0x77, 0x12, 0xfe, 0xe6, 0x8f, 0x13, 0x71, 0xe4, 0xf9, 0xad, 0x9f, 0xce, 0xd5, 0x89, 0x7e, 0x0f,
+	0xc2, 0x86, 0xf3, 0x67, 0xba, 0x60, 0x43, 0xc9, 0x04, 0xb3, 0xb0, 0x1e, 0xb5, 0xc8, 0xeb, 0xa5,
+	0x76, 0xea, 0x5c, 0x82, 0x1a, 0x4f, 0xaa, 0xca, 0xe1, 0x0b, 0x4e, 0xcb, 0x6a, 0xef, 0xd1, 0xd6,
 };
-
 
 static int m1_address_scramble(int address, UINT16 key)
 {
 	static const int p1[8][16] = {
-		{15,14,10,7,1,2,3,8,0,12,11,13,6,9,5,4},
-		{7,1,8,11,15,9,2,3,5,13,4,14,10,0,6,12},
-		{8,6,14,3,10,7,15,1,4,0,2,5,13,11,12,9},
-		{2,8,15,9,3,4,11,7,13,6,0,10,1,12,14,5},
-		{1,13,6,15,14,3,8,10,9,4,7,12,5,2,0,11},
-		{11,15,3,4,7,0,9,2,6,14,12,1,8,5,10,13},
-		{10,5,13,8,6,15,1,14,11,9,3,0,12,7,4,2},
-		{9,3,7,0,2,12,4,11,14,10,5,8,15,13,1,6},
+		{ 15, 14, 10, 7, 1, 2, 3, 8, 0, 12, 11, 13, 6, 9, 5, 4 },
+		{ 7, 1, 8, 11, 15, 9, 2, 3, 5, 13, 4, 14, 10, 0, 6, 12 },
+		{ 8, 6, 14, 3, 10, 7, 15, 1, 4, 0, 2, 5, 13, 11, 12, 9 },
+		{ 2, 8, 15, 9, 3, 4, 11, 7, 13, 6, 0, 10, 1, 12, 14, 5 },
+		{ 1, 13, 6, 15, 14, 3, 8, 10, 9, 4, 7, 12, 5, 2, 0, 11 },
+		{ 11, 15, 3, 4, 7, 0, 9, 2, 6, 14, 12, 1, 8, 5, 10, 13 },
+		{ 10, 5, 13, 8, 6, 15, 1, 14, 11, 9, 3, 0, 12, 7, 4, 2 },
+		{ 9, 3, 7, 0, 2, 12, 4, 11, 14, 10, 5, 8, 15, 13, 1, 6 },
 	};
 
 	int block = (address >> 16) & 7;
 	int aux = address & 0xffff;
 
-	aux ^= BITSWAP16(key,12,0,2,4,8,15,7,13,10,1,3,6,11,9,14,5);
+	aux ^= BITSWAP16(key, 12, 0, 2, 4, 8, 15, 7, 13, 10, 1, 3, 6, 11, 9, 14, 5);
 	aux = BITSWAP16(aux,
-		p1[block][15], p1[block][14], p1[block][13], p1[block][12],
-		p1[block][11], p1[block][10], p1[block][9], p1[block][8],
-		p1[block][7], p1[block][6], p1[block][5], p1[block][4],
-		p1[block][3], p1[block][2], p1[block][1], p1[block][0]);
+			p1[block][15], p1[block][14], p1[block][13], p1[block][12],
+			p1[block][11], p1[block][10], p1[block][9], p1[block][8],
+			p1[block][7], p1[block][6], p1[block][5], p1[block][4],
+			p1[block][3], p1[block][2], p1[block][1], p1[block][0]);
 	aux ^= m1_address_0_7_xor[(aux >> 8) & 0xff];
 	aux ^= m1_address_8_15_xor[aux & 0xff] << 8;
-	aux = BITSWAP16(aux, 7,15,14,6,5,13,12,4,11,3,10,2,9,1,8,0);
+	aux = BITSWAP16(aux, 7, 15, 14, 6, 5, 13, 12, 4, 11, 3, 10, 2, 9, 1, 8, 0);
 
 	return (block << 16) | aux;
 }
 
-
 void cmc50_neogeo_m1_decrypt(void)
 {
-	const UINT8 *rom = memory_region(REGION_USER5);
-	UINT8 *audio = memory_region(REGION_CPU2);
+	const UINT8* rom = memory_region(REGION_USER5);
+	UINT8* audio = memory_region(REGION_CPU2);
 	UINT16 key = 0;
 	int i;
 
@@ -675,21 +647,20 @@ void cmc50_neogeo_m1_decrypt(void)
 	memcpy(audio, audio + 0x10000, 0x10000);
 }
 
-
 /**
  * CMC42 protection chip
  */
 void kof99_neogeo_gfx_decrypt(int extra_xor)
 {
-	type0_t03 =          kof99_type0_t03;
-	type0_t12 =          kof99_type0_t12;
-	type1_t03 =          kof99_type1_t03;
-	type1_t12 =          kof99_type1_t12;
-	address_8_15_xor1 =  kof99_address_8_15_xor1;
-	address_8_15_xor2 =  kof99_address_8_15_xor2;
+	type0_t03 = kof99_type0_t03;
+	type0_t12 = kof99_type0_t12;
+	type1_t03 = kof99_type1_t03;
+	type1_t12 = kof99_type1_t12;
+	address_8_15_xor1 = kof99_address_8_15_xor1;
+	address_8_15_xor2 = kof99_address_8_15_xor2;
 	address_16_23_xor1 = kof99_address_16_23_xor1;
 	address_16_23_xor2 = kof99_address_16_23_xor2;
-	address_0_7_xor =    kof99_address_0_7_xor;
+	address_0_7_xor = kof99_address_0_7_xor;
 	neogeo_gfx_decrypt(extra_xor);
 	neogeo_sfix_decrypt();
 }
@@ -699,15 +670,15 @@ void kof99_neogeo_gfx_decrypt(int extra_xor)
  */
 void kof2000_neogeo_gfx_decrypt(int extra_xor)
 {
-	type0_t03 =          kof2000_type0_t03;
-	type0_t12 =          kof2000_type0_t12;
-	type1_t03 =          kof2000_type1_t03;
-	type1_t12 =          kof2000_type1_t12;
-	address_8_15_xor1 =  kof2000_address_8_15_xor1;
-	address_8_15_xor2 =  kof2000_address_8_15_xor2;
+	type0_t03 = kof2000_type0_t03;
+	type0_t12 = kof2000_type0_t12;
+	type1_t03 = kof2000_type1_t03;
+	type1_t12 = kof2000_type1_t12;
+	address_8_15_xor1 = kof2000_address_8_15_xor1;
+	address_8_15_xor2 = kof2000_address_8_15_xor2;
 	address_16_23_xor1 = kof2000_address_16_23_xor1;
 	address_16_23_xor2 = kof2000_address_16_23_xor2;
-	address_0_7_xor =    kof2000_address_0_7_xor;
+	address_0_7_xor = kof2000_address_0_7_xor;
 	neogeo_gfx_decrypt(extra_xor);
 	neogeo_sfix_decrypt();
 }
@@ -717,15 +688,15 @@ void kof2000_neogeo_gfx_decrypt(int extra_xor)
  */
 void cmc42_neogeo_gfx_decrypt(int extra_xor)
 {
-	type0_t03 =          kof99_type0_t03;
-	type0_t12 =          kof99_type0_t12;
-	type1_t03 =          kof99_type1_t03;
-	type1_t12 =          kof99_type1_t12;
-	address_8_15_xor1 =  kof99_address_8_15_xor1;
-	address_8_15_xor2 =  kof99_address_8_15_xor2;
+	type0_t03 = kof99_type0_t03;
+	type0_t12 = kof99_type0_t12;
+	type1_t03 = kof99_type1_t03;
+	type1_t12 = kof99_type1_t12;
+	address_8_15_xor1 = kof99_address_8_15_xor1;
+	address_8_15_xor2 = kof99_address_8_15_xor2;
 	address_16_23_xor1 = kof99_address_16_23_xor1;
 	address_16_23_xor2 = kof99_address_16_23_xor2;
-	address_0_7_xor =    kof99_address_0_7_xor;
+	address_0_7_xor = kof99_address_0_7_xor;
 	neogeo_gfx_decrypt(extra_xor);
 }
 
@@ -734,15 +705,15 @@ void cmc42_neogeo_gfx_decrypt(int extra_xor)
  */
 void cmc50_neogeo_gfx_decrypt(int extra_xor)
 {
-	type0_t03 =          kof2000_type0_t03;
-	type0_t12 =          kof2000_type0_t12;
-	type1_t03 =          kof2000_type1_t03;
-	type1_t12 =          kof2000_type1_t12;
-	address_8_15_xor1 =  kof2000_address_8_15_xor1;
-	address_8_15_xor2 =  kof2000_address_8_15_xor2;
+	type0_t03 = kof2000_type0_t03;
+	type0_t12 = kof2000_type0_t12;
+	type1_t03 = kof2000_type1_t03;
+	type1_t12 = kof2000_type1_t12;
+	address_8_15_xor1 = kof2000_address_8_15_xor1;
+	address_8_15_xor2 = kof2000_address_8_15_xor2;
 	address_16_23_xor1 = kof2000_address_16_23_xor1;
 	address_16_23_xor2 = kof2000_address_16_23_xor2;
-	address_0_7_xor =    kof2000_address_0_7_xor;
+	address_0_7_xor = kof2000_address_0_7_xor;
 	neogeo_gfx_decrypt(extra_xor);
 
 }
@@ -750,127 +721,111 @@ void cmc50_neogeo_gfx_decrypt(int extra_xor)
 /**
  * Svcchaos has an additional scramble on top of the standard CMC scrambling
  */
-void svcpcb_gfx_decrypt( void )
+void svcpcb_gfx_decrypt(void)
 {
 	static const unsigned char xor[ 4 ] = { 0x34, 0x21, 0xc4, 0xe9 };
 	int i;
 	int ofst;
-	int rom_size = memory_region_length( REGION_GFX3 );
-	UINT8 *rom = memory_region( REGION_GFX3 );
-	UINT8 *buf = malloc( rom_size );
+	int rom_size = memory_region_length(REGION_GFX3);
+	UINT8* rom = memory_region(REGION_GFX3);
+	UINT8* buf = malloc(rom_size);
 
-	for( i = 0; i < rom_size; i++ )
-	{
+	for ( i = 0; i < rom_size; i++ ) {
 		rom[ i ] ^= xor[ (i % 4) ];
 	}
-	for( i = 0; i < rom_size; i += 4 )
-	{
-		UINT32 *rom32 = (UINT32*)&rom[ i ];
-		*rom32 = BITSWAP32( *rom32, 0x09, 0x0d, 0x13, 0x00, 0x17, 0x0f, 0x03, 0x05, 0x04, 0x0c, 0x11, 0x1e, 0x12, 0x15, 0x0b, 0x06, 0x1b, 0x0a, 0x1a, 0x1c, 0x14, 0x02, 0x0e, 0x1d, 0x18, 0x08, 0x01, 0x10, 0x19, 0x1f, 0x07, 0x16 );
+	for ( i = 0; i < rom_size; i += 4 ) {
+		UINT32* rom32 = (UINT32*)&rom[ i ];
+		*rom32 = BITSWAP32( *rom32, 0x09, 0x0d, 0x13, 0x00, 0x17, 0x0f, 0x03, 0x05, 0x04, 0x0c, 0x11, 0x1e, 0x12, 0x15, 0x0b, 0x06, 0x1b, 0x0a, 0x1a, 0x1c, 0x14, 0x02, 0x0e, 0x1d, 0x18, 0x08, 0x01, 0x10, 0x19, 0x1f, 0x07, 0x16);
 	}
-	memcpy( buf, rom, rom_size );
-	for( i = 0; i < rom_size / 4; i++ )
-	{
-		ofst =  BITSWAP24( (i & 0x1fffff), 0x17, 0x16, 0x15, 0x04, 0x0b, 0x0e, 0x08, 0x0c, 0x10, 0x00, 0x0a, 0x13, 0x03, 0x06, 0x02, 0x07, 0x0d, 0x01, 0x11, 0x09, 0x14, 0x0f, 0x12, 0x05 );
+	memcpy(buf, rom, rom_size);
+	for ( i = 0; i < rom_size / 4; i++ ) {
+		ofst = BITSWAP24((i & 0x1fffff), 0x17, 0x16, 0x15, 0x04, 0x0b, 0x0e, 0x08, 0x0c, 0x10, 0x00, 0x0a, 0x13, 0x03, 0x06, 0x02, 0x07, 0x0d, 0x01, 0x11, 0x09, 0x14, 0x0f, 0x12, 0x05);
 		ofst ^= 0x0c8923;
 		ofst += (i & 0xffe00000);
-		memcpy( &rom[ i * 4 ], &buf[ ofst * 4 ], 0x04 );
+		memcpy(&rom[ i * 4 ], &buf[ ofst * 4 ], 0x04);
 	}
-	free( buf );
+	free(buf);
 }
 
 /**
  * And a further swap on the s1 data
  */
-void svcpcb_s1data_decrypt( void )
+void svcpcb_s1data_decrypt(void)
 {
 	int i;
-	UINT8 *s1 = memory_region( REGION_GFX1 );
-	size_t s1_size = memory_region_length( REGION_GFX1 );
+	UINT8* s1 = memory_region(REGION_GFX1);
+	size_t s1_size = memory_region_length(REGION_GFX1);
 
-	for( i = 0; i < s1_size; i++ ) /* Decrypt S */
-	{
-		s1[ i ] = BITSWAP8( s1[ i ] ^ 0xd2, 4, 0, 7, 2, 5, 1, 6, 3 );
+	for ( i = 0; i < s1_size; i++ ) { /* Decrypt S */
+		s1[ i ] = BITSWAP8(s1[ i ] ^ 0xd2, 4, 0, 7, 2, 5, 1, 6, 3);
 	}
 }
 
 /**
  * Razoola & Halrin
  */
-void kf2k3pcb_gfx_decrypt( void )
+void kf2k3pcb_gfx_decrypt(void)
 {
 	static const unsigned char xor[ 4 ] = { 0x34, 0x21, 0xc4, 0xe9 };
 	int i;
 	int ofst;
-	int rom_size = memory_region_length( REGION_GFX3 );
-	UINT8 *rom = memory_region( REGION_GFX3 );
-	UINT8 *buf = malloc( rom_size );
+	int rom_size = memory_region_length(REGION_GFX3);
+	UINT8* rom = memory_region(REGION_GFX3);
+	UINT8* buf = malloc(rom_size);
 
-	for ( i = 0; i < rom_size; i++ )
-	{
+	for ( i = 0; i < rom_size; i++ ) {
 		rom[ i ] ^= xor[ (i % 4) ];
 	}
-	for ( i = 0; i < rom_size; i+=4 )
-	{
-		UINT32 *rom32 = (UINT32*)&rom[ i ];
-		*rom32 = BITSWAP32( *rom32, 0x09, 0x0d, 0x13, 0x00, 0x17, 0x0f, 0x03, 0x05, 0x04, 0x0c, 0x11, 0x1e, 0x12, 0x15, 0x0b, 0x06, 0x1b, 0x0a, 0x1a, 0x1c, 0x14, 0x02, 0x0e, 0x1d, 0x18, 0x08, 0x01, 0x10, 0x19, 0x1f, 0x07, 0x16 );
+	for ( i = 0; i < rom_size; i += 4 ) {
+		UINT32* rom32 = (UINT32*)&rom[ i ];
+		*rom32 = BITSWAP32( *rom32, 0x09, 0x0d, 0x13, 0x00, 0x17, 0x0f, 0x03, 0x05, 0x04, 0x0c, 0x11, 0x1e, 0x12, 0x15, 0x0b, 0x06, 0x1b, 0x0a, 0x1a, 0x1c, 0x14, 0x02, 0x0e, 0x1d, 0x18, 0x08, 0x01, 0x10, 0x19, 0x1f, 0x07, 0x16);
 	}
-	memcpy( buf, rom, rom_size );
-	for ( i = 0; i < rom_size; i+=4 )
-	{
-		ofst = BITSWAP24( (i & 0x7fffff), 0x17, 0x15, 0x0a, 0x14, 0x13, 0x16, 0x12, 0x11, 0x10, 0x0f, 0x0e, 0x0d, 0x0c, 0x0b, 0x09, 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01, 0x00 );
+	memcpy(buf, rom, rom_size);
+	for ( i = 0; i < rom_size; i += 4 ) {
+		ofst = BITSWAP24((i & 0x7fffff), 0x17, 0x15, 0x0a, 0x14, 0x13, 0x16, 0x12, 0x11, 0x10, 0x0f, 0x0e, 0x0d, 0x0c, 0x0b, 0x09, 0x08, 0x07, 0x06, 0x05, 0x04, 0x03, 0x02, 0x01, 0x00);
 		ofst ^= 0x000000;
 		ofst += (i & 0xff800000);;
-		memcpy( &rom[ ofst ], &buf[ i ], 0x04 );
+		memcpy(&rom[ ofst ], &buf[ i ], 0x04);
 	}
-	free( buf );
+	free(buf);
 }
-
 
 /**
  * Kof98 uses an early encryption, quite different from the others
  */
 void kof98_decrypt_68k(void)
 {
-	UINT8 *src = memory_region(REGION_CPU1);
-	UINT8 *dst = malloc(0x200000);
+	UINT8* src = memory_region(REGION_CPU1);
+	UINT8* dst = malloc(0x200000);
 	int i, j, k;
-	static const unsigned int sec[]={0x000000,0x100000,0x000004,0x100004,0x10000a,0x00000a,0x10000e,0x00000e};
-	static const unsigned int pos[]={0x000,0x004,0x00a,0x00e};
+	static const unsigned int sec[] = { 0x000000, 0x100000, 0x000004, 0x100004, 0x10000a, 0x00000a, 0x10000e, 0x00000e };
+	static const unsigned int pos[] = { 0x000, 0x004, 0x00a, 0x00e };
 
-	memcpy( dst, src, 0x200000);
-	for( i=0x800; i<0x100000; i+=0x200 )
-	{
-		for( j=0; j<0x100; j+=0x10 )
-		{
-			for( k=0; k<16; k+=2)
-			{
-				memcpy( &src[i+j+k],       &dst[ i+j+sec[k/2]+0x100 ], 2 );
-				memcpy( &src[i+j+k+0x100], &dst[ i+j+sec[k/2] ],       2 );
+	memcpy(dst, src, 0x200000);
+	for ( i = 0x800; i < 0x100000; i += 0x200 ) {
+		for ( j = 0; j < 0x100; j += 0x10 ) {
+			for ( k = 0; k < 16; k += 2) {
+				memcpy(&src[i + j + k], &dst[ i + j + sec[k / 2] + 0x100 ], 2);
+				memcpy(&src[i + j + k + 0x100], &dst[ i + j + sec[k / 2] ], 2);
 			}
-			if( i >= 0x080000 && i < 0x0c0000)
-			{
-				for( k=0; k<4; k++ )
-				{
-					memcpy( &src[i+j+pos[k]],       &dst[i+j+pos[k]],       2 );
-					memcpy( &src[i+j+pos[k]+0x100], &dst[i+j+pos[k]+0x100], 2 );
+			if (i >= 0x080000 && i < 0x0c0000) {
+				for ( k = 0; k < 4; k++ ) {
+					memcpy(&src[i + j + pos[k]], &dst[i + j + pos[k]], 2);
+					memcpy(&src[i + j + pos[k] + 0x100], &dst[i + j + pos[k] + 0x100], 2);
 				}
-			}
-			else if( i >= 0x0c0000 )
-			{
-				for( k=0; k<4; k++ )
-				{
-					memcpy( &src[i+j+pos[k]],       &dst[i+j+pos[k]+0x100], 2 );
-					memcpy( &src[i+j+pos[k]+0x100], &dst[i+j+pos[k]],       2 );
+			} else if (i >= 0x0c0000) {
+				for ( k = 0; k < 4; k++ ) {
+					memcpy(&src[i + j + pos[k]], &dst[i + j + pos[k] + 0x100], 2);
+					memcpy(&src[i + j + pos[k] + 0x100], &dst[i + j + pos[k]], 2);
 				}
 			}
 		}
-		memcpy( &src[i+0x000000], &dst[i+0x000000], 2 );
-		memcpy( &src[i+0x000002], &dst[i+0x100000], 2 );
-		memcpy( &src[i+0x000100], &dst[i+0x000100], 2 );
-		memcpy( &src[i+0x000102], &dst[i+0x100100], 2 );
+		memcpy(&src[i + 0x000000], &dst[i + 0x000000], 2);
+		memcpy(&src[i + 0x000002], &dst[i + 0x100000], 2);
+		memcpy(&src[i + 0x000100], &dst[i + 0x000100], 2);
+		memcpy(&src[i + 0x000102], &dst[i + 0x100100], 2);
 	}
-	memmove( &src[0x100000], &src[0x200000], 0x400000 );
+	memmove(&src[0x100000], &src[0x200000], 0x400000);
 
 	free(dst);
 }
@@ -880,163 +835,143 @@ void kof98_decrypt_68k(void)
  */
 void kof99_decrypt_68k(void)
 {
-	UINT16 *rom;
-	int i,j;
+	UINT16* rom;
+	int i, j;
 
-	rom = (UINT16 *)(memory_region(REGION_CPU1) + 0x100000);
+	rom = (UINT16*)(memory_region(REGION_CPU1) + 0x100000);
 	/* swap data lines on the whole ROMs */
-	for (i = 0;i < 0x800000/2;i++)
-	{
-		rom[i] = BITSWAP16(rom[i],13,7,3,0,9,4,5,6,1,12,8,14,10,11,2,15);
+	for (i = 0; i < 0x800000 / 2; i++) {
+		rom[i] = BITSWAP16(rom[i], 13, 7, 3, 0, 9, 4, 5, 6, 1, 12, 8, 14, 10, 11, 2, 15);
 	}
 
 	/* swap address lines for the banked part */
-	for (i = 0;i < 0x600000/2;i+=0x800/2)
-	{
-		UINT16 buffer[0x800/2];
-		memcpy(buffer,&rom[i],0x800);
-		for (j = 0;j < 0x800/2;j++)
-		{
-			rom[i+j] = buffer[BITSWAP24(j,23,22,21,20,19,18,17,16,15,14,13,12,11,10,6,2,4,9,8,3,1,7,0,5)];
+	for (i = 0; i < 0x600000 / 2; i += 0x800 / 2) {
+		UINT16 buffer[0x800 / 2];
+		memcpy(buffer, &rom[i], 0x800);
+		for (j = 0; j < 0x800 / 2; j++) {
+			rom[i + j] = buffer[BITSWAP24(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 6, 2, 4, 9, 8, 3, 1, 7, 0, 5)];
 		}
 	}
 
 	/* swap address lines & relocate fixed part */
-	rom = (UINT16 *)memory_region(REGION_CPU1);
-	for (i = 0;i < 0x0c0000/2;i++)
-	{
-		rom[i] = rom[0x700000/2 + BITSWAP24(i,23,22,21,20,19,18,11,6,14,17,16,5,8,10,12,0,4,3,2,7,9,15,13,1)];
+	rom = (UINT16*)memory_region(REGION_CPU1);
+	for (i = 0; i < 0x0c0000 / 2; i++) {
+		rom[i] = rom[0x700000 / 2 + BITSWAP24(i, 23, 22, 21, 20, 19, 18, 11, 6, 14, 17, 16, 5, 8, 10, 12, 0, 4, 3, 2, 7, 9, 15, 13, 1)];
 	}
 }
 
 void garou_decrypt_68k(void)
 {
-	UINT16 *rom;
-	int i,j;
+	UINT16* rom;
+	int i, j;
 
 	/* thanks to Razoola and Mr K for the info */
-	rom = (UINT16 *)(memory_region(REGION_CPU1) + 0x100000);
+	rom = (UINT16*)(memory_region(REGION_CPU1) + 0x100000);
 	/* swap data lines on the whole ROMs */
-	for (i = 0;i < 0x800000/2;i++)
-	{
-		rom[i] = BITSWAP16(rom[i],13,12,14,10,8,2,3,1,5,9,11,4,15,0,6,7);
+	for (i = 0; i < 0x800000 / 2; i++) {
+		rom[i] = BITSWAP16(rom[i], 13, 12, 14, 10, 8, 2, 3, 1, 5, 9, 11, 4, 15, 0, 6, 7);
 	}
 
 	/* swap address lines & relocate fixed part */
-	rom = (UINT16 *)memory_region(REGION_CPU1);
-	for (i = 0;i < 0x0c0000/2;i++)
-	{
-		rom[i] = rom[0x710000/2 + BITSWAP24(i,23,22,21,20,19,18,4,5,16,14,7,9,6,13,17,15,3,1,2,12,11,8,10,0)];
+	rom = (UINT16*)memory_region(REGION_CPU1);
+	for (i = 0; i < 0x0c0000 / 2; i++) {
+		rom[i] = rom[0x710000 / 2 + BITSWAP24(i, 23, 22, 21, 20, 19, 18, 4, 5, 16, 14, 7, 9, 6, 13, 17, 15, 3, 1, 2, 12, 11, 8, 10, 0)];
 	}
 
 	/* swap address lines for the banked part */
-	rom = (UINT16 *)(memory_region(REGION_CPU1) + 0x100000);
-	for (i = 0;i < 0x800000/2;i+=0x8000/2)
-	{
-		UINT16 buffer[0x8000/2];
-		memcpy(buffer,&rom[i],0x8000);
-		for (j = 0;j < 0x8000/2;j++)
-		{
-			rom[i+j] = buffer[BITSWAP24(j,23,22,21,20,19,18,17,16,15,14,9,4,8,3,13,6,2,7,0,12,1,11,10,5)];
+	rom = (UINT16*)(memory_region(REGION_CPU1) + 0x100000);
+	for (i = 0; i < 0x800000 / 2; i += 0x8000 / 2) {
+		UINT16 buffer[0x8000 / 2];
+		memcpy(buffer, &rom[i], 0x8000);
+		for (j = 0; j < 0x8000 / 2; j++) {
+			rom[i + j] = buffer[BITSWAP24(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 9, 4, 8, 3, 13, 6, 2, 7, 0, 12, 1, 11, 10, 5)];
 		}
 	}
 }
 
 void garouo_decrypt_68k(void)
 {
-	UINT16 *rom;
-	int i,j;
+	UINT16* rom;
+	int i, j;
 
 	/* thanks to Razoola and Mr K for the info */
-	rom = (UINT16 *)(memory_region(REGION_CPU1) + 0x100000);
+	rom = (UINT16*)(memory_region(REGION_CPU1) + 0x100000);
 	/* swap data lines on the whole ROMs */
-	for (i = 0;i < 0x800000/2;i++)
-	{
-		rom[i] = BITSWAP16(rom[i],14,5,1,11,7,4,10,15,3,12,8,13,0,2,9,6);
+	for (i = 0; i < 0x800000 / 2; i++) {
+		rom[i] = BITSWAP16(rom[i], 14, 5, 1, 11, 7, 4, 10, 15, 3, 12, 8, 13, 0, 2, 9, 6);
 	}
 
 	/* swap address lines & relocate fixed part */
-	rom = (UINT16 *)memory_region(REGION_CPU1);
-	for (i = 0;i < 0x0c0000/2;i++)
-	{
-		rom[i] = rom[0x7f8000/2 + BITSWAP24(i,23,22,21,20,19,18,5,16,11,2,6,7,17,3,12,8,14,4,0,9,1,10,15,13)];
+	rom = (UINT16*)memory_region(REGION_CPU1);
+	for (i = 0; i < 0x0c0000 / 2; i++) {
+		rom[i] = rom[0x7f8000 / 2 + BITSWAP24(i, 23, 22, 21, 20, 19, 18, 5, 16, 11, 2, 6, 7, 17, 3, 12, 8, 14, 4, 0, 9, 1, 10, 15, 13)];
 	}
 
 	/* swap address lines for the banked part */
-	rom = (UINT16 *)(memory_region(REGION_CPU1) + 0x100000);
-	for (i = 0;i < 0x800000/2;i+=0x8000/2)
-	{
-		UINT16 buffer[0x8000/2];
-		memcpy(buffer,&rom[i],0x8000);
-		for (j = 0;j < 0x8000/2;j++)
-		{
-			rom[i+j] = buffer[BITSWAP24(j,23,22,21,20,19,18,17,16,15,14,12,8,1,7,11,3,13,10,6,9,5,4,0,2)];
+	rom = (UINT16*)(memory_region(REGION_CPU1) + 0x100000);
+	for (i = 0; i < 0x800000 / 2; i += 0x8000 / 2) {
+		UINT16 buffer[0x8000 / 2];
+		memcpy(buffer, &rom[i], 0x8000);
+		for (j = 0; j < 0x8000 / 2; j++) {
+			rom[i + j] = buffer[BITSWAP24(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 12, 8, 1, 7, 11, 3, 13, 10, 6, 9, 5, 4, 0, 2)];
 		}
 	}
 }
 
 void mslug3_decrypt_68k(void)
 {
-	UINT16 *rom;
-	int i,j;
+	UINT16* rom;
+	int i, j;
 
 	/* thanks to Razoola and Mr K for the info */
-	rom = (UINT16 *)(memory_region(REGION_CPU1) + 0x100000);
+	rom = (UINT16*)(memory_region(REGION_CPU1) + 0x100000);
 	/* swap data lines on the whole ROMs */
-	for (i = 0;i < 0x800000/2;i++)
-	{
-		rom[i] = BITSWAP16(rom[i],4,11,14,3,1,13,0,7,2,8,12,15,10,9,5,6);
+	for (i = 0; i < 0x800000 / 2; i++) {
+		rom[i] = BITSWAP16(rom[i], 4, 11, 14, 3, 1, 13, 0, 7, 2, 8, 12, 15, 10, 9, 5, 6);
 	}
 
 	/* swap address lines & relocate fixed part */
-	rom = (UINT16 *)memory_region(REGION_CPU1);
-	for (i = 0;i < 0x0c0000/2;i++)
-	{
-		rom[i] = rom[0x5d0000/2 + BITSWAP24(i,23,22,21,20,19,18,15,2,1,13,3,0,9,6,16,4,11,5,7,12,17,14,10,8)];
+	rom = (UINT16*)memory_region(REGION_CPU1);
+	for (i = 0; i < 0x0c0000 / 2; i++) {
+		rom[i] = rom[0x5d0000 / 2 + BITSWAP24(i, 23, 22, 21, 20, 19, 18, 15, 2, 1, 13, 3, 0, 9, 6, 16, 4, 11, 5, 7, 12, 17, 14, 10, 8)];
 	}
 
 	/* swap address lines for the banked part */
-	rom = (UINT16 *)(memory_region(REGION_CPU1) + 0x100000);
-	for (i = 0;i < 0x800000/2;i+=0x10000/2)
-	{
-		UINT16 buffer[0x10000/2];
-		memcpy(buffer,&rom[i],0x10000);
-		for (j = 0;j < 0x10000/2;j++)
-		{
-			rom[i+j] = buffer[BITSWAP24(j,23,22,21,20,19,18,17,16,15,2,11,0,14,6,4,13,8,9,3,10,7,5,12,1)];
+	rom = (UINT16*)(memory_region(REGION_CPU1) + 0x100000);
+	for (i = 0; i < 0x800000 / 2; i += 0x10000 / 2) {
+		UINT16 buffer[0x10000 / 2];
+		memcpy(buffer, &rom[i], 0x10000);
+		for (j = 0; j < 0x10000 / 2; j++) {
+			rom[i + j] = buffer[BITSWAP24(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 2, 11, 0, 14, 6, 4, 13, 8, 9, 3, 10, 7, 5, 12, 1)];
 		}
 	}
 }
 
 void kof2000_decrypt_68k(void)
 {
-	UINT16 *rom;
-	int i,j;
+	UINT16* rom;
+	int i, j;
 
 	/* thanks to Razoola and Mr K for the info */
-	rom = (UINT16 *)(memory_region(REGION_CPU1) + 0x100000);
+	rom = (UINT16*)(memory_region(REGION_CPU1) + 0x100000);
 	/* swap data lines on the whole ROMs */
-	for (i = 0;i < 0x800000/2;i++)
-	{
-		rom[i] = BITSWAP16(rom[i],12,8,11,3,15,14,7,0,10,13,6,5,9,2,1,4);
+	for (i = 0; i < 0x800000 / 2; i++) {
+		rom[i] = BITSWAP16(rom[i], 12, 8, 11, 3, 15, 14, 7, 0, 10, 13, 6, 5, 9, 2, 1, 4);
 	}
 
 	/* swap address lines for the banked part */
-	for (i = 0;i < 0x63a000/2;i+=0x800/2)
-	{
-		UINT16 buffer[0x800/2];
-		memcpy(buffer,&rom[i],0x800);
-		for (j = 0;j < 0x800/2;j++)
-		{
-			rom[i+j] = buffer[BITSWAP24(j,23,22,21,20,19,18,17,16,15,14,13,12,11,10,4,1,3,8,6,2,7,0,9,5)];
+	for (i = 0; i < 0x63a000 / 2; i += 0x800 / 2) {
+		UINT16 buffer[0x800 / 2];
+		memcpy(buffer, &rom[i], 0x800);
+		for (j = 0; j < 0x800 / 2; j++) {
+			rom[i + j] = buffer[BITSWAP24(j, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 4, 1, 3, 8, 6, 2, 7, 0, 9, 5)];
 		}
 	}
 
 	/* swap address lines & relocate fixed part */
-	rom = (UINT16 *)memory_region(REGION_CPU1);
-	for (i = 0;i < 0x0c0000/2;i++)
-	{
-		rom[i] = rom[0x73a000/2 + BITSWAP24(i,23,22,21,20,19,18,8,4,15,13,3,14,16,2,6,17,7,12,10,0,5,11,1,9)];
+	rom = (UINT16*)memory_region(REGION_CPU1);
+	for (i = 0; i < 0x0c0000 / 2; i++) {
+		rom[i] = rom[0x73a000 / 2 + BITSWAP24(i, 23, 22, 21, 20, 19, 18, 8, 4, 15, 13, 3, 14, 16, 2, 6, 17, 7, 12, 10, 0, 5, 11, 1, 9)];
 	}
 }
 
@@ -1046,70 +981,62 @@ void kof2000_decrypt_68k(void)
 void kof2002_decrypt_68k(void)
 {
 	int i;
-	static const unsigned int sec[]={0x100000,0x280000,0x300000,0x180000,0x000000,0x380000,0x200000,0x080000};
-	UINT8 *src = memory_region(REGION_CPU1)+0x100000;
-	UINT8 *dst = malloc(0x400000);
-	if (dst)
-	{
-		memcpy( dst, src, 0x400000 );
-		for( i=0; i<8; ++i )
-		{
-			memcpy( src+i*0x80000, dst+sec[i], 0x80000 );
+	static const unsigned int sec[] = { 0x100000, 0x280000, 0x300000, 0x180000, 0x000000, 0x380000, 0x200000, 0x080000 };
+	UINT8* src = memory_region(REGION_CPU1) + 0x100000;
+	UINT8* dst = malloc(0x400000);
+	if (dst) {
+		memcpy(dst, src, 0x400000);
+		for ( i = 0; i < 8; ++i ) {
+			memcpy(src + i * 0x80000, dst + sec[i], 0x80000);
 		}
-	free(dst);
+		free(dst);
 	}
 }
 
 void matrim_decrypt_68k(void)
 {
 	int i;
-	static const unsigned int sec[]={0x100000,0x280000,0x300000,0x180000,0x000000,0x380000,0x200000,0x080000};
-	UINT8 *src = memory_region(REGION_CPU1)+0x100000;
-	UINT8 *dst = malloc(0x400000);
-	if (dst)
-	{
-		memcpy( dst, src, 0x400000);
-		for( i=0; i<8; ++i )
-		{
-			memcpy( src+i*0x80000, dst+sec[i], 0x80000 );
+	static const unsigned int sec[] = { 0x100000, 0x280000, 0x300000, 0x180000, 0x000000, 0x380000, 0x200000, 0x080000 };
+	UINT8* src = memory_region(REGION_CPU1) + 0x100000;
+	UINT8* dst = malloc(0x400000);
+	if (dst) {
+		memcpy(dst, src, 0x400000);
+		for ( i = 0; i < 8; ++i ) {
+			memcpy(src + i * 0x80000, dst + sec[i], 0x80000);
 		}
-	free(dst);
+		free(dst);
 	}
 }
 
 void samsho5_decrypt_68k(void)
 {
 	int i;
-	static const unsigned int sec[]={0x000000,0x080000,0x700000,0x680000,0x500000,0x180000,0x200000,0x480000,0x300000,0x780000,0x600000,0x280000,0x100000,0x580000,0x400000,0x380000};
-	UINT8 *src = memory_region(REGION_CPU1);
-	UINT8 *dst = malloc(0x800000);
+	static const unsigned int sec[] = { 0x000000, 0x080000, 0x700000, 0x680000, 0x500000, 0x180000, 0x200000, 0x480000, 0x300000, 0x780000, 0x600000, 0x280000, 0x100000, 0x580000, 0x400000, 0x380000 };
+	UINT8* src = memory_region(REGION_CPU1);
+	UINT8* dst = malloc(0x800000);
 
-	if (dst) /* Descramble P */
-	{
-		memcpy( dst, src, 0x800000 );
-		for( i=0; i<16; ++i )
-		{
-			memcpy( src+i*0x80000, dst+sec[i], 0x80000 );
+	if (dst) { /* Descramble P */
+		memcpy(dst, src, 0x800000);
+		for ( i = 0; i < 16; ++i ) {
+			memcpy(src + i * 0x80000, dst + sec[i], 0x80000);
 		}
-	free(dst);
+		free(dst);
 	}
 }
 
 void samsh5p_decrypt_68k(void)
 {
 	int i;
-	static const unsigned int sec[]={0x000000,0x080000,0x500000,0x480000,0x600000,0x580000,0x700000,0x280000,0x100000,0x680000,0x400000,0x780000,0x200000,0x380000,0x300000,0x180000};
-	UINT8 *src = memory_region(REGION_CPU1);
-	UINT8 *dst = malloc(0x800000);
+	static const unsigned int sec[] = { 0x000000, 0x080000, 0x500000, 0x480000, 0x600000, 0x580000, 0x700000, 0x280000, 0x100000, 0x680000, 0x400000, 0x780000, 0x200000, 0x380000, 0x300000, 0x180000 };
+	UINT8* src = memory_region(REGION_CPU1);
+	UINT8* dst = malloc(0x800000);
 
-	if (dst) /* Descramble P */
-	{
-		memcpy( dst, src, 0x800000 );
-		for( i=0; i<16; ++i )
-		{
-			memcpy( src+i*0x80000, dst+sec[i], 0x80000 );
+	if (dst) { /* Descramble P */
+		memcpy(dst, src, 0x800000);
+		for ( i = 0; i < 16; ++i ) {
+			memcpy(src + i * 0x80000, dst + sec[i], 0x80000);
 		}
-	free(dst);
+		free(dst);
 	}
 }
 
@@ -1123,37 +1050,32 @@ void mslug5_decrypt_68k(void)
 	int i;
 	int ofst;
 	int rom_size = 0x800000;
-	UINT8 *rom = memory_region( REGION_CPU1 );
-	UINT8 *buf = malloc( rom_size );
+	UINT8* rom = memory_region(REGION_CPU1);
+	UINT8* buf = malloc(rom_size);
 
-	for( i = 0; i < 0x100000; i++ )
-	{
+	for ( i = 0; i < 0x100000; i++ ) {
 		rom[ i ] ^= xor1[ (i % 0x20) ];
 	}
-	for( i = 0x100000; i < 0x800000; i++ )
-	{
+	for ( i = 0x100000; i < 0x800000; i++ ) {
 		rom[ i ] ^= xor2[ (i % 0x20) ];
 	}
-	for( i = 0x100000; i < 0x0800000; i += 4 )
-	{
-		UINT16 *rom16 = (UINT16*)&rom[ i + 1 ];
-		*rom16 = BITSWAP16( *rom16, 15, 14, 13, 12, 10, 11, 8, 9, 6, 7, 4, 5, 3, 2, 1, 0 );
+	for ( i = 0x100000; i < 0x0800000; i += 4 ) {
+		UINT16* rom16 = (UINT16*)&rom[ i + 1 ];
+		*rom16 = BITSWAP16( *rom16, 15, 14, 13, 12, 10, 11, 8, 9, 6, 7, 4, 5, 3, 2, 1, 0);
 	}
-	memcpy( buf, rom, rom_size );
-	for( i = 0; i < 0x0100000 / 0x10000; i++ )
-	{
-		ofst = (i & 0xf0) + BITSWAP8( (i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2 );
-		memcpy( &rom[ i * 0x10000 ], &buf[ ofst * 0x10000 ], 0x10000 );
+	memcpy(buf, rom, rom_size);
+	for ( i = 0; i < 0x0100000 / 0x10000; i++ ) {
+		ofst = (i & 0xf0) + BITSWAP8((i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2);
+		memcpy(&rom[ i * 0x10000 ], &buf[ ofst * 0x10000 ], 0x10000);
 	}
-	for( i = 0x100000; i < 0x800000; i += 0x100 )
-	{
-		ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00700) + (BITSWAP8( ((i & 0x0ff000) >> 12), 5, 4, 7, 6, 1, 0, 3, 2 ) << 12);
-		memcpy( &rom[ i ], &buf[ ofst ], 0x100 );
+	for ( i = 0x100000; i < 0x800000; i += 0x100 ) {
+		ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00700) + (BITSWAP8(((i & 0x0ff000) >> 12), 5, 4, 7, 6, 1, 0, 3, 2) << 12);
+		memcpy(&rom[ i ], &buf[ ofst ], 0x100);
 	}
-	memcpy( buf, rom, rom_size );
-	memcpy( &rom[ 0x100000 ], &buf[ 0x700000 ], 0x100000 );
-	memcpy( &rom[ 0x200000 ], &buf[ 0x100000 ], 0x600000 );
-	free( buf );
+	memcpy(buf, rom, rom_size);
+	memcpy(&rom[ 0x100000 ], &buf[ 0x700000 ], 0x100000);
+	memcpy(&rom[ 0x200000 ], &buf[ 0x100000 ], 0x600000);
+	free(buf);
 }
 
 void svcchaos_px_decrypt(void)
@@ -1163,197 +1085,175 @@ void svcchaos_px_decrypt(void)
 	int i;
 	int ofst;
 	int rom_size = 0x800000;
-	UINT8 *rom = memory_region( REGION_CPU1 );
-	UINT8 *buf = malloc( rom_size );
+	UINT8* rom = memory_region(REGION_CPU1);
+	UINT8* buf = malloc(rom_size);
 
-	for( i = 0; i < 0x100000; i++ )
-	{
+	for ( i = 0; i < 0x100000; i++ ) {
 		rom[ i ] ^= xor1[ (i % 0x20) ];
 	}
-	for( i = 0x100000; i < 0x800000; i++ )
-	{
+	for ( i = 0x100000; i < 0x800000; i++ ) {
 		rom[ i ] ^= xor2[ (i % 0x20) ];
 	}
-	for( i = 0x100000; i < 0x800000; i += 4 )
-	{
-		UINT16 *rom16 = (UINT16*)&rom[ i + 1 ];
-		*rom16 = BITSWAP16( *rom16, 15, 14, 13, 12, 10, 11, 8, 9, 6, 7, 4, 5, 3, 2, 1, 0 );
+	for ( i = 0x100000; i < 0x800000; i += 4 ) {
+		UINT16* rom16 = (UINT16*)&rom[ i + 1 ];
+		*rom16 = BITSWAP16( *rom16, 15, 14, 13, 12, 10, 11, 8, 9, 6, 7, 4, 5, 3, 2, 1, 0);
 	}
-	memcpy( buf, rom, rom_size );
-	for( i = 0; i < 0x0100000 / 0x10000; i++ )
-	{
-		ofst = (i & 0xf0) + BITSWAP8( (i & 0x0f), 7, 6, 5, 4, 2, 3, 0, 1 );
-		memcpy( &rom[ i * 0x10000 ], &buf[ ofst * 0x10000 ], 0x10000 );
+	memcpy(buf, rom, rom_size);
+	for ( i = 0; i < 0x0100000 / 0x10000; i++ ) {
+		ofst = (i & 0xf0) + BITSWAP8((i & 0x0f), 7, 6, 5, 4, 2, 3, 0, 1);
+		memcpy(&rom[ i * 0x10000 ], &buf[ ofst * 0x10000 ], 0x10000);
 	}
-	for( i = 0x100000; i < 0x800000; i += 0x100 )
-	{
-		ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00a00) + (BITSWAP8( ((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2 ) << 12);
-		memcpy( &rom[ i ], &buf[ ofst ], 0x100 );
+	for ( i = 0x100000; i < 0x800000; i += 0x100 ) {
+		ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00a00) + (BITSWAP8(((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2) << 12);
+		memcpy(&rom[ i ], &buf[ ofst ], 0x100);
 	}
-	memcpy( buf, rom, rom_size );
-	memcpy( &rom[ 0x100000 ], &buf[ 0x700000 ], 0x100000 );
-	memcpy( &rom[ 0x200000 ], &buf[ 0x100000 ], 0x600000 );
-	free( buf );
+	memcpy(buf, rom, rom_size);
+	memcpy(&rom[ 0x100000 ], &buf[ 0x700000 ], 0x100000);
+	memcpy(&rom[ 0x200000 ], &buf[ 0x100000 ], 0x600000);
+	free(buf);
 }
 
-void kf2k3pcb_decrypt_s1data( void )
+void kf2k3pcb_decrypt_s1data(void)
 {
-	UINT8 *src;
-	UINT8 *dst;
+	UINT8* src;
+	UINT8* dst;
 	int i;
-	int tx_size = memory_region_length( REGION_GFX1 );
-	int srom_size = memory_region_length( REGION_GFX3 );
+	int tx_size = memory_region_length(REGION_GFX1);
+	int srom_size = memory_region_length(REGION_GFX3);
 
-	src = memory_region( REGION_GFX3 ) + srom_size - 0x1000000 - 0x80000; /* Decrypt S */
-	dst = memory_region( REGION_GFX1 );
+	src = memory_region(REGION_GFX3) + srom_size - 0x1000000 - 0x80000; /* Decrypt S */
+	dst = memory_region(REGION_GFX1);
 
-	for( i = 0; i < tx_size / 2; i++ )
-	{
+	for ( i = 0; i < tx_size / 2; i++ ) {
 		dst[ i ] = src[ (i & ~0x1f) + ((i & 7) << 2) + ((~i & 8) >> 2) + ((i & 0x10) >> 4) ];
 	}
 
-	src = memory_region( REGION_GFX3 ) + srom_size - 0x80000;
-	dst = memory_region( REGION_GFX1 ) + 0x80000;
+	src = memory_region(REGION_GFX3) + srom_size - 0x80000;
+	dst = memory_region(REGION_GFX1) + 0x80000;
 
-	for( i = 0; i < tx_size / 2; i++ )
-	{
+	for ( i = 0; i < tx_size / 2; i++ ) {
 		dst[ i ] = src[ (i & ~0x1f) + ((i & 7) << 2) + ((~i & 8) >> 2) + ((i & 0x10) >> 4) ];
 	}
 
-	dst = memory_region( REGION_GFX1 );
+	dst = memory_region(REGION_GFX1);
 
-	for( i = 0; i < tx_size; i++ )
-	{
-		dst[ i ] = BITSWAP8( dst[ i ] ^ 0xd2, 4, 0, 7, 2, 5, 1, 6, 3 );
+	for ( i = 0; i < tx_size; i++ ) {
+		dst[ i ] = BITSWAP8(dst[ i ] ^ 0xd2, 4, 0, 7, 2, 5, 1, 6, 3);
 	}
 }
 
-void kf2k3pcb_decrypt_68k( void )
+void kf2k3pcb_decrypt_68k(void)
 {
 	static const unsigned char xor2[ 0x20 ] = { 0xb4, 0x0f, 0x40, 0x6c, 0x38, 0x07, 0xd0, 0x3f, 0x53, 0x08, 0x80, 0xaa, 0xbe, 0x07, 0xc0, 0xfa, 0xd0, 0x08, 0x10, 0xd2, 0xf1, 0x03, 0x70, 0x7e, 0x87, 0x0b, 0x40, 0xf6, 0x2a, 0x0a, 0xe0, 0xf9 };
 	int i;
 	int ofst;
 	int rom_size = 0x900000;
-	UINT8 *rom = memory_region( REGION_CPU1 );
-	UINT8 *buf = malloc( rom_size );
+	UINT8* rom = memory_region(REGION_CPU1);
+	UINT8* buf = malloc(rom_size);
 
-	for (i = 0; i < 0x100000; i++)
-	{
+	for (i = 0; i < 0x100000; i++) {
 		rom[ 0x800000 + i ] ^= rom[ 0x100002 | i ];
 	}
-	for( i = 0x100000; i < 0x800000; i++ )
-	{
+	for ( i = 0x100000; i < 0x800000; i++ ) {
 		rom[ i ] ^= xor2[ (i % 0x20) ];
 	}
-	for( i = 0x100000; i < 0x800000; i += 4 )
-	{
-		UINT16 *rom16 = (UINT16*)&rom[ i + 1 ];
-		*rom16 = BITSWAP16( *rom16, 15, 14, 13, 12, 4, 5, 6, 7, 8, 9, 10, 11, 3, 2, 1, 0 );
+	for ( i = 0x100000; i < 0x800000; i += 4 ) {
+		UINT16* rom16 = (UINT16*)&rom[ i + 1 ];
+		*rom16 = BITSWAP16( *rom16, 15, 14, 13, 12, 4, 5, 6, 7, 8, 9, 10, 11, 3, 2, 1, 0);
 	}
-	for( i = 0; i < 0x0100000 / 0x10000; i++ )
-	{
-		ofst = (i & 0xf0) + BITSWAP8( (i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2 );
-		memcpy( &buf[ i * 0x10000 ], &rom[ ofst * 0x10000 ], 0x10000 );
+	for ( i = 0; i < 0x0100000 / 0x10000; i++ ) {
+		ofst = (i & 0xf0) + BITSWAP8((i & 0x0f), 7, 6, 5, 4, 1, 0, 3, 2);
+		memcpy(&buf[ i * 0x10000 ], &rom[ ofst * 0x10000 ], 0x10000);
 	}
-	for( i = 0x100000; i < 0x900000; i += 0x100 )
-	{
-		ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00300) + (BITSWAP8( ((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2 ) << 12);
-		memcpy( &buf[ i ], &rom[ ofst ], 0x100 );
+	for ( i = 0x100000; i < 0x900000; i += 0x100 ) {
+		ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00300) + (BITSWAP8(((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2) << 12);
+		memcpy(&buf[ i ], &rom[ ofst ], 0x100);
 	}
-	memcpy (&rom[0x000000], &buf[0x000000], 0x100000);
-	memcpy (&rom[0x100000], &buf[0x800000], 0x100000);
-	memcpy (&rom[0x200000], &buf[0x100000], 0x700000);
-	free( buf );
+	memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
+	memcpy(&rom[0x100000], &buf[0x800000], 0x100000);
+	memcpy(&rom[0x200000], &buf[0x100000], 0x700000);
+	free(buf);
 }
 
-
-
-void kof2003_decrypt_68k( void )
+void kof2003_decrypt_68k(void)
 {
 	static const unsigned char xor1[0x20] = { 0x3B, 0x6A, 0xF7, 0xB7, 0xE8, 0xA9, 0x20, 0x99, 0x9F, 0x39, 0x34, 0x0C, 0xC3, 0x9A, 0xA5, 0xC8, 0xB8, 0x18, 0xCE, 0x56, 0x94, 0x44, 0xE3, 0x7A, 0xF7, 0xDD, 0x42, 0xF0, 0x18, 0x60, 0x92, 0x9F };
 	static const unsigned char xor2[0x20] = { 0x2F, 0x02, 0x60, 0xBB, 0x77, 0x01, 0x30, 0x08, 0xD8, 0x01, 0xA0, 0xDF, 0x37, 0x0A, 0xF0, 0x65, 0x28, 0x03, 0xD0, 0x23, 0xD3, 0x03, 0x70, 0x42, 0xBB, 0x06, 0xF0, 0x28, 0xBA, 0x0F, 0xF0, 0x7A };
 	int i;
 	int ofst;
 	int rom_size = 0x900000;
-	UINT8 *rom = memory_region( REGION_CPU1 );
-	UINT8 *buf = malloc( rom_size );
+	UINT8* rom = memory_region(REGION_CPU1);
+	UINT8* buf = malloc(rom_size);
 
-	for (i = 0; i < 0x100000; i++)
-	{
+	for (i = 0; i < 0x100000; i++) {
 		rom[ 0x800000 + i ] ^= rom[ 0x100002 | i ];
 	}
-	for( i = 0; i < 0x100000; i++)
-	{
+	for ( i = 0; i < 0x100000; i++) {
 		rom[ i ] ^= xor1[ (i % 0x20) ];
 	}
-	for( i = 0x100000; i < 0x800000; i++)
-	{
+	for ( i = 0x100000; i < 0x800000; i++) {
 		rom[ i ] ^= xor2[ (i % 0x20) ];
 	}
-	for( i = 0x100000; i < 0x800000; i += 4)
-	{
-		UINT16 *rom16 = (UINT16*)&rom[i + 1];
-		*rom16 = BITSWAP16( *rom16, 15, 14, 13, 12, 5, 4, 7, 6, 9, 8, 11, 10, 3, 2, 1, 0 );
+	for ( i = 0x100000; i < 0x800000; i += 4) {
+		UINT16* rom16 = (UINT16*)&rom[i + 1];
+		*rom16 = BITSWAP16( *rom16, 15, 14, 13, 12, 5, 4, 7, 6, 9, 8, 11, 10, 3, 2, 1, 0);
 	}
-	for( i = 0; i < 0x0100000 / 0x10000; i++ )
-	{
+	for ( i = 0; i < 0x0100000 / 0x10000; i++ ) {
 		ofst = (i & 0xf0) + BITSWAP8((i & 0x0f), 7, 6, 5, 4, 0, 1, 2, 3);
-		memcpy( &buf[ i * 0x10000 ], &rom[ ofst * 0x10000 ], 0x10000 );
+		memcpy(&buf[ i * 0x10000 ], &rom[ ofst * 0x10000 ], 0x10000);
 	}
-	for( i = 0x100000; i < 0x900000; i += 0x100)
-	{
-		ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00800) + (BITSWAP8( ((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2 ) << 12);
-		memcpy( &buf[ i ], &rom[ ofst ], 0x100 );
+	for ( i = 0x100000; i < 0x900000; i += 0x100) {
+		ofst = (i & 0xf000ff) + ((i & 0x000f00) ^ 0x00800) + (BITSWAP8(((i & 0x0ff000) >> 12), 4, 5, 6, 7, 1, 0, 3, 2) << 12);
+		memcpy(&buf[ i ], &rom[ ofst ], 0x100);
 	}
-	memcpy (&rom[0x000000], &buf[0x000000], 0x100000);
-	memcpy (&rom[0x100000], &buf[0x800000], 0x100000);
-	memcpy (&rom[0x200000], &buf[0x100000], 0x700000);
-	free( buf );
+	memcpy(&rom[0x000000], &buf[0x000000], 0x100000);
+	memcpy(&rom[0x100000], &buf[0x800000], 0x100000);
+	memcpy(&rom[0x200000], &buf[0x100000], 0x700000);
+	free(buf);
 }
 
 void kof2003biosdecode(void)
 {
-	static const UINT8 address[0x80]={
-		0xb9,0xb8,0x36,0x37,0x3d,0x3c,0xb2,0xb3,
-		0xb9,0xb8,0x36,0x37,0x3d,0x3c,0xb2,0xb3,
-		0x65,0xea,0x6f,0xe0,0xe1,0x6e,0xeb,0x64,
-		0x65,0xea,0x6f,0xe0,0xe1,0x6e,0xeb,0x64,
-		0x45,0xca,0x47,0xc8,0xc9,0x46,0xcb,0x44,
-		0x45,0xca,0x47,0xc8,0xc9,0x46,0xcb,0x44,
-		0x9a,0x15,0x98,0x17,0x1e,0x91,0x1c,0x93,
-		0x9a,0x15,0x98,0x17,0x1e,0x91,0x1c,0x93,
-		0x7e,0xf1,0x7c,0xf3,0xf0,0x7f,0xf2,0x7d,
-		0x7e,0xf1,0x7c,0xf3,0xf0,0x7f,0xf2,0x7d,
-		0x27,0xa8,0x25,0xaa,0xa3,0x2c,0xa1,0x2e,
-		0x27,0xa8,0x25,0xaa,0xa3,0x2c,0xa1,0x2e,
-		0x04,0x8b,0x06,0x89,0x80,0x0f,0x82,0x0d,
-		0x04,0x8b,0x06,0x89,0x80,0x0f,0x82,0x0d,
-		0xd3,0xd2,0x5c,0x5d,0x57,0x56,0xd8,0xd9,
-		0xd3,0xd2,0x5c,0x5d,0x57,0x56,0xd8,0xd9,
+	static const UINT8 address[0x80] = {
+		0xb9, 0xb8, 0x36, 0x37, 0x3d, 0x3c, 0xb2, 0xb3,
+		0xb9, 0xb8, 0x36, 0x37, 0x3d, 0x3c, 0xb2, 0xb3,
+		0x65, 0xea, 0x6f, 0xe0, 0xe1, 0x6e, 0xeb, 0x64,
+		0x65, 0xea, 0x6f, 0xe0, 0xe1, 0x6e, 0xeb, 0x64,
+		0x45, 0xca, 0x47, 0xc8, 0xc9, 0x46, 0xcb, 0x44,
+		0x45, 0xca, 0x47, 0xc8, 0xc9, 0x46, 0xcb, 0x44,
+		0x9a, 0x15, 0x98, 0x17, 0x1e, 0x91, 0x1c, 0x93,
+		0x9a, 0x15, 0x98, 0x17, 0x1e, 0x91, 0x1c, 0x93,
+		0x7e, 0xf1, 0x7c, 0xf3, 0xf0, 0x7f, 0xf2, 0x7d,
+		0x7e, 0xf1, 0x7c, 0xf3, 0xf0, 0x7f, 0xf2, 0x7d,
+		0x27, 0xa8, 0x25, 0xaa, 0xa3, 0x2c, 0xa1, 0x2e,
+		0x27, 0xa8, 0x25, 0xaa, 0xa3, 0x2c, 0xa1, 0x2e,
+		0x04, 0x8b, 0x06, 0x89, 0x80, 0x0f, 0x82, 0x0d,
+		0x04, 0x8b, 0x06, 0x89, 0x80, 0x0f, 0x82, 0x0d,
+		0xd3, 0xd2, 0x5c, 0x5d, 0x57, 0x56, 0xd8, 0xd9,
+		0xd3, 0xd2, 0x5c, 0x5d, 0x57, 0x56, 0xd8, 0xd9,
 	};
-	UINT16*src= (UINT16*)memory_region( REGION_USER1 );
-	UINT16*buf= (UINT16*)malloc(0x80000);
-	int	a,addr;
+	UINT16* src = (UINT16*)memory_region(REGION_USER1);
+	UINT16* buf = (UINT16*)malloc(0x80000);
+	int a, addr;
 
-		for (a=0;a<0x80000/2;a++)
-		{
-			/* data xor */
-			if (src[a] & 0x0004)	src[a] ^= 0x0001;
-			if (src[a] & 0x0010)	src[a] ^= 0x0002;
-			if (src[a] & 0x0020)	src[a] ^= 0x0008;
-			/* address xor */
-			addr  = a & ~0xff;
-			addr |= address[a & 0x7f];
-			if ( a & 0x00008)	addr ^= 0x0008;
-			if ( a & 0x00080)	addr ^= 0x0080;
-			if ( a & 0x00200)	addr ^= 0x0100;
-			if (~a & 0x02000)	addr ^= 0x0400;
-			if (~a & 0x10000)	addr ^= 0x1000;
-			if ( a & 0x02000)	addr ^= 0x8000;
-			buf[addr]=src[a];
-		}
-		memcpy(src,buf,0x80000);
-		free(buf);
+	for (a = 0; a < 0x80000 / 2; a++) {
+		/* data xor */
+		if (src[a] & 0x0004) src[a] ^= 0x0001;
+		if (src[a] & 0x0010) src[a] ^= 0x0002;
+		if (src[a] & 0x0020) src[a] ^= 0x0008;
+		/* address xor */
+		addr = a & ~0xff;
+		addr |= address[a & 0x7f];
+		if (a & 0x00008) addr ^= 0x0008;
+		if (a & 0x00080) addr ^= 0x0080;
+		if (a & 0x00200) addr ^= 0x0100;
+		if (~a & 0x02000) addr ^= 0x0400;
+		if (~a & 0x10000) addr ^= 0x1000;
+		if (a & 0x02000) addr ^= 0x8000;
+		buf[addr] = src[a];
+	}
+	memcpy(src, buf, 0x80000);
+	free(buf);
 }
 
 /*
@@ -1365,23 +1265,20 @@ void kof2003biosdecode(void)
  * Neo-Pcm2 Drivers for Encrypted V Roms
  */
 void neo_pcm2_snk_1999(int value)
-{	/* thanks to Elsemi for the NEO-PCM2 info */
-	UINT16 *rom = (UINT16 *)memory_region(REGION_SOUND1);
+{ /* thanks to Elsemi for the NEO-PCM2 info */
+	UINT16* rom = (UINT16*)memory_region(REGION_SOUND1);
 	int size = memory_region_length(REGION_SOUND1);
 	int i, j;
 
-	if( rom != NULL )
-	{	/* swap address lines on the whole ROMs */
-		UINT16 *buffer = malloc((value / 2) * sizeof(UINT16));
+	if (rom != NULL) { /* swap address lines on the whole ROMs */
+		UINT16* buffer = malloc((value / 2) * sizeof(UINT16));
 		if (!buffer)
 			return;
 
-		for( i = 0; i < size / 2; i += ( value / 2 ) )
-		{
-			memcpy( buffer, &rom[ i ], value );
-			for( j = 0; j < (value / 2); j++ )
-			{
-				rom[ i + j ] = buffer[ j ^ (value/4) ];
+		for ( i = 0; i < size / 2; i += (value / 2)) {
+			memcpy(buffer, &rom[ i ], value);
+			for ( j = 0; j < (value / 2); j++ ) {
+				rom[ i + j ] = buffer[ j ^ (value / 4) ];
 			}
 		}
 		free(buffer);
@@ -1393,35 +1290,35 @@ void neo_pcm2_snk_1999(int value)
  */
 void neo_pcm2_swap(int value)
 {
-	static const unsigned int addrs[7][2]={
-		{0x000000,0xA5000},
-		{0xFFCE20,0x01000},
-		{0xFE2CF6,0x4E001},
-		{0xFFAC28,0xC2000},
-		{0xFEB2C0,0x0A000},
-		{0xFF14EA,0xA7001},
-		{0xFFB440,0x02000}};
-	static const UINT8 xordata[7][8]={
-		{0xF9,0xE0,0x5D,0xF3,0xEA,0x92,0xBE,0xEF},
-		{0xC4,0x83,0xA8,0x5F,0x21,0x27,0x64,0xAF},
-		{0xC3,0xFD,0x81,0xAC,0x6D,0xE7,0xBF,0x9E},
-		{0xC3,0xFD,0x81,0xAC,0x6D,0xE7,0xBF,0x9E},
-		{0xCB,0x29,0x7D,0x43,0xD2,0x3A,0xC2,0xB4},
-		{0x4B,0xA4,0x63,0x46,0xF0,0x91,0xEA,0x62},
-		{0x4B,0xA4,0x63,0x46,0xF0,0x91,0xEA,0x62}};
-	UINT8 *src = memory_region(REGION_SOUND1);
-	UINT8 *buf = malloc(0x1000000);
+	static const unsigned int addrs[7][2] = {
+		{ 0x000000, 0xA5000 },
+		{ 0xFFCE20, 0x01000 },
+		{ 0xFE2CF6, 0x4E001 },
+		{ 0xFFAC28, 0xC2000 },
+		{ 0xFEB2C0, 0x0A000 },
+		{ 0xFF14EA, 0xA7001 },
+		{ 0xFFB440, 0x02000 }
+	};
+	static const UINT8 xordata[7][8] = {
+		{ 0xF9, 0xE0, 0x5D, 0xF3, 0xEA, 0x92, 0xBE, 0xEF },
+		{ 0xC4, 0x83, 0xA8, 0x5F, 0x21, 0x27, 0x64, 0xAF },
+		{ 0xC3, 0xFD, 0x81, 0xAC, 0x6D, 0xE7, 0xBF, 0x9E },
+		{ 0xC3, 0xFD, 0x81, 0xAC, 0x6D, 0xE7, 0xBF, 0x9E },
+		{ 0xCB, 0x29, 0x7D, 0x43, 0xD2, 0x3A, 0xC2, 0xB4 },
+		{ 0x4B, 0xA4, 0x63, 0x46, 0xF0, 0x91, 0xEA, 0x62 },
+		{ 0x4B, 0xA4, 0x63, 0x46, 0xF0, 0x91, 0xEA, 0x62 }
+	};
+	UINT8* src = memory_region(REGION_SOUND1);
+	UINT8* buf = malloc(0x1000000);
 	int i, j, d;
 
-	memcpy(buf,src,0x1000000);
-	for (i=0;i<0x1000000;i++)
-	{
-		j=BITSWAP24(i,23,22,21,20,19,18,17,0,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,16);
-		j=j^addrs[value][1];
-		d=((i+addrs[value][0])&0xffffff);
-		src[j]=buf[d]^xordata[value][j&0x7];
+	memcpy(buf, src, 0x1000000);
+	for (i = 0; i < 0x1000000; i++) {
+		j = BITSWAP24(i, 23, 22, 21, 20, 19, 18, 17, 0, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 16);
+		j = j ^ addrs[value][1];
+		d = ((i + addrs[value][0]) & 0xffffff);
+		src[j] = buf[d] ^ xordata[value][j & 0x7];
 	}
 	free(buf);
 }
-
 

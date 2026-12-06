@@ -41,9 +41,11 @@
 #include "video.h"
 #include "crtc.h"
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 extern "C" {
 #endif
+/* *INDENT-ON* */
 
 typedef struct adv_gtf_struct {
 	double margin_frac; /* margin as fract of active */
@@ -68,9 +70,11 @@ void gtf_save(adv_conf* context, const adv_gtf* gtf);
 void gtf_clear(adv_conf* context);
 void gtf_register(adv_conf* context);
 
+/* *INDENT-OFF* */
 #ifdef __cplusplus
 }
 #endif
+/* *INDENT-ON* */
 
 #endif
 

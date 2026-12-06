@@ -92,70 +92,64 @@
 #include "psikyosh.h"
 
 /* Needed for psikyosh_drawgfxzoom */
-static mame_bitmap *zoom_bitmap, *z_bitmap;
+static mame_bitmap* zoom_bitmap, * z_bitmap;
 
 /* Psikyo PS6406B */
 
 /**
  * 'Normal' layers, no line/columnscroll. No per-line effects
  */
-static void psikyosh_drawbglayer( int layer, mame_bitmap *bitmap, const rectangle *cliprect )
+static void psikyosh_drawbglayer(int layer, mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	gfx_element *gfx;
-	int offs=0, sx, sy;
+	gfx_element* gfx;
+	int offs = 0, sx, sy;
 	int scrollx, scrolly, bank, alpha, alphamap, trans, size, width;
 
-	if ( BG_TYPE(layer) == BG_NORMAL_ALT )
-	{
-		bank    = (psikyosh_bgram[0x1ff0/4 + (layer*0x04)/4] & 0x000000ff) >> 0;
-		alpha   = (psikyosh_bgram[0x1ff0/4 + (layer*0x04)/4] & 0x00003f00) >> 8;
-		alphamap =(psikyosh_bgram[0x1ff0/4 + (layer*0x04)/4] & 0x00008000) >> 15;
-		scrollx = (psikyosh_bgram[0x1bf0/4 + (layer*0x04)/4] & 0x000001ff) >> 0;
-		scrolly = (psikyosh_bgram[0x1bf0/4 + (layer*0x04)/4] & 0x03ff0000) >> 16;
-	}
-	else /* BG_NORMAL */
-	{
-		bank    = (psikyosh_bgram[0x17f0/4 + (layer*0x04)/4] & 0x000000ff) >> 0;
-		alpha   = (psikyosh_bgram[0x17f0/4 + (layer*0x04)/4] & 0x00003f00) >> 8;
-		alphamap =(psikyosh_bgram[0x17f0/4 + (layer*0x04)/4] & 0x00008000) >> 15;
-		scrollx = (psikyosh_bgram[0x13f0/4 + (layer*0x04)/4] & 0x000001ff) >> 0;
-		scrolly = (psikyosh_bgram[0x13f0/4 + (layer*0x04)/4] & 0x03ff0000) >> 16;
+	if (BG_TYPE(layer) == BG_NORMAL_ALT) {
+		bank = (psikyosh_bgram[0x1ff0 / 4 + (layer * 0x04) / 4] & 0x000000ff) >> 0;
+		alpha = (psikyosh_bgram[0x1ff0 / 4 + (layer * 0x04) / 4] & 0x00003f00) >> 8;
+		alphamap = (psikyosh_bgram[0x1ff0 / 4 + (layer * 0x04) / 4] & 0x00008000) >> 15;
+		scrollx = (psikyosh_bgram[0x1bf0 / 4 + (layer * 0x04) / 4] & 0x000001ff) >> 0;
+		scrolly = (psikyosh_bgram[0x1bf0 / 4 + (layer * 0x04) / 4] & 0x03ff0000) >> 16;
+	} else { /* BG_NORMAL */
+		bank = (psikyosh_bgram[0x17f0 / 4 + (layer * 0x04) / 4] & 0x000000ff) >> 0;
+		alpha = (psikyosh_bgram[0x17f0 / 4 + (layer * 0x04) / 4] & 0x00003f00) >> 8;
+		alphamap = (psikyosh_bgram[0x17f0 / 4 + (layer * 0x04) / 4] & 0x00008000) >> 15;
+		scrollx = (psikyosh_bgram[0x13f0 / 4 + (layer * 0x04) / 4] & 0x000001ff) >> 0;
+		scrolly = (psikyosh_bgram[0x13f0 / 4 + (layer * 0x04) / 4] & 0x03ff0000) >> 16;
 	}
 
-	if ( BG_TYPE(layer) == BG_SCROLL_0D ) scrollx += 0x08; /* quick kludge until using rowscroll */
+	if (BG_TYPE(layer) == BG_SCROLL_0D) scrollx += 0x08; /* quick kludge until using rowscroll */
 
 	gfx = BG_DEPTH_8BPP(layer) ? Machine->gfx[1] : Machine->gfx[0];
 	size = BG_LARGE(layer) ? 32 : 16;
 	width = BG_LARGE(layer) ? 0x200 : 0x100;
 
-	if(alphamap) { /* alpha values are per-pen */
+	if (alphamap) { /* alpha values are per-pen */
 		trans = TRANSPARENCY_ALPHARANGE;
-	} else if(alpha) {
+	} else if (alpha) {
 		trans = TRANSPARENCY_ALPHA;
-		alpha = ((0x3f-alpha)*0xff)/0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
+		alpha = ((0x3f - alpha) * 0xff) / 0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
 		alpha_set_level(alpha);
 	} else {
 		trans = TRANSPARENCY_PEN;
 	}
 
-	if((bank>=0x0c) && (bank<=0x1f)) /* shouldn't happen, 20 banks of 0x800 bytes */
-	{
-		for (sy=0; sy<size; sy++)
-		{
-			for (sx=0; sx<32; sx++)
-			{
+	if ((bank >= 0x0c) && (bank <= 0x1f)) { /* shouldn't happen, 20 banks of 0x800 bytes */
+		for (sy = 0; sy < size; sy++) {
+			for (sx = 0; sx < 32; sx++) {
 				int tileno, colour;
 
-				tileno = (psikyosh_bgram[(bank*0x800)/4 + offs - 0x4000/4] & 0x0007ffff); /* seems to take into account spriteram, hence -0x4000 */
-				colour = (psikyosh_bgram[(bank*0x800)/4 + offs - 0x4000/4] & 0xff000000) >> 24;
+				tileno = (psikyosh_bgram[(bank * 0x800) / 4 + offs - 0x4000 / 4] & 0x0007ffff); /* seems to take into account spriteram, hence -0x4000 */
+				colour = (psikyosh_bgram[(bank * 0x800) / 4 + offs - 0x4000 / 4] & 0xff000000) >> 24;
 
-				drawgfx(bitmap,gfx,tileno,colour,0,0,(16*sx+scrollx)&0x1ff,((16*sy+scrolly)&(width-1)),cliprect,trans,0); /* normal */
-				if(scrollx)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,((16*sx+scrollx)&0x1ff)-0x200,((16*sy+scrolly)&(width-1)),cliprect,trans,0); /* wrap x */
-				if(scrolly)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,(16*sx+scrollx)&0x1ff,((16*sy+scrolly)&(width-1))-width,cliprect,trans,0); /* wrap y */
-				if(scrollx && scrolly)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,((16*sx+scrollx)&0x1ff)-0x200,((16*sy+scrolly)&(width-1))-width,cliprect,trans,0); /* wrap xy */
+				drawgfx(bitmap, gfx, tileno, colour, 0, 0, (16 * sx + scrollx) & 0x1ff, ((16 * sy + scrolly) & (width - 1)), cliprect, trans, 0); /* normal */
+				if (scrollx)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, ((16 * sx + scrollx) & 0x1ff) - 0x200, ((16 * sy + scrolly) & (width - 1)), cliprect, trans, 0); /* wrap x */
+				if (scrolly)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, (16 * sx + scrollx) & 0x1ff, ((16 * sy + scrolly) & (width - 1)) - width, cliprect, trans, 0); /* wrap y */
+				if (scrollx && scrolly)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, ((16 * sx + scrollx) & 0x1ff) - 0x200, ((16 * sy + scrolly) & (width - 1)) - width, cliprect, trans, 0); /* wrap xy */
 
 				offs++;
 			}
@@ -167,11 +161,11 @@ static void psikyosh_drawbglayer( int layer, mame_bitmap *bitmap, const rectangl
 /**
  * It appears that there are row/column scroll values for 2 seperate layers, just drawing it twice using one of each of the sets of values for now
  */
-static void psikyosh_drawbglayertext( int layer, mame_bitmap *bitmap, const rectangle *cliprect )
+static void psikyosh_drawbglayertext(int layer, mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	gfx_element *gfx;
+	gfx_element* gfx;
 	int offs, sx, sy;
-	int scrollx, scrolly, bank, size, width, scrollbank,trans,alpha,alphamap;
+	int scrollx, scrolly, bank, size, width, scrollbank, trans, alpha, alphamap;
 
 	scrollbank = BG_TYPE(layer); /* Scroll bank appears to be same as layer type */
 
@@ -180,139 +174,137 @@ static void psikyosh_drawbglayertext( int layer, mame_bitmap *bitmap, const rect
 	width = BG_LARGE(layer) ? 0x200 : 0x100;
 
 	/* Use first values from the first set of scroll values */
-	bank    = (psikyosh_bgram[(scrollbank*0x800)/4 + 0x400/4 - 0x4000/4] & 0x000000ff) >> 0;
-	alpha   = (psikyosh_bgram[(scrollbank*0x800)/4 + 0x400/4 - 0x4000/4] & 0x00003f00) >> 8;
-	alphamap =(psikyosh_bgram[(scrollbank*0x800)/4 + 0x400/4 - 0x4000/4] & 0x00008000) >> 15;
-	scrollx = (psikyosh_bgram[(scrollbank*0x800)/4 - 0x4000/4] & 0x000001ff) >> 0;
-	scrolly = (psikyosh_bgram[(scrollbank*0x800)/4 - 0x4000/4] & 0x03ff0000) >> 16;
+	bank = (psikyosh_bgram[(scrollbank * 0x800) / 4 + 0x400 / 4 - 0x4000 / 4] & 0x000000ff) >> 0;
+	alpha = (psikyosh_bgram[(scrollbank * 0x800) / 4 + 0x400 / 4 - 0x4000 / 4] & 0x00003f00) >> 8;
+	alphamap = (psikyosh_bgram[(scrollbank * 0x800) / 4 + 0x400 / 4 - 0x4000 / 4] & 0x00008000) >> 15;
+	scrollx = (psikyosh_bgram[(scrollbank * 0x800) / 4 - 0x4000 / 4] & 0x000001ff) >> 0;
+	scrolly = (psikyosh_bgram[(scrollbank * 0x800) / 4 - 0x4000 / 4] & 0x03ff0000) >> 16;
 
-	if(alphamap) { /* alpha values are per-pen */
+	if (alphamap) { /* alpha values are per-pen */
 		trans = TRANSPARENCY_ALPHARANGE;
-	} else if(alpha) {
+	} else if (alpha) {
 		trans = TRANSPARENCY_ALPHA;
-		alpha = ((0x3f-alpha)*0xff)/0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
+		alpha = ((0x3f - alpha) * 0xff) / 0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
 		alpha_set_level(alpha);
 	} else {
 		trans = TRANSPARENCY_PEN;
 	}
 
-
-	if((bank>=0x0c) && (bank<=0x1f)) { /* shouldn't happen, 20 banks of 0x800 bytes */
-		offs=0;
-		for ( sy=0; sy<size; sy++) {
-			for (sx=0; sx<32; sx++)	{
+	if ((bank >= 0x0c) && (bank <= 0x1f)) { /* shouldn't happen, 20 banks of 0x800 bytes */
+		offs = 0;
+		for ( sy = 0; sy < size; sy++) {
+			for (sx = 0; sx < 32; sx++) {
 				int tileno, colour;
 
-				tileno = (psikyosh_bgram[(bank*0x800)/4 + offs - 0x4000/4] & 0x0007ffff); /* seems to take into account spriteram, hence -0x4000 */
-				colour = (psikyosh_bgram[(bank*0x800)/4 + offs - 0x4000/4] & 0xff000000) >> 24;
+				tileno = (psikyosh_bgram[(bank * 0x800) / 4 + offs - 0x4000 / 4] & 0x0007ffff); /* seems to take into account spriteram, hence -0x4000 */
+				colour = (psikyosh_bgram[(bank * 0x800) / 4 + offs - 0x4000 / 4] & 0xff000000) >> 24;
 
-				drawgfx(bitmap,gfx,tileno,colour,0,0,(16*sx+scrollx)&0x1ff,((16*sy+scrolly)&(width-1)),cliprect,trans,0); /* normal */
-				if(scrollx)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,((16*sx+scrollx)&0x1ff)-0x200,((16*sy+scrolly)&(width-1)),cliprect,trans,0); /* wrap x */
-				if(scrolly)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,(16*sx+scrollx)&0x1ff,((16*sy+scrolly)&(width-1))-width,cliprect,trans,0); /* wrap y */
-				if(scrollx && scrolly)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,((16*sx+scrollx)&0x1ff)-0x200,((16*sy+scrolly)&(width-1))-width,cliprect,trans,0); /* wrap xy */
+				drawgfx(bitmap, gfx, tileno, colour, 0, 0, (16 * sx + scrollx) & 0x1ff, ((16 * sy + scrolly) & (width - 1)), cliprect, trans, 0); /* normal */
+				if (scrollx)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, ((16 * sx + scrollx) & 0x1ff) - 0x200, ((16 * sy + scrolly) & (width - 1)), cliprect, trans, 0); /* wrap x */
+				if (scrolly)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, (16 * sx + scrollx) & 0x1ff, ((16 * sy + scrolly) & (width - 1)) - width, cliprect, trans, 0); /* wrap y */
+				if (scrollx && scrolly)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, ((16 * sx + scrollx) & 0x1ff) - 0x200, ((16 * sy + scrolly) & (width - 1)) - width, cliprect, trans, 0); /* wrap xy */
 
 				offs++;
-	}}}
+			}
+		}
+	}
 
 	/* Use first values from the second set of scroll values */
-	bank    = (psikyosh_bgram[(scrollbank*0x800)/4 + 0x400/4 + 0x20/4 - 0x4000/4] & 0x000000ff) >> 0;
-	alpha   = (psikyosh_bgram[(scrollbank*0x800)/4 + 0x400/4 + 0x20/4 - 0x4000/4] & 0x00003f00) >> 8;
-	alphamap =(psikyosh_bgram[(scrollbank*0x800)/4 + 0x400/4 + 0x20/4 - 0x4000/4] & 0x00008000) >> 15;
-	scrollx = (psikyosh_bgram[(scrollbank*0x800)/4 - 0x4000/4 + 0x20/4] & 0x000001ff) >> 0;
-	scrolly = (psikyosh_bgram[(scrollbank*0x800)/4 - 0x4000/4 + 0x20/4] & 0x03ff0000) >> 16;
+	bank = (psikyosh_bgram[(scrollbank * 0x800) / 4 + 0x400 / 4 + 0x20 / 4 - 0x4000 / 4] & 0x000000ff) >> 0;
+	alpha = (psikyosh_bgram[(scrollbank * 0x800) / 4 + 0x400 / 4 + 0x20 / 4 - 0x4000 / 4] & 0x00003f00) >> 8;
+	alphamap = (psikyosh_bgram[(scrollbank * 0x800) / 4 + 0x400 / 4 + 0x20 / 4 - 0x4000 / 4] & 0x00008000) >> 15;
+	scrollx = (psikyosh_bgram[(scrollbank * 0x800) / 4 - 0x4000 / 4 + 0x20 / 4] & 0x000001ff) >> 0;
+	scrolly = (psikyosh_bgram[(scrollbank * 0x800) / 4 - 0x4000 / 4 + 0x20 / 4] & 0x03ff0000) >> 16;
 
-	if(alphamap) { /* alpha values are per-pen */
+	if (alphamap) { /* alpha values are per-pen */
 		trans = TRANSPARENCY_ALPHARANGE;
-	} else if(alpha) {
+	} else if (alpha) {
 		trans = TRANSPARENCY_ALPHA;
-		alpha = ((0x3f-alpha)*0xff)/0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
+		alpha = ((0x3f - alpha) * 0xff) / 0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
 		alpha_set_level(alpha);
 	} else {
 		trans = TRANSPARENCY_PEN;
 	}
 
-	if((bank>=0x0c) && (bank<=0x1f)) { /* shouldn't happen, 20 banks of 0x800 bytes */
-		offs=0;
-		for ( sy=0; sy<size; sy++) {
-			for (sx=0; sx<32; sx++) {
+	if ((bank >= 0x0c) && (bank <= 0x1f)) { /* shouldn't happen, 20 banks of 0x800 bytes */
+		offs = 0;
+		for ( sy = 0; sy < size; sy++) {
+			for (sx = 0; sx < 32; sx++) {
 				int tileno, colour;
 
-				tileno = (psikyosh_bgram[(bank*0x800)/4 + offs - 0x4000/4] & 0x0007ffff); /* seems to take into account spriteram, hence -0x4000 */
-				colour = (psikyosh_bgram[(bank*0x800)/4 + offs - 0x4000/4] & 0xff000000) >> 24;
+				tileno = (psikyosh_bgram[(bank * 0x800) / 4 + offs - 0x4000 / 4] & 0x0007ffff); /* seems to take into account spriteram, hence -0x4000 */
+				colour = (psikyosh_bgram[(bank * 0x800) / 4 + offs - 0x4000 / 4] & 0xff000000) >> 24;
 
-				drawgfx(bitmap,gfx,tileno,colour,0,0,(16*sx+scrollx)&0x1ff,((16*sy+scrolly)&(width-1)),cliprect,trans,0); /* normal */
-				if(scrollx)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,((16*sx+scrollx)&0x1ff)-0x200,((16*sy+scrolly)&(width-1)),cliprect,trans,0); /* wrap x */
-				if(scrolly)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,(16*sx+scrollx)&0x1ff,((16*sy+scrolly)&(width-1))-width,cliprect,trans,0); /* wrap y */
-				if(scrollx && scrolly)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,((16*sx+scrollx)&0x1ff)-0x200,((16*sy+scrolly)&(width-1))-width,cliprect,trans,0); /* wrap xy */
+				drawgfx(bitmap, gfx, tileno, colour, 0, 0, (16 * sx + scrollx) & 0x1ff, ((16 * sy + scrolly) & (width - 1)), cliprect, trans, 0); /* normal */
+				if (scrollx)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, ((16 * sx + scrollx) & 0x1ff) - 0x200, ((16 * sy + scrolly) & (width - 1)), cliprect, trans, 0); /* wrap x */
+				if (scrolly)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, (16 * sx + scrollx) & 0x1ff, ((16 * sy + scrolly) & (width - 1)) - width, cliprect, trans, 0); /* wrap y */
+				if (scrollx && scrolly)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, ((16 * sx + scrollx) & 0x1ff) - 0x200, ((16 * sy + scrolly) & (width - 1)) - width, cliprect, trans, 0); /* wrap xy */
 
 				offs++;
-	}}}
+			}
+		}
+	}
 }
 
 /* Row Scroll and/or Column Scroll/Zoom, has per-column Alpha/Bank/Priority. This isn't correct, just testing */
 /**
  * For now I'm just using the first alpha/bank/priority values and sodding the rest of it
  */
-static void psikyosh_drawbglayerscroll( int layer, mame_bitmap *bitmap, const rectangle *cliprect )
+static void psikyosh_drawbglayerscroll(int layer, mame_bitmap* bitmap, const rectangle* cliprect)
 {
-	gfx_element *gfx;
+	gfx_element* gfx;
 	int offs, sx, sy;
 	int scrollx, scrolly, bank, alpha, alphamap, trans, size, width, scrollbank;
 
 	scrollbank = BG_TYPE(layer); /* Scroll bank appears to be same as layer type */
 
-
 	/* Take the following details from the info for the first row, the same for every row in all cases so far */
-	bank    = (psikyosh_bgram[(scrollbank*0x800)/4 + 0x400/4 - 0x4000/4] & 0x000000ff) >> 0;
-	alpha   = (psikyosh_bgram[(scrollbank*0x800)/4 + 0x400/4 - 0x4000/4] & 0x00003f00) >> 8;
-	alphamap =(psikyosh_bgram[(scrollbank*0x800)/4 + 0x400/4 - 0x4000/4] & 0x00008000) >> 15;
+	bank = (psikyosh_bgram[(scrollbank * 0x800) / 4 + 0x400 / 4 - 0x4000 / 4] & 0x000000ff) >> 0;
+	alpha = (psikyosh_bgram[(scrollbank * 0x800) / 4 + 0x400 / 4 - 0x4000 / 4] & 0x00003f00) >> 8;
+	alphamap = (psikyosh_bgram[(scrollbank * 0x800) / 4 + 0x400 / 4 - 0x4000 / 4] & 0x00008000) >> 15;
 
 	/* Just to get things moving :) */
-	scrollx =(psikyosh_bgram[(scrollbank*0x800)/4 - 0x4000/4] & 0x000001ff) >> 0;
+	scrollx = (psikyosh_bgram[(scrollbank * 0x800) / 4 - 0x4000 / 4] & 0x000001ff) >> 0;
 	scrolly = 0; /* ColumnZoom is combined with ColumnScroll values :( */
 
 	gfx = BG_DEPTH_8BPP(layer) ? Machine->gfx[1] : Machine->gfx[0];
 	size = BG_LARGE(layer) ? 32 : 16;
 	width = BG_LARGE(layer) ? 0x200 : 0x100;
 
-	if(alphamap) { /* alpha values are per-pen */
+	if (alphamap) { /* alpha values are per-pen */
 		trans = TRANSPARENCY_ALPHARANGE;
-	} else if(alpha) {
+	} else if (alpha) {
 		trans = TRANSPARENCY_ALPHA;
-		alpha = ((0x3f-alpha)*0xff)/0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
+		alpha = ((0x3f - alpha) * 0xff) / 0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
 		alpha_set_level(alpha);
 	} else {
 		trans = TRANSPARENCY_PEN;
 	}
 
-	if((bank>=0x0c) && (bank<=0x1f)) /* shouldn't happen, 20 banks of 0x800 bytes */
-	{
+	if ((bank >= 0x0c) && (bank <= 0x1f)) { /* shouldn't happen, 20 banks of 0x800 bytes */
 /* Looks better with blending and one scroll value than with 1D linescroll and no zoom */
 
-		offs=0;
-		for ( sy=0; sy<size; sy++)
-		{
-			for (sx=0; sx<32; sx++)
-			{
+		offs = 0;
+		for ( sy = 0; sy < size; sy++) {
+			for (sx = 0; sx < 32; sx++) {
 				int tileno, colour;
 
-				tileno = (psikyosh_bgram[(bank*0x800)/4 + offs - 0x4000/4] & 0x0007ffff); /* seems to take into account spriteram, hence -0x4000 */
-				colour = (psikyosh_bgram[(bank*0x800)/4 + offs - 0x4000/4] & 0xff000000) >> 24;
+				tileno = (psikyosh_bgram[(bank * 0x800) / 4 + offs - 0x4000 / 4] & 0x0007ffff); /* seems to take into account spriteram, hence -0x4000 */
+				colour = (psikyosh_bgram[(bank * 0x800) / 4 + offs - 0x4000 / 4] & 0xff000000) >> 24;
 
-
-				drawgfx(bitmap,gfx,tileno,colour,0,0,(16*sx+scrollx)&0x1ff,((16*sy+scrolly)&(width-1)),cliprect,trans,0); /* normal */
-				if(scrollx)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,((16*sx+scrollx)&0x1ff)-0x200,((16*sy+scrolly)&(width-1)),cliprect,trans,0); /* wrap x */
-				if(scrolly)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,(16*sx+scrollx)&0x1ff,((16*sy+scrolly)&(width-1))-width,cliprect,trans,0); /* wrap y */
-				if(scrollx && scrolly)
-					drawgfx(bitmap,gfx,tileno,colour,0,0,((16*sx+scrollx)&0x1ff)-0x200,((16*sy+scrolly)&(width-1))-width,cliprect,trans,0); /* wrap xy */
+				drawgfx(bitmap, gfx, tileno, colour, 0, 0, (16 * sx + scrollx) & 0x1ff, ((16 * sy + scrolly) & (width - 1)), cliprect, trans, 0); /* normal */
+				if (scrollx)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, ((16 * sx + scrollx) & 0x1ff) - 0x200, ((16 * sy + scrolly) & (width - 1)), cliprect, trans, 0); /* wrap x */
+				if (scrolly)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, (16 * sx + scrollx) & 0x1ff, ((16 * sy + scrolly) & (width - 1)) - width, cliprect, trans, 0); /* wrap y */
+				if (scrollx && scrolly)
+					drawgfx(bitmap, gfx, tileno, colour, 0, 0, ((16 * sx + scrollx) & 0x1ff) - 0x200, ((16 * sy + scrolly) & (width - 1)) - width, cliprect, trans, 0); /* wrap xy */
 
 				offs++;
 			}
@@ -325,43 +317,40 @@ static void psikyosh_drawbglayerscroll( int layer, mame_bitmap *bitmap, const re
 /**
  * 3 BG layers, with priority
  */
-static void psikyosh_drawbackground( mame_bitmap *bitmap, const rectangle *cliprect, UINT8 req_pri )
+static void psikyosh_drawbackground(mame_bitmap* bitmap, const rectangle* cliprect, UINT8 req_pri)
 {
 	int i;
 
-
 	/* 1st-3rd layers */
-	for(i=0; i<3; i++)
-	{
-		if ( !BG_LAYER_ENABLE(i) )
+	for (i = 0; i < 3; i++) {
+		if (!BG_LAYER_ENABLE(i))
 			continue;
 
-		switch(BG_TYPE(i))
-		{
-			case BG_NORMAL:
-				if(((psikyosh_bgram[0x17f0/4 + (i*0x04)/4] & 0xff000000) >> 24) == req_pri)
-					psikyosh_drawbglayer(i, bitmap, cliprect);
-				break;
-			case BG_NORMAL_ALT:
-				if(((psikyosh_bgram[0x1ff0/4 + (i*0x04)/4] & 0xff000000) >> 24) == req_pri)
-					psikyosh_drawbglayer(i, bitmap, cliprect);
-				break;
-			case BG_SCROLL_0C: /* Using normal for now */
-			case BG_SCROLL_0D: /* Using normal for now */
-				if(((psikyosh_bgram[(BG_TYPE(i)*0x800)/4 + 0x400/4 - 0x4000/4] & 0xff000000) >> 24) == req_pri)
-					psikyosh_drawbglayertext(i, bitmap, cliprect);
-				break;
-			case BG_SCROLL_ZOOM:
-			/* 0x10 - 0x1f */
-			case 0x10: case 0x11: case 0x12: case 0x13:
-			case 0x14: case 0x15: case 0x16: case 0x17:
-			case 0x18: case 0x19: case 0x1a: case 0x1b:
-			case 0x1c: case 0x1d: case 0x1e: case 0x1f:
-				if(((psikyosh_bgram[(BG_TYPE(i)*0x800)/4 + 0x400/4 - 0x4000/4] & 0xff000000) >> 24) == req_pri)
-					psikyosh_drawbglayerscroll(i, bitmap, cliprect);
-				break;
-			default:
-				ui_popup	("Unknown layer type %02x", BG_TYPE(i));
+		switch (BG_TYPE(i)) {
+		case BG_NORMAL :
+			if (((psikyosh_bgram[0x17f0 / 4 + (i * 0x04) / 4] & 0xff000000) >> 24) == req_pri)
+				psikyosh_drawbglayer(i, bitmap, cliprect);
+			break;
+		case BG_NORMAL_ALT :
+			if (((psikyosh_bgram[0x1ff0 / 4 + (i * 0x04) / 4] & 0xff000000) >> 24) == req_pri)
+				psikyosh_drawbglayer(i, bitmap, cliprect);
+			break;
+		case BG_SCROLL_0C : /* Using normal for now */
+		case BG_SCROLL_0D : /* Using normal for now */
+			if (((psikyosh_bgram[(BG_TYPE(i) * 0x800) / 4 + 0x400 / 4 - 0x4000 / 4] & 0xff000000) >> 24) == req_pri)
+				psikyosh_drawbglayertext(i, bitmap, cliprect);
+			break;
+		case BG_SCROLL_ZOOM :
+		/* 0x10 - 0x1f */
+		case 0x10 : case 0x11 : case 0x12 : case 0x13 :
+		case 0x14 : case 0x15 : case 0x16 : case 0x17 :
+		case 0x18 : case 0x19 : case 0x1a : case 0x1b :
+		case 0x1c : case 0x1d : case 0x1e : case 0x1f :
+			if (((psikyosh_bgram[(BG_TYPE(i) * 0x800) / 4 + 0x400 / 4 - 0x4000 / 4] & 0xff000000) >> 24) == req_pri)
+				psikyosh_drawbglayerscroll(i, bitmap, cliprect);
+			break;
+		default :
+			ui_popup("Unknown layer type %02x", BG_TYPE(i));
 		}
 	}
 }
@@ -375,10 +364,10 @@ static void psikyosh_drawbackground( mame_bitmap *bitmap, const rectangle *clipr
 /**
  * Pixel is only plotted if z is >= priority_buffer->line[y][x]
  */
-void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
-		unsigned int code,unsigned int color,int flipx,int flipy,int offsx,int offsy,
-		const rectangle *clip,int transparency,int transparent_color,
-		int zoomx, int zoomy, int wide, int high, unsigned int z)
+void psikyosh_drawgfxzoom(mame_bitmap* dest_bmp, const gfx_element* gfx,
+	unsigned int code, unsigned int color, int flipx, int flipy, int offsx, int offsy,
+	const rectangle* clip, int transparency, int transparent_color,
+	int zoomx, int zoomy, int wide, int high, unsigned int z)
 {
 	rectangle myclip; /* Clip to screen boundaries */
 	int code_offset = 0;
@@ -392,110 +381,105 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 	assert(dest_bmp->depth == 32);
 
 	/* KW 991012 -- Added code to force clip to bitmap boundary */
-	if(clip)
-	{
+	if (clip) {
 		myclip.min_x = clip->min_x;
 		myclip.max_x = clip->max_x;
 		myclip.min_y = clip->min_y;
 		myclip.max_y = clip->max_y;
 
 		if (myclip.min_x < 0) myclip.min_x = 0;
-		if (myclip.max_x >= dest_bmp->width) myclip.max_x = dest_bmp->width-1;
+		if (myclip.max_x >= dest_bmp->width) myclip.max_x = dest_bmp->width - 1;
 		if (myclip.min_y < 0) myclip.min_y = 0;
-		if (myclip.max_y >= dest_bmp->height) myclip.max_y = dest_bmp->height-1;
+		if (myclip.max_y >= dest_bmp->height) myclip.max_y = dest_bmp->height - 1;
 
-		clip=&myclip;
+		clip = &myclip;
 	}
 
 	/* Temporary fallback for non-zoomed, needs z-buffer. Note that this is probably a lot slower than drawgfx.c, especially if there was seperate code for flipped cases */
-	if (zoomx == 0x400 && zoomy == 0x400)
-	{
+	if (zoomx == 0x400 && zoomy == 0x400) {
 		int xstart, ystart, xend, yend, xinc, yinc;
 
-		if (flipx)	{ xstart = wide-1; xend = -1;   xinc = -1; }
-		else		{ xstart = 0;      xend = wide; xinc = +1; }
+		if (flipx) {
+			xstart = wide - 1; xend = -1; xinc = -1;
+		} else {
+			xstart = 0; xend = wide; xinc = +1;
+		}
 
-		if (flipy)	{ ystart = high-1; yend = -1;   yinc = -1; }
-		else		{ ystart = 0;      yend = high; yinc = +1; }
+		if (flipy) {
+			ystart = high - 1; yend = -1; yinc = -1;
+		} else {
+			ystart = 0; yend = high; yinc = +1;
+		}
 
 		/* Start drawing */
-		if( gfx && gfx->colortable )
-		{
-			for (ytile = ystart; ytile != yend; ytile += yinc )
-			{
-				for (xtile = xstart; xtile != xend; xtile += xinc )
-				{
-					const pen_t *pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
+		if (gfx && gfx->colortable) {
+			for (ytile = ystart; ytile != yend; ytile += yinc ) {
+				for (xtile = xstart; xtile != xend; xtile += xinc ) {
+					const pen_t* pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
 					int source_base = ((code + code_offset++) % gfx->total_elements) * gfx->height;
 
 					int x_index_base, y_index, sx, sy, ex, ey;
 
-					if (flipx)	{ x_index_base = gfx->width-1; }
-					else		{ x_index_base = 0; }
+					if (flipx) {
+						x_index_base = gfx->width - 1;
+					} else {
+						x_index_base = 0;
+					}
 
-					if (flipy)	{ y_index = gfx->height-1; }
-					else		{ y_index = 0; }
+					if (flipy) {
+						y_index = gfx->height - 1;
+					} else {
+						y_index = 0;
+					}
 
 					/* start coordinates */
-					sx = offsx + xtile*gfx->width;
-					sy = offsy + ytile*gfx->height;
+					sx = offsx + xtile * gfx->width;
+					sy = offsy + ytile * gfx->height;
 
 					/* end coordinates */
 					ex = sx + gfx->width;
 					ey = sy + gfx->height;
 
-					if( clip )
-					{
-						if( sx < clip->min_x)
-						{ /* clip left */
-							int pixels = clip->min_x-sx;
+					if (clip) {
+						if (sx < clip->min_x) { /* clip left */
+							int pixels = clip->min_x - sx;
 							sx += pixels;
-							x_index_base += xinc*pixels;
+							x_index_base += xinc * pixels;
 						}
-						if( sy < clip->min_y )
-						{ /* clip top */
-							int pixels = clip->min_y-sy;
+						if (sy < clip->min_y) { /* clip top */
+							int pixels = clip->min_y - sy;
 							sy += pixels;
-							y_index += yinc*pixels;
+							y_index += yinc * pixels;
 						}
 						/* NS 980211 - fixed incorrect clipping */
-						if( ex > clip->max_x+1 )
-						{ /* clip right */
-							int pixels = ex-clip->max_x-1;
+						if (ex > clip->max_x + 1) { /* clip right */
+							int pixels = ex - clip->max_x - 1;
 							ex -= pixels;
 						}
-						if( ey > clip->max_y+1 )
-						{ /* clip bottom */
-							int pixels = ey-clip->max_y-1;
+						if (ey > clip->max_y + 1) { /* clip bottom */
+							int pixels = ey - clip->max_y - 1;
 							ey -= pixels;
 						}
 					}
 
-					if( ex>sx )
-					{ /* skip if inner loop doesn't draw anything */
+					if (ex > sx) { /* skip if inner loop doesn't draw anything */
 						int y;
 
 						/* case 1: TRANSPARENCY_PEN */
-						if (transparency == TRANSPARENCY_PEN)
-						{
-							if( z > 0 )
-							{
-								UINT8 *source = gfx->gfxdata + (source_base + y_index)*gfx->line_modulo + x_index_base;
-								UINT32 *dest = (UINT32 *)dest_bmp->base + sy*dest_bmp->rowpixels + sx;
-								UINT16 *pri = (UINT16 *)z_bitmap->base + sy*z_bitmap->rowpixels + sx;
-								int src_modulo = yinc*gfx->line_modulo - xinc*(ex-sx);
-								int dst_modulo = dest_bmp->rowpixels - (ex-sx);
+						if (transparency == TRANSPARENCY_PEN) {
+							if (z > 0) {
+								UINT8* source = gfx->gfxdata + (source_base + y_index) * gfx->line_modulo + x_index_base;
+								UINT32* dest = (UINT32*)dest_bmp->base + sy * dest_bmp->rowpixels + sx;
+								UINT16* pri = (UINT16*)z_bitmap->base + sy * z_bitmap->rowpixels + sx;
+								int src_modulo = yinc * gfx->line_modulo - xinc * (ex - sx);
+								int dst_modulo = dest_bmp->rowpixels - (ex - sx);
 
-								for( y=sy; y<ey; y++ )
-								{
+								for ( y = sy; y < ey; y++ ) {
 									int x;
-									for( x=sx; x<ex; x++ )
-									{
-										if(z >= *pri)
-										{
+									for ( x = sx; x < ex; x++ ) {
+										if (z >= *pri) {
 											int c = *source;
-											if( c != transparent_color )
-											{
+											if (c != transparent_color) {
 												*dest = pal[c];
 												*pri = z;
 											}
@@ -508,21 +492,17 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 									pri += dst_modulo;
 									source += src_modulo;
 								}
-							}
-							else
-							{
-								UINT8 *source = gfx->gfxdata + (source_base + y_index)*gfx->line_modulo + x_index_base;
-								UINT32 *dest = (UINT32 *)dest_bmp->base + sy*dest_bmp->rowpixels + sx;
-								int src_modulo = yinc*gfx->line_modulo - xinc*(ex-sx);
-								int dst_modulo = dest_bmp->rowpixels - (ex-sx);
+							} else {
+								UINT8* source = gfx->gfxdata + (source_base + y_index) * gfx->line_modulo + x_index_base;
+								UINT32* dest = (UINT32*)dest_bmp->base + sy * dest_bmp->rowpixels + sx;
+								int src_modulo = yinc * gfx->line_modulo - xinc * (ex - sx);
+								int dst_modulo = dest_bmp->rowpixels - (ex - sx);
 
-								for( y=sy; y<ey; y++ )
-								{
+								for ( y = sy; y < ey; y++ ) {
 									int x;
-									for( x=sx; x<ex; x++ )
-									{
+									for ( x = sx; x < ex; x++ ) {
 										int c = *source;
-										if( c != transparent_color ) *dest = pal[c];
+										if (c != transparent_color) *dest = pal[c];
 
 										dest++;
 										source += xinc;
@@ -534,26 +514,20 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 						}
 
 						/* case 6: TRANSPARENCY_ALPHA */
-						if (transparency == TRANSPARENCY_ALPHA)
-						{
-							if ( z > 0 )
-							{
-								UINT8 *source = gfx->gfxdata + (source_base + y_index)*gfx->line_modulo + x_index_base;
-								UINT32 *dest = (UINT32 *)dest_bmp->base + sy*dest_bmp->rowpixels + sx;
-								UINT16 *pri = (UINT16 *)z_bitmap->base + sy*z_bitmap->rowpixels + sx;
-								int src_modulo = yinc*gfx->line_modulo - xinc*(ex-sx);
-								int dst_modulo = dest_bmp->rowpixels - (ex-sx);
+						if (transparency == TRANSPARENCY_ALPHA) {
+							if (z > 0) {
+								UINT8* source = gfx->gfxdata + (source_base + y_index) * gfx->line_modulo + x_index_base;
+								UINT32* dest = (UINT32*)dest_bmp->base + sy * dest_bmp->rowpixels + sx;
+								UINT16* pri = (UINT16*)z_bitmap->base + sy * z_bitmap->rowpixels + sx;
+								int src_modulo = yinc * gfx->line_modulo - xinc * (ex - sx);
+								int dst_modulo = dest_bmp->rowpixels - (ex - sx);
 
-								for( y=sy; y<ey; y++ )
-								{
+								for ( y = sy; y < ey; y++ ) {
 									int x;
-									for( x=sx; x<ex; x++ )
-									{
-										if(z >= *pri)
-										{
+									for ( x = sx; x < ex; x++ ) {
+										if (z >= *pri) {
 											int c = *source;
-											if( c != transparent_color )
-											{
+											if (c != transparent_color) {
 												*dest = alpha_blend32(*dest, pal[c]);
 												*pri = z;
 											}
@@ -566,21 +540,17 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 									pri += dst_modulo;
 									source += src_modulo;
 								}
-							}
-							else
-							{
-								UINT8 *source = gfx->gfxdata + (source_base + y_index)*gfx->line_modulo + x_index_base;
-								UINT32 *dest = (UINT32 *)dest_bmp->base + sy*dest_bmp->rowpixels + sx;
-								int src_modulo = yinc*gfx->line_modulo - xinc*(ex-sx);
-								int dst_modulo = dest_bmp->rowpixels - (ex-sx);
+							} else {
+								UINT8* source = gfx->gfxdata + (source_base + y_index) * gfx->line_modulo + x_index_base;
+								UINT32* dest = (UINT32*)dest_bmp->base + sy * dest_bmp->rowpixels + sx;
+								int src_modulo = yinc * gfx->line_modulo - xinc * (ex - sx);
+								int dst_modulo = dest_bmp->rowpixels - (ex - sx);
 
-								for( y=sy; y<ey; y++ )
-								{
+								for ( y = sy; y < ey; y++ ) {
 									int x;
-									for( x=sx; x<ex; x++ )
-									{
+									for ( x = sx; x < ex; x++ ) {
 										int c = *source;
-										if( c != transparent_color ) *dest = alpha_blend32(*dest, pal[c]);
+										if (c != transparent_color) *dest = alpha_blend32(*dest, pal[c]);
 
 										dest++;
 										source += xinc;
@@ -593,27 +563,21 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 
 						/* pjp 31/5/02 */
 						/* case 7: TRANSPARENCY_ALPHARANGE */
-						if (transparency == TRANSPARENCY_ALPHARANGE)
-						{
-							if ( z > 0 )
-							{
-								UINT8 *source = gfx->gfxdata + (source_base + y_index)*gfx->line_modulo + x_index_base;
-								UINT32 *dest = (UINT32 *)dest_bmp->base + sy*dest_bmp->rowpixels + sx;
-								UINT16 *pri = (UINT16 *)z_bitmap->base + sy*z_bitmap->rowpixels + sx;
-								int src_modulo = yinc*gfx->line_modulo - xinc*(ex-sx);
-								int dst_modulo = dest_bmp->rowpixels - (ex-sx);
+						if (transparency == TRANSPARENCY_ALPHARANGE) {
+							if (z > 0) {
+								UINT8* source = gfx->gfxdata + (source_base + y_index) * gfx->line_modulo + x_index_base;
+								UINT32* dest = (UINT32*)dest_bmp->base + sy * dest_bmp->rowpixels + sx;
+								UINT16* pri = (UINT16*)z_bitmap->base + sy * z_bitmap->rowpixels + sx;
+								int src_modulo = yinc * gfx->line_modulo - xinc * (ex - sx);
+								int dst_modulo = dest_bmp->rowpixels - (ex - sx);
 
-								for( y=sy; y<ey; y++ )
-								{
+								for ( y = sy; y < ey; y++ ) {
 									int x;
-									for( x=sx; x<ex; x++ )
-									{
-										if(z >= *pri)
-										{
+									for ( x = sx; x < ex; x++ ) {
+										if (z >= *pri) {
 											int c = *source;
-											if( c != transparent_color )
-											{
-												if( gfx_alpharange_table[c] == 0xff )
+											if (c != transparent_color) {
+												if (gfx_alpharange_table[c] == 0xff)
 													*dest = pal[c];
 												else
 													*dest = alpha_blend_r32(*dest, pal[c], gfx_alpharange_table[c]);
@@ -629,23 +593,18 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 									pri += dst_modulo;
 									source += src_modulo;
 								}
-							}
-							else
-							{
-								UINT8 *source = gfx->gfxdata + (source_base + y_index)*gfx->line_modulo + x_index_base;
-								UINT32 *dest = (UINT32 *)dest_bmp->base + sy*dest_bmp->rowpixels + sx;
-								int src_modulo = yinc*gfx->line_modulo - xinc*(ex-sx);
-								int dst_modulo = dest_bmp->rowpixels - (ex-sx);
+							} else {
+								UINT8* source = gfx->gfxdata + (source_base + y_index) * gfx->line_modulo + x_index_base;
+								UINT32* dest = (UINT32*)dest_bmp->base + sy * dest_bmp->rowpixels + sx;
+								int src_modulo = yinc * gfx->line_modulo - xinc * (ex - sx);
+								int dst_modulo = dest_bmp->rowpixels - (ex - sx);
 
-								for( y=sy; y<ey; y++ )
-								{
+								for ( y = sy; y < ey; y++ ) {
 									int x;
-									for( x=sx; x<ex; x++ )
-									{
+									for ( x = sx; x < ex; x++ ) {
 										int c = *source;
-										if( c != transparent_color )
-										{
-											if( gfx_alpharange_table[c] == 0xff )
+										if (c != transparent_color) {
+											if (gfx_alpharange_table[c] == 0xff)
 												*dest = pal[c];
 											else
 												*dest = alpha_blend_r32(*dest, pal[c], gfx_alpharange_table[c]);
@@ -663,39 +622,31 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 				}
 			}
 		}
-	}
-	else /* Zoomed */
-	{
+	} else { /* Zoomed */
 		/* Make a copy of complete sprite at top-left of zoom_bitmap */
 		/* Because I'm too slow to get it to work on the fly */
-		for(ytile=0; ytile<high; ytile++)
-		{
-			for(xtile=0; xtile<wide; xtile++)
-			{
+		for (ytile = 0; ytile < high; ytile++) {
+			for (xtile = 0; xtile < wide; xtile++) {
 				int source_base = ((code + code_offset++) % gfx->total_elements) * gfx->height;
-				for( ypixel=0; ypixel<gfx->height; ypixel++ )
-				{
-					UINT8 *source = gfx->gfxdata + (source_base+ypixel) * gfx->line_modulo;
-					UINT8 *dest = (UINT8 *)zoom_bitmap->line[ypixel + ytile*gfx->height];
+				for ( ypixel = 0; ypixel < gfx->height; ypixel++ ) {
+					UINT8* source = gfx->gfxdata + (source_base + ypixel) * gfx->line_modulo;
+					UINT8* dest = (UINT8*)zoom_bitmap->line[ypixel + ytile * gfx->height];
 
-					for( xpixel=0; xpixel<gfx->width; xpixel++ )
-					{
-						dest[xpixel + xtile*gfx->width] = source[xpixel];
+					for ( xpixel = 0; xpixel < gfx->width; xpixel++ ) {
+						dest[xpixel + xtile * gfx->width] = source[xpixel];
 					}
 				}
 			}
 		}
 
 		/* Start drawing */
-		if( gfx && gfx->colortable )
-		{
-			const pen_t *pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
+		if (gfx && gfx->colortable) {
+			const pen_t* pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
 
-			int sprite_screen_height = ((high*gfx->height*(0x400*0x400))/zoomy + 0x200)>>10; /* Round up to nearest pixel */
-			int sprite_screen_width = ((wide*gfx->width*(0x400*0x400))/zoomx + 0x200)>>10;
+			int sprite_screen_height = ((high * gfx->height * (0x400 * 0x400)) / zoomy + 0x200) >> 10; /* Round up to nearest pixel */
+			int sprite_screen_width = ((wide * gfx->width * (0x400 * 0x400)) / zoomx + 0x200) >> 10;
 
-			if (sprite_screen_width && sprite_screen_height)
-			{
+			if (sprite_screen_width && sprite_screen_height) {
 				/* start coordinates */
 				int sx = offsx;
 				int sy = offsy;
@@ -709,63 +660,57 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 
 				int dx, dy;
 
-				if( flipx )	{ x_index_base = (sprite_screen_width-1)*zoomx; dx = -zoomx; }
-				else		{ x_index_base = 0; dx = zoomx; }
+				if (flipx) {
+					x_index_base = (sprite_screen_width - 1) * zoomx; dx = -zoomx;
+				} else {
+					x_index_base = 0; dx = zoomx;
+				}
 
-				if( flipy )	{ y_index = (sprite_screen_height-1)*zoomy; dy = -zoomy; }
-				else		{ y_index = 0; dy = zoomy; }
+				if (flipy) {
+					y_index = (sprite_screen_height - 1) * zoomy; dy = -zoomy;
+				} else {
+					y_index = 0; dy = zoomy;
+				}
 
-				if( clip )
-				{
-					if( sx < clip->min_x)
-					{ /* clip left */
-						int pixels = clip->min_x-sx;
+				if (clip) {
+					if (sx < clip->min_x) { /* clip left */
+						int pixels = clip->min_x - sx;
 						sx += pixels;
-						x_index_base += pixels*dx;
+						x_index_base += pixels * dx;
 					}
-					if( sy < clip->min_y )
-					{ /* clip top */
-						int pixels = clip->min_y-sy;
+					if (sy < clip->min_y) { /* clip top */
+						int pixels = clip->min_y - sy;
 						sy += pixels;
-						y_index += pixels*dy;
+						y_index += pixels * dy;
 					}
 					/* NS 980211 - fixed incorrect clipping */
-					if( ex > clip->max_x+1 )
-					{ /* clip right */
-						int pixels = ex-clip->max_x-1;
+					if (ex > clip->max_x + 1) { /* clip right */
+						int pixels = ex - clip->max_x - 1;
 						ex -= pixels;
 					}
-					if( ey > clip->max_y+1 )
-					{ /* clip bottom */
-						int pixels = ey-clip->max_y-1;
+					if (ey > clip->max_y + 1) { /* clip bottom */
+						int pixels = ey - clip->max_y - 1;
 						ey -= pixels;
 					}
 				}
 
-				if( ex>sx )
-				{ /* skip if inner loop doesn't draw anything */
+				if (ex > sx) { /* skip if inner loop doesn't draw anything */
 					int y;
 
 					/* case 1: TRANSPARENCY_PEN */
 					/* Note: adjusted to >>10 and draws from zoom_bitmap not gfx */
-					if (transparency == TRANSPARENCY_PEN)
-					{
-						if( z > 0 )
-						{
-							for( y=sy; y<ey; y++ )
-							{
-								UINT8 *source = (UINT8 *)zoom_bitmap->line[y_index>>10];
-								UINT32 *dest = (UINT32 *)dest_bmp->line[y];
-								UINT16 *pri = (UINT16 *)z_bitmap->line[y];
+					if (transparency == TRANSPARENCY_PEN) {
+						if (z > 0) {
+							for ( y = sy; y < ey; y++ ) {
+								UINT8* source = (UINT8*)zoom_bitmap->line[y_index >> 10];
+								UINT32* dest = (UINT32*)dest_bmp->line[y];
+								UINT16* pri = (UINT16*)z_bitmap->line[y];
 
 								int x, x_index = x_index_base;
-								for( x=sx; x<ex; x++ )
-								{
-									if(z >= pri[x])
-									{
-										int c = source[x_index>>10];
-										if( c != transparent_color )
-										{
+								for ( x = sx; x < ex; x++ ) {
+									if (z >= pri[x]) {
+										int c = source[x_index >> 10];
+										if (c != transparent_color) {
 											dest[x] = pal[c];
 											pri[x] = z;
 										}
@@ -775,19 +720,15 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 
 								y_index += dy;
 							}
-						}
-						else
-						{
-							for( y=sy; y<ey; y++ )
-							{
-								UINT8 *source = (UINT8 *)zoom_bitmap->line[y_index>>10];
-								UINT32 *dest = (UINT32 *)dest_bmp->line[y];
+						} else {
+							for ( y = sy; y < ey; y++ ) {
+								UINT8* source = (UINT8*)zoom_bitmap->line[y_index >> 10];
+								UINT32* dest = (UINT32*)dest_bmp->line[y];
 
 								int x, x_index = x_index_base;
-								for( x=sx; x<ex; x++ )
-								{
-									int c = source[x_index>>10];
-									if( c != transparent_color ) dest[x] = pal[c];
+								for ( x = sx; x < ex; x++ ) {
+									int c = source[x_index >> 10];
+									if (c != transparent_color) dest[x] = pal[c];
 									x_index += dx;
 								}
 
@@ -797,24 +738,18 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 					}
 
 					/* case 6: TRANSPARENCY_ALPHA */
-					if (transparency == TRANSPARENCY_ALPHA)
-					{
-						if( z > 0 )
-						{
-							for( y=sy; y<ey; y++ )
-							{
-								UINT8 *source = (UINT8 *)zoom_bitmap->line[y_index>>10];
-								UINT32 *dest = (UINT32 *)dest_bmp->line[y];
-								UINT16 *pri = (UINT16 *)z_bitmap->line[y];
+					if (transparency == TRANSPARENCY_ALPHA) {
+						if (z > 0) {
+							for ( y = sy; y < ey; y++ ) {
+								UINT8* source = (UINT8*)zoom_bitmap->line[y_index >> 10];
+								UINT32* dest = (UINT32*)dest_bmp->line[y];
+								UINT16* pri = (UINT16*)z_bitmap->line[y];
 
 								int x, x_index = x_index_base;
-								for( x=sx; x<ex; x++ )
-								{
-									if(z >= pri[x])
-									{
-										int c = source[x_index>>10];
-										if( c != transparent_color )
-										{
+								for ( x = sx; x < ex; x++ ) {
+									if (z >= pri[x]) {
+										int c = source[x_index >> 10];
+										if (c != transparent_color) {
 											dest[x] = alpha_blend32(dest[x], pal[c]);
 											pri[x] = z;
 										}
@@ -824,19 +759,15 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 
 								y_index += dy;
 							}
-						}
-						else
-						{
-							for( y=sy; y<ey; y++ )
-							{
-								UINT8 *source = (UINT8 *)zoom_bitmap->line[y_index>>10];
-								UINT32 *dest = (UINT32 *)dest_bmp->line[y];
+						} else {
+							for ( y = sy; y < ey; y++ ) {
+								UINT8* source = (UINT8*)zoom_bitmap->line[y_index >> 10];
+								UINT32* dest = (UINT32*)dest_bmp->line[y];
 
 								int x, x_index = x_index_base;
-								for( x=sx; x<ex; x++ )
-								{
-									int c = source[x_index>>10];
-									if( c != transparent_color ) dest[x] = alpha_blend32(dest[x], pal[c]);
+								for ( x = sx; x < ex; x++ ) {
+									int c = source[x_index >> 10];
+									if (c != transparent_color) dest[x] = alpha_blend32(dest[x], pal[c]);
 									x_index += dx;
 								}
 
@@ -846,25 +777,19 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 					}
 
 					/* case 7: TRANSPARENCY_ALPHARANGE */
-					if (transparency == TRANSPARENCY_ALPHARANGE)
-					{
-						if( z > 0 )
-						{
-							for( y=sy; y<ey; y++ )
-							{
-								UINT8 *source = (UINT8 *)zoom_bitmap->line[y_index>>10];
-								UINT32 *dest = (UINT32 *)dest_bmp->line[y];
-								UINT16 *pri = (UINT16 *)z_bitmap->line[y];
+					if (transparency == TRANSPARENCY_ALPHARANGE) {
+						if (z > 0) {
+							for ( y = sy; y < ey; y++ ) {
+								UINT8* source = (UINT8*)zoom_bitmap->line[y_index >> 10];
+								UINT32* dest = (UINT32*)dest_bmp->line[y];
+								UINT16* pri = (UINT16*)z_bitmap->line[y];
 
 								int x, x_index = x_index_base;
-								for( x=sx; x<ex; x++ )
-								{
-									if(z >= pri[x])
-									{
-										int c = source[x_index>>10];
-										if( c != transparent_color )
-										{
-											if( gfx_alpharange_table[c] == 0xff )
+								for ( x = sx; x < ex; x++ ) {
+									if (z >= pri[x]) {
+										int c = source[x_index >> 10];
+										if (c != transparent_color) {
+											if (gfx_alpharange_table[c] == 0xff)
 												dest[x] = pal[c];
 											else
 												dest[x] = alpha_blend_r32(dest[x], pal[c], gfx_alpharange_table[c]);
@@ -877,21 +802,16 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 
 								y_index += dy;
 							}
-						}
-						else
-						{
-							for( y=sy; y<ey; y++ )
-							{
-								UINT8 *source = (UINT8 *)zoom_bitmap->line[y_index>>10];
-								UINT32 *dest = (UINT32 *)dest_bmp->line[y];
+						} else {
+							for ( y = sy; y < ey; y++ ) {
+								UINT8* source = (UINT8*)zoom_bitmap->line[y_index >> 10];
+								UINT32* dest = (UINT32*)dest_bmp->line[y];
 
 								int x, x_index = x_index_base;
-								for( x=sx; x<ex; x++ )
-								{
-									int c = source[x_index>>10];
-									if( c != transparent_color )
-									{
-										if( gfx_alpharange_table[c] == 0xff )
+								for ( x = sx; x < ex; x++ ) {
+									int c = source[x_index >> 10];
+									if (c != transparent_color) {
+										if (gfx_alpharange_table[c] == 0xff)
 											dest[x] = pal[c];
 										else
 											dest[x] = alpha_blend_r32(dest[x], pal[c], gfx_alpharange_table[c]);
@@ -910,9 +830,9 @@ void psikyosh_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 	profiler_mark(PROFILER_END);
 }
 
-#define SPRITE_PRI(n) (((psikyosh_vidregs[2] << (4*n)) & 0xf0000000 ) >> 28)
+#define SPRITE_PRI(n) (((psikyosh_vidregs[2] << (4 * n)) & 0xf0000000) >> 28)
 
-static void psikyosh_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect, UINT8 req_pri )
+static void psikyosh_drawsprites(mame_bitmap* bitmap, const rectangle* cliprect, UINT8 req_pri)
 {
 	/*
 	 * - Sprite Format 0x0000 - 0x37ff -**
@@ -946,56 +866,54 @@ static void psikyosh_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 	 * **- End Sprite Format -
 	 */
 
-	const gfx_element *gfx;
-	UINT32 *src = buffered_spriteram32; /* Use buffered spriteram */
-	UINT16 *list = (UINT16 *)src + 0x3800/2;
-	UINT16 listlen=0x800/2, listcntr=0;
-	UINT16 *zoom_table = (UINT16 *)psikyosh_zoomram;
-	UINT8  *alpha_table = (UINT8 *)psikyosh_vidregs;
+	const gfx_element* gfx;
+	UINT32* src = buffered_spriteram32; /* Use buffered spriteram */
+	UINT16* list = (UINT16*)src + 0x3800 / 2;
+	UINT16 listlen = 0x800 / 2, listcntr = 0;
+	UINT16* zoom_table = (UINT16*)psikyosh_zoomram;
+	UINT8* alpha_table = (UINT8*)psikyosh_vidregs;
 
-	while( listcntr < listlen )
-	{
+	while (listcntr < listlen) {
 		UINT32 listdat, sprnum, xpos, ypos, high, wide, flpx, flpy, zoomx, zoomy, tnum, colr, dpth;
 		UINT32 pri, alpha, alphamap, trans;
 
 		listdat = list[BYTE_XOR_BE(listcntr)];
 		sprnum = (listdat & 0x03ff) * 4;
 
-		pri  = (src[sprnum+1] & 0x00003000) >> 12; /* & 0x00007000/0x00003000 ? */
+		pri = (src[sprnum + 1] & 0x00003000) >> 12; /* & 0x00007000/0x00003000 ? */
 		pri = SPRITE_PRI(pri);
 
-		if(pri == req_pri)
-		{
-			ypos = (src[sprnum+0] & 0x03ff0000) >> 16;
-			xpos = (src[sprnum+0] & 0x000003ff) >> 00;
+		if (pri == req_pri) {
+			ypos = (src[sprnum + 0] & 0x03ff0000) >> 16;
+			xpos = (src[sprnum + 0] & 0x000003ff) >> 00;
 
-			if(ypos & 0x200) ypos -= 0x400;
-			if(xpos & 0x200) xpos -= 0x400;
+			if (ypos & 0x200) ypos -= 0x400;
+			if (xpos & 0x200) xpos -= 0x400;
 
-			high  = ((src[sprnum+1] & 0x0f000000) >> 24) + 1;
-			wide  = ((src[sprnum+1] & 0x00000f00) >> 8) + 1;
+			high = ((src[sprnum + 1] & 0x0f000000) >> 24) + 1;
+			wide = ((src[sprnum + 1] & 0x00000f00) >> 8) + 1;
 
-			flpy  = (src[sprnum+1] & 0x80000000) >> 31;
-			flpx  = (src[sprnum+1] & 0x00008000) >> 15;
+			flpy = (src[sprnum + 1] & 0x80000000) >> 31;
+			flpx = (src[sprnum + 1] & 0x00008000) >> 15;
 
-			zoomy = (src[sprnum+1] & 0x00ff0000) >> 16;
-			zoomx = (src[sprnum+1] & 0x000000ff) >> 00;
+			zoomy = (src[sprnum + 1] & 0x00ff0000) >> 16;
+			zoomx = (src[sprnum + 1] & 0x000000ff) >> 00;
 
-			tnum  = (src[sprnum+2] & 0x0007ffff) >> 00;
-			dpth  = (src[sprnum+2] & 0x00800000) >> 23;
-			colr  = (src[sprnum+2] & 0xff000000) >> 24;
+			tnum = (src[sprnum + 2] & 0x0007ffff) >> 00;
+			dpth = (src[sprnum + 2] & 0x00800000) >> 23;
+			colr = (src[sprnum + 2] & 0xff000000) >> 24;
 
-			alpha = (src[sprnum+2] & 0x00700000) >> 20;
+			alpha = (src[sprnum + 2] & 0x00700000) >> 20;
 
-			alphamap = (alpha_table[BYTE4_XOR_BE(alpha)] & 0x80)? 1:0;
+			alphamap = (alpha_table[BYTE4_XOR_BE(alpha)] & 0x80) ? 1 : 0;
 			alpha = alpha_table[BYTE4_XOR_BE(alpha)] & 0x3f;
 
 			gfx = dpth ? Machine->gfx[1] : Machine->gfx[0];
 
-			if(alphamap) { /* alpha values are per-pen */
+			if (alphamap) { /* alpha values are per-pen */
 				trans = TRANSPARENCY_ALPHARANGE;
-			} else if(alpha) {
-				alpha = ((0x3f-alpha)*0xff)/0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
+			} else if (alpha) {
+				alpha = ((0x3f - alpha) * 0xff) / 0x3f; /* 0x3f-0x00 maps to 0x00-0xff */
 				trans = TRANSPARENCY_ALPHA;
 				alpha_set_level(alpha);
 			} else {
@@ -1003,10 +921,9 @@ static void psikyosh_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 			}
 
 			/* start drawing */
-			if( zoom_table[BYTE_XOR_BE(zoomy)] && zoom_table[BYTE_XOR_BE(zoomx)] ) /* Avoid division-by-zero when table contains 0 (Uninitialised/Bug) */
-			{
-				psikyosh_drawgfxzoom(bitmap,gfx,tnum,colr,flpx,flpy,xpos,ypos,cliprect,trans,0,
-									(UINT32)zoom_table[BYTE_XOR_BE(zoomx)], (UINT32)zoom_table[BYTE_XOR_BE(zoomy)], wide, high, listcntr);
+			if (zoom_table[BYTE_XOR_BE(zoomy)] && zoom_table[BYTE_XOR_BE(zoomx)]) { /* Avoid division-by-zero when table contains 0 (Uninitialised/Bug) */
+				psikyosh_drawgfxzoom(bitmap, gfx, tnum, colr, flpx, flpy, xpos, ypos, cliprect, trans, 0,
+					(UINT32)zoom_table[BYTE_XOR_BE(zoomx)], (UINT32)zoom_table[BYTE_XOR_BE(zoomy)], wide, high, listcntr);
 
 			}
 			/* end drawing */
@@ -1016,32 +933,32 @@ static void psikyosh_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 	}
 }
 
-VIDEO_START( psikyosh )
+VIDEO_START(psikyosh)
 {
 	zoom_bitmap = 0, z_bitmap = 0;
-	if ((zoom_bitmap = auto_bitmap_alloc_depth(16*16, 16*16,8)) == 0) /* hw can do 16-tile wide sprites */
+	if ((zoom_bitmap = auto_bitmap_alloc_depth(16 * 16, 16 * 16, 8)) == 0) /* hw can do 16-tile wide sprites */
 		return 1;
 
 	/* Need 16-bit z-buffer */
 	if ((z_bitmap = auto_bitmap_alloc_depth(Machine->drv->screen_width, Machine->drv->screen_height, 16)) == 0)
 		return 1;
 
-	Machine->gfx[1]->color_granularity=16; /* 256 colour sprites with palette selectable on 16 colour boundaries */
+	Machine->gfx[1]->color_granularity = 16; /* 256 colour sprites with palette selectable on 16 colour boundaries */
 
 	{ /* Pens 0xc0-0xff have a gradient of alpha values associated with them */
 		int i;
-		for (i=0; i<0xc0; i++)
+		for (i = 0; i < 0xc0; i++)
 			gfx_alpharange_table[i] = 0xff;
-		for (i=0; i<0x40; i++) {
-			int alpha = ((0x3f-i)*0xff)/0x3f;
-			gfx_alpharange_table[i+0xc0] = alpha;
+		for (i = 0; i < 0x40; i++) {
+			int alpha = ((0x3f - i) * 0xff) / 0x3f;
+			gfx_alpharange_table[i + 0xc0] = alpha;
 		}
 	}
 
 	return 0;
 }
 
-static void psikyosh_prelineblend( mame_bitmap *bitmap, const rectangle *cliprect )
+static void psikyosh_prelineblend(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/* There are 224 values for pre-lineblending. Using one for every row currently */
 	/*
@@ -1049,12 +966,11 @@ static void psikyosh_prelineblend( mame_bitmap *bitmap, const rectangle *cliprec
 	 * gnbarich sets the 0x000000ff to 0x7f in test mode whilst the others use 0x80.
 	 * As it's only used in testmode I'll just leave it as a toggle for now
 	 */
-	UINT32 *dstline;
-	UINT32 *linefill = psikyosh_bgram; /* Per row */
-	int x,y;
+	UINT32* dstline;
+	UINT32* linefill = psikyosh_bgram; /* Per row */
+	int x, y;
 
-	if (bitmap->depth != 32)
-	{
+	if (bitmap->depth != 32) {
 		ui_popup("psikyosh_prelineblend needs 32-bit depth");
 		return;
 	}
@@ -1062,60 +978,57 @@ static void psikyosh_prelineblend( mame_bitmap *bitmap, const rectangle *cliprec
 	profiler_mark(PROFILER_USER1);
 	for (y = cliprect->min_y; y <= cliprect->max_y; y += 1) {
 
-		dstline = (UINT32 *)(bitmap->line[y]);
+		dstline = (UINT32*)(bitmap->line[y]);
 
-		if(linefill[y]&0xff) /* Row */
+		if (linefill[y] & 0xff) /* Row */
 			for (x = cliprect->min_x; x <= cliprect->max_x; x += 1)
-					dstline[x] = linefill[y]>>8;
+				dstline[x] = linefill[y] >> 8;
 	}
 	profiler_mark(PROFILER_END);
 }
 
-static void psikyosh_postlineblend( mame_bitmap *bitmap, const rectangle *cliprect )
+static void psikyosh_postlineblend(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	/* There are 224 values for post-lineblending. Using one for every row currently */
-	UINT32 *dstline;
-	UINT32 *lineblend = psikyosh_bgram+0x400/4; /* Per row */
-	int x,y;
+	UINT32* dstline;
+	UINT32* lineblend = psikyosh_bgram + 0x400 / 4; /* Per row */
+	int x, y;
 
 	assert(bitmap->depth == 32);
 
 	profiler_mark(PROFILER_USER2);
 	for (y = cliprect->min_y; y <= cliprect->max_y; y += 1) {
 
-		dstline = (UINT32 *)(bitmap->line[y]);
+		dstline = (UINT32*)(bitmap->line[y]);
 
-		if(lineblend[y]&0x80) /* Row */
-		{
+		if (lineblend[y] & 0x80) { /* Row */
 			for (x = cliprect->min_x; x <= cliprect->max_x; x += 1)
-				dstline[x] = lineblend[y]>>8;
-		}
-		else if(lineblend[y]&0x7f) /* Row */
-		{
+				dstline[x] = lineblend[y] >> 8;
+		} else if (lineblend[y] & 0x7f) { /* Row */
 			for (x = cliprect->min_x; x <= cliprect->max_x; x += 1)
-				dstline[x] = alpha_blend_r32(dstline[x], lineblend[y]>>8, 2*(lineblend[y]&0x7f));
+				dstline[x] = alpha_blend_r32(dstline[x], lineblend[y] >> 8, 2 * (lineblend[y] & 0x7f));
 		}
 	}
 	profiler_mark(PROFILER_END);
 }
 
-VIDEO_UPDATE( psikyosh ) /* Note the z-buffer on each sprite to get correct priority */
+VIDEO_UPDATE(psikyosh) /* Note the z-buffer on each sprite to get correct priority */
 {
-		int i;
-		fillbitmap(bitmap,get_black_pen(),cliprect);
-	fillbitmap(z_bitmap,0,cliprect); /* z-buffer */
+	int i;
+	fillbitmap(bitmap, get_black_pen(), cliprect);
+	fillbitmap(z_bitmap, 0, cliprect); /* z-buffer */
 
-		psikyosh_prelineblend(bitmap, cliprect);
+	psikyosh_prelineblend(bitmap, cliprect);
 
-		for (i=0; i<=7; i++) {
+	for (i = 0; i <= 7; i++) {
 		psikyosh_drawsprites(bitmap, cliprect, i); /* When same priority bg's have higher pri */
 		psikyosh_drawbackground(bitmap, cliprect, i);
-			if((psikyosh_vidregs[2]&0xf) == i) psikyosh_postlineblend(bitmap, cliprect);
-		}
+		if ((psikyosh_vidregs[2] & 0xf) == i) psikyosh_postlineblend(bitmap, cliprect);
+	}
 }
 
-VIDEO_EOF( psikyosh )
+VIDEO_EOF(psikyosh)
 {
-	buffer_spriteram32_w(0,0,0);
+	buffer_spriteram32_w(0, 0, 0);
 }
 

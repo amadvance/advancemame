@@ -8,26 +8,18 @@
 #include "segaic16.h"
 #include "includes/system16.h"
 
+#define DEBUG_VDP (0)
 
-
-#define DEBUG_VDP				(0)
-
-
-
-static mame_bitmap *tempbitmap;
+static mame_bitmap* tempbitmap;
 
 static UINT8 grayscale_enable;
 static UINT8 vdp_enable;
 static UINT8 vdp_mixing;
 
-
-
 extern int start_system18_vdp(void);
-extern void update_system18_vdp(mame_bitmap *bitmap, const rectangle *cliprect);
+extern void update_system18_vdp(mame_bitmap* bitmap, const rectangle* cliprect);
 
-
-
-VIDEO_START( system18 )
+VIDEO_START(system18)
 {
 	/* compute palette info */
 	segaic16_palette_init(0x800);
@@ -51,24 +43,19 @@ VIDEO_START( system18 )
 	return 0;
 }
 
-
-
 void system18_set_grayscale(int enable)
 {
 	enable = (enable != 0);
-	if (enable != grayscale_enable)
-	{
+	if (enable != grayscale_enable) {
 		force_partial_update(cpu_getscanline());
 		grayscale_enable = enable;
 	}
 }
 
-
 void system18_set_vdp_enable(int enable)
 {
 	enable = (enable != 0);
-	if (enable != vdp_enable)
-	{
+	if (enable != vdp_enable) {
 		force_partial_update(cpu_getscanline());
 		vdp_enable = enable;
 #if DEBUG_VDP
@@ -77,11 +64,9 @@ void system18_set_vdp_enable(int enable)
 	}
 }
 
-
 void system18_set_vdp_mixing(int mixing)
 {
-	if (mixing != vdp_mixing)
-	{
+	if (mixing != vdp_mixing) {
 		force_partial_update(cpu_getscanline());
 		vdp_mixing = mixing;
 #if DEBUG_VDP
@@ -90,23 +75,18 @@ void system18_set_vdp_mixing(int mixing)
 	}
 }
 
-
-
-static void draw_vdp(mame_bitmap *bitmap, const rectangle *cliprect, int priority)
+static void draw_vdp(mame_bitmap* bitmap, const rectangle* cliprect, int priority)
 {
 	int x, y;
 
-	for (y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT16 *src = (UINT16 *)tempbitmap->line[y];
-		UINT16 *dst = (UINT16 *)bitmap->line[y];
-		UINT8 *pri = (UINT8 *)priority_bitmap->line[y];
+	for (y = cliprect->min_y; y <= cliprect->max_y; y++) {
+		UINT16* src = (UINT16*)tempbitmap->line[y];
+		UINT16* dst = (UINT16*)bitmap->line[y];
+		UINT8* pri = (UINT8*)priority_bitmap->line[y];
 
-		for (x = cliprect->min_x; x <= cliprect->max_x; x++)
-		{
+		for (x = cliprect->min_x; x <= cliprect->max_x; x++) {
 			UINT16 pix = src[x];
-			if (pix != 0xffff)
-			{
+			if (pix != 0xffff) {
 				dst[x] = pix;
 				pri[x] |= priority;
 			}
@@ -114,9 +94,7 @@ static void draw_vdp(mame_bitmap *bitmap, const rectangle *cliprect, int priorit
 	}
 }
 
-
-
-VIDEO_UPDATE( system18 )
+VIDEO_UPDATE(system18)
 {
 	int vdppri, vdplayer;
 
@@ -167,8 +145,7 @@ VIDEO_UPDATE( system18 )
 #endif
 
 	/* if no drawing is happening, fill with black and get out */
-	if (!segaic16_display_enable)
-	{
+	if (!segaic16_display_enable) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		return;
 	}
@@ -204,16 +181,15 @@ VIDEO_UPDATE( system18 )
 	segaic16_sprites_draw(0, bitmap, cliprect);
 
 #if DEBUG_VDP
-	if (vdp_enable && code_pressed(KEYCODE_V))
-	{
+	if (vdp_enable && code_pressed(KEYCODE_V)) {
 		fillbitmap(bitmap, get_black_pen(), cliprect);
 		update_system18_vdp(bitmap, cliprect);
 	}
-	if (vdp_enable && code_pressed(KEYCODE_B))
-	{
-		FILE *f = fopen("vdp.bin", "w");
-		fwrite(tempbitmap->line[0], 1, ((UINT8 *)tempbitmap->line[1] - (UINT8 *)tempbitmap->line[0]) * tempbitmap->height, f);
+	if (vdp_enable && code_pressed(KEYCODE_B)) {
+		FILE* f = fopen("vdp.bin", "w");
+		fwrite(tempbitmap->line[0], 1, ((UINT8*)tempbitmap->line[1] - (UINT8*)tempbitmap->line[0]) * tempbitmap->height, f);
 		fclose(f);
 	}
 #endif
 }
+

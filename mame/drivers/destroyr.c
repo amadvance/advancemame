@@ -7,7 +7,7 @@
 #include "driver.h"
 #include "destroyr.h"
 
-extern VIDEO_UPDATE( destroyr );
+extern VIDEO_UPDATE(destroyr);
 
 extern int destroyr_wavemod;
 extern int destroyr_cursor;
@@ -19,10 +19,9 @@ extern UINT8* destroyr_alpha_num_ram;
 static int destroyr_potmask[2];
 static int destroyr_potsense[2];
 static int destroyr_attract;
-static mame_timer *frame_timer;
-static mame_timer *dial_timer;
-static mame_timer *irq_timer;
-
+static mame_timer* frame_timer;
+static mame_timer* dial_timer;
+static mame_timer* irq_timer;
 
 static void destroyr_dial_callback(int dial)
 {
@@ -37,12 +36,10 @@ static void destroyr_dial_callback(int dial)
 
 	destroyr_potsense[dial] = 1;
 
-	if (destroyr_potmask[dial])
-	{
+	if (destroyr_potmask[dial]) {
 		cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 	}
 }
-
 
 static void destroyr_frame_callback(int dummy)
 {
@@ -55,7 +52,6 @@ static void destroyr_frame_callback(int dummy)
 	timer_adjust(frame_timer, cpu_getscanlinetime(0), 0, 0);
 }
 
-
 static void destroyr_irq_callback(int scanline)
 {
 	cpunum_set_input_line(0, 0, (scanline & 32) ? ASSERT_LINE : CLEAR_LINE);
@@ -65,7 +61,7 @@ static void destroyr_irq_callback(int scanline)
 	timer_adjust(irq_timer, cpu_getscanlinetime(scanline), scanline, 0);
 }
 
-static MACHINE_START( destroyr )
+static MACHINE_START(destroyr)
 {
 	frame_timer = timer_alloc(destroyr_frame_callback);
 	dial_timer = timer_alloc(destroyr_dial_callback);
@@ -73,7 +69,7 @@ static MACHINE_START( destroyr )
 	return 0;
 }
 
-static MACHINE_RESET( destroyr )
+static MACHINE_RESET(destroyr)
 {
 	memset(destroyr_potmask, 0, sizeof(destroyr_potmask));
 	memset(destroyr_potsense, 0, sizeof(destroyr_potsense));
@@ -84,7 +80,7 @@ static MACHINE_RESET( destroyr )
 	timer_adjust(irq_timer, cpu_getscanlinetime(16), 16, 0);
 }
 
-WRITE8_HANDLER( destroyr_misc_w )
+WRITE8_HANDLER(destroyr_misc_w)
 {
 	/* bits 0 to 2 connect to the sound circuits */
 
@@ -100,69 +96,62 @@ WRITE8_HANDLER( destroyr_misc_w )
 	coin_lockout_w(1, !destroyr_attract);
 }
 
-
-WRITE8_HANDLER( destroyr_cursor_load_w )
+WRITE8_HANDLER(destroyr_cursor_load_w)
 {
 	destroyr_cursor = data;
 
 	watchdog_reset_w(offset, data);
 }
 
-
-WRITE8_HANDLER( destroyr_interrupt_ack_w )
+WRITE8_HANDLER(destroyr_interrupt_ack_w)
 {
 	cpunum_set_input_line(0, 0, CLEAR_LINE);
 }
 
-
-WRITE8_HANDLER( destroyr_output_w )
+WRITE8_HANDLER(destroyr_output_w)
 {
 	offset &= 15;
-	if (offset & 8)
-	{
+	if (offset & 8) {
 		destroyr_misc_w(0, data);
 		return;
 	}
 
-	switch (offset)
-	{
-	case 0:
+	switch (offset) {
+	case 0 :
 		set_led_status(0, !(data & 1));
 		break;
-	case 1:
+	case 1 :
 		set_led_status(1, !(data & 1)); /* no second LED present on cab */
 		break;
-	case 2:
+	case 2 :
 		discrete_sound_w(DESTROYR_SONGATE, data & 1);
 		break;
-	case 3:
+	case 3 :
 		discrete_sound_w(DESTROYR_LAUNCH, data & 1);
 		break;
-	case 4:
+	case 4 :
 		discrete_sound_w(DESTROYR_EXPLO, data & 1);
 		break;
-	case 5:
+	case 5 :
 		discrete_sound_w(DESTROYR_SONLAT, data & 1);
 		break;
-	case 6:
+	case 6 :
 		discrete_sound_w(DESTROYR_HE, data & 1);
 		break;
-	case 7:
+	case 7 :
 		discrete_sound_w(DESTROYR_LE, data & 1);
 		break;
-	default:
+	default :
 		logerror("unmapped output port %d\n", offset);
 		break;
 	}
 }
 
-
-READ8_HANDLER( destroyr_input_r )
+READ8_HANDLER(destroyr_input_r)
 {
 	offset &= 1;
 
-	if (offset == 0)
-	{
+	if (offset == 0) {
 		UINT8 ret = readinputport(0);
 
 		if (destroyr_potsense[0] && destroyr_potmask[0])
@@ -173,8 +162,7 @@ READ8_HANDLER( destroyr_input_r )
 		return ret;
 	}
 
-	if (offset == 1)
-	{
+	if (offset == 1) {
 		return readinputport(1);
 	}
 
@@ -183,15 +171,13 @@ READ8_HANDLER( destroyr_input_r )
 	return 0;
 }
 
-
-READ8_HANDLER( destroyr_scanline_r )
+READ8_HANDLER(destroyr_scanline_r)
 {
 	return cpu_getscanline();
 }
 
-
-static ADDRESS_MAP_START( destroyr_map, ADDRESS_SPACE_PROGRAM, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(15) )
+static ADDRESS_MAP_START(destroyr_map, ADDRESS_SPACE_PROGRAM, 8)
+	ADDRESS_MAP_FLAGS(AMEF_ABITS(15))
 	AM_RANGE(0x0000, 0x00ff) AM_MIRROR(0xf00) AM_RAM
 	AM_RANGE(0x1000, 0x1fff) AM_READWRITE(destroyr_input_r, destroyr_output_w)
 	AM_RANGE(0x2000, 0x2fff) AM_READ(input_port_2_r)
@@ -201,90 +187,87 @@ static ADDRESS_MAP_START( destroyr_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5001, 0x5001) AM_MIRROR(0xff8) AM_WRITE(destroyr_interrupt_ack_w)
 	AM_RANGE(0x5002, 0x5007) AM_MIRROR(0xff8) AM_WRITE(MWA8_RAM) AM_BASE(&destroyr_minor_obj_ram)
 	AM_RANGE(0x6000, 0x6fff) AM_READ(destroyr_scanline_r)
-	AM_RANGE(0x7000, 0x77ff) AM_NOP				/* missing translation ROMs */
-	AM_RANGE(0x7800, 0x7fff) AM_ROM				/* program */
+	AM_RANGE(0x7000, 0x77ff) AM_NOP /* missing translation ROMs */
+	AM_RANGE(0x7800, 0x7fff) AM_ROM /* program */
 ADDRESS_MAP_END
 
-
-INPUT_PORTS_START( destroyr )
+INPUT_PORTS_START(destroyr)
 	PORT_START /* IN0 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_UNUSED ) /* call 7400 */
-	PORT_BIT( 0x02, IP_ACTIVE_LOW,  IPT_UNUSED )
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_UNUSED ) /* potsense1 */
-	PORT_BIT( 0x08, IP_ACTIVE_HIGH, IPT_UNUSED ) /* potsense2 */
-	PORT_BIT( 0x10, IP_ACTIVE_LOW,  IPT_START1 )
-	PORT_BIT( 0x20, IP_ACTIVE_LOW,  IPT_START2 )
-	PORT_DIPNAME( 0xc0, 0x80, "Extended Play" )
-	PORT_DIPSETTING( 0x40, "1500 points" )
-	PORT_DIPSETTING( 0x80, "2500 points" )
-	PORT_DIPSETTING( 0xc0, "3500 points" )
-	PORT_DIPSETTING( 0x00, "never" )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_UNUSED) /* call 7400 */
+	PORT_BIT(0x02, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_UNUSED) /* potsense1 */
+	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_UNUSED) /* potsense2 */
+	PORT_BIT(0x10, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x20, IP_ACTIVE_LOW, IPT_START2)
+	PORT_DIPNAME(0xc0, 0x80, "Extended Play")
+	PORT_DIPSETTING(0x40, "1500 points")
+	PORT_DIPSETTING(0x80, "2500 points")
+	PORT_DIPSETTING(0xc0, "3500 points")
+	PORT_DIPSETTING(0x00, "never")
 
 	PORT_START /* IN1 */
-	PORT_BIT( 0x01, IP_ACTIVE_LOW,  IPT_TILT )
-	PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_BUTTON2 ) /* actually a lever */
-	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_BUTTON1 )
-	PORT_SERVICE( 0x08, IP_ACTIVE_LOW )
-	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_COIN1 )
-	PORT_BIT( 0x20, IP_ACTIVE_HIGH, IPT_COIN2 )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW,  IPT_UNUSED )
-	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK )
+	PORT_BIT(0x01, IP_ACTIVE_LOW, IPT_TILT)
+	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_BUTTON2) /* actually a lever */
+	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_BUTTON1)
+	PORT_SERVICE(0x08, IP_ACTIVE_LOW)
+	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_COIN1)
+	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_COIN2)
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_VBLANK)
 
 	PORT_START /* IN2 */
-	PORT_DIPNAME( 0x03, 0x02, DEF_STR( Coinage ) )
-	PORT_DIPSETTING( 0x03, DEF_STR( 2C_1C ) )
-	PORT_DIPSETTING( 0x02, DEF_STR( 1C_1C ) )
-	PORT_DIPSETTING( 0x01, DEF_STR( 1C_2C ) )
-	PORT_DIPSETTING( 0x00, DEF_STR( Free_Play ) )
-	PORT_DIPNAME( 0x0c, 0x08, "Play Time" )
-	PORT_DIPSETTING( 0x00, "50 seconds" )
-	PORT_DIPSETTING( 0x04, "75 seconds" )
-	PORT_DIPSETTING( 0x08, "100 seconds" )
-	PORT_DIPSETTING( 0x0c, "125 seconds" )
-	PORT_DIPNAME( 0x30, 0x00, DEF_STR( Language ) ) /* requires translation ROMs */
-	PORT_DIPSETTING( 0x30, DEF_STR( German ) )
-	PORT_DIPSETTING( 0x20, DEF_STR( French ) )
-	PORT_DIPSETTING( 0x10, DEF_STR( Spanish ) )
-	PORT_DIPSETTING( 0x00, DEF_STR( English ) )
-	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
+	PORT_DIPNAME(0x03, 0x02, DEF_STR( Coinage ))
+	PORT_DIPSETTING(0x03, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0x02, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0x01, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0x00, DEF_STR(Free_Play))
+	PORT_DIPNAME(0x0c, 0x08, "Play Time")
+	PORT_DIPSETTING(0x00, "50 seconds")
+	PORT_DIPSETTING(0x04, "75 seconds")
+	PORT_DIPSETTING(0x08, "100 seconds")
+	PORT_DIPSETTING(0x0c, "125 seconds")
+	PORT_DIPNAME(0x30, 0x00, DEF_STR(Language)) /* requires translation ROMs */
+	PORT_DIPSETTING(0x30, DEF_STR(German))
+	PORT_DIPSETTING(0x20, DEF_STR(French))
+	PORT_DIPSETTING(0x10, DEF_STR(Spanish))
+	PORT_DIPSETTING(0x00, DEF_STR(English))
+	PORT_BIT(0x40, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x80, IP_ACTIVE_LOW, IPT_UNUSED)
 
 	PORT_START /* IN3 */
-	PORT_BIT( 0xff, 0x00, IPT_PADDLE_V ) PORT_MINMAX(0,160) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_CENTERDELTA(0) PORT_REVERSE
+	PORT_BIT(0xff, 0x00, IPT_PADDLE_V) PORT_MINMAX(0, 160) PORT_SENSITIVITY(30) PORT_KEYDELTA(10) PORT_CENTERDELTA(0) PORT_REVERSE
 INPUT_PORTS_END
-
 
 static const gfx_layout destroyr_alpha_num_layout =
 {
-	8, 8,     /* width, height */
-	64,       /* total         */
-	1,        /* planes        */
-	{ 0 },    /* plane offsets */
+	8, 8, /* width, height */
+	64, /* total         */
+	1, /* planes        */
+	{ 0 }, /* plane offsets */
 	{
 		0x4, 0x5, 0x6, 0x7, 0xC, 0xD, 0xE, 0xF
 	},
 	{
 		0x00, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70
 	},
-	0x80      /* increment */
+	0x80 /* increment */
 };
-
 
 static const gfx_layout destroyr_minor_object_layout =
 {
-	16, 16,   /* width, height */
-	32,       /* total         */
-	1,        /* planes        */
-	{ 0 },    /* plane offsets */
+	16, 16, /* width, height */
+	32, /* total         */
+	1, /* planes        */
+	{ 0 }, /* plane offsets */
 	{
-	  0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F,
-	  0x14, 0x15, 0x16, 0x17, 0x1C, 0x1D, 0x1E, 0x1F
+		0x04, 0x05, 0x06, 0x07, 0x0C, 0x0D, 0x0E, 0x0F,
+		0x14, 0x15, 0x16, 0x17, 0x1C, 0x1D, 0x1E, 0x1F
 	},
 	{
-	  0x000, 0x020, 0x040, 0x060, 0x080, 0x0a0, 0x0c0, 0x0e0,
-	  0x100, 0x120, 0x140, 0x160, 0x180, 0x1a0, 0x1c0, 0x1e0
+		0x000, 0x020, 0x040, 0x060, 0x080, 0x0a0, 0x0c0, 0x0e0,
+		0x100, 0x120, 0x140, 0x160, 0x180, 0x1a0, 0x1c0, 0x1e0
 	},
-	0x200     /* increment */
+	0x200 /* increment */
 };
 
 static const UINT32 destroyr_major_object_layout_xoffset[64] =
@@ -301,16 +284,16 @@ static const UINT32 destroyr_major_object_layout_xoffset[64] =
 
 static const gfx_layout destroyr_major_object_layout =
 {
-	64, 16,   /* width, height */
-	4,        /* total         */
-	2,        /* planes        */
-	{ 1, 0 },  /* plane offsets */
+	64, 16, /* width, height */
+	4, /* total         */
+	2, /* planes        */
+	{ 1, 0 }, /* plane offsets */
 	EXTENDED_XOFFS,
 	{
 		0x000, 0x080, 0x100, 0x180, 0x200, 0x280, 0x300, 0x380,
 		0x400, 0x480, 0x500, 0x580, 0x600, 0x680, 0x700, 0x780
 	},
-	0x0800,   /* increment */
+	0x0800, /* increment */
 	destroyr_major_object_layout_xoffset,
 	NULL
 };
@@ -329,17 +312,16 @@ static const UINT32 destroyr_waves_layout_xoffset[64] =
 
 static const gfx_layout destroyr_waves_layout =
 {
-	64, 2,    /* width, height */
-	2,        /* total         */
-	1,        /* planes        */
+	64, 2, /* width, height */
+	2, /* total         */
+	1, /* planes        */
 	{ 0 },
 	EXTENDED_XOFFS,
 	{ 0x00, 0x80 },
-	0x04,     /* increment */
+	0x04, /* increment */
 	destroyr_waves_layout_xoffset,
 	NULL
 };
-
 
 static const gfx_decode destroyr_gfx_decode_info[] =
 {
@@ -350,28 +332,26 @@ static const gfx_decode destroyr_gfx_decode_info[] =
 	{ -1 } /* end of array */
 };
 
-
-static PALETTE_INIT( destroyr )
+static PALETTE_INIT(destroyr)
 {
-	palette_set_color(0, 0x00, 0x00, 0x00);   /* major objects */
+	palette_set_color(0, 0x00, 0x00, 0x00); /* major objects */
 	palette_set_color(1, 0x50, 0x50, 0x50);
 	palette_set_color(2, 0xAF, 0xAF, 0xAF);
-	palette_set_color(3, 0xFF ,0xFF, 0xFF);
-	palette_set_color(4, 0x00, 0x00, 0x00);   /* alpha numerics, waves, minor objects */
+	palette_set_color(3, 0xFF, 0xFF, 0xFF);
+	palette_set_color(4, 0x00, 0x00, 0x00); /* alpha numerics, waves, minor objects */
 	palette_set_color(5, 0xFF, 0xFF, 0xFF);
-	palette_set_color(6, 0x00, 0x00, 0x00);   /* cursor */
+	palette_set_color(6, 0x00, 0x00, 0x00); /* cursor */
 	palette_set_color(7, 0x78, 0x78, 0x78);
 }
 
-
-static MACHINE_DRIVER_START( destroyr )
+static MACHINE_DRIVER_START(destroyr)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M6800, 12096000 / 16)
 	MDRV_CPU_PROGRAM_MAP(destroyr_map, 0)
 
 	MDRV_FRAMES_PER_SECOND(12096000.0 / 2 / 384 / 263)
-	MDRV_VBLANK_DURATION((int) (23. * 1000000 / 15750 + 0.5))
+	MDRV_VBLANK_DURATION((int)(23. * 1000000 / 15750 + 0.5))
 
 	MDRV_MACHINE_START(destroyr)
 	MDRV_MACHINE_RESET(destroyr)
@@ -392,28 +372,27 @@ static MACHINE_DRIVER_START( destroyr )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.0)
 MACHINE_DRIVER_END
 
+ROM_START(destroyr)
+	ROM_REGION(0x8000, REGION_CPU1, 0) /* program code */
+	ROM_LOAD("030146-01.c3", 0x7800, 0x0800, CRC(e560c712) SHA1(0505ab57eee5421b4ff4e87d14505e02b18fd54c))
 
-ROM_START( destroyr )
-	ROM_REGION( 0x8000, REGION_CPU1, 0 )                  /* program code */
-	ROM_LOAD( "030146-01.c3", 0x7800, 0x0800, CRC(e560c712) SHA1(0505ab57eee5421b4ff4e87d14505e02b18fd54c) )
+	ROM_REGION(0x0400, REGION_GFX1, ROMREGION_DISPOSE) /* alpha numerics */
+	ROM_LOAD("030135-01.p4", 0x0000, 0x0400, CRC(184824cf) SHA1(713cfd1d41ef7b1c345ea0038b652c4ba3f08301))
 
-	ROM_REGION( 0x0400, REGION_GFX1, ROMREGION_DISPOSE )   /* alpha numerics */
-	ROM_LOAD( "030135-01.p4", 0x0000, 0x0400, CRC(184824cf) SHA1(713cfd1d41ef7b1c345ea0038b652c4ba3f08301) )
+	ROM_REGION(0x0800, REGION_GFX2, ROMREGION_DISPOSE) /* minor objects */
+	ROM_LOAD("030132-01.f4", 0x0000, 0x0400, CRC(e09d3d55) SHA1(b26013397ef2cb32d0416ecb118387b9c2dffa9a))
+	ROM_LOAD("030132-01.k4", 0x0400, 0x0400, CRC(e09d3d55) SHA1(b26013397ef2cb32d0416ecb118387b9c2dffa9a))
 
-	ROM_REGION( 0x0800, REGION_GFX2, ROMREGION_DISPOSE )   /* minor objects */
-	ROM_LOAD( "030132-01.f4", 0x0000, 0x0400, CRC(e09d3d55) SHA1(b26013397ef2cb32d0416ecb118387b9c2dffa9a) )
-	ROM_LOAD( "030132-01.k4", 0x0400, 0x0400, CRC(e09d3d55) SHA1(b26013397ef2cb32d0416ecb118387b9c2dffa9a) )
+	ROM_REGION(0x0400, REGION_GFX3, ROMREGION_DISPOSE) /* major objects */
+	ROM_LOAD_NIB_HIGH("030134-01.p8", 0x0000, 0x0400, CRC(6259e007) SHA1(049f5f7160305cb4f4b499dd113cb11eea73fc95))
+	ROM_LOAD_NIB_LOW("030133-01.n8", 0x0000, 0x0400, CRC(108d3e2c) SHA1(8c993369d37c6713670483af78e6d04d38f4b4fc))
 
-	ROM_REGION( 0x0400, REGION_GFX3, ROMREGION_DISPOSE )   /* major objects */
-	ROM_LOAD_NIB_HIGH( "030134-01.p8", 0x0000, 0x0400, CRC(6259e007) SHA1(049f5f7160305cb4f4b499dd113cb11eea73fc95) )
-	ROM_LOAD_NIB_LOW ( "030133-01.n8", 0x0000, 0x0400, CRC(108d3e2c) SHA1(8c993369d37c6713670483af78e6d04d38f4b4fc) )
+	ROM_REGION(0x0020, REGION_GFX4, ROMREGION_DISPOSE) /* waves */
+	ROM_LOAD("030136-01.k2", 0x0000, 0x0020, CRC(532c11b1) SHA1(18ab5369a3f2cfcc9a44f38fa8649524bea5b203))
 
-	ROM_REGION( 0x0020, REGION_GFX4, ROMREGION_DISPOSE )   /* waves */
-	ROM_LOAD( "030136-01.k2", 0x0000, 0x0020, CRC(532c11b1) SHA1(18ab5369a3f2cfcc9a44f38fa8649524bea5b203) )
-
-	ROM_REGION( 0x0100, REGION_USER1, 0 )                  /* sync (unused) */
-	ROM_LOAD( "030131-01.m1", 0x0000, 0x0100, CRC(b8094b4c) SHA1(82dc6799a19984f3b204ee3aeeb007e55afc8be3) )
+	ROM_REGION(0x0100, REGION_USER1, 0) /* sync (unused) */
+	ROM_LOAD("030131-01.m1", 0x0000, 0x0100, CRC(b8094b4c) SHA1(82dc6799a19984f3b204ee3aeeb007e55afc8be3))
 ROM_END
 
+GAME(1977, destroyr, 0, destroyr, destroyr, 0, ORIENTATION_FLIP_X, "Atari", "Destroyer (Atari, version O2)", GAME_IMPERFECT_SOUND)
 
-GAME( 1977, destroyr, 0, destroyr, destroyr, 0, ORIENTATION_FLIP_X, "Atari", "Destroyer (Atari, version O2)", GAME_IMPERFECT_SOUND )

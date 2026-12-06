@@ -11,7 +11,8 @@
 
 void stvcd_reset(void);
 
-READ32_HANDLER( stvcd_r );
-WRITE32_HANDLER( stvcd_w );
+READ32_HANDLER(stvcd_r);
+WRITE32_HANDLER(stvcd_w);
 
 #endif
+

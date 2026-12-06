@@ -3,7 +3,6 @@
 #ifndef namco54_h
 #define namco54_h
 
-
 /*
  * The 4 bit output of each channel is passed through a bandpass filter.
  * D0 - D3 are probably TTL level.  I will round it up to 4V until measured.
@@ -24,16 +23,16 @@
  *                            gnd          2V >---'  |/ gnd
  */
 
-struct namco_54xx_interface
-{
-	double	r1[3];
-	double	r2[3];
-	double	r3[3];
-	double	r4[3];
-	double	c1[3];
-	double	c2[3];
+struct namco_54xx_interface {
+	double r1[3];
+	double r2[3];
+	double r3[3];
+	double r4[3];
+	double c1[3];
+	double c2[3];
 };
 
 void namcoio_54XX_write(int data);
 
 #endif
+

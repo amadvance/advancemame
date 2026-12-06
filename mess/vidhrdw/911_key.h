@@ -7,7 +7,7 @@
  */
 static unsigned char US_key_translate[4][91] =
 {
-	{	/* lower case */
+	{ /* lower case */
 		0x92,
 		0x93,
 		0x94,
@@ -18,7 +18,6 @@ static unsigned char US_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -44,7 +43,6 @@ static unsigned char US_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -68,7 +66,6 @@ static unsigned char US_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -91,7 +88,6 @@ static unsigned char US_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -117,7 +113,7 @@ static unsigned char US_key_translate[4][91] =
 		0x20,
 		0
 	},
-	{	/* upper case */
+	{ /* upper case */
 		0x92,
 		0x93,
 		0x94,
@@ -128,7 +124,6 @@ static unsigned char US_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -154,7 +149,6 @@ static unsigned char US_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -178,7 +172,6 @@ static unsigned char US_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -201,7 +194,6 @@ static unsigned char US_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -227,7 +219,7 @@ static unsigned char US_key_translate[4][91] =
 		0x20,
 		0
 	},
-	{	/* shifted */
+	{ /* shifted */
 		0x92,
 		0x93,
 		0x94,
@@ -238,7 +230,6 @@ static unsigned char US_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -264,7 +255,6 @@ static unsigned char US_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -288,7 +278,6 @@ static unsigned char US_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -311,7 +300,6 @@ static unsigned char US_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -337,7 +325,7 @@ static unsigned char US_key_translate[4][91] =
 		0x20,
 		0
 	},
-	{	/* control */
+	{ /* control */
 		0x92,
 		0x93,
 		0x94,
@@ -348,7 +336,6 @@ static unsigned char US_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -374,7 +361,6 @@ static unsigned char US_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -398,7 +384,6 @@ static unsigned char US_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -421,7 +406,6 @@ static unsigned char US_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -448,12 +432,11 @@ static unsigned char US_key_translate[4][91] =
 		0
 	}
 };
-
 
 /* key translation table for French terminals */
 static unsigned char French_key_translate[4][91] =
 {
-	{	/* lower case */
+	{ /* lower case */
 		0x92,
 		0x93,
 		0x94,
@@ -464,7 +447,6 @@ static unsigned char French_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -490,7 +472,6 @@ static unsigned char French_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -514,7 +495,6 @@ static unsigned char French_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -537,7 +517,6 @@ static unsigned char French_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -563,7 +542,7 @@ static unsigned char French_key_translate[4][91] =
 		0x20,
 		0
 	},
-	{	/* upper case */
+	{ /* upper case */
 		0x92,
 		0x93,
 		0x94,
@@ -574,7 +553,6 @@ static unsigned char French_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -600,7 +578,6 @@ static unsigned char French_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -624,7 +601,6 @@ static unsigned char French_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -647,7 +623,6 @@ static unsigned char French_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -673,7 +648,7 @@ static unsigned char French_key_translate[4][91] =
 		0x20,
 		0
 	},
-	{	/* shifted */
+	{ /* shifted */
 		0x92,
 		0x93,
 		0x94,
@@ -684,7 +659,6 @@ static unsigned char French_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -710,7 +684,6 @@ static unsigned char French_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -734,7 +707,6 @@ static unsigned char French_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -757,7 +729,6 @@ static unsigned char French_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -783,7 +754,7 @@ static unsigned char French_key_translate[4][91] =
 		0x20,
 		0
 	},
-	{	/* control */
+	{ /* control */
 		0x92,
 		0x93,
 		0x94,
@@ -794,7 +765,6 @@ static unsigned char French_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -820,7 +790,6 @@ static unsigned char French_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -844,7 +813,6 @@ static unsigned char French_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -867,7 +835,6 @@ static unsigned char French_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -894,12 +861,11 @@ static unsigned char French_key_translate[4][91] =
 		0
 	}
 };
-
 
 /* key translation table for German terminals */
 static unsigned char German_key_translate[4][91] =
 {
-	{	/* lower case */
+	{ /* lower case */
 		0x92,
 		0x93,
 		0x94,
@@ -910,7 +876,6 @@ static unsigned char German_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -936,7 +901,6 @@ static unsigned char German_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -960,7 +924,6 @@ static unsigned char German_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -983,7 +946,6 @@ static unsigned char German_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -1009,7 +971,7 @@ static unsigned char German_key_translate[4][91] =
 		0x20,
 		0x0D
 	},
-	{	/* upper case */
+	{ /* upper case */
 		0x92,
 		0x93,
 		0x94,
@@ -1020,7 +982,6 @@ static unsigned char German_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -1046,7 +1007,6 @@ static unsigned char German_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -1070,7 +1030,6 @@ static unsigned char German_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -1093,7 +1052,6 @@ static unsigned char German_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -1119,7 +1077,7 @@ static unsigned char German_key_translate[4][91] =
 		0x20,
 		0x0D
 	},
-	{	/* shifted */
+	{ /* shifted */
 		0x92,
 		0x93,
 		0x94,
@@ -1130,7 +1088,6 @@ static unsigned char German_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -1156,7 +1113,6 @@ static unsigned char German_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -1180,7 +1136,6 @@ static unsigned char German_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -1198,12 +1153,11 @@ static unsigned char German_key_translate[4][91] =
 		0x5C,
 		0x5B,
 		0x3A,
-		0x83,	/* 945423-9701 rev. B says 0x85, but it must be a mistake */
+		0x83, /* 945423-9701 rev. B says 0x85, but it must be a mistake */
 
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -1229,7 +1183,7 @@ static unsigned char German_key_translate[4][91] =
 		0x20,
 		0x0D
 	},
-	{	/* control */
+	{ /* control */
 		0x92,
 		0x93,
 		0x94,
@@ -1240,7 +1194,6 @@ static unsigned char German_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -1266,7 +1219,6 @@ static unsigned char German_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -1290,7 +1242,6 @@ static unsigned char German_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -1313,7 +1264,6 @@ static unsigned char German_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -1340,12 +1290,11 @@ static unsigned char German_key_translate[4][91] =
 		0x0D
 	}
 };
-
 
 /* key translation table for Swedish/Finnish terminals */
 static unsigned char Swedish_key_translate[4][91] =
 {
-	{	/* lower case */
+	{ /* lower case */
 		0x92,
 		0x93,
 		0x94,
@@ -1356,7 +1305,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -1382,7 +1330,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -1406,7 +1353,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -1429,7 +1375,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -1455,7 +1400,7 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x20,
 		0x0D
 	},
-	{	/* upper case */
+	{ /* upper case */
 		0x92,
 		0x93,
 		0x94,
@@ -1466,7 +1411,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -1492,7 +1436,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -1516,7 +1459,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -1539,7 +1481,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -1565,7 +1506,7 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x20,
 		0x0D
 	},
-	{	/* shifted */
+	{ /* shifted */
 		0x92,
 		0x93,
 		0x94,
@@ -1576,7 +1517,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -1602,7 +1542,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -1626,7 +1565,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -1644,12 +1582,11 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x5C,
 		0x5B,
 		0x3A,
-		0x83,	/* 945423-9701 rev. B says 0x85, but it must be a mistake */
+		0x83, /* 945423-9701 rev. B says 0x85, but it must be a mistake */
 
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -1675,7 +1612,7 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x20,
 		0x0D
 	},
-	{	/* control */
+	{ /* control */
 		0x92,
 		0x93,
 		0x94,
@@ -1686,7 +1623,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -1712,7 +1648,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -1736,7 +1671,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -1759,7 +1693,6 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -1786,12 +1719,11 @@ static unsigned char Swedish_key_translate[4][91] =
 		0x0D
 	}
 };
-
 
 /* key translation table for Norwegian/Danish terminals */
 static unsigned char Norwegian_key_translate[4][91] =
 {
-	{	/* lower case */
+	{ /* lower case */
 		0x92,
 		0x93,
 		0x94,
@@ -1802,7 +1734,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -1828,7 +1759,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -1852,7 +1782,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -1875,7 +1804,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -1901,7 +1829,7 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x20,
 		0x0D
 	},
-	{	/* upper case */
+	{ /* upper case */
 		0x92,
 		0x93,
 		0x94,
@@ -1912,7 +1840,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -1938,7 +1865,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -1962,7 +1888,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -1985,7 +1910,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -2011,7 +1935,7 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x20,
 		0x0D
 	},
-	{	/* shifted */
+	{ /* shifted */
 		0x92,
 		0x93,
 		0x94,
@@ -2022,7 +1946,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -2048,7 +1971,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -2065,13 +1987,12 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x4F,
 		0x50,
 		0x5D,
-		0x8A,	/* 945423-9701 rev. B says 0x88, but it must be a mistake */
-		0x8C,	/* 945423-9701 rev. B says 0x87, but it must be a mistake */
+		0x8A, /* 945423-9701 rev. B says 0x88, but it must be a mistake */
+		0x8C, /* 945423-9701 rev. B says 0x87, but it must be a mistake */
 
 		0x34,
 		0x35,
 		0x36,
-
 
 		0x88,
 		0x82,
@@ -2095,7 +2016,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -2121,7 +2041,7 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x20,
 		0x0D
 	},
-	{	/* control */
+	{ /* control */
 		0x92,
 		0x93,
 		0x94,
@@ -2132,7 +2052,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -2158,7 +2077,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -2175,13 +2093,12 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x0F,
 		0x10,
 		0x00,
-		0x88,	/* 945423-9701 rev. B says 0x8A, but it must be a mistake */
-		0x87,	/* 945423-9701 rev. B says 0x8C, but it must be a mistake */
+		0x88, /* 945423-9701 rev. B says 0x8A, but it must be a mistake */
+		0x87, /* 945423-9701 rev. B says 0x8C, but it must be a mistake */
 
 		0x34,
 		0x35,
 		0x36,
-
 
 		0x88,
 		0x82,
@@ -2205,7 +2122,6 @@ static unsigned char Norwegian_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -2233,11 +2149,10 @@ static unsigned char Norwegian_key_translate[4][91] =
 	}
 };
 
-
 /* key translation table for Japanese katakana terminals */
 static unsigned char Japanese_key_translate[6][91] =
 {
-	{	/* lower case */
+	{ /* lower case */
 		0x92,
 		0x93,
 		0x94,
@@ -2248,7 +2163,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -2274,7 +2188,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -2298,7 +2211,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -2321,7 +2233,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -2347,7 +2258,7 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x20,
 		0
 	},
-	{	/* upper case */
+	{ /* upper case */
 		0x92,
 		0x93,
 		0x94,
@@ -2358,7 +2269,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -2384,7 +2294,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -2408,7 +2317,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -2431,7 +2339,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -2457,7 +2364,7 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x20,
 		0
 	},
-	{	/* shifted */
+	{ /* shifted */
 		0x92,
 		0x93,
 		0x94,
@@ -2468,7 +2375,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -2494,7 +2400,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -2518,7 +2423,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -2541,7 +2445,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -2567,7 +2470,7 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x20,
 		0
 	},
-	{	/* control */
+	{ /* control */
 		0x92,
 		0x93,
 		0x94,
@@ -2578,7 +2481,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -2597,13 +2499,12 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x7E,
 		0x1D,
 		0x7F,
-		0x5C,	/* 945423-9701 rev. B says so, but it might be a mistake (it claims it displays the back quote character, whereas it actually display the Yen symbol) */
+		0x5C, /* 945423-9701 rev. B says so, but it might be a mistake (it claims it displays the back quote character, whereas it actually display the Yen symbol) */
 		0x1B,
 
 		0x37,
 		0x38,
 		0x39,
-
 
 		0x9A,
 		0x89,
@@ -2628,7 +2529,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -2651,7 +2551,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -2677,7 +2576,7 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x20,
 		0
 	},
-	{	/* katakana */
+	{ /* katakana */
 		0x92,
 		0x93,
 		0x94,
@@ -2688,7 +2587,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -2708,12 +2606,11 @@ static unsigned char Japanese_key_translate[6][91] =
 		0xCE,
 		0xCD,
 		0xDB,
-		0x1B,	/* 945423-9701 rev. B says 0x00, but it must be a mistake */
+		0x1B, /* 945423-9701 rev. B says 0x00, but it must be a mistake */
 
 		0x37,
 		0x38,
 		0x39,
-
 
 		0x9A,
 		0x89,
@@ -2730,14 +2627,13 @@ static unsigned char Japanese_key_translate[6][91] =
 		0xC6,
 		0xD7,
 		0xBE,
-		0x88,	/* 945423-9701 rev. B says 0x00, but it must be a mistake */
-		0x87,	/* 945423-9701 rev. B says 0x00, but it must be a mistake */
-		0x0D,	/* 945423-9701 rev. B says 0x00, but it must be a mistake */
+		0x88, /* 945423-9701 rev. B says 0x00, but it must be a mistake */
+		0x87, /* 945423-9701 rev. B says 0x00, but it must be a mistake */
+		0x0D, /* 945423-9701 rev. B says 0x00, but it must be a mistake */
 
 		0x34,
 		0x35,
 		0x36,
-
 
 		0x88,
 		0x82,
@@ -2752,7 +2648,7 @@ static unsigned char Japanese_key_translate[6][91] =
 		0xB8,
 		0xCF,
 		0xC9,
-		0xD8,	/* 945423-9701 rev. B says 0xC8, but it must be a mistake */
+		0xD8, /* 945423-9701 rev. B says 0xC8, but it must be a mistake */
 		0xDA,
 		0xB9,
 		0xD1,
@@ -2761,7 +2657,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -2787,7 +2682,7 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x20,
 		0
 	},
-	{	/* shifted katakana */
+	{ /* shifted katakana */
 		0x92,
 		0x93,
 		0x94,
@@ -2798,7 +2693,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -2824,7 +2718,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -2848,7 +2741,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -2871,7 +2763,6 @@ static unsigned char Japanese_key_translate[6][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -2899,13 +2790,10 @@ static unsigned char Japanese_key_translate[6][91] =
 	}
 };
 
-
-
-
 /* key translation table for French word-processing terminals */
 static unsigned char FrenchWP_key_translate[4][91] =
 {
-	{	/* lower case */
+	{ /* lower case */
 		0x92,
 		0x93,
 		0x94,
@@ -2916,7 +2804,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -2942,7 +2829,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -2966,7 +2852,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -2989,7 +2874,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -3015,7 +2899,7 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x20,
 		0
 	},
-	{	/* upper case */
+	{ /* upper case */
 		0x92,
 		0x93,
 		0x94,
@@ -3026,7 +2910,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -3051,7 +2934,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x37,
 		0x38,
 		0x39,
-
 
 		0x9A,
 		0x89,
@@ -3076,7 +2958,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -3099,7 +2980,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -3125,7 +3005,7 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x20,
 		0
 	},
-	{	/* shifted */
+	{ /* shifted */
 		0x92,
 		0x93,
 		0x94,
@@ -3136,7 +3016,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -3162,7 +3041,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -3186,7 +3064,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -3209,7 +3086,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -3235,7 +3111,7 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x20,
 		0
 	},
-	{	/* control */
+	{ /* control */
 		0x92,
 		0x93,
 		0x94,
@@ -3246,7 +3122,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x99,
 		0x9B,
 		0x9C,
-
 
 		0x80,
 		0x81,
@@ -3272,7 +3147,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x38,
 		0x39,
 
-
 		0x9A,
 		0x89,
 		0,
@@ -3296,7 +3170,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x35,
 		0x36,
 
-
 		0x88,
 		0x82,
 		0x8A,
@@ -3319,7 +3192,6 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0x31,
 		0x32,
 		0x33,
-
 
 		0x86,
 		0x8B,
@@ -3346,3 +3218,4 @@ static unsigned char FrenchWP_key_translate[4][91] =
 		0
 	}
 };
+

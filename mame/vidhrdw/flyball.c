@@ -16,17 +16,14 @@ UINT8 flyball_ball_horz;
 
 UINT8* flyball_playfield_ram;
 
-
 static UINT32 flyball_get_memory_offset(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)
 {
-	if (col == 0)
-	{
+	if (col == 0) {
 		col = num_cols;
 	}
 
 	return num_cols * (num_rows - row) - col;
 }
-
 
 static void flyball_get_tile_info(int tile_index)
 {
@@ -38,25 +35,22 @@ static void flyball_get_tile_info(int tile_index)
 
 	int code = data & 63;
 
-	if ((flags & TILE_FLIPX) && (flags & TILE_FLIPY))
-	{
+	if ((flags & TILE_FLIPX) && (flags & TILE_FLIPY)) {
 		code += 64;
 	}
 
 	SET_TILE_INFO(0, code, 0, flags);
 }
 
-
-VIDEO_START( flyball )
+VIDEO_START(flyball)
 {
 	flyball_tilemap = tilemap_create(flyball_get_tile_info,
-		flyball_get_memory_offset, TILEMAP_OPAQUE, 8, 16, 32, 16);
+			flyball_get_memory_offset, TILEMAP_OPAQUE, 8, 16, 32, 16);
 
 	return 0;
 }
 
-
-VIDEO_UPDATE( flyball )
+VIDEO_UPDATE(flyball)
 {
 	int pitcherx = flyball_pitcher_horz;
 	int pitchery = flyball_pitcher_vert - 31;
@@ -80,17 +74,15 @@ VIDEO_UPDATE( flyball )
 
 	/* draw ball */
 
-	for (y = bally; y < bally + 2; y++)
-	{
-		for (x = ballx; x < ballx + 2; x++)
-		{
+	for (y = bally; y < bally + 2; y++) {
+		for (x = ballx; x < ballx + 2; x++) {
 			if (x >= Machine->visible_area.min_x &&
-			    x <= Machine->visible_area.max_x &&
-			    y >= Machine->visible_area.min_y &&
-			    y <= Machine->visible_area.max_y)
-			{
+				x <= Machine->visible_area.max_x &&
+				y >= Machine->visible_area.min_y &&
+				y <= Machine->visible_area.max_y) {
 				plot_pixel(bitmap, x, y, Machine->pens[1]);
 			}
 		}
 	}
 }
+

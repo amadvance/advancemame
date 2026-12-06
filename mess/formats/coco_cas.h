@@ -15,3 +15,4 @@ extern const struct CassetteModulation coco_cas_modulation;
 CASSETTE_FORMATLIST_EXTERN(coco_cassette_formats);
 
 #endif /* COCO_CAS_H */
+

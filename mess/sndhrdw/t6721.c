@@ -62,7 +62,7 @@
  * sound generator (?), CD40105BE (RCA H 432) and a 74LS222A logic chip.
  */
 static struct {
-	void *timer;
+	void* timer;
 
 	bool busy, endOfSample;
 	bool playing;
@@ -72,7 +72,7 @@ static struct {
 		int state;
 	} command;
 	struct {
-		UINT8 data[6],index;
+		UINT8 data[6], index;
 	} sample;
 
 	UINT8 state;
@@ -81,18 +81,18 @@ static struct {
 	UINT8 readindex, writeindex;
 	UINT64 data[0x10];
 
-} speech={ 0 };
+} speech = { 0 };
 
 static void c364_speech_timer(int arg)
 {
 	if (!speech.playing) return;
 
-	if (speech.sampleindex<8000/50) {
+	if (speech.sampleindex < 8000 / 50) {
 		speech.sampleindex++;
 	} else {
-		speech.endOfSample=
-				(memcmp(speech.sample.data,"\xff\xff\xff\xff\xff\xff",6)==0);
-		speech.busy=FALSE;
+		speech.endOfSample =
+			(memcmp(speech.sample.data, "\xff\xff\xff\xff\xff\xff", 6) == 0);
+		speech.busy = FALSE;
 	}
 }
 
@@ -104,83 +104,82 @@ void c364_speech_init(void)
 
 WRITE8_HANDLER(c364_speech_w)
 {
-	DBG_LOG (2, "364", ("port write %.2x %.2x\n", offset, data));
+	DBG_LOG(2, "364", ("port write %.2x %.2x\n", offset, data));
 	switch (offset) {
-	case 0:
-		if (data&0x80) {
+	case 0 :
+		if (data & 0x80) {
 			switch (speech.command.state) {
-			case 0:
+			case 0 :
 				switch (speech.command.data) {
-				case 9:case 0xb:
-					speech.playing=FALSE;
+				case 9 : case 0xb :
+					speech.playing = FALSE;
 					break;
-				case 1: /* start */
-					timer_adjust(speech.timer, 0, 0, 1.0/8000);
-					speech.playing=TRUE;
-					speech.endOfSample=FALSE;
-					speech.sampleindex=0;
+				case 1 : /* start */
+					timer_adjust(speech.timer, 0, 0, 1.0 / 8000);
+					speech.playing = TRUE;
+					speech.endOfSample = FALSE;
+					speech.sampleindex = 0;
 					break;
-				case 2:
-					speech.endOfSample=FALSE;
+				case 2 :
+					speech.endOfSample = FALSE;
 					timer_reset(speech.timer, TIME_NEVER);
-					speech.playing=FALSE;
+					speech.playing = FALSE;
 					break;
-				case 5: /* set rate (in next nibble) */
-					speech.command.state=1;
+				case 5 : /* set rate (in next nibble) */
+					speech.command.state = 1;
 					break;
-				case 6: /* condition */
-					speech.command.state=2;
+				case 6 : /* condition */
+					speech.command.state = 2;
 					break;
 				}
 				break;
-			case 1:
-				speech.command.state=0;
-				speech.rate=speech.command.data;
+			case 1 :
+				speech.command.state = 0;
+				speech.rate = speech.command.data;
 				break;
-			case 2:
-				speech.command.state=0;
+			case 2 :
+				speech.command.state = 0;
 				break;
 			}
 		} else {
-			speech.command.data=data;
+			speech.command.data = data;
 		}
 		break;
-	case 1:
-		speech.state=(speech.state&~0x3f)|data;
+	case 1 :
+		speech.state = (speech.state & ~0x3f) | data;
 		break;
-	case 2:
-		speech.sample.data[speech.sample.index++]=data;
-		if (speech.sample.index==sizeof(speech.sample.data)) {
-			DBG_LOG(1,"t6721",("%.2x%.2x%.2x%.2x%.2x%.2x\n",
-							   speech.sample.data[0],
-							   speech.sample.data[1],
-							   speech.sample.data[2],
-							   speech.sample.data[3],
-							   speech.sample.data[4],
-							   speech.sample.data[5]));
-			speech.sample.index=0;
-			speech.busy=TRUE;
-			speech.state=0;
+	case 2 :
+		speech.sample.data[speech.sample.index++] = data;
+		if (speech.sample.index == sizeof(speech.sample.data)) {
+			DBG_LOG(1, "t6721", ("%.2x%.2x%.2x%.2x%.2x%.2x\n",
+				speech.sample.data[0],
+				speech.sample.data[1],
+				speech.sample.data[2],
+				speech.sample.data[3],
+				speech.sample.data[4],
+				speech.sample.data[5]));
+			speech.sample.index = 0;
+			speech.busy = TRUE;
+			speech.state = 0;
 		}
 		break;
 	}
 }
 
- READ8_HANDLER(c364_speech_r)
+READ8_HANDLER(c364_speech_r)
 {
-	int data=0xff;
+	int data = 0xff;
 	switch (offset) {
-	case 1:
-		data=speech.state;
-		data=1;
+	case 1 :
+		data = speech.state;
+		data = 1;
 		if (!speech.endOfSample) {
-				data|=0x41;
-				if (!speech.busy) data |=0x81;
+			data |= 0x41;
+			if (!speech.busy) data |= 0x81;
 		}
 		break;
 	}
-	DBG_LOG (2, "364", ("port read %.2x %.2x\n", offset, data));
+	DBG_LOG(2, "364", ("port read %.2x %.2x\n", offset, data));
 	return data;
 }
-
 

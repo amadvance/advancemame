@@ -10,15 +10,12 @@
 #include "cpu/tms34010/34010ops.h"
 #include "midyunit.h"
 
-
 /* compile-time options */
-#define FAST_DMA			1		/* DMAs complete immediately; reduces number of CPU switches */
-#define LOG_DMA				0		/* DMAs are logged if the 'L' key is pressed */
-
+#define FAST_DMA 1 /* DMAs complete immediately; reduces number of CPU switches */
+#define LOG_DMA 0 /* DMAs are logged if the 'L' key is pressed */
 
 /* constants for the DMA chip */
-enum
-{
+enum {
 	DMA_COMMAND = 0,
 	DMA_ROWBYTES,
 	DMA_OFFSETLO,
@@ -31,48 +28,41 @@ enum
 	DMA_COLOR
 };
 
-
-
 /* graphics-related variables */
-       UINT8 *	midyunit_gfx_rom;
-       size_t	midyunit_gfx_rom_size;
-static UINT8	autoerase_enable;
+UINT8* midyunit_gfx_rom;
+size_t midyunit_gfx_rom_size;
+static UINT8 autoerase_enable;
 
 /* palette-related variables */
-static UINT32	palette_mask;
-static pen_t *	pen_map;
+static UINT32 palette_mask;
+static pen_t* pen_map;
 
 /* videoram-related variables */
-static UINT16 *	local_videoram;
-static UINT8	videobank_select;
+static UINT16* local_videoram;
+static UINT8 videobank_select;
 
 /* update-related variables */
-static int		last_update_scanline;
+static int last_update_scanline;
 
 /* DMA-related variables */
-static UINT8	yawdim_dma;
+static UINT8 yawdim_dma;
 static UINT16 dma_register[16];
-static struct
-{
-	UINT32		offset;			/* source offset, in bits */
-	INT32 		rowbytes;		/* source bytes to skip each row */
-	INT32 		xpos;			/* x position, clipped */
-	INT32		ypos;			/* y position, clipped */
-	INT32		width;			/* horizontal pixel count */
-	INT32		height;			/* vertical pixel count */
-	UINT16		palette;		/* palette base */
-	UINT16		color;			/* current foreground color with palette */
+static struct {
+	UINT32 offset; /* source offset, in bits */
+	INT32 rowbytes; /* source bytes to skip each row */
+	INT32 xpos; /* x position, clipped */
+	INT32 ypos; /* y position, clipped */
+	INT32 width; /* horizontal pixel count */
+	INT32 height; /* vertical pixel count */
+	UINT16 palette; /* palette base */
+	UINT16 color; /* current foreground color with palette */
 } dma_state;
-
-
 
 /* prototypes */
 static void update_partial(int scanline, int render);
 static void scanline0_callback(int param);
 
-
-
-static VIDEO_START( common )
+static VIDEO_START(common)
 {
 	/* allocate memory */
 	midyunit_cmos_ram = auto_malloc(0x2000 * 4);
@@ -97,8 +87,7 @@ static VIDEO_START( common )
 	return 0;
 }
 
-
-VIDEO_START( midyunit_4bit )
+VIDEO_START(midyunit_4bit)
 {
 	int result = video_start_common();
 	int i;
@@ -115,8 +104,7 @@ VIDEO_START( midyunit_4bit )
 	return 0;
 }
 
-
-VIDEO_START( midyunit_6bit )
+VIDEO_START(midyunit_6bit)
 {
 	int result = video_start_common();
 	int i;
@@ -133,16 +121,14 @@ VIDEO_START( midyunit_6bit )
 	return 0;
 }
 
-
-VIDEO_START( mkyawdim )
+VIDEO_START(mkyawdim)
 {
 	int result = video_start_midyunit_6bit();
 	yawdim_dma = 1;
 	return result;
 }
 
-
-VIDEO_START( midzunit )
+VIDEO_START(midzunit)
 {
 	int result = video_start_common();
 	int i;
@@ -159,32 +145,25 @@ VIDEO_START( midzunit )
 	return 0;
 }
 
-
-
-READ16_HANDLER( midyunit_gfxrom_r )
+READ16_HANDLER(midyunit_gfxrom_r)
 {
 	offset *= 2;
 	if (palette_mask == 0x00ff)
 		return midyunit_gfx_rom[offset] | (midyunit_gfx_rom[offset] << 4) |
-				(midyunit_gfx_rom[offset + 1] << 8) | (midyunit_gfx_rom[offset + 1] << 12);
+			(midyunit_gfx_rom[offset + 1] << 8) | (midyunit_gfx_rom[offset + 1] << 12);
 	else
 		return midyunit_gfx_rom[offset] | (midyunit_gfx_rom[offset + 1] << 8);
 }
 
-
-
-WRITE16_HANDLER( midyunit_vram_w )
+WRITE16_HANDLER(midyunit_vram_w)
 {
 	offset *= 2;
-	if (videobank_select)
-	{
+	if (videobank_select) {
 		if (ACCESSING_LSB)
 			local_videoram[offset] = (data & 0x00ff) | (dma_register[DMA_PALETTE] << 8);
 		if (ACCESSING_MSB)
 			local_videoram[offset + 1] = (data >> 8) | (dma_register[DMA_PALETTE] & 0xff00);
-	}
-	else
-	{
+	} else {
 		if (ACCESSING_LSB)
 			local_videoram[offset] = (local_videoram[offset] & 0x00ff) | (data << 8);
 		if (ACCESSING_MSB)
@@ -192,8 +171,7 @@ WRITE16_HANDLER( midyunit_vram_w )
 	}
 }
 
-
-READ16_HANDLER( midyunit_vram_r )
+READ16_HANDLER(midyunit_vram_r)
 {
 	offset *= 2;
 	if (videobank_select)
@@ -202,22 +180,17 @@ READ16_HANDLER( midyunit_vram_r )
 		return (local_videoram[offset] >> 8) | (local_videoram[offset + 1] & 0xff00);
 }
 
-
-
-void midyunit_to_shiftreg(UINT32 address, UINT16 *shiftreg)
+void midyunit_to_shiftreg(UINT32 address, UINT16* shiftreg)
 {
 	memcpy(shiftreg, &local_videoram[address >> 3], 2 * 512 * sizeof(UINT16));
 }
 
-
-void midyunit_from_shiftreg(UINT32 address, UINT16 *shiftreg)
+void midyunit_from_shiftreg(UINT32 address, UINT16* shiftreg)
 {
 	memcpy(&local_videoram[address >> 3], shiftreg, 2 * 512 * sizeof(UINT16));
 }
 
-
-
-WRITE16_HANDLER( midyunit_control_w )
+WRITE16_HANDLER(midyunit_control_w)
 {
 	/*
 	 * Narc system register
@@ -231,8 +204,7 @@ WRITE16_HANDLER( midyunit_control_w )
 	 *   | ---------------- | - watchdog
 	 */
 
-	if (ACCESSING_LSB)
-	{
+	if (ACCESSING_LSB) {
 		/* CMOS page is bits 6-7 */
 		midyunit_cmos_page = ((data >> 6) & 3) * 0x1000;
 
@@ -240,21 +212,16 @@ WRITE16_HANDLER( midyunit_control_w )
 		videobank_select = (data >> 5) & 1;
 
 		/* handle autoerase disable (bit 4) */
-		if (data & 0x10)
-		{
-			if (autoerase_enable)
-			{
+		if (data & 0x10) {
+			if (autoerase_enable) {
 				logerror("autoerase off @ %d\n", cpu_getscanline());
 				update_partial(cpu_getscanline() - 1, 1);
 			}
 			autoerase_enable = 0;
 		}
-
 		/* handle autoerase enable (bit 4) */
-		else
-		{
-			if (!autoerase_enable)
-			{
+		else {
+			if (!autoerase_enable) {
 				logerror("autoerase on @ %d\n", cpu_getscanline());
 				update_partial(cpu_getscanline() - 1, 1);
 			}
@@ -263,9 +230,7 @@ WRITE16_HANDLER( midyunit_control_w )
 	}
 }
 
-
-
-WRITE16_HANDLER( midyunit_paletteram_w )
+WRITE16_HANDLER(midyunit_paletteram_w)
 {
 	int newword, r, g, b;
 
@@ -273,8 +238,8 @@ WRITE16_HANDLER( midyunit_paletteram_w )
 	newword = paletteram16[offset];
 
 	r = (newword >> 10) & 0x1f;
-	g = (newword >>  5) & 0x1f;
-	b = (newword      ) & 0x1f;
+	g = (newword >> 5) & 0x1f;
+	b = (newword) & 0x1f;
 
 	r = (r << 3) | (r >> 2);
 	g = (g << 3) | (g >> 2);
@@ -283,133 +248,129 @@ WRITE16_HANDLER( midyunit_paletteram_w )
 	palette_set_color(offset & palette_mask, r, g, b);
 }
 
+#define PIXEL_SKIP 0
+#define PIXEL_COLOR 1
+#define PIXEL_COPY 2
 
-
-#define	PIXEL_SKIP		0
-#define PIXEL_COLOR		1
-#define PIXEL_COPY		2
-
-#define XFLIP_NO		0
-#define XFLIP_YES		1
-
+#define XFLIP_NO 0
+#define XFLIP_YES 1
 
 typedef void (*dma_draw_func)(void);
 
+#define DMA_DRAW_FUNC_BODY(name, xflip, zero, nonzero) \
+	{ \
+		int height = dma_state.height; \
+		int width = dma_state.width; \
+		UINT8* base = midyunit_gfx_rom; \
+		UINT32 offset = dma_state.offset >> 3; \
+		UINT16 pal = dma_state.palette; \
+		UINT16 color = pal | dma_state.color; \
+		int x, y; \
+ \
+		/* loop over the height */ \
+		for (y = 0; y < height; y++) \
+		{ \
+			int tx = dma_state.xpos; \
+			int ty = dma_state.ypos; \
+			UINT32 o = offset; \
+			UINT16* dest; \
+ \
+			/* determine Y position */ \
+			ty = (ty + y) & 0x1ff; \
+			offset += dma_state.rowbytes; \
+ \
+			/* check for over/underrun */ \
+			if (o >= 0x06000000) \
+			continue; \
+ \
+			/* determine destination pointer */ \
+			dest = &local_videoram[ty * 512]; \
+ \
+			/* loop until we draw the entire width */ \
+			for (x = 0; x < width; x++, o++) \
+			{ \
+				/* special case similar handling of zero/non-zero */ \
+				if (zero == nonzero) \
+				{ \
+					if (zero == PIXEL_COLOR) \
+					dest[tx] = color; \
+					else if (zero == PIXEL_COPY) \
+					dest[tx] = base[o] | pal; \
+				} \
+ \
+				/* otherwise, read the pixel and look */ \
+				else \
+				{ \
+					int pixel = base[o]; \
+ \
+					/* non-zero pixel case */ \
+					if (pixel) \
+					{ \
+						if (nonzero == PIXEL_COLOR) \
+						dest[tx] = color; \
+						else if (nonzero == PIXEL_COPY) \
+						dest[tx] = pixel | pal; \
+					} \
+ \
+					/* zero pixel case */ \
+					else \
+					{ \
+						if (zero == PIXEL_COLOR) \
+						dest[tx] = color; \
+						else if (zero == PIXEL_COPY) \
+						dest[tx] = pal; \
+					} \
+				} \
+ \
+				/* update pointers */ \
+				if (xflip) tx--; \
+				else tx++; \
+			} \
+		} \
+	}
 
-#define DMA_DRAW_FUNC_BODY(name, xflip, zero, nonzero)				 			\
-{																				\
-	int height = dma_state.height;												\
-	int width = dma_state.width;												\
-	UINT8 *base = midyunit_gfx_rom;												\
-	UINT32 offset = dma_state.offset >> 3;										\
-	UINT16 pal = dma_state.palette;												\
-	UINT16 color = pal | dma_state.color;										\
-	int x, y;																	\
-																				\
-	/* loop over the height */													\
-	for (y = 0; y < height; y++)												\
-	{																			\
-		int tx = dma_state.xpos;												\
-		int ty = dma_state.ypos;												\
-		UINT32 o = offset;														\
-		UINT16 *dest;															\
-																				\
-		/* determine Y position */												\
-		ty = (ty + y) & 0x1ff;													\
-		offset += dma_state.rowbytes;											\
-																				\
-		/* check for over/underrun */											\
-		if (o >= 0x06000000)													\
-			continue;															\
-																				\
-		/* determine destination pointer */										\
-		dest = &local_videoram[ty * 512];										\
-																				\
-		/* loop until we draw the entire width */								\
-		for (x = 0; x < width; x++, o++)										\
-		{																		\
-			/* special case similar handling of zero/non-zero */				\
-			if (zero == nonzero)												\
-			{																	\
-				if (zero == PIXEL_COLOR)										\
-					dest[tx] = color;											\
-				else if (zero == PIXEL_COPY)									\
-					dest[tx] = base[o] | pal;									\
-			}																	\
-																				\
-			/* otherwise, read the pixel and look */							\
-			else																\
-			{																	\
-				int pixel = base[o];											\
-																				\
-				/* non-zero pixel case */										\
-				if (pixel)														\
-				{																\
-					if (nonzero == PIXEL_COLOR)									\
-						dest[tx] = color;										\
-					else if (nonzero == PIXEL_COPY)								\
-						dest[tx] = pixel | pal;									\
-				}																\
-																				\
-				/* zero pixel case */											\
-				else															\
-				{																\
-					if (zero == PIXEL_COLOR)									\
-						dest[tx] = color;										\
-					else if (zero == PIXEL_COPY)								\
-						dest[tx] = pal;											\
-				}																\
-			}																	\
-																				\
-			/* update pointers */												\
-			if (xflip) tx--;													\
-			else tx++;															\
-		}																		\
-	}																			\
-}
-
-#define DMA_DRAW_FUNC(name, xflip, zero, nonzero)						\
-static void name(void)													\
-{																		\
-	DMA_DRAW_FUNC_BODY(name, xflip, zero, nonzero)						\
-}
+#define DMA_DRAW_FUNC(name, xflip, zero, nonzero) \
+	static void name(void) \
+	{ \
+		DMA_DRAW_FUNC_BODY(name, xflip, zero, nonzero) \
+	}
 
 static void dma_draw_none(void)
 {
 }
 
-#define DECLARE_BLITTER_SET(prefix)										\
-DMA_DRAW_FUNC(prefix##_p0,      XFLIP_NO,  PIXEL_COPY,  PIXEL_SKIP)		\
-DMA_DRAW_FUNC(prefix##_p1,      XFLIP_NO,  PIXEL_SKIP,  PIXEL_COPY)		\
-DMA_DRAW_FUNC(prefix##_c0,      XFLIP_NO,  PIXEL_COLOR, PIXEL_SKIP)		\
-DMA_DRAW_FUNC(prefix##_c1,      XFLIP_NO,  PIXEL_SKIP,  PIXEL_COLOR)	\
-DMA_DRAW_FUNC(prefix##_p0p1,    XFLIP_NO,  PIXEL_COPY,  PIXEL_COPY)		\
-DMA_DRAW_FUNC(prefix##_c0c1,    XFLIP_NO,  PIXEL_COLOR, PIXEL_COLOR)	\
-DMA_DRAW_FUNC(prefix##_c0p1,    XFLIP_NO,  PIXEL_COLOR, PIXEL_COPY)		\
-DMA_DRAW_FUNC(prefix##_p0c1,    XFLIP_NO,  PIXEL_COPY,  PIXEL_COLOR)	\
-																		\
-DMA_DRAW_FUNC(prefix##_p0_xf,   XFLIP_YES, PIXEL_COPY,  PIXEL_SKIP)		\
-DMA_DRAW_FUNC(prefix##_p1_xf,   XFLIP_YES, PIXEL_SKIP,  PIXEL_COPY)		\
-DMA_DRAW_FUNC(prefix##_c0_xf,   XFLIP_YES, PIXEL_COLOR, PIXEL_SKIP)		\
-DMA_DRAW_FUNC(prefix##_c1_xf,   XFLIP_YES, PIXEL_SKIP,  PIXEL_COLOR)	\
-DMA_DRAW_FUNC(prefix##_p0p1_xf, XFLIP_YES, PIXEL_COPY,  PIXEL_COPY)		\
-DMA_DRAW_FUNC(prefix##_c0c1_xf, XFLIP_YES, PIXEL_COLOR, PIXEL_COLOR)	\
-DMA_DRAW_FUNC(prefix##_c0p1_xf, XFLIP_YES, PIXEL_COLOR, PIXEL_COPY)		\
-DMA_DRAW_FUNC(prefix##_p0c1_xf, XFLIP_YES, PIXEL_COPY,  PIXEL_COLOR)	\
-																												\
-static dma_draw_func prefix[32] =																				\
-{																												\
-/*  B0:N / B1:N         B0:Y / B1:N         B0:N / B1:Y         B0:Y / B1:Y */									\
-	dma_draw_none,		prefix##_p0,		prefix##_p1,		prefix##_p0p1,		/* no color */ 				\
-	prefix##_c0,		prefix##_c0,		prefix##_c0p1,		prefix##_c0p1,		/* color 0 pixels */		\
-	prefix##_c1,		prefix##_p0c1,		prefix##_c1,		prefix##_p0c1,		/* color non-0 pixels */	\
-	prefix##_c0c1,		prefix##_c0c1,		prefix##_c0c1,		prefix##_c0c1,		/* fill */ 					\
-																												\
-	dma_draw_none,		prefix##_p0_xf,		prefix##_p1_xf,		prefix##_p0p1_xf,	/* no color */ 				\
-	prefix##_c0_xf,		prefix##_c0_xf,		prefix##_c0p1_xf,	prefix##_c0p1_xf,	/* color 0 pixels */ 		\
-	prefix##_c1_xf,		prefix##_p0c1_xf,	prefix##_c1_xf,		prefix##_p0c1_xf,	/* color non-0 pixels */	\
-	prefix##_c0c1_xf,	prefix##_c0c1_xf,	prefix##_c0c1_xf,	prefix##_c0c1_xf	/* fill */ 					\
-};
+#define DECLARE_BLITTER_SET(prefix) \
+	DMA_DRAW_FUNC(prefix ## _p0, XFLIP_NO, PIXEL_COPY, PIXEL_SKIP) \
+	DMA_DRAW_FUNC(prefix ## _p1, XFLIP_NO, PIXEL_SKIP, PIXEL_COPY) \
+	DMA_DRAW_FUNC(prefix ## _c0, XFLIP_NO, PIXEL_COLOR, PIXEL_SKIP) \
+	DMA_DRAW_FUNC(prefix ## _c1, XFLIP_NO, PIXEL_SKIP, PIXEL_COLOR) \
+	DMA_DRAW_FUNC(prefix ## _p0p1, XFLIP_NO, PIXEL_COPY, PIXEL_COPY) \
+	DMA_DRAW_FUNC(prefix ## _c0c1, XFLIP_NO, PIXEL_COLOR, PIXEL_COLOR) \
+	DMA_DRAW_FUNC(prefix ## _c0p1, XFLIP_NO, PIXEL_COLOR, PIXEL_COPY) \
+	DMA_DRAW_FUNC(prefix ## _p0c1, XFLIP_NO, PIXEL_COPY, PIXEL_COLOR) \
+ \
+	DMA_DRAW_FUNC(prefix ## _p0_xf, XFLIP_YES, PIXEL_COPY, PIXEL_SKIP) \
+	DMA_DRAW_FUNC(prefix ## _p1_xf, XFLIP_YES, PIXEL_SKIP, PIXEL_COPY) \
+	DMA_DRAW_FUNC(prefix ## _c0_xf, XFLIP_YES, PIXEL_COLOR, PIXEL_SKIP) \
+	DMA_DRAW_FUNC(prefix ## _c1_xf, XFLIP_YES, PIXEL_SKIP, PIXEL_COLOR) \
+	DMA_DRAW_FUNC(prefix ## _p0p1_xf, XFLIP_YES, PIXEL_COPY, PIXEL_COPY) \
+	DMA_DRAW_FUNC(prefix ## _c0c1_xf, XFLIP_YES, PIXEL_COLOR, PIXEL_COLOR) \
+	DMA_DRAW_FUNC(prefix ## _c0p1_xf, XFLIP_YES, PIXEL_COLOR, PIXEL_COPY) \
+	DMA_DRAW_FUNC(prefix ## _p0c1_xf, XFLIP_YES, PIXEL_COPY, PIXEL_COLOR) \
+ \
+	static dma_draw_func prefix[32] = \
+	{ \
+/*  B0:N / B1:N         B0:Y / B1:N         B0:N / B1:Y         B0:Y / B1:Y */ \
+		dma_draw_none, prefix ## _p0, prefix ## _p1, prefix ## _p0p1, /* no color */ \
+		prefix ## _c0, prefix ## _c0, prefix ## _c0p1, prefix ## _c0p1, /* color 0 pixels */ \
+		prefix ## _c1, prefix ## _p0c1, prefix ## _c1, prefix ## _p0c1, /* color non-0 pixels */ \
+		prefix ## _c0c1, prefix ## _c0c1, prefix ## _c0c1, prefix ## _c0c1, /* fill */ \
+ \
+		dma_draw_none, prefix ## _p0_xf, prefix ## _p1_xf, prefix ## _p0p1_xf, /* no color */ \
+		prefix ## _c0_xf, prefix ## _c0_xf, prefix ## _c0p1_xf, prefix ## _c0p1_xf, /* color 0 pixels */ \
+		prefix ## _c1_xf, prefix ## _p0c1_xf, prefix ## _c1_xf, prefix ## _p0c1_xf, /* color non-0 pixels */ \
+		prefix ## _c0c1_xf, prefix ## _c0c1_xf, prefix ## _c0c1_xf, prefix ## _c0c1_xf /* fill */ \
+	};
 
 /* allow for custom blitters */
 #ifdef MIDYUNIT_CUSTOM_BLITTERS
@@ -418,63 +379,53 @@ static dma_draw_func prefix[32] =																				\
 
 DECLARE_BLITTER_SET(dma_draw)
 
-
-
 static int temp_irq_callback(int irqline)
 {
 	cpunum_set_info_int(0, CPUINFO_INT_INPUT_STATE + 0, CLEAR_LINE);
 	return 0;
 }
 
-
 static void dma_callback(int is_in_34010_context)
 {
 	dma_register[DMA_COMMAND] &= ~0x8000; /* tell the cpu we're done */
-	if (is_in_34010_context)
-	{
+	if (is_in_34010_context) {
 		cpunum_set_irq_callback(0, temp_irq_callback);
 		cpunum_set_info_int(0, CPUINFO_INT_INPUT_STATE + 0, ASSERT_LINE);
-	}
-	else
+	} else
 		cpunum_set_input_line(0, 0, HOLD_LINE);
 }
 
-
-
-READ16_HANDLER( midyunit_dma_r )
+READ16_HANDLER(midyunit_dma_r)
 {
 	int result = dma_register[offset];
 
 #if !FAST_DMA
 	/* see if we're done */
 	if (offset == DMA_COMMAND && (result & 0x8000))
-		switch (activecpu_get_pc())
-		{
-			case 0xfff7aa20: /* narc */
-			case 0xffe1c970: /* trog */
-			case 0xffe1c9a0: /* trog3 */
-			case 0xffe1d4a0: /* trogp */
-			case 0xffe07690: /* smashtv */
-			case 0xffe00450: /* hiimpact */
-			case 0xffe14930: /* strkforc */
-			case 0xffe02c20: /* strkforc */
-			case 0xffc79890: /* mk */
-			case 0xffc7a5a0: /* mk */
-			case 0xffc063b0: /* term2 */
-			case 0xffc00720: /* term2 */
-			case 0xffc07a60: /* totcarn/totcarnp */
-			case 0xff805200: /* mk2 */
-			case 0xff8044e0: /* mk2 */
-			case 0xff82e200: /* nbajam */
-				cpu_spinuntil_int();
-				break;
+		switch (activecpu_get_pc()) {
+		case 0xfff7aa20 : /* narc */
+		case 0xffe1c970 : /* trog */
+		case 0xffe1c9a0 : /* trog3 */
+		case 0xffe1d4a0 : /* trogp */
+		case 0xffe07690 : /* smashtv */
+		case 0xffe00450 : /* hiimpact */
+		case 0xffe14930 : /* strkforc */
+		case 0xffe02c20 : /* strkforc */
+		case 0xffc79890 : /* mk */
+		case 0xffc7a5a0 : /* mk */
+		case 0xffc063b0 : /* term2 */
+		case 0xffc00720 : /* term2 */
+		case 0xffc07a60 : /* totcarn/totcarnp */
+		case 0xff805200 : /* mk2 */
+		case 0xff8044e0 : /* mk2 */
+		case 0xff82e200 : /* nbajam */
+			cpu_spinuntil_int();
+			break;
 		}
 #endif
 
 	return result;
 }
-
-
 
 /**
  * DMA registers
@@ -499,7 +450,7 @@ READ16_HANDLER( midyunit_dma_r )
  *     8     | xxxxxxxxxxxxxxxx | palette
  *     9     | xxxxxxxxxxxxxxxx | color
  */
-WRITE16_HANDLER( midyunit_dma_w )
+WRITE16_HANDLER(midyunit_dma_w)
 {
 	UINT32 gfxoffset;
 	int command;
@@ -513,24 +464,22 @@ WRITE16_HANDLER( midyunit_dma_w )
 
 	/* high bit triggers action */
 	command = dma_register[DMA_COMMAND];
-	if (!(command & 0x8000))
-	{
+	if (!(command & 0x8000)) {
 		cpunum_set_info_int(0, CPUINFO_INT_INPUT_STATE + 0, CLEAR_LINE);
 		return;
 	}
 
 #if LOG_DMA
-	if (code_pressed(KEYCODE_L))
-	{
+	if (code_pressed(KEYCODE_L)) {
 		logerror("----\n");
 		logerror("DMA command %04X: (xflip=%d yflip=%d)\n",
-				command, (command >> 4) & 1, (command >> 5) & 1);
+			command, (command >> 4) & 1, (command >> 5) & 1);
 		logerror("  offset=%08X pos=(%d,%d) w=%d h=%d rb=%d\n",
-				dma_register[DMA_OFFSETLO] | (dma_register[DMA_OFFSETHI] << 16),
-				(INT16)dma_register[DMA_XSTART], (INT16)dma_register[DMA_YSTART],
-				dma_register[DMA_WIDTH], dma_register[DMA_HEIGHT], (INT16)dma_register[DMA_ROWBYTES]);
+			dma_register[DMA_OFFSETLO] | (dma_register[DMA_OFFSETHI] << 16),
+			(INT16)dma_register[DMA_XSTART], (INT16)dma_register[DMA_YSTART],
+			dma_register[DMA_WIDTH], dma_register[DMA_HEIGHT], (INT16)dma_register[DMA_ROWBYTES]);
 		logerror("  palette=%04X color=%04X\n",
-				dma_register[DMA_PALETTE], dma_register[DMA_COLOR]);
+			dma_register[DMA_PALETTE], dma_register[DMA_COLOR]);
 	}
 #endif
 
@@ -547,23 +496,18 @@ WRITE16_HANDLER( midyunit_dma_w )
 
 	/* determine the offset and adjust the rowbytes */
 	gfxoffset = dma_register[DMA_OFFSETLO] | (dma_register[DMA_OFFSETHI] << 16);
-	if (command & 0x10)
-	{
-		if (!yawdim_dma)
-		{
+	if (command & 0x10) {
+		if (!yawdim_dma) {
 			gfxoffset -= (dma_state.width - 1) * 8;
 			dma_state.rowbytes = (dma_state.rowbytes - dma_state.width + 3) & ~3;
-		}
-		else
+		} else
 			dma_state.rowbytes = (dma_state.rowbytes + dma_state.width + 3) & ~3;
 		dma_state.xpos += dma_state.width - 1;
-	}
-	else
+	} else
 		dma_state.rowbytes = (dma_state.rowbytes + dma_state.width + 3) & ~3;
 
 	/* apply Y clipping */
-	if (dma_state.ypos < 0)
-	{
+	if (dma_state.ypos < 0) {
 		dma_state.height -= -dma_state.ypos;
 		dma_state.offset += (-dma_state.ypos * dma_state.rowbytes) << 3;
 		dma_state.ypos = 0;
@@ -572,21 +516,16 @@ WRITE16_HANDLER( midyunit_dma_w )
 		dma_state.height = 512 - dma_state.ypos;
 
 	/* apply X clipping */
-	if (!(command & 0x10))
-	{
-		if (dma_state.xpos < 0)
-		{
+	if (!(command & 0x10)) {
+		if (dma_state.xpos < 0) {
 			dma_state.width -= -dma_state.xpos;
 			dma_state.offset += -dma_state.xpos << 3;
 			dma_state.xpos = 0;
 		}
 		if (dma_state.xpos + dma_state.width > 512)
 			dma_state.width = 512 - dma_state.xpos;
-	}
-	else
-	{
-		if (dma_state.xpos >= 512)
-		{
+	} else {
+		if (dma_state.xpos >= 512) {
 			dma_state.width -= dma_state.xpos - 511;
 			dma_state.offset += (dma_state.xpos - 511) << 3;
 			dma_state.xpos = 511;
@@ -603,8 +542,7 @@ WRITE16_HANDLER( midyunit_dma_w )
 	/* determine the location and draw */
 	if (gfxoffset < 0x02000000)
 		gfxoffset += 0x02000000;
-	if (gfxoffset < 0x06000000)
-	{
+	if (gfxoffset < 0x06000000) {
 		dma_state.offset = gfxoffset - 0x02000000;
 		(*dma_draw[command & 0x1f])();
 	}
@@ -618,8 +556,6 @@ WRITE16_HANDLER( midyunit_dma_w )
 	profiler_mark(PROFILER_END);
 }
 
-
-
 static void update_partial(int scanline, int render)
 {
 	/* force a partial refresh */
@@ -627,8 +563,7 @@ static void update_partial(int scanline, int render)
 		force_partial_update(scanline);
 
 	/* if no autoerase is enabled, quit now */
-	if (autoerase_enable)
-	{
+	if (autoerase_enable) {
 		int starty, stopy;
 		int v, width, xoffs;
 		UINT32 offset;
@@ -647,8 +582,7 @@ static void update_partial(int scanline, int render)
 		offset += xoffs;
 
 		/* loop over rows */
-		for (v = starty; v <= stopy; v++)
-		{
+		for (v = starty; v <= stopy; v++) {
 			memcpy(&local_videoram[offset & 0x3ffff], &local_videoram[510 * 512], width * sizeof(UINT16));
 			offset += 512;
 		}
@@ -658,26 +592,19 @@ static void update_partial(int scanline, int render)
 	last_update_scanline = scanline + 1;
 }
 
-
-
 void midyunit_display_addr_changed(UINT32 offs, int rowbytes, int scanline)
 {
 }
-
-
 
 void midyunit_display_interrupt(int scanline)
 {
 	update_partial(scanline - 1, 1);
 }
 
-
-
-WRITE16_HANDLER( midyunit_io_register_w )
+WRITE16_HANDLER(midyunit_io_register_w)
 {
 	/* if the HEBLNK or HSBLNK are changing, force an update */
-	if (offset == REG_HSBLNK || offset == REG_HEBLNK)
-	{
+	if (offset == REG_HSBLNK || offset == REG_HEBLNK) {
 		int oldval = tms34010_io_register_r(offset, mem_mask);
 		if ((data & ~mem_mask) != (oldval & ~mem_mask))
 			update_partial(cpu_getscanline(), 1);
@@ -687,14 +614,11 @@ WRITE16_HANDLER( midyunit_io_register_w )
 	tms34010_io_register_w(offset, data, mem_mask);
 }
 
-
-
-VIDEO_EOF( midyunit )
+VIDEO_EOF(midyunit)
 {
 	/* finish updating/autoerasing, even if we skipped a frame */
 	update_partial(Machine->visible_area.max_y, 0);
 }
-
 
 static void scanline0_callback(int param)
 {
@@ -702,9 +626,7 @@ static void scanline0_callback(int param)
 	timer_set(cpu_getscanlinetime(0), 0, scanline0_callback);
 }
 
-
-
-VIDEO_UPDATE( midyunit )
+VIDEO_UPDATE(midyunit)
 {
 	int hsblnk, heblnk, leftscroll;
 	int v, width, xoffs;
@@ -733,17 +655,16 @@ VIDEO_UPDATE( midyunit )
 	width -= leftscroll;
 
 	/* loop over rows */
-	for (v = cliprect->min_y; v <= cliprect->max_y; v++)
-	{
+	for (v = cliprect->min_y; v <= cliprect->max_y; v++) {
 		draw_scanline16(bitmap, xoffs, v, width, &local_videoram[offset & 0x3ffff], pen_map, -1);
 		offset += 512;
 	}
 
 	/* blank the left side */
-	if (leftscroll > 0)
-	{
+	if (leftscroll > 0) {
 		rectangle erase = *cliprect;
 		erase.max_x = leftscroll - 1;
 		fillbitmap(bitmap, get_black_pen(), &erase);
 	}
 }
+

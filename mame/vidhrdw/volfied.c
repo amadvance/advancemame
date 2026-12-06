@@ -17,8 +17,7 @@ static void mark_all_dirty(void)
 	memset(line_dirty, 1, 256);
 }
 
-
-VIDEO_START( volfied )
+VIDEO_START(volfied)
 {
 	pixel_layer = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height);
 	if (pixel_layer == NULL)
@@ -26,27 +25,26 @@ VIDEO_START( volfied )
 
 	line_dirty = auto_malloc(256);
 
-	video_ram = auto_malloc(0x40000 * sizeof (UINT16));
+	video_ram = auto_malloc(0x40000 * sizeof(UINT16));
 
 	state_save_register_global_pointer(video_ram, 0x40000);
 	state_save_register_global(video_ctrl);
 	state_save_register_global(video_mask);
 
-	state_save_register_func_postload (mark_all_dirty);
+	state_save_register_func_postload(mark_all_dirty);
 
 	return PC090OJ_vh_start(0, 0, 0, 0);
 }
 
-
 /**
  * READ AND WRITE HANDLERS
  */
-READ16_HANDLER( volfied_video_ram_r )
+READ16_HANDLER(volfied_video_ram_r)
 {
 	return video_ram[offset];
 }
 
-WRITE16_HANDLER( volfied_video_ram_w )
+WRITE16_HANDLER(volfied_video_ram_w)
 {
 	mem_mask |= ~video_mask;
 
@@ -55,17 +53,16 @@ WRITE16_HANDLER( volfied_video_ram_w )
 	COMBINE_DATA(&video_ram[offset]);
 }
 
-WRITE16_HANDLER( volfied_video_ctrl_w )
+WRITE16_HANDLER(volfied_video_ctrl_w)
 {
-	if (ACCESSING_LSB && (data & 1) != (video_ctrl & 1))
-	{
-		mark_all_dirty();    /* screen switch */
+	if (ACCESSING_LSB && (data & 1) != (video_ctrl & 1)) {
+		mark_all_dirty(); /* screen switch */
 	}
 
 	COMBINE_DATA(&video_ctrl);
 }
 
-READ16_HANDLER( volfied_video_ctrl_r )
+READ16_HANDLER(volfied_video_ctrl_r)
 {
 	/*
 	 * Could this be some kind of hardware collision detection? If bit 6 is
@@ -78,16 +75,15 @@ READ16_HANDLER( volfied_video_ctrl_r )
 	return 0x60;
 }
 
-WRITE16_HANDLER( volfied_video_mask_w )
+WRITE16_HANDLER(volfied_video_mask_w)
 {
 	COMBINE_DATA(&video_mask);
 }
 
-WRITE16_HANDLER( volfied_sprite_ctrl_w )
+WRITE16_HANDLER(volfied_sprite_ctrl_w)
 {
 	PC090OJ_sprite_ctrl = (data & 0x3c) >> 2;
 }
-
 
 static void refresh_pixel_layer(void)
 {
@@ -113,30 +109,22 @@ static void refresh_pixel_layer(void)
 
 	UINT16* p = video_ram;
 
-	if (video_ctrl & 1)
-	{
+	if (video_ctrl & 1) {
 		p += 0x20000;
 	}
 
-	for (y = 0; y < Machine->drv->screen_height; y++)
-	{
-		if (line_dirty[y])
-		{
-			for (x = 1; x < Machine->drv->screen_width + 1; x++) /* Hmm, 1 pixel offset is needed to align properly with sprites */
-			{
+	for (y = 0; y < Machine->drv->screen_height; y++) {
+		if (line_dirty[y]) {
+			for (x = 1; x < Machine->drv->screen_width + 1; x++) { /* Hmm, 1 pixel offset is needed to align properly with sprites */
 				int color = (p[x] << 2) & 0x700;
 
-				if (p[x] & 0x8000)
-				{
+				if (p[x] & 0x8000) {
 					color |= 0x800 | ((p[x] >> 9) & 0xf);
 
-					if (p[x] & 0x2000)
-					{
-						color &= ~0xf;	  /* hack */
+					if (p[x] & 0x2000) {
+						color &= ~0xf; /* hack */
 					}
-				}
-				else
-				{
+				} else {
 					color |= p[x] & 0xf;
 				}
 
@@ -150,7 +138,7 @@ static void refresh_pixel_layer(void)
 	}
 }
 
-VIDEO_UPDATE( volfied )
+VIDEO_UPDATE(volfied)
 {
 	fillbitmap(priority_bitmap, 0, cliprect);
 
@@ -160,3 +148,4 @@ VIDEO_UPDATE( volfied )
 
 	PC090OJ_draw_sprites(bitmap, cliprect, 0);
 }
+

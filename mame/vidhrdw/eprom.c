@@ -9,8 +9,6 @@
 #include "eprom.h"
 #include "thunderj.h"
 
-
-
 static void get_alpha_tile_info(int tile_index)
 {
 	UINT16 data = atarigen_alpha[tile_index];
@@ -19,7 +17,6 @@ static void get_alpha_tile_info(int tile_index)
 	int opaque = data & 0x8000;
 	SET_TILE_INFO(1, code, color, opaque ? TILE_IGNORE_TRANSPARENCY : 0);
 }
-
 
 static void get_playfield_tile_info(int tile_index)
 {
@@ -30,7 +27,7 @@ static void get_playfield_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, (data1 >> 15) & 1);
 }
 
-static void guts_get_playfield_tile_info (int tile_index)
+static void guts_get_playfield_tile_info(int tile_index)
 {
 	UINT16 data1 = atarigen_playfield[tile_index];
 	UINT16 data2 = atarigen_playfield_upper[tile_index] >> 8;
@@ -39,49 +36,47 @@ static void guts_get_playfield_tile_info (int tile_index)
 	SET_TILE_INFO(2, code, color, (data1 >> 15) & 1);
 }
 
-
-
-VIDEO_START( eprom )
+VIDEO_START(eprom)
 {
 	static const struct atarimo_desc modesc =
 	{
-		0,					/* index to which gfx system */
-		1,					/* number of motion object banks */
-		1,					/* are the entries linked? */
-		0,					/* are the entries split? */
-		1,					/* render in reverse order? */
-		0,					/* render in swapped X/Y order? */
-		0,					/* does the neighbor bit affect the next object? */
-		8,					/* pixels per SLIP entry (0 for no-slip) */
-		0,					/* pixel offset for SLIPs */
-		0,					/* maximum number of links to visit/scanline (0=all) */
+		0, /* index to which gfx system */
+		1, /* number of motion object banks */
+		1, /* are the entries linked? */
+		0, /* are the entries split? */
+		1, /* render in reverse order? */
+		0, /* render in swapped X/Y order? */
+		0, /* does the neighbor bit affect the next object? */
+		8, /* pixels per SLIP entry (0 for no-slip) */
+		0, /* pixel offset for SLIPs */
+		0, /* maximum number of links to visit/scanline (0=all) */
 
-		0x100,				/* base palette entry */
-		0x100,				/* maximum number of colors */
-		0,					/* transparent pen index */
+		0x100, /* base palette entry */
+		0x100, /* maximum number of colors */
+		0, /* transparent pen index */
 
-		{{ 0x03ff,0,0,0 }},	/* mask for the link */
-		{{ 0 }},			/* mask for the graphics bank */
-		{{ 0,0x7fff,0,0 }},	/* mask for the code index */
-		{{ 0 }},			/* mask for the upper code index */
-		{{ 0,0,0x000f,0 }},	/* mask for the color */
-		{{ 0,0,0xff80,0 }},	/* mask for the X position */
-		{{ 0,0,0,0xff80 }},	/* mask for the Y position */
-		{{ 0,0,0,0x0070 }},	/* mask for the width, in tiles*/
-		{{ 0,0,0,0x0007 }},	/* mask for the height, in tiles */
-		{{ 0,0,0,0x0008 }},	/* mask for the horizontal flip */
-		{{ 0 }},			/* mask for the vertical flip */
-		{{ 0,0,0x0070,0 }},	/* mask for the priority */
-		{{ 0 }},			/* mask for the neighbor */
-		{{ 0 }},			/* mask for absolute coordinates */
+		{ { 0x03ff, 0, 0, 0 } }, /* mask for the link */
+		{ { 0 } }, /* mask for the graphics bank */
+		{ { 0, 0x7fff, 0, 0 } }, /* mask for the code index */
+		{ { 0 } }, /* mask for the upper code index */
+		{ { 0, 0, 0x000f, 0 } }, /* mask for the color */
+		{ { 0, 0, 0xff80, 0 } }, /* mask for the X position */
+		{ { 0, 0, 0, 0xff80 } }, /* mask for the Y position */
+		{ { 0, 0, 0, 0x0070 } }, /* mask for the width, in tiles*/
+		{ { 0, 0, 0, 0x0007 } }, /* mask for the height, in tiles */
+		{ { 0, 0, 0, 0x0008 } }, /* mask for the horizontal flip */
+		{ { 0 } }, /* mask for the vertical flip */
+		{ { 0, 0, 0x0070, 0 } }, /* mask for the priority */
+		{ { 0 } }, /* mask for the neighbor */
+		{ { 0 } }, /* mask for absolute coordinates */
 
-		{{ 0 }},			/* mask for the special value */
-		0,					/* resulting value to indicate "special" */
-		0					/* callback routine for special entries */
+		{ { 0 } }, /* mask for the special value */
+		0, /* resulting value to indicate "special" */
+		0 /* callback routine for special entries */
 	};
 
 	/* initialize the playfield */
-	atarigen_playfield_tilemap = tilemap_create(get_playfield_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8,8, 64,64);
+	atarigen_playfield_tilemap = tilemap_create(get_playfield_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8, 8, 64, 64);
 	if (!atarigen_playfield_tilemap)
 		return 1;
 
@@ -90,7 +85,7 @@ VIDEO_START( eprom )
 		return 1;
 
 	/* initialize the alphanumerics */
-	atarigen_alpha_tilemap = tilemap_create(get_alpha_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,8, 64,32);
+	atarigen_alpha_tilemap = tilemap_create(get_alpha_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	if (!atarigen_alpha_tilemap)
 		return 1;
 	tilemap_set_transparent_pen(atarigen_alpha_tilemap, 0);
@@ -98,47 +93,47 @@ VIDEO_START( eprom )
 	return 0;
 }
 
-VIDEO_START( guts )
+VIDEO_START(guts)
 {
 	static const struct atarimo_desc modesc =
 	{
-		0,					/* index to which gfx system */
-		1,					/* number of motion object banks */
-		1,					/* are the entries linked? */
-		0,					/* are the entries split? */
-		0,					/* render in reverse order? */
-		0,					/* render in swapped X/Y order? */
-		0,					/* does the neighbor bit affect the next object? */
-		8,					/* pixels per SLIP entry (0 for no-slip) */
-		0,					/* pixel offset for SLIPs */
-		0,					/* maximum number of links to visit/scanline (0=all) */
+		0, /* index to which gfx system */
+		1, /* number of motion object banks */
+		1, /* are the entries linked? */
+		0, /* are the entries split? */
+		0, /* render in reverse order? */
+		0, /* render in swapped X/Y order? */
+		0, /* does the neighbor bit affect the next object? */
+		8, /* pixels per SLIP entry (0 for no-slip) */
+		0, /* pixel offset for SLIPs */
+		0, /* maximum number of links to visit/scanline (0=all) */
 
-		0x100,				/* base palette entry */
-		0x100,				/* maximum number of colors */
-		0,					/* transparent pen index */
+		0x100, /* base palette entry */
+		0x100, /* maximum number of colors */
+		0, /* transparent pen index */
 
-		{{ 0x03ff,0,0,0 }},	/* mask for the link */
-		{{ 0 }},			/* mask for the graphics bank */
-		{{ 0,0x7fff,0,0 }},	/* mask for the code index */
-		{{ 0 }},			/* mask for the upper code index */
-		{{ 0,0,0x000f,0 }},	/* mask for the color */
-		{{ 0,0,0xff80,0 }},	/* mask for the X position */
-		{{ 0,0,0,0xff80 }},	/* mask for the Y position */
-		{{ 0,0,0,0x0070 }},	/* mask for the width, in tiles*/
-		{{ 0,0,0,0x000f }},	/* mask for the height, in tiles */
-		{{ 0,0x8000,0,0 }},	/* mask for the horizontal flip */
-		{{ 0 }},			/* mask for the vertical flip */
-		{{ 0,0,0x0070,0 }},	/* mask for the priority */
-		{{ 0 }},			/* mask for the neighbor */
-		{{ 0 }},			/* mask for absolute coordinates */
+		{ { 0x03ff, 0, 0, 0 } }, /* mask for the link */
+		{ { 0 } }, /* mask for the graphics bank */
+		{ { 0, 0x7fff, 0, 0 } }, /* mask for the code index */
+		{ { 0 } }, /* mask for the upper code index */
+		{ { 0, 0, 0x000f, 0 } }, /* mask for the color */
+		{ { 0, 0, 0xff80, 0 } }, /* mask for the X position */
+		{ { 0, 0, 0, 0xff80 } }, /* mask for the Y position */
+		{ { 0, 0, 0, 0x0070 } }, /* mask for the width, in tiles*/
+		{ { 0, 0, 0, 0x000f } }, /* mask for the height, in tiles */
+		{ { 0, 0x8000, 0, 0 } }, /* mask for the horizontal flip */
+		{ { 0 } }, /* mask for the vertical flip */
+		{ { 0, 0, 0x0070, 0 } }, /* mask for the priority */
+		{ { 0 } }, /* mask for the neighbor */
+		{ { 0 } }, /* mask for absolute coordinates */
 
-		{{ 0 }},			/* mask for the special value */
-		0,					/* resulting value to indicate "special" */
-		0					/* callback routine for special entries */
+		{ { 0 } }, /* mask for the special value */
+		0, /* resulting value to indicate "special" */
+		0 /* callback routine for special entries */
 	};
 
 	/* initialize the playfield */
-	atarigen_playfield_tilemap = tilemap_create(guts_get_playfield_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8,8, 64,64);
+	atarigen_playfield_tilemap = tilemap_create(guts_get_playfield_tile_info, tilemap_scan_cols, TILEMAP_OPAQUE, 8, 8, 64, 64);
 	if (!atarigen_playfield_tilemap)
 		return 1;
 
@@ -147,20 +142,18 @@ VIDEO_START( guts )
 		return 1;
 
 	/* initialize the alphanumerics */
-	atarigen_alpha_tilemap = tilemap_create(get_alpha_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8,8, 64,32);
+	atarigen_alpha_tilemap = tilemap_create(get_alpha_tile_info, tilemap_scan_rows, TILEMAP_TRANSPARENT, 8, 8, 64, 32);
 	if (!atarigen_alpha_tilemap)
 		return 1;
 	tilemap_set_transparent_pen(atarigen_alpha_tilemap, 0);
 
 	return 0;
 }
-
 
 void eprom_scanline_update(int scanline)
 {
 	/* update the playfield */
-	if (scanline == 0)
-	{
+	if (scanline == 0) {
 		int xscroll = (atarigen_alpha[0x780] >> 7) & 0x1ff;
 		int yscroll = (atarigen_alpha[0x781] >> 7) & 0x1ff;
 		tilemap_set_scrollx(atarigen_playfield_tilemap, 0, xscroll);
@@ -170,12 +163,10 @@ void eprom_scanline_update(int scanline)
 	}
 }
 
-
-
-VIDEO_UPDATE( eprom )
+VIDEO_UPDATE(eprom)
 {
 	struct atarimo_rect_list rectlist;
-	mame_bitmap *mobitmap;
+	mame_bitmap* mobitmap;
 	int x, y, r;
 
 	/* draw the playfield */
@@ -184,13 +175,11 @@ VIDEO_UPDATE( eprom )
 	/* draw and merge the MO */
 	mobitmap = atarimo_render(0, cliprect, &rectlist);
 	for (r = 0; r < rectlist.numrects; r++, rectlist.rect++)
-		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++)
-		{
-			UINT16 *mo = (UINT16 *)mobitmap->base + mobitmap->rowpixels * y;
-			UINT16 *pf = (UINT16 *)bitmap->base + bitmap->rowpixels * y;
+		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++) {
+			UINT16* mo = (UINT16*)mobitmap->base + mobitmap->rowpixels * y;
+			UINT16* pf = (UINT16*)bitmap->base + bitmap->rowpixels * y;
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
-				if (mo[x])
-				{
+				if (mo[x]) {
 					/*
 					 * verified from the GALs on the real PCB; equations follow
 					 *
@@ -241,8 +230,7 @@ VIDEO_UPDATE( eprom )
 						continue;
 
 					/* compute the FORCEMC signal */
-					if (!(pf[x] & 8))
-					{
+					if (!(pf[x] & 8)) {
 						if (((pfpriority == 3) && !(mopriority & 1)) ||
 							((pfpriority & 2) && !(mopriority & 2)) ||
 							((pfpriority & 1) && (mopriority == 0)))
@@ -269,15 +257,12 @@ VIDEO_UPDATE( eprom )
 						m7 = 1;
 
 					/* PF/M and M7 go in the GPC ASIC and select playfield or MO layers */
-					if (!pfm && !m7)
-					{
+					if (!pfm && !m7) {
 						if (!forcemc0)
 							pf[x] = mo[x] & ATARIMO_DATA_MASK;
 						else
 							pf[x] = mo[x] & ATARIMO_DATA_MASK & ~0x70;
-					}
-					else
-					{
+					} else {
 						if (shade)
 							pf[x] |= 0x100;
 						if (m7)
@@ -294,18 +279,15 @@ VIDEO_UPDATE( eprom )
 	/* now go back and process the upper bit of MO priority */
 	rectlist.rect -= rectlist.numrects;
 	for (r = 0; r < rectlist.numrects; r++, rectlist.rect++)
-		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++)
-		{
-			UINT16 *mo = (UINT16 *)mobitmap->base + mobitmap->rowpixels * y;
-			UINT16 *pf = (UINT16 *)bitmap->base + bitmap->rowpixels * y;
+		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++) {
+			UINT16* mo = (UINT16*)mobitmap->base + mobitmap->rowpixels * y;
+			UINT16* pf = (UINT16*)bitmap->base + bitmap->rowpixels * y;
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
-				if (mo[x])
-				{
+				if (mo[x]) {
 					int mopriority = mo[x] >> ATARIMO_PRIORITY_SHIFT;
 
 					/* upper bit of MO priority might mean palette kludges */
-					if (mopriority & 4)
-					{
+					if (mopriority & 4) {
 						/* if bit 2 is set, start setting high palette bits */
 						if (mo[x] & 2)
 							thunderj_mark_high_palette(bitmap, pf, mo, x, y);
@@ -317,10 +299,10 @@ VIDEO_UPDATE( eprom )
 		}
 }
 
-VIDEO_UPDATE( guts )
+VIDEO_UPDATE(guts)
 {
 	struct atarimo_rect_list rectlist;
-	mame_bitmap *mobitmap;
+	mame_bitmap* mobitmap;
 	int x, y, r;
 
 	/* draw the playfield */
@@ -329,13 +311,11 @@ VIDEO_UPDATE( guts )
 	/* draw and merge the MO */
 	mobitmap = atarimo_render(0, cliprect, &rectlist);
 	for (r = 0; r < rectlist.numrects; r++, rectlist.rect++)
-		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++)
-		{
-			UINT16 *mo = (UINT16 *)mobitmap->base + mobitmap->rowpixels * y;
-			UINT16 *pf = (UINT16 *)bitmap->base + bitmap->rowpixels * y;
+		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++) {
+			UINT16* mo = (UINT16*)mobitmap->base + mobitmap->rowpixels * y;
+			UINT16* pf = (UINT16*)bitmap->base + bitmap->rowpixels * y;
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
-				if (mo[x])
-				{
+				if (mo[x]) {
 					int mopriority = (mo[x] >> ATARIMO_PRIORITY_SHIFT) & 7;
 					int pfpriority = (pf[x] >> 5) & 3;
 
@@ -357,18 +337,15 @@ VIDEO_UPDATE( guts )
 	/* now go back and process the upper bit of MO priority */
 	rectlist.rect -= rectlist.numrects;
 	for (r = 0; r < rectlist.numrects; r++, rectlist.rect++)
-		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++)
-		{
-			UINT16 *mo = (UINT16 *)mobitmap->base + mobitmap->rowpixels * y;
-			UINT16 *pf = (UINT16 *)bitmap->base + bitmap->rowpixels * y;
+		for (y = rectlist.rect->min_y; y <= rectlist.rect->max_y; y++) {
+			UINT16* mo = (UINT16*)mobitmap->base + mobitmap->rowpixels * y;
+			UINT16* pf = (UINT16*)bitmap->base + bitmap->rowpixels * y;
 			for (x = rectlist.rect->min_x; x <= rectlist.rect->max_x; x++)
-				if (mo[x])
-				{
+				if (mo[x]) {
 					int mopriority = mo[x] >> ATARIMO_PRIORITY_SHIFT;
 
 					/* upper bit of MO priority might mean palette kludges */
-					if (mopriority & 4)
-					{
+					if (mopriority & 4) {
 						/* if bit 2 is set, start setting high palette bits */
 						if (mo[x] & 2)
 							thunderj_mark_high_palette(bitmap, pf, mo, x, y);
@@ -378,7 +355,6 @@ VIDEO_UPDATE( guts )
 					mo[x] = 0;
 				}
 		}
-
 
 }
 

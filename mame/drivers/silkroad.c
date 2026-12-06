@@ -123,28 +123,28 @@
  *   - 0xc00031 is read and written (code at 0x001a58) but its effect is unknown
  */
 
-UINT32 *silkroad_vidram,*silkroad_vidram2,*silkroad_vidram3, *silkroad_sprram, *silkroad_regs;
+UINT32* silkroad_vidram, * silkroad_vidram2, * silkroad_vidram3, * silkroad_sprram, * silkroad_regs;
 
-WRITE32_HANDLER( silkroad_fgram_w );
-WRITE32_HANDLER( silkroad_fgram2_w );
-WRITE32_HANDLER( silkroad_fgram3_w );
+WRITE32_HANDLER(silkroad_fgram_w);
+WRITE32_HANDLER(silkroad_fgram2_w);
+WRITE32_HANDLER(silkroad_fgram3_w);
 VIDEO_START(silkroad);
 VIDEO_UPDATE(silkroad);
 
-static WRITE32_HANDLER( paletteram32_xRRRRRGGGGGBBBBB_dword_w )
+static WRITE32_HANDLER(paletteram32_xRRRRRGGGGGBBBBB_dword_w)
 {
-	int r,g,b;
+	int r, g, b;
 	COMBINE_DATA(&paletteram32[offset]);
 
-	r = (paletteram32[offset] & 0x7c000000) >> (10+16);
-	g = (paletteram32[offset] & 0x03e00000) >> (5+16);
-	b = (paletteram32[offset] & 0x001f0000) >> (0+16);
+	r = (paletteram32[offset] & 0x7c000000) >> (10 + 16);
+	g = (paletteram32[offset] & 0x03e00000) >> (5 + 16);
+	b = (paletteram32[offset] & 0x001f0000) >> (0 + 16);
 
 	b = b << 3;
 	r = r << 3;
 	g = g << 3;
 
-	palette_set_color(offset,r,g,b);
+	palette_set_color(offset, r, g, b);
 }
 
 /**
@@ -152,7 +152,7 @@ static WRITE32_HANDLER( paletteram32_xRRRRRGGGGGBBBBB_dword_w )
  */
 static READ32_HANDLER(io32_r)
 {
-	return ((readinputport(0) << 16) |  (readinputport(1) << 0));
+	return (readinputport(0) << 16) | (readinputport(1) << 0);
 }
 
 /**
@@ -160,7 +160,7 @@ static READ32_HANDLER(io32_r)
  */
 static READ32_HANDLER(io32_1_r)
 {
-	return readinputport(2)<<16;
+	return readinputport(2) << 16;
 }
 
 /**
@@ -168,62 +168,57 @@ static READ32_HANDLER(io32_1_r)
  */
 static READ32_HANDLER(silk_6295_0_r)
 {
-	return OKIM6295_status_0_r(0)<<16;
+	return OKIM6295_status_0_r(0) << 16;
 }
 
 static WRITE32_HANDLER(silk_6295_0_w)
 {
-	if (!(mem_mask & 0x00ff0000))
-	{
-		OKIM6295_data_0_w(0, (data>>16) & 0xff);
+	if (!(mem_mask & 0x00ff0000)) {
+		OKIM6295_data_0_w(0, (data >> 16) & 0xff);
 	}
 }
 
 static READ32_HANDLER(silk_6295_1_r)
 {
-	return OKIM6295_status_1_r(0)<<16;
+	return OKIM6295_status_1_r(0) << 16;
 }
 
 static WRITE32_HANDLER(silk_6295_1_w)
 {
-	if (!(mem_mask & 0x00ff0000))
-	{
-		OKIM6295_data_1_w(0, (data>>16) & 0xff);
+	if (!(mem_mask & 0x00ff0000)) {
+		OKIM6295_data_1_w(0, (data >> 16) & 0xff);
 	}
 }
 
 static READ32_HANDLER(silk_ym_r)
 {
-	return YM2151_status_port_0_r(0)<<16;
+	return YM2151_status_port_0_r(0) << 16;
 }
 
 static WRITE32_HANDLER(silk_ym_regport_w)
 {
-	if (!(mem_mask & 0x00ff0000))
-	{
-		YM2151_register_port_0_w(0, (data>>16) & 0xff);
+	if (!(mem_mask & 0x00ff0000)) {
+		YM2151_register_port_0_w(0, (data >> 16) & 0xff);
 	}
 }
 
 static WRITE32_HANDLER(silk_ym_dataport_w)
 {
-	if (!(mem_mask & 0x00ff0000))
-	{
-		YM2151_data_port_0_w(0, (data>>16) & 0xff);
+	if (!(mem_mask & 0x00ff0000)) {
+		YM2151_data_port_0_w(0, (data >> 16) & 0xff);
 	}
 }
 
-static WRITE32_HANDLER( silk_6295_bank_w )
+static WRITE32_HANDLER(silk_6295_bank_w)
 {
-	if (!(mem_mask & 0xff000000))
-	{
+	if (!(mem_mask & 0xff000000)) {
 		int bank = (data & 0x3000000) >> 24;
-		if(bank < 3)
-		OKIM6295_set_bank_base(0, (memory_region_length(REGION_SOUND1), 0x40000 * bank )); /* correct.?? */
+		if (bank < 3)
+			OKIM6295_set_bank_base(0, (memory_region_length(REGION_SOUND1), 0x40000 * bank)); /* correct.?? */
 	}
 }
 
-static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 32 )
+static ADDRESS_MAP_START(readmem, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x000000, 0x1fffff) AM_READ(MRA32_ROM)
 	AM_RANGE(0x40c000, 0x40cfff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x600000, 0x603fff) AM_READ(MRA32_RAM)
@@ -232,7 +227,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x804000, 0x807fff) AM_READ(MRA32_RAM)
 	AM_RANGE(0x808000, 0x80bfff) AM_READ(MRA32_RAM)
 
-	AM_RANGE(0xC00000, 0xC00003) AM_READ(io32_r)	/* player inputs */
+	AM_RANGE(0xC00000, 0xC00003) AM_READ(io32_r) /* player inputs */
 	AM_RANGE(0xC00004, 0xC00007) AM_READ(io32_1_r) /* dip switches */
 	AM_RANGE(0xC00024, 0xC00027) AM_READ(silk_6295_0_r)
 	AM_RANGE(0xC0002C, 0xC0002f) AM_READ(silk_ym_r)
@@ -241,21 +236,20 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xfe0000, 0xffffff) AM_READ(MRA32_RAM)
 ADDRESS_MAP_END
 
-static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 32 )
+static ADDRESS_MAP_START(writemem, ADDRESS_SPACE_PROGRAM, 32)
 	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA32_ROM)
 	AM_RANGE(0x40c000, 0x40cfff) AM_WRITE(MWA32_RAM) AM_BASE(&silkroad_sprram) /* sprites */
 	AM_RANGE(0x600000, 0x603fff) AM_WRITE(paletteram32_xRRRRRGGGGGBBBBB_dword_w) AM_BASE(&paletteram32) /* palette */
 
-	AM_RANGE(0x800000, 0x803fff) AM_WRITE(silkroad_fgram_w) AM_BASE(&silkroad_vidram)  /* lower Layer */
-	AM_RANGE(0x804000, 0x807fff) AM_WRITE(silkroad_fgram2_w) AM_BASE(&silkroad_vidram2)  /* higher layer */
+	AM_RANGE(0x800000, 0x803fff) AM_WRITE(silkroad_fgram_w) AM_BASE(&silkroad_vidram) /* lower Layer */
+	AM_RANGE(0x804000, 0x807fff) AM_WRITE(silkroad_fgram2_w) AM_BASE(&silkroad_vidram2) /* higher layer */
 	AM_RANGE(0x808000, 0x80bfff) AM_WRITE(silkroad_fgram3_w) AM_BASE(&silkroad_vidram3) /* even higher layer */
-
 
 	AM_RANGE(0xC00024, 0xC00027) AM_WRITE(silk_6295_0_w)
 	AM_RANGE(0xC00028, 0xC0002b) AM_WRITE(silk_ym_regport_w)
 	AM_RANGE(0xC0002C, 0xC0002f) AM_WRITE(silk_ym_dataport_w)
 	AM_RANGE(0xC00030, 0xC00033) AM_WRITE(silk_6295_1_w)
-    AM_RANGE(0xc00034, 0xc00037) AM_WRITE(silk_6295_bank_w)
+	AM_RANGE(0xc00034, 0xc00037) AM_WRITE(silk_6295_bank_w)
 	/* C00038 appears to be the coin counter, bit 0 is pulsed when a coin is inserted */
 
 	AM_RANGE(0xC0010c, 0xC00123) AM_WRITE(MWA32_RAM) AM_BASE(&silkroad_regs)
@@ -270,130 +264,128 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xfe0000, 0xffffff) AM_WRITE(MWA32_RAM)
 ADDRESS_MAP_END
 
+INPUT_PORTS_START(silkroad)
+	PORT_START /* Players inputs */
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(2)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(2)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(2)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(2)
+	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_UNUSED)
+	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_BUTTON3) PORT_PLAYER(1)
+	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_BUTTON2) PORT_PLAYER(1)
+	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_BUTTON1) PORT_PLAYER(1)
+	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN) PORT_8WAY PORT_PLAYER(1)
+	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_JOYSTICK_UP) PORT_8WAY PORT_PLAYER(1)
 
-INPUT_PORTS_START( silkroad )
-	PORT_START	/* Players inputs */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(2)
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0020, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(2)
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNUSED )
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_BUTTON3 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_BUTTON2 ) PORT_PLAYER(1)
-	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_BUTTON1 ) PORT_PLAYER(1)
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_JOYSTICK_DOWN ) PORT_8WAY PORT_PLAYER(1)
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY PORT_PLAYER(1)
+	PORT_START /* System inputs */
+	PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_COIN1)
+	PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_COIN2)
+	PORT_BIT(0x0004, IP_ACTIVE_LOW, IPT_START1)
+	PORT_BIT(0x0008, IP_ACTIVE_LOW, IPT_START2)
+	PORT_BIT(0x0010, IP_ACTIVE_LOW, IPT_SERVICE1)
+	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_SERVICE) PORT_NAME(DEF_STR(Service_Mode)) PORT_CODE(KEYCODE_F2)
+	PORT_BIT(0x0040, IP_ACTIVE_LOW, IPT_SERVICE2) /* Not mentioned in the "test mode" */
+	PORT_BIT(0x0080, IP_ACTIVE_LOW, IPT_SPECIAL) /* See notes - Stephh*/
+	PORT_BIT(0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN) /* this input makes the 020 lock up...- RB */
+	PORT_BIT(0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN)
+	PORT_BIT(0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN)
 
-	PORT_START	/* System inputs */
-	PORT_BIT( 0x0001, IP_ACTIVE_LOW, IPT_COIN1 )
-	PORT_BIT( 0x0002, IP_ACTIVE_LOW, IPT_COIN2 )
-	PORT_BIT( 0x0004, IP_ACTIVE_LOW, IPT_START1 )
-	PORT_BIT( 0x0008, IP_ACTIVE_LOW, IPT_START2 )
-	PORT_BIT( 0x0010, IP_ACTIVE_LOW, IPT_SERVICE1 )
-	PORT_BIT(0x0020, IP_ACTIVE_LOW, IPT_SERVICE ) PORT_NAME( DEF_STR( Service_Mode )) PORT_CODE(KEYCODE_F2)
-	PORT_BIT( 0x0040, IP_ACTIVE_LOW, IPT_SERVICE2 )	/* Not mentioned in the "test mode" */
-	PORT_BIT( 0x0080, IP_ACTIVE_LOW, IPT_SPECIAL )	/* See notes - Stephh*/
-	PORT_BIT( 0x0100, IP_ACTIVE_LOW, IPT_UNKNOWN )	/* this input makes the 020 lock up...- RB */
-	PORT_BIT( 0x0200, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0400, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x2000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x4000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNKNOWN )
-
-	PORT_START	/* DSW */
-	PORT_DIPNAME( 0x0001, 0x0000, DEF_STR( Lives ) )
-	PORT_DIPSETTING(      0x0001, "1" )
-	PORT_DIPSETTING(      0x0000, "2" )
-	PORT_DIPNAME( 0x0002, 0x0000, "Special Effect" )
-	PORT_DIPSETTING(      0x0002, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0004, 0x0004, "Unused DIP A-2" )
-	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0008, 0x0008, "Unused DIP A-3" )
-	PORT_DIPSETTING(      0x0008, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0010, 0x0010, "Unused DIP A-4" )
-	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x00e0, 0x0000, DEF_STR( Difficulty ) )
-	PORT_DIPSETTING(      0x0060, DEF_STR( Easiest ) )			/* "1" */
-	PORT_DIPSETTING(      0x0040, DEF_STR( Easier ) )			/* "2" */
-	PORT_DIPSETTING(      0x0020, DEF_STR( Easy ) )				/* "3" */
-	PORT_DIPSETTING(      0x0000, DEF_STR( Normal ) )			/* "4" */
-	PORT_DIPSETTING(      0x00e0, DEF_STR( Medium ) )			/* "5" */
-	PORT_DIPSETTING(      0x00c0, DEF_STR( Hard ) )				/* "6" */
-	PORT_DIPSETTING(      0x00a0, DEF_STR( Harder ) )			/* "7" */
-	PORT_DIPSETTING(      0x0080, DEF_STR( Hardest ) )			/* "8" */
-	PORT_DIPNAME( 0x0100, 0x0100, "Unused DIP B-0" )
-	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0200, 0x0200, DEF_STR( Free_Play ) )
-	PORT_DIPSETTING(      0x0200, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0400, 0x0400, "Unused DIP B-2" )
-	PORT_DIPSETTING(      0x0400, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x0800, 0x0000, DEF_STR( Demo_Sounds ) )
-	PORT_DIPSETTING(      0x0800, DEF_STR( Off ) )
-	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
-	PORT_DIPNAME( 0x1000, 0x1000, "Chute Type" )		    	/* "Coin Box" */
-	PORT_DIPSETTING(      0x1000, DEF_STR( Single ) )			/* "1" */
-	PORT_DIPSETTING(      0x0000, "Multi" )			            /* "2" */
-	PORT_DIPNAME( 0xe000, 0xe000, DEF_STR( Coin_A ) )
-	PORT_DIPSETTING( 0x0000, DEF_STR(5C_1C))
-	PORT_DIPSETTING( 0x2000, DEF_STR(4C_1C))
-	PORT_DIPSETTING( 0x4000, DEF_STR(3C_1C))
-	PORT_DIPSETTING( 0x6000, DEF_STR(2C_1C))
-	PORT_DIPSETTING( 0xe000, DEF_STR(1C_1C))
-	PORT_DIPSETTING( 0xc000, DEF_STR(1C_2C))
-	PORT_DIPSETTING( 0xa000, DEF_STR(1C_3C))
-	PORT_DIPSETTING( 0x8000, DEF_STR(1C_4C))
+	PORT_START /* DSW */
+	PORT_DIPNAME(0x0001, 0x0000, DEF_STR( Lives ))
+	PORT_DIPSETTING(0x0001, "1")
+	PORT_DIPSETTING(0x0000, "2")
+	PORT_DIPNAME(0x0002, 0x0000, "Special Effect")
+	PORT_DIPSETTING(0x0002, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_DIPNAME(0x0004, 0x0004, "Unused DIP A-2")
+	PORT_DIPSETTING(0x0004, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_DIPNAME(0x0008, 0x0008, "Unused DIP A-3")
+	PORT_DIPSETTING(0x0008, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_DIPNAME(0x0010, 0x0010, "Unused DIP A-4")
+	PORT_DIPSETTING(0x0010, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_DIPNAME(0x00e0, 0x0000, DEF_STR(Difficulty))
+	PORT_DIPSETTING(0x0060, DEF_STR(Easiest)) /* "1" */
+	PORT_DIPSETTING(0x0040, DEF_STR(Easier)) /* "2" */
+	PORT_DIPSETTING(0x0020, DEF_STR(Easy)) /* "3" */
+	PORT_DIPSETTING(0x0000, DEF_STR(Normal)) /* "4" */
+	PORT_DIPSETTING(0x00e0, DEF_STR(Medium)) /* "5" */
+	PORT_DIPSETTING(0x00c0, DEF_STR(Hard)) /* "6" */
+	PORT_DIPSETTING(0x00a0, DEF_STR(Harder)) /* "7" */
+	PORT_DIPSETTING(0x0080, DEF_STR(Hardest)) /* "8" */
+	PORT_DIPNAME(0x0100, 0x0100, "Unused DIP B-0")
+	PORT_DIPSETTING(0x0100, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_DIPNAME(0x0200, 0x0200, DEF_STR(Free_Play))
+	PORT_DIPSETTING(0x0200, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_DIPNAME(0x0400, 0x0400, "Unused DIP B-2")
+	PORT_DIPSETTING(0x0400, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_DIPNAME(0x0800, 0x0000, DEF_STR(Demo_Sounds))
+	PORT_DIPSETTING(0x0800, DEF_STR(Off))
+	PORT_DIPSETTING(0x0000, DEF_STR(On))
+	PORT_DIPNAME(0x1000, 0x1000, "Chute Type") /* "Coin Box" */
+	PORT_DIPSETTING(0x1000, DEF_STR(Single)) /* "1" */
+	PORT_DIPSETTING(0x0000, "Multi") /* "2" */
+	PORT_DIPNAME(0xe000, 0xe000, DEF_STR(Coin_A))
+	PORT_DIPSETTING(0x0000, DEF_STR(5C_1C))
+	PORT_DIPSETTING(0x2000, DEF_STR(4C_1C))
+	PORT_DIPSETTING(0x4000, DEF_STR(3C_1C))
+	PORT_DIPSETTING(0x6000, DEF_STR(2C_1C))
+	PORT_DIPSETTING(0xe000, DEF_STR(1C_1C))
+	PORT_DIPSETTING(0xc000, DEF_STR(1C_2C))
+	PORT_DIPSETTING(0xa000, DEF_STR(1C_3C))
+	PORT_DIPSETTING(0x8000, DEF_STR(1C_4C))
 
 /* PORT_START Misc inputs */
 INPUT_PORTS_END
 
-
 /* BACKGROUNDS */
 static const gfx_layout tiles16x16x6_layout =
 {
-	16,16,
-	RGN_FRAC(1,3),
+	16, 16,
+	RGN_FRAC(1, 3),
 	6,
-	{ 0x0000000*8+8,0x0000000*8+0,  0x0800000*8+8, 0x0800000*8+0, 0x1000000*8+8,0x1000000*8+0 },
+	{ 0x0000000 * 8 + 8, 0x0000000 * 8 + 0, 0x0800000 * 8 + 8, 0x0800000 * 8 + 0, 0x1000000 * 8 + 8, 0x1000000 * 8 + 0 },
 	{ 0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23 },
-	{ 0*32, 1*32, 2*32, 3*32, 4*32, 5*32, 6*32, 7*32, 8*32, 9*32, 10*32, 11*32, 12*32, 13*32, 14*32, 15*32 },
-	16*32
+	{ 0 * 32, 1 * 32, 2 * 32, 3 * 32, 4 * 32, 5 * 32, 6 * 32, 7 * 32, 8 * 32, 9 * 32, 10 * 32, 11 * 32, 12 * 32, 13 * 32, 14 * 32, 15 * 32 },
+	16 * 32
 };
 
 static const gfx_decode gfxdecodeinfo[] =
 {
-	{ REGION_GFX1, 0, &tiles16x16x6_layout,  0x0000, 256 },
+	{ REGION_GFX1, 0, &tiles16x16x6_layout, 0x0000, 256 },
 	{ -1 }
 };
 
-static MACHINE_DRIVER_START( silkroad )
+static MACHINE_DRIVER_START(silkroad)
 
 	/* basic machine hardware */
 	MDRV_CPU_ADD(M68EC020, 16000000)
-	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
-	MDRV_CPU_VBLANK_INT(irq4_line_hold,1)
+	MDRV_CPU_PROGRAM_MAP(readmem, writemem)
+	MDRV_CPU_VBLANK_INT(irq4_line_hold, 1)
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	/* video hardware */
-	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER )
-	MDRV_SCREEN_SIZE(64*8, 32*8)
-	MDRV_VISIBLE_AREA(6*8+2, 64*8-1-(10*8)-2, 2*8, 32*8-1-(2*8))
+	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
+	MDRV_SCREEN_SIZE(64 * 8, 32 * 8)
+	MDRV_VISIBLE_AREA(6 * 8 + 2, 64 * 8 - 1 - (10 * 8) - 2, 2 * 8, 32 * 8 - 1 - (2 * 8))
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x2000)
 
@@ -418,8 +410,7 @@ static MACHINE_DRIVER_START( silkroad )
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "right", 0.45)
 MACHINE_DRIVER_END
 
-
-DRIVER_INIT( silkroad )
+DRIVER_INIT(silkroad)
 {
 
 	/*
@@ -428,62 +419,61 @@ DRIVER_INIT( silkroad )
 	 * hardware didn't care about?
 	 */
 
-	UINT8 *src = memory_region(REGION_GFX1)+0x1000000;
+	UINT8* src = memory_region(REGION_GFX1) + 0x1000000;
 	int len = 0x0200000;
-	unsigned char *buffer;
+	unsigned char* buffer;
 
-	int tileoffset = 0x1300*64; /* verify */
+	int tileoffset = 0x1300 * 64; /* verify */
 
-	src += tileoffset; len -=tileoffset;
+	src += tileoffset; len -= tileoffset;
 
-	if ((buffer = malloc(len)))
-	{
+	if ((buffer = malloc(len))) {
 		int i;
-		for (i = 0;i < len; i++)
-			buffer[i] = src[i-1];
-		memcpy(src,buffer,len);
+		for (i = 0; i < len; i++)
+			buffer[i] = src[i - 1];
+		memcpy(src, buffer, len);
 		free(buffer);
 	}
 }
 
-ROM_START( silkroad )
-	ROM_REGION( 0x200000, REGION_CPU1, 0 )
-	ROM_LOAD32_WORD_SWAP( "rom02.bin", 0x000000, 0x100000, CRC(4e5200fc) SHA1(4d4cab03a6ec4ad825001e1e92193940646141e5) )
-	ROM_LOAD32_WORD_SWAP( "rom03.bin", 0x000002, 0x100000, CRC(73ccc78c) SHA1(2ac17aa8d7dac8636d29a4e4228a556334b51f1a) )
+ROM_START(silkroad)
+	ROM_REGION(0x200000, REGION_CPU1, 0)
+	ROM_LOAD32_WORD_SWAP("rom02.bin", 0x000000, 0x100000, CRC(4e5200fc) SHA1(4d4cab03a6ec4ad825001e1e92193940646141e5))
+	ROM_LOAD32_WORD_SWAP("rom03.bin", 0x000002, 0x100000, CRC(73ccc78c) SHA1(2ac17aa8d7dac8636d29a4e4228a556334b51f1a))
 
-	ROM_REGION( 0x1800000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT )
+	ROM_REGION(0x1800000, REGION_GFX1, ROMREGION_DISPOSE | ROMREGION_INVERT)
 	/* Sprites */
-	ROM_LOAD( "rom12.rom12",	0x0000000, 0x0200000, CRC(96393d04) SHA1(f512bb8603510d39e649f4ec1c5e2d0e4bf3a2cc) ) /* 0 */
-	ROM_LOAD( "rom08.rom08",	0x0800000, 0x0200000, CRC(23f1d462) SHA1(6ca8052b16ccc1fe59716e03f66bd33af5145b37) ) /* 0 */
-	ROM_LOAD( "rom04.rom04",	0x1000000, 0x0200000, CRC(d9f0bbd7) SHA1(32c055ad5497c0bec5db40b528e589d7724e354f) ) /* 0 */
+	ROM_LOAD("rom12.rom12", 0x0000000, 0x0200000, CRC(96393d04) SHA1(f512bb8603510d39e649f4ec1c5e2d0e4bf3a2cc)) /* 0 */
+	ROM_LOAD("rom08.rom08", 0x0800000, 0x0200000, CRC(23f1d462) SHA1(6ca8052b16ccc1fe59716e03f66bd33af5145b37)) /* 0 */
+	ROM_LOAD("rom04.rom04", 0x1000000, 0x0200000, CRC(d9f0bbd7) SHA1(32c055ad5497c0bec5db40b528e589d7724e354f)) /* 0 */
 
-	ROM_LOAD( "rom13.rom13",	0x0200000, 0x0200000, CRC(4ca1698e) SHA1(4fffc2f2a5fb434c42463ce904fd811866c53f81) ) /* 1 */
-	ROM_LOAD( "rom09.rom09",	0x0a00000, 0x0200000, CRC(ef0b5bf4) SHA1(acd3bc5070de84608c5da0d091094382853cb048) ) /* 1 */
-	ROM_LOAD( "rom05.rom05",	0x1200000, 0x0200000, CRC(512d6e25) SHA1(fc0a56663d77bbdfbd4242e14a55563073634582) ) /* 1 */
-	ROM_LOAD( "rom14.rom14",	0x0400000, 0x0200000, CRC(d00b19c4) SHA1(d5b955dca5d0d251166a7f35a0bbbda6a91ecbd0) ) /* 2 */
-	ROM_LOAD( "rom10.rom10",	0x0c00000, 0x0200000, CRC(7d324280) SHA1(cdf6d9342292f693cc5ec1b72816f2788963fcec) ) /* 2 */
-	ROM_LOAD( "rom06.rom06",	0x1400000, 0x0200000, CRC(3ac26060) SHA1(98ad8efbbf8020daf7469db3e0fda02af6c4c767) ) /* 2 */
+	ROM_LOAD("rom13.rom13", 0x0200000, 0x0200000, CRC(4ca1698e) SHA1(4fffc2f2a5fb434c42463ce904fd811866c53f81)) /* 1 */
+	ROM_LOAD("rom09.rom09", 0x0a00000, 0x0200000, CRC(ef0b5bf4) SHA1(acd3bc5070de84608c5da0d091094382853cb048)) /* 1 */
+	ROM_LOAD("rom05.rom05", 0x1200000, 0x0200000, CRC(512d6e25) SHA1(fc0a56663d77bbdfbd4242e14a55563073634582)) /* 1 */
+	ROM_LOAD("rom14.rom14", 0x0400000, 0x0200000, CRC(d00b19c4) SHA1(d5b955dca5d0d251166a7f35a0bbbda6a91ecbd0)) /* 2 */
+	ROM_LOAD("rom10.rom10", 0x0c00000, 0x0200000, CRC(7d324280) SHA1(cdf6d9342292f693cc5ec1b72816f2788963fcec)) /* 2 */
+	ROM_LOAD("rom06.rom06", 0x1400000, 0x0200000, CRC(3ac26060) SHA1(98ad8efbbf8020daf7469db3e0fda02af6c4c767)) /* 2 */
 	/* Backgrounds */
-	ROM_LOAD( "rom07.rom07",	0x0600000, 0x0200000, CRC(9fc6ff9d) SHA1(51c3ca9709a01e0ad6bc76c0d674ed03f9822598) ) /* 3 */
-	ROM_LOAD( "rom11.rom11",	0x0e00000, 0x0200000, CRC(11abaf1c) SHA1(19e86f3ebfec518a96c0520f36cfc1b525e7e55c) ) /* 3 */
-	ROM_LOAD( "rom15.rom15",	0x1600000, 0x0200000, CRC(26a3b168) SHA1(a4b7955cc4d4fbec7c975a9456f2219ef33f1166) ) /* 3 */
+	ROM_LOAD("rom07.rom07", 0x0600000, 0x0200000, CRC(9fc6ff9d) SHA1(51c3ca9709a01e0ad6bc76c0d674ed03f9822598)) /* 3 */
+	ROM_LOAD("rom11.rom11", 0x0e00000, 0x0200000, CRC(11abaf1c) SHA1(19e86f3ebfec518a96c0520f36cfc1b525e7e55c)) /* 3 */
+	ROM_LOAD("rom15.rom15", 0x1600000, 0x0200000, CRC(26a3b168) SHA1(a4b7955cc4d4fbec7c975a9456f2219ef33f1166)) /* 3 */
 
-	ROM_REGION( 0x080000, REGION_USER1, 0 )
-	ROM_LOAD( "rom00.bin", 0x000000, 0x080000, CRC(b10ba7ab) SHA1(a6a3ae71b803af9c31d7e97dc86cfcc123ee9a40) )
+	ROM_REGION(0x080000, REGION_USER1, 0)
+	ROM_LOAD("rom00.bin", 0x000000, 0x080000, CRC(b10ba7ab) SHA1(a6a3ae71b803af9c31d7e97dc86cfcc123ee9a40))
 
 	/* $00000-$20000 stays the same in all sound banks, */
 	/* the second half of the bank is what gets switched */
-	ROM_REGION( 0xc0000, REGION_SOUND1, 0 ) /* Samples */
-	ROM_COPY( REGION_USER1, 0x000000, 0x000000, 0x020000)
-	ROM_COPY( REGION_USER1, 0x020000, 0x020000, 0x020000)
-	ROM_COPY( REGION_USER1, 0x000000, 0x040000, 0x020000)
-	ROM_COPY( REGION_USER1, 0x040000, 0x060000, 0x020000)
-	ROM_COPY( REGION_USER1, 0x000000, 0x080000, 0x020000)
-	ROM_COPY( REGION_USER1, 0x060000, 0x0a0000, 0x020000)
+	ROM_REGION(0xc0000, REGION_SOUND1, 0) /* Samples */
+	ROM_COPY(REGION_USER1, 0x000000, 0x000000, 0x020000)
+	ROM_COPY(REGION_USER1, 0x020000, 0x020000, 0x020000)
+	ROM_COPY(REGION_USER1, 0x000000, 0x040000, 0x020000)
+	ROM_COPY(REGION_USER1, 0x040000, 0x060000, 0x020000)
+	ROM_COPY(REGION_USER1, 0x000000, 0x080000, 0x020000)
+	ROM_COPY(REGION_USER1, 0x060000, 0x0a0000, 0x020000)
 
-	ROM_REGION( 0x080000, REGION_SOUND2, 0 )
-	ROM_LOAD( "rom01.bin", 0x000000, 0x040000, CRC(db8cb455) SHA1(6723b4018208d554bd1bf1e0640b72d2f4f47302) )
+	ROM_REGION(0x080000, REGION_SOUND2, 0)
+	ROM_LOAD("rom01.bin", 0x000000, 0x040000, CRC(db8cb455) SHA1(6723b4018208d554bd1bf1e0640b72d2f4f47302))
 ROM_END
 
+GAME(1999, silkroad, 0, silkroad, silkroad, silkroad, ROT0, "Unico", "The Legend of Silkroad", 0)
 
-GAME( 1999, silkroad, 0, silkroad, silkroad, silkroad, ROT0, "Unico", "The Legend of Silkroad", 0 )

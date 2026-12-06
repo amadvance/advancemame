@@ -8,13 +8,14 @@ int grchamp_cpu_irq_enable[2];
 static int comm_latch;
 static int comm_latch2[4];
 
-DRIVER_INIT( grchamp ) {
+DRIVER_INIT(grchamp)
+{
 	/* clear the irq latches */
 	grchamp_cpu_irq_enable[0] = grchamp_cpu_irq_enable[1] = 0;
 
 	/* if the coin system is 1 way, lock Coin B (Page 40) */
-	if ( readinputport( 1 ) & 0x10 )
-		coin_lockout_w( 1, 1 );
+	if (readinputport(1) & 0x10)
+		coin_lockout_w(1, 1);
 }
 
 /*
@@ -23,13 +24,15 @@ DRIVER_INIT( grchamp ) {
  * OUTxx = OUT port signals from CPU2
  */
 
-READ8_HANDLER( grchamp_port_0_r ) {
+READ8_HANDLER(grchamp_port_0_r)
+{
 	return comm_latch;
 }
 
-extern WRITE8_HANDLER( PC3259_control_w );
+extern WRITE8_HANDLER(PC3259_control_w);
 
-WRITE8_HANDLER( grchamp_control0_w ){
+WRITE8_HANDLER(grchamp_control0_w)
+{
 	/* *OUT0 - Page 42 */
 	/* bit 0 = trigger irq on cpu1 (itself) when vblank arrives */
 	/* bit 1 = enable PC3259 (10A), page 41, top-left. TODO */
@@ -39,10 +42,11 @@ WRITE8_HANDLER( grchamp_control0_w ){
 	/* bit 6 = FOG OUT (1-E4) */
 	/* bit 7 = RADAR ON (S26) */
 	grchamp_videoreg0 = data;
-	grchamp_cpu_irq_enable[0] = data & 1;	/* bit 0 */
+	grchamp_cpu_irq_enable[0] = data & 1; /* bit 0 */
 }
 
-WRITE8_HANDLER( grchamp_coinled_w ){
+WRITE8_HANDLER(grchamp_coinled_w)
+{
 	/* *OUT9 - Page 40 */
 	/* bit 0-3 = unused */
 	/* bit 4 = Coin Lockout */
@@ -50,30 +54,34 @@ WRITE8_HANDLER( grchamp_coinled_w ){
 	/* bit 6/7 = unused */
 }
 
-WRITE8_HANDLER( grchamp_sound_w ){
+WRITE8_HANDLER(grchamp_sound_w)
+{
 	/* *OUT14 - Page 42 */
-	soundlatch_w( 0, data );
-	cpunum_set_input_line(2, INPUT_LINE_NMI, PULSE_LINE );
+	soundlatch_w(0, data);
+	cpunum_set_input_line(2, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-WRITE8_HANDLER( grchamp_comm_w ){
+WRITE8_HANDLER(grchamp_comm_w)
+{
 	/* *OUT16 - Page 40 */
 	comm_latch2[ offset & 3] = data;
 }
 
-READ8_HANDLER( grchamp_port_1_r ) {
+READ8_HANDLER(grchamp_port_1_r)
+{
 	return comm_latch2[offset];
 }
 
-WRITE8_HANDLER( grchamp_port_1_w ) {
+WRITE8_HANDLER(grchamp_port_1_w)
+{
 	grchamp_vreg1[offset] = data;
 
-	switch( offset ) { 	/* OUT0 - OUTF (Page 48) */
-		/* OUT0 - Page 43: writes to 'Left Synk Bus' */		/* bg0 yscroll lsb */
-		/* OUT1 - Page 43: writes to 'Left Synk Bus' */		/* bg0 yscroll msb */
-		/* OUT2 - Page 43: writes to 'Left Synk Bus' */		/* bg0 xscroll? */
+	switch (offset) { /* OUT0 - OUTF (Page 48) */
+	/* OUT0 - Page 43: writes to 'Left Synk Bus' */		/* bg0 yscroll lsb */
+	/* OUT1 - Page 43: writes to 'Left Synk Bus' */		/* bg0 yscroll msb */
+	/* OUT2 - Page 43: writes to 'Left Synk Bus' */		/* bg0 xscroll? */
 
-	case 0x03: /* OUT3 - Page 45 */
+	case 0x03 : /* OUT3 - Page 45 */
 		/*
 		 * bit0-bit3 = Analog Tachometer output
 		 * bit4 = Palette selector. (Goes to A4 on the color prom). I believe this
@@ -84,63 +92,64 @@ WRITE8_HANDLER( grchamp_port_1_w ) {
 		 */
 		break;
 
-	case 0x04: /* OUT4 - Page 46 */
+	case 0x04 : /* OUT4 - Page 46 */
 		/* trigger irq on cpu2 when vblank arrives */
 		grchamp_cpu_irq_enable[1] = data & 1;
 		break;
 
-		/* OUT5 - unused */									/* bg1 yscroll lsb */
-		/* OUT6 - unused */									/* bg1 yscroll msb */
-		/* OUT7 - Page 44: writes to 'Right Synk Bus' */	/* bg1 xscroll? */
+	/* OUT5 - unused */									/* bg1 yscroll lsb */
+	/* OUT6 - unused */									/* bg1 yscroll msb */
+	/* OUT7 - Page 44: writes to 'Right Synk Bus' */	/* bg1 xscroll? */
 
-	case 0x08: /* OUT8 - Page 47 */
+	case 0x08 : /* OUT8 - Page 47 */
 		comm_latch = data;
 		break;
-		/* OUT9 - Page 47: writes to 'Center Synk Bus' */	/* bg2 yscroll lsb */
-		/* OUTA - Page 47: writes to 'Center Synk Bus' */	/* bg2 yscroll msb? */
-		/* OUTB - Page 47: writes to 'Center Synk Bus' */	/* bg2 xscroll? */
-	case 0x0C: /* OUTC - Page 48: goes to connector Q-23 */
+	/* OUT9 - Page 47: writes to 'Center Synk Bus' */	/* bg2 yscroll lsb */
+	/* OUTA - Page 47: writes to 'Center Synk Bus' */	/* bg2 yscroll msb? */
+	/* OUTB - Page 47: writes to 'Center Synk Bus' */	/* bg2 xscroll? */
+	case 0x0C : /* OUTC - Page 48: goes to connector Q-23 */
 		discrete_sound_w(GRCHAMP_ENGINE_CS_EN, data & 0x80);
 		discrete_sound_w(GRCHAMP_SIFT_DATA, (data >> 5) & 0x03);
 		discrete_sound_w(GRCHAMP_ATTACK_UP_DATA, (data >> 2) & 0x07);
 		discrete_sound_w(GRCHAMP_IDLING_EN, data & 0x02);
 		discrete_sound_w(GRCHAMP_FOG_EN, data & 0x01);
 		break;
-	case 0x0D: /* OUTD - Page 48: goes to connector Q-25 */
+	case 0x0D : /* OUTD - Page 48: goes to connector Q-25 */
 		discrete_sound_w(GRCHAMP_PLAYER_SPEED_DATA, (data >> 4) & 0x0f);
-		discrete_sound_w(GRCHAMP_ATTACK_SPEED_DATA,  data & 0x0f);
+		discrete_sound_w(GRCHAMP_ATTACK_SPEED_DATA, data & 0x0f);
 		break;
-	default:
+	default :
 		/* OUTE - Page 48: goes to connector Q-27 */
 		/* OUTF - unused */
 		break;
 	}
 }
 
-WRITE8_HANDLER( grchamp_portA_0_w ) /* IC 3B */
+WRITE8_HANDLER(grchamp_portA_0_w) /* IC 3B */
 {
 	discrete_sound_w(GRCHAMP_A_DATA, data);
 }
-WRITE8_HANDLER( grchamp_portB_0_w ) /* IC 3B */
+WRITE8_HANDLER(grchamp_portB_0_w) /* IC 3B */
 {
-	discrete_sound_w(GRCHAMP_B_DATA, 255-data);
+	discrete_sound_w(GRCHAMP_B_DATA, 255 - data);
 }
 
-WRITE8_HANDLER( grchamp_portA_1_w ) /* IC 2B */
-{
-
-}
-
-WRITE8_HANDLER( grchamp_portB_1_w ) /* IC 2B */
+WRITE8_HANDLER(grchamp_portA_1_w) /* IC 2B */
 {
 
 }
 
-WRITE8_HANDLER( grchamp_portA_2_w ) /* IC 1B */
+WRITE8_HANDLER(grchamp_portB_1_w) /* IC 2B */
 {
 
 }
-WRITE8_HANDLER( grchamp_portB_2_w ) /* IC 1B */
+
+WRITE8_HANDLER(grchamp_portA_2_w) /* IC 1B */
 {
 
 }
+WRITE8_HANDLER(grchamp_portB_2_w) /* IC 1B */
+{
+
+}
+

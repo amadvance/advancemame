@@ -9,3 +9,4 @@
 #define TMS99XX_MODEL TMS9900_ID
 
 #include "99xxcore.h"
+

@@ -11,44 +11,40 @@
 #include "devices/harddriv.h"
 #include "idedrive.h"
 
-
-
-static void ide_get_params(mess_image *image, int *which_bus, int *which_address,
-	struct ide_interface **intf,
-	device_init_handler *parent_init,
-	device_load_handler *parent_load,
-	device_unload_handler *parent_unload)
+static void ide_get_params(mess_image* image, int* which_bus, int* which_address,
+	struct ide_interface** intf,
+	device_init_handler* parent_init,
+	device_load_handler* parent_load,
+	device_unload_handler* parent_unload)
 {
-	const device_class *devclass = &image_device(image)->devclass;
+	const device_class* devclass = &image_device(image)->devclass;
 	device_class parent_devclass;
 
 	*which_bus = image_index_in_device(image);
-	*which_address = (int) device_get_info_int(devclass, DEVINFO_INT_IDEDRIVE_ADDRESS);
-	*intf = (struct ide_interface *) device_get_info_ptr(devclass, DEVINFO_PTR_IDEDRIVE_INTERFACE);
+	*which_address = (int)device_get_info_int(devclass, DEVINFO_INT_IDEDRIVE_ADDRESS);
+	*intf = (struct ide_interface*)device_get_info_ptr(devclass, DEVINFO_PTR_IDEDRIVE_INTERFACE);
 
 	parent_devclass = *devclass;
 	parent_devclass.get_info = harddisk_device_getinfo;
 
 	if (parent_init)
-		*parent_init = (device_init_handler) device_get_info_fct(&parent_devclass, DEVINFO_PTR_INIT);
+		*parent_init = (device_init_handler)device_get_info_fct(&parent_devclass, DEVINFO_PTR_INIT);
 	if (parent_load)
-		*parent_load = (device_load_handler) device_get_info_fct(&parent_devclass, DEVINFO_PTR_LOAD);
+		*parent_load = (device_load_handler)device_get_info_fct(&parent_devclass, DEVINFO_PTR_LOAD);
 	if (parent_unload)
-		*parent_unload = (device_unload_handler) device_get_info_fct(&parent_devclass, DEVINFO_PTR_UNLOAD);
+		*parent_unload = (device_unload_handler)device_get_info_fct(&parent_devclass, DEVINFO_PTR_UNLOAD);
 
 	assert(*which_address == 0);
 	assert(*intf);
 }
 
-
-
 /**
  * Init an IDE hard disk device
  */
-static int ide_hd_init(mess_image *image)
+static int ide_hd_init(mess_image* image)
 {
 	int result, which_bus, which_address;
-	struct ide_interface *intf;
+	struct ide_interface* intf;
 	device_init_handler parent_init;
 
 	/* get the basics */
@@ -64,15 +60,13 @@ static int ide_hd_init(mess_image *image)
 	return INIT_PASS;
 }
 
-
-
 /**
  * Load an IDE hard disk image
  */
-static int ide_hd_load(mess_image *image, mame_file *file)
+static int ide_hd_load(mess_image* image, mame_file* file)
 {
 	int result, which_bus, which_address;
-	struct ide_interface *intf;
+	struct ide_interface* intf;
 	device_load_handler parent_load;
 
 	/* get the basics */
@@ -89,15 +83,13 @@ static int ide_hd_load(mess_image *image, mame_file *file)
 	return INIT_PASS;
 }
 
-
-
 /**
  * Unload an IDE hard disk image
  */
-static void ide_hd_unload(mess_image *image)
+static void ide_hd_unload(mess_image* image)
 {
 	int which_bus, which_address;
-	struct ide_interface *intf;
+	struct ide_interface* intf;
 	device_unload_handler parent_unload;
 
 	/* get the basics */
@@ -111,36 +103,31 @@ static void ide_hd_unload(mess_image *image)
 	ide_controller_reset(which_bus);
 }
 
-
-
 /**
  * Unload an IDE hard disk image
  */
-static int ide_hd_validity_check(const device_class *devclass)
+static int ide_hd_validity_check(const device_class* devclass)
 {
 	int error = 0;
 	int which_address;
 	INT64 count;
-	struct ide_interface *intf;
+	struct ide_interface* intf;
 
-	which_address = (int) device_get_info_int(devclass, DEVINFO_INT_IDEDRIVE_ADDRESS);
-	intf = (struct ide_interface *) device_get_info_ptr(devclass, DEVINFO_PTR_IDEDRIVE_INTERFACE);
+	which_address = (int)device_get_info_int(devclass, DEVINFO_INT_IDEDRIVE_ADDRESS);
+	intf = (struct ide_interface*)device_get_info_ptr(devclass, DEVINFO_PTR_IDEDRIVE_INTERFACE);
 	count = device_get_info_int(devclass, DEVINFO_INT_COUNT);
 
-	if (which_address != 0)
-	{
+	if (which_address != 0) {
 		printf("%s: IDE device has non-zero address\n", devclass->gamedrv->name);
 		error = 1;
 	}
 
-	if (!intf)
-	{
+	if (!intf) {
 		printf("%s: IDE device does not specify an interface\n", devclass->gamedrv->name);
 		error = 1;
 	}
 
-	if (count > MAX_IDE_CONTROLLERS)
-	{
+	if (count > MAX_IDE_CONTROLLERS) {
 		printf("%s: Too many IDE devices; maximum is %d\n", devclass->gamedrv->name, MAX_IDE_CONTROLLERS);
 		error = 1;
 	}
@@ -148,26 +135,24 @@ static int ide_hd_validity_check(const device_class *devclass)
 	return error;
 }
 
-
-
 /**
  * Get info proc
  */
-void ide_harddisk_device_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
+void ide_harddisk_device_getinfo(const device_class* devclass, UINT32 state, union devinfo* info)
 {
-	switch(state)
-	{
-		/* the following bits of info are returned as pointers to data or functions */
-		case DEVINFO_PTR_INIT:					info->init = ide_hd_init; break;
-		case DEVINFO_PTR_LOAD:					info->load = ide_hd_load; break;
-		case DEVINFO_PTR_UNLOAD:				info->unload = ide_hd_unload; break;
-		case DEVINFO_PTR_VALIDITY_CHECK:		info->validity_check = ide_hd_validity_check; break;
+	switch (state) {
+	/* the following bits of info are returned as pointers to data or functions */
+	case DEVINFO_PTR_INIT :                                  info->init = ide_hd_init; break;
+	case DEVINFO_PTR_LOAD :                                  info->load = ide_hd_load; break;
+	case DEVINFO_PTR_UNLOAD :                                info->unload = ide_hd_unload; break;
+	case DEVINFO_PTR_VALIDITY_CHECK :                info->validity_check = ide_hd_validity_check; break;
 
-		/* the following bits of info are returned as NULL-terminated strings */
-		case DEVINFO_STR_NAME:					strcpy(info->s = device_temp_str(), "ideharddrive"); break;
-		case DEVINFO_STR_SHORT_NAME:			strcpy(info->s = device_temp_str(), "idehd"); break;
-		case DEVINFO_STR_DESCRIPTION:			strcpy(info->s = device_temp_str(), "IDE Hard Disk"); break;
+	/* the following bits of info are returned as NULL-terminated strings */
+	case DEVINFO_STR_NAME :                                  strcpy(info->s = device_temp_str(), "ideharddrive"); break;
+	case DEVINFO_STR_SHORT_NAME :                    strcpy(info->s = device_temp_str(), "idehd"); break;
+	case DEVINFO_STR_DESCRIPTION :                   strcpy(info->s = device_temp_str(), "IDE Hard Disk"); break;
 
-		default: harddisk_device_getinfo(devclass, state, info); break;
+	default : harddisk_device_getinfo(devclass, state, info); break;
 	}
 }
+

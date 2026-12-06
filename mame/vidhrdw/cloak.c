@@ -7,11 +7,11 @@
 #include "driver.h"
 #include "cloak.h"
 
-static mame_bitmap *tmpbitmap2;
-static UINT8 x,y,bmap;
-static UINT8 *tmpvideoram,*tmpvideoram2;
+static mame_bitmap* tmpbitmap2;
+static UINT8 x, y, bmap;
+static UINT8* tmpvideoram, * tmpvideoram2;
 
-static tilemap *bg_tilemap;
+static tilemap* bg_tilemap;
 
 /**
  * CLOAK & DAGGER uses RAM to dynamically
@@ -37,10 +37,10 @@ static tilemap *bg_tilemap;
  *       -- diode |< -- pullup 1 kohm -- 4.7 kohm resistor -- pulldown 100 pf -- BLUE
  * bit 0 -- diode |< -- pullup 1 kohm -- 10  kohm resistor -- pulldown 100 pf -- BLUE
  */
-WRITE8_HANDLER( cloak_paletteram_w )
+WRITE8_HANDLER(cloak_paletteram_w)
 {
-	int r,g,b;
-	int bit0,bit1,bit2;
+	int r, g, b;
+	int bit0, bit1, bit2;
 
 	/* a write to offset 64-127 means to set the msb of the red component */
 	int color = data | ((offset & 0x40) << 2);
@@ -64,51 +64,43 @@ WRITE8_HANDLER( cloak_paletteram_w )
 	bit2 = (b >> 2) & 0x01;
 	b = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 
-	palette_set_color(offset & 0x3f,r,g,b);
+	palette_set_color(offset & 0x3f, r, g, b);
 }
 
-WRITE8_HANDLER( cloak_clearbmp_w )
+WRITE8_HANDLER(cloak_clearbmp_w)
 {
 	bmap = data & 0x01;
 
-	if (data & 0x02)	/* clear */
-	{
-		if (bmap)
-		{
+	if (data & 0x02) { /* clear */
+		if (bmap) {
 			fillbitmap(tmpbitmap, Machine->pens[16], &Machine->visible_area);
-			memset(tmpvideoram, 0, 256*256);
-		}
-		else
-		{
+			memset(tmpvideoram, 0, 256 * 256);
+		} else {
 			fillbitmap(tmpbitmap2, Machine->pens[16], &Machine->visible_area);
-			memset(tmpvideoram2, 0, 256*256);
+			memset(tmpvideoram2, 0, 256 * 256);
 		}
 	}
 }
 
 static void adjust_xy(int offset)
 {
-	switch(offset)
-	{
-		case 0x00:  x--; y++; break;
-		case 0x01:       y--; break;
-		case 0x02:  x--;      break;
-		case 0x04:  x++; y++; break;
-		case 0x05:  	 y++; break;
-		case 0x06:  x++;      break;
+	switch (offset) {
+	case 0x00 :  x--; y++; break;
+	case 0x01 :       y--; break;
+	case 0x02 :  x--; break;
+	case 0x04 :  x++; y++; break;
+	case 0x05 :       y++; break;
+	case 0x06 :  x++; break;
 	}
 }
 
-READ8_HANDLER( graph_processor_r )
+READ8_HANDLER(graph_processor_r)
 {
 	int ret;
 
-	if (bmap)
-	{
+	if (bmap) {
 		ret = tmpvideoram2[y * 256 + x];
-	}
- 	else
-	{
+	} else {
 		ret = tmpvideoram[y * 256 + x];
 	}
 
@@ -117,43 +109,38 @@ READ8_HANDLER( graph_processor_r )
 	return ret;
 }
 
-WRITE8_HANDLER( graph_processor_w )
+WRITE8_HANDLER(graph_processor_w)
 {
 	int color;
 
-	switch (offset)
-	{
-		case 0x03: x = data; break;
-		case 0x07: y = data; break;
-		default:
-			color = data & 0x07;
+	switch (offset) {
+	case 0x03 : x = data; break;
+	case 0x07 : y = data; break;
+	default :
+		color = data & 0x07;
 
-			if (bmap)
-			{
-				plot_pixel(tmpbitmap, (x-6)&0xff, y, Machine->pens[16 + color]);
-				tmpvideoram[y*256+x] = color;
-			}
-			else
-			{
-				plot_pixel(tmpbitmap2, (x-6)&0xff, y, Machine->pens[16 + color]);
-				tmpvideoram2[y*256+x] = color;
-			}
-
-			adjust_xy(offset);
-			break;
+		if (bmap) {
+			plot_pixel(tmpbitmap, (x - 6) & 0xff, y, Machine->pens[16 + color]);
+			tmpvideoram[y * 256 + x] = color;
+		} else {
+			plot_pixel(tmpbitmap2, (x - 6) & 0xff, y, Machine->pens[16 + color]);
+			tmpvideoram2[y * 256 + x] = color;
 		}
+
+		adjust_xy(offset);
+		break;
+	}
 }
 
-WRITE8_HANDLER( cloak_videoram_w )
+WRITE8_HANDLER(cloak_videoram_w)
 {
-	if (videoram[offset] != data)
-	{
+	if (videoram[offset] != data) {
 		videoram[offset] = data;
 		tilemap_mark_tile_dirty(bg_tilemap, offset);
 	}
 }
 
-WRITE8_HANDLER( cloak_flipscreen_w )
+WRITE8_HANDLER(cloak_flipscreen_w)
 {
 	flip_screen_set(data & 0x80);
 }
@@ -167,59 +154,55 @@ static void get_bg_tile_info(int tile_index)
 
 static void refresh_bitmaps(void)
 {
-	int lx,ly;
+	int lx, ly;
 
-	for (ly = 0; ly < 256; ly++)
-	{
-		for (lx = 0; lx < 256; lx++)
-		{
-			plot_pixel(tmpbitmap,  (lx-6)&0xff, ly, Machine->pens[16 + tmpvideoram[ly*256+lx]]);
-			plot_pixel(tmpbitmap2, (lx-6)&0xff, ly, Machine->pens[16 + tmpvideoram2[ly*256+lx]]);
+	for (ly = 0; ly < 256; ly++) {
+		for (lx = 0; lx < 256; lx++) {
+			plot_pixel(tmpbitmap, (lx - 6) & 0xff, ly, Machine->pens[16 + tmpvideoram[ly * 256 + lx]]);
+			plot_pixel(tmpbitmap2, (lx - 6) & 0xff, ly, Machine->pens[16 + tmpvideoram2[ly * 256 + lx]]);
 		}
 	}
 }
 
-VIDEO_START( cloak )
+VIDEO_START(cloak)
 {
 	bg_tilemap = tilemap_create(get_bg_tile_info, tilemap_scan_rows,
-		TILEMAP_OPAQUE, 8, 8, 32, 32);
+			TILEMAP_OPAQUE, 8, 8, 32, 32);
 
-	if ( !bg_tilemap )
+	if (!bg_tilemap)
 		return 1;
 
-	if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((tmpbitmap = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
-	if ((tmpbitmap2 = auto_bitmap_alloc(Machine->drv->screen_width,Machine->drv->screen_height)) == 0)
+	if ((tmpbitmap2 = auto_bitmap_alloc(Machine->drv->screen_width, Machine->drv->screen_height)) == 0)
 		return 1;
 
-	tmpvideoram = auto_malloc(256*256);
-	tmpvideoram2 = auto_malloc(256*256);
+	tmpvideoram = auto_malloc(256 * 256);
+	tmpvideoram2 = auto_malloc(256 * 256);
 
 	state_save_register_global(x);
 	state_save_register_global(y);
 	state_save_register_global(bmap);
-	state_save_register_global_pointer(tmpvideoram, 256*256);
-	state_save_register_global_pointer(tmpvideoram2, 256*256);
+	state_save_register_global_pointer(tmpvideoram, 256 * 256);
+	state_save_register_global_pointer(tmpvideoram2, 256 * 256);
 	state_save_register_func_postload(refresh_bitmaps);
 
 	return 0;
 }
 
-static void cloak_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
+static void cloak_draw_sprites(mame_bitmap* bitmap, const rectangle* cliprect)
 {
 	int offs;
 
-	for (offs = (spriteram_size / 4) - 1; offs >= 0; offs--)
-	{
+	for (offs = (spriteram_size / 4) - 1; offs >= 0; offs--) {
 		int code = spriteram[offs + 64] & 0x7f;
 		int flipx = spriteram[offs + 64] & 0x80;
 		int flipy = 0;
 		int sx = spriteram[offs + 192];
 		int sy = 240 - spriteram[offs];
 
-		if (flip_screen)
-		{
+		if (flip_screen) {
 			sx -= 9;
 			sy = 240 - sy;
 			flipx = !flipx;
@@ -227,13 +210,14 @@ static void cloak_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		}
 
 		drawgfx(bitmap, Machine->gfx[1], code, 0, flipx, flipy,
-			sx, sy,	cliprect, TRANSPARENCY_PEN, 0);
+			sx, sy, cliprect, TRANSPARENCY_PEN, 0);
 	}
 }
 
-VIDEO_UPDATE( cloak )
+VIDEO_UPDATE(cloak)
 {
 	tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
-	copybitmap(bitmap, (bmap ? tmpbitmap2 : tmpbitmap),flip_screen,flip_screen,0,0,cliprect,TRANSPARENCY_COLOR,16);
+	copybitmap(bitmap, (bmap ? tmpbitmap2 : tmpbitmap), flip_screen, flip_screen, 0, 0, cliprect, TRANSPARENCY_COLOR, 16);
 	cloak_draw_sprites(bitmap, cliprect);
 }
+

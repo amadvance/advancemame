@@ -4,9 +4,10 @@
  * Atari Blasteroids hardware
  */
 
-VIDEO_START( blstroid );
-VIDEO_UPDATE( blstroid );
+VIDEO_START(blstroid);
+VIDEO_UPDATE(blstroid);
 
 void blstroid_scanline_update(int scanline);
 
-extern UINT16 *blstroid_priorityram;
+extern UINT16* blstroid_priorityram;
+

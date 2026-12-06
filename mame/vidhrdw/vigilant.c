@@ -14,45 +14,41 @@
 
 #include "driver.h"
 
-
 static rectangle bowmenvisiblearea =
 {
-	16*8, 48*8-1,
-	0, 32*8-1
+	16 * 8, 48 * 8 - 1,
+	0, 32 * 8 - 1
 };
 
 static rectangle bottomvisiblearea =
 {
-	16*8, 48*8-1,
-	6*8, 32*8-1
+	16 * 8, 48 * 8 - 1,
+	6 * 8, 32 * 8 - 1
 };
 
-unsigned char *vigilant_paletteram;
-unsigned char *vigilant_sprite_paletteram;
+unsigned char* vigilant_paletteram;
+unsigned char* vigilant_sprite_paletteram;
 
-static int horiz_scroll_low=0;
-static int horiz_scroll_high=0;
-static int rear_horiz_scroll_low=0;
-static int rear_horiz_scroll_high=0;
-static int rear_color=0;
-static int rear_disable=1;
+static int horiz_scroll_low = 0;
+static int horiz_scroll_high = 0;
+static int rear_horiz_scroll_low = 0;
+static int rear_horiz_scroll_high = 0;
+static int rear_color = 0;
+static int rear_disable = 1;
 
-static int rear_refresh=1;
+static int rear_refresh = 1;
 
-static mame_bitmap *bg_bitmap;
+static mame_bitmap* bg_bitmap;
 
-
-VIDEO_START( vigilant )
+VIDEO_START(vigilant)
 {
 	video_start_generic();
 
-	if ((bg_bitmap = auto_bitmap_alloc(512*4,256)) == 0)
+	if ((bg_bitmap = auto_bitmap_alloc(512 * 4, 256)) == 0)
 		return 1;
 
 	return 0;
 }
-
-
 
 /**
  * update_background
@@ -60,48 +56,43 @@ VIDEO_START( vigilant )
  * There are three background ROMs, each one contains a 512x256 picture.
  * Redraw them if the palette changes.
  */
-VIDEO_START( bowmen )
+VIDEO_START(bowmen)
 {
 	video_start_generic();
-	bg_bitmap = auto_bitmap_alloc(512*16,256);
+	bg_bitmap = auto_bitmap_alloc(512 * 16, 256);
 	rear_refresh = 1;
 	return bg_bitmap == 0;
 }
 
-static void update_background_bowmen( void )
+static void update_background_bowmen(void)
 {
-	int page,row,col,charcode=0;
-	for (page=0; page<16; page++)
-		for (row=0; row<256; row++)
-			for (col=0; col<512; col+=32)
-			{
-				drawgfx(bg_bitmap,Machine->gfx[2],charcode++,0,0,0,
-					512*page+col,row,0,TRANSPARENCY_NONE,0);
+	int page, row, col, charcode = 0;
+	for (page = 0; page < 16; page++)
+		for (row = 0; row < 256; row++)
+			for (col = 0; col < 512; col += 32) {
+				drawgfx(bg_bitmap, Machine->gfx[2], charcode++, 0, 0, 0,
+					512 * page + col, row, 0, TRANSPARENCY_NONE, 0);
 			}
 }
 
-static void update_background( void )
+static void update_background(void)
 {
-	int row,col,page;
+	int row, col, page;
 	int charcode;
 
-
-	charcode=0;
+	charcode = 0;
 
 	/* There are only three background ROMs (4 on bunccaneers!) */
-	for (page=0; page<4; page++)
-	{
-		for( row=0; row<256; row++ )
-		{
-			for( col=0; col<512; col+=32 )
-			{
+	for (page = 0; page < 4; page++) {
+		for ( row = 0; row < 256; row++ ) {
+			for ( col = 0; col < 512; col += 32 ) {
 				drawgfx(bg_bitmap,
-						Machine->gfx[2],
-						charcode,
-						row < 128 ? 0 : 1,
-						0,0,
-						512*page + col,row,
-						0,TRANSPARENCY_NONE,0);
+					Machine->gfx[2],
+					charcode,
+					row < 128 ? 0 : 1,
+					0, 0,
+					512 * page + col, row,
+					0, TRANSPARENCY_NONE, 0);
 				charcode++;
 			}
 		}
@@ -124,10 +115,9 @@ static void update_background( void )
  * These are used to index a color triplet of RGB.  The triplet is read
  * from RAM, and output to R0-R4, G0-G4, and B0-B4.
  */
-WRITE8_HANDLER( vigilant_paletteram_w )
+WRITE8_HANDLER(vigilant_paletteram_w)
 {
-	int bank,r,g,b;
-
+	int bank, r, g, b;
 
 	paletteram[offset] = data;
 
@@ -138,10 +128,8 @@ WRITE8_HANDLER( vigilant_paletteram_w )
 	g = (paletteram[bank + offset + 0x100] << 3) & 0xFF;
 	b = (paletteram[bank + offset + 0x200] << 3) & 0xFF;
 
-	palette_set_color((bank >> 2) + offset,r,g,b);
+	palette_set_color((bank >> 2) + offset, r, g, b);
 }
-
-
 
 /**
  * vigilant_horiz_scroll_w
@@ -149,9 +137,9 @@ WRITE8_HANDLER( vigilant_paletteram_w )
  * horiz_scroll_low  = HSPL, an 8-bit register
  * horiz_scroll_high = HSPH, a 1-bit register
  */
-WRITE8_HANDLER( vigilant_horiz_scroll_w )
+WRITE8_HANDLER(vigilant_horiz_scroll_w)
 {
-	if (offset==0)
+	if (offset == 0)
 		horiz_scroll_low = data;
 	else
 		horiz_scroll_high = (data & 0x01) * 256;
@@ -163,9 +151,9 @@ WRITE8_HANDLER( vigilant_horiz_scroll_w )
  * rear_horiz_scroll_low  = RHSPL, an 8-bit register
  * rear_horiz_scroll_high = RHSPH, an 8-bit register but only 3 bits are saved
  */
-WRITE8_HANDLER( vigilant_rear_horiz_scroll_w )
+WRITE8_HANDLER(vigilant_rear_horiz_scroll_w)
 {
-	if (offset==0)
+	if (offset == 0)
 		rear_horiz_scroll_low = data;
 	else
 		rear_horiz_scroll_high = (data & 0x07) * 256;
@@ -186,7 +174,7 @@ WRITE8_HANDLER( vigilant_rear_horiz_scroll_w )
  * palette.  However, the top four bits of the palette inputs are labelled:
  * "RCC3", "RCC2", "V256E", "RCC0".  Methinks there's a typo.
  */
-WRITE8_HANDLER( vigilant_rear_color_w )
+WRITE8_HANDLER(vigilant_rear_color_w)
 {
 	rear_disable = data & 0x40;
 	rear_color = (data & 0x0d);
@@ -197,7 +185,7 @@ WRITE8_HANDLER( vigilant_rear_color_w )
  *
  * ???
  */
-WRITE8_HANDLER( bowmen_rear_horiz_scroll_w )
+WRITE8_HANDLER(bowmen_rear_horiz_scroll_w)
 {
 	if (offset == 0)
 		rear_horiz_scroll_low = data;
@@ -205,104 +193,91 @@ WRITE8_HANDLER( bowmen_rear_horiz_scroll_w )
 		rear_horiz_scroll_high = (data & 0x1f) * 256;
 }
 
-WRITE8_HANDLER( bowmen_rear_color_w )
+WRITE8_HANDLER(bowmen_rear_color_w)
 {
 	rear_disable = data & 0x40;
 	rear_color = data & 0x0f;
 }
 
-static void draw_foreground_bowmen( mame_bitmap *bitmap, int opaque )
+static void draw_foreground_bowmen(mame_bitmap* bitmap, int opaque)
 {
 	int offs;
-	for (offs=0; offs<videoram_size; offs+=2)
-	{
-		int sy = 8 * ((offs/2)/64);
-		int sx = 8 * ((offs/2)%64);
-		int attributes = videoram[offs+1];
+	for (offs = 0; offs < videoram_size; offs += 2) {
+		int sy = 8 * ((offs / 2) / 64);
+		int sx = 8 * ((offs / 2) % 64);
+		int attributes = videoram[offs + 1];
 		int color = attributes & 0x0f;
 		int tile_number = videoram[offs] | ((attributes & 0xf0) << 4);
-		drawgfx(bitmap,Machine->gfx[0],tile_number,color,0,0,sx,sy,
-			&bowmenvisiblearea,opaque ? TRANSPARENCY_NONE : TRANSPARENCY_PEN,0);
+		drawgfx(bitmap, Machine->gfx[0], tile_number, color, 0, 0, sx, sy,
+			&bowmenvisiblearea, opaque ? TRANSPARENCY_NONE : TRANSPARENCY_PEN, 0);
 	}
 }
 
-static void draw_background_bowmen( mame_bitmap *bitmap )
+static void draw_background_bowmen(mame_bitmap* bitmap)
 {
-	int scrollx = 0x179 + 16*8 - (rear_horiz_scroll_low + rear_horiz_scroll_high);
-	if (rear_refresh)
-	{
+	int scrollx = 0x179 + 16 * 8 - (rear_horiz_scroll_low + rear_horiz_scroll_high);
+	if (rear_refresh) {
 		update_background_bowmen();
 		rear_refresh = 0;
 	}
-	copyscrollbitmap(bitmap,bg_bitmap,1,&scrollx,0,0,
-		&bowmenvisiblearea,TRANSPARENCY_NONE,0);
+	copyscrollbitmap(bitmap, bg_bitmap, 1, &scrollx, 0, 0,
+		&bowmenvisiblearea, TRANSPARENCY_NONE, 0);
 }
 
-static void draw_foreground( mame_bitmap *bitmap, int priority, int opaque )
+static void draw_foreground(mame_bitmap* bitmap, int priority, int opaque)
 {
 	int offs;
 	int scroll = -(horiz_scroll_low + horiz_scroll_high);
 
-
-	for (offs = 0; offs<videoram_size; offs+=2 )
-	{
-		int sy = 8 * ((offs/2) / 64);
-		int sx = 8 * ((offs/2) % 64);
-		int attributes = videoram[offs+1];
+	for (offs = 0; offs < videoram_size; offs += 2 ) {
+		int sy = 8 * ((offs / 2) / 64);
+		int sx = 8 * ((offs / 2) % 64);
+		int attributes = videoram[offs + 1];
 		int color = attributes & 0x0F;
 		int tile_number = videoram[offs] | ((attributes & 0xF0) << 4);
 
-		if (priority)	 /* foreground */
-		{
-			if ((color & 0x0c) == 0x0c)	/* mask sprites */
-			{
-				if (sy >= 48)
-				{
+		if (priority) { /* foreground */
+			if ((color & 0x0c) == 0x0c) { /* mask sprites */
+				if (sy >= 48) {
 					sx = (sx + scroll) & 0x1ff;
 
-					drawgfx(bitmap,Machine->gfx[0],
-							tile_number,
-							color,
-							0,0,
-							sx,sy,
-							&bottomvisiblearea,TRANSPARENCY_PENS,0x00ff);
+					drawgfx(bitmap, Machine->gfx[0],
+						tile_number,
+						color,
+						0, 0,
+						sx, sy,
+						&bottomvisiblearea, TRANSPARENCY_PENS, 0x00ff);
 				}
 			}
-		}
-		else	 /* background */
-		{
+		} else { /* background */
 			if (sy >= 48)
 				sx = (sx + scroll) & 0x1ff;
 
-			drawgfx(bitmap,Machine->gfx[0],
-					tile_number,
-					color,
-					0,0,
-					sx,sy,
-					&Machine->visible_area,(opaque || color >= 4) ? TRANSPARENCY_NONE : TRANSPARENCY_PEN,0);
+			drawgfx(bitmap, Machine->gfx[0],
+				tile_number,
+				color,
+				0, 0,
+				sx, sy,
+				&Machine->visible_area, (opaque || color >= 4) ? TRANSPARENCY_NONE : TRANSPARENCY_PEN, 0);
 		}
 	}
 }
-
-
 
 /**
  * draw_background
  *
  * ???
  */
-static void draw_background( mame_bitmap *bitmap )
+static void draw_background(mame_bitmap* bitmap)
 {
-	int scrollx = 0x17a + 16*8 - (rear_horiz_scroll_low + rear_horiz_scroll_high);
+	int scrollx = 0x17a + 16 * 8 - (rear_horiz_scroll_low + rear_horiz_scroll_high);
 
-
-	if (rear_refresh)
-	{
-		update_background( );
-		rear_refresh=0;
+	if (rear_refresh) {
+		update_background();
+		rear_refresh = 0;
 	}
 
-	copyscrollbitmap(bitmap,bg_bitmap,1,&scrollx,0,0,&bottomvisiblearea,TRANSPARENCY_NONE,0);
+	copyscrollbitmap(bitmap, bg_bitmap, 1, &scrollx, 0, 0, &bottomvisiblearea, TRANSPARENCY_NONE, 0);
 }
 
 /**
@@ -310,132 +285,121 @@ static void draw_background( mame_bitmap *bitmap )
  * Do NOT call osd_update_display() from this function, it will be called by
  * the main emulation engine.
  */
-static void draw_sprites(mame_bitmap *bitmap,const rectangle *clip)
+static void draw_sprites(mame_bitmap* bitmap, const rectangle* clip)
 {
 	int offs;
 
-	for (offs = 0;offs < spriteram_size;offs += 8)
-	{
-		int code,color,sx,sy,flipx,flipy,h,y;
+	for (offs = 0; offs < spriteram_size; offs += 8) {
+		int code, color, sx, sy, flipx, flipy, h, y;
 
-		code = spriteram[offs+4] | ((spriteram[offs+5] & 0x0f) << 8);
-		color = spriteram[offs+0] & 0x0f;
-		sx = (spriteram[offs+6] | ((spriteram[offs+7] & 0x01) << 8));
-		sy = 256+128 - (spriteram[offs+2] | ((spriteram[offs+3] & 0x01) << 8));
-		flipx = spriteram[offs+5] & 0x40;
-		flipy = spriteram[offs+5] & 0x80;
-		h = 1 << ((spriteram[offs+5] & 0x30) >> 4);
+		code = spriteram[offs + 4] | ((spriteram[offs + 5] & 0x0f) << 8);
+		color = spriteram[offs + 0] & 0x0f;
+		sx = (spriteram[offs + 6] | ((spriteram[offs + 7] & 0x01) << 8));
+		sy = 256 + 128 - (spriteram[offs + 2] | ((spriteram[offs + 3] & 0x01) << 8));
+		flipx = spriteram[offs + 5] & 0x40;
+		flipy = spriteram[offs + 5] & 0x80;
+		h = 1 << ((spriteram[offs + 5] & 0x30) >> 4);
 		sy -= 16 * h;
 
 		code &= ~(h - 1);
 
-		for (y = 0;y < h;y++)
-		{
+		for (y = 0; y < h; y++) {
 			int c = code;
 
-			if (flipy) c += h-1-y;
+			if (flipy) c += h - 1 - y;
 			else c += y;
 
-			drawgfx(bitmap,Machine->gfx[1],
-					c,
-					color,
-					flipx,flipy,
-					sx,sy + 16*y,
-					clip,TRANSPARENCY_PEN,0);
+			drawgfx(bitmap, Machine->gfx[1],
+				c,
+				color,
+				flipx, flipy,
+				sx, sy + 16 * y,
+				clip, TRANSPARENCY_PEN, 0);
 		}
 	}
 }
 
-VIDEO_UPDATE( vigilant )
+VIDEO_UPDATE(vigilant)
 {
 	int i;
 
 	/* copy the background palette */
-	for (i = 0;i < 16;i++)
-	{
-		int r,g,b;
-
+	for (i = 0; i < 16; i++) {
+		int r, g, b;
 
 		r = (paletteram[0x400 + 16 * rear_color + i] << 3) & 0xFF;
 		g = (paletteram[0x500 + 16 * rear_color + i] << 3) & 0xFF;
 		b = (paletteram[0x600 + 16 * rear_color + i] << 3) & 0xFF;
 
-		palette_set_color(512 + i,r,g,b);
+		palette_set_color(512 + i, r, g, b);
 
 		r = (paletteram[0x400 + 16 * rear_color + 32 + i] << 3) & 0xFF;
 		g = (paletteram[0x500 + 16 * rear_color + 32 + i] << 3) & 0xFF;
 		b = (paletteram[0x600 + 16 * rear_color + 32 + i] << 3) & 0xFF;
 
-		palette_set_color(512 + 16 + i,r,g,b);
+		palette_set_color(512 + 16 + i, r, g, b);
 	}
 
-	if (rear_disable)	 /* opaque foreground */
-	{
-		draw_foreground(bitmap,0,1);
-		draw_sprites(bitmap,&bottomvisiblearea);
-		draw_foreground(bitmap,1,0);
-	}
-	else
-	{
+	if (rear_disable) { /* opaque foreground */
+		draw_foreground(bitmap, 0, 1);
+		draw_sprites(bitmap, &bottomvisiblearea);
+		draw_foreground(bitmap, 1, 0);
+	} else {
 		draw_background(bitmap);
-		draw_foreground(bitmap,0,0);
-		draw_sprites(bitmap,&bottomvisiblearea);
-		draw_foreground(bitmap,1,0); /* priority tiles */
+		draw_foreground(bitmap, 0, 0);
+		draw_sprites(bitmap, &bottomvisiblearea);
+		draw_foreground(bitmap, 1, 0); /* priority tiles */
 	}
 }
 
-VIDEO_UPDATE( bowmen )
+VIDEO_UPDATE(bowmen)
 {
 	int i;
-	for (i=0; i<16; i++)
-	{
-		int r,g,b;
-		r = (paletteram[0x400+16*rear_color+i] << 3) & 0xff;
-		g = (paletteram[0x500+16*rear_color+i] << 3) & 0xff;
-		b = (paletteram[0x600+16*rear_color+i] << 3) & 0xff;
-		palette_set_color(512+i,r,g,b);
-		r = (paletteram[0x400+16*rear_color+32+i] << 3) & 0xff;
-		g = (paletteram[0x500+16*rear_color+32+i] << 3) & 0xff;
-		b = (paletteram[0x600+16*rear_color+32+i] << 3) & 0xff;
-		palette_set_color(528+i,r,g,b);
+	for (i = 0; i < 16; i++) {
+		int r, g, b;
+		r = (paletteram[0x400 + 16 * rear_color + i] << 3) & 0xff;
+		g = (paletteram[0x500 + 16 * rear_color + i] << 3) & 0xff;
+		b = (paletteram[0x600 + 16 * rear_color + i] << 3) & 0xff;
+		palette_set_color(512 + i, r, g, b);
+		r = (paletteram[0x400 + 16 * rear_color + 32 + i] << 3) & 0xff;
+		g = (paletteram[0x500 + 16 * rear_color + 32 + i] << 3) & 0xff;
+		b = (paletteram[0x600 + 16 * rear_color + 32 + i] << 3) & 0xff;
+		palette_set_color(528 + i, r, g, b);
 	}
 	if (rear_disable)
-		draw_foreground_bowmen(bitmap,1);
-	else
-	{
+		draw_foreground_bowmen(bitmap, 1);
+	else {
 		draw_background_bowmen(bitmap);
-		draw_foreground_bowmen(bitmap,0);
+		draw_foreground_bowmen(bitmap, 0);
 	}
-	draw_sprites(bitmap,&bowmenvisiblearea);
+	draw_sprites(bitmap, &bowmenvisiblearea);
 }
 
-VIDEO_UPDATE( kikcubic )
+VIDEO_UPDATE(kikcubic)
 {
 	int offs;
 
-
-	for (offs = 0; offs<videoram_size; offs+=2 )
-	{
-		int sy = 8 * ((offs/2) / 64);
-		int sx = 8 * ((offs/2) % 64);
-		int attributes = videoram[offs+1];
+	for (offs = 0; offs < videoram_size; offs += 2 ) {
+		int sy = 8 * ((offs / 2) / 64);
+		int sx = 8 * ((offs / 2) % 64);
+		int attributes = videoram[offs + 1];
 		int color = (attributes & 0xF0) >> 4;
 		int tile_number = videoram[offs] | ((attributes & 0x0F) << 8);
 
-		if (dirtybuffer[offs] || dirtybuffer[offs+1])
-		{
-			dirtybuffer[offs] = dirtybuffer[offs+1] = 0;
+		if (dirtybuffer[offs] || dirtybuffer[offs + 1]) {
+			dirtybuffer[offs] = dirtybuffer[offs + 1] = 0;
 
-			drawgfx(tmpbitmap,Machine->gfx[0],
-					tile_number,
-					color,
-					0,0,
-					sx,sy,
-					0,TRANSPARENCY_NONE,0);
+			drawgfx(tmpbitmap, Machine->gfx[0],
+				tile_number,
+				color,
+				0, 0,
+				sx, sy,
+				0, TRANSPARENCY_NONE, 0);
 		}
 	}
 
-	copybitmap(bitmap,tmpbitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
+	copybitmap(bitmap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
 
-	draw_sprites(bitmap,&Machine->visible_area);
+	draw_sprites(bitmap, &Machine->visible_area);
 }
+

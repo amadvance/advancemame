@@ -867,7 +867,7 @@ static uint32 bgra8888toyuy2_coeff[] = {
 	0x0080001d, 0xffec001d, /* b */
 	0xffac0096, 0xff950096, /* g */
 	0xffd5004c, 0x0080004c, /* r */
-	0x80000000, 0x80000000  /* add */
+	0x80000000, 0x80000000 /* add */
 };
 
 static inline __attribute__((target("sse2"))) __m128i pixel_convbgra8888toyuy2_value_sse2(const void* src)
