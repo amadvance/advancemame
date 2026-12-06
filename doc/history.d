@@ -7,11 +7,19 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		to eliminate legacy non-commercial restrictions, adopting standard SPDX
 		license identifiers, and replacing non-free components with clean BSD-3-Clause
 		and GPL-compatible implementations.
-	) Added almost all missing games up to MAME 0.287, backporting hundreds of
-		drivers and titles across classic, 90s, and modern arcade platforms.
-	) Fixed the sound chips running slow when the audio buffer requests few
-		samples. The 'sync_resample auto' option now always selects the
-		'emulation' mode, also for the games using the pokey sound chip.
+	) Added all the missing working arcade video games up to MAME 0.287,
+		backporting hundreds of drivers and titles across classic, 90s, and
+		modern arcade platforms. Non-working sets and non-video machines,
+		like whac-a-mole, electromechanical, gambling and tabletop games,
+		are not included.
+	) Added a selection of homebrew games, hacks, translations and ports not
+		present in MAME, like Double Dragon One, Fix-It Felix Jr., Pollen Angel,
+		the Donkey Kong and Galaga hacks, and the English translations of
+		Cotton 2 and Puyo Puyo. Only the relevant ones were added, skipping
+		demos, prototypes and conversions to other hardware, to avoid duplicates
+		and games that are not really playable. In total there are now 46
+		homebrew games, 66 hacks and translations, and 11 ports not present in
+		MAME, for 179 sets.
 	) Added a fallback for ROM loading using a table derived from the old MAME
 		versions, to work with all the old romsets, both SPLIT and MERGED. If a ROM
 		isn't found in the usual archives, the other archives listed for its CRC
@@ -19,22 +27,70 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 	) Added Just-In-Time (JIT) dynamic recompilation support powered by the SLJIT
 		library for supported CPU and DSP architectures: SH-2 (ST-V), SH-3 (Cave CV1000),
 		MIPS III (Killer Instinct, Midway Seattle/Vegas), Sony PlayStation / PSX
-		(MIPS R3000A derivative), and ADSP-2100 DSP core, featuring shared block
+		(MIPS R3000A derivative), PowerPC 602 (Konami M2), ADSP-2100 DSP core,
+		ADSP-2106x SHARC DSP (Sega Model 2B, Konami GTI Club, Hornet, NWK-TR
+		and ZR107) and the Konami M2 Bulldog sound DSP, featuring shared block
 		caching and polling loop idle optimizations.
+	) Added a polygon rasterizer for the 3D hardware, multithreaded and optimized.
+		The scanlines are rendered in parallel with OpenMP and, for 3dfx Voodoo,
+		Gaelco 3D and SI Electronics Y2, in an asynchronous thread while the emulation
+		continues. It's used by 3dfx Voodoo (Midway Seattle/Vegas, Konami Hornet,
+		NWK-TR and GTI Club, Incredible Technologies Eagle), Konami K001005
+		(GTI Club and ZR107), Konami M2, Midway Zeus, Gaelco 3D, SNK Hyper Neo-Geo 64
+		and SI Electronics Y2.
+	) Added support for the SDL3 library, used by default when available, with
+		SDL2 as a fallback. Removed the support for the obsolete SDL1 library.
+	) Added the new XBRZ video scaling effect, optimized with SSE and NEON intrinsics,
+		used by default with `display_resizeeffect auto`.
+	) Optimized video blitting with SCALE/XBR scaler using portable SSE and NEON intrinsics
+	) Fixed the sound chips running slow when the audio buffer requests few
+		samples. The 'sync_resample auto' option now always selects the
+		'emulation' mode, also for the games using the pokey sound chip.
 	) Added support for modern XML artwork layout (.lay) format, completely replacing
 		the legacy .art artwork system with a static renderer supporting layout
 		parsing, PNG and JPEG image loading, view selection, aspect ratio correction,
 		and automatic artwork packaging.
-	) Optimized video blitting with SCALE/XBR scaler using portable SSE and NEON intrinsics
-	) Added the new `xbrz` video scaling effect, used by default with `display_resizeeffect auto`.
-	) Windows binaries were built with gcc 11.5.0 using the MXE cross compiler at
-		commit 8c4378fa2b55bc28515b23e96e05d03e671d9b90 with targets
+	) Added the `misc_render` option to select the rendering quality of the
+		3dfx Voodoo, 3DO M2 and Gaelco 3D graphics. With the default `auto`
+		value the textures are point sampled only when the emulation doesn't
+		run at full speed, before skipping frames.
+	) The F1 help screen shows the analog controls of the game as labeled
+		stylized controls, uses the game specific input names and highlights
+		the assigned keys with the player color.
+	) Added a native PipeWire sound driver.
+	) Added the `auto` value to the `sound_samplerate` option to use the
+		preferred rate of the sound driver. Reduced the default `sound_latency`
+		to 0.05 seconds and fixed the audio/video sync with low latencies.
+	) Integrated the upstream libchdr library to read the CHD versions from 1
+		to 5 and to write the standard CHD v5 differencing files, adding the
+		lzma, zstd and flac libraries.
+	) Added the `joystick_pedal[]` specification in the `input_map` option to use
+		as pedals the axes resting at their minimum, like the gamepad triggers.
+		The gas and brake pedals are assigned automatically to the joystick
+		axes reported as triggers, at present only with the Linux `event` driver.
+	) Removed the obsolete `svgawin` video driver for Windows, together with
+		the `svgawin.sys` kernel driver and the `videow`, `vbew` and `svgavdd`
+		utilities. They worked only in 32 bit Windows NT/2000/XP with the video
+		boards of that time.
+	) Windows binaries were built with gcc 15.3.0 using the MXE cross compiler at
+		commit 3a357c7aa61d446f8b7f094a4856025414d40b97 with targets
 		i686-w64-mingw32.static and x86_64-w64-mingw32.static and optimization -O2.
 
 AdvanceMENU Version 6.0 (WIP)
 	) Added advbare standalone XML filter utility and optimized XML parsing in emuxml.cc
 		with direct attribute processing, sub-tree skipping, and zero-copy Expat
 		buffering to accelerate MAME XML database loading and menu startup.
+	) The CHD disks of the games are required to list them as available,
+		and the not dumped roms are ignored.
+	) Hidden the games that the official MAME reports with incomplete emulation
+		or without the sound hardware.
+	) Added the `rename_import` option to import the game renames from a DAT
+		file, used to identify the duplicate games between different emulators.
+	) Added a filter to select the games with or without the MNG clips.
+	) Improved the duplicate detection: a parent is marked as duplicate if any
+		of its clones is duplicate, the rename aliases of games of the same
+		emulator are ignored, and software is no longer matched against games
+		with the same name.
 
 AdvanceMAME/MESS Version 5.0 2025/05
 	New games were supported or improved: [arcadez2003] [grant2258]
