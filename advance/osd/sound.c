@@ -653,7 +653,14 @@ void advance_sound_frame(struct advance_sound_context* context, struct advance_r
 
 int advance_sound_latency(struct advance_sound_context* context, double extra_latency)
 {
-	return context->state.latency_min + context->state.rate * extra_latency;
+	int expected = context->state.latency_min + context->state.rate * extra_latency;
+
+	/* the latency is used also by the audio/video sync without sound, */
+	/* and the driver is available only if active */
+	if (context->state.active_flag)
+		expected = soundb_granularity(expected);
+
+	return expected;
 }
 
 /**
@@ -669,7 +676,10 @@ int advance_sound_latency_diff(struct advance_sound_context* context, double ext
 		int buffered = soundb_buffered();
 		int expected;
 
-		expected = context->state.latency_min + context->state.rate * extra_latency;
+		/* the samples to keep buffered are increased by the driver for */
+		/* the granularity of the device, as it may take a block of samples */
+		/* at once, much earlier than the time needed to play it */
+		expected = advance_sound_latency(context, extra_latency);
 		if (expected < context->state.latency_min)
 			expected = context->state.latency_min;
 		if (expected > context->state.latency_max)

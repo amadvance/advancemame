@@ -172,6 +172,13 @@ unsigned soundb_buffered(void)
 	return soundb_state.driver_current->buffered();
 }
 
+unsigned soundb_granularity(unsigned samples)
+{
+	assert(soundb_state.is_active_flag && soundb_state.is_playing_flag);
+
+	return soundb_state.driver_current->granularity(samples);
+}
+
 void soundb_stop(void)
 {
 	assert(soundb_state.is_active_flag && soundb_state.is_playing_flag);

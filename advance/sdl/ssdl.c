@@ -90,14 +90,12 @@ static struct soundb_sdl_context sdl_state;
 
 /**
  * Size of the SDL fragment for the specified rate.
- * SDL takes a whole fragment from the fifo at every callback, so the fifo
- * must always contain at least one fragment to avoid an underflow. As the
- * fragment passed to SDL is also counted by soundb_sdl_buffered(), the fifo
- * contains the latency minus one fragment, and then the fragment must not
- * be bigger than half the latency. A power of 2 is used for the reduced
- * size because some SDL backends require it.
+ * The underflows are avoided by soundb_sdl_granularity() with any fragment
+ * size, but the fragment adds up to its size to the effective latency, so
+ * it's reduced to at most half the latency. A power of 2 is used for the
+ * reduced size because some SDL backends require it.
  * The reduction is applied also to a size explicitly set by the user,
- * because a bigger fragment always results in an underflow.
+ * to always honor the requested latency.
  */
 static unsigned sdl_samples(unsigned rate)
 {
@@ -214,6 +212,11 @@ static adv_error sdl_open(void)
 	/* device frames use the output rate, while buffered() must report input frames */
 	sdl_state.samples = (double)frames * sdl_state.info.freq / obtained.freq;
 	log_std(("sound:sdl: obtained rate %d, format 0x%x, channels %d, fragment %d [samples]\n", obtained.freq, obtained.format, obtained.channels, frames));
+
+	/* some backends ignore the requested fragment, like pulseaudio, */
+	/* and a bigger one increases the latency set by soundb_sdl_granularity() */
+	if (sdl_state.samples > sdl_state.requested_samples)
+		log_std(("sound:sdl: fragment %u bigger than the requested %u [samples]\n", sdl_state.samples, sdl_state.requested_samples));
 	return 0;
 }
 
@@ -359,6 +362,19 @@ unsigned soundb_sdl_buffered(void)
 	return buffered;
 }
 #endif
+
+unsigned soundb_sdl_granularity(unsigned samples)
+{
+	/* SDL takes a whole fragment from the fifo at once, possibly much */
+	/* earlier than the time needed to play it. As buffered() already counts */
+	/* one fragment as passed to SDL, adding a fragment to the target keeps */
+	/* the requested samples in the fifo, independently of the fragment size */
+#if SDL_MAJOR_VERSION == 3
+	return samples + sdl_state.samples;
+#else
+	return samples + sdl_state.info.samples;
+#endif
+}
 
 adv_error soundb_sdl_init(int sound_id, unsigned* rate, adv_bool stereo_flag, double buffer_time)
 {
@@ -639,6 +655,7 @@ soundb_driver soundb_sdl_driver = {
 	soundb_sdl_flags,
 	soundb_sdl_play,
 	soundb_sdl_buffered,
+	soundb_sdl_granularity,
 	soundb_sdl_start,
 	soundb_sdl_stop,
 	soundb_sdl_volume

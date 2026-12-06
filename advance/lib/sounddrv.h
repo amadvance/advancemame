@@ -84,6 +84,7 @@ typedef struct soundb_driver_struct {
 
 	void (*play)(const adv_sample* sample_map, unsigned sample_count);
 	unsigned (*buffered)(void);
+	unsigned (*granularity)(unsigned samples); /**< Adjust the samples to keep buffered, see soundb_granularity() */
 	adv_error (*start)(double silence_time);
 	void (*stop)(void);
 	void (*volume)(double v);
@@ -144,6 +145,18 @@ void soundb_play(const adv_sample* sample_map, unsigned sample_count);
  * Return the number of buffered samples.
  */
 unsigned soundb_buffered(void);
+
+/**
+ * Adjust the number of samples to keep buffered for the granularity of the device.
+ * The device takes the samples in blocks, and the returned value adds the
+ * samples that a block may remove at once, so the requested ones remain
+ * always available.
+ * It must be called after soundb_start(), because the block size may change
+ * when starting.
+ * \param samples Samples to keep buffered.
+ * \return Target value for soundb_buffered(), never lower than samples.
+ */
+unsigned soundb_granularity(unsigned samples);
 
 /**
  * Stop the playing.

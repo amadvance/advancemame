@@ -231,6 +231,11 @@ unsigned soundb_seal_buffered(void)
 	return missing;
 }
 
+unsigned soundb_seal_granularity(unsigned samples)
+{
+	return samples;
+}
+
 static adv_bool soundb_seal_overflow(unsigned pos, unsigned length)
 {
 	unsigned play_pos;
@@ -441,6 +446,7 @@ soundb_driver soundb_seal_driver = {
 	soundb_seal_flags,
 	soundb_seal_play,
 	soundb_seal_buffered,
+	soundb_seal_granularity,
 	soundb_seal_start,
 	soundb_seal_stop,
 	soundb_seal_volume

@@ -405,6 +405,11 @@ unsigned soundb_pipewire_buffered(void)
 	return buffered;
 }
 
+unsigned soundb_pipewire_granularity(unsigned samples)
+{
+	return samples;
+}
+
 void soundb_pipewire_volume(double volume)
 {
 	struct soundb_pipewire_context* context = &pipewire_state;
@@ -536,6 +541,7 @@ soundb_driver soundb_pipewire_driver = {
 	soundb_pipewire_flags,
 	soundb_pipewire_play,
 	soundb_pipewire_buffered,
+	soundb_pipewire_granularity,
 	soundb_pipewire_start,
 	soundb_pipewire_stop,
 	soundb_pipewire_volume

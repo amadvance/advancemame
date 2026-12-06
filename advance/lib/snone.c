@@ -73,6 +73,11 @@ unsigned soundb_none_buffered(void)
 	return none_state.latency - none_state.latency / 8;
 }
 
+unsigned soundb_none_granularity(unsigned samples)
+{
+	return samples;
+}
+
 int soundb_none_start(double silence_time)
 {
 	log_std(("sound: soundb_none_start(silence_time:%g)\n", silence_time));
@@ -117,6 +122,7 @@ soundb_driver soundb_none_driver = {
 	soundb_none_flags,
 	soundb_none_play,
 	soundb_none_buffered,
+	soundb_none_granularity,
 	soundb_none_start,
 	soundb_none_stop,
 	soundb_none_volume
