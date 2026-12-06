@@ -4590,6 +4590,42 @@
     },
     {
       "shortnames": [
+        "alantin"
+      ],
+      "title": "Alantin - Aladdin's Magic Lamp",
+      "year": 1999,
+      "developer": "bootleg",
+      "publisher": "Robert / Avraam",
+      "category": "bootleg",
+      "genre": "Slot Machine",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Alantin - Aladdin's Magic Lamp is a 1999 unauthorized version of a BS Electronics video gambling game, attributed to Robert and Avraam. It is cataloged as a video slot and redemption machine and shares its Z80-based architecture and AY-3-8910 sound hardware with Carrera and Bomberman, BS Electronics' concealed gambling programs. The Aladdin-themed edition is preserved separately from those titles, and its specific bonus features and payout rules are not well documented.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=alantin&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/carrera.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "alcon",
         "slapbtjp",
         "slapbtuk",
@@ -28005,6 +28041,86 @@
     },
     {
       "shortnames": [
+        "carrera",
+        "bsebman",
+        "bsebmanbl",
+        "bsebmanbl2"
+      ],
+      "title": "Carrera",
+      "year": null,
+      "developer": "BS Electronics",
+      "publisher": "BS Electronics",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "carrera",
+          "title": "Carrera (Version 6.7)",
+          "region": "North America",
+          "language": "English",
+          "version": "Version 6.7"
+        },
+        {
+          "shortname": "bsebman",
+          "parent_shortname": "carrera",
+          "title": "Carrera (Version 6.7) / Bomberman (Version 6.6)",
+          "region": "North America",
+          "language": "English",
+          "version": "Version 6.7"
+        },
+        {
+          "shortname": "bsebmanbl",
+          "parent_shortname": "carrera",
+          "title": "Bomberman (Version 6.6, Avraam bootleg)",
+          "year": 1999,
+          "developer": "bootleg",
+          "publisher": "Ballas / Avraam",
+          "region": "North America",
+          "language": "English",
+          "version": "Version 6.6"
+        },
+        {
+          "shortname": "bsebmanbl2",
+          "parent_shortname": "carrera",
+          "title": "Bomberman (Version 6.6, J.T. bootleg)",
+          "year": 1999,
+          "developer": "bootleg",
+          "publisher": "J.T.",
+          "region": "North America",
+          "language": "English",
+          "version": "Version 6.6"
+        }
+      ],
+      "description": "Carrera, developed by BS Electronics in the 1990s, presents itself as a single-player memory puzzle in which the player reveals matching pairs of tiles to clear the board. Beneath this apparently straightforward amusement game is a concealed video slot program. Depending on the software version and operator settings, the machine can change between amusement and gambling modes and use fruit or Bomberman-themed graphics.\n\nThe preserved family includes version 6.7 of Carrera, the dual-title Carrera/Bomberman edition, and unauthorized versions of Bomberman 6.6. Despite the latter name and imagery, this is unrelated in gameplay to Hudson Soft's bomb-laying maze series.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=carrera&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/carrera.c"
+        }
+      ],
+      "confidence": "uncertain",
+      "research_notes": [
+        "Exact release year is not established."
+      ]
+    },
+    {
+      "shortnames": [
         "cartfury"
       ],
       "title": "CART Fury Championship Racing",
@@ -33648,6 +33764,51 @@
         "The registered build is dated September 5, 2018; the underlying Codename: Blut Engel project predates this revision, so 2018 is not the project's first release year.",
         "No verified developer project URL is available in the existing data."
       ]
+    },
+    {
+      "shortnames": [
+        "cndypuzl"
+      ],
+      "title": "Candy Puzzle",
+      "year": 1995,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "Puzzle",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": "v1.0",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "cndypuzl",
+          "title": "Candy Puzzle (v1.0)",
+          "region": "North America",
+          "language": "English",
+          "version": "(v1.0)"
+        }
+      ],
+      "description": "Candy Puzzle is a 1995 bubble-shooting puzzle game by the Italian developer CD Express, closely modeled on Taito's Puzzle Bobble. Players aim a launcher and fire colored bubbles toward the arrangement above, forming groups of three or more of the same color to remove them before the descending field becomes unmanageable. The game supports both solo play and a two-player challenge mode, with independently configurable difficulty settings. It was distributed on CD-ROM for the Cubo CD32, an arcade adaptation of Commodore's Amiga CD32 console.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=cndypuzl&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
     },
     {
       "shortnames": [
@@ -39817,6 +39978,37 @@
     },
     {
       "shortnames": [
+        "cubo"
+      ],
+      "title": "Cubo BIOS",
+      "year": 1993,
+      "developer": "Commodore",
+      "publisher": "Commodore",
+      "category": "original",
+      "genre": "System",
+      "platform": "Arcade",
+      "players": null,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "The Cubo CD32 is an Italian arcade platform developed by CD Express in the mid-1990s around Commodore's Amiga CD32 console, originally introduced in 1993. It combines a Motorola 68EC020 processor, 2 MB of Chip RAM, the AGA graphics chipset, Paula's four-channel sampled audio, and the Akiko chip, which assists with CD-ROM access and graphics conversion.\n\nCD Express adapted the console for commercial cabinets with a rear expansion board and a JAMMA interface providing RGB video, audio, coin-operated cabinet connections and control inputs. The preserved Cubo BIOS contains Commodore's Kickstart 3.1 revision 40.60 together with the CD32 extended firmware, supplying the initialization and CD-based boot environment for this arcade configuration.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "cubybop"
       ],
       "title": "Cuby Bop",
@@ -45758,6 +45950,51 @@
     },
     {
       "shortnames": [
+        "dealracl"
+      ],
+      "title": "The Dealer",
+      "year": 1981,
+      "developer": "ACL Manufacturing",
+      "publisher": "ACL Manufacturing",
+      "category": "original",
+      "genre": "Gambling",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "dealracl",
+          "title": "The Dealer (ACL)",
+          "region": "North America",
+          "language": "English",
+          "version": "(ACL)"
+        }
+      ],
+      "description": "The Dealer is an early video poker machine from ACL Manufacturing of Dover, Delaware, represented by a 1981 software set. The machine is documented as offering draw poker and a high-low feature, translating conventional card gambling into an electronic, button-operated format. Its origins are attributed to Bob Robbins, who developed the concept in 1979. The machine also offered configurable operator settings through an electronic menu, an interesting feature for a coin-operated product of this period. It is distinct from the identically named 1984 video poker game by Epos Corporation.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=dealracl&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/kingpin.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "deathsml"
       ],
       "title": "Deathsmiles",
@@ -47610,28 +47847,28 @@
     },
     {
       "shortnames": [
-        "diamond"
+        "diamrun"
       ],
       "title": "Diamond Run",
       "year": 1989,
       "developer": "KH Video",
       "publisher": "KH Video",
       "category": "original",
-      "genre": "Board Game",
+      "genre": "Maze",
       "platform": "Capcom Ghosts'n Goblins hardware",
       "players": 1,
       "release_status": "released",
       "version": null,
       "parent_shortname": null,
       "original_game": null,
-      "description": "Diamond Run is a 1989 arcade puzzle game by KH Video inspired by First Star Software's Boulder Dash and implemented on hardware derived from Capcom's Ghosts'n Goblins. Players tunnel through underground chambers to collect the required number of diamonds and open an exit to the next cave. Gravity governs the rocks above excavated spaces, allowing them to crush pursuing enemies as readily as the player. Spiders, hostile red faces, explosive objects and destructible walls make planning a safe route as important as moving quickly. Defeated creatures can also yield additional diamonds.",
+      "description": "Diamond Run (1989), by KH Video, is an underground puzzle game in the Boulder Dash tradition. Players excavate passages and collect the required diamonds on each screen while avoiding spiders, dangerous faces and rocks that tumble when unsupported. Environmental objects complicate the route: green stones can explode near enemies, red balls detonate on impact, and some walls can be destroyed while others remain solid.\n\nProgress requires planning around gravity and enemy movement rather than simply moving toward the nearest gem, since the same falling objects that threaten the player can also eliminate enemies and reveal more diamonds.",
       "trivia": [],
       "tips": [],
       "scoring": [],
       "websites": [
         {
           "type": "reference",
-          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=diamond&lang=en"
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=diamrun&lang=en"
         }
       ],
       "sources": [
@@ -53869,6 +54106,51 @@
     },
     {
       "shortnames": [
+        "drkseal"
+      ],
+      "title": "Dark Seal",
+      "year": 1999,
+      "developer": "bootleg",
+      "publisher": "Vegas",
+      "category": "bootleg",
+      "genre": "Slot Machine",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "drkseal",
+          "title": "Dark Seal (8-liner)",
+          "region": "North America",
+          "language": "English",
+          "version": "(8-liner)"
+        }
+      ],
+      "description": "Dark Seal is a 1999 eight-line video slot machine attributed to the bootleg manufacturer Vegas. Its gameplay revolves around aligning symbols across multiple paylines to obtain winning combinations, rather than controlling a character through action stages. The single-player machine uses the same general Z80 and AY-3-8910 hardware family as BS Electronics' Carrera and related gambling titles. It has no connection to Data East's 1990 fantasy action game of the same name.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=drkseal&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/carrera.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "drmario"
       ],
       "title": "Vs. Dr. Mario",
@@ -56498,6 +56780,50 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/stv.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "eldoralg"
+      ],
+      "title": "Eldorado",
+      "year": 1997,
+      "developer": "Shangai Games",
+      "publisher": "Shangai Games",
+      "category": "original",
+      "genre": "Gambling * Mature *",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "eldoralg",
+          "title": "Eldorado (4.2)",
+          "language": "Italian",
+          "version": "(4.2)"
+        }
+      ],
+      "description": "Eldorado is a 1997 Italian gambling-oriented arcade title preserved in version 4.2 under the Shangai Games name. It uses CD Express's Amiga-based Cubo CD32 platform and incorporates an on-screen roulette wheel. The Italian coin-op preservation project also describes El Dorado as featuring an adult picture-reveal activity in which images are uncovered progressively. The surviving version is notable for its use of a touchscreen interface alongside conventional arcade inputs.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=eldoralg&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
         }
       ],
       "confidence": "verified",
@@ -64694,6 +65020,51 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/foodf.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "footbpow"
+      ],
+      "title": "Football Power",
+      "year": 1999,
+      "developer": "Gaelco",
+      "publisher": "Gaelco",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": "version 4.6",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "footbpow",
+          "title": "Football Power (version 4.6)",
+          "region": "North America",
+          "language": "English",
+          "version": "(version 4.6)"
+        }
+      ],
+      "description": "Football Power is an unusual 3D soccer game introduced by the Spanish developer Gaelco around 1999-2000. It offers 20 fictionalized European teams and distinguishes itself with a physical football mounted near the floor of its standing cabinet. Players move their on-screen footballers with a joystick, but actually kick the cabinet's ball to pass, shoot or perform headers. Sensors measure the direction and force of the kick, while two conventional buttons handle defensive actions and dribbling. The two-player cabinet duplicates these controls so opponents can compete side by side on a shared screen.\n\nSolo play offers three tournament formats of increasing length and difficulty: the Training Cup, European Cup and Euroleague. The specialized ball controller makes the game a particularly inventive example of physically interactive sports arcade design, combining the tactical decisions of a conventional soccer video game with a real kicking motion.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=footbpow&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/gaelco3d.c"
         }
       ],
       "confidence": "verified",
@@ -73432,6 +73803,10 @@
       "scoring": [],
       "websites": [
         {
+          "type": "project",
+          "url": "https://romhackplaza.org/romhacks/ghostsn-goblins-knightmaiden-artoria-edition-enhanced-gameplay-edition-arcade-romhack"
+        },
+        {
           "type": "reference",
           "url": "https://en.wikipedia.org/wiki/Ghosts_%27n_Goblins_(video_game)"
         },
@@ -73461,7 +73836,7 @@
       ],
       "confidence": "uncertain",
       "research_notes": [
-        "No authoritative project URL has been established. The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
+        "The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
       ]
     },
     {
@@ -73655,6 +74030,10 @@
       "scoring": [],
       "websites": [
         {
+          "type": "project",
+          "url": "https://romhackplaza.org/romhacks/ghostsn-goblins-knightmaiden-artoria-edition-enhanced-gameplay-edition-arcade-romhack"
+        },
+        {
           "type": "reference",
           "url": "https://en.wikipedia.org/wiki/Ghosts_%27n_Goblins_(video_game)"
         },
@@ -73684,7 +74063,7 @@
       ],
       "confidence": "uncertain",
       "research_notes": [
-        "No authoritative project URL has been established. The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
+        "The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
       ]
     },
     {
@@ -73877,6 +74256,10 @@
       "scoring": [],
       "websites": [
         {
+          "type": "project",
+          "url": "https://romhackplaza.org/romhacks/ghostsn-goblins-princess-prin-prin-edition-enhanced-gameplay-edition-arcade-romhack"
+        },
+        {
           "type": "reference",
           "url": "https://en.wikipedia.org/wiki/Ghosts_%27n_Goblins_(video_game)"
         },
@@ -73906,7 +74289,7 @@
       ],
       "confidence": "uncertain",
       "research_notes": [
-        "No authoritative project URL has been established. The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
+        "The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
       ]
     },
     {
@@ -81869,6 +82252,42 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/scramble.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "haremchl"
+      ],
+      "title": "Harem Challenge",
+      "year": 1995,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "Puzzle * Mature *",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Harem Challenge is a 1995 adult-themed territory puzzle developed by CD Express for its Cubo CD32 arcade platform. Following the design established by Qix, players move around a bounded field and draw dividing lines to capture sections of the playing area while avoiding moving hazards. Captured territory gradually uncovers a concealed photograph, making the picture reveal the reward for completing the puzzle. Its combination of sprite-based arcade action and digitized imagery is characteristic of the adult-themed outline puzzles of the 1990s.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=haremchl&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
         }
       ],
       "confidence": "verified",
@@ -96926,6 +97345,42 @@
     },
     {
       "shortnames": [
+        "kingpin"
+      ],
+      "title": "Kingpin",
+      "year": 1983,
+      "developer": "ACL Manufacturing",
+      "publisher": "ACL Manufacturing",
+      "category": "original",
+      "genre": "Sports",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Kingpin is a bowling-themed video gambling game released in 1983 by ACL Manufacturing, a division of American Communication Laboratories. Its unusual presentation features several bowling lanes arranged side by side, combining bowling imagery with credit-based play and timed rounds. Rather than using a conventional joystick or trackball, the cabinet features five selection buttons, odd and even choices, and a dedicated bowling button. The machine includes a coin payout mechanism and runs on dual Z80 processors with a Texas Instruments TMS9928A video chip, sharing its hardware architecture with ACL's The Dealer and Maxi-Dealer.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=kingpin&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/kingpin.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "kingyosu"
       ],
       "title": "Dokidoki Kingyo Sukui",
@@ -101970,6 +102425,42 @@
     },
     {
       "shortnames": [
+        "lasstixx"
+      ],
+      "title": "Laser Strixx 2",
+      "year": 1995,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "Puzzle * Mature *",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Laser Strixx 2 is a 1995 adult-themed outline puzzle produced by CD Express for the Cubo CD32. It belongs to the Qix-derived family of picture-reveal games, in which the player partitions a playing field to uncover portions of a concealed photograph. It follows the original Laser Strixx concept, which combined progressive image revelation with adult visual rewards. The CD-ROM-based Amiga hardware made digitized photographic material a practical part of the arcade presentation.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=lasstixx&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "lastapos",
         "reikaids"
       ],
@@ -106137,6 +106628,125 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/lsasquad.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "lsrquiz"
+      ],
+      "title": "Laser Quiz Italy",
+      "year": 1995,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "Quiz",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Laser Quiz",
+      "description": "Laser Quiz Italy is a 1995 Italian-language trivia game by CD Express for the Cubo CD32 arcade system. Players answer questions using four-button controls, with the presentation incorporating digitized photographs and other multimedia material rather than relying solely on written questions. The game accommodates two contestants and was part of a series that also received localized editions for other European markets. Its CD-ROM storage provided substantially more room for audiovisual quiz material than conventional ROM-based trivia boards.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=lsrquiz&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "lsrquiz2i"
+      ],
+      "title": "Laser Quiz 2 Italy",
+      "year": 1995,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "Quiz",
+      "platform": "Arcade",
+      "players": 4,
+      "release_status": "released",
+      "version": "v1.0",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Laser Quiz",
+      "variants": [
+        {
+          "shortname": "lsrquiz2i",
+          "title": "Laser Quiz 2 Italy (v1.0)",
+          "language": "Italian",
+          "version": "(v1.0)"
+        }
+      ],
+      "description": "Laser Quiz 2 Italy is CD Express's 1995 follow-up to its Italian-language arcade trivia game. Players select answers to questions presented with digitized pictures, using dedicated four-button controls instead of a joystick. The sequel supports up to four contestants and offers operator-adjustable game speed. Like its predecessor, it runs from CD-ROM on the Amiga-derived Cubo CD32 system, whose photographic imagery gives the quiz a multimedia presentation.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=lsrquiz2i&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "lsrquizg"
+      ],
+      "title": "Laser Quiz Greece",
+      "year": 1995,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "Quiz",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Laser Quiz",
+      "description": "Laser Quiz Greece is the Greek-language localization of CD Express's mid-1990s Laser Quiz arcade series. It presents a trivia competition controlled through four answer buttons per contestant, adapting the Italian original's quiz format for a Greek-speaking audience. Like the Italian editions, it uses the Cubo CD32 platform, with Commodore's AGA graphics hardware and CD-ROM storage for its multimedia presentation.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=lsrquizg&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
         }
       ],
       "confidence": "verified",
@@ -111235,6 +111845,42 @@
     },
     {
       "shortnames": [
+        "maxideal"
+      ],
+      "title": "Maxi-Dealer",
+      "year": 1983,
+      "developer": "ACL Manufacturing",
+      "publisher": "ACL Manufacturing",
+      "category": "original",
+      "genre": "Gambling",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Maxi-Dealer is a 1983 multi-game gambling and amusement machine manufactured by ACL in Delaware. Rather than being dedicated to one game, its electronic interface offers a selection menu along the bottom of the display, allowing the player to choose between the available activities. The machine features configurable credit and wager settings and uses a bank of pushbuttons instead of a conventional arcade joystick. Internally, two Z80 processors, a TMS9928A video display processor, AY-3-8912 audio and nonvolatile bookkeeping memory provide a shared hardware environment for the cabinet's programs.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=maxideal&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/kingpin.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "maxrpm"
       ],
       "title": "Max RPM",
@@ -114155,6 +114801,42 @@
     },
     {
       "shortnames": [
+        "mgnumber"
+      ],
+      "title": "Magic Number",
+      "year": 1995,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "Gambling",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "description": "Magic Number is a numerical gambling game released in 1995 by the Italian developer CD Express for its Amiga-based Cubo CD32 arcade platform. Players are presented with successive numbers that can be placed into selectable positions or discarded, with numerical totals and scores displayed alongside a reward table. The interface features a digitized female dealer, colorful electronic-style score displays, and an indicator showing the next number. The original cabinet supports configurable joystick or push-button controls and provides facilities for token and ticket dispensing.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=mgnumber&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "mgolf"
       ],
       "title": "Atari Mini Golf",
@@ -114197,6 +114879,51 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/mgolf.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "mgprem11"
+      ],
+      "title": "Magic Premium",
+      "year": 1996,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "Gambling",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": "v1.1",
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "mgprem11",
+          "title": "Magic Premium (v1.1)",
+          "region": "North America",
+          "language": "English",
+          "version": "(v1.1)"
+        }
+      ],
+      "description": "Magic Premium is a video poker game released by CD Express in 1996, preserved in software version 1.1. It brings electronic card gambling to the Cubo CD32 arcade platform, using a button-operated interface with ten action inputs and horizontal directional control. Its use of the Amiga CD32's graphics and CD-ROM hardware sets it apart technically from the simpler ROM-based video poker machines common in amusement venues of the period.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=mgprem11&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
         }
       ],
       "confidence": "verified",
@@ -121622,6 +122349,51 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/mrjong.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "mrkicker"
+      ],
+      "title": "Mr. Kicker",
+      "year": 2001,
+      "developer": "SemiCom",
+      "publisher": "SemiCom",
+      "category": "original",
+      "genre": "Maze",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "mrkicker",
+          "title": "Mr. Kicker (F-E1-16-010 PCB)",
+          "region": "North America",
+          "language": "English",
+          "version": "(F-E1-16-010 PCB)"
+        }
+      ],
+      "description": "Mr. Kicker is a 2001 maze-action game from the South Korean developer SemiCom that adds an unusual offensive mechanic to the Pac-Man formula. Across 50 single-screen mazes, the player collects yellow dots while avoiding wandering ghosts. The protagonist balances on a football, which can be kicked to eliminate enemies or break certain obstacles. This turns the ball into both a means of movement and a weapon, adding opportunities to attack and alter routes instead of simply fleeing pursuers. The game supports one or two players and was manufactured in at least two PCB configurations, including the F-E1-16-010 and SEMICOM-003b boards.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=mrkicker&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/vamphalf.c"
         }
       ],
       "confidence": "verified",
@@ -133279,6 +134051,96 @@
           "type": "source_code",
           "url": null,
           "path": "mame/drivers/nyny.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "odeontw"
+      ],
+      "title": "Odeon Twister",
+      "year": 1998,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "MultiGame",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": "v1.4",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Odeon Twister",
+      "variants": [
+        {
+          "shortname": "odeontw",
+          "title": "Odeon Twister (v1.4)",
+          "language": "Italian",
+          "version": "(v1.4)"
+        }
+      ],
+      "description": "Odeon Twister is a late-1990s Italian arcade minigame collection by CD Express, preserved in version 1.4. It groups multiple short activities into a single coin-operated program rather than following one continuous action campaign. The surviving version uses the Cubo CD32 platform, combining an Amiga-derived computer with CD-ROM storage and a cabinet interface.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=odeontw&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
+        "odeontw2"
+      ],
+      "title": "Odeon Twister 2",
+      "year": 1998,
+      "developer": "CD Express",
+      "publisher": "CD Express",
+      "category": "original",
+      "genre": "MultiGame * Mature *",
+      "platform": "Arcade",
+      "players": 2,
+      "release_status": "released",
+      "version": "v202.19",
+      "parent_shortname": null,
+      "original_game": null,
+      "series": "Odeon Twister",
+      "variants": [
+        {
+          "shortname": "odeontw2",
+          "title": "Odeon Twister 2 (v202.19)",
+          "language": "Italian",
+          "version": "(v202.19)"
+        }
+      ],
+      "description": "Odeon Twister 2 is a late-1990s Italian arcade minigame anthology by CD Express and a follow-up to Odeon Twister. The preserved version, numbered 202.19, is a CD-ROM release for the Amiga-derived Cubo CD32 arcade system, not the later ARM-based platform also associated with the company. Its collection format brings several distinct short games into a single cabinet.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=odeontw2&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/cubo.c"
         }
       ],
       "confidence": "verified",
@@ -152475,6 +153337,10 @@
         {
           "type": "translation",
           "description": "Also translates the secret Carbuncle stage and ending, the in-game chain and offset labels, ranking labels, practice screens and all three course endings, and localizes arcade-exclusive content separately from the Windows translation."
+        },
+        {
+          "type": "translation",
+          "description": "Translates the 155 dialogue pages of the story cutscenes, the 18 character names of the character select, the practice balloon, the map screens (course plaque, opponent names and difficulty headers), the side status banners (WINS, JOIN OK, COME ON, RIVAL, NO ENTRY), the post-match results and name entry, and the \"Act Against AIDS\" attract screen. The course endings show horizontal English text in place of the vertical Japanese kana."
         }
       ],
       "description": "Puyo Puyo Sun (English translation) is an English localization patch by Zanac for Compile's 1996 Sega ST-V falling-piece puzzle game Puyo Puyo Sun. Building upon the Puyo Nexus community translation and adding translations for ST-V arcade-exclusive content, it localizes all 24 story cutscenes across Arle, Draco, and Schezo's courses, all 69 character win quotes, the secret Carbuncle final stage, menus, in-game chain graphics, and endings into English.",
@@ -164645,7 +165511,7 @@
       "variants": [
         {
           "shortname": "roldfrog",
-          "title": "The Return of Lady Frog",
+          "title": "The Return of Lady Frog (set 1)",
           "region": "North America",
           "language": "English",
           "version": "(set 1)"
@@ -185768,6 +186634,64 @@
     },
     {
       "shortnames": [
+        "spdheat",
+        "spdheatj"
+      ],
+      "title": "Super Dead Heat",
+      "year": 1985,
+      "developer": "Taito",
+      "publisher": "Taito",
+      "category": "original",
+      "genre": "Driving",
+      "platform": "Arcade",
+      "players": 4,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "spdheat",
+          "title": "Super Dead Heat (World)",
+          "region": "World",
+          "language": "English",
+          "version": "(World)"
+        },
+        {
+          "shortname": "spdheatj",
+          "parent_shortname": "spdheat",
+          "title": "Super Dead Heat (Japan)",
+          "region": "Japan",
+          "language": "English",
+          "version": "(Japan)"
+        }
+      ],
+      "description": "Super Dead Heat is a 1985 Taito racing game whose extraordinary four-monitor cabinet lets up to four drivers compete simultaneously on a circuit spread across the displays. Viewed from above, the cars travel between four connected track sections rather than remaining on separate player-specific screens. Before a race, each participant can choose a layout for the section on their monitor, using the steering wheel and selection button to assemble a varied overall circuit. Additional players can join an ongoing session when a driving position is available.\n\nThe competition begins with a drag race and continues through seven intermediate races and a final. Drivers can choose performance upgrades affecting speed, acceleration, grip or durability, and collect further upgrade symbols during the races. Crashing or falling into water removes the accumulated improvements, while failure to complete a race before the timer expires ends the player's participation. Its combination of physical multi-screen presentation, configurable tracks and mid-race vehicle customization makes it an unusually ambitious multiplayer racer for the mid-1980s.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://tcrf.net/Super_Dead_Heat"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=spdheat&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/spdheat.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "spdodgeb",
         "nkdodgeb"
       ],
@@ -186635,6 +187559,10 @@
       "tips": [],
       "scoring": [],
       "websites": [
+        {
+          "type": "project",
+          "url": "https://github.com/KScl/puzzle-fighter-x-prime"
+        },
         {
           "type": "reference",
           "url": "https://en.wikipedia.org/wiki/Super_Puzzle_Fighter_II_Turbo"
@@ -203017,6 +203945,64 @@
     },
     {
       "shortnames": [
+        "thayers",
+        "thayersa"
+      ],
+      "title": "Thayer's Quest",
+      "year": 1984,
+      "developer": "RDI Video Systems",
+      "publisher": "RDI Video Systems",
+      "category": "original",
+      "genre": "Platform",
+      "platform": "Arcade",
+      "players": 1,
+      "release_status": "released",
+      "version": null,
+      "parent_shortname": null,
+      "original_game": null,
+      "variants": [
+        {
+          "shortname": "thayers",
+          "title": "Thayer's Quest (set 1)",
+          "region": "North America",
+          "language": "English",
+          "version": "(set 1)"
+        },
+        {
+          "shortname": "thayersa",
+          "parent_shortname": "thayers",
+          "title": "Thayer's Quest (set 2)",
+          "region": "North America",
+          "language": "English",
+          "version": "(set 2)"
+        }
+      ],
+      "description": "Thayer's Quest is a 1984 laserdisc fantasy adventure by RDI Video Systems, the company founded by Dragon's Lair co-creator Rick Dyer. Players guide Thayer Alconred, heir to the Elder Kings, on a journey to recover five relics capable of forming the Hand of Quoid before the evil Sorsabal the Twisted can claim its power. Hand-drawn animated sequences stored on laserdisc depict a branching fantasy world in which the player makes decisions about travel, dialogue, magical objects and encounters.\n\nUnlike Dragon's Lair and Space Ace, its challenge is primarily choosing the appropriate action for a situation rather than reacting to animation cues with precisely timed joystick movements. The cabinet replaces the conventional arcade controls with a full membrane QWERTY keyboard, and the game can address the player using speech synthesis. A periodic loss of lives limits the length of a session even when the player already knows the correct solutions. Sold as a conversion kit for existing RDI-related laserdisc cabinets, it was a striking attempt to bring the structure of a computer adventure into the arcade.\n\nThe original project was never completed: only the kingdoms of Weigard, Illes and Iscar appear in the arcade release, with Far Reaches and Shadoan left for a continuation. A version was also developed for RDI's short-lived Halcyon home system, and the adventure was later adapted for CD-ROM platforms as Kingdom: The Far Reaches.",
+      "trivia": [],
+      "tips": [],
+      "scoring": [],
+      "websites": [
+        {
+          "type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Thayer%27s_Quest"
+        },
+        {
+          "type": "reference",
+          "url": "http://adb.arcadeitalia.net/dettaglio_mame.php?game_name=thayers&lang=en"
+        }
+      ],
+      "sources": [
+        {
+          "type": "source_code",
+          "url": null,
+          "path": "mame/drivers/thayers.c"
+        }
+      ],
+      "confidence": "verified",
+      "research_notes": []
+    },
+    {
+      "shortnames": [
         "thedeep",
         "rundeep"
       ],
@@ -208041,15 +209027,15 @@
       "category": "original",
       "genre": "Shooter",
       "platform": "Arcade",
-      "players": 0,
+      "players": 2,
       "release_status": "released",
-      "version": "ver JAA",
+      "version": "ver EBA",
       "parent_shortname": null,
       "original_game": null,
       "variants": [
         {
           "shortname": "totlvice",
-          "title": "Total Vice (ver JAA)",
+          "title": "Total Vice (ver EBA)",
           "region": "North America",
           "language": "English",
           "version": "(ver EBA)"
