@@ -33,7 +33,7 @@
  */
 
 #ifndef __MCPN_H
-#define __MCPM_H
+#define __MCPN_H
 
 #include "mousedrv.h"
 
