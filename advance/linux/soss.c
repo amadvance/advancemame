@@ -167,6 +167,11 @@ unsigned soundb_oss_buffered(void)
 	return bytes_buffered / oss_state.sample_length;
 }
 
+unsigned soundb_oss_granularity(unsigned samples)
+{
+	return samples;
+}
+
 void soundb_oss_volume(double volume)
 {
 	log_std(("sound:oss: soundb_oss_volume(volume:%g)\n", (double)volume));
@@ -276,6 +281,7 @@ soundb_driver soundb_oss_driver = {
 	soundb_oss_flags,
 	soundb_oss_play,
 	soundb_oss_buffered,
+	soundb_oss_granularity,
 	soundb_oss_start,
 	soundb_oss_stop,
 	soundb_oss_volume

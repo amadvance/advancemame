@@ -152,6 +152,11 @@ unsigned soundb_allegro_buffered(void)
 	return missing;
 }
 
+unsigned soundb_allegro_granularity(unsigned samples)
+{
+	return samples;
+}
+
 static adv_bool soundb_allegro_overflow(unsigned pos, unsigned length)
 {
 	unsigned play_pos;
@@ -288,6 +293,7 @@ soundb_driver soundb_allegro_driver = {
 	soundb_allegro_flags,
 	soundb_allegro_play,
 	soundb_allegro_buffered,
+	soundb_allegro_granularity,
 	soundb_allegro_start,
 	soundb_allegro_stop,
 	soundb_allegro_volume

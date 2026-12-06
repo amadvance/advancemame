@@ -116,6 +116,11 @@ unsigned soundb_vsync_buffered(void)
 	return w_get_latency();
 }
 
+unsigned soundb_vsync_granularity(unsigned samples)
+{
+	return samples;
+}
+
 adv_error soundb_vsync_start(double silence_time)
 {
 	unsigned sample_count;
@@ -194,6 +199,7 @@ soundb_driver soundb_vsync_driver = {
 	soundb_vsync_flags,
 	soundb_vsync_play,
 	soundb_vsync_buffered,
+	soundb_vsync_granularity,
 	soundb_vsync_start,
 	soundb_vsync_stop,
 	soundb_vsync_volume

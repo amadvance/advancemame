@@ -394,6 +394,11 @@ unsigned soundb_alsa_buffered(void)
 	return alsa_state.buffer_size - avail;
 }
 
+unsigned soundb_alsa_granularity(unsigned samples)
+{
+	return samples;
+}
+
 static void alsa_volume_channel(double volume)
 {
 	alsa_state.volume = volume * ALSA_VOLUME_BASE;
@@ -616,6 +621,7 @@ soundb_driver soundb_alsa_driver = {
 	soundb_alsa_flags,
 	soundb_alsa_play,
 	soundb_alsa_buffered,
+	soundb_alsa_granularity,
 	soundb_alsa_start,
 	soundb_alsa_stop,
 	soundb_alsa_volume
