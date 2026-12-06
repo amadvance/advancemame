@@ -2069,8 +2069,14 @@
         }
       ],
       "description": "Ghosts'n Goblins - Knight Artoria Edition is a 2026 character and gameplay modification of Capcom's 1985 arcade action-platformer Ghosts'n Goblins (and its Japanese release Makaimura) created by GoodLuckTrying (Wolfric) and Poody. It replaces Sir Arthur with Knight Artoria across all World, US, and Japanese ROM revisions, and includes optional Enhanced Gameplay variants featuring fluid crouching and smoother ladder climbing.",
+      "websites": [
+        {
+          "type": "project",
+          "url": "https://romhackplaza.org/romhacks/ghostsn-goblins-knightmaiden-artoria-edition-enhanced-gameplay-edition-arcade-romhack"
+        }
+      ],
       "research_notes": [
-        "No authoritative project URL has been established. The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
+        "The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
       ]
     },
     {
@@ -2113,8 +2119,14 @@
         }
       ],
       "description": "Ghosts'n Goblins - Maiden Artoria Edition is a 2026 character and gameplay modification of Capcom's 1985 arcade action-platformer Ghosts'n Goblins (and its Japanese release Makaimura) created by GoodLuckTrying (Wolfric) and Poody. It replaces Sir Arthur with Maiden Artoria across all World, US, and Japanese ROM revisions, and includes optional Enhanced Gameplay variants featuring fluid crouching and smoother ladder climbing.",
+      "websites": [
+        {
+          "type": "project",
+          "url": "https://romhackplaza.org/romhacks/ghostsn-goblins-knightmaiden-artoria-edition-enhanced-gameplay-edition-arcade-romhack"
+        }
+      ],
       "research_notes": [
-        "No authoritative project URL has been established. The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
+        "The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
       ]
     },
     {
@@ -2157,8 +2169,14 @@
         }
       ],
       "description": "Ghosts'n Goblins - Princess Prin Prin Edition is a 2026 sprite and gameplay modification of Capcom's 1985 arcade action-platformer Ghosts'n Goblins (and its Japanese counterpart Makaimura) created by GoodLuckTrying (Wolfric) and Poody. Players control Princess Prin Prin on a quest to rescue Sir Arthur while battling enemy sprites redrawn as monster girls. The family covers World, US, and Japanese revisions alongside Enhanced Gameplay variants with fluid crouching and smooth ladder climbing.",
+      "websites": [
+        {
+          "type": "project",
+          "url": "https://romhackplaza.org/romhacks/ghostsn-goblins-princess-prin-prin-edition-enhanced-gameplay-edition-arcade-romhack"
+        }
+      ],
       "research_notes": [
-        "No authoritative project URL has been established. The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
+        "The hacks cover multiple regional revisions of Ghosts'n Goblins and Makaimura; the crouching and ladder-climbing changes apply only to the Enhanced Gameplay editions."
       ]
     },
     {
@@ -3151,6 +3169,10 @@
         {
           "type": "translation",
           "description": "Also translates the secret Carbuncle stage and ending, the in-game chain and offset labels, ranking labels, practice screens and all three course endings, and localizes arcade-exclusive content separately from the Windows translation."
+        },
+        {
+          "type": "translation",
+          "description": "Translates the 155 dialogue pages of the story cutscenes, the 18 character names of the character select, the practice balloon, the map screens (course plaque, opponent names and difficulty headers), the side status banners (WINS, JOIN OK, COME ON, RIVAL, NO ENTRY), the post-match results and name entry, and the \"Act Against AIDS\" attract screen. The course endings show horizontal English text in place of the vertical Japanese kana."
         }
       ],
       "description": "Puyo Puyo Sun (English translation) is an English localization patch by Zanac for Compile's 1996 Sega ST-V falling-piece puzzle game Puyo Puyo Sun. Building upon the Puyo Nexus community translation and adding translations for ST-V arcade-exclusive content, it localizes all 24 story cutscenes across Arle, Draco, and Schezo's courses, all 69 character win quotes, the secret Carbuncle final stage, menus, in-game chain graphics, and endings into English.",
@@ -3562,7 +3584,13 @@
           "description": "Backports the X' mode character drop-pattern rebalances and gem-attack adjustments from Super Puzzle Fighter II Turbo HD Remix to the CPS-2 arcade version."
         }
       ],
-      "description": "Super Puzzle Fighter 2 X' (X Prime) is a 2021 balance hack of Capcom's 1996 CPS-2 falling-gem puzzle game Super Puzzle Fighter II Turbo created by Kaito Sinclaire. It recreates the rebalanced X' mode from Super Puzzle Fighter II Turbo HD Remix on original arcade hardware, adjusting attack drop patterns and character balance."
+      "description": "Super Puzzle Fighter 2 X' (X Prime) is a 2021 balance hack of Capcom's 1996 CPS-2 falling-gem puzzle game Super Puzzle Fighter II Turbo created by Kaito Sinclaire. It recreates the rebalanced X' mode from Super Puzzle Fighter II Turbo HD Remix on original arcade hardware, adjusting attack drop patterns and character balance.",
+      "websites": [
+        {
+          "type": "project",
+          "url": "https://github.com/KScl/puzzle-fighter-x-prime"
+        }
+      ]
     },
     {
       "shortnames": [
