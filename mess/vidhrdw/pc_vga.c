@@ -288,7 +288,7 @@ static struct
 #define VGA_START_ADDRESS (EGA_START_ADDRESS)
 #define VGA_LINE_LENGTH (EGA_LINE_LENGTH<<2)
 
-#define CHAR_WIDTH ((vga.sequencer.data[1]&1)?8:9)
+#define VGA_CHAR_WIDTH ((vga.sequencer.data[1]&1)?8:9)
 //#define CHAR_HEIGHT ((vga.crtc.data[9]&0x1f)+1)
 
 #define TEXT_COLUMNS (vga.crtc.data[1]+1)
@@ -343,7 +343,7 @@ static int ega_get_crtc_columns(void) /* in clocks! */
 {
 	int columns=vga.crtc.data[0]+2;
 	if (!GRAPHIC_MODE) {
-		columns*=CHAR_WIDTH;
+		columns*=VGA_CHAR_WIDTH;
 	} else {
 		columns*=8;
 	}
@@ -362,7 +362,7 @@ static int vga_get_crtc_columns(void) /* in clocks! */
 	int columns=vga.crtc.data[0]+5;
 
 	if (!GRAPHIC_MODE)
-		columns *= CHAR_WIDTH;
+		columns *= VGA_CHAR_WIDTH;
 	else if (vga.gc.data[5]&0x40)
 		columns *= 4;
 	else
@@ -1157,7 +1157,7 @@ static void vga_vh_text(mame_bitmap *bitmap, struct crtc6845 *crtc)
 	UINT8 bits;
 	UINT8 *font;
 	UINT16 *bitmapline;
-	int width=CHAR_WIDTH, height=CRTC6845_CHAR_HEIGHT;
+	int width=VGA_CHAR_WIDTH, height=CRTC6845_CHAR_HEIGHT;
 	int pos, line, column, mask, w, h, addr;
 	pen_t pen;
 
@@ -1301,7 +1301,7 @@ static pc_video_update_proc pc_ega_choosevideomode(int *width, int *height, stru
 		{
 			proc = vga_vh_text;
 			*height = TEXT_LINES;
-			*width = TEXT_COLUMNS*CHAR_WIDTH;
+			*width = TEXT_COLUMNS*VGA_CHAR_WIDTH;
 		}
 		else
 		{
@@ -1357,7 +1357,7 @@ static pc_video_update_proc pc_vga_choosevideomode(int *width, int *height, stru
 			{
 				proc = vga_vh_text;
 				*height = TEXT_LINES;
-				*width = TEXT_COLUMNS * CHAR_WIDTH;
+				*width = TEXT_COLUMNS * VGA_CHAR_WIDTH;
 			}
 			else if (vga.gc.data[5]&0x40)
 			{
