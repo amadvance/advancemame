@@ -177,11 +177,13 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
 			if (bval > 255) bval = 255;
 
 			pan = base1[0x05];
-// DJ Main: 81-87 right, 88 middle, 89-8f left
-if (pan >= 0x81 && pan <= 0x8f)
-pan -= 0x81;
-else
-			if (pan >= 0x11 && pan <= 0x1f) pan -= 0x11; else pan = 0x18 - 0x11;
+			// DJ Main: 81-87 right, 88 middle, 89-8f left
+			if (pan >= 0x81 && pan <= 0x8f)
+				pan -= 0x81;
+			else if (pan >= 0x11 && pan <= 0x1f)
+				pan -= 0x11;
+			else
+				pan = 0x18 - 0x11;
 
 			gain = info->K054539_gain[ch];
 

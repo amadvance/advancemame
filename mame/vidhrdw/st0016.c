@@ -299,8 +299,8 @@ static void drawsprites( mame_bitmap *bitmap, const rectangle *cliprect)
   		y+=0x20;
   	}
 
-	if( st0016_spriteram[i+3]&0x80) /* end of list */
-		break;
+		if( st0016_spriteram[i+3]&0x80) /* end of list */
+			break;
 
 		offset=st0016_spriteram[i+2]+256*(st0016_spriteram[i+3]);
 		offset<<=3;

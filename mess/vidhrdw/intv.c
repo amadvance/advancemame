@@ -776,8 +776,8 @@ VIDEO_START( intvkbd )
 	videoram_size = 0x0800;
 	videoram = auto_malloc(videoram_size);
 
-    if (video_start_generic())
-        return 1;
+	if (video_start_generic())
+		return 1;
 
 	return video_start_intv();
 }

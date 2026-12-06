@@ -419,10 +419,10 @@ static unsigned int blit_ascending(void)
 
 			/* apply start/end masks to the A data */
 			tempa = CUSTOM_REG(REG_BLTADAT);
-		    if (x == 0)
-		    	tempa &= CUSTOM_REG(REG_BLTAFWM);
-		    if (x == width - 1)
-		    	tempa &= CUSTOM_REG(REG_BLTALWM);
+				if (x == 0)
+					tempa &= CUSTOM_REG(REG_BLTAFWM);
+				if (x == width - 1)
+					tempa &= CUSTOM_REG(REG_BLTALWM);
 
 			/* update the B accumulator applying shifts */
 			acca = (acca << 16) | (tempa << (16 - shifta));
@@ -550,10 +550,10 @@ static unsigned int blit_descending(void)
 
 			/* apply start/end masks to the A data */
 			tempa = CUSTOM_REG(REG_BLTADAT);
-		    if (x == 0)
-		    	tempa &= CUSTOM_REG(REG_BLTAFWM);
-		    if (x == width - 1)
-		    	tempa &= CUSTOM_REG(REG_BLTALWM);
+				if (x == 0)
+					tempa &= CUSTOM_REG(REG_BLTAFWM);
+				if (x == width - 1)
+					tempa &= CUSTOM_REG(REG_BLTALWM);
 
 			/* update the B accumulator applying shifts */
 			acca = (acca >> 16) | (tempa << shifta);

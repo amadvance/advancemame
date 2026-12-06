@@ -4784,12 +4784,12 @@ static DRIVER_INIT( metro )
 static DRIVER_INIT( karatour )
 {
 	UINT16 *RAM = (UINT16 *)auto_malloc(0x20000*3);
-int i;
+	int i;
 	metro_vram_0 = RAM + (0x20000/2) * 0;
 	metro_vram_1 = RAM + (0x20000/2) * 1;
 	metro_vram_2 = RAM + (0x20000/2) * 2;
-for (i = 0;i < (0x20000*3)/2;i++)
-	RAM[i] = mame_rand();
+	for (i = 0;i < (0x20000*3)/2;i++)
+		RAM[i] = mame_rand();
 
 	init_metro();
 }

@@ -170,8 +170,8 @@ VIDEO_START( genesis )
 	scanbase = 0;
 
 	/* reset VDP */
-    for (i = 0; i < 24; i++)
-        vdp_register_w(0x8000 | (i << 8) | vdp_init[i], 1);
+	for (i = 0; i < 24; i++)
+		vdp_register_w(0x8000 | (i << 8) | vdp_init[i], 1);
 	vdp_cmdpart = 0;
 	vdp_code    = 0;
 	vdp_address = 0;

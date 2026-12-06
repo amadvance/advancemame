@@ -588,12 +588,27 @@ static void tris(void)
 {
 	switch(R.opcode.b.l & 0x7)
 	{
-		case 05:	if (R.TRISA == R.W) break;
-					else R.TRISA = R.W; P_OUT(0,R.PORTA & (~R.TRISA) & 0xf); break;
-		case 06:	if (R.TRISB == R.W) break;
-					else R.TRISB = R.W; P_OUT(1,R.PORTB & (~R.TRISB)); break;
-		case 07:	if (R.TRISC == R.W) break;
-					else R.TRISC = R.W; P_OUT(2,R.PORTC & (~R.TRISC)); break;
+		case 05:
+			if (R.TRISA == R.W)
+				break;
+			else
+				R.TRISA = R.W;
+			P_OUT(0,R.PORTA & (~R.TRISA) & 0xf);
+			break;
+		case 06:
+			if (R.TRISB == R.W)
+				break;
+			else
+				R.TRISB = R.W;
+			P_OUT(1,R.PORTB & (~R.TRISB));
+			break;
+		case 07:
+			if (R.TRISC == R.W)
+				break;
+			else
+				R.TRISC = R.W;
+			P_OUT(2,R.PORTC & (~R.TRISC));
+			break;
 		default:	illegal(); break;
 	}
 }

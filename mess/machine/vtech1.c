@@ -542,8 +542,8 @@ READ8_HANDLER(vtech1_keyboard_r)
 			data &= ~0x02;
     }
 
-    if (cpu_getscanline() >= 16*12)
-        data &= ~0x80;
+	if (cpu_getscanline() >= 16*12)
+		data &= ~0x80;
 
 	/* cassette input is bit 5 (0x40) */
 	level = cassette_input(cassette_device_image());

@@ -416,7 +416,7 @@ void mm6221aa_tune_w(int chip, int tune)
     if( tune == tms->tune_num )
         return;
 
-	LOG(("%s tune:%X\n", tms->subtype, tune));
+    LOG(("%s tune:%X\n", tms->subtype, tune));
 
     /* update the stream before changing the tune */
     stream_update(tms->channel,0);

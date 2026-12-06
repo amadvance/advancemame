@@ -1053,11 +1053,16 @@ static int get_key(int game, int high_word)
 	dst[5]  = (flag1 ^ flag2) ? (1 ^ src[3]) : (1 ^ (src[5] | src[10]) ^ src[11]);
 
 	if (flag1 == 0 && flag2 == 0)
-		dst[6]  = dst[5] + src[2];									CARRY(6);
+		dst[6]  = dst[5] + src[2];
+	CARRY(6);
+
 	if (flag1 == 1 && flag2 == 0)
-		dst[6]  = dst[5] + src[8];									CARRY(6);
+		dst[6]  = dst[5] + src[8];
+	CARRY(6);
+
 	if (flag1 == 0 && flag2 == 1)
-		dst[6]  = dst[5] + src[13];									CARRY(6);
+		dst[6]  = dst[5] + src[13];
+	CARRY(6);
 
 	if (game == 0)
 	{

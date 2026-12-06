@@ -164,7 +164,7 @@ WRITE8_HANDLER( ninjakun_io_8000_w ){
 				tilemap_set_scrollx( bg_tilemap, 0, data-7 );
 			else
 				tilemap_set_scrollx( bg_tilemap, 0, data );
-				ninjakun_xscroll = data;
+			ninjakun_xscroll = data;
 			break;
 		default:
 			AY8910_write_port_1_w( 0,data );

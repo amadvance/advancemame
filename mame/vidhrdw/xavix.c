@@ -889,7 +889,7 @@ VIDEO_UPDATE( xavix )
 	for (y = clip.min_y; y <= clip.max_y; ++y)
 		draw_tilemap_line(bitmap, &clip, 0, y);
 
-		for (y = clip.min_y; y <= clip.max_y; ++y)
+	for (y = clip.min_y; y <= clip.max_y; ++y)
 		draw_tilemap_line(bitmap, &clip, 1, y);
 
 	for (y = clip.min_y; y <= clip.max_y; ++y)
