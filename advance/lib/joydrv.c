@@ -432,16 +432,16 @@ adv_bool joystickb_stick_axe_trigger_get(unsigned joystick, unsigned stick, unsi
 
 int joystickb_bind(unsigned joystick, unsigned code)
 {
-	const char* name;
-	unsigned i;
-	unsigned count;
-
 	assert(joystickb_state.is_active_flag);
 	assert(joystick < joystickb_count_get());
 	assert(code < JOYB_MAX);
 
 	if (joystickb_state.driver_current->bind)
 		return joystickb_state.driver_current->bind(joystick, code);
+
+	/* without driver support only the ordinal codes are known, and they map one to one */
+	if (code < joystickb_button_count_get(joystick))
+		return code;
 
 	return -1;
 }
