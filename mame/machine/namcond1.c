@@ -35,17 +35,6 @@ MACHINE_RESET( namcond1 )
     /*unsigned int debug_trigger_addr;*/
     /*int             i;*/
 
-#if 0
-    // debug trigger patch
-    // insert a "move.b $B0000000,D2" into the code
-    debug_trigger_addr = 0x152d4; // after ygv_init
-    ROM[debug_trigger_addr++] = 0x39;
-    ROM[debug_trigger_addr++] = 0x14;
-    ROM[debug_trigger_addr++] = 0xB0;
-    ROM[debug_trigger_addr++] = 0x00;
-    ROM[debug_trigger_addr++] = 0x00;
-    ROM[debug_trigger_addr++] = 0x00;
-#endif
 #endif
 
     // initialise MCU states

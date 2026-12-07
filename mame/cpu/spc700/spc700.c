@@ -1379,38 +1379,11 @@ void spc700_set_irq_callback(int (*callback)(int))
 /* Save the current CPU state to disk */
 void spc700_state_save(void *file)
 {
-#if 0
-	int cpu = cpu_getactivecpu();
-	uint p = GET_REG_P();
-	state_save_UINT16(file,"spc700",cpu,"PC",&REG_PC,2);
-	state_save_UINT16(file,"spc700",cpu,"PPC",&REG_PPC,2);
-	state_save_UINT8(file,"spc700",cpu,"SP",&REG_SP,1);
-	state_save_UINT8(file,"spc700",cpu,"P",&p,1);
-	state_save_UINT8(file,"spc700",cpu,"A",&REG_A,1);
-	state_save_UINT8(file,"spc700",cpu,"X",&REG_X,1);
-	state_save_UINT8(file,"spc700",cpu,"Y",&REG_Y,1);
-	state_save_UINT8(file,"spc700",cpu,"IRQ",&LINE_IRQ,1);
-	state_save_UINT8(file,"spc700",cpu,"NMI",&LINE_NMI,1);
-#endif
 }
 
 /* Load a CPU state from disk */
 void spc700_state_load(void *file)
 {
-#if 0
-	int cpu = cpu_getactivecpu();
-	uint p;
-	state_load_UINT16(file,"spc700",cpu,"PC",&REG_PC,2);
-	state_load_UINT16(file,"spc700",cpu,"PPC",&REG_PPC,2);
-	state_load_UINT8(file,"spc700",cpu,"SP",&REG_SP,1);
-	state_load_UINT8(file,"spc700",cpu,"P",&p,1);
-	state_load_UINT8(file,"spc700",cpu,"A",&REG_A,1);
-	state_load_UINT8(file,"spc700",cpu,"X",&REG_X,1);
-	state_load_UINT8(file,"spc700",cpu,"Y",&REG_Y,1);
-	state_load_UINT8(file,"spc700",cpu,"IRQ",&LINE_IRQ,1);
-	state_load_UINT8(file,"spc700",cpu,"NMI",&LINE_NMI,1);
-	SET_REG_P(p);
-#endif
 }
 
 
@@ -1452,33 +1425,6 @@ int spc700_execute(int clocks)
 		CALL_MAME_DEBUG;
 		REG_PC++;
 
-#if 0
-//      if ((!(REG_PPC & 0xf000)) && (dump_flag == 0)) { dump_flag = 1; printf("Dump started\n"); }
-
-		if (dump_flag && 0)
-		{
-			uint p = ((spc700i_cpu.flag_n & 0x80)			|
-						((spc700i_cpu.flag_v & 0x80) >> 1)	|
-						spc700i_cpu.flag_p>>3				|
-						spc700i_cpu.flag_b					|
-						(spc700i_cpu.flag_h & HFLAG_SET)		|
-						spc700i_cpu.flag_i					|
-						((!spc700i_cpu.flag_z) << 1)		|
-						((spc700i_cpu.flag_c >> 8)&1));
-
-		printf("[%04x]: A%02x X%02x Y%02x P%02x SP%02x - %c%c%c%c%c%c%c%c\n", REG_PPC, REG_A, REG_X, REG_Y, p, REG_S,
-				p & 0x80 ? 'N':'.',
-				p & 0x40 ? 'V':'.',
-				p & 0x20 ? 'P':'.',
-				p & 0x10 ? 'B':'.',
-				p & 0x08 ? 'H':'.',
-				p & 0x04 ? 'I':'.',
-				p & 0x02 ? 'Z':'.',
-				p & 0x01 ? 'C':'.');
-
-			dump_flag--;
-		}
-#endif
 		switch(REG_IR = read_8_immediate(REG_PPC))
 		{
 			case 0x00: OP_NOP   ( 2               ); break; /* NOP           */

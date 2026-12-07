@@ -1189,32 +1189,6 @@ MACHINE_START( oric )
 
 READ8_HANDLER ( oric_IO_r )
 {
-#if 0
-	switch (readinputport(9) & 0x07)
-	{
-		default:
-		case ORIC_FLOPPY_INTERFACE_NONE:
-			break;
-
-		case ORIC_FLOPPY_INTERFACE_MICRODISC:
-		{
-			if ((offset>=0x010) && (offset<=0x01f))
-			{
-				return oric_microdisc_r(offset);
-			}
-		}
-		break;
-
-		case ORIC_FLOPPY_INTERFACE_JASMIN:
-		{
-			if ((offset>=0x0f4) && (offset<=0x0ff))
-			{
-				return oric_jasmin_r(offset);
-			}
-		}
-		break;
-	}
-#endif
 	if (enable_logging)
 	{
 		if ((offset & 0x0f)!=0x0d)
@@ -1228,35 +1202,6 @@ READ8_HANDLER ( oric_IO_r )
 
 WRITE8_HANDLER ( oric_IO_w )
 {
-#if 0
-	switch (readinputport(9) & 0x07)
-	{
-		default:
-		case ORIC_FLOPPY_INTERFACE_NONE:
-			break;
-
-		case ORIC_FLOPPY_INTERFACE_MICRODISC:
-		{
-			if ((offset>=0x010) && (offset<=0x01f))
-			{
-				oric_microdisc_w(offset, data);
-				return;
-			}
-		}
-		break;
-
-		case ORIC_FLOPPY_INTERFACE_JASMIN:
-		{
-			if ((offset>=0x0f4) && (offset<=0x0ff))
-			{
-				oric_jasmin_w(offset,data);
-				return;
-			}
-
-		}
-		break;
-	}
-#endif
 	if (enable_logging)
 	{
 		logerror("via 0 w: %04x %02x %04x\n",offset,data,(unsigned) cpunum_get_reg(0, REG_PC)); 
@@ -1453,20 +1398,6 @@ struct via6522_interface telestrat_via2_interface=
 	telestrat_via2_irq_func,
 };
 
-#if 0
-/* interrupt state from acia6551 */
-static void telestrat_acia_callback(int irq_state)
-{
-	oric_irqs&=~(1<<3);
-
-	if (irq_state)
-	{
-		oric_irqs |= (1<<3);
-	}
-
-	oric_refresh_ints();
-}
-#endif
 
 MACHINE_START( telestrat )
 {

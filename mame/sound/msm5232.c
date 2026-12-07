@@ -146,16 +146,6 @@ static FILE *sample[9];
 #define R51 1400 	/* charge resistance */
 #define R52 28750	/* discharge resistance */
 
-#if 0
-/*
-    C24 = external capacity
-
-    printf("Time constant T=R*C =%f sec.\n",R51*C24);
-    printf("Cap fully charged after 5T=%f sec (sample=%f). Level=%f\n",(R51*C24)*5,(R51*C24)*5*sample_rate , VMAX*0.99326 );
-    printf("Cap charged after 5T=%f sec (sample=%f). Level=%20.16f\n",(R51*C24)*5,(R51*C24)*5*sample_rate ,
-           VMAX*(1.0-pow(2.718,-0.0748/(R51*C24))) );
-*/
-#endif
 
 
 
@@ -178,29 +168,6 @@ static void msm5232_init_tables( MSM5232 *chip )
 	chip->noise_step = ((1<<STEP_SH)/128.0) * scale; /* step of the rng reg in 16.16 format */
 	/* logerror("noise step=%8x\n", chip->noise_step); */
 
-#if 0
-{
-	/* rate tables (in miliseconds) */
-	static int ATBL[8] = { 2,4,8,16, 32,64, 32,64};
-	static int DTBL[16]= { 40,80,160,320, 640,1280, 640,1280,
-							333,500,1000,2000, 4000,8000, 4000,8000};
-	for (i=0; i<8; i++)
-	{
-		double clockscale = (double)chip->clock / 2119040.0;
-		double time = (ATBL[i] / 1000.0) / clockscale;	/* attack time in seconds */
-		chip->ar_tbl[i] = (float)0.50 * ( (1.0/time) / (double)chip->rate );
-		/* logerror("ATBL[%i] = %20.16f time = %f s\n",i, chip->ar_tbl[i], time); */
-	}
-
-	for (i=0; i<16; i++)
-	{
-		double clockscale = (double)chip->clock / 2119040.0;
-		double time = (DTBL[i] / 1000.0) / clockscale;	/* decay time in seconds */
-		chip->dr_tbl[i] = (float)0.50 * ( (1.0/time) / (double)chip->rate );
-		/* logerror("DTBL[%i] = %20.16f time = %f s\n",i, chip->dr_tbl[i], time); */
-	}
-}
-#endif
 
 
 	for (i=0; i<8; i++)

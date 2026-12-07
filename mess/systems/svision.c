@@ -249,21 +249,11 @@ static unsigned char svision_palette[] =
 	/* these are necessary to appease the MAME core */
 	0x00, 0x00, 0x00,
 	0xff, 0xff, 0xff,
-#if 0
-    /* greens grabbed from a scan of a handheld
-     * in its best adjustment for contrast
-	 */
-	53, 73, 42,
-	42, 64, 47,
-	22, 42, 51,
-	22, 25, 32
-#else
 	/* grabbed from chris covell's black white pics */
 	0xe0, 0xe0, 0xe0,
 	0xb9, 0xb9, 0xb9,
 	0x54, 0x54, 0x54,
 	0x12, 0x12, 0x12
-#endif
 };
 
 static PALETTE_INIT( svision )

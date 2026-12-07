@@ -165,19 +165,7 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 		int sprite_number = source[1];
 		int color = attributes&0x1f;
 
-#if 0
-		/* VS Gong Fight */
-		if (attributes == 0xe)
-			attributes = 4;
-		if (attributes > 7 || attributes < 4 || attributes == 5 )
-			attributes = 6;
-		color = attributes&0x1f;
-#endif
 
-#if 0
-		/* Nunchakun */
-		color = 0x2d - (attributes&0x1f);
-#endif
 
 		if( sy<-16 ) sy += 256;
 

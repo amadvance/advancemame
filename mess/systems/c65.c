@@ -270,27 +270,6 @@ static PALETTE_INIT( c65 )
 	palette_set_colors(0, vic3_palette, sizeof(vic3_palette) / 3);
 }
 
-#if 0
-	/* caff */
-	/* dma routine alpha 1 (0x400000 reversed copy)*/
-	ROM_LOAD ("910111.bin", 0x20000, 0x20000, CRC(c5d8d32e) SHA1(71c05f098eff29d306b0170e2c1cdeadb1a5f206))
-	/* b96b */
-	/* dma routine alpha 2 */
-	ROM_LOAD ("910523.bin", 0x20000, 0x20000, CRC(e8235dd4) SHA1(e453a8e7e5b95de65a70952e9d48012191e1b3e7))
-	/* 888c */
-	/* dma routine alpha 2 */
-	ROM_LOAD ("910626.bin", 0x20000, 0x20000, CRC(12527742) SHA1(07c185b3bc58410183422f7ac13a37ddd330881b))
-	/* c9cd */
-	/* dma routine alpha 2 */
-	ROM_LOAD ("910828.bin", 0x20000, 0x20000, CRC(3ee40b06) SHA1(b63d970727a2b8da72a0a8e234f3c30a20cbcb26))
-	/* 4bcf loading demo disk??? */
-	/* basic program stored at 0x4000 ? */
-	/* dma routine alpha 2 */
-	ROM_LOAD ("911001.bin", 0x20000, 0x20000, CRC(0888b50f) SHA1(129b9a2611edaebaa028ac3e3f444927c8b1fc5d))
-	/* german e96a */
-	/* dma routine alpha 1 */
-	ROM_LOAD ("910429.bin", 0x20000, 0x20000, CRC(b025805c) SHA1(c3b05665684f74adbe33052a2d10170a1063ee7d))
-#endif
 
 ROM_START (c65)
 	ROM_REGION (0x400000, REGION_CPU1, 0)

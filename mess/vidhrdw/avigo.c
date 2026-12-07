@@ -166,35 +166,6 @@ PALETTE_INIT( avigo )
     memcpy(colortable, avigo_colour_table, sizeof (avigo_colour_table));
 
 	/* load backdrop */
-#if 0
-	backdrop_name = malloc(strlen(Machine->gamedrv->name)+4+1);
-
-    if (backdrop_name!=NULL)
-	{
-		strcpy(backdrop_name, Machine->gamedrv->name);
-		strcat(backdrop_name, ".png");
-
-		logerror("%s\n",backdrop_name);
-
-        artwork_load(&avigo_backdrop, backdrop_name, used,Machine->drv->total_colors-used);
-
-		if (avigo_backdrop)
-		{
-#ifdef AVIGO_VIDEO_DEBUG
-			logerror("backdrop %s successfully loaded\n", backdrop_name);
-#endif
-            memcpy (&sys_palette[used * 3], avigo_backdrop->orig_palette, 
-                    avigo_backdrop->num_pens_used * 3 * sizeof (unsigned char));
-		}
-		else
-		{
-			logerror("no backdrop loaded\n");
-		}
-
-        free(backdrop_name);
-		backdrop_name = NULL;
-	}
-#endif
 }
 unsigned int avigo_ad_x;
 unsigned int avigo_ad_y;

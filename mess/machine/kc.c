@@ -145,12 +145,6 @@ DEVICE_LOAD( kc85_floppy )
 	return INIT_FAIL;
 }
 
-#if 0
-static void kc85_disc_hw_ctc_interrupt(int state)
-{
-	cpunum_set_input_line(1, 0, state);
-}
-#endif
 
  READ8_HANDLER(kc85_disk_hw_ctc_r)
 {
@@ -1710,26 +1704,6 @@ static int kc85_15khz_count;
 	return 0x0ff;
 }
 
-#if 0
-static OPBASE_HANDLER( kc85_3_opbaseoverride )
-{
-	memory_set_opbase_handler(0,0);
-
-	kc85_3_update_0x00000();
-
-	return (cpunum_get_reg(0, REG_PC) & 0x0ffff);
-}
-
-
-static OPBASE_HANDLER( kc85_4_opbaseoverride )
-{
-	memory_set_opbase_handler(0,0);
-	
-	kc85_4_update_0x00000();
-
-	return (cpunum_get_reg(0, REG_PC) & 0x0ffff);
-}
-#endif
 
 
 static void kc85_reset_timer_callback(int dummy)
@@ -1922,14 +1896,6 @@ MACHINE_RESET( kc85_4 )
 	kc85_4_update_0x00000();
 
 
-#if 0
-	/* this is temporary. Normally when a Z80 is reset, it will
-	execute address 0. It appears the KC85 series pages the rom
-	at address 0x0000-0x01000 which has a single jump in it,
-	can't see yet where it disables it later!!!! so for now
-	here will be a override */
-	memory_set_opbase_handler(0, kc85_4_opbaseoverride);
-#endif
 }
 
 MACHINE_RESET( kc85_4d )
@@ -1954,12 +1920,4 @@ MACHINE_RESET( kc85_3 )
 
 	kc85_3_update_0x00000();
 
-#if 0
-	/* this is temporary. Normally when a Z80 is reset, it will
-	execute address 0. It appears the KC85 series pages the rom
-	at address 0x0000-0x01000 which has a single jump in it,
-	can't see yet where it disables it later!!!! so for now
-	here will be a override */
-	memory_set_opbase_handler(0, kc85_3_opbaseoverride);
-#endif
 }

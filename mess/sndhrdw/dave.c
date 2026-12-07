@@ -684,24 +684,4 @@ b1 = 1: Reset 1khz/50hz/TG latch
 b0 = 1: Enable 1khz/50Hz/TG latch
 */
 
-#if 0
-static void	Dave_SetInterruptWanted(void)
-{
-}
-
-void    Dave_UpdateInterruptLatches(int input_mask)
-{
-	if (((dave.previous_int_input^dave.int_input)&(input_mask))!=0)
-	{
-		/* it changed */
-
-		if ((dave.int_input & (input_mask))==0)
-		{
-				/* negative edge */
-				dave.int_latch |= (input_mask<<1);
-		}
-	}
-}
-
-#endif
 

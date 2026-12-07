@@ -334,11 +334,6 @@ MSX_SLOT_RESET(konami_scc)
  READ8_HANDLER (konami_scc_bank5)
 {
 	if (offset & 0x80) {
-#if 0
-		if ((offset & 0xff) >= 0xe0) {
-			/* write 0xff to deformation register */
-		}
-#endif
 		return 0xff;
 	}
 	else {
@@ -411,11 +406,6 @@ MSX_SLOT_WRITE(konami_scc)
 				K051649_keyonoff_w (0, val);
 			}
 		}
-#if 0
-		else if (offset >= 0xe0) {
-			/* deformation register */
-		}
-#endif
 	} 
 	else if (addr >= 0xb000 && addr < 0xb800) {
 		state->banks[3] = val & state->bank_mask;
@@ -1987,11 +1977,6 @@ MSX_SLOT_RESET(soundcartridge)
 		/* read wave 5 */
 		return K051649_waveform_r (0x80 + (reg & 0x1f));
 	}
-#if 0
-	else if (reg < 0xe0) {
-		/* write 0xff to deformation register */
-	}
-#endif
 
 	return 0xff;
 }
@@ -2010,11 +1995,6 @@ MSX_SLOT_RESET(soundcartridge)
 	if (reg < 0xa0) {
 		return K051649_waveform_r (reg);
 	}
-#if 0
-	else if (reg >= 0xc0 && reg < 0xe0) {
-		/* write 0xff to deformation register */
-	}
-#endif
 
 	return 0xff;
 }
@@ -2112,11 +2092,6 @@ MSX_SLOT_WRITE(soundcartridge)
 					K051649_keyonoff_w (0, val);
 				}
 			}
-#if 0
-			else if (offset < 0xe0) {
-				/* write to deformation register */
-			}
-#endif
 		}
 	}
 	else if (addr < 0xbffe) {
@@ -2152,11 +2127,6 @@ MSX_SLOT_WRITE(soundcartridge)
 					K051649_keyonoff_w (0, val);
 				}
 			}
-#if 0
-			else if (offset < 0xe0) {
-				/* write to deformation register */
-			}
-#endif
 		}
 	}
 	else if (addr < 0xc000) {

@@ -377,11 +377,6 @@ static WRITE8_HANDLER( spunchout_prot_a_w ) {
 	spunchout_prot_w( 10, data );
 }
 
-#if 0
-static READ8_HANDLER( spunchout_prot_f_r ) {
-	return spunchout_prot_r( 15 );
-}
-#endif
 
 static WRITE8_HANDLER( spunchout_prot_f_w ) {
 	spunchout_prot_w( 15, data );

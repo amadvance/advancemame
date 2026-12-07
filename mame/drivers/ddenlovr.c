@@ -256,13 +256,8 @@ static void do_plot(int x,int y,int pen)
 	if (dynax_blit_flip & 0x10)	{	temp = x;	x = y;	y = temp;	}
 
 	// clipping rectangle (see hanakanz / hkagerou gal check)
-#if 0
-	xclip	=	(x < dynax_clip_x) || (x > dynax_clip_x+dynax_clip_width);
-	yclip	=	(y < dynax_clip_y) || (y > dynax_clip_y+dynax_clip_height);
-#else
 	xclip	=	(x < dynax_clip_x) || (x > dynax_clip_width);
 	yclip	=	(y < dynax_clip_y) || (y > dynax_clip_height);
-#endif
 
 	if (!(dynax_clip_ctrl & 1) &&  xclip) return;
 	if (!(dynax_clip_ctrl & 2) && !xclip) return;
@@ -1279,30 +1274,6 @@ VIDEO_EOF(ddenlovr)
 	int enab = dynax_layer_enable;
 	int enab2 = dynax_layer_enable2;
 
-#if 0
-	static int base = 0x0;
-
-	int next;
-	memset(pixmap[0],0,512*512);
-	memset(pixmap[1],0,512*512);
-	memset(pixmap[2],0,512*512);
-	memset(pixmap[3],0,512*512);
-	dynax_dest_layer = 8;
-	dynax_blit_pen = 0;
-	dynax_blit_pen_mode = 0;
-	dynax_blit_y = 5;
-	dynax_clip_ctrl = 0x0f;
-//  next = blit_draw(base,0);
-	next = hanakanz_blit_draw(base,0);
-if (code_pressed(KEYCODE_Z))
-	ui_popup("%06x",base);
-	if (code_pressed(KEYCODE_S)) base = next;
-	if (code_pressed_memory(KEYCODE_X)) base = next;
-	if (code_pressed(KEYCODE_C)) { base--; while ((memory_region(REGION_GFX1)[base] & 0xf0) != 0x30) base--; }
-	if (code_pressed(KEYCODE_V)) { base++; while ((memory_region(REGION_GFX1)[base] & 0xf0) != 0x30) base++; }
-	if (code_pressed_memory(KEYCODE_D)) { base--; while ((memory_region(REGION_GFX1)[base] & 0xf0) != 0x30) base--; }
-	if (code_pressed_memory(KEYCODE_F)) { base++; while ((memory_region(REGION_GFX1)[base] & 0xf0) != 0x30) base++; }
-#endif
 
 	fillbitmap(framebuffer,dynax_bgcolor,&Machine->visible_area);
 

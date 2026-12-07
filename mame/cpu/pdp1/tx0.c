@@ -1125,14 +1125,8 @@ static void execute_instruction_8kw(void)
 			{	/* cycle 1 */
 				AC = tx0_read(MAR) + 1;
 
-				#if 0
-					AC = (AC + (AC >> 18)) & 0777777;	/* propagate carry around */
-					if (AC == 0777777)		/* check for -0 (right???) */
-						AC = 0;
-				#else
 					if (AC >= 0777777)
 						AC = (AC + 1) & 0777777;
-				#endif
 			}
 			else
 			{	/* cycle 2 */

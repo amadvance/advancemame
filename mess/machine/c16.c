@@ -503,10 +503,6 @@ MACHINE_RESET( c16 )
 		memory_install_write8_handler (0, ADDRESS_SPACE_PROGRAM,  0xfe80, 0xfe9f, 0, 0, MWA8_NOP);
 	}
 
-#if 0
-	c16_switch_to_rom (0, 0);
-	c16_select_roms (0, 0);
-#endif
 	if (TYPE_C16)
 	{
 		memory_set_bankptr(1, mess_ram + (0x4000 % mess_ram_size));

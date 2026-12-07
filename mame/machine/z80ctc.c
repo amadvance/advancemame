@@ -273,13 +273,7 @@ void z80ctc_w(int which, int ch, UINT8 data)
 	}
 
 	/* if we're writing the interrupt vector, handle it specially */
-#if 0	/* Tatsuyuki Satoh changes */
-	/* The 'Z80family handbook' wrote,                            */
-	/* interrupt vector is able to set for even channel (0 or 2)  */
-	if ((data & CONTROL) == CONTROL_VECTOR && (ch&1) == 0)
-#else
 	if ((data & CONTROL) == CONTROL_VECTOR && ch == 0)
-#endif
 	{
 		ctc->vector = data & 0xf8;
 		logerror("CTC Vector = %02x\n", ctc->vector);

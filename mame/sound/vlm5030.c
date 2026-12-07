@@ -603,11 +603,6 @@ void VLM5030_ST(int pin )
 					table = (chip->latch_data&0xfe) + (((int)chip->latch_data&1)<<8);
 					chip->address = (((int)chip->rom[table&chip->address_mask])<<8)
 					                |        chip->rom[(table+1)&chip->address_mask];
-#if 0
-/* show unsupported parameter message */
-if( chip->interp_step != 1)
-	ui_popup("No %d %dBPS parameter",table/2,chip->interp_step*2400);
-#endif
 				}
 				VLM5030_update(chip);
 				/* logerror("VLM5030 %02X start adr=%04X\n",table/2,chip->address ); */

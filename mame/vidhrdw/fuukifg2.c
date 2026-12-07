@@ -227,14 +227,6 @@ static void fuuki16_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		}
 
 #ifdef MAME_DEBUG
-#if 0
-if (code_pressed(KEYCODE_X))
-{	/* Display some info on each sprite */
-	char buf[10];
-	sprintf(buf, "%Xx%X %X",xnum,ynum,(attr>>6)&3);
-	ui_draw_text(buf, sx, sy);
-}
-#endif
 #endif
 	}
 }

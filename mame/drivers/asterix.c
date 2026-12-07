@@ -36,13 +36,6 @@ static struct EEPROM_interface eeprom_interface =
 	"1100110000000" /* unlock command */
 };
 
-#if 0
-static void eeprom_init(void)
-{
-	EEPROM_init(&eeprom_interface);
-	init_eeprom_count = 0;
-}
-#endif
 
 static NVRAM_HANDLER( asterix )
 {
@@ -82,12 +75,6 @@ static READ16_HANDLER( control1_r )
 
 
 
-#if 0
-static READ16_HANDLER( control2_r )
-{
-	return cur_control2;
-}
-#endif
 
 static WRITE16_HANDLER( control2_w )
 {
@@ -384,10 +371,6 @@ static DRIVER_INIT( asterix )
 	konami_rom_deinterleave_2(REGION_GFX1);
 	konami_rom_deinterleave_2(REGION_GFX2);
 
-#if 0
-	*(UINT16 *)(memory_region(REGION_CPU1) + 0x07f34) = 0x602a;
-	*(UINT16 *)(memory_region(REGION_CPU1) + 0x00008) = 0x0400;
-#endif
 }
 
 

@@ -124,32 +124,6 @@ void msm8251_transmit_clock(void)
 		}
 	}
 
-#if 0
-	/* hunt mode? */
-	/* after each bit has been shifted in, it is compared against the current sync byte */
-	if (uart.command & (1<<7))
-	{
-		/* data matches sync byte? */
-		if (uart.data == uart.sync_bytes[uart.sync_byte_offset])
-		{
-			/* sync byte matches */
-			/* update for next sync byte? */
-			uart.sync_byte_offset++;
-
-			/* do all sync bytes match? */
-			if (uart.sync_byte_offset == uart.sync_byte_count)
-			{
-				/* ent hunt mode */
-				uart.command &=~(1<<7);
-			}
-		}
-		else
-		{
-			/* if there is no match, reset */
-			uart.sync_byte_offset = 0;
-		}
-	}
-#endif
 }
 
 
@@ -369,22 +343,6 @@ WRITE8_HANDLER(msm8251_control_w)
 				receive_register_setup(&uart.receive_reg, &uart.data_form);
 			
 
-#if 0
-				/* data bits */
-				uart.receive_char_length = (((data>>2) & 0x03)+5);
-				
-				if (data & (1<<4))
-				{
-					/* parity */
-					uart.receive_char_length++;
-				}
-
-				/* stop bits */
-				uart.receive_char_length++;
-
-				uart.receive_flags &=~MSM8251_TRANSFER_RECEIVE_SYNCHRONISED;
-				uart.receive_flags |= MSM8251_TRANSFER_RECEIVE_WAITING_FOR_START_BIT;
-#endif
 				/* not expecting mode byte now */
 				uart.flags &= ~MSM8251_EXPECTING_MODE;
 //				uart.status = MSM8251_STATUS_TX_EMPTY | MSM8251_STATUS_TX_READY;

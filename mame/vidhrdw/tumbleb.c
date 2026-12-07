@@ -758,17 +758,6 @@ VIDEO_UPDATE( suprtrio )
 	tilemap_draw(bitmap,cliprect,pf1_alt_tilemap,0,0);
 
 	jumpkids_drawsprites(bitmap,cliprect);
-#if 0
-ui_popup("%04x %04x %04x %04x %04x %04x %04x %04x",
- suprtrio_control[0],
- suprtrio_control[1],
- suprtrio_control[2],
- suprtrio_control[3],
- suprtrio_control[4],
- suprtrio_control[5],
- suprtrio_control[6],
- suprtrio_control[7]);
-#endif
 
 }
 

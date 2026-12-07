@@ -77,11 +77,7 @@ and the java source).
 #define pdp1_write_mem MWA32_RAM
 #endif
 static ADDRESS_MAP_START(pdp1_map, ADDRESS_SPACE_PROGRAM, 32)
-#if 0
-	AM_RANGE(0x0000, 0xffff) AM_READWRITE(pdp1_read_mem, pdp1_write_mem)
-#else
 	AM_RANGE(0x00000, 0x3ffff) AM_READWRITE(pdp1_read_mem, pdp1_write_mem)
-#endif
 ADDRESS_MAP_END
 
 

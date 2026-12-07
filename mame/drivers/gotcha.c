@@ -78,22 +78,6 @@ extern UINT16 *gotcha_fgvideoram,*gotcha_bgvideoram;
 
 static WRITE16_HANDLER( gotcha_lamps_w )
 {
-#if 0
-	ui_popup("%c%c%c%c %c%c%c%c %c%c%c%c",
-			(data & 0x001) ? 'R' : '-',
-			(data & 0x002) ? 'G' : '-',
-			(data & 0x004) ? 'B' : '-',
-			(data & 0x008) ? 'S' : '-',
-			(data & 0x010) ? 'R' : '-',
-			(data & 0x020) ? 'G' : '-',
-			(data & 0x040) ? 'B' : '-',
-			(data & 0x080) ? 'S' : '-',
-			(data & 0x100) ? 'R' : '-',
-			(data & 0x200) ? 'G' : '-',
-			(data & 0x400) ? 'B' : '-',
-			(data & 0x800) ? 'S' : '-'
-			);
-#endif
 }
 
 static WRITE16_HANDLER( gotcha_oki_bank_w )

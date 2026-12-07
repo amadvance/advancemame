@@ -232,12 +232,6 @@ INLINE int vic2_getforeground16 (register int y, register int x)
 			| (vic2.screen[y][(x >> 3) + 2])) >> (8 - (x & 7));
 }
 
-#if 0
-static void vic2_setforeground (int y, int x, int value)
-{
-	vic2.screen[y][x >> 3] = value;
-}
-#endif
 
 static void vic2_drawlines (int first, int last);
 
@@ -277,12 +271,6 @@ int vic2e_k2_r (void)
 	return VIC2E_K2_LEVEL;
 }
 
-#if 0
-int vic3_p5_r (void)
-{
-	return VIC3_P5_LEVEL;
-}
-#endif
 
 static void vic2_set_interrupt (int mask)
 {
@@ -1189,12 +1177,8 @@ static void vic2_drawlines (int first, int last)
 		for (xoff = vic2.x_begin + XPOS; xoff < vic2.x_end + XPOS; xoff += 8, offs++)
 		{
 			ch = vic2.dma_read (vic2.videoaddr + offs);
-#if 0
-			attr = vic2.dma_read_color (vic2.videoaddr + offs);
-#else
 			/* temporaery until vic3 finished */
 			attr = vic2.dma_read_color ((vic2.videoaddr + offs)&0x3ff)&0x0f;
-#endif
 			if (HIRESON)
 			{
 				vic2.bitmapmulti[1] = vic2.c64_bitmap[1] = Machine->pens[ch >> 4];

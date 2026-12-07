@@ -33,20 +33,6 @@ void	hd6402_reset(void)
 
 void	hd6402_transmit_clock(void)
 {
-#if 0
-	/* if transmit reg is empty */
-	if ((uart.transmit_reg.flags & TRANSMIT_REGISTER_EMPTY)!=0)
-	{
-		/* set it up */
-		transmit_register_setup(&uart.transmit_reg, &uart.data_form, uart.data);
-	}
-		
-	/* if transmit is not empty... transmit data */
-	if ((uart.transmit_reg.flags & TRANSMIT_REGISTER_EMPTY)==0)
-	{
-		transmit_register_send_bit(&uart.transmit_reg, &uart.connection);
-	}
-#endif
 }
 
 static void hd6402_receive_character(char ch)

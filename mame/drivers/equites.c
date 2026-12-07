@@ -335,15 +335,6 @@ static MACHINE_RESET( gekisou )
 
 
 
-#if 0
-static WRITE16_HANDLER(log16_w)
-{
-	int pc = activecpu_get_pc();
-
-	ui_popup("%04x: %04x(w)\n", pc, data);
-	logerror("%04x: %04x(w)\n", pc, data);
-}
-#endif
 /******************************************************************************/
 // Main CPU Memory Map
 

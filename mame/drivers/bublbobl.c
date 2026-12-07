@@ -311,23 +311,7 @@ WRITE8_HANDLER( bublbobl_mcu_port3_w );
 READ8_HANDLER( bublbobl_mcu_port4_r );
 WRITE8_HANDLER( bublbobl_mcu_port4_w );
 
-#if 0
-// left for reference. The 68705 was from a bootleg, the original MCU is a 6801U4
-INTERRUPT_GEN( bublbobl_m68705_interrupt );
-READ8_HANDLER( bublbobl_68705_portA_r );
-WRITE8_HANDLER( bublbobl_68705_portA_w );
-WRITE8_HANDLER( bublbobl_68705_ddrA_w );
-READ8_HANDLER( bublbobl_68705_portB_r );
-WRITE8_HANDLER( bublbobl_68705_portB_w );
-WRITE8_HANDLER( bublbobl_68705_ddrB_w );
-#endif
 
-#if 0 // doesn't work for some reason
-static WRITE8_HANDLER(soundcpu_reset_w)
-{
-	cpunum_set_input_line(2, INPUT_LINE_RESET, (data & 0x01) ? ASSERT_LINE : CLEAR_LINE);
-}
-#endif
 
 /* tokio mcu */
 READ8_HANDLER ( tokio_68705_portA_r );
@@ -495,20 +479,6 @@ static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf000, 0xffff) AM_ROM
 ADDRESS_MAP_END
 
-#if 0
-// left for reference. The 68705 was from a bootleg, the original MCU is a 6801U4
-static ADDRESS_MAP_START( mcu_map, ADDRESS_SPACE_PROGRAM, 8 )
-	ADDRESS_MAP_FLAGS( AMEF_ABITS(11) )
-	AM_RANGE(0x000, 0x000) AM_READWRITE(bublbobl_68705_portA_r, bublbobl_68705_portA_w)
-	AM_RANGE(0x001, 0x001) AM_READWRITE(bublbobl_68705_portB_r, bublbobl_68705_portB_w)
-	AM_RANGE(0x002, 0x002) AM_READ(input_port_0_r)	// COIN
-	AM_RANGE(0x004, 0x004) AM_WRITE(bublbobl_68705_ddrA_w)
-	AM_RANGE(0x005, 0x005) AM_WRITE(bublbobl_68705_ddrB_w)
-	AM_RANGE(0x006, 0x006) AM_WRITENOP // ???
-	AM_RANGE(0x010, 0x07f) AM_RAM
-	AM_RANGE(0x080, 0x7ff) AM_ROM
-ADDRESS_MAP_END
-#endif
 
 static ADDRESS_MAP_START( bootleg_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_ROM
@@ -1042,12 +1012,6 @@ static MACHINE_DRIVER_START( bublbobl )
 	MDRV_CPU_PROGRAM_MAP(mcu_map, 0)
 	MDRV_CPU_VBLANK_INT(irq0_line_pulse, 1) // comes from the same clock that latches the INT pin on the second Z80
 
-#if 0
-	// left for reference. The 68705 was from a bootleg, the original MCU is a 6801U4
-	MDRV_CPU_ADD_TAG("mcu", M68705, 4000000/2)	// xtal is 4MHz, I think it's divided by 2 internally
-	MDRV_CPU_PROGRAM_MAP(mcu_map, 0)
-	MDRV_CPU_VBLANK_INT(bublbobl_m68705_interrupt, 2) // ??? should come from the same clock which latches the INT pin on the second Z80
-#endif
 
 	MDRV_FRAMES_PER_SECOND(VSYNC)	// 59.185606 Hz
 	MDRV_VBLANK_DURATION(VBLANK) 	// 2560 us

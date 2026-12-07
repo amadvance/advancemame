@@ -253,20 +253,6 @@ static int scroll=0;
 	drawsprites(bitmap,0);
 	drawsprites(bitmap,1);
 
-#if 0
-{
-
-	int i,j;
-	char buf[60];
-	struct osd_bitmap *mybitmap = bitmap;
-	UINT8 *RAM = memory_region(REGION_CPU1);
-
-buf[0] = 0;
-for (i = 0;i < 8;i+=2)
-	sprintf(&buf[strlen(buf)],"%04X\n",RAM[0x3000+i+1]+(RAM[0x3000+i]<<8));
-ui_draw_text(buf,50,8*6);
-}
-#endif
 
 
 }
@@ -290,30 +276,12 @@ WRITE8_HANDLER( cntsteer_background_w )
 	}
 }
 
-#if 0
-static WRITE8_HANDLER( gekitsui_int_w )
-{
-//  if (errorlog) fprintf(errorlog,"%04x: CPU 2 causes NMI\n",cpu_get_pc());
-	cpunum_set_input_line(0, INPUT_LINE_NMI, ASSERT_LINE);
-}
-static WRITE8_HANDLER( gekitsui_int2_w ) // not used..
-{
-//  if (errorlog) fprintf(errorlog,"%04x: CPU 1 causes IRQ\n",cpu_get_pc());
-	cpunum_set_input_line(1, M6809_IRQ_LINE, ASSERT_LINE);
-}
-#endif
 
 static WRITE8_HANDLER( gekitsui_sub_irq_ack )
 {
 	cpunum_set_input_line(1, M6809_IRQ_LINE, CLEAR_LINE);
 }
 
-#if 0
-static WRITE8_HANDLER( cntsteer_int_w )
-{
-	cpunum_set_input_line(0, M6809_IRQ_LINE, ASSERT_LINE);
-}
-#endif
 
 static WRITE8_HANDLER( cntsteer_sound_w )
 {
@@ -330,61 +298,10 @@ static WRITE8_HANDLER( zerotrgt_ctrl_w )
 //  if (offset==2) cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
 }
 
-#if 0
-static WRITE8_HANDLER( cntsteer_halt_cpu0_w )
-{
-//  if (errorlog) fprintf(errorlog,"%04x: CPU halt %02x\n",cpu_get_pc(),data);
-//  cpu_halt(0,0); /* Halt cpu */
-}
-
-static WRITE8_HANDLER( cntsteer_restart_cpu0_w )
-{
-//  if (errorlog) fprintf(errorlog,"%04x: CPU restart %02x\n",cpu_get_pc(),data);
-//if (data&0x4) cpu_halt(0,1); /* Restart cpu */
-}
-#endif
 
 
 /***************************************************************************/
 
-#if 0
-static ADDRESS_MAP_START( cntsteer_cpu1_map, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x0fff) AM_RAM AM_SHARE(1)
-	AM_RANGE(0x1000, 0x11ff) AM_RAM AM_BASE(&spriteram)
-	AM_RANGE(0x1200, 0x1fff) AM_RAM
-	AM_RANGE(0x2000, 0x27ff) AM_READWRITE(MRA8_RAM, cntsteer_foreground_w) AM_BASE(&videoram)
-	AM_RANGE(0x2800, 0x2fff) AM_RAM
-
-//  { 0x1b00, 0x1b00, input_port_0_r },
-//  { 0x1b01, 0x1b01, input_port_0_r },
-//  { 0x3000, 0x3003, zerotrgt_ctrl_w },
-//  { 0x3000, 0x3000, cntsteer_halt_cpu0_w },
-//  { 0x3001, 0x3001, gekitsui_int2_w },
-
-//  AM_RANGE(0x3003, 0x3003) AM_READ(input_port_1_r)
-	AM_RANGE(0x8000, 0xffff) AM_ROM
-ADDRESS_MAP_END
-
-
-static ADDRESS_MAP_START( cntsteer_cpu2_map, ADDRESS_SPACE_PROGRAM, 8 )
-	AM_RANGE(0x0000, 0x0fff) AM_RAM AM_SHARE(1)
-	AM_RANGE(0x1000, 0x1fff) AM_READWRITE(MRA8_RAM, cntsteer_background_w) AM_BASE(&videoram2)
-	AM_RANGE(0x3000, 0x3000) AM_READ(input_port_0_r)
-	AM_RANGE(0x3001, 0x3001) AM_READ(input_port_1_r)
-	AM_RANGE(0x3002, 0x3002) AM_READ(input_port_2_r)
-	AM_RANGE(0x3003, 0x3003) AM_READ(input_port_3_r)
-//  { 0x3002, 0x3002, gekitsui_int_w },
-//  { 0x3000, 0x3003, zerotrgt_ctrl_w },
-//  wrong 0 1 2 3 are scroll/rotate
-//  { 0x3002, 0x3002, cntsteer_restart_cpu0_w },
-//  { 0x3000, 0x3003, MWA_NOP },
-//  3007 and 3003 have values..
-	AM_RANGE(0x3007, 0x3007) AM_WRITE(cntsteer_sound_w)
-//  { 0x300a, 0x300a, cntsteer_int_w },
-//  { 0x3004, 0x3004, cntsteer_int_w },
-	AM_RANGE(0x4000, 0xffff) AM_ROM
-ADDRESS_MAP_END
-#endif
 
 static ADDRESS_MAP_START( gekitsui_cpu1_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_RAM AM_SHARE(1)
@@ -943,20 +860,6 @@ static void zerotrgt_rearrange_gfx(int romsize, int romarea)
 
 }
 
-#if 0
-static void init_cntsteer(void)
-{
-	UINT8 *RAM = memory_region(REGION_CPU2);
-
-	RAM[0xc2cf]=0x43; /* Patch out Cpu 1 ram test - it never ends..?! */
-	RAM[0xc2d0]=0x43;
-	RAM[0xc2f1]=0x43;
-	RAM[0xc2f2]=0x43;
-
-	zerotrgt_rearrange_gfx(0x02000, 0x10000);
-
-}
-#endif
 
 DRIVER_INIT( zerotrgt )
 {

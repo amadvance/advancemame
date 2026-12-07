@@ -458,9 +458,6 @@ static void add_range_to_hint(UINT32 *hintbase, int scanline, int startx, int en
 
 
 
-#if 0
-#pragma mark INLINES
-#endif
 
 /*-------------------------------------------------
     union_rect - compute the union of two rects
@@ -593,10 +590,6 @@ INLINE UINT32 blend_over(UINT32 game, UINT32 pre, UINT32 yrgb)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark OSD FRONTENDS
-#endif
 
 /*-------------------------------------------------
     artwork_create_display - tweak the display
@@ -1118,10 +1111,6 @@ void artwork_show(const char *tag, int show)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark LAYER PROCESSING
-#endif
 
 /*-------------------------------------------------
     update_layers - update any dirty areas of
@@ -1423,10 +1412,6 @@ static void cmy_blend_intersecting_rect(
 
 
 
-#if 0
-#pragma mark -
-#pragma mark GAME BITMAP PROCESSING
-#endif
 
 /*-------------------------------------------------
     update_palette - update any dirty palette
@@ -2161,10 +2146,6 @@ mame_file *artwork_load_artwork_file(const game_driver **driver)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark BITMAP LOADING/MANIPULATING
-#endif
 
 /*-------------------------------------------------
     artwork_load - locate the .art file and
@@ -2561,10 +2542,6 @@ static void trim_bitmap(artwork_piece *piece)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark PIECE LIST MANAGEMENT
-#endif
 
 /*-------------------------------------------------
     create_new_piece - allocate a new piece
@@ -2686,10 +2663,6 @@ static void sort_pieces(void)
 
 
 
-#if 0
-#pragma mark -
-#pragma mark OVERLAY GENERATION
-#endif
 
 /*-------------------------------------------------
     generate_rect_piece - generate a rectangular
@@ -2863,10 +2836,6 @@ static int generate_overlay(const artwork_overlay_piece *list, int width, int he
 
 
 
-#if 0
-#pragma mark -
-#pragma mark ART FILE PARSING
-#endif
 
 /*-------------------------------------------------
     compute_rgb_components - compute the RGB

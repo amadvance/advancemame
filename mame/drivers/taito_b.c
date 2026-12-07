@@ -3250,15 +3250,6 @@ static MACHINE_DRIVER_START( selfeena )
 	MDRV_SOUND_ROUTE(2, "mono", 1.0)
 MACHINE_DRIVER_END
 
-#if 0
-static void ryujin_patch(void)
-{
-	UINT16 *rom = (UINT16*)memory_region(REGION_CPU1);
-	rom[ 0x62/2 ] = 1;
-	//0 (already in rom) - Taito Corporation 1993
-	//1 - Taito America corp with blue FBI logo
-}
-#endif
 
 static MACHINE_DRIVER_START( ryujin )
 
@@ -3295,13 +3286,6 @@ static MACHINE_DRIVER_START( ryujin )
 	MDRV_SOUND_ROUTE(2, "mono", 1.0)
 MACHINE_DRIVER_END
 
-#if 0
-static void sbm_patch(void)
-{
-	UINT16 *rom = (UINT16*)memory_region(REGION_CPU1);
-	rom[ 0x7ffff/2 ] = 2; //US version
-}
-#endif
 
 static MACHINE_DRIVER_START( sbm )
 

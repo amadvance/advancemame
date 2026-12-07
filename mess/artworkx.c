@@ -197,31 +197,6 @@ int artwork_get_inputscreen_customizations(png_info *png, int cust_type,
 				if (!enabled || sscanf(buffer, "%64s (%d,%d)-(%d,%d)", ipt_name, &x1, &y1, &x2, &y2) != 5)
 					continue;
 
-#if 0
-				/* temporarily disabled */
-				for (pik = input_keywords; pik->name[0]; pik++)
-				{
-					pik_name = pik->name;
-					if ((pik_name[0] == 'P') && (pik_name[1] == '1') && (pik_name[2] == '_'))
-						pik_name += 3;
-
-					if (!strcmp(ipt_name, pik_name))
-					{
-						if ((x1 > 0) && (y1 > 0) && (x2 > x1) && (y2 > y1))
-						{
-							customizations->ipt = pik->val;
-							customizations->x = x1;
-							customizations->y = y1;
-							customizations->width = x2 - x1;
-							customizations->height = y2 - y1;
-							customizations++;				
-							customizations_length--;
-							item_count++;
-						}
-						break;
-					}
-				}
-#endif
 			}
 			mame_fclose(file);
 		}

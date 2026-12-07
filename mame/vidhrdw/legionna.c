@@ -36,26 +36,6 @@ void godzilla_text_scroll_base_w(UINT16 data)
 
 WRITE16_HANDLER( legionna_control_w )
 {
-#if 0
-	if (ACCESSING_LSB)
-	{
-		legionna_enable=data;
-		if ((legionna_enable&4)==4)
-			tilemap_set_enable(foreground_layer,0);
-		else
-			tilemap_set_enable(foreground_layer,1);
-
-		if ((legionna_enable&2)==2)
-			tilemap_set_enable(midground_layer,0);
-		else
-			tilemap_set_enable(midground_layer,1);
-
-		if ((legionna_enable&1)==1)
-			tilemap_set_enable(background_layer,0);
-		else
-			tilemap_set_enable(background_layer,1);
-	}
-#endif
 }
 
 WRITE16_HANDLER( legionna_background_w )

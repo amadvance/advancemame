@@ -90,17 +90,6 @@ DIPS_HELPER( 0x001, "NEW GAME", KEYCODE_F3, CODE_NONE) // seams to be direct wir
 	DIPS_HELPER( 0x020, "White 6", KEYCODE_6, CODE_NONE)
 	DIPS_HELPER( 0x040, "White 7", KEYCODE_7, CODE_NONE)
 	DIPS_HELPER( 0x080, "White 8", KEYCODE_8, CODE_NONE)
-#if 0
-	PORT_START
-	DIPS_HELPER( 0x001, "Test 1", KEYCODE_1_PAD, CODE_NONE)
-	DIPS_HELPER( 0x002, "Test 2", KEYCODE_2_PAD, CODE_NONE)
-	DIPS_HELPER( 0x004, "Test 3", KEYCODE_3_PAD, CODE_NONE)
-	DIPS_HELPER( 0x008, "Test 4", KEYCODE_4_PAD, CODE_NONE)
-	DIPS_HELPER( 0x010, "Test 5", KEYCODE_5_PAD, CODE_NONE)
-	DIPS_HELPER( 0x020, "Test 6", KEYCODE_6_PAD, CODE_NONE)
-	DIPS_HELPER( 0x040, "Test 7", KEYCODE_7_PAD, CODE_NONE)
-	DIPS_HELPER( 0x080, "Test 8", KEYCODE_8_PAD, CODE_NONE)
-#endif
 INPUT_PORTS_END
 
 static MACHINE_RESET( mk2 )
@@ -183,16 +172,8 @@ static int mk2_read_a(int chip)
 		if (help&4) data&=~0x8; // C
 		if (help&2) data&=~0x10; // B
 		if (help&1) data&=~0x20; // A
-#if 0
-		if (input_port_3_r(0)&1) data&=~0x40; //?
-#endif
 		break;
 	case 5:
-#if 0
-		if (input_port_3_r(0)&2) data&=~0x1; //?
-		if (input_port_3_r(0)&4) data&=~0x2; //?
-		if (input_port_3_r(0)&8) data&=~0x4; //?
-#endif
 		if (input_port_0_r(0)&4) data&=~0x8; // Enter
 		if (input_port_0_r(0)&2) data&=~0x10; // Clear
 		if (help&0x80) data&=~0x20; // H

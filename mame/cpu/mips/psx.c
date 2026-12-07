@@ -411,19 +411,7 @@ static UINT32 mips_mtc0_writemask[]=
 	0x00000000
 };
 
-#if 0
-void GTELOG(const char *a,...)
-{
-	va_list va;
-	char s_text[ 1024 ];
-	va_start( va, a );
-	vsprintf( s_text, a, va );
-	va_end( va );
-	logerror( "%08x: GTE: %08x %s\n", mipscpu.pc, INS_COFUN( mipscpu.op ), s_text );
-}
-#else
 INLINE void GTELOG(const char *a, ...) {}
-#endif
 
 static UINT32 getcp2dr( int n_reg );
 static void setcp2dr( int n_reg, UINT32 n_value );

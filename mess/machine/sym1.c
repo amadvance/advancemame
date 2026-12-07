@@ -86,23 +86,6 @@ static void sym1_irq(int level)
 }
 
 static struct via6522_interface via0={
-#if 0
-	int (*in_a_func)(int offset);
-	int (*in_b_func)(int offset);
-	int (*in_ca1_func)(int offset);
-	int (*in_cb1_func)(int offset);
-	int (*in_ca2_func)(int offset);
-	int (*in_cb2_func)(int offset);
-	void (*out_a_func)(int offset, int val);
-	void (*out_b_func)(int offset, int val);
-	void (*out_ca2_func)(int offset, int val);
-	void (*out_cb2_func)(int offset, int val);
-	void (*irq_func)(int state);
-
-    /* kludges for the Vectrex */
-	void (*out_shift_func)(int val);
-	void (*t2_callback)(double time);
-#endif
 	0,
 	0,
 	0,

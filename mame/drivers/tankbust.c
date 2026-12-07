@@ -82,13 +82,6 @@ static WRITE8_HANDLER( tankbust_e0xx_w )
 {
 	e0xx_data[offset] = data;
 
-#if 0
-	ui_popup("e0: %x %x (%x cnt) %x %x %x %x",
-		e0xx_data[0],e0xx_data[1],
-		e0xx_data[2],e0xx_data[3],
-		e0xx_data[4],e0xx_data[5],
-		e0xx_data[6] );
-#endif
 
 	switch (offset)
 	{
@@ -179,12 +172,6 @@ PALETTE_INIT( tankbust )
 	}
 }
 
-#if 0
-static READ8_HANDLER( read_from_unmapped_memory )
-{
-	return 0xff;
-}
-#endif
 
 static int variable_data=0x11;
 static READ8_HANDLER( some_changing_input )

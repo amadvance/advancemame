@@ -208,11 +208,6 @@ void lh5801_set_reg (int regnum, unsigned val)
 	}
 }
 
-#if 0
-INLINE void lh5801_take_irq(void)
-{
-}
-#endif
 
 int lh5801_execute(int cycles)
 {
@@ -243,15 +238,6 @@ void lh5801_set_nmi_line(int state)
 void lh5801_set_irq_line(int irqline, int state)
 {
 	lh5801.idle=0;
-#if 0
-	if (cdp1802.ie) {
-		cdp1802.ie=0;
-		cdp1802.t=(cdp1802.x<<4)|cdp1802.p;
-		cdp1802.p=1;
-		cdp1802.x=2;
-		change_pc17(P);
-	}
-#endif
 }
 
 void lh5801_set_irq_callback(int (*callback)(int))

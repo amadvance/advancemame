@@ -670,15 +670,6 @@ WRITE8_HANDLER( namcos2_mcu_analog_ctrl_w )
 			namcos2_mcu_analog_data=input_port_9_r(0);
 			break;
 		}
-#if 0
-		/* Perform the offset handling on the input port */
-		/* this converts it to a twos complement number */
-		if( namcos2_gametype==NAMCOS2_DIRT_FOX ||
-			namcos2_gametype==NAMCOS2_DIRT_FOX_JP )
-		{
-			namcos2_mcu_analog_data^=0x80;
-		}
-#endif
 		/* If the interrupt enable bit is set trigger an A/D IRQ */
 		if(data&0x20)
 		{

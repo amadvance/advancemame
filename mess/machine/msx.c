@@ -442,51 +442,15 @@ READ8_HANDLER ( msx_psg_port_a_r )
 		{
 		/* game port 2 */
 		inp = input_port_7_r (0) & 0x7f;
-#if 0
-		if ( !(inp & 0x80) )
-			{
-#endif
 			/* joystick */
 			return (inp & 0x7f) | data;
-#if 0
-			}
-		else
-			{
-			/* mouse */
-			data |= inp & 0x70;
-			if (msx1.mouse_stat[1] < 0)
-				inp = 0xf;
-			else
-				inp = ~(msx1.mouse[1] >> (4*msx1.mouse_stat[1]) ) & 15;
-
-			return data | inp;
-			}
-#endif
 		}
 	else
 		{
 		/* game port 1 */
 		inp = input_port_6_r (0) & 0x7f;
-#if 0
-		if ( !(inp & 0x80) )
-			{
-#endif
 			/* joystick */
 			return (inp & 0x7f) | data;
-#if 0
-			}
-		else
-			{
-			/* mouse */
-			data |= inp & 0x70;
-			if (msx1.mouse_stat[0] < 0)
-				inp = 0xf;
-			else
-				inp = ~(msx1.mouse[0] >> (4*msx1.mouse_stat[0]) ) & 15;
-
-			return data | inp;
-			}
-#endif
 		}
 
 	return 0;

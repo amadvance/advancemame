@@ -142,16 +142,4 @@ VIDEO_UPDATE(lethalen)
 	draw_crosshair(bitmap, GUNX(2)+216, 240-GUNY(3), cliprect, 0);
 	draw_crosshair(bitmap, GUNX(4)+216, 240-GUNY(5), cliprect, 1);
 
-#if 0
-	{
-		FILE *fp;
-
-		fp=fopen("K056832_videoram", "w+b");
-		if (fp)
-		{
-			fwrite(K056832_videoram, 0x10000, 2, fp);
-			fclose(fp);
-		}
-	}
-#endif
 }

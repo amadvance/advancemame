@@ -174,19 +174,6 @@ static int gsword_nmi_enable;
 static UINT8 *gsword_cpu2_ram;
 static int gsword_protect_hack;
 
-#if 0
-static int gsword_coins_in(void)
-{
-	/* emulate 8741 coin slot */
-	if (readinputport(4)&0xc0)
-	{
-		logerror("Coin In\n");
-		return 0x80;
-	}
-	logerror("NO Coin\n");
-	return 0x00;
-}
-#endif
 
 #include "cpu/z80/z80.h"
 
@@ -271,16 +258,6 @@ MACHINE_RESET( josvolly )
 	josvolly_8741_reset();
 }
 
-#if 0
-static INTERRUPT_GEN( josvolly_snd_interrupt )
-{
-	if(josvolly_nmi_enable)
-	{
-		cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
-		josvolly_nmi_enable = 0;
-	}
-}
-#endif
 
 static INTERRUPT_GEN( gsword_snd_interrupt )
 {
@@ -295,13 +272,6 @@ static WRITE8_HANDLER( gsword_nmi_set_w )
 /*  printf("AY write %02X\n",data);*/
 
 	gsword_protect_hack = (data&0x80) ? 0 : 1;
-#if 0
-	/* An actual circuit isn't known. */
-	/* write ff,02,ff,fe, 17 x 0d,0f */
-	gsword_nmi_enable = ((data>>7) & (data&1) &1) == 0;
-
-
-#else
 	switch(data)
 	{
 	case 0xff:
@@ -322,7 +292,6 @@ static WRITE8_HANDLER( gsword_nmi_set_w )
 	}
 	/* bit1= nmi disable , for ram check */
 	logerror("NMI controll %02x\n",data);
-#endif
 }
 
 static WRITE8_HANDLER( josvolly_nmi_enable_w )
@@ -785,11 +754,6 @@ static MACHINE_DRIVER_START( josvolly )
 	MDRV_SOUND_CONFIG(ay8910_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.30)
 
-#if 0
-	MDRV_SOUND_ADD(MSM5205, 384000)
-	MDRV_SOUND_CONFIG(msm5205_interface)
-	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.60)
-#endif
 MACHINE_DRIVER_END
 
 /***************************************************************************
@@ -931,13 +895,6 @@ ROM_END
 
 static DRIVER_INIT( gsword )
 {
-#if 0
-	UINT8 *ROM2 = memory_region(REGION_CPU2);
-	ROM2[0x1da] = 0xc3; /* patch for rom self check */
-
-	ROM2[0x71e] = 0;    /* patch for sound protection or time out function */
-	ROM2[0x71f] = 0;
-#endif
 #if 1
 	/* hack for sound protection or time out function */
 	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0x4004, 0x4005, 0, 0, gsword_hack_r);
@@ -946,13 +903,6 @@ static DRIVER_INIT( gsword )
 
 static DRIVER_INIT( gsword2 )
 {
-#if 0
-	UINT8 *ROM2 = memory_region(REGION_CPU2);
-
-	ROM2[0x1da] = 0xc3; /* patch for rom self check */
-	ROM2[0x726] = 0;    /* patch for sound protection or time out function */
-	ROM2[0x727] = 0;
-#endif
 #if 1
 	/* hack for sound protection or time out function */
 	memory_install_read8_handler(1, ADDRESS_SPACE_PROGRAM, 0x4004, 0x4005, 0, 0, gsword_hack_r);

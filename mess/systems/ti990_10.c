@@ -239,17 +239,6 @@ MACHINE_DRIVER_END
 ROM_START(ti990_10)
 
 	/*CPU memory space*/
-#if 0
-
-	ROM_REGION16_BE(0x200000, REGION_CPU1,0)
-
-	/* TI990/10 : older boot ROMs for floppy-disk */
-	ROM_LOAD16_BYTE("975383.31", 0x1FFC00, 0x100, CRC(64fcd040))
-	ROM_LOAD16_BYTE("975383.32", 0x1FFC01, 0x100, CRC(64277276))
-	ROM_LOAD16_BYTE("975383.29", 0x1FFE00, 0x100, CRC(af92e7bf))
-	ROM_LOAD16_BYTE("975383.30", 0x1FFE01, 0x100, CRC(b7b40cdc))
-
-#elif 1
 
 	ROM_REGION16_BE(0x200000, REGION_CPU1,0)
 
@@ -259,17 +248,6 @@ ROM_START(ti990_10)
 	ROM_LOAD16_BYTE("975383.47", 0x1FFE00, 0x100, CRC(1ba571d8) SHA1(adaa18f149b643cc842fea8d7107ee868d6ffaf4))
 	ROM_LOAD16_BYTE("975383.48", 0x1FFE01, 0x100, CRC(8852b09e) SHA1(f0df2abb438716832c16ab111e475da3ae612673))
 
-#else
-
-	ROM_REGION16_BE(0x202000, REGION_CPU1,0)
-
-	/* TI990/12 ROMs - actually incompatible with TI990/10, but I just wanted to disassemble them. */
-	ROM_LOAD16_BYTE("ti2025-7", 0x1FFC00, 0x1000, CRC(4824f89c))
-	ROM_LOAD16_BYTE("ti2025-8", 0x1FFC01, 0x1000, CRC(51fef543))
-	/* the other half of this ROM is not loaded - it makes no sense as TI990/12 machine code, as
-	it is microcode... */
-
-#endif
 
 
 	/* VDT911 character definitions */
@@ -279,12 +257,6 @@ ROM_END
 
 static void init_ti990_10(void)
 {
-#if 0
-	/* load specific ti990/12 rom page */
-	const int page = 3;
-
-	memmove(memory_region(REGION_CPU1)+0x1FFC00, memory_region(REGION_CPU1)+0x1FFC00+(page*0x400), 0x400);
-#endif
 	vdt911_init();
 }
 

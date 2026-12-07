@@ -959,19 +959,6 @@ void atarivc_update(const UINT16 *data)
 	}
 
 	/* use this for debugging the video controller values */
-#if 0
-	if (code_pressed(KEYCODE_8))
-	{
-		static FILE *out;
-		if (!out) out = fopen("scroll.log", "w");
-		if (out)
-		{
-			for (i = 0; i < 64; i++)
-				fprintf(out, "%04X ", data[i]);
-			fprintf(out, "\n");
-		}
-	}
-#endif
 }
 
 

@@ -489,18 +489,6 @@ VIDEO_UPDATE( undrfire )
 	draw_crosshair( bitmap, (255 - readinputport(5)) * 1.255, readinputport(6) + 9, cliprect, 1 );
 
 /* Enable this to see rotation (?) control words */
-#if 0
-	{
-		char buf[80];
-		int i;
-
-		for (i = 0; i < 8; i += 1)
-		{
-			sprintf (buf, "%02x: %04x", i, undrfire_rotate_ctrl[i]);
-			ui_draw_text (buf, 0, i*8);
-		}
-	}
-#endif
 }
 
 VIDEO_UPDATE( cbombers )
@@ -623,16 +611,4 @@ VIDEO_UPDATE( cbombers )
 	TC0480SCP_tilemap_draw(bitmap,cliprect,layer[4],0,0);	/* TC0480SCP text layer */
 
 /* Enable this to see rotation (?) control words */
-#if 0
-	{
-		char buf[80];
-		int i;
-
-		for (i = 0; i < 8; i += 1)
-		{
-			sprintf (buf, "%02x: %04x", i, undrfire_rotate_ctrl[i]);
-			ui_draw_text (buf, 0, i*8);
-		}
-	}
-#endif
 }

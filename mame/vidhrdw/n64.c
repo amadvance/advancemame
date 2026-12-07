@@ -1047,45 +1047,6 @@ do																																	\
 while(0)
 #endif
 
-#if 0
-#define TEXTURE_PIPELINE(TEX, SSS, SST, NOBILINEAR)																					\
-do																																	\
-{																																	\
-	if (other_modes.sample_type && !NOBILINEAR)																						\
-	{																																\
-		COLOR t0, t1, t2;																											\
-		int sss1, sst1, sss2, sst2;																									\
-		sss1 = (SSS >> 10) - (tsl >> 2);																							\
-		sss2 = sss1 + 1;																											\
-		sst1 = (SST >> 10) - (ttl >> 2);																							\
-		sst2 = sst1 + 1;																											\
-		CLAMP(sss1, sst1);																											\
-		CLAMP(sss2, sst2);																											\
-		FETCH_TEXEL(&t0, sss1, sst1, twidth, tformat, tsize, tbase, tpalette);																\
-		FETCH_TEXEL(&t1, sss2, sst1, twidth, tformat, tsize, tbase, tpalette);																\
-		FETCH_TEXEL(&t2, sss2, sst2, twidth, tformat, tsize, tbase, tpalette);																\
-		TEX.r = (((( (t0.r * (0x3ff - (SSS & 0x3ff))) + (t1.r * ((SSS & 0x3ff))) ) >> 10) * (0x3ff - (SST & 0x3ff))) >> 10) +		\
-				(( (t2.r) * ((SST & 0x3ff))) >> 10);																				\
-		TEX.g = (((( (t0.g * (0x3ff - (SSS & 0x3ff))) + (t1.g * ((SSS & 0x3ff))) ) >> 10) * (0x3ff - (SST & 0x3ff))) >> 10) +		\
-				(( (t2.g) * ((SST & 0x3ff))) >> 10);																				\
-		TEX.b = (((( (t0.b * (0x3ff - (SSS & 0x3ff))) + (t1.b * ((SSS & 0x3ff))) ) >> 10) * (0x3ff - (SST & 0x3ff))) >> 10) +		\
-				(( (t2.b) * ((SST & 0x3ff))) >> 10);																				\
-		TEX.a = (((( (t0.a * (0x3ff - (SSS & 0x3ff))) + (t1.a * ((SSS & 0x3ff))) ) >> 10) * (0x3ff - (SST & 0x3ff))) >> 10) +		\
-				(( (t2.a) * ((SST & 0x3ff))) >> 10);																				\
-	}																																\
-	else																															\
-	{																																\
-		int sss1, sst1;																												\
-		sss1 = (SSS >> 10) - (tsl >> 2);																							\
-		if ((SSS & 0x3ff) >= 0x200) sss1++;																							\
-		sst1 = (SST >> 10) - (ttl >> 2);																							\
-		if ((SST & 0x3ff) >= 0x200) sst1++;																							\
-		CLAMP(sss1, sst1);																											\
-		FETCH_TEXEL(&TEX, sss1, sst1, twidth, tformat, tsize, tbase, tpalette);																\
-	}																																\
-}																																	\
-while(0)
-#endif
 
 #define TEXTURE_PIPELINE1(SSS, SST, NOBILINEAR)				\
 do															\

@@ -84,193 +84,12 @@ static struct GameSample *vc20_read_wav_sample (mame_file *f)
 {
 	/* NPW 28-Feb-2005 - this code sucks */
 	return NULL;
-#if 0
-	unsigned long offset = 0;
-	UINT32 length, rate, filesize, temp32;
-	UINT16 bits, temp16;
-	char buf[32];
-	struct GameSample *result;
-
-	/* read the core header and make sure it's a WAVE file */
-	offset += mame_fread (f, buf, 4);
-	if (offset < 4)
-		return NULL;
-	if (memcmp (&buf[0], "RIFF", 4) != 0)
-		return NULL;
-
-	/* get the total size */
-	offset += mame_fread (f, &filesize, 4);
-	if (offset < 8)
-		return NULL;
-	filesize = LITTLE_ENDIANIZE_INT32 (filesize);
-
-	/* read the RIFF file type and make sure it's a WAVE file */
-	offset += mame_fread (f, buf, 4);
-	if (offset < 12)
-		return NULL;
-	if (memcmp (&buf[0], "WAVE", 4) != 0)
-		return NULL;
-
-	/* seek until we find a format tag */
-	while (1)
-	{
-		offset += mame_fread (f, buf, 4);
-		offset += mame_fread (f, &length, 4);
-		length = LITTLE_ENDIANIZE_INT32 (length);
-		if (memcmp (&buf[0], "fmt ", 4) == 0)
-			break;
-
-		/* seek to the next block */
-		mame_fseek (f, length, SEEK_CUR);
-		offset += length;
-		if (offset >= filesize)
-			return NULL;
-	}
-
-	/* read the format -- make sure it is PCM */
-	offset += mame_fread_lsbfirst (f, &temp16, 2);
-	if (temp16 != 1)
-		return NULL;
-
-	/* number of channels -- only mono is supported */
-	offset += mame_fread_lsbfirst (f, &temp16, 2);
-	if (temp16 != 1)
-		return NULL;
-
-	/* sample rate */
-	offset += mame_fread (f, &rate, 4);
-	rate = LITTLE_ENDIANIZE_INT32 (rate);
-
-	/* bytes/second and block alignment are ignored */
-	offset += mame_fread (f, buf, 6);
-
-	/* bits/sample */
-	offset += mame_fread_lsbfirst (f, &bits, 2);
-	if (bits != 8 && bits != 16)
-		return NULL;
-
-	/* seek past any extra data */
-	mame_fseek (f, length - 16, SEEK_CUR);
-	offset += length - 16;
-
-	/* seek until we find a data tag */
-	while (1)
-	{
-		offset += mame_fread (f, buf, 4);
-		offset += mame_fread (f, &length, 4);
-		length = LITTLE_ENDIANIZE_INT32 (length);
-		if (memcmp (&buf[0], "data", 4) == 0)
-			break;
-
-		/* seek to the next block */
-		mame_fseek (f, length, SEEK_CUR);
-		offset += length;
-		if (offset >= filesize)
-			return NULL;
-	}
-
-	/* allocate the game sample */
-	result = (struct GameSample *)malloc (sizeof (struct GameSample) + length);
-
-	if (result == NULL)
-		return NULL;
-
-	/* fill in the sample data */
-	result->length = length;
-	result->smpfreq = rate;
-	result->resolution = bits;
-
-	/* read the data in */
-	if (bits == 8)
-	{
-		mame_fread (f, result->data, length);
-
-		/* convert 8-bit data to signed samples */
-		for (temp32 = 0; temp32 < length; temp32++)
-			result->data[temp32] -= 0x80;
-	}
-	else
-	{
-		/* 16-bit data is fine as-is */
-		mame_fread_lsbfirst (f, result->data, length);
-	}
-	return result;
-#endif
 }
 
 static void vc20_wav_timer (int data);
 static void vc20_wav_state (void)
 {
 	/* NPW 28-Feb-2005 - this code sucks */
-#if 0
-	switch (wav.state)
-	{
-	case 0:
-		break;						   /* not inited */
-	case 1:						   /* off */
-		if (tape.on)
-		{
-			wav.state = 2;
-			break;
-		}
-		break;
-	case 2:						   /* on */
-		if (!tape.on)
-		{
-			wav.state = 1;
-			tape.play = 0;
-			tape.record = 0;
-			DAC_data_w (0, 0);
-			break;
-		}
-		if (tape.motor && tape.play)
-		{
-			wav.state = 3;
-			timer_adjust(wav.timer, 0, 0, 1.0 / wav.sample->smpfreq);
-			break;
-		}
-		if (tape.motor && tape.record)
-		{
-			wav.state = 4;
-			break;
-		}
-		break;
-	case 3:						   /* reading */
-		if (!tape.on)
-		{
-			wav.state = 1;
-			tape.play = 0;
-			tape.record = 0;
-			DAC_data_w (0, 0);
-			timer_reset(wav.timer, TIME_NEVER);
-			break;
-		}
-		if (!tape.motor || !tape.play)
-		{
-			wav.state = 2;
-			timer_reset(wav.timer, TIME_NEVER);
-			DAC_data_w (0, 0);
-			break;
-		}
-		break;
-	case 4:						   /* saving */
-		if (!tape.on)
-		{
-			wav.state = 1;
-			tape.play = 0;
-			tape.record = 0;
-			DAC_data_w (0, 0);
-			break;
-		}
-		if (!tape.motor || !tape.record)
-		{
-			wav.state = 2;
-			DAC_data_w (0, 0);
-			break;
-		}
-		break;
-	}
-#endif
 }
 
 static void vc20_wav_open(mess_image *img, mame_file *fp)
@@ -298,33 +117,6 @@ static void vc20_wav_write (int data)
 static void vc20_wav_timer (int data)
 {
 	/* NPW 28-Feb-2005 - this code sucks */
-#if 0
-	if (wav.sample->resolution == 8)
-	{
-		tape.data = wav.sample->data[wav.pos] > 0x0;
-		wav.pos++;
-		if (wav.pos >= wav.sample->length)
-		{
-			wav.pos = 0;
-			tape.play = 0;
-		}
-	}
-	else
-	{
-		tape.data = ((short *) (wav.sample->data))[wav.pos] > 0x0;
-		wav.pos++;
-		if (wav.pos * 2 >= wav.sample->length)
-		{
-			wav.pos = 0;
-			tape.play = 0;
-		}
-	}
-	if (tape.noise)
-		DAC_data_w (0, tape.data ? TONE_ON_VALUE : 0);
-	if (tape.read_callback)
-		tape.read_callback (0, tape.data);
-	/*    vc20_wav_state(); // removing timer in timer puls itself hangs */
-#endif
 }
 
 static void vc20_prg_timer (int data);
@@ -433,96 +225,6 @@ static void vc20_prg_open(mess_image *img, mame_file *fp)
 
 static void vc20_prg_write (int data)
 {
-#if 0
-	/* this was used to decode cbms tape format, but could */
-	/* be converted to a real program writer */
-	/* c16: be sure the cpu clock is about 1.8 MHz (when screen is off) */
-	static int count = 0;
-	static int old = 0;
-	static double time = 0;
-	static int bytecount = 0, byte;
-
-	if (old != data)
-	{
-		double neu = timer_get_time ();
-		int diff = (neu - time) * 1000000;
-
-		count++;
-		logerror("%f %d %s %d\n", (PCM_LONG + PCM_MIDDLE) / 2,
-					 bytecount, old ? "high" : "low",
-					 diff);
-		if (old)
-		{
-			if (count > 0 /*27000 */ )
-			{
-				switch (bytecount)
-				{
-				case 0:
-					if (diff > (PCM_LONG + PCM_MIDDLE) * 1e6 / 2)
-					{
-						bytecount++;
-						byte = 0;
-					}
-					break;
-				case 1:
-				case 3:
-				case 5:
-				case 7:
-				case 9:
-				case 11:
-				case 13:
-				case 15:
-				case 17:
-					bytecount++;
-					break;
-				case 2:
-					if (diff > (PCM_MIDDLE + PCM_SHORT) * 1e6 / 2)
-						byte |= 1;
-					bytecount++;
-					break;
-				case 4:
-					if (diff > (PCM_MIDDLE + PCM_SHORT) * 1e6 / 2)
-						byte |= 2;
-					bytecount++;
-					break;
-				case 6:
-					if (diff > (PCM_MIDDLE + PCM_SHORT) * 1e6 / 2)
-						byte |= 4;
-					bytecount++;
-					break;
-				case 8:
-					if (diff > (PCM_MIDDLE + PCM_SHORT) * 1e6 / 2)
-						byte |= 8;
-					bytecount++;
-					break;
-				case 10:
-					if (diff > (PCM_MIDDLE + PCM_SHORT) * 1e6 / 2)
-						byte |= 0x10;
-					bytecount++;
-					break;
-				case 12:
-					if (diff > (PCM_MIDDLE + PCM_SHORT) * 1e6 / 2)
-						byte |= 0x20;
-					bytecount++;
-					break;
-				case 14:
-					if (diff > (PCM_MIDDLE + PCM_SHORT) * 1e6 / 2)
-						byte |= 0x40;
-					bytecount++;
-					break;
-				case 16:
-					if (diff > (PCM_MIDDLE + PCM_SHORT) * 1e6 / 2)
-						byte |= 0x80;
-					logerror("byte %.2x\n", byte);
-					bytecount = 0;
-					break;
-				}
-			}
-		}
-		old = data;
-		time = timer_get_time ();
-	}
-#endif
 	if (tape.noise)
 		DAC_data_w (0, data ? TONE_ON_VALUE : 0);
 }
@@ -1065,12 +767,6 @@ void vc20_tape_status (char *text, int size)
 			break;
 		case 3:
 			/* NPW 28-Feb-2005 - this code sucks */
-#if 0
-			snprintf (text, size, "Tape (%s) loading %d/%dsec",
-					  image_filename(wav.img),
-					  wav.pos / wav.sample->smpfreq,
-					  wav.sample->length / wav.sample->smpfreq);
-#endif
 			break;
 		}
 		break;

@@ -63,13 +63,6 @@ static WRITE8_HANDLER( aliens_coin_counter_w )
 	K052109_set_RMRD_line((data & 0x40) ? ASSERT_LINE : CLEAR_LINE);
 
 	/* other bits unknown */
-#if 0
-{
-	char baf[40];
-	sprintf(baf,"%02x",data);
-	ui_popup(baf);
-}
-#endif
 }
 
 WRITE8_HANDLER( aliens_sh_irqtrigger_w )

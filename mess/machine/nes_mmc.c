@@ -884,14 +884,9 @@ static  READ8_HANDLER( mapper5_l_r )
 	switch (offset)
 	{
 		case 0x1104: /* $5204 */
-#if 0
-			if (current_scanline == MMC5_scanline) return 0x80;
-			else return 0x00;
-#else
 			retVal = IRQ_status;
 			IRQ_status &= ~0x80;
 			return retVal;
-#endif
 			break;
 
 		case 0x1105: /* $5205 */
@@ -3301,13 +3296,6 @@ static WRITE8_HANDLER( mapper69_w )
 
 				/* TODO: deal with bankswitching/write-protecting the mid-mapper area */
 				case 8:
-#if 0
-					if (!(data & 0x40))
-					{
-						memory_set_bankptr (5, &nes.rom[(data & 0x3f) * 0x2000 + 0x10000]);
-					}
-					else
-#endif
 						logerror ("mapper69_w, cmd 8, data: %02x\n", data);
 					break;
 

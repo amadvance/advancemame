@@ -831,10 +831,6 @@ WRITE8_HANDLER(tms9995_internal2_w)
 	}
 	#define writeword(addr,data)  { TMS99XX_ICOUNT -= 2; program_write_byte_8((addr), (data) >> 8); program_write_byte_8((addr) + 1, (data) & 0xff); }
 
-#if 0
-	#define readbyte(addr)        (TMS99XX_ICOUNT -= 2, program_read_byte_8(addr))
-	#define writebyte(addr,data)  { TMS99XX_ICOUNT -= 2; program_write_byte_8((addr),(data)); }
-#else
 	/*This is how it really works*/
 	/*Note that every writebyte must match a readbyte (which is indeed the case)*/
 	static int extra_byte;	/* buffer holding the unused byte in a word read */
@@ -868,7 +864,6 @@ WRITE8_HANDLER(tms9995_internal2_w)
 			program_write_byte_8(addr+1, extra_byte);
 		}
 	}
-#endif
 
 #ifdef MAME_DEBUG
 	static UINT16 dasm_readop(offs_t addr)
@@ -1494,30 +1489,6 @@ static int tms99xx_execute(int cycles)
 				I.FR[14] = READREG(R14);
 				I.FR[15] = READREG(R15);
 
-				#if 0		/* Trace */
-				logerror("> PC %4.4x :%4.4x %4.4x : R=%4.4x %4.4x %4.4x %4.4x %4.4x %4.4x %4.4x %4.4x %4.4x %4.4x%4.4x %4.4x %4.4x %4.4x %4.4x %4.4x :T=%d\n",I.PC,I.STATUS,I.WP,I.FR[0],I.FR[1],I.FR[2],I.FR[3],I.FR[4],I.FR[5],I.FR[6],I.FR[7],I.FR[8],I.FR[9],I.FR[10],I.FR[11],I.FR[12],I.FR[13],I.FR[14],I.FR[15],TMS99XX_ICOUNT);
-					#if 0	/* useful with TI99/4a driver */
-					#ifdef MESS
-					if (I.PC == 0x0078)
-					{
-						extern struct
-						{
-							/* pointer to GROM data */
-							UINT8 *data_ptr;
-							/* current address pointer for the active GROM in port (16 bits) */
-							unsigned int addr;
-							/* GROM data buffer */
-							UINT8 buf;
-							/* internal flip-flops that are set after the first access to the GROM
-                            address so that next access is mapped to the LSB, and cleared after each
-                            data access */
-							char raddr_LSB, waddr_LSB;
-						} console_GROMs;
-						logerror("> GPL pointer %4.4X\n", console_GROMs.addr);
-					}
-					#endif
-					#endif
-				#endif
 
 				TMS99XX_ICOUNT = icount_save;
 
@@ -2745,77 +2716,6 @@ static void illegal(UINT16 opcode)
 }
 
 
-#if 0		/* ti990/12 only */
-/*==========================================================================
-   Additionnal instructions,                                   >0000->002F
-   Additionnal single-register instruction,                    >0030->003F
- ---------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |     o p c o d e               |
-    |     o p c o d e       | reg # |
-    ---------------------------------
-
-============================================================================*/
-static void h0000(UINT16 opcode)
-{
-	if (opcode >= 0x30)
-	{	/* STPC STore Program Counter */
-
-	}
-	else
-	{
-	switch (opcode /*& 0x3F*/)
-	{
-	case 0x1C:  /* SRAM */
-			/* SRAM -- Shift Right Arithmetic Multiple precision */
-		case 0x1D:  /* SLAM */
-			/* SLAM -- Shift Left Arithmetic Multiple precision */
-	case 0x1E:
-			/* RTO --- Right Test for Ones */
-	case 0x1F:
-			/* LTO --- Left Test for Ones */
-	case 0x20:
-		/* CNTO -- CouNT Ones */
-	case 0x21:
-		/* SLSL -- Search LiSt Logical address */
-	case 0x22:
-		/* SLSP -- Search LiSt Physical address */
-	case 0x23:
-		/* BDC --- Binary to Decimal ascii Conversion */
-	case 0x24:
-			/* DBC --- Decimal to Binary ascii Conversion */
-	case 0x25:
-		/* SWPM -- SWaP Multiple precision */
-	case 0x26:
-		/* XORM -- eXclusive OR Multiple precision */
-	case 0x27:
-		/* ORM --- OR Multiple precision */
-	case 0x28:
-		/* ANDM -- AND Multiple precision */
-		case 0x29:  /* SM */
-			/* SM ---- Subtract Multiple precision integer */
-		case 0x2A:  /* AM */
-			/* AM ---- Add Multiple precision integer */
-	case 0x2B:
-		/* MOVA -- MOVe Address */
-	case 0x2D:
-		/* EMD --- Execute Micro-Diagnostics */
-	case 0x2E:
-		/* EINT -- Enable INTerrupts */
-	case 0x2F:
-		/* DINT -- Disable INTerrupts */
-
-		break;
-
-	default:
-		HANDLE_ILLEGAL;
-		break;
-	}
-}
-}
-#endif
 
 
 #if HAS_9995_OPCODES
@@ -2859,33 +2759,6 @@ static void h0040(UINT16 opcode)
 		I.WP = readword(addr) & ~1;
 		break;
 
-#if 0	/* 990/12 opcodes */
-	case 4:
-		/* CS ---- Compare Strings */
-	case 5:
-		/* SEQB -- Search string for EQual Byte */
-	case 6:
-		/* MOVS -- MOVe String */
-	case 7:
-		/* LIM --- Load Interrupt Mask  */
-
-	case 10:
-		/* LCS --- Load writable Control Store */
-
-	case 11:  /* BLSK */
-		/* BLSK -- Branch immediate and push Link to StacK */
-
-	case 12:
-		/* MVSR -- MoVe String Reverse */
-	case 13:
-		/* MVSK -- MoVe string from StacK */
-	case 14:
-		/* POPS -- POP String from stack    */
-	case 15:
-		/* PSHS -- PuSH String to stack */
-
-		break;
-#endif
 
 	default:
 		HANDLE_ILLEGAL;
@@ -2971,12 +2844,6 @@ static void h0100(UINT16 opcode)
 		CYCLES(Mooof!, Mooof!, 25);
 		break;
 
-#if 0	/* Origin unknown */
-	case 0:   /* EVAD */
-		/* EVAD -- EValuate ADdress instruction */
-
-		break;
-#endif
 
 	default:
 		HANDLE_ILLEGAL;
@@ -3043,24 +2910,6 @@ static void h0200(UINT16 opcode)
 		/* full instruction decoding on tms9995 */
 	if (((opcode < 0x2E0) && (opcode & 0x10)) || ((opcode >= 0x2E0) && (opcode & 0x1F)))
 	{
-#if 0
-			/* tms99110 opcode (not supported by 990/12) */
-		if (opcode == 0x0301)
-		{	/* CR ---- Compare Reals */
-		}
-			else
-			/* tms99105+tms99110 opcode (not supported by 990/12) */
-			if (opcode == 0x0302)
-		{	/* MM ---- Multiply Multiple */
-		}
-			else
-		#endif
-		#if 0	/* ti990/12 only */
-			if (opcode >= 0x03F0)
-			{	/* EP ---- Extended Precision */
-		}
-		else
-#endif
 		HANDLE_ILLEGAL;
 		return;
 	}
@@ -3654,201 +3503,6 @@ static void h0800(UINT16 opcode)
 }
 
 
-#if 0	/* 990/12 opcodes */
-/*==========================================================================
-   Additionnal instructions,                                   >0C00->0C0F
-   Additionnal single-register instructions,                   >0C10->0C3F
- ---------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |     o p c o d e               |
-    |     o p c o d e       | reg # |
-    ---------------------------------
-
-============================================================================*/
-static void h0c00(UINT16 opcode)
-{
-	if (opcode & 0x30)
-	{
-		switch ((opcode & 0x30) >> 4)
-		{
-		case 1:
-			/* INSF -- INSert Field */
-			break;
-		case 2:
-			/* XV ---- eXtract Value */
-			break;
-		case 3:
-			/* XF ---- eXtract Field */
-			break;
-		}
-	}
-	else
-	{
-		switch (opcode & 0x0F)
-		{
-		/* floating point instructions */
-		case 0:
-			/* CRI --- Convert Real to Integer */
-			break;
-		case 2:
-			/* NEGR -- NEGate Real */
-			break;
-		case 4:
-			/* CRE --- Convert Real to Extended integer */
-			break;
-		case 6:
-			/* CER --- Convert Extended integer to Real */
-			break;
-
-		case 1:
-			/* CDI --- Convert Double precision real to Integer */
-			break;
-		case 3:
-			/* NEGD -- NEGate Double precision real */
-			break;
-		case 5:
-			/* CDE --- Convert Double precision real to Extended integer */
-			break;
-		case 7:
-			/* CED --- Convert Extended integer to Double precision real */
-			break;
-
-		case 8:
-			/* NRM --- NoRMalize */
-			break;
-
-		case 9:
-			/* TMB --- Test Memory Bit */
-			break;
-		case 10:
-			/* TCMB -- Test and Clear Memory Bit */
-			break;
-		case 11:
-			/* TSMB -- Test and Set Memory Bit */
-			break;
-
-	case 12:
-			/* SRJ --- Subtract from Register and Jump */
-		case 13:
-			/* ARJ --- Add to Register and Jump */
-
-		case 14:
-		case 15:
-			/* XIT --- eXIT from floating point interpreter */
-			/* Generated by some compilers, but equivalent to NOP on TI990/12.  May have been used
-            by some software floating-point emulators. */
-			break;
-
-		default:
-			HANDLE_ILLEGAL;
-			break;
-		}
-	}
-}
-
-
-/*==========================================================================
-   Additionnal single-operand instructions,                    >0C40->0DFF
-                                                               >0E40->0FFF
- ---------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |    o p c o d e    |TS |   S   |
-    ---------------------------------
-
-============================================================================*/
-static void h0c40(UINT16 opcode)
-{
-	register UINT16 src;
-
-#if HAS_MAPPING
-	int src_map = (opcode & 0x0030) ? I.cur_src_map : I.cur_map;
-#endif
-
-	src = decipheraddr(opcode) & ~1;
-
-	switch ((opcode & 0x03C0) >> 6)
-	{
-	case 1:
-		/* AR ---- Add Real */
-		break;
-	case 2:
-		/* CIR --- Convert Integer to Real */
-		break;
-	case 3:
-		/* SR ---- Subtract Real */
-		break;
-	case 4:
-		/* MR ---- Multiply Real */
-		break;
-	case 5:
-		/* DR ---- Divide Real */
-		break;
-	case 6:
-		/* LR ---- Load Real */
-		break;
-	case 7:
-		/* STR --- STore Real */
-		break;
-	case 9:
-		/* AD ---- Add Double */
-		break;
-	case 10:
-		/* CID --- Convert Integer to Double */
-		break;
-	case 11:
-		/* SD ---- Subtract Double */
-		break;
-	case 12:
-		/* MD ---- Multiply Double */
-		break;
-	case 13:
-		/* DD ---- Divide Double  */
-		break;
-	case 14:
-		/* LD ---- Load Double */
-		break;
-	case 15:
-		/* SD ---- Store Double */
-		break;
-	default:
-		HANDLE_ILLEGAL;
-		break;
-	}
-}
-
-/*==========================================================================
-   Additionnal single-register instructions,                   >0E00->0E3F
- ---------------------------------------------------------------------------
-
-     0 1 2 3-4 5 6 7+8 9 A B-C D E F
-    ---------------------------------
-    |     o p c o d e       | reg # |
-    ---------------------------------
-
-============================================================================*/
-static void h0e00(UINT16 opcode)
-{
-	switch ((opcode & 0x30) >> 4)
-	{
-	case 1:
-		/* IOF --- Invert Order of Field */
-		break;
-	case 1:
-		/* SNEB -- Search string for Not Equal Byte */
-		break;
-	case 2:
-		/* CRC --- Cyclic Redundancy Code calculation */
-		break;
-	case 3:
-		/* TS ---- Translate String */
-		break;
-	}
-}
-#endif
 
 
 /*==========================================================================

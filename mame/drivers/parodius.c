@@ -104,16 +104,6 @@ static WRITE8_HANDLER( parodius_sh_irqtrigger_w )
 	cpunum_set_input_line_and_vector(1,0,HOLD_LINE,0xff);
 }
 
-#if 0
-static int nmi_enabled;
-
-static void sound_nmi_callback( int param )
-{
-	cpunum_set_input_line(1, INPUT_LINE_NMI, ( nmi_enabled ) ? CLEAR_LINE : ASSERT_LINE );
-
-	nmi_enabled = 0;
-}
-#endif
 
 static void nmi_callback(int param)
 {

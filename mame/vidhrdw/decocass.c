@@ -657,11 +657,6 @@ VIDEO_UPDATE( decocass )
 	if (0 == (mode_set & 0x02))
 		scrollx += 256;
 
-#if 0
-/* this is wrong */
-	if (0 != back_h_shift && 0 == ((mode_set ^ (mode_set >> 1)) & 1))
-		scrollx += 256;
-#endif
 
 	if (0 == (mode_set & 0x04))
 		scrolly_r += 256;

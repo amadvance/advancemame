@@ -341,23 +341,6 @@ static ADDRESS_MAP_START(c128_z80_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0xff05, 0xffff) AM_RAMBANK(9)
 #endif
 
-#if 0
-	AM_RANGE(0x10000, 0x1ffff) AM_WRITE(MWA8_RAM)
-	AM_RANGE(0x20000, 0xfffff) AM_WRITE(MWA8_RAM)	   /* or nothing */
-	AM_RANGE(0x100000, 0x107fff) AM_WRITE(MWA8_ROM) AM_BASE(&c128_basic)	/* maps to 0x4000 */
-	AM_RANGE(0x108000, 0x109fff) AM_WRITE(MWA8_ROM) AM_BASE(&c64_basic)	/* maps to 0xa000 */
-	AM_RANGE(0x10a000, 0x10bfff) AM_WRITE(MWA8_ROM) AM_BASE(&c64_kernal)	/* maps to 0xe000 */
-	AM_RANGE(0x10c000, 0x10cfff) AM_WRITE(MWA8_ROM) AM_BASE(&c128_editor)
-	AM_RANGE(0x10d000, 0x10dfff) AM_WRITE(MWA8_ROM) AM_BASE(&c128_z80)		/* maps to z80 0 */
-	AM_RANGE(0x10e000, 0x10ffff) AM_WRITE(MWA8_ROM) AM_BASE(&c128_kernal)
-	AM_RANGE(0x110000, 0x117fff) AM_WRITE(MWA8_ROM) AM_BASE(&c128_internal_function)
-	AM_RANGE(0x118000, 0x11ffff) AM_WRITE(MWA8_ROM) AM_BASE(&c128_external_function)
-	AM_RANGE(0x120000, 0x120fff) AM_WRITE(MWA8_ROM) AM_BASE(&c64_chargen)
-	AM_RANGE(0x121000, 0x121fff) AM_WRITE(MWA8_ROM) AM_BASE(&c128_chargen)
-	AM_RANGE(0x122000, 0x1227ff) AM_WRITE(MWA8_ROM) AM_BASE(&c64_colorram)
-	AM_RANGE(0x122800, 0x1327ff) AM_WRITE(MWA8_ROM) AM_BASE(&c128_vdcram)
-	/* 2 kbyte by 8 bits, only 1 kbyte by 4 bits used) */
-#endif
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( c128_z80_io , ADDRESS_SPACE_IO, 8)
@@ -1016,83 +999,6 @@ static gfx_decode c128_gfxdecodeinfo[] =
     { -1 } /* end of array */
 };
 
-#if 0
-/* usa first 318018-02 318019-02 318020-03 rev 0*/
-
-/* usa mid 318018-03 318019-03 318020-04 */
-
-/* usa last 318018-04 318019-04 318020-05 rev 1*/
-/* usa dcr 318022-02 318023-02, same as usa last */
-
-/* between rev0 and rev1 252343-03+252343-04 */
-
-	 ROM_LOAD ("basic-4000.318018-02.bin", 0x100000, 0x4000, CRC(2ee6e2fa))
-	 ROM_LOAD ("basic-8000.318019-02.bin", 0x104000, 0x4000, CRC(d551fce0))
-     /* same as above, but in one chip */
-     ROM_LOAD ("basic.318022-01.bin", 0x100000, 0x8000, CRC(e857df90))
-
-	/* maybe 318018-03+318019-03 */
-	 ROM_LOAD ("basic.252343-03.bin", 0x100000, 0x8000, CRC(bc07ed87))
-
-	/* 1986 final upgrade */
-	 ROM_LOAD ("basic-4000.318018-04.bin", 0x100000, 0x4000, CRC(9f9c355b))
-	 ROM_LOAD ("basic-8000.318019-04.bin", 0x104000, 0x4000, CRC(6e2c91a7))
-     /* same as above, but in one chip */
-	 ROM_LOAD ("basic.318022-02.bin", 0x100000, 0x8000, CRC(af1ae1e8))
-
-	 ROM_LOAD ("64c.251913-01.bin", 0x108000, 0x4000, CRC(0010ec31))
-
-	 /* editor, z80 bios, c128kernel */
-	 ROM_LOAD ("kernal.318020-03.bin", 0x10c000, 0x4000, CRC(1e94bb02))
-	 ROM_LOAD ("kernal.318020-05.bin", 0x10c000, 0x4000, CRC(ba456b8e))
-	 ROM_LOAD ("kernal.german.315078-01.bin", 0x10c000, 0x4000, CRC(a51e2168))
-	 ROM_LOAD ("kernal.german.315078-02.bin", 0x10c000, 0x4000, CRC(b275bb2e))
-	 /* 0x3e086a24 z80bios 0xca5e1179*/
-	 ROM_LOAD ("french.bin", 0x10c000, 0x4000, CRC(2df282b8))
-	 /* 0x71002a97 z80bios 0x167b8364*/
-	 ROM_LOAD ("finnish1.bin", 0x10c000, 0x4000, CRC(d3ecea84))
-	 /* 0xb7ff5efe z80bios 0x5ce42fc8 */
-	 ROM_LOAD ("finnish2.bin", 0x10c000, 0x4000, CRC(9526fac4))
-	/* 0x8df58148 z80bios 0x7b0d2140 */
-	 ROM_LOAD ("italian.bin", 0x10c000, 0x4000, CRC(74d6b084))
-	 /* 0x84c55911 z80bios 0x3ba48012 */
-	 ROM_LOAD ("norwegian.bin", 0x10c000, 0x4000, CRC(a5406848))
-
-	 /* c64 basic, c64 kernel, editor, z80 bios, c128kernel */
-	/* 252913-01+318020-05 */
-	 ROM_LOAD ("complete.318023-02.bin", 0x100000, 0x8000, CRC(eedc120a))
-	/* 252913-01+0x98f2a2ed maybe 318020-04*/
-	 ROM_LOAD ("complete.252343-04.bin", 0x108000, 0x8000, CRC(cc6bdb69))
-	/* 251913-01+0xbff7550b */
-	 ROM_LOAD ("complete.german.318077-01.bin", 0x108000, 0x8000, CRC(eb6e2c8f))
-     /* chip label says Ker.Sw/Fi  */
-	/* 901226.01+ 0xf10c2c25 +0x1cf7f729 */
-	 ROM_LOAD ("complete.swedish.318034-01.bin", 0x108000, 0x8000, CRC(cb4e1719))
-
-	 ROM_LOAD ("characters.390059-01.bin", 0x120000, 0x2000, CRC(6aaaafe6))
-	 ROM_LOAD ("characters.german.315079-01.bin", 0x120000, 0x2000, CRC(fe5a2db1))
-	 /* chip label says I/F/B (belgium, italian, french)  characters */
-     /* italian and french verified to be the same*/
-	 ROM_LOAD ("characters.french.325167-01.bin", 0x120000, 0x2000, CRC(bad36b88))
-
-	 /* only parts of system roms, so not found in any c128 variant */
-	 ROM_LOAD ("editor.finnish1.bin", 0x10c000, 0x1000, CRC(71002a97))
-	 ROM_LOAD ("editor.finnish2.bin", 0x10c000, 0x1000, CRC(b7ff5efe))
-	 ROM_LOAD ("editor.french.bin", 0x10c000, 0x1000, CRC(3e086a24))
-	 ROM_LOAD ("editor.italian.bin", 0x10c000, 0x1000, CRC(8df58148))
-	 ROM_LOAD ("editor.norwegian.bin", 0x10c000, 0x1000, CRC(84c55911))
-
-	 ROM_LOAD ("kernalpart.finnish1.bin", 0x10e000, 0x2000, CRC(167b8364))
-	 ROM_LOAD ("kernalpart.finnish2.bin", 0x10e000, 0x2000, CRC(5ce42fc8))
-	 ROM_LOAD ("kernalpart.french.bin", 0x10e000, 0x2000, CRC(ca5e1179))
-	 ROM_LOAD ("kernalpart.italian.bin", 0x10e000, 0x2000, CRC(7b0d2140))
-	 ROM_LOAD ("kernalpart.norwegian.bin", 0x10e000, 0x2000, CRC(3ba48012))
-
-	 ROM_LOAD ("z80bios.bin", 0x10d000, 0x1000, CRC(c38d83c6))
-
-	 /* function rom in internal socket */
-	 ROM_LOAD("super_chip.bin", 0x110000, 0x8000, CRC(a66f73c5))
-#endif
 
 ROM_START (c128)
 	ROM_REGION (0x132800, REGION_CPU1, 0)
@@ -1303,9 +1209,6 @@ SYSTEM_CONFIG_START(c128)
 	CONFIG_DEVICE(c128_cbmcartslot_getinfo)
 	CONFIG_DEVICE(cbmfloppy_device_getinfo)
 	CONFIG_DEVICE(c64_quickload_getinfo)
-#if 0
-	CONFIG_DEVICE(vc20tape_device_getinfo)	/* needs 2 megahertz in c128 mode! */
-#endif
 SYSTEM_CONFIG_END
 
 SYSTEM_CONFIG_START(c128d)

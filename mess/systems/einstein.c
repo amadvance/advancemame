@@ -1279,31 +1279,6 @@ ADDRESS_MAP_START( einstein_io , ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0x0000,0x0ffff) AM_READWRITE(einstein_port_r, einstein_port_w)
 ADDRESS_MAP_END
 
-#if 0
-ADDRESS_MAP_START( readport_einstein , ADDRESS_SPACE_IO, 8)
-	AM_RANGE(0x000, 0x007) AM_READ( einstein_psg_r)
-	AM_RANGE(0x008, 0x00f) AM_READ( einstein_vdp_r)
-	AM_RANGE(0x010, 0x017) AM_READ( einstein_serial_r)
-	AM_RANGE(0x018, 0x01f) AM_READ( einstein_fdc_r)
-	AM_RANGE(0x020, 0x020) AM_READ( einstein_key_int_r)	
-	AM_RANGE(0x028, 0x02f) AM_READ( einstein_ctc_r)
-	AM_RANGE(0x030, 0x037) AM_READ( einstein_pio_r)
-//	{0x040, 0x0ff, einstein_unmapped_r},
-ADDRESS_MAP_END
-
-ADDRESS_MAP_START( writeport_einstein , ADDRESS_SPACE_IO, 8)
-	AM_RANGE(0x000, 0x007) AM_WRITE( einstein_psg_w)
-	AM_RANGE(0x008, 0x00f) AM_WRITE( einstein_vdp_w)
-	AM_RANGE(0x010, 0x017) AM_WRITE( einstein_serial_w)
-	AM_RANGE(0x018, 0x01f) AM_WRITE( einstein_fdc_w)
-	AM_RANGE(0x020, 0x020) AM_WRITE( einstein_key_int_w)
-	AM_RANGE(0x023, 0x023) AM_WRITE( einstein_drive_w)
-	AM_RANGE(0x024, 0x024) AM_WRITE( einstein_rom_w)
-	AM_RANGE(0x028, 0x02f) AM_WRITE( einstein_ctc_w)
-	AM_RANGE(0x030, 0x037) AM_WRITE( einstein_pio_w)
-//	{0x040, 0x0ff, einstein_unmapped_w},
-ADDRESS_MAP_END
-#endif
 
 
 

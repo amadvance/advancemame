@@ -1409,10 +1409,6 @@ static void init_timetables( FM_ST *ST , const UINT8 *dttable )
 	int i,d;
 	double rate;
 
-#if 0
-	logerror("FM.C: samplerate=%8i chip clock=%8i  freqbase=%f  \n",
-			 ST->rate, ST->clock, ST->freqbase );
-#endif
 
 	/* DeTune table */
 	for (d = 0;d <= 3;d++){
@@ -1420,9 +1416,6 @@ static void init_timetables( FM_ST *ST , const UINT8 *dttable )
 			rate = ((double)dttable[d*32 + i]) * SIN_LEN  * ST->freqbase  * (1<<FREQ_SH) / ((double)(1<<20));
 			ST->dt_tab[d][i]   = (INT32) rate;
 			ST->dt_tab[d+4][i] = -ST->dt_tab[d][i];
-#if 0
-			logerror("FM.C: DT [%2i %2i] = %8x  \n", d, i, ST->dt_tab[d][i] );
-#endif
 		}
 	}
 
@@ -1484,13 +1477,6 @@ static int init_tables(void)
 			tl_tab[ x*2+0 + i*2*TL_RES_LEN ] =  tl_tab[ x*2+0 ]>>i;
 			tl_tab[ x*2+1 + i*2*TL_RES_LEN ] = -tl_tab[ x*2+0 + i*2*TL_RES_LEN ];
 		}
-	#if 0
-			logerror("tl %04i", x);
-			for (i=0; i<13; i++)
-				logerror(", [%02i] %4x", i*2, tl_tab[ x*2 /*+1*/ + i*2*TL_RES_LEN ]);
-			logerror("\n");
-		}
-	#endif
 	}
 	/*logerror("FM.C: TL_TAB_LEN = %i elements (%i bytes)\n",TL_TAB_LEN, (int)sizeof(tl_tab));*/
 
@@ -1550,12 +1536,6 @@ static int init_tables(void)
 				lfo_pm_table[(fnum*32*8) + (i*32) + step   +16] = -value;
 				lfo_pm_table[(fnum*32*8) + (i*32) +(step^7)+24] = -value;
 			}
-#if 0
-			logerror("LFO depth=%1x FNUM=%04x (<<4=%4x): ", i, fnum, fnum<<4);
-			for (step=0; step<16; step++) /* dump only positive part of waveforms */
-				logerror("%02x ", lfo_pm_table[(fnum*32*8) + (i*32) + step] );
-			logerror("\n");
-#endif
 
 		}
 	}
@@ -1651,10 +1631,6 @@ static void OPNSetPres(FM_OPN *OPN , int pres , int TimerPres, int SSGpres)
 	/* frequency base */
 	OPN->ST.freqbase = (OPN->ST.rate) ? ((double)OPN->ST.clock / OPN->ST.rate) / pres : 0;
 
-#if 0
-	OPN->ST.rate = (double)OPN->ST.clock / pres;
-	OPN->ST.freqbase = 1.0;
-#endif
 
 	OPN->eg_timer_add  = (1<<EG_SH)  *  OPN->ST.freqbase;
 	OPN->eg_timer_overflow = ( 3 ) * (1<<EG_SH);
@@ -1677,10 +1653,6 @@ static void OPNSetPres(FM_OPN *OPN , int pres , int TimerPres, int SSGpres)
 		/* freq table for octave 7 */
 		/* OPN phase increment counter = 20bit */
 		OPN->fn_table[i] = (UINT32)( (double)i * 32 * OPN->ST.freqbase * (1<<(FREQ_SH-10)) ); /* -10 because chip works with 10.10 fixed point, while we use 16.16 */
-#if 0
-		logerror("FM.C: fn_table[%4i] = %08x (dec=%8i)\n",
-				 i, OPN->fn_table[i]>>6,OPN->fn_table[i]>>6 );
-#endif
 	}
 
 	/* LFO freq. table */
@@ -1689,10 +1661,6 @@ static void OPNSetPres(FM_OPN *OPN , int pres , int TimerPres, int SSGpres)
 		/* Amplitude modulation: 64 output levels (triangle waveform); 1 level lasts for one of "lfo_samples_per_step" samples */
 		/* Phase modulation: one entry from lfo_pm_output lasts for one of 4 * "lfo_samples_per_step" samples  */
 		OPN->lfo_freq[i] = (1.0 / lfo_samples_per_step[i]) * (1<<LFO_SH) * OPN->ST.freqbase;
-#if 0
-		logerror("FM.C: lfo_freq[%i] = %08x (dec=%8i)\n",
-				 i, OPN->lfo_freq[i],OPN->lfo_freq[i] );
-#endif
 	}
 }
 
@@ -2413,12 +2381,6 @@ INLINE void ADPCMA_calc_chan( YM2610 *F2610, ADPCM_CH *ch )
 				F2610->adpcm_arrivedEndAddress |= ch->flagMask;
 				return;
 			}
-#if 0
-			if ( ch->now_addr > (pcmsizeA<<1) ) {
-				LOG(LOG_WAR,("YM2610: Attempting to play past adpcm rom size!\n" ));
-				return;
-			}
-#endif
 			if ( ch->now_addr&1 )
 				data = ch->now_data & 0x0f;
 			else
@@ -3689,13 +3651,6 @@ int YM2608TimerOver(void *chip,int c)
 
     switch(c)
 	{
-#if 0
-	case 2:
-		{	/* BUFRDY flag */
-			YM_DELTAT_BRDY_callback( &F2608->deltaT );
-		}
-		break;
-#endif
 	case 1:
 		{	/* Timer B */
 			TimerBOver( &(F2608->OPN.ST) );

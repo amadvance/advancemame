@@ -405,9 +405,6 @@ static void v30_interrupt(unsigned int_num, BOOLEAN md_flag)
 {
 	unsigned dest_seg, dest_off;
 
-#if 0
-	logerror("PC=%05x : NEC Interrupt %02d", activecpu_get_pc(), int_num);
-#endif
 
 	v30_pushf();
 	I.TF = I.IF = 0;

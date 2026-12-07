@@ -308,19 +308,6 @@ static struct {
 
 #define FDC_CMD_MOTOR_SPIN_UP 0x10
 
-#if 0
-static void c65_fdc_state(void)
-{
-	switch (c65_fdc.state) {
-	case FDC_CMD_MOTOR_SPIN_UP:
-		if (timer_get_time()-c65_fdc.time) {
-			c65_fdc.state=0;
-			c65_fdc.status&=~FDC_BUSY;
-		}
-		break;
-	}
-}
-#endif
 
 static void c65_fdc_w(int offset, int data)
 {
@@ -598,23 +585,11 @@ static void c65_bankswitch_interface(int value)
 	}
 
 	c65_io_dc00_on=!(value&1);
-#if 0
-	/* cartridge roms !?*/
-	if (value&0x08) { memory_set_bankptr (1, c64_roml); }
-	else { memory_set_bankptr (1, c64_memory + 0x8000); }
-	if (value&0x10) { memory_set_bankptr (2, c64_basic); }
-	else { memory_set_bankptr (2, c64_memory + 0xa000); }
-#endif
 	if ((old^value)&0x20) { /* bankswitching faulty when doing actual page */
 		if (value&0x20) { memory_set_bankptr (3, c65_interface); }
 		else { memory_set_bankptr (3, c64_memory + 0xc000); }
 	}
 	c65_charset_select=value&0x40;
-#if 0
-	/* cartridge roms !?*/
-	if (value&0x80) { memory_set_bankptr (8, c64_kernal); }
-	else { memory_set_bankptr (6, c64_memory + 0xe000); }
-#endif
 	old=value;
 }
 

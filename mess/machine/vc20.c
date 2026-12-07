@@ -462,17 +462,6 @@ static void vc20_memory_init(void)
 	memory[0xd]=0xff; // for moneywars
 	memory[0x1046]=0xff; // for jelly monsters, cosmic cruncher;
 
-#if 0
-	/* 2114 poweron ? 64 x 0xff, 64x 0, and so on */
-	for (i = 0; i < 0x400; i += 0x40)
-	{
-		memset (memory + i, i & 0x40 ? 0 : 0xff, 0x40);
-		memset (memory+0x9400 + i, 0xf0 | (i & 0x40 ? 0 : 0xf), 0x40);
-	}
-	// this would be the straight forward memory init for
-	// non cost reduced vic20 (2114 rams)
-	for (i=0x1000;i<0x2000;i+=0x40) memset(memory+i,i&0x40?0:0xff,0x40);
-#endif
 
 	/* i think roms look like 0xff */
 	// german cost reduced vc20 reads back highbyte of address

@@ -377,13 +377,6 @@ INPUT_PORTS_END
 
 static struct tms9995reset_param ti99_2_processor_config =
 {
-#if 0
-	REGION_CPU1,/* region for processor RAM */
-	0xf000,     /* offset : this area is unused in our region, and matches the processor address */
-	0xf0fc,		/* offset for the LOAD vector */
-	NULL,       /* no IDLE callback */
-	1,          /* use fast IDLE */
-#endif
 	1           /* enable automatic wait state generation */
 };
 

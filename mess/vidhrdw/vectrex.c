@@ -480,33 +480,6 @@ WRITE8_HANDLER( raaspec_led_w )
 				 (data>>7)&0x1, (data>>6)&0x1, (data>>5)&0x1, (data>>4)&0x1,
 				 (data>>3)&0x1, (data>>2)&0x1, (data>>1)&0x1, data&0x1);
 
-#if 0
-	if (Machine->orientation & ORIENTATION_SWAP_XY)
-	{
-		y = clip.min_y = tmpbitmap->width - 16;
-		width = 16;
-		clip.max_y = tmpbitmap->width -1;
-	}
-	else
-	{
-		y = clip.min_y = tmpbitmap->height - 16;
-		width = 16;
-		clip.max_y = tmpbitmap->height -1;
-	}
-
-	for (i=0; i<8; i++)
-	{
-		if (((data^old_data) >> i) & 0x1)
-		{
-			clip.min_x = i*width;
-			clip.max_x = (i+1)*width-1;
-
-			if (((data >> i) & 0x1) == 0)
-				draw_led(tmpbitmap, radius_8_led, 1, i*width, y);
-		}
-	}
-	old_data=data;
-#endif
 }
 
 VIDEO_START( raaspec )

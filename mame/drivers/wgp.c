@@ -1475,12 +1475,6 @@ ROM_END
 
 DRIVER_INIT( wgp )
 {
-#if 0
-	/* Patch for coding error that causes corrupt data in
-       sprite tilemapping area from $4083c0-847f */
-	UINT16 *ROM = (UINT16 *)memory_region(REGION_CPU1);
-	ROM[0x25dc / 2] = 0x0602;	// faulty value is 0x0206
-#endif
 
 //  taitosnd_setz80_soundcpu( 2 );
 	cpua_ctrl = 0xff;

@@ -276,11 +276,6 @@ int run_game(int game)
 	current_phase = MAME_PHASE_PREINIT;
 
 /* AdvanceMAME: Disable validity checks */
-#if 0
-	/* perform validity checks before anything else */
-	if (mame_validitychecks(game) != 0)
-		return 1;
-#endif
 
 	/* loop across multiple hard resets */
 	exit_pending = FALSE;

@@ -541,13 +541,6 @@ static void hypr_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 								zoom, zoom,
 								primask[pri]);
 			}
-#if 0
-{	/* Display priority + zoom on each sprite */
-	char buf[80];
-	sprintf(buf, "%02X %02X",((src[ 0 ] & 0xf800) >> 11)^0x1f,((src[ 1 ] & 0xfc00) >> 10) );
-	ui_draw_text(buf, x, y);
-}
-#endif
 		}
 	}
 }
@@ -675,22 +668,6 @@ VIDEO_UPDATE( hyprduel )
        16x16 and 8x8 tilemaps of a given layer are not simultaneously
        enabled! */
 
-#if 0
-if (code_pressed(KEYCODE_Z))
-{	int msk = 0;
-	if (code_pressed(KEYCODE_Q))	msk |= 0x01;
-	if (code_pressed(KEYCODE_W))	msk |= 0x02;
-	if (code_pressed(KEYCODE_E))	msk |= 0x04;
-	if (code_pressed(KEYCODE_A))	msk |= 0x08;
-	if (msk != 0)
-	{	fillbitmap(bitmap,0,cliprect);
-		layers_ctrl &= msk;	}
-
-	ui_popup("%x-%x-%x:%04x %04x %04x",
-				hyprduel_videoregs[0x10/2]&3,(hyprduel_videoregs[0x10/2]&0xc)>>2,(hyprduel_videoregs[0x10/2]&0x30)>>4,
-				hyprduel_videoregs[0x02/2],hyprduel_videoregs[0x08/2],
-				*hyprduel_screenctrl);}
-#endif
 
 	for (pri=3; pri>=0; pri--)
 		draw_layers(bitmap,cliprect,pri,layers_ctrl);

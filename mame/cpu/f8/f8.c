@@ -299,16 +299,6 @@ static void ROMC_0F(void)
     f8_icount -= cL;
 }
 
-#if 0
-static void ROMC_10(void)
-{
-    /*
-     * Inhibit any modification to the interrupt priority logic.
-     */
-    f8.w |= 0x20;   /* ???? */
-    f8_icount -= cL;
-}
-#endif
 
 static void ROMC_11(void)
 {
@@ -455,27 +445,6 @@ static void ROMC_1D(void)
     f8_icount -= cS;
 }
 
-#if 0
-static void ROMC_1E(void)
-{
-    /*
-     * The devices whose address space includes the contents of PC0
-     * must place the low order byte of PC0 onto the data bus.
-     */
-    f8.dbus = f8.pc0 & 0xff;
-    f8_icount -= cL;
-}
-
-static void ROMC_1F(void)
-{
-    /*
-     * The devices whose address space includes the contents of PC0
-     * must place the high order byte of PC0 onto the data bus.
-     */
-    f8.dbus = (f8.pc0 >> 8) & 0xff;
-    f8_icount -= cL;
-}
-#endif
 
 /***********************************
  *	illegal opcodes

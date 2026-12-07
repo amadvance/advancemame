@@ -150,9 +150,6 @@ static void vic6560_update (void *param,stream_sample_t **inputs, stream_sample_
 		{
 			v += tone[tone1pos * tonesize / tone1samples];
 			tone1pos++;
-#if 0
-			tone1pos %= tone1samples;
-#else
 			if (tone1pos >= tone1samples)
 			{
 				tone1pos = 0;
@@ -160,15 +157,11 @@ static void vic6560_update (void *param,stream_sample_t **inputs, stream_sample_
 				if (tone1samples == 0)
 					tone1samples = 1;
 			}
-#endif
 		}
 		if (TONE2_ON /*||(tone2pos!=0) */ )
 		{
 			v += tone[tone2pos * tonesize / tone2samples];
 			tone2pos++;
-#if 0
-			tone2pos %= tone2samples;
-#else
 			if (tone2pos >= tone2samples)
 			{
 				tone2pos = 0;
@@ -176,15 +169,11 @@ static void vic6560_update (void *param,stream_sample_t **inputs, stream_sample_
 				if (tone2samples == 0)
 					tone2samples = 1;
 			}
-#endif
 		}
 		if (TONE3_ON /*||(tone3pos!=0) */ )
 		{
 			v += tone[tone3pos * tonesize / tone3samples];
 			tone3pos++;
-#if 0
-			tone3pos %= tone3samples;
-#else
 			if (tone3pos >= tone3samples)
 			{
 				tone3pos = 0;
@@ -192,7 +181,6 @@ static void vic6560_update (void *param,stream_sample_t **inputs, stream_sample_
 				if (tone3samples == 0)
 					tone3samples = 1;
 			}
-#endif
 		}
 		if (NOISE_ON)
 		{

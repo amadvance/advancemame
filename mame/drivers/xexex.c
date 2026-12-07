@@ -117,34 +117,6 @@ static NVRAM_HANDLER( xexex )
 }
 
 
-#if 0 // (for reference; do not remove)
-
-/* the interface with the 053247 is weird. The chip can address only 0x1000 bytes */
-/* of RAM, but they put 0x8000 there. The CPU can access them all. Address lines */
-/* A1, A5 and A6 don't go to the 053247. */
-static READ16_HANDLER( K053247_scattered_word_r )
-{
-	if (offset & 0x0031)
-		return spriteram16[offset];
-	else
-	{
-		offset = ((offset & 0x000e) >> 1) | ((offset & 0x3fc0) >> 3);
-		return K053247_word_r(offset,mem_mask);
-	}
-}
-
-static WRITE16_HANDLER( K053247_scattered_word_w )
-{
-	if (offset & 0x0031)
-		COMBINE_DATA(spriteram16+offset);
-	else
-	{
-		offset = ((offset & 0x000e) >> 1) | ((offset & 0x3fc0) >> 3);
-		K053247_word_w(offset,data,mem_mask);
-	}
-}
-
-#endif
 
 
 static void xexex_objdma(int limiter)

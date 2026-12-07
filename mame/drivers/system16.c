@@ -571,13 +571,6 @@ static void set_tile_bank( int data )
 	sys16_tile_bank0 = (data>>4)&0xf;
 }
 
-#if 0
-static void set_tile_bank18( int data )
-{
-	sys16_tile_bank0 = data&0xf;
-	sys16_tile_bank1 = (data>>4)&0xf;
-}
-#endif
 
 static void set_fg_page( int data )
 {

@@ -205,10 +205,6 @@ PALETTE_INIT( swimmer )
 	/* background */
 	palette_set_color(BGPEN,0,0,0);
 	/* side panel background color */
-#if 0
-	// values calculated from the resistors don't seem to match the real board
-	palette_set_color(SIDEPEN,0x24,0x5d,0x4e);
-#endif
 	palette_set_color(SIDEPEN,0x20,0x98,0x79);
 }
 

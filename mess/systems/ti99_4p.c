@@ -402,26 +402,6 @@ static void ti99_4p_serial_getinfo(const device_class *devclass, UINT32 state, u
 	}
 }
 
-#if 0
-static void ti99_4p_quickload_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
-{
-	/* quickload */
-	switch(state)
-	{
-		/* --- the following bits of info are returned as 64-bit signed integers --- */
-		case DEVINFO_INT_TYPE:							info->i = IO_QUICKLOAD; break;
-		case DEVINFO_INT_READABLE:						info->i = 1; break;
-		case DEVINFO_INT_WRITEABLE:						info->i = 1; break;
-		case DEVINFO_INT_CREATABLE:						info->i = 1; break;
-		case DEVINFO_INT_COUNT:							info->i = 1; break;
-		case DEVINFO_INT_RESET_ON_LOAD:					info->i = 1; break;
-
-		/* --- the following bits of info are returned as pointers to data or functions --- */
-		case DEVINFO_PTR_LOAD:							info->load = device_load_ti99_hsgpl; break;
-		case DEVINFO_PTR_UNLOAD:						info->unload = device_unload_ti99_hsgpl; break;
-	}
-}
-#endif
 
 static void ti99_4p_memcard_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)
 {

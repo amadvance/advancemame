@@ -2226,10 +2226,6 @@ static WRITE16_HANDLER ( test_2a_mustang_w )
 
 static DRIVER_INIT( twinactn )
 {
-#if 0
-	UINT16 *rom = (UINT16 *) memory_region(REGION_CPU1);
-	rom[0x4a2a/2]	=	0x4e71;	// no freeze on sound test + enable hidden "object test"
-#endif
 	UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
 
 	// these are the patches for mustang from nmk16.c modified for twinactn

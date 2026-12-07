@@ -106,17 +106,6 @@ static MACHINE_RESET( jaguar )
 	memcpy(jaguar_shared_ram, rom_base, 0x10);
 	rom_base[0x53c / 4] = 0x67000002;
 
-#if 0
-	/* set up main CPU RAM/ROM banks */
-	memory_set_bankptr(3, jaguar_gpu_ram);
-
-	/* set up DSP RAM/ROM banks */
-	memory_set_bankptr(10, jaguar_shared_ram);
-	memory_set_bankptr(11, jaguar_gpu_clut);
-	memory_set_bankptr(12, jaguar_gpu_ram);
-	memory_set_bankptr(13, jaguar_dsp_ram);
-	memory_set_bankptr(14, jaguar_shared_ram);
-#endif
 	memory_set_bankptr(15, cart_base);
 	memory_set_bankptr(16, rom_base);
 //	memory_set_bankptr(17, jaguar_gpu_ram);

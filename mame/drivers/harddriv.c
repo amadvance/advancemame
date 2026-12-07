@@ -384,42 +384,6 @@ static ADDRESS_MAP_START( ds3_data_map, ADDRESS_SPACE_DATA, 16 )
 	AM_RANGE(0x2000, 0x3fff) AM_READWRITE(hdds3_special_r, hdds3_special_w)
 ADDRESS_MAP_END
 
-#if 0
-static ADDRESS_MAP_START( ds3snd_program_map, ADDRESS_SPACE_PROGRAM, 32 )
-	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
-	AM_RANGE(0x0000, 0x3fff) AM_RAM
-ADDRESS_MAP_END
-
-
-static ADDRESS_MAP_START( ds3snd_data_map, ADDRESS_SPACE_DATA, 16 )
-	ADDRESS_MAP_FLAGS( AMEF_UNMAP(1) )
-	AM_RANGE(0x0000, 0x1fff) AM_RAM
-	AM_RANGE(0x3800, 0x3bff) AM_RAM						/* internal RAM */
-	AM_RANGE(0x3fe0, 0x3fff) AM_READWRITE(hdds3_control_r, hdds3_control_w)	/* adsp control regs */
-//
-//  /SIRQ2 = IRQ2
-//  /SRES -> RESET
-//
-//  2xx0 W = SWR0 (POUT)
-//  2xx1 W = SWR1 (SINT)
-//  2xx2 W = SWR2 (TFLAG)
-//  2xx3 W = SWR3 (INTSRC)
-//  2xx4 W = DACL
-//  2xx5 W = DACR
-//  2xx6 W = SRMADL
-//  2xx7 W = SRMADH
-//
-//  2xx0 R = SRD0 (PIN)
-//  2xx1 R = SRD1 (RSAT)
-//  2xx4 R = SROM
-//  2xx7 R = SFWCLR
-//
-//
-//  /XRES -> RESET
-//  communicate over serial I/O
-
-ADDRESS_MAP_END
-#endif
 
 
 /*************************************

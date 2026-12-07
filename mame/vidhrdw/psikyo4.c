@@ -166,17 +166,6 @@ VIDEO_UPDATE( psikyo4 )
 #endif
 
 
-#if 0
-#ifdef MAME_DEBUG
-	{
-		ui_popup	("Regs %08x %08x %08x",
-			psikyo4_vidregs[0], psikyo4_vidregs[1],
-			psikyo4_vidregs[2]);
-//      ui_popup ("Brightness %08x%08x",
-//          screen1_brt[0], screen2_brt[0]);
-	}
-#endif
-#endif
 }
 
 VIDEO_START( psikyo4 )

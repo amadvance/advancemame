@@ -656,29 +656,6 @@ static void kc85_4_pixel_grab_callback(struct grab_info *grab_data,int x,int y, 
 ***************************************************************************/
 VIDEO_UPDATE( kc85_4 )
 {
-#if 0
-    unsigned char *pixel_ram = kc85_4_display_video_ram;
-    unsigned char *colour_ram = pixel_ram + 0x04000;
-
-    int x,y;
-
-	for (y=0; y<KC85_SCREEN_HEIGHT; y++)
-	{
-		for (x=0; x<(KC85_SCREEN_WIDTH>>3); x++)
-		{
-			unsigned char colour_byte, gfx_byte;
-			int offset;
-			
-			offset = y | (x<<8);
-
-			colour_byte = colour_ram[offset];
-		    gfx_byte = pixel_ram[offset];
-
-			kc85_draw_8_pixels(bitmap,(x<<3),y, colour_byte, gfx_byte);
-		
-		}
-	}
-#endif
 	struct grab_info grab_data;
 
 	grab_data.pixel_ram = kc85_4_display_video_ram;
@@ -735,46 +712,6 @@ static void kc85_3_pixel_grab_callback(struct grab_info *grab_data,int x,int y, 
 ***************************************************************************/
 VIDEO_UPDATE( kc85_3 )
 {
-#if 0
-	/* colour ram takes up 0x02800 bytes */
-	   unsigned char *pixel_ram = mess_ram+0x08000;	
-    unsigned char *colour_ram = pixel_ram + 0x02800;
-
-    int x,y;
-
-	for (y=0; y<KC85_SCREEN_HEIGHT; y++)
-	{
-		for (x=0; x<(KC85_SCREEN_WIDTH>>3); x++)
-		{
-			unsigned char colour_byte, gfx_byte;
-			int pixel_offset,colour_offset;
-			
-			if ((x & 0x020)==0)
-			{
-				pixel_offset = (x & 0x01f) | (((y>>2) & 0x03)<<5) |
-				((y & 0x03)<<7) | (((y>>4) & 0x0f)<<9);
-	
-				colour_offset = (x & 0x01f) | (((y>>2) & 0x03f)<<5);
-			}
-			else
-			{
-				/* 1  0  1  0  0  V7 V6 V1  V0 V3 V2 V5 V4 H2 H1 H0 */
-				/* 1  0  1  1  0  0  0  V7  V6 V3 V2 V5 V4 H2 H1 H0 */
-
-				pixel_offset = 0x02000+((x & 0x07) | (((y>>4) & 0x03)<<3) |
-					(((y>>2) & 0x03)<<5) | ((y & 0x03)<<7) | ((y>>6) & 0x03)<<9);
-	
-				colour_offset = 0x0800+((x & 0x07) | (((y>>4) & 0x03)<<3) |
-					(((y>>2) & 0x03)<<5) | ((y>>6) & 0x03)<<7);
-			}
-		
-            colour_byte = colour_ram[colour_offset];
-            gfx_byte = pixel_ram[pixel_offset];
-
-			kc85_draw_8_pixels(bitmap,(x<<3),y, colour_byte, gfx_byte);
-		}
-	}
-#endif
 
 	struct grab_info grab_data;
 

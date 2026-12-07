@@ -895,14 +895,6 @@ int	Nick_vh_start(void)
   return 0;
 }
 
-#if 0
-int	Nick_reg_r(int RegIndex)
-{
-  /* read from a nick register - return floating bus,
-   because the registers are not readable! */
-  return 0x0ff;
-}
-#endif
 
 void	Nick_reg_w(int RegIndex, int Data)
 {

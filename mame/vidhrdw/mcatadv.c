@@ -115,16 +115,6 @@ static void mcatadv_drawsprites ( mame_bitmap *bitmap, const rectangle *cliprect
 		if (x & 0x200) x-=0x400;
 		if (y & 0x200) y-=0x400;
 
-#if 0 // For Flipscreen/Cocktail
-		if(mcatadv_vidregs[0]&0x8000)
-		{
-			flipx = !flipx;
-		}
-		if(mcatadv_vidregs[1]&0x8000)
-		{
-			flipy = !flipy;
-		}
-#endif
 
 		if (source[3] != source[0]) // 'hack' don't draw sprites while its testing the ram!
 		{

@@ -546,16 +546,6 @@ READ8_HANDLER(arcadia_video_r)
     case 0x106: data=input_port_7_r(0);break;
     case 0x107: data=input_port_8_r(0);break;
     case 0x108: data=input_port_0_r(0);break;
-#if 0
-    case 0x1fe:
-	if (arcadia_video.ad_select) data=input_port_10_r(0)<<3;
-	else data=input_port_9_r(0)<<3;
-	break;
-    case 0x1ff:
-	if (arcadia_video.ad_select) data=input_port_7_r(0)<<3;
-	else data=input_port_8_r(0)<<3;
-	break;
-#else
     case 0x1fe:
 	data = 0x80;
 	if (arcadia_video.ad_select) {
@@ -576,7 +566,6 @@ READ8_HANDLER(arcadia_video_r)
 	    if (input_port_9_r(0)&0x8) data=0;
 	}
 	break;
-#endif
     default:
 	data=arcadia_video.reg.data[offset];
     }

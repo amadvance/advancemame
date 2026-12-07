@@ -932,111 +932,6 @@ const performance_info *mame_get_performance_info(void)
     given handler for screenshots and movies
 -------------------------------------------------*/
 
-#if 0 /* AdvanceMAME has its snapshot code */
-static void save_frame_with(mame_file *fp, mame_bitmap *bitmap, int (*write_handler)(mame_file *, mame_bitmap *))
-{
-	rectangle bounds;
-	mame_bitmap *osdcopy;
-	UINT32 saved_rgb_components[3];
-
-	/* allow the artwork system to override certain parameters */
-	if (Machine->drv->video_attributes & VIDEO_TYPE_VECTOR)
-	{
-		bounds.min_x = 0;
-		bounds.max_x = bitmap->width - 1;
-		bounds.min_y = 0;
-		bounds.max_y = bitmap->height - 1;
-	}
-	else
-	{
-		bounds = Machine->visible_area;
-	}
-	memcpy(saved_rgb_components, direct_rgb_components, sizeof(direct_rgb_components));
-	artwork_override_screenshot_params(&bitmap, &bounds, direct_rgb_components);
-
-	/* allow the OSD system to muck with the screenshot */
-	osdcopy = osd_override_snapshot(bitmap, &bounds);
-	if (osdcopy)
-		bitmap = osdcopy;
-
-	/* now do the actual work */
-	if (Machine->drv->video_attributes & VIDEO_TYPE_VECTOR)
-	{
-		write_handler(fp, bitmap);
-	}
-	else
-	{
-		mame_bitmap *copy;
-		int sizex, sizey, scalex, scaley;
-
-		sizex = bounds.max_x - bounds.min_x + 1;
-		sizey = bounds.max_y - bounds.min_y + 1;
-
-		scalex = (Machine->drv->video_attributes & VIDEO_PIXEL_ASPECT_RATIO_2_1) ? 2 : 1;
-		scaley = (Machine->drv->video_attributes & VIDEO_PIXEL_ASPECT_RATIO_1_2) ? 2 : 1;
-
-		if(Machine->gamedrv->flags & ORIENTATION_SWAP_XY)
-		{
-			int temp;
-
-			temp = scalex;
-			scalex = scaley;
-			scaley = temp;
-		}
-
-		copy = bitmap_alloc_depth(sizex * scalex,sizey * scaley,bitmap->depth);
-		if (copy)
-		{
-			int x,y,sx,sy;
-
-			sx = bounds.min_x;
-			sy = bounds.min_y;
-
-			switch (bitmap->depth)
-			{
-			case 8:
-				for (y = 0;y < copy->height;y++)
-				{
-					for (x = 0;x < copy->width;x++)
-					{
-						((UINT8 *)copy->line[y])[x] = ((UINT8 *)bitmap->line[sy+(y/scaley)])[sx +(x/scalex)];
-					}
-				}
-				break;
-			case 15:
-			case 16:
-				for (y = 0;y < copy->height;y++)
-				{
-					for (x = 0;x < copy->width;x++)
-					{
-						((UINT16 *)copy->line[y])[x] = ((UINT16 *)bitmap->line[sy+(y/scaley)])[sx +(x/scalex)];
-					}
-				}
-				break;
-			case 32:
-				for (y = 0;y < copy->height;y++)
-				{
-					for (x = 0;x < copy->width;x++)
-					{
-						((UINT32 *)copy->line[y])[x] = ((UINT32 *)bitmap->line[sy+(y/scaley)])[sx +(x/scalex)];
-					}
-				}
-				break;
-			default:
-				logerror("Unknown color depth\n");
-				break;
-			}
-			write_handler(fp, copy);
-			bitmap_free(copy);
-		}
-	}
-	memcpy(direct_rgb_components, saved_rgb_components, sizeof(saved_rgb_components));
-
-	/* if the OSD system allocated a bitmap; free it */
-	if (osdcopy)
-		bitmap_free(osdcopy);
-}
-#endif
 
 
  /*-------------------------------------------------
@@ -1046,9 +941,6 @@ static void save_frame_with(mame_file *fp, mame_bitmap *bitmap, int (*write_hand
 
 void save_screen_snapshot_as(mame_file *fp, mame_bitmap *bitmap)
 {
-#if 0 /* AdvanceMAME has its snapshot code */
-	save_frame_with(fp, bitmap, png_write_bitmap);
-#endif
 }
 
 
@@ -1106,65 +998,21 @@ void save_screen_snapshot(mame_bitmap *bitmap)
 
 void record_movie_start(const char *name)
 {
-#if 0 /* AdvanceMAME has its record code */
-	if (movie_file != NULL)
-		mame_fclose(movie_file);
-
-	if (name)
-		movie_file = mame_fopen(Machine->gamedrv->name, name, FILETYPE_MOVIE, 1);
-	else
-		movie_file = mame_fopen_next(FILETYPE_MOVIE);
-
-	movie_frame = 0;
-#endif
 }
 
 
 void record_movie_stop(void)
 {
-#if 0 /* AdvanceMAME has its record code */
-	if (movie_file)
-	{
-		mng_capture_stop(movie_file);
-		mame_fclose(movie_file);
-		movie_file = NULL;
-	}
-#endif
 }
 
 
 void record_movie_toggle(void)
 {
-#if 0 /* AdvanceMAME has its record code */
-	if (movie_file == NULL)
-	{
-		record_movie_start(NULL);
-		if (movie_file)
-			ui_popup("REC START");
-	}
-	else
-	{
-		record_movie_stop();
-		ui_popup("REC STOP (%d frames)", movie_frame);
-	}
-#endif
 }
 
 
 void record_movie_frame(mame_bitmap *bitmap)
 {
-#if 0 /* AdvanceMAME has its record code */
-	if (movie_file != NULL && bitmap != NULL)
-	{
-		profiler_mark(PROFILER_MOVIE_REC);
-
-		if (movie_frame++ == 0)
-			save_frame_with(movie_file, bitmap, mng_capture_start);
-		save_frame_with(movie_file, bitmap, mng_capture_frame);
-
-		profiler_mark(PROFILER_END);
-	}
-#endif
 }
 
 

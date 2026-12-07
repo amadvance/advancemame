@@ -1369,21 +1369,11 @@ static void handle_keys(mame_bitmap *bitmap)
 			mame_pause(!mame_is_paused());
 	}
 
-#if 0 /* AdvanceMAME has its record code */
-	/* toggle movie recording */
-	if (input_ui_pressed(IPT_UI_RECORD_MOVIE))
-		record_movie_toggle();
-#endif
 
 	/* toggle profiler display */
 	if (input_ui_pressed(IPT_UI_SHOW_PROFILER))
 		ui_set_show_profiler(!ui_get_show_profiler());
 
-#if 0 /* AdvanceMAME: The show_fps action is managed by the osd code */
-	/* toggle FPS display */
-	if (input_ui_pressed(IPT_UI_SHOW_FPS))
-		ui_set_show_fps(!ui_get_show_fps());
-#endif
 
 	/* toggle crosshair display */
 	if (input_ui_pressed(IPT_UI_TOGGLE_CROSSHAIR))
@@ -1681,29 +1671,6 @@ static UINT32 menu_default_input(UINT32 state)
 			/* if we are analog, add three items */
 			else
 			{
-#if 0 /* AdvanceMAME: The analog configuration is done at OSD level */
-				if (menu_items == selected)
-				{
-					selected_seq = &in->defaultseq;
-					selected_defseq = &indef->defaultseq;
-					selected_is_analog = TRUE;
-				}
-				default_input_menu_add_item(&item_list[menu_items++], "%s Analog", in->name, &in->defaultseq, &indef->defaultseq);
-
-				if (menu_items == selected)
-				{
-					selected_seq = &in->defaultdecseq;
-					selected_defseq = &indef->defaultdecseq;
-				}
-				default_input_menu_add_item(&item_list[menu_items++], "%s Dec", in->name, &in->defaultdecseq, &indef->defaultdecseq);
-
-				if (menu_items == selected)
-				{
-					selected_seq = &in->defaultincseq;
-					selected_defseq = &indef->defaultincseq;
-				}
-				default_input_menu_add_item(&item_list[menu_items++], "%s Inc", in->name, &in->defaultincseq, &indef->defaultincseq);
-#endif
 			}
 		}
 
@@ -2592,187 +2559,6 @@ static void erase_screen(mame_bitmap *bitmap)
 }
 
 
-#if 0
-
-static int showgfx_mode;
-
-void showgfx_show(int visible)
-{
-	showgfx_enabled = visible;
-
-	if (!showgfx_enabled)
-	{
-		mame_pause(TRUE);
-		showgfx_mode = 0;
-	}
-	else
-	{
-		mame_pause(FALSE);
-	}
-
-
-	schedule_full_refresh();
-
-	/* mark all the tilemaps dirty on exit so they are updated correctly on the next frame */
-	tilemap_mark_all_tiles_dirty(NULL);
-}
-
-
-void showgfx_render(mame_bitmap *bitmap)
-{
-	static const rectangle fullrect = { 0, 10000, 0, 10000 };
-	int num_tilemap = tilemap_count();
-	int num_gfx;
-
-	/* determine the number of gfx sets we have */
-
-
-	/* mark the whole thing dirty */
-	artwork_mark_ui_dirty(fullrect.min_x, fullrect.min_y, fullrect.max_x, fullrect.max_y);
-	ui_dirty = 5;
-
-	if (input_ui_pressed_repeat(IPT_UI_RIGHT,6))
-	{
-		go_to_next_mode;
-		showgfx_xscroll = 0;
-		showgfx_yscroll = 0;
-	}
-
-	if (input_ui_pressed_repeat(IPT_UI_LEFT,6))
-
-	if (input_ui_pressed(
-}
-
-
-static void show_colors(int submode)
-{
-	int boxheight = ui_get_line_height();
-	int boxwidth = ui_get_char_width('0');
-
-	int i;
-	char buf[80];
-	int mode,bank,color,firstdrawn;
-	int palpage;
-	int changed;
-	int total_colors = 0;
-	pen_t *colortable = NULL;
-	int cpx=0,cpy,skip_chars=0,skip_tmap=0;
-	int sx,sy,colors;
-	int column_heading_max;
-	struct bounds;
-
-
-	/* make the boxes square */
-	if (boxwidth < boxheight)
-		boxwidth = boxheight;
-	else
-		boxheight = boxwidth;
-
-	/* submode 0 is the palette */
-	if (submode == 0)
-	{
-		total_colors = Machine->drv->total_colors;
-		colortable = Machine->pens;
-		ui_draw_text(0, 0, "PALETTE");
-	}
-
-	/* submode 1 is the CLUT */
-	else if (submode == 1)
-	{
-		total_colors = Machine->drv->color_table_len;
-		colortable = Machine->remapped_colortable;
-		ui_draw_text(0, 0, "CLUT");
-	}
-
-	/* anything else is invalid */
-	else
-		return;
-
-	/* start with a blank slate */
-	fillbitmap(bitmap, get_black_pen(), NULL);
-
-	/* determine how many colors on this page */
-	colors = total_colors - showgfx_yscroll;
-	if (colors > 256)
-		colors = 256;
-
-	/* and the maximum number of colums we need to display */
-	if (colors < 16)
-		column_heading_max = (color < 16) ? colors : 16;
-
-	/* determine the grid top/left */
-	grid_top = 3 * ui_get_line_height();
-	grid_left = ui_get_string_width("0000");
-
-	/* display the column headings */
-	for (colnum = 0; colnum < column_heading_max; colnum++)
-	{
-		char tempstr[10];
-
-		/* draw a single hex digit over the center of each column */
-		sprintf(tempstr, "%X", colnum);
-		ui_draw_text(tempstr,  grid_left + colnum * boxwidth + (boxwidth - ui_get_string_width(tempstr)) / 2,
-					 grid_top - ui_get_line_height());
-	}
-
-	/* display the row headings */
-	for (rownum = 0; rownum < (colors + 15) / 16; rownum++)
-	{
-		char tempstr[10];
-
-		/* draw the palette index to the left of each row */
-		sprintf(tempstr, "%X", showgfx_yscroll + rownum * 16);
-		ui_draw_text(tempstr, grid_left - ui_get_string_width(tempstr),
-					 grid_top + rownum * boxheight + (boxheight - ui_get_line_height()) / 2);
-	}
-
-	/* now draw the pretty boxes */
-	for (colornum = 0; colornum < colors; colornum++)
-	{
-		rectangle bounds;
-
-		/* compute the bounds of the box */
-		bounds.min_x = grid_left + (colornum % 16) * boxwidth;
-		bounds.max_x = bounds.min_x + boxwidth - 1;
-		bounds.min_y = grid_top + (colornum / 16) * boxheight;
-		bounds.max_y = bounds.min_y + boxheight - 1;
-
-		bounds.min_x = uirotbounds.min_x + 3*uirotcharwidth + (uirotcharwidth*4/3)*(i % 16);
-		bounds.min_y = uirotbounds.min_y + 2*uirotcharheight + (uirotcharheight)*(i / 16) + uirotcharheight;
-		bounds.max_x = bounds.min_x + uirotcharwidth*4/3 - 1;
-		bounds.max_y = bounds.min_y + uirotcharheight - 1;
-		ui_rot2raw_rect(&bounds);
-		fillbitmap(bitmap, colortable[i + 256*palpage], &bounds);
-	}
-	}
-	else
-		ui_draw_text("N/A",3*uirotcharwidth,2*uirotcharheight);
-
-	ui_draw_text(buf,0,0);
-
-	render_ui(bitmap);
-	update_video_and_audio();
-
-	if (code_pressed_memory_repeat(KEYCODE_PGDN,4))
-	{
-		if (256 * (palpage + 1) < total_colors)
-		{
-			palpage++;
-			changed = 1;
-		}
-	}
-
-	if (code_pressed_memory_repeat(KEYCODE_PGUP,4))
-	{
-		if (palpage > 0)
-		{
-			palpage--;
-			changed = 1;
-		}
-	}
-}
-
-#endif
 
 
 static void showcharset(mame_bitmap *bitmap)
@@ -3346,10 +3132,6 @@ int ui_display_game_warnings(mame_bitmap *bitmap)
 
 			erase_screen(bitmap);
 
-#if 0 /* AdvanceMAME: Use custom ui code */
-			ui_get_bounds(&ui_width, &ui_height);
-			add_filled_box(0, 0, ui_width - 1, ui_height - 1);
-#endif
 			ui_draw_message_window(buf);
 
 			render_ui(bitmap);
@@ -3383,11 +3165,6 @@ int ui_display_game_info(mame_bitmap *bitmap)
 	{
 		char *bufptr = buf;
 
-#if 0 /* AdvanceMAME: Use custom ui code */
-		/* first draw a box around the whole screen */
-		ui_get_bounds(&ui_width, &ui_height);
-		add_filled_box(0, 0, ui_width - 1, ui_height - 1);
-#endif
 
 		/* add the game info */
 		bufptr += sprintf_game_info(bufptr);
@@ -3419,11 +3196,6 @@ int ui_display_game_info(mame_bitmap *bitmap)
 	{
 		char *bufptr = buf;
 
-#if 0 /* AdvanceMAME: Use custom ui code */
-		/* first draw a box around the whole screen */
-		ui_get_bounds(&ui_width, &ui_height);
-		add_filled_box(0, 0, ui_width - 1, ui_height - 1);
-#endif
 
 		/* add the game info */
 		bufptr += ui_sprintf_image_info(bufptr);
@@ -3464,30 +3236,6 @@ int ui_display_game_info(mame_bitmap *bitmap)
     drawbar - draw a thermometer bar
 -------------------------------------------------*/
 
-#if 0 /* AdvanceMAME: Use custom ui code */
-static void drawbar(int leftx, int topy, int width, int height, int percentage, int default_percentage)
-{
-	int current_x, default_x;
-	int bar_top, bar_bottom;
-
-	/* compute positions */
-	bar_top = topy + (height + 7)/8;
-	bar_bottom = topy + (height - 1) - (height + 7)/8;
-	default_x = leftx + (width - 1) * default_percentage / 100;
-	current_x = leftx + (width - 1) * percentage / 100;
-
-	/* draw the top and bottom lines */
-	add_line(leftx, bar_top, leftx + width - 1, bar_top, RGB_WHITE);
-	add_line(leftx, bar_bottom, leftx + width - 1, bar_bottom, RGB_WHITE);
-
-	/* draw default marker */
-	add_line(default_x, topy, default_x, bar_top, RGB_WHITE);
-	add_line(default_x, bar_bottom, default_x, topy + height - 1, RGB_WHITE);
-
-	/* fill in the percentage */
-	add_fill(leftx, bar_top + 1, current_x, bar_bottom - 1, RGB_WHITE);
-}
-#endif
 
 
 
@@ -3980,40 +3728,10 @@ static int update_load_save(void)
 
 void ui_display_fps(void)
 {
-#if 0 /* AdvanceMAME: Use custom ui code */
-	int ui_width, ui_height;
-
-	/* if we're not currently displaying, skip it */
-	if (!showfps && !showfpstemp)
-		return;
-
-	ui_get_bounds(&ui_width, &ui_height);
-
-	/* get the current FPS text */
-	ui_draw_text_full(osd_get_fps_text(mame_get_performance_info()), 0, 0, ui_width,
-				JUSTIFY_RIGHT, WRAP_WORD, DRAW_OPAQUE, RGB_WHITE, RGB_BLACK, NULL, NULL);
-
-	/* update the temporary FPS display state */
-	if (showfpstemp)
-	{
-		showfpstemp--;
-		if (!showfps && showfpstemp == 0)
-			schedule_full_refresh();
-	}
-#endif
 }
 
 static void ui_display_profiler(void)
 {
-#if 0 /* AdvanceMAME: Use custom ui code */
-	int ui_width, ui_height;
-
-	if (show_profiler)
-	{
-		ui_get_bounds(&ui_width, &ui_height);
-		ui_draw_text_full(profiler_get_text(), 0, 0, ui_width, JUSTIFY_LEFT, WRAP_WORD, DRAW_OPAQUE, RGB_WHITE, RGB_BLACK, NULL, NULL);
-	}
-#endif
 }
 
 static void ui_display_popup(void)
@@ -4106,51 +3824,6 @@ static void ui_rot2raw_rect(rectangle *rect)
 }
 
 
-#if 0 /* AdvanceMAME: Use custom ui code */
-static void add_line(int x1, int y1, int x2, int y2, rgb_t color)
-{
-	if (elemindex < ARRAY_LENGTH(elemlist))
-	{
-		elemlist[elemindex].x = (x1 < x2) ? x1 : x2;
-		elemlist[elemindex].y = (y1 < y2) ? y1 : y2;
-		elemlist[elemindex].x2 = (x1 < x2) ? x2 : x1;
-		elemlist[elemindex].y2 = (y1 < y2) ? y2 : y1;
-		elemlist[elemindex].type = 0xfffe;
-		elemlist[elemindex].color = color;
-		elemindex++;
-	}
-}
-
-
-static void add_fill(int left, int top, int right, int bottom, rgb_t color)
-{
-	add_line(left, top, right, bottom, color);
-}
-
-
-static void add_char(int x, int y, UINT16 ch, int color)
-{
-	if (elemindex < ARRAY_LENGTH(elemlist))
-	{
-		elemlist[elemindex].x = x;
-		elemlist[elemindex].y = y;
-		elemlist[elemindex].type = ch;
-		elemlist[elemindex].color = color;
-		elemindex++;
-	}
-}
-
-
-static void add_filled_box(int x1, int y1, int x2, int y2)
-{
-	add_fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, RGB_BLACK);
-
-	add_line(x1, y1, x2, y1, RGB_WHITE);
-	add_line(x2, y1, x2, y2, RGB_WHITE);
-	add_line(x2, y2, x1, y2, RGB_WHITE);
-	add_line(x1, y2, x1, y1, RGB_WHITE);
-}
-#endif
 
 
 static void render_ui(mame_bitmap *dest)
@@ -4159,45 +3832,4 @@ static void render_ui(mame_bitmap *dest)
 	if (elemindex != 0) {
 		logerror("Invalid UI access, %d", elemindex);
 	}
-#if 0
-	int i;
-
-	uirotfont->colortable[0] = get_black_pen();
-	uirotfont->colortable[1] = get_white_pen();
-	uirotfont->colortable[2] = get_white_pen();
-	uirotfont->colortable[3] = get_black_pen();
-
-	for (i = 0; i < elemindex; i++)
-	{
-		render_element *elem = &elemlist[i];
-		rectangle bounds;
-
-		switch (elem->type)
-		{
-			case 0xffff:	/* box */
-			case 0xfffe:	/* line */
-				bounds.min_x = uirotbounds.min_x + elem->x;
-				bounds.min_y = uirotbounds.min_y + elem->y;
-				bounds.max_x = uirotbounds.min_x + elem->x2;
-				bounds.max_y = uirotbounds.min_y + elem->y2;
-				ui_rot2raw_rect(&bounds);
-				sect_rect(&bounds, &uirawbounds);
-				fillbitmap(dest, elem->color ? get_white_pen() : get_black_pen(), &bounds);
-				artwork_mark_ui_dirty(bounds.min_x, bounds.min_y, bounds.max_x, bounds.max_y);
-				ui_dirty = 5;
-				break;
-
-			default:
-				bounds.min_x = uirotbounds.min_x + elem->x;
-				bounds.min_y = uirotbounds.min_y + elem->y + 1;
-				bounds.max_x = bounds.min_x + uirotcharwidth - 1;
-				bounds.max_y = bounds.min_y + uirotcharheight - 1;
-				ui_rot2raw_rect(&bounds);
-				drawgfx(dest, uirotfont, elem->type, elem->color ? 0 : 1, 0, 0, bounds.min_x, bounds.min_y, &uirawbounds, TRANSPARENCY_PEN, 0);
-				break;
-		}
-	}
-
-	elemindex = 0;
-#endif
 }

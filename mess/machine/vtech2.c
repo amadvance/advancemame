@@ -436,11 +436,6 @@ static void laser_put_track(void)
             if( laser_fdc_status & 0x80 )
                 laser_fdc_bits--;
             data = (laser_data >> laser_fdc_bits) & 0xff;
-#if 0
-            logerror("laser_fdc_r bits %d%d%d%d%d%d%d%d\n",
-                (data>>7)&1,(data>>6)&1,(data>>5)&1,(data>>4)&1,
-                (data>>3)&1,(data>>2)&1,(data>>1)&1,(data>>0)&1 );
-#endif
         }
         if( laser_fdc_bits == 0 )
         {

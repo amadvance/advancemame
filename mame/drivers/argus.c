@@ -181,12 +181,6 @@ static struct YM2203interface ym2203_interface =
 
 ***************************************************************************/
 
-#if 0
-static READ8_HANDLER( argus_bankselect_r )
-{
-	return argus_bank_latch;
-}
-#endif
 
 static WRITE8_HANDLER( argus_bankselect_w )
 {

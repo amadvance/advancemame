@@ -128,9 +128,6 @@ static void sym1_cbmcartslot_getinfo(const device_class *devclass, UINT32 state,
 
 SYSTEM_CONFIG_START(sym1)
 	CONFIG_DEVICE(sym1_cbmcartslot_getinfo)
-#if 0
-	CONFIG_DEVICE(kim1_cassette_getinfo)
-#endif
 SYSTEM_CONFIG_END
 
 /*    YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT	CONFIG	COMPANY   FULLNAME */

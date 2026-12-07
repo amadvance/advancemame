@@ -200,9 +200,6 @@ READ16_HANDLER( fsharkbt_dsp_r )
 WRITE16_HANDLER( fsharkbt_dsp_w )
 {
 	/* Flying Shark bootleg DSP writes data to an extra MCU (8741) at IO port 2 */
-#if 0
-	logerror("DSP PC:%04x IO write from DSP RAM:%04x to 8741 MCU (port 2)\n",activecpu_get_previouspc(),fsharkbt_8741);
-#endif
 }
 
 READ16_HANDLER ( twincobr_BIO_r )

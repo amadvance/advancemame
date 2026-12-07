@@ -2601,12 +2601,6 @@ INPUT_PORTS_START( dremshpr )
 	PORT_START_TAG("DSW 2")
 	/* turning this on crashes puts the */
 	/* emulated machine in an infinite loop once in a while */
-#if 0
-	PORT_DIPNAME(    0x01, 0x00,"Invulnerability (Cheat)")
-	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	PORT_DIPSETTING(    0x01, DEF_STR( On ) )
-	PORT_DIPNAME( 0xff, 0x00, DEF_STR( Unused ) )
-#endif
 	PORT_BIT( 0xfe, IP_ACTIVE_LOW, IPT_UNUSED )
 INPUT_PORTS_END
 

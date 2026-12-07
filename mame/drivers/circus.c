@@ -34,16 +34,6 @@ D000      Paddle Position and Interrupt Reset
 #include "sound/samples.h"
 #include "circus.h"
 
-#if 0
-static int circus_interrupt;
-
-static READ8_HANDLER( ripcord_IN2_r )
-{
-	circus_interrupt ++;
-	logerror("circus_int: %02x\n", circus_interrupt);
-	return readinputport (2);
-}
-#endif
 
 
 int circus_game;
@@ -344,12 +334,6 @@ static const gfx_decode robotbwl_gfxdecodeinfo[] =
 /***************************************************************************
   Machine drivers
 ***************************************************************************/
-#if 0
-static INTERRUPT_GEN( ripcord_interrupt )
-{
-	circus_interrupt = 0;
-}
-#endif
 
 static MACHINE_DRIVER_START( circus )
 

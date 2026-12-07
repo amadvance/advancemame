@@ -417,26 +417,6 @@ static void srdarwin_drawsprites(mame_bitmap *bitmap, const rectangle *cliprect,
 }
 
 /* Draw character tiles, each game has different colour masks */
-#if 0
-static void draw_characters(mame_bitmap *bitmap, const rectangle *cliprect, int mask, int shift)
-{
-	int mx,my,tile,color,offs;
-
-	for (offs = 0x800 - 2;offs >= 0;offs -= 2) {
-		tile=videoram[offs+1]+((videoram[offs]&0xf)<<8);
-
-		if (!tile) continue;
-
-		color=(videoram[offs]&mask)>>shift;
-		mx = (offs/2) % 32;
-		my = (offs/2) / 32;
-
-		drawgfx(bitmap,Machine->gfx[0],
-				tile,color,0,0,8*mx,8*my,
-				cliprect,TRANSPARENCY_PEN,0);
-	}
-}
-#endif
 
 /******************************************************************************/
 

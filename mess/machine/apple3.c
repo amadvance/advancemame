@@ -583,15 +583,6 @@ static UINT8 *apple3_get_indexed_addr(offs_t offset)
 	}
 	else if ((offset >= 0xF000) && (via_0_a & 0x01))
 	{
-#if 0
-		/* The Apple /// Diagnostics seems to expect that indexed writes
-		 * always write to RAM.  That image jumps to an address that is
-		 * undefined unless this code is enabled.  However, the Sara
-		 * emulator does not have corresponding code here, though Chris
-		 * Smolinski does not rule out the possibility
-		 */
-		result = apple3_bankaddr(~0, offset - 0x8000);
-#endif
 	}
 
 	return result;

@@ -225,9 +225,6 @@ static ADDRESS_MAP_START( cbmb_readmem , ADDRESS_SPACE_PROGRAM, 8)
 //	AM_RANGE(0xf0000, 0xf0000) AM_READ( m6509_read_00000 )
 //	AM_RANGE(0xf0001, 0xf0001) AM_READ( m6509_read_00001 )
 	AM_RANGE(0xf0002, 0xf07ff) AM_READ( MRA8_RAM )
-#if 0
-	AM_RANGE(0xf0800, 0xf0fff) AM_READ( MRA8_ROM )
-#endif
 	AM_RANGE(0xf1000, 0xf1fff) AM_READ( MRA8_ROM ) /* cartridges or ram */
 	AM_RANGE(0xf2000, 0xf3fff) AM_READ( MRA8_ROM ) /* cartridges or ram */
 	AM_RANGE(0xf4000, 0xf5fff) AM_READ( MRA8_ROM )
@@ -361,9 +358,6 @@ static ADDRESS_MAP_START( cbm500_readmem , ADDRESS_SPACE_PROGRAM, 8)
 //	AM_RANGE(0xf0000, 0xf0000) AM_READ( m6509_read_00000 )
 //	AM_RANGE(0xf0001, 0xf0001) AM_READ( m6509_read_00001 )
 	AM_RANGE(0xf0002, 0xf07ff) AM_READ( MRA8_RAM )
-#if 0
-	AM_RANGE(0xf0800, 0xf0fff) AM_READ( MRA8_ROM )
-#endif
 	AM_RANGE(0xf1000, 0xf1fff) AM_READ( MRA8_ROM ) /* cartridges or ram */
 	AM_RANGE(0xf2000, 0xf3fff) AM_READ( MRA8_ROM ) /* cartridges or ram */
 	AM_RANGE(0xf4000, 0xf5fff) AM_READ( MRA8_ROM )
@@ -800,72 +794,6 @@ ROM_START (cbm500)
 	ROM_LOAD ("901225.01", 0x100000, 0x1000, CRC(ec4272ee) SHA1(adc7c31e18c7c7413d54802ef2f4193da14711aa))
 ROM_END
 
-#if 0
-/* in c16 and some other commodore machines:
-   cbm version in kernel at 0xff80 (offset 0x3f80)
-   0x80 means pal version */
-
-    /* scrap */
-	 /* 0000 1fff --> 0000
-                      inverted 2000
-        2000 3fff --> 4000
-		              inverted 6000 */
-
-	 /* 128 kb basic version */
-    ROM_LOAD ("b128-8000.901243-02b.bin", 0xf8000, 0x2000, CRC(9d0366f9))
-    ROM_LOAD ("b128-a000.901242-02b.bin", 0xfa000, 0x2000, CRC(837978b5))
-	 /* merged df83bbb9 */
-
-    ROM_LOAD ("b128-8000.901243-04a.bin", 0xf8000, 0x2000, CRC(b0dcb56d) SHA1(08d333208060ee2ce84d4532028d94f71c016b96))
-    ROM_LOAD ("b128-a000.901242-04a.bin", 0xfa000, 0x2000, CRC(de04ea4f) SHA1(7c6de17d46a3343dc597d9b9519cf63037b31908))
-	 /* merged a8ff9372 */
-
-	 /* some additions to 901242-04a */
-    ROM_LOAD ("b128-a000.901242-04_3f.bin", 0xfa000, 0x2000, CRC(5a680d2a))
-
-     /* 256 kbyte basic version */
-    ROM_LOAD ("b256-8000.610u60.bin", 0xf8000, 0x4000, CRC(8eed0d7e) SHA1(9d06c5c3c012204eaaef8b24b1801759b62bf57e))
-
-    ROM_LOAD ("b256-8000.901241-03.bin", 0xf8000, 0x2000, CRC(5c1f3347) SHA1(2d46be2cd89594b718cdd0a86d51b6f628343f42))
-    ROM_LOAD ("b256-a000.901240-03.bin", 0xfa000, 0x2000, CRC(72aa44e1) SHA1(0d7f77746290afba8d0abeb87c9caab9a3ad89ce))
-	 /* merged 5db15870 */
-
-     /* monitor instead of tape */
-    ROM_LOAD ("kernal.901244-03b.bin", 0xfe000, 0x2000, CRC(4276dbba))
-     /* modified 03b for usage of vc1541 on tape port ??? */
-    ROM_LOAD ("kernelnew", 0xfe000, 0x2000, CRC(19bf247e))
-    ROM_LOAD ("kernal.901244-04a.bin", 0xfe000, 0x2000, CRC(09a5667e) SHA1(abb26418b9e1614a8f52bdeee0822d4a96071439))
-    ROM_LOAD ("kernal.hungarian.bin", 0xfe000, 0x2000, CRC(0ea8ca4d) SHA1(9977c9f1136ee9c04963e0b50ae0c056efa5663f))
-
-
-	 /* 600 8x16 chars for 8x8 size
-        128 ascii, 128 ascii graphics
-		inversion logic in hardware */
-    ROM_LOAD ("characters.901237-01.bin", 0x0000, 0x1000, CRC(1acf5098) SHA1(e63bf18da48e5a53c99ef127c1ae721333d1d102))
-	 /* packing 128 national, national graphics, ascii, ascii graphics */
-    ROM_LOAD ("characters-hungarian.bin", 0x0000, 0x2000, CRC(1fb5e596) SHA1(3254e069f8691b30679b19a9505b6afdfedce6ac))
-	 /* 700 8x16 chars for 9x14 size*/
-    ROM_LOAD ("characters.901232-01.bin", 0x0000, 0x1000, CRC(3a350bc3) SHA1(e7f3cbc8e282f79a00c3e95d75c8d725ee3c6287))
-
-    ROM_LOAD ("vt52emu.bin", 0xf4000, 0x2000, CRC(b3b6173a))
-	 /* load address 0xf4000? */
-    ROM_LOAD ("moni.bin", 0xfe000, 0x2000, CRC(43b08d1f))
-
-    ROM_LOAD ("profitext.bin", 0xf2000, 0x2000, CRC(ac622a2b))
-	 /* address ?*/
-    ROM_LOAD ("sfd1001-copy-u59.bin", 0xf1000, 0x1000, CRC(1c0fd916))
-
-    ROM_LOAD ("", 0xfe000, 0x2000, CRC())
-
-	 /* 500 */
-	 /* 128 basic, other colors than cbmb series basic */
-    ROM_LOAD ("basic-lo.901236-02.bin", 0xf8000, 0x2000, CRC(c62ab16f) SHA1(f50240407bade901144f7e9f489fa9c607834eca))
-    ROM_LOAD ("basic-hi.901235-02.bin", 0xfa000, 0x2000, CRC(20b7df33) SHA1(1b9a55f12f8cf025754d8029cc5324b474c35841))
-     /* monitor instead of tape */
-    ROM_LOAD ("kernal.901234-02.bin", 0xfe000, 0x2000, CRC(f46bbd2b) SHA1(097197d4d08e0b82e0466a5f1fbd49a24f3d2523))
-    ROM_LOAD ("characters.901225-01.bin", 0x100000, 0x1000, CRC(ec4272ee) SHA1(adc7c31e18c7c7413d54802ef2f4193da14711aa))
-
-#endif
 
 
 static MACHINE_DRIVER_START( cbm600 )
@@ -1013,6 +941,3 @@ COMP (1983,	cbm620hu, cbm610,	0,		cbm600pal,	cbm600pal,	cbm600hu,	cbmb,	"Commodo
 COMP (1983,	cbm710,   cbm610,   0,		cbm700, 	cbm700, 	cbm700, 	cbmb,	"Commodore Business Machines Co.",  "Commodore B128-80HP/710",                  GAME_NOT_WORKING)
 COMP (1983,	cbm720,	  cbm610,	0,		cbm700,		cbm700,		cbm700,		cbmb,	"Commodore Business Machines Co.",	"Commodore B256-80HP/720",					GAME_NOT_WORKING)
 COMP (1983,	cbm720se, cbm610,	0,		cbm700,     cbm700,		cbm700,		cbmb,	"Commodore Business Machines Co.",	"Commodore B256-80HP/720 Swedish/Finnish",	GAME_NOT_WORKING)
-#if 0
-COMP (1983,	cbm730,   cbm610,   0,		cbmbx, 		cbmb, 		cbmb, 		cbmb,    "Commodore Business Machines Co.",	"Commodore BX128-80HP/BX256-80HP/730", GAME_NOT_WORKING)
-#endif

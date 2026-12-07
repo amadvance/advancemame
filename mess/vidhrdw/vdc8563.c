@@ -26,9 +26,13 @@
 #define VERBOSE_DBG	0
 
 #if VERBOSE
-#define DBG_LOG(N,M,A)      \
-    if(VERBOSE>=N){ if( M )logerror("%11.6f: %-24s",timer_get_time(),(char*)M );
- logerror A; }
+#define DBG_LOG(N,M,A) \
+	if (VERBOSE>=N) { \
+		if (M) { \
+			logerror("%11.6f: %-24s",timer_get_time(),(char*)M); \
+		} \
+		logerror A; \
+	}
 #else
 #define DBG_LOG(N,M,A)
 #endif
@@ -61,24 +65,6 @@
 */
 unsigned char vdc8563_palette[] =
 {
-#if 0
-	0x00, 0x00, 0x00, /* black */
-	0x70, 0x74, 0x6f, /* gray */
-	0x21, 0x1b, 0xae, /* blue */
-	0x5f, 0x53, 0xfe, /* light blue */
-	0x1f, 0xd2, 0x1e, /* green */
-	0x59, 0xfe, 0x59, /* light green */
-	0x42, 0x45, 0x40, /* dark gray */
-	0x30, 0xe6, 0xc6, /* cyan */
-	0xbe, 0x1a, 0x24, /* red */
-	0xfe, 0x4a, 0x57, /* light red */
-	0xb8, 0x41, 0x04, /* orange */
-	0xb4, 0x1a, 0xe2, /* purple */
-	0x6a, 0x33, 0x04, /* brown */
-	0xdf, 0xf6, 0x0a, /* yellow */
-	0xa4, 0xa7, 0xa2, /* light gray */
-	0xfd, 0xfe, 0xfc /* white */
-#else
 	/* vice */
 	0,0,0, /* black */
 	0x20,0x20,0x20, /* gray */
@@ -96,7 +82,6 @@ unsigned char vdc8563_palette[] =
 	0xff, 0xff, 0, /* yellow */
 	0xc0,0xc0,0xc0, /* light gray */
 	0xff, 0xff,0xff /* white */
-#endif
 };
 
 

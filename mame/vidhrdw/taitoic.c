@@ -967,9 +967,6 @@ static void PC080SN_ctrl_word_w(int chip,offs_t offset,UINT16 data,UINT32 mem_ma
 			break;
 		}
 	}
-#if 0
-	ui_popup("PC080SN ctrl = %4x",data);
-#endif
 }
 
 WRITE16_HANDLER( PC080SN_xscroll_word_0_w )
@@ -1274,9 +1271,6 @@ static void PC090OJ_word_w(offs_t offset,UINT16 data,UINT32 mem_mask)
 		/* Bit 0 is flip control, others seem unused */
 		PC090OJ_ctrl = data;
 
-#if 0
-	ui_popup("PC090OJ ctrl = %4x",data);
-#endif
 	}
 }
 
@@ -1391,22 +1385,6 @@ static int TC0080VCO_bg_flip_yoffs;
 INT32 TC0080VCO_flipscreen = 0,TC0080VCO_has_tx;
 
 
-#if 0
-static int TC0080VCO_zoomy_conv_table[] =
-{
-/*      These are hand-tuned values...      */
-/*    +0   +1   +2   +3   +4   +5   +6   +7    +8   +9   +a   +b   +c   +d   +e   +f */
-	0x00,0x01,0x01,0x02,0x02,0x03,0x04,0x05, 0x06,0x06,0x07,0x08,0x09,0x0a,0x0a,0x0b,	/* 0x00 */
-	0x0b,0x0c,0x0c,0x0d,0x0e,0x0e,0x0f,0x10, 0x10,0x11,0x12,0x13,0x14,0x15,0x16,0x16,
-	0x17,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1e, 0x1f,0x20,0x21,0x22,0x24,0x25,0x26,0x27,
-	0x28,0x2a,0x2b,0x2c,0x2e,0x30,0x31,0x32, 0x34,0x36,0x37,0x38,0x3a,0x3c,0x3e,0x3f,
-
-	0x40,0x41,0x42,0x42,0x43,0x43,0x44,0x44, 0x45,0x45,0x46,0x46,0x47,0x47,0x48,0x49,	/* 0x40 */
-	0x4a,0x4a,0x4b,0x4b,0x4c,0x4d,0x4e,0x4f, 0x4f,0x50,0x51,0x51,0x52,0x53,0x54,0x55,
-	0x56,0x57,0x58,0x59,0x5a,0x5b,0x5c,0x5d, 0x5e,0x5f,0x60,0x61,0x62,0x63,0x64,0x66,
-	0x67,0x68,0x6a,0x6b,0x6c,0x6e,0x6f,0x71, 0x72,0x74,0x76,0x78,0x80,0x7b,0x7d,0x7f
-};
-#endif
 
 
 static void TC0080VCO_get_bg0_tile_info_0(int tile_index)
@@ -1669,25 +1647,11 @@ WRITE16_HANDLER( TC0080VCO_word_w )
 		{
 			TC0080VCO_char_dirty[offset / 8] = 1;
 			TC0080VCO_chars_dirty = 1;
-#if 0
-			if (!TC0080VCO_has_tx)
-			{
-				if (TC0080VCO_ram[offset])
-				ui_popup_time(7,"Write non-zero to TC0080VCO char ram\nPlease report to MAMEDEV");
-			}
-#endif
 		}
 		else if (offset < 0x2000/2)	/* fg0 (text layer) */
 		{
 			tilemap_mark_tile_dirty( TC0080VCO_tilemap[2],(offset &0x07ff) * 2 );
 			tilemap_mark_tile_dirty( TC0080VCO_tilemap[2],(offset &0x07ff) * 2 + 1 );
-#if 0
-			if (!TC0080VCO_has_tx)
-			{
-				if (TC0080VCO_ram[offset])
-				ui_popup_time(7,"Write non-zero to TC0080VCO fg0\nPlease report to MAMEDEV");
-			}
-#endif
 		}
 		else if (offset < 0xc000/2)	/* chain ram */
 		{}
@@ -1701,13 +1665,6 @@ WRITE16_HANDLER( TC0080VCO_word_w )
 		{
 			TC0080VCO_char_dirty[(offset - 0x10000/2) / 8] = 1;
 			TC0080VCO_chars_dirty = 1;
-#if 0
-			if (!TC0080VCO_has_tx)
-			{
-				if (TC0080VCO_ram[offset])
-				ui_popup_time(7,"Write non-zero to TC0080VCO char-hi ram\nPlease report to MAMEDEV");
-			}
-#endif
 		}
 		else if (offset < 0x12000/2)	/* unknown/unused */
 		{
@@ -1831,13 +1788,6 @@ static void TC0080VCO_bg0_tilemap_draw(mame_bitmap *bitmap,const rectangle *clip
 		int width_mask=0x3ff;	/* underlying tilemap */
 
 
-#if 0
-{
-	char buf[100];
-	sprintf(buf,"xmin= %04x xmax= %04x ymin= %04x ymax= %04x",min_x,max_x,min_y,max_y);
-	ui_popup(buf);
-}
-#endif
 
 		if (zx < 63)
 		{
@@ -2029,9 +1979,6 @@ void TC0080VCO_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,int la
 {
 	int disable = 0x00;	/* possibly layer disable bits do exist ?? */
 
-#if 0
-	ui_popup("layer disable = %x",disable);
-#endif
 
 	switch (layer)
 	{
@@ -2803,10 +2750,6 @@ int TC0100SCN_tilemap_draw(mame_bitmap *bitmap,const rectangle *cliprect,int chi
 	rectangle clip = *cliprect;
 	sect_rect(&clip, &TC0100SCN_cliprect[chip]);
 
-#if 0
-if (disable != 0 && disable != 3 && disable != 7)
-	ui_popup("layer disable = %x",disable);
-#endif
 
 	switch (layer)
 	{
@@ -2979,13 +2922,6 @@ WRITE8_HANDLER( TC0360PRI_w )
 
 if (offset >= 0x0a)
 	ui_popup("write %02x to unused TC0360PRI reg %x",data,offset);
-#if 0
-#define regs TC0360PRI_regs
-	ui_popup("%02x %02x  %02x %02x  %02x %02x %02x %02x %02x %02x",
-		regs[0x00],regs[0x01],regs[0x02],regs[0x03],
-		regs[0x04],regs[0x05],regs[0x06],regs[0x07],
-		regs[0x08],regs[0x09]);
-#endif
 }
 
 WRITE16_HANDLER( TC0360PRI_halfword_w )
@@ -2993,12 +2929,6 @@ WRITE16_HANDLER( TC0360PRI_halfword_w )
 	if (ACCESSING_LSB)
 	{
 		TC0360PRI_w(offset,data & 0xff);
-#if 0
-if (data & 0xff00)
-{ logerror("CPU #0 PC %06x: warning - write %02x to MSB of TC0360PRI address %02x\n",activecpu_get_pc(),data,offset); }
-	else
-{ logerror("CPU #0 PC %06x: warning - write %02x to MSB of TC0360PRI address %02x\n",activecpu_get_pc(),data,offset); }
-#endif
 	}
 }
 
@@ -3007,12 +2937,6 @@ WRITE16_HANDLER( TC0360PRI_halfword_swap_w )
 	if (ACCESSING_MSB)
 	{
 		TC0360PRI_w(offset,(data >> 8) & 0xff);
-#if 0
-if (data & 0xff)
-{ logerror("CPU #0 PC %06x: warning - write %02x to LSB of TC0360PRI address %02x\n",activecpu_get_pc(),data,offset); }
-	else
-{ logerror("CPU #0 PC %06x: warning - write %02x to LSB of TC0360PRI address %02x\n",activecpu_get_pc(),data,offset); }
-#endif
 	}
 }
 
@@ -4274,14 +4198,6 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 	}
 #endif
 
-#if 0
-	if (1)
-	{
-		char buf3[80];
-		sprintf(buf3,"road control: %04x",road_ctrl);
-		ui_popup(buf3);
-	}
-#endif
 
 	do
 	{
@@ -4762,14 +4678,6 @@ void TC0150ROD_draw(mame_bitmap *bitmap,const rectangle *cliprect,int y_offs,int
 	}
 	while (y <= max_y);
 
-#if 0
-	if (twin_road)	// I don't know what this means, actually...
-	{
-		char buf2[80];
-		sprintf(buf2,"Road twinned for %04x lines",twin_road);
-		ui_popup(buf2);
-	}
-#endif
 }
 
 /***************************************************************************/

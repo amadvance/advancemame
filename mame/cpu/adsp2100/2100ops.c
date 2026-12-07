@@ -1454,15 +1454,10 @@ static void mac_op_mr(int op)
 			yop = MAC_GETYREG_SIGNED(yop);
 			temp = (xop * yop) << shift;
 			res = (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x02<<13:
 			/* MR + X * Y (RND) */
@@ -1470,15 +1465,10 @@ static void mac_op_mr(int op)
 			yop = MAC_GETYREG_SIGNED(yop);
 			temp = (xop * yop) << shift;
 			res = adsp2100.core.mr.mr + (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x03<<13:
 			/* MR - X * Y (RND) */
@@ -1486,15 +1476,10 @@ static void mac_op_mr(int op)
 			yop = MAC_GETYREG_SIGNED(yop);
 			temp = (xop * yop) << shift;
 			res = adsp2100.core.mr.mr - (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x04<<13:
 			/* X * Y (SS)       Clear when y = 0 */
@@ -1615,45 +1600,30 @@ static void mac_op_mr_xop(int op)
 			xop = MAC_GETXREG_SIGNED(xop);
 			temp = (xop * xop) << shift;
 			res = (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x02<<13:
 			/* MR + X * Y (RND) */
 			xop = MAC_GETXREG_SIGNED(xop);
 			temp = (xop * xop) << shift;
 			res = adsp2100.core.mr.mr + (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x03<<13:
 			/* MR - X * Y (RND) */
 			xop = MAC_GETXREG_SIGNED(xop);
 			temp = (xop * xop) << shift;
 			res = adsp2100.core.mr.mr - (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x04<<13:
 			/* X * Y (SS)       Clear when y = 0 */
@@ -1764,15 +1734,10 @@ static void mac_op_mf(int op)
 			yop = MAC_GETYREG_SIGNED(yop);
 			temp = (xop * yop) << shift;
 			res = (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x02<<13:
 			/* MR + X * Y (RND) */
@@ -1780,15 +1745,10 @@ static void mac_op_mf(int op)
 			yop = MAC_GETYREG_SIGNED(yop);
 			temp = (xop * yop) << shift;
 			res = adsp2100.core.mr.mr + (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x03<<13:
 			/* MR - X * Y (RND) */
@@ -1796,15 +1756,10 @@ static void mac_op_mf(int op)
 			yop = MAC_GETYREG_SIGNED(yop);
 			temp = (xop * yop) << shift;
 			res = adsp2100.core.mr.mr - (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x04<<13:
 			/* X * Y (SS)       Clear when y = 0 */
@@ -1922,45 +1877,30 @@ static void mac_op_mf_xop(int op)
 			xop = MAC_GETXREG_SIGNED(xop);
 			temp = (xop * xop) << shift;
 			res = (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x02<<13:
 			/* MR + X * Y (RND) */
 			xop = MAC_GETXREG_SIGNED(xop);
 			temp = (xop * xop) << shift;
 			res = adsp2100.core.mr.mr + (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x03<<13:
 			/* MR - X * Y (RND) */
 			xop = MAC_GETXREG_SIGNED(xop);
 			temp = (xop * xop) << shift;
 			res = adsp2100.core.mr.mr - (INT64)temp;
-#if 0
-			if ((res & 0xffff) == 0x8000) res &= ~((UINT64)0x10000);
-			else res += (res & 0x8000) << 1;
-#else
 			temp &= 0xffff;
 			res += 0x8000;
 			if ( temp == 0x8000 )
 				res &= ~((UINT64)0x10000);
-#endif
 			break;
 		case 0x04<<13:
 			/* X * Y (SS)       Clear when y = 0 */

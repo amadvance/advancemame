@@ -89,17 +89,6 @@ static WRITE8_HANDLER( nmi_enable_w )
 	}
 }
 
-#if 0
-static WRITE8_HANDLER( flip_screen_w )
-{
-	flip_screen_set(data);
-}
-
-static WRITE8_HANDLER( msisaac_coin_counter_w )
-{
-	coin_counter_w(offset,data);
-}
-#endif
 static WRITE8_HANDLER( ms_unknown_w )
 {
 	if (data!=0x08)

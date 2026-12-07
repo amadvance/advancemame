@@ -73,17 +73,6 @@ INPUT_PORTS_START( arcadia )
 	DIPS_HELPER( 0x01, "Player 2/Right ENTER", KEYCODE_ENTER_PAD, CODE_NONE)
 	PORT_START
 	PORT_BIT ( 0xff, 0xf0,	 IPT_UNUSED ) // used in palladium
-#if 0
-    // shit, auto centering too slow, so only using 5 bits, and scaling at videoside
-    PORT_START
-PORT_BIT(0x1ff,0x10,IPT_AD_STICK_X) PORT_SENSITIVITY(1) PORT_KEYDELTA(2000) PORT_MINMAX(0,0x1f) PORT_CODE_DEC(KEYCODE_LEFT) PORT_CODE_INC(KEYCODE_RIGHT) PORT_CODE_DEC(JOYCODE_1_LEFT) PORT_CODE_INC(JOYCODE_1_RIGHT) PORT_RESET
-    PORT_START
-PORT_BIT(0x1ff,0x10,IPT_AD_STICK_Y) PORT_SENSITIVITY(1) PORT_KEYDELTA(2000) PORT_MINMAX(0,0x1f) PORT_CODE_DEC(KEYCODE_UP) PORT_CODE_INC(KEYCODE_DOWN) PORT_CODE_DEC(JOYCODE_1_UP) PORT_CODE_INC(JOYCODE_1_DOWN) PORT_RESET
-    PORT_START
-PORT_BIT(0x1ff,0x10,IPT_AD_STICK_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_MINMAX(0,0x1f) PORT_CODE_DEC(KEYCODE_DEL) PORT_CODE_INC(KEYCODE_PGDN) PORT_CODE_DEC(JOYCODE_2_LEFT) PORT_CODE_INC(JOYCODE_2_RIGHT) PORT_PLAYER(2) PORT_RESET
-    PORT_START
-PORT_BIT(0x1ff,0x10,IPT_AD_STICK_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_MINMAX(0,0x1f) PORT_CODE_DEC(KEYCODE_HOME) PORT_CODE_INC(KEYCODE_END) PORT_CODE_DEC(JOYCODE_2_UP) PORT_CODE_INC(JOYCODE_2_DOWN) PORT_PLAYER(2) PORT_RESET
-#else
 	PORT_START
 	DIPS_HELPER( 0x01, "Player 1/left", KEYCODE_LEFT, CODE_NONE)
 	DIPS_HELPER( 0x02, "Player 1/right", KEYCODE_RIGHT, CODE_NONE)
@@ -93,7 +82,6 @@ PORT_BIT(0x1ff,0x10,IPT_AD_STICK_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT
 	DIPS_HELPER( 0x20, "Player 2/right", KEYCODE_PGDN, CODE_NONE)
 	DIPS_HELPER( 0x40, "Player 2/down", KEYCODE_END, CODE_NONE)
 	DIPS_HELPER( 0x80, "Player 2/up", KEYCODE_HOME, CODE_NONE)
-#endif
 INPUT_PORTS_END
 
 INPUT_PORTS_START( vcg )
@@ -149,17 +137,6 @@ PORT_BIT ( 0xf0, 0xf0,	 IPT_UNUSED ) // some bits must be high
 	DIPS_HELPER( 0x02, "Player 2/Right x2", KEYCODE_SLASH_PAD, CODE_NONE)
 	DIPS_HELPER( 0x04, "Player 2/Right x3", KEYCODE_MINUS_PAD, CODE_NONE)
 	DIPS_HELPER( 0x08, "Player 2/Right x4", KEYCODE_PLUS_PAD, CODE_NONE)
-#if 0
-    // shit, auto centering too slow, so only using 5 bits, and scaling at videoside
-    PORT_START
-PORT_BIT(0x1ff,0x10,IPT_AD_STICK_X) PORT_SENSITIVITY(1) PORT_KEYDELTA(2000) PORT_MINMAX(0,0x1f) PORT_CODE_DEC(KEYCODE_LEFT) PORT_CODE_INC(KEYCODE_RIGHT) PORT_CODE_DEC(JOYCODE_1_LEFT) PORT_CODE_INC(JOYCODE_1_RIGHT) PORT_RESET
-    PORT_START
-PORT_BIT(0x1ff,0x10,IPT_AD_STICK_Y) PORT_SENSITIVITY(1) PORT_KEYDELTA(2000) PORT_MINMAX(0,0x1f) PORT_CODE_DEC(KEYCODE_UP) PORT_CODE_INC(KEYCODE_DOWN) PORT_CODE_DEC(JOYCODE_1_UP) PORT_CODE_INC(JOYCODE_1_DOWN) PORT_RESET
-    PORT_START
-PORT_BIT(0x1ff,0x10,IPT_AD_STICK_X) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_MINMAX(0,0x1f) PORT_CODE_DEC(KEYCODE_DEL) PORT_CODE_INC(KEYCODE_PGDN) PORT_CODE_DEC(JOYCODE_2_LEFT) PORT_CODE_INC(JOYCODE_2_RIGHT) PORT_PLAYER(2) PORT_RESET
-    PORT_START
-PORT_BIT(0x1ff,0x10,IPT_AD_STICK_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT_MINMAX(0,0x1f) PORT_CODE_DEC(KEYCODE_HOME) PORT_CODE_INC(KEYCODE_END) PORT_CODE_DEC(JOYCODE_2_UP) PORT_CODE_INC(JOYCODE_2_DOWN) PORT_PLAYER(2) PORT_RESET
-#else
 	PORT_START
 	DIPS_HELPER( 0x01, "Player 1/left", KEYCODE_LEFT, CODE_NONE)
 	DIPS_HELPER( 0x02, "Player 1/right", KEYCODE_RIGHT, CODE_NONE)
@@ -169,7 +146,6 @@ PORT_BIT(0x1ff,0x10,IPT_AD_STICK_Y) PORT_SENSITIVITY(100) PORT_KEYDELTA(10) PORT
 	DIPS_HELPER( 0x20, "Player 2/right", KEYCODE_PGDN, CODE_NONE)
 	DIPS_HELPER( 0x40, "Player 2/down", KEYCODE_END, CODE_NONE)
 	DIPS_HELPER( 0x80, "Player 2/up", KEYCODE_HOME, CODE_NONE)
-#endif
 INPUT_PORTS_END
 
 static gfx_layout arcadia_charlayout =
@@ -356,133 +332,6 @@ static void init_arcadia(void)
 	int i;
 	UINT8 *gfx=memory_region(REGION_GFX1);
 	for (i=0; i<256; i++) gfx[i]=i;
-#if 0
-	// this is here to allow developement of some simple testroutines
-	// for a real console
-	{
-	    UINT8 *rom=memory_region(REGION_CPU1);
-	    /* this is a simple routine to display all rom characters
-	       on the display for a snapshot */
-	    UINT8 prog[]={ // address 0 of course
-		0x20, // eorz, 0
-		0x1b, 0x01, // bctr,a $0004
-		0x17, // retc a
-		0x76, 0x20, // ppsu ii
-
-		// fill screen
-		0x04, 0x00, // lodi,0 0
-		0x04|1, 0x00, // lodi,1 0
-		0xcc|1, 0x78, 0x10, //a: stra,0 $1800,r1
-		0x75,9, //cpsl wc|c
-		0x84,0x41, // addi,0 0x41
-		0x75,9, //cpsl wc|c
-		0x84|1, 0x01, // addi,1 1
-		0xe4|1, 0x40, // comi,1 40
-		0x98, 0x80-15, // bcfr,0 a
-
-		0x04, 0xff, // lodi,0 7
-		0xcc, 0x18, 0xfc, // stra,0 $19f8
-		0x04, 0x00, // lodi,0 7
-		0xcc, 0x18, 0xfd, // stra,0 $18fd
-		0x04, 0x07, // lodi,0 7
-		0xcc, 0x19, 0xf9, // stra,0 $19f9
-
-		0x04, 0x00, // lodi,0 7
-		0xcc, 0x19, 0xbe, // stra,0 $19bf
-		0x04, 0x00, // lodi,0 7
-		0xcc, 0x19, 0xbf, // stra,0 $19bf
-
-		//loop: 0x0021
-		// print keyboards
-		0x04|1, 0x00, //y:lodi,1 0
-		0x0c|1, 0x79, 0x00, //x: ldra,0 1900,r1
-		0x44|0, 0x0f, //andi,0 0f
-		0x64|0, 0x10, //ori,0  10
-		0xcc|1, 0x78, 0x01, //stra,0 1840,r1
-		0x75,9, //cpsl wc|c
-		0x84|1, 0x01, //addi,1 1
-		0xe4|1, 0x09, //comi,1 9
-		0x98, 0x80-18, //bcfr,0 x
-
-		// cycle colors
-		0x0c|1, 0x19, 0x00, //ldra,1 1900
-		0x44|1, 0xf, //andi,0 0f
-		0xe4|1, 1, //comi,1 1
-		0x98, +10, //bcfr,0 c
-		0x0c, 0x19, 0xbf,//ldra,0 19f9,0
-		0x84, 1, //addi,0 1
-		0xcc, 0x19, 0xbf, //stra,0 19f9,0
-		0x18|3, 12, // bctr,a
-		0xe4|1, 2, //c:comi,1 2
-		0x98, +10, //bcfr,0 d
-		0x0c, 0x19, 0xbf, //ldra,0 19f9,0
-		0x84, 8, //addi,0 8
-		0xcc, 0x19, 0xbf, //stra,0 19f9,0
-		0x18|3, 12, // bctr,a
-
-		// cycle colors
-		0xe4|1, 4, //comi,1 4
-		0x98, +10, //bcfr,0 c
-		0x0c, 0x19, 0xbe,//ldra,0 19f9,0
-		0x84, 1, //addi,0 1
-		0xcc, 0x19, 0xbe, //stra,0 19f9,0
-		0x18|3, 12, // bctr,a
-		0xe4|1, 8, //c:comi,1 2
-		0x98, +8+9, //bcfr,0 d
-		0x0c, 0x19, 0xbe, //ldra,0 19f9,0
-		0x84, 8, //addi,0 8
-		0xcc, 0x19, 0xbe, //stra,0 19f9,0
-
-		0x0c, 0x19, 0x00, //b: ldra,0 1900
-		0x44|0, 0xf, //andi,0 0f
-		0xe4, 0, //comi,0 0
-		0x98, 0x80-9, //bcfr,0 b
-
-		0x0c, 0x19, 0xbe, //ldra,0 19bf
-		0xcc, 0x19, 0xf8, //stra,0 19f8
-		0x0c, 0x19, 0xbf, //ldra,0 19bf
-		0xcc, 0x19, 0xf9, //stra,0 19f8
-
-		0x0c, 0x19, 0xbe, //ldra,0 17ff
-		0x44|0, 0xf, //andi,0 7
-		0x64|0, 0x10, //ori,0  10
-		0xcc, 0x18, 0x0d, //stra,0 180f
-		0x0c, 0x19, 0xbe, //x: ldra,0 19bf
-		0x50, 0x50, 0x50, 0x50, //shr,0 4
-		0x44|0, 0xf, //andi,0 7
-		0x64|0, 0x10, //ori,0  10
-		0xcc, 0x18, 0x0c, //stra,0 180e
-
-		0x0c, 0x19, 0xbf, //ldra,0 17ff
-		0x44|0, 0xf, //andi,0 7
-		0x64|0, 0x10, //ori,0  10
-		0xcc, 0x18, 0x0f, //stra,0 180f
-		0x0c, 0x19, 0xbf, //x: ldra,0 19bf
-		0x50, 0x50, 0x50, 0x50, //shr,0 4
-		0x44|0, 0xf, //andi,0 7
-		0x64|0, 0x10, //ori,0  10
-		0xcc, 0x18, 0x0e, //stra,0 180e
-
-		0x0c, 0x18, 0x00, //ldra,0 1800
-		0x84, 1, //addi,0 1
-		0xcc, 0x18, 0x00, //stra,0 1800
-
-//		0x1b, 0x80-20-29-26-9-8-2 // bctr,a y
-		0x1c|3, 0, 0x32, // bcta,3 loop
-
-		// calling too many subdirectories causes cpu to reset!
-		// bxa causes trap
-	    };
-#if 1
-	    FILE *f;
-	    f=fopen("chartest.bin","wb");
-	    fwrite(prog, ARRAY_LENGTH(prog), sizeof(prog[0]), f);
-	    fclose(f);
-#endif
-	    for (i=0; i<ARRAY_LENGTH(prog); i++) rom[i]=prog[i];
-
-	}
-#endif
 }
 
 /*    YEAR	NAME		PARENT		COMPAT	MACHINE   INPUT     INIT		COMPANY		FULLNAME */

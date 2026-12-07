@@ -232,12 +232,5 @@ VIDEO_UPDATE( jumping )
 
  	PC080SN_tilemap_draw(bitmap,cliprect,0,layer[1],0,0);
 
-#if 0
-	{
-		char buf[80];
-		sprintf(buf,"sprite_ctrl: %04x",sprite_ctrl);
-		ui_popup(buf);
-	}
-#endif
 }
 

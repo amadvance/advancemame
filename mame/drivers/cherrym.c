@@ -81,30 +81,6 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0, code, color, 0)
 }
 
-#if 0
-static void chrmstr_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
-{
-	// THIS IS COMPLETELY WRONG AND ONLY A PLACEHOLDER, IT HAS BEEN DISABLED TO KEEP THE COMPILER HAPPY
-	int offs;
-
-	for (offs = 0; offs < spriteram_size; offs += 4)
-	{
-		if (spriteram[offs + 3])
-		{
-			int attr = spriteram[offs + 1];
-			int code = spriteram[offs+0] + ((attr & 0x40) << 2);
-			int color = attr & 0x0f;
-			int sx = spriteram[offs + 2] - 2 * (attr & 0x80);
-			int sy = spriteram[offs + 3];
-			int flipx = attr & 0x10;
-			int flipy = attr & 0x20;
-
-			drawgfx(bitmap, Machine->gfx[1], code, color, flipx, flipy, sx, sy,
-				cliprect, TRANSPARENCY_COLOR, 0);
-		}
-	}
-}
-#endif
 
 VIDEO_START(cm)
 {
@@ -123,26 +99,6 @@ VIDEO_UPDATE(cm)
 //  chrmstr_draw_sprites(bitmap, cliprect);
 }
 
-#if 0// For when NVRAM is hooked up
-static NVRAM_HANDLER( cm )
-{
-	if (read_or_write)
-	{
-		mame_fwrite(file, nvram, nvram_size);
-	}
-	else
-	{
-		if (file)
-		{
-			mame_fread(file, nvram, nvram_size);
-		}
-		else
-		{
-			memset(nvram, 0xff, nvram_size);
-		}
-	}
-}
-#endif
 
 static ADDRESS_MAP_START( cm_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0xbfff) AM_ROM AM_WRITENOP

@@ -1102,30 +1102,6 @@ DRIVER_INIT( bakutotu )
 	};
 	namcos1_driver_init(&bakutotu_specific);
 
-#if 0
-	// resolves CPU deadlocks caused by sloppy coding(see driver\namcos1.c)
-	{
-		UINT8 target[8] = {0x34,0x37,0x35,0x37,0x96,0x00,0x2e,0xed};
-		UINT8 *rombase, *srcptr, *endptr, *scanptr;
-
-		rombase = memory_region(REGION_USER1);
-		srcptr = rombase + 0x1e000;
-		endptr = srcptr + 0xa000;
-
-		while ( (scanptr = memchr(srcptr, 0x34, endptr-srcptr)) )
-		{
-			if (!memcmp(scanptr, target, 8))
-			{
-				scanptr[7] = 0xfc;
-				srcptr = scanptr + 8;
-
-				logerror ("faulty loop patched at %06x\n", scanptr-rombase+7);
-			}
-			else
-				srcptr = scanptr + 1;
-		}
-	}
-#endif
 }
 
 /*******************************************************************************

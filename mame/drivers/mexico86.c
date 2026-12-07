@@ -547,18 +547,6 @@ INPUT_PORTS_START( kikikai )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-#if 0 // old coinage settings
-	PORT_DIPNAME( 0x30, 0x30, "Coin 1" )
-	PORT_DIPSETTING(    0x30, "A:1C/1C B:1C/1C" )
-	PORT_DIPSETTING(    0x20, "A:1C/2C B:2C/1C" )
-	PORT_DIPSETTING(    0x10, "A:2C/1C B:3C/1C" )
-	PORT_DIPSETTING(    0x00, "A:2C/3C B:4C/1C" )
-	PORT_DIPNAME( 0xc0, 0xc0, "Coin 2" )
-	PORT_DIPSETTING(    0xc0, "A:1C/1C B:1C/2C" )
-	PORT_DIPSETTING(    0x80, "A:1C/2C B:1C/3C" )
-	PORT_DIPSETTING(    0x40, "A:2C/1C B:1C/4C" )
-	PORT_DIPSETTING(    0x00, "A:2C/3C B:1C/6C" )
-#endif
 
 	// coinage copied from Japanese manual but type B doesn't work
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) )
@@ -651,18 +639,6 @@ INPUT_PORTS_START( knightb )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-#if 0 // old coinage settings
-	PORT_DIPNAME( 0x30, 0x30, "Coin 1" )
-	PORT_DIPSETTING(    0x30, "A:1C/1C B:1C/1C" )
-	PORT_DIPSETTING(    0x20, "A:1C/2C B:2C/1C" )
-	PORT_DIPSETTING(    0x10, "A:2C/1C B:3C/1C" )
-	PORT_DIPSETTING(    0x00, "A:2C/3C B:4C/1C" )
-	PORT_DIPNAME( 0xc0, 0xc0, "Coin 2" )
-	PORT_DIPSETTING(    0xc0, "A:1C/1C B:1C/2C" )
-	PORT_DIPSETTING(    0x80, "A:1C/2C B:1C/3C" )
-	PORT_DIPSETTING(    0x40, "A:2C/1C B:1C/4C" )
-	PORT_DIPSETTING(    0x00, "A:2C/3C B:1C/6C" )
-#endif
 
 	// coinage copied from Japanese manual but type B doesn't work
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Coin_A ) )

@@ -378,97 +378,6 @@ VIDEO_START( ss23 )
 	return 0;
 }
 
-#if 0
-static double
-Normalize( UINT32 data )
-{
-	data &=  0xffffff;
-	if( data&0x800000 )
-	{
-		data |= 0xff000000;
-	}
-	return (INT32)data;
-}
-
-static void
-DrawLine( mame_bitmap *bitmap, int x0, int y0, int x1, int y1 )
-{
-	if( x0>=0 && x0<bitmap->width &&
-		x1>=0 && x1<bitmap->width &&
-		y0>=0 && y0<bitmap->height &&
-		y1>=0 && y1<bitmap->height )
-	{
-		int sx,sy,dy;
-		if( x0>x1 )
-		{
-			int temp = x0;
-			x0 = x1;
-			x1 = temp;
-
-			temp = y0;
-			y0 = y1;
-			y1 = temp;
-		}
-
-		if( x1>x0 )
-		{
-			sy = y0<<16;
-			dy = ((y1-y0)<<16)/(x1-x0);
-			for( sx=x0; sx<x1; sx++ )
-			{
-				UINT16 *pDest = (UINT16 *)bitmap->line[sy>>16];
-				pDest[sx] = 1;
-				sy += dy;
-			}
-		}
-	}
-} /* DrawLine */
-
-static void
-DrawPoly( mame_bitmap *bitmap, const UINT32 *pSource, int n, int bNew )
-{
-	UINT32 flags = *pSource++;
-	UINT32 unk = *pSource++;
-	UINT32 intensity = *pSource++;
-	double x[4],y[4],z[4];
-	int i;
-	if( bNew )
-	{
-		printf( "polydata: 0x%08x 0x%08x 0x%08x\n", flags, unk, intensity );
-	}
-	for( i=0; i<n; i++ )
-	{
-		x[i] = Normalize(*pSource++);
-		y[i] = Normalize(*pSource++);
-		z[i] = Normalize(*pSource++);
-
-		if( bNew )
-		{
-			printf( "\t(%f,%f,%f)\n", x[i], y[i], z[i] );
-		}
-	}
-	for( i=0; i<n; i++ )
-	{
-		#define KDIST 0x400
-		int j = (i+1)%n;
-		double z0 = z[i]+KDIST;
-		double z1 = z[j]+KDIST;
-
-		if( z0>0 && z1>0 )
-		{
-			int x0 = bitmap->width*x[i]/z0 + bitmap->width/2;
-			int y0 = bitmap->width*y[i]/z0 + bitmap->height/2;
-			int x1 = bitmap->width*x[j]/z1 + bitmap->width/2;
-			int y1 = bitmap->width*y[j]/z1 + bitmap->height/2;
-			if( bNew )
-			{
-				printf( "[%d,%d]..[%d,%d]\n", x0,y0,x1,y1 );
-			}
-			DrawLine( bitmap, x0,y0,x1,y1 );
-		}
-	}
-}
-#endif
 
 VIDEO_UPDATE( ss23 )
 {
@@ -478,53 +387,6 @@ VIDEO_UPDATE( ss23 )
 	tilemap_mark_all_tiles_dirty(bgtilemap);
 	tilemap_draw( bitmap, cliprect, bgtilemap, 0/*flags*/, 0x1/*priority*/ ); /* opaque */
 
-#if 0
-	static int bNew = 1;
-	static int code = 0x80;
-	const UINT32 *pSource = (UINT32 *)memory_region(REGION_GFX4);
-
-	pSource = pSource + pSource[code];
-
-	fillbitmap( bitmap, 0, 0 );
-	for(;;)
-	{
-		UINT32 opcode = *pSource++;
-		int bDone = (opcode&0x10000);
-
-		switch( opcode&0x0f00 )
-		{
-		case 0x0300:
-			DrawPoly( bitmap, pSource, 3, bNew );
-			pSource += 3 + 3*3;
-			break;
-
-		case 0x0400:
-			DrawPoly( bitmap, pSource, 4, bNew );
-			pSource += 3 + 4*3;
-			break;
-
-		default:
-			printf( "unk opcode: 0x%x\n", opcode );
-			bDone = 1;
-			break;
-		}
-
-
-		if( bDone )
-		{
-			break;
-		}
-	}
-
-	bNew = 0;
-
-	if( keyboard_pressed(KEYCODE_SPACE) )
-	{
-		while( keyboard_pressed(KEYCODE_SPACE) ){}
-		code++;
-		bNew = 1;
-	}
-#endif
 }
 
 static const gfx_layout namcos23_cg_layout;
@@ -818,26 +680,6 @@ static const gfx_layout namcos23_cg_layout =
 	64*16
 }; /* cg_layout */
 
-#if 0
-static const gfx_layout sprite_layout =
-{
-	32,32,
-	RGN_FRAC(1,1),
-	8,
-	{ 0,1,2,3,4,5,6,7 },
-	{
-		0*8,1*8,2*8,3*8,4*8,5*8,6*8,7*8,
-		8*8,9*8,10*8,11*8,12*8,13*8,14*8,15*8,
-		16*8,17*8,18*8,19*8,20*8,21*8,22*8,23*8,
-		24*8,25*8,26*8,27*8,28*8,29*8,30*8,31*8 },
-	{
-		0*32*8,1*32*8,2*32*8,3*32*8,4*32*8,5*32*8,6*32*8,7*32*8,
-		8*32*8,9*32*8,10*32*8,11*32*8,12*32*8,13*32*8,14*32*8,15*32*8,
-		16*32*8,17*32*8,18*32*8,19*32*8,20*32*8,21*32*8,22*32*8,23*32*8,
-		24*32*8,25*32*8,26*32*8,27*32*8,28*32*8,29*32*8,30*32*8,31*32*8 },
-	32*32*8
-};
-#endif
 
 static const gfx_decode gfxdecodeinfo[] =
 {

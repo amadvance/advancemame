@@ -178,15 +178,6 @@ WRITE8_HANDLER( brkthru_1800_w )
 }
 
 
-#if 0
-static void show_register( mame_bitmap *bitmap, int x, int y, unsigned long data )
-{
-	char buf[5];
-
-	sprintf(buf, "%04X", data);
-	ui_draw_text(y, x, buf);
-}
-#endif
 
 /***************************************************************************
 

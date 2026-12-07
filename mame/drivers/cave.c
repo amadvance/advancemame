@@ -555,17 +555,6 @@ READ16_HANDLER( donpachi_videoregs_r )
 	}
 }
 
-#if 0
-WRITE16_HANDLER( donpachi_videoregs_w )
-{
-	COMBINE_DATA(&cave_videoregs[offset]);
-
-	switch( offset )
-	{
-//      case 0x78/2:    watchdog_reset16_w(0,0);    break;
-	}
-}
-#endif
 
 static ADDRESS_MAP_START( donpachi_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x07ffff) AM_READ(MRA16_ROM					)	// ROM
@@ -2129,19 +2118,6 @@ static const gfx_layout layout_8x8x8 =
 	8*8*8
 };
 
-#if 0
-/* 16x16x8 Zooming Sprites - No need to decode them */
-static const gfx_layout layout_sprites =
-{
-	16,16,
-	RGN_FRAC(1,1),
-	8,
-	{STEP8(0,1)},
-	{STEP16(0,8)},
-	{STEP16(0,16*8)},
-	16*16*8
-};
-#endif
 
 /***************************************************************************
                                 Dangun Feveron
@@ -4636,12 +4612,6 @@ DRIVER_INIT( esprade )
 	esprade_unpack_sprites();
 	time_vblank_irq = 2000;	/**/
 
-#if 0		//ROM PATCH
-	{
-		UINT16 *rom = (UINT16 *)memory_region(REGION_CPU1);
-		rom[0x118A/2] = 0x4e71;			//palette fix   118A: 5548              SUBQ.W  #2,A0       --> NOP
-	}
-#endif
 }
 
 DRIVER_INIT( gaia )

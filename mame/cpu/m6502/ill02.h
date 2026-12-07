@@ -217,10 +217,6 @@
 #define SSH 													\
 	S = A & X;													\
     tmp = S & (EAH+1)
-#if 0
-	tmp = S = A & X;											\
-	tmp &= (UINT8)(cpu_readop_arg((PCW + 1) & 0xffff) + 1)
-#endif
 
 /* 6510 ********************************************************
  * SXH  store index X high

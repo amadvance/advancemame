@@ -82,31 +82,6 @@ READ16_HANDLER( ga2_dpram_r )
 }
 
 
-#if 0 // simulation
-READ16_HANDLER(ga2_sprite_protection_r)
-{
-	static unsigned int prot[16] =
-	{
-		0x0a, 0,
-		0xc5, 0,
-		0x11, 0,
-		0x11, 0,
-		0x18, 0,
-		0x18, 0,
-		0x1f, 0,
-		0xc6, 0,
-	};
-
-	return prot[offset];
-}
-
-READ16_HANDLER(ga2_wakeup_protection_r)
-{
-	static const char *prot =
-		"wake up! GOLDEN AXE The Revenge of Death-Adder! ";
-	return prot[offset];
-}
-#endif
 
 /******************************************************************************
  ******************************************************************************

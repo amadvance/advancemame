@@ -627,18 +627,6 @@ static READ8_HANDLER(vga_crtc_r)
 	case 0xa:
 		vga.attribute.state = 0;
 		data = 0;/*4; */
-#if 0 /* slow */
-		{
-			int clock=vga.monitor.get_clock();
-			int lines=vga.monitor.get_lines();
-			int columns=vga.monitor.get_columns();
-			int diff=(int)((timer_get_time()-vga.monitor.start_time)
-				*clock)%(lines*columns);
-			if (diff<columns*vga.monitor.get_sync_lines()) data|=8;
-			diff=diff/lines;
-			if (diff%columns<vga.monitor.get_sync_columns()) data|=1;
-		}
-#elif 1
 		if (vga.monitor.retrace) {
 			data|=9;
 			if (timer_get_time()-vga.monitor.start_time>300e-6) vga.monitor.retrace=0;
@@ -646,11 +634,6 @@ static READ8_HANDLER(vga_crtc_r)
 			if (timer_get_time()-vga.monitor.start_time>15e-3) vga.monitor.retrace=1;
 			vga.monitor.start_time=timer_get_time();
 		}
-#else
-		// not working with ps2m30
-		if (vga.monitor.retrace) data|=9;
-		vga.monitor.retrace=0;
-#endif
 		/* ega diagnostic readback enough for oak bios */
 		switch (vga.attribute.data[0x12]&0x30) {
 		case 0:
@@ -931,18 +914,6 @@ WRITE8_HANDLER(vga_port_03c0_w)
 			vga.dac.dirty=1;
 			if (vga.dac.state==3) {
 				vga.dac.state=0; vga.dac.write_index++;
-#if 0
-				if (vga.dac.write_index==64) {
-					int i;
-					printf("start palette\n");
-					for (i=0;i<64;i++) {
-						printf(" 0x%.2x, 0x%.2x, 0x%.2x,\n",
-							   vga.dac.color[i].red*4,
-							   vga.dac.color[i].green*4,
-							   vga.dac.color[i].blue*4);
-					}
-				}
-#endif
 			}
 		}
 		break;

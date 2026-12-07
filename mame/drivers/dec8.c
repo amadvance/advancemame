@@ -490,27 +490,6 @@ static WRITE8_HANDLER( oscar_int_w )
 /* Used by Shackled, Last Mission, Captain Silver */
 static WRITE8_HANDLER( shackled_int_w )
 {
-#if 0
-/* This is correct, but the cpus in Shackled need an interleave of about 5000!
-    With lower interleave CPU 0 misses an interrupt at the start of the game
-    (The last interrupt has not finished and been ack'd when the new one occurs */
-	switch (offset) {
-		case 0: /* CPU 2 - IRQ acknowledge */
-			cpunum_set_input_line(1,M6809_IRQ_LINE,CLEAR_LINE);
-            return;
-        case 1: /* CPU 1 - IRQ acknowledge */
-			cpunum_set_input_line(0,M6809_IRQ_LINE,CLEAR_LINE);
-        	return;
-        case 2: /* i8751 - FIRQ acknowledge */
-            return;
-        case 3: /* IRQ 1 */
-			cpunum_set_input_line(0,M6809_IRQ_LINE,ASSERT_LINE);
-			return;
-        case 4: /* IRQ 2 */
-            cpunum_set_input_line(1,M6809_IRQ_LINE,ASSERT_LINE);
-            return;
-	}
-#endif
 
 	switch (offset) {
 		case 0: /* CPU 2 - IRQ acknowledge */

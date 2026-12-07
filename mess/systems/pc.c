@@ -909,26 +909,6 @@ INPUT_PORTS_START( pc1640 )
 	PORT_DIPNAME( 0x80, 0x00, "37a 0x80")
 	PORT_DIPSETTING(	0x00, "0x00" )
 	PORT_DIPSETTING(	0x80, "0x80" )
-#if 0
-	PORT_DIPNAME( 0x200, 0x00, "37a 0x20 after 27[8a] read (font?)")
-	PORT_DIPSETTING(	0x00, "0x00" )
-	PORT_DIPSETTING(	0x200, "0x20" )
-	PORT_DIPNAME( 0x400, 0x00, "37a 0x40 after 27[8a] read (font?)")
-	PORT_DIPSETTING(	0x00, "0x00" )
-	PORT_DIPSETTING(	0x400, "0x40" )
-	PORT_DIPNAME( 0x800, 0x00, "37a 0x80 after 27[8a] read (font?)")
-	PORT_DIPSETTING(	0x00, "0x00" )
-	PORT_DIPSETTING(	0x800, "0x80" )
-	PORT_DIPNAME( 0x2000, 0x00, "37a 0x20 after 427a read")
-	PORT_DIPSETTING(	0x00, "0x00" )
-	PORT_DIPSETTING(	0x2000, "0x20" )
-	PORT_DIPNAME( 0x4000, 0x00, " 37a 0x40 after 427a read")
-	PORT_DIPSETTING(	0x00, "0x00" )
-	PORT_DIPSETTING(	0x4000, "0x40" )
-	PORT_DIPNAME( 0x8000, 0x00, " 37a 0x80 after 427a read")
-	PORT_DIPSETTING(	0x00, "0x00" )
-	PORT_DIPSETTING(	0x8000, "0x80" )
-#else
 	PORT_DIPNAME( 0xe00, 0x600, "37a after 427a read")
 	PORT_DIPSETTING(	0x000, "?0standard" ) // diaresis a, seldom c, acut u, circumflex e, grave a, acute e
 	PORT_DIPSETTING(	0x200, "?scandinavian" ) //diaresis a, o slashed, acute u, circumflex e, grave a, acute e
@@ -941,7 +921,6 @@ INPUT_PORTS_START( pc1640 )
 	PORT_DIPSETTING(	0x6000, "CGA 40 Columns" )
 	PORT_DIPSETTING(	0xa000, "CGA 80 Columns" )
 	PORT_DIPSETTING(	0xe000, "MDA/Hercules/Multiple Graphic Adapters" )
-#endif
 	PORT_START /* IN2 */
 PORT_BIT ( 0x80, 0x80,	 IPT_UNUSED ) // com 1 on motherboard
 	PORT_DIPNAME( 0x40, 0x40, "COM2: enable")
@@ -1353,64 +1332,6 @@ static MACHINE_DRIVER_START( t1000sx )
 	MDRV_IMPORT_FROM( pcvideo_t1000sx )
 MACHINE_DRIVER_END
 
-#if 0
-	//pcjr roms? (incomplete dump, most likely 64 kbyte)
-	// basic c1.20 
-    ROM_LOAD("basic.rom", 0xf6000, 0x8000, CRC(0c19c1a8))
-	// ???
-    ROM_LOAD("bios.rom", 0x??000, 0x2000, CRC(98463f95))
-
-	/* turbo xt */
-	/* basic c1.10 */
-    ROM_LOAD("rom05.bin", 0xf6000, 0x2000, CRC(80d3cf5d))
-    ROM_LOAD("rom04.bin", 0xf8000, 0x2000, CRC(673a4acc))
-    ROM_LOAD("rom03.bin", 0xfa000, 0x2000, CRC(aac3fc37))
-    ROM_LOAD("rom02.bin", 0xfc000, 0x2000, CRC(3062b3fc))
-	/* sw1 0x60 readback fails write 301 to screen fe3b7 */
-	/* disk problems no disk gives 601 */
-	/* 5000-026 08/16/82 */
-    ROM_LOAD("rom01.bin", 0xfe000, 0x2000, CRC(5c3f0256))
-
-	/* anonymous works nice */
-    ROM_LOAD("pcxt.rom",    0xfe000, 0x02000, CRC(031aafad))
-
-	ROM_LOAD("bondwell.bin", 0xfe000, 0x2000, CRC(d435a405))
-
-	/* europc */
-    ROM_LOAD("50145", 0xf8000, 0x8000, CRC(1775a11d)) // V2.07
-//    ROM_LOAD("eurobios.bin", 0xf8000, 0x8000, CRC(52185223)) scrap
-	/* cga, hercules character set */
-    ROM_LOAD("50146", 0x00000, 0x02000, CRC(1305dcf5)) //D1.0
-
-	// ibm pc
-	// most likely 8 kbyte chips
-    ROM_LOAD("basicpc.bin", 0xf6000, 0x8000, CRC(ebacb791)) // IBM C1.1
-	// split into 8 kbyte parts
-	// the same as in the basic c1.10 as in the turboxt
-	// 1501-476 10/27/82
-    ROM_LOAD("biospc.bin", 0xfe000, 0x2000, CRC(e88792b3))
-
-	/* tandy 1000 hx */
-    ROM_LOAD("tandy1t.rom", 0xf0000, 0x10000, CRC(d37a1d5f))
-
-	// ibm xt
-    ROM_LOAD("xthdd.c8", 0xc8000, 0x2000, CRC(a96317da))
-    ROM_LOAD("biosxt.bin", 0xf0000, 0x10000, CRC(36c32fde)) // BASIC C1.1
-	// split into 2 chips for 16 bit access
-    ROM_LOAD_EVEN("ibmxt.0", 0xf0000, 0x8000, CRC(83727c42))
-    ROM_LOAD_ODD("ibmxt.1", 0xf0000, 0x8000, CRC(2a629953))
-
-	/* pc xt mfm controller
-	   2 harddisks 17 sectors, 4 head, 613 tracks
-	   serves 2 controllers? 0x320-3, 0x324-7, dma 3, irq5
-	   movable, works at 0xee000 */
-	/* western digital 06/28/89 */
-    ROM_LOAD("wdbios.rom",  0xc8000, 0x02000, CRC(8e9e2bd4))
-
-	/* lcs 6210d asic i2.1 09/01/1988 */
-	/* problematic, currently showing menu and calls int21 (hangs)! */
-    ROM_LOAD("xthdd.rom",  0xc8000, 0x02000, CRC(a96317da))
-#endif
 
 ROM_START( ibmpc )
 	ROM_REGION(0x100000,REGION_CPU1, 0)

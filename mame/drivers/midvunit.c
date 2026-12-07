@@ -306,30 +306,6 @@ WRITE32_HANDLER( tms32031_control_w )
  *
  *************************************/
 
-#if 0
-static READ32_HANDLER( crusnwld_serial_status_r )
-{
-	int status = midway_serial_pic_status_r();
-	return (port1_r(offset, mem_mask) & 0x7fff7fff) | (status << 31) | (status << 15);
-}
-
-
-static READ32_HANDLER( crusnwld_serial_data_r )
-{
-	return midway_serial_pic_r() << 16;
-}
-
-
-static WRITE32_HANDLER( crusnwld_serial_data_w )
-{
-	if ((data & 0xf0000) == 0x10000)
-	{
-		midway_serial_pic_reset_w(1);
-		midway_serial_pic_reset_w(0);
-	}
-	midway_serial_pic_w(data >> 16);
-}
-#endif
 
 
 /*************************************
@@ -1338,10 +1314,6 @@ static void init_crusnwld_common(offs_t speedup)
 		generic_speedup = memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, speedup, speedup + 1, 0, 0, generic_speedup_r);
 }
 static DRIVER_INIT( crusnwld ) { init_crusnwld_common(0xd4c0); }
-#if 0
-static DRIVER_INIT( crusnw20 ) { init_crusnwld_common(0xd49c); }
-static DRIVER_INIT( crusnw13 ) { init_crusnwld_common(0); }
-#endif
 
 static DRIVER_INIT( offroadc )
 {

@@ -235,13 +235,6 @@ DEVICE_LOAD( trs80_floppy )
 
             mame_fseek(file, 0, SEEK_SET);
 			mame_fread(file, pdrive, 2);
-#if 0
-			if (pdrive[0] != 0x00 || pdrive[1] != 0xfe)
-			{
-				basicdsk_read_sectormap(image, &tracks[id], &heads[id], &spt[id]);
-			}
-			else
-#endif
 
 			mame_fseek(file, 2 * 256, SEEK_SET);
 			mame_fread(file, pdrive, 4*16);

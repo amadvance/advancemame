@@ -225,18 +225,6 @@ VIDEO_UPDATE( cska )
 		memset(dirtybuffer, 1, CPK_VIDEO_SIZE);
 	}
 
-#if 0
-	if (keyboard_pressed(KEYCODE_9))
-	{
-		FILE * f = fopen("dump.bin", "wb");
-		if (f)
-		{
-			fwrite(&cpk_videoram[0], 1, CPK_VIDEO_SIZE, f);
-			fwrite(&cpk_colorram[0], 1, CPK_VIDEO_SIZE, f);
-			fclose(f);
-		}
-	}
-#endif
 
 	if (abilityflag)
 	{

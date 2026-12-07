@@ -150,12 +150,6 @@ case 0x02: /*	   LD (BC),A */
   break;
 case 0x03: /*	   INC BC */
 
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.B == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
   Regs.w.BC += 1;
   break;
 case 0x04: /*	   INC B */
@@ -197,12 +191,6 @@ case 0x0A: /*	   LD A,(BC) */
   break;
 case 0x0B: /*	   DEC BC */
 
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.B == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
 
   Regs.w.BC -= 1;
   break;
@@ -242,12 +230,6 @@ case 0x12: /*	   LD (DE),A */
   break;
 case 0x13: /*	   INC DE */
 
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.D == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
 
   Regs.w.DE += 1;
   break;
@@ -288,12 +270,6 @@ case 0x1A: /*	   LD A,(DE) */
   break;
 case 0x1B: /*	   DEC DE */
 
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.D == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
 
   Regs.w.DE -= 1;
   break;
@@ -338,24 +314,12 @@ case 0x21: /*	   LD HL,n16 */
   break;
 case 0x22: /*	   LD (HL+),A */
 
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.H == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
 
   mem_WriteByte (Regs.w.HL, Regs.b.A);
   Regs.w.HL += 1;
   break;
 case 0x23: /*	   INC HL */
 
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.H == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
 
   Regs.w.HL += 1;
   break;
@@ -396,24 +360,12 @@ case 0x29: /*	   ADD HL,HL */
   ADD_HL_RR (Regs.w.HL)
   break;
 case 0x2A: /*	   LD A,(HL+) */
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.H == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
 
   Regs.b.A = mem_ReadByte (Regs.w.HL);
   Regs.w.HL += 1;
   break;
 case 0x2B: /*	   DEC HL */
 
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.H == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
 
   Regs.w.HL -= 1;
   break;
@@ -457,12 +409,6 @@ case 0x31: /*	   LD SP,n16 */
   break;
 case 0x32: /*	   LD (HL-),A */
 
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.H == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
 
   mem_WriteByte (Regs.w.HL, Regs.b.A);
   Regs.w.HL -= 1;
@@ -535,12 +481,6 @@ case 0x39: /*	   ADD HL,SP */
   ADD_HL_RR (Regs.w.SP)
   break;
 case 0x3A: /*	   LD A,(HL-) */
-#if 0				/* FIXME ?? do we want to support this? (bug emulation) */
-  if (Regs.b.H == 0xFE)
-  {
-    trash_sprites (state);
-  }
-#endif
 
   Regs.b.A = mem_ReadByte (Regs.w.HL);
   Regs.w.HL -= 1;

@@ -875,24 +875,12 @@ static void taitoz_interrupt6(int x)
 
 /* 68000 B */
 
-#if 0
-static void taitoz_cpub_interrupt5(int x)
-{
-	cpunum_set_input_line(2,5,HOLD_LINE);	/* assumes Z80 sandwiched between the 68Ks */
-}
-#endif
 
 static void taitoz_sg_cpub_interrupt5(int x)
 {
 	cpunum_set_input_line(1,5,HOLD_LINE);	/* assumes no Z80 */
 }
 
-#if 0
-static void taitoz_cpub_interrupt6(int x)
-{
-	cpunum_set_input_line(2,6,HOLD_LINE);	/* assumes Z80 sandwiched between the 68Ks */
-}
-#endif
 
 
 
@@ -982,12 +970,6 @@ static int eeprom_r(void)
 	return (EEPROM_read_bit() & 0x01)<<7;
 }
 
-#if 0
-static READ16_HANDLER( eep_latch_r )
-{
-	return eep_latch;
-}
-#endif
 
 static WRITE16_HANDLER( spacegun_output_bypass_w )
 {
@@ -1366,32 +1348,6 @@ static READ16_HANDLER( taitoz_sound_r )
 	else return 0;
 }
 
-#if 0
-static WRITE16_HANDLER( taitoz_msb_sound_w )
-{
-	if (offset == 0)
-		taitosound_port_w (0,(data >> 8) & 0xff);
-	else if (offset == 1)
-		taitosound_comm_w (0,(data >> 8) & 0xff);
-
-#ifdef MAME_DEBUG
-	if (data & 0xff)
-	{
-		char buf[80];
-
-		sprintf(buf,"taitoz_msb_sound_w to low byte: %04x",data);
-		ui_popup(buf);
-	}
-#endif
-}
-
-static READ16_HANDLER( taitoz_msb_sound_r )
-{
-	if (offset == 1)
-		return ((taitosound_comm_r (0) & 0xff) << 8);
-	else return 0;
-}
-#endif
 
 
 /***********************************************************
@@ -4008,28 +3964,6 @@ static struct YM2610interface ym2610_interfaceb =
                          SUBWOOFER (SOUND)
 **************************************************************/
 
-#if 0
-static int subwoofer_sh_start(const sound_config *msound)
-{
-	/* Adjust the lowpass filter of the first three YM2610 channels */
-
-	/* 150 Hz is a common top frequency played by a generic */
-	/* subwoofer, the real Arcade Machine may differs */
-
-	mixer_set_lowpass_frequency(0,20);
-	mixer_set_lowpass_frequency(1,20);
-	mixer_set_lowpass_frequency(2,20);
-
-	return 0;
-}
-
-static struct CustomSound_interface subwoofer_interface =
-{
-	subwoofer_sh_start,
-	0, /* none */
-	0 /* none */
-};
-#endif
 
 
 /***********************************************************

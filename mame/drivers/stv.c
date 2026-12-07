@@ -295,27 +295,6 @@ static int scanline;
 /*A-Bus IRQ checks,where they could be located these?*/
 #define ABUSIRQ(_irq_,_vector_,_mask_) \
 	if(!(stv_scu[40] & _mask_)) { cpunum_set_input_line_and_vector(0, _irq_, HOLD_LINE , _vector_); }
-#if 0
-if(stv_scu[42] & 1)//IRQ ACK
-{
-	ABUSIRQ(7,0x50,0x00010000);
-	ABUSIRQ(7,0x51,0x00020000);
-	ABUSIRQ(7,0x52,0x00040000);
-	ABUSIRQ(7,0x53,0x00080000);
-	ABUSIRQ(4,0x54,0x00100000);
-	ABUSIRQ(4,0x55,0x00200000);
-	ABUSIRQ(4,0x56,0x00400000);
-	ABUSIRQ(4,0x57,0x00800000);
-	ABUSIRQ(1,0x58,0x01000000);
-	ABUSIRQ(1,0x59,0x02000000);
-	ABUSIRQ(1,0x5a,0x04000000);
-	ABUSIRQ(1,0x5b,0x08000000);
-	ABUSIRQ(1,0x5c,0x10000000);
-	ABUSIRQ(1,0x5d,0x20000000);
-	ABUSIRQ(1,0x5e,0x40000000);
-	ABUSIRQ(1,0x5f,0x80000000);
-}
-#endif
 
 /**************************************************************************************/
 
@@ -1355,16 +1334,6 @@ WRITE32_HANDLER( stv_scu_w32 )
 			{
 				//cpunum_set_input_line_and_vector(0, 9, HOLD_LINE , 0x46);
 				logerror("SCSP: Main CPU interrupt\n");
-				#if 0
-				if((scu_dst_0 & 0x7ffffff) != 0x05a00000)
-				{
-					if(!(stv_scu[40] & 0x1000))
-					{
-						cpunum_set_input_line_and_vector(0, 3, HOLD_LINE, 0x4c);
-						logerror("SCU: Illegal DMA interrupt\n");
-					}
-				}
-				#endif
 			}
 		}
 		break;
@@ -2502,35 +2471,6 @@ INPUT_PORTS_START( stv )
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED )
 
 	/*We don't need these,AFAIK the country code doesn't work either...*/
-	#if 0
-	PORT_START							//7
-	PORT_DIPNAME( 0x0f, 0x01, "Country" )
-	PORT_DIPSETTING(    0x01, DEF_STR( Japan ) )
-	PORT_DIPSETTING(    0x02, "Asia Ntsc" )
-	PORT_DIPSETTING(    0x04, DEF_STR( USA ) )
-	PORT_DIPSETTING(    0x08, "Sud America Ntsc" )
-	PORT_DIPSETTING(    0x06, "Korea" )
-	PORT_DIPSETTING(    0x0a, "Asia Pal" )
-	PORT_DIPSETTING(    0x0c, "Europe/Other Pal" )
-	PORT_DIPSETTING(    0x0d, "Sud America Pal" )
-
-	PORT_START	/* Pad data 1a */
-	PORT_BIT(0x01, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("B") PORT_CODE(KEYCODE_U)
-	PORT_BIT(0x02, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("C") PORT_CODE(KEYCODE_Y)
-	PORT_BIT(0x04, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("A") PORT_CODE(KEYCODE_T)
-	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("Start") PORT_CODE(KEYCODE_O)
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("Up") PORT_CODE(KEYCODE_I)
-	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("Down") PORT_CODE(KEYCODE_K)
-	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("Left") PORT_CODE(KEYCODE_J)
-	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("Right") PORT_CODE(KEYCODE_L)
-
-	PORT_START	/* Pad data 1b */
-	PORT_BIT(0x08, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("L trig") PORT_CODE(KEYCODE_A)
-	PORT_BIT(0x10, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("Z") PORT_CODE(KEYCODE_Q)
-	PORT_BIT(0x20, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("Y") PORT_CODE(KEYCODE_W)
-	PORT_BIT(0x40, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("X") PORT_CODE(KEYCODE_E)
-	PORT_BIT(0x80, IP_ACTIVE_HIGH, IPT_OTHER ) PORT_NAME("R trig") PORT_CODE(KEYCODE_S)
-	#endif
 INPUT_PORTS_END
 
 INPUT_PORTS_START( critcrsh )

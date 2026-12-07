@@ -288,9 +288,6 @@ static ADDRESS_MAP_START( cookrace_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xd400, 0xd7ff) AM_WRITE(MWA8_RAM) AM_BASE(&bnj_backgroundram) AM_SIZE(&bnj_backgroundram_size)
 	AM_RANGE(0xe000, 0xe000) AM_WRITE(bnj_video_control_w)
 	AM_RANGE(0xe001, 0xe001) AM_WRITE(sound_command_w)
-#if 0
-	AM_RANGE(0x4004, 0x4004) AM_WRITE(bnj_scroll1_w)
-#endif
 	AM_RANGE(0xfff9, 0xffff) AM_WRITE(MWA8_ROM)
 ADDRESS_MAP_END
 

@@ -245,24 +245,6 @@ static void draw_tile_8bit(mame_bitmap *bitmap, int tx, int ty, int tilenum)
 		tile += 8;
 	}
 }
-#if 0
-static void draw_texture_sheet(mame_bitmap *bitmap, const rectangle *cliprect)
-{
-	int x,y;
-	for(y = cliprect->min_y; y <= cliprect->max_y; y++)
-	{
-		UINT16 *d = (UINT16*)bitmap->line[y];
-		int index = (y*2)*2048;
-		for(x = cliprect->min_x; x <= cliprect->max_x; x++) {
-			UINT16 pix = texture_ram[0][index];
-			index+=4;
-			if(pix != 0) {
-				d[x] = pix;
-			}
-		}
-	}
-}
-#endif
 
 static void draw_layer(mame_bitmap *bitmap, const rectangle *cliprect, int layer, int bitdepth)
 {

@@ -232,13 +232,6 @@ WRITE8_HANDLER( C140_w )
 					v->sample_start = (vreg->start_msb*256 + vreg->start_lsb)*2;
 					v->sample_end = (vreg->end_msb*256 + vreg->end_lsb)*2;
 
-					#if 0
-					logerror("219: play v %d mode %02x start %x loop %x end %x\n",
-						offset>>4, v->mode,
-						find_sample(info, v->sample_start, v->bank, offset>>4),
-						find_sample(info, v->sample_loop, v->bank, offset>>4),
-						find_sample(info, v->sample_end, v->bank, offset>>4));
-					#endif
 				}
 				else
 				{

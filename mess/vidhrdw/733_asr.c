@@ -311,20 +311,6 @@ static void asr_transmit(int unit, UINT8 data)
 	asr_field_interrupt(unit);
 }
 
-#if 0
-static void asr_receive_callback(int dummy)
-{
-	(void) dummy;
-
-	ASR.recv_buf = ASR.OutQueue[ASR.OutQueueHead];
-	ASR.OutQueueHead = (ASR.OutQueueHead + 1) % ASROutQueueSize;
-	ASR.OutQueueLen--;
-
-	ASR.status |= AS_rrq_mask;
-	ASR.new_status_flag = 1;	/* right??? */
-	asr_field_interrupt();
-}
-#endif
 
 /*
 	0-7: receive buffer

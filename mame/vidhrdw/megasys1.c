@@ -897,11 +897,6 @@ PALETTE_INIT( megasys1 )
 
 
 
-#if 0
-	/* log the priority schemes */
-	for (i = 0; i < 16; i++)
-		logerror("PROM %X] %05x\n", i, megasys1_layers_order[i]);
-#endif
 
 
 }

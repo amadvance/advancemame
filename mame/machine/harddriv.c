@@ -168,9 +168,6 @@ static void duart_callback(int param);
 
 
 
-#if 0
-#pragma mark * DRIVER/MULTISYNC BOARD
-#endif
 
 
 /*************************************
@@ -833,10 +830,6 @@ WRITE16_HANDLER( stmsp_sync2_w )
 
 
 
-#if 0
-#pragma mark -
-#pragma mark * ADSP BOARD
-#endif
 
 /*************************************
  *
@@ -1137,10 +1130,6 @@ WRITE16_HANDLER( hdadsp_special_w )
 
 
 
-#if 0
-#pragma mark -
-#pragma mark * DS III BOARD
-#endif
 
 /*************************************
  *
@@ -1671,10 +1660,6 @@ WRITE16_HANDLER( hd68k_ds3_program_w )
 
 
 
-#if 0
-#pragma mark -
-#pragma mark * DSK BOARD
-#endif
 
 /*************************************
  *
@@ -1842,10 +1827,6 @@ WRITE32_HANDLER( rddsp32_sync1_w )
 
 
 
-#if 0
-#pragma mark -
-#pragma mark * DSPCOM BOARD
-#endif
 
 /*************************************
  *
@@ -1870,10 +1851,6 @@ WRITE16_HANDLER( hddspcom_control_w )
 
 
 
-#if 0
-#pragma mark -
-#pragma mark * GAME-SPECIFIC PROTECTION
-#endif
 
 /*************************************
  *
@@ -2007,10 +1984,6 @@ READ16_HANDLER( st68k_protosloop_r )
 
 
 
-#if 0
-#pragma mark -
-#pragma mark * GSP OPTIMIZATIONS
-#endif
 
 /*************************************
  *
@@ -2092,10 +2065,6 @@ WRITE16_HANDLER( rdgsp_speedup1_w )
 
 
 
-#if 0
-#pragma mark -
-#pragma mark * MSP OPTIMIZATIONS
-#endif
 
 /*************************************
  *
@@ -2149,10 +2118,6 @@ READ16_HANDLER( stmsp_speedup_r )
 
 
 
-#if 0
-#pragma mark -
-#pragma mark * ADSP OPTIMIZATIONS
-#endif
 
 /*************************************
  *

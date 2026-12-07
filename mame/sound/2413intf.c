@@ -75,27 +75,6 @@ static void *ym2413_start(int sndindex, int clock, const void *config)
 
 
 
-#if 0
-	int i, tst;
-	char name[40];
-
-	num = intf->num;
-
-	tst = YM3812_sh_start (msound);
-	if (tst)
-		return 1;
-
-	for (i=0;i<num;i++)
-	{
-		ym2413_reset (i);
-
-		ym2413[i].DAC_stream = stream_create(0, 1, Machine->sample_rate, i, YM2413DAC_update);
-
-		if (ym2413[i].DAC_stream == -1)
-			return 1;
-	}
-	return 0;
-#endif
 
 }
 

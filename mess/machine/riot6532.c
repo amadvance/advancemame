@@ -16,11 +16,7 @@
 #include "includes/riot6532.h"
 
 
-#if 0
-#define LOG(a) logerror(a)
-#else
 #define LOG(a) ((void) 0)
-#endif
 
 
 /* 
@@ -249,9 +245,6 @@ static int riot_b_r(int chip)
 
 static void riot_a_w(int chip, int data)
 {
-#if 0
-	riot[chip].port_a.in = data;
-#endif
 }
 
 static void riot_b_w(int chip, int data)

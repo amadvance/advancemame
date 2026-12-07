@@ -5,11 +5,6 @@
 #include "debugger.h"
 #include "cp1610.h"
 
-#if 0
-static char *rname[8] = {
-	"R0", "R1", "R2", "R3", "R4", "R5", "R6", "R7"
-};
-#endif
 
 unsigned DasmCP1610(char *buffer, unsigned pc)
 {

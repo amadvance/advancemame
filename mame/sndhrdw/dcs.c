@@ -991,9 +991,6 @@ static WRITE16_HANDLER( dcs_data_bank_select_w )
 	memory_set_bankptr(20, &dcs.sounddata[(dcs.sounddata_bank * 0x1000) % dcs.sounddata_words]);
 
 	/* bit 11 = sound board led */
-#if 0
-	set_led_status(2, data & 0x800);
-#endif
 }
 
 

@@ -177,14 +177,6 @@ int pc1403_ina(void)
     return data;
 }
 
-#if 0
-int pc1403_inb(void)
-{
-	int data=outb;
-	if (KEY_OFF) data|=1;
-	return data;
-}
-#endif
 
 void pc1403_outc(int data)
 {

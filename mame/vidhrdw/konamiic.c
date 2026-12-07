@@ -1292,23 +1292,6 @@ void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect
 	int i,num,inc,offs[5],trans;
 	int is_flakatck = K007121_ctrlram[chip][0x06] & 0x04;	/* WRONG!!!! */
 
-#if 0
-ui_popup("%02x-%02x-%02x-%02x-%02x-%02x-%02x-%02x  %02x-%02x-%02x-%02x-%02x-%02x-%02x-%02x",
-	K007121_ctrlram[0][0x00],K007121_ctrlram[0][0x01],K007121_ctrlram[0][0x02],K007121_ctrlram[0][0x03],K007121_ctrlram[0][0x04],K007121_ctrlram[0][0x05],K007121_ctrlram[0][0x06],K007121_ctrlram[0][0x07],
-	K007121_ctrlram[1][0x00],K007121_ctrlram[1][0x01],K007121_ctrlram[1][0x02],K007121_ctrlram[1][0x03],K007121_ctrlram[1][0x04],K007121_ctrlram[1][0x05],K007121_ctrlram[1][0x06],K007121_ctrlram[1][0x07]);
-
-if (code_pressed(KEYCODE_D))
-{
-	FILE *fp;
-	fp=fopen(chip?"SPRITE1.DMP":"SPRITE0.DMP", "w+b");
-	if (fp)
-	{
-		fwrite(source, 0x800, 1, fp);
-		ui_popup("saved");
-		fclose(fp);
-	}
-}
-#endif
 
 	if (is_flakatck)
 	{
@@ -1638,20 +1621,6 @@ void K007342_tilemap_update(void)
 	tilemap_set_scrollx(K007342_tilemap[1],0,K007342_scrollx[1]);
 	tilemap_set_scrolly(K007342_tilemap[1],0,K007342_scrolly[1]);
 
-#if 0
-	{
-		static int current_layer = 0;
-
-		if (code_pressed_memory(KEYCODE_Z)) current_layer = !current_layer;
-		tilemap_set_enable(K007342_tilemap[current_layer], 1);
-		tilemap_set_enable(K007342_tilemap[!current_layer], 0);
-
-		ui_popup("regs:%02x %02x %02x %02x-%02x %02x %02x %02x:%02x",
-			K007342_regs[0], K007342_regs[1], K007342_regs[2], K007342_regs[3],
-			K007342_regs[4], K007342_regs[5], K007342_regs[6], K007342_regs[7],
-			current_layer);
-	}
-#endif
 }
 
 void K007342_tilemap_set_enable(int tmap, int enable)
@@ -1852,20 +1821,6 @@ void K007420_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 			}
 		}
 	}
-#if 0
-	{
-		static int current_sprite = 0;
-
-		if (code_pressed_memory(KEYCODE_Z)) current_sprite = (current_sprite+1) & ((K007420_SPRITERAM_SIZE/8)-1);
-		if (code_pressed_memory(KEYCODE_X)) current_sprite = (current_sprite-1) & ((K007420_SPRITERAM_SIZE/8)-1);
-
-		ui_popup("%02x:%02x %02x %02x %02x %02x %02x %02x %02x", current_sprite,
-			K007420_ram[(current_sprite*8)+0], K007420_ram[(current_sprite*8)+1],
-			K007420_ram[(current_sprite*8)+2], K007420_ram[(current_sprite*8)+3],
-			K007420_ram[(current_sprite*8)+4], K007420_ram[(current_sprite*8)+5],
-			K007420_ram[(current_sprite*8)+6], K007420_ram[(current_sprite*8)+7]);
-	}
-#endif
 }
 
 void K007420_set_banklimit(int limit)
@@ -2245,15 +2200,6 @@ void K052109_set_RMRD_line(int state)
 
 void K052109_tilemap_update(void)
 {
-#if 0
-{
-ui_popup("%x %x %x %x",
-	K052109_charrombank[0],
-	K052109_charrombank[1],
-	K052109_charrombank[2],
-	K052109_charrombank[3]);
-}
-#endif
 	if ((K052109_scrollctrl & 0x03) == 0x02)
 	{
 		int xscroll,yscroll,offs;
@@ -2386,26 +2332,6 @@ ui_popup("%x %x %x %x",
 		tilemap_set_scrolly(K052109_tilemap[2],0,yscroll+K052109_dy[2]);
 	}
 
-#if 0
-if ((K052109_scrollctrl & 0x03) == 0x01 ||
-		(K052109_scrollctrl & 0x18) == 0x08 ||
-		((K052109_scrollctrl & 0x04) && (K052109_scrollctrl & 0x03)) ||
-		((K052109_scrollctrl & 0x20) && (K052109_scrollctrl & 0x18)) ||
-		(K052109_scrollctrl & 0xc0) != 0)
-	ui_popup("scrollcontrol = %02x",K052109_scrollctrl);
-
-if (code_pressed(KEYCODE_F))
-{
-	FILE *fp;
-	fp=fopen("TILE.DMP", "w+b");
-	if (fp)
-	{
-		fwrite(K052109_ram, 0x6000, 1, fp);
-		ui_popup("saved");
-		fclose(fp);
-	}
-}
-#endif
 }
 
 int K052109_is_IRQ_enabled(void)
@@ -2820,19 +2746,6 @@ void K051960_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect,int min_
 			}
 		}
 	}
-#if 0
-if (code_pressed(KEYCODE_D))
-{
-	FILE *fp;
-	fp=fopen("SPRITE.DMP", "w+b");
-	if (fp)
-	{
-		fwrite(K051960_ram, 0x400, 1, fp);
-		ui_popup("saved");
-		fclose(fp);
-	}
-}
-#endif
 #undef NUM_SPRITES
 }
 
@@ -3395,19 +3308,6 @@ void K053245_sprites_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprec
 			}
 		}
 	}
-#if 0
-if (code_pressed(KEYCODE_D))
-{
-	FILE *fp;
-	fp=fopen("SPRITE.DMP", "w+b");
-	if (fp)
-	{
-		fwrite(K053245_buffer, 0x800, 1, fp);
-		ui_popup("saved");
-		fclose(fp);
-	}
-}
-#endif
 #undef NUM_SPRITES
 }
 
@@ -3624,19 +3524,6 @@ void K053245_sprites_draw_lethal(int chip, mame_bitmap *bitmap,const rectangle *
 			}
 		}
 	}
-#if 0
-if (code_pressed(KEYCODE_D))
-{
-	FILE *fp;
-	fp=fopen("SPRITE.DMP", "w+b");
-	if (fp)
-	{
-		fwrite(K053245_buffer, 0x800, 1, fp);
-		ui_popup("saved");
-		fclose(fp);
-	}
-}
-#endif
 #undef NUM_SPRITES
 }
 
@@ -4852,25 +4739,6 @@ void K051316_zoom_draw(int chip, mame_bitmap *bitmap,const rectangle *cliprect,i
 			K051316_wraparound[chip],
 			flags,priority);
 
-#if 0
-	ui_popup("%02x%02x%02x%02x %02x%02x%02x%02x %02x%02x%02x%02x %02x%02x%02x%02x",
-			K051316_ctrlram[chip][0x00],
-			K051316_ctrlram[chip][0x01],
-			K051316_ctrlram[chip][0x02],
-			K051316_ctrlram[chip][0x03],
-			K051316_ctrlram[chip][0x04],
-			K051316_ctrlram[chip][0x05],
-			K051316_ctrlram[chip][0x06],
-			K051316_ctrlram[chip][0x07],
-			K051316_ctrlram[chip][0x08],
-			K051316_ctrlram[chip][0x09],
-			K051316_ctrlram[chip][0x0a],
-			K051316_ctrlram[chip][0x0b],
-			K051316_ctrlram[chip][0x0c],	/* bank for ROM testing */
-			K051316_ctrlram[chip][0x0d],
-			K051316_ctrlram[chip][0x0e],	/* 0 = test ROMs */
-			K051316_ctrlram[chip][0x0f]);
-#endif
 }
 
 void K051316_zoom_draw_0(mame_bitmap *bitmap,const rectangle *cliprect,int flags,UINT32 priority)
@@ -4989,26 +4857,6 @@ static void K053936_zoom_draw(int chip,UINT16 *ctrl,UINT16 *linectrl,mame_bitmap
 				flags,priority);
 	}
 
-#if 0
-if (code_pressed(KEYCODE_D))
-	ui_popup("%04x %04x %04x %04x\n%04x %04x %04x %04x\n%04x %04x %04x %04x\n%04x %04x %04x %04x",
-			ctrl[0x00],
-			ctrl[0x01],
-			ctrl[0x02],
-			ctrl[0x03],
-			ctrl[0x04],
-			ctrl[0x05],
-			ctrl[0x06],
-			ctrl[0x07],
-			ctrl[0x08],
-			ctrl[0x09],
-			ctrl[0x0a],
-			ctrl[0x0b],
-			ctrl[0x0c],
-			ctrl[0x0d],
-			ctrl[0x0e],
-			ctrl[0x0f]);
-#endif
 }
 
 
@@ -7617,412 +7465,6 @@ READ16_HANDLER( K053250_1_rom_r )
 	return *(K053250_info.chip[1].base + 0x80000*K053250_info.chip[1].regs[6] + 0x800*K053250_info.chip[1].regs[7] + (offset>>1));
 }
 
-#if 0
-
-// old code (for reference; do not remove)
-#define ADJUST_FOR_ORIENTATION(type, orientation, bitmapi, bitmapp, x, y)	\
-	int dy = ((type *)bitmap->line[1]) - ((type *)bitmap->line[0]);			\
-	int dyp = ((UINT8 *)bitmapp->line[1]) - ((UINT8 *)bitmapp->line[0]);	\
-	type *dsti = (type *)bitmapi->line[0] + y * dy + x;						\
-	UINT8 *dstp = (UINT8 *)bitmapp->line[0] + y * dyp + x;					\
-	int xadv = 1;															\
-	if (orientation)														\
-	{																		\
-		int tx = x, ty = y, temp;											\
-		if ((orientation) & ORIENTATION_SWAP_XY)							\
-		{																	\
-			temp = tx; tx = ty; ty = temp;									\
-			xadv = dy;														\
-		}																	\
-		if ((orientation) & ORIENTATION_FLIP_X)								\
-		{																	\
-			tx = bitmap->width - 1 - tx;									\
-			if (!((orientation) & ORIENTATION_SWAP_XY)) xadv = -xadv;		\
-		}																	\
-		if ((orientation) & ORIENTATION_FLIP_Y)								\
-		{																	\
-			ty = bitmap->height - 1 - ty;									\
-			if ((orientation) & ORIENTATION_SWAP_XY) xadv = -xadv;			\
-		}																	\
-		/* can't lookup line because it may be negative! */					\
-		dsti = ((type *)bitmapi->line[0]) + dy * ty + tx;					\
-		dstp = ((UINT8 *)bitmapp->line[0]) + dyp * ty + tx;					\
-	}
-
-static void K053250_pdraw_scanline8(
-		mame_bitmap *bitmap,int x,int y,int length,
-		const UINT8 *src,pen_t *pens,int transparent_pen,UINT32 orient,int pri)
-{
-	/* 8bpp destination */
-	if (bitmap->depth == 8)
-	{
-		/* adjust in case we're oddly oriented */
-		ADJUST_FOR_ORIENTATION(UINT8, orient, bitmap, priority_bitmap, x, y);
-
-		/* with pen lookups */
-		if (pens)
-		{
-			if (transparent_pen == -1)
-				while (length--)
-				{
-					*dsti = pens[*src++];
-					*dstp = pri;
-					dsti += xadv;
-					dstp += xadv;
-				}
-			else
-				while (length--)
-				{
-					UINT32 spixel = *src++;
-					if (spixel != transparent_pen)
-					{
-						*dsti = pens[spixel];
-						*dstp = pri;
-					}
-					dsti += xadv;
-					dstp += xadv;
-				}
-		}
-
-		/* without pen lookups */
-		else
-		{
-			if (transparent_pen == -1)
-				while (length--)
-				{
-					*dsti = *src++;
-					*dstp = pri;
-					dsti += xadv;
-					dstp += xadv;
-				}
-			else
-				while (length--)
-				{
-					UINT32 spixel = *src++;
-					if (spixel != transparent_pen)
-					{
-						*dsti = spixel;
-						*dstp = pri;
-					}
-					dsti += xadv;
-					dstp += xadv;
-				}
-		}
-	}
-
-	/* 16bpp destination */
-	else if(bitmap->depth == 15 || bitmap->depth == 16)
-	{
-		/* adjust in case we're oddly oriented */
-		ADJUST_FOR_ORIENTATION(UINT16, orient, bitmap, priority_bitmap, x, y);
-		/* with pen lookups */
-		if (pens)
-		{
-			if (transparent_pen == -1)
-				while (length--)
-				{
-					*dsti = pens[*src++];
-					*dstp = pri;
-					dsti += xadv;
-					dstp += xadv;
-				}
-			else
-				while (length--)
-				{
-					UINT32 spixel = *src++;
-					if (spixel != transparent_pen)
-					{
-						*dsti = pens[spixel];
-						*dstp = pri;
-					}
-					dsti += xadv;
-					dstp += xadv;
-				}
-		}
-
-		/* without pen lookups */
-		else
-		{
-			if (transparent_pen == -1)
-				while (length--)
-				{
-					*dsti = *src++;
-					*dstp = pri;
-					dsti += xadv;
-					dstp += xadv;
-				}
-			else
-				while (length--)
-				{
-					UINT32 spixel = *src++;
-					if (spixel != transparent_pen)
-					{
-						*dsti = spixel;
-						*dstp = pri;
-					}
-					dsti += xadv;
-					dstp += xadv;
-				}
-		}
-	}
-
-	/* 32bpp destination */
-	else
-	{
-		/* adjust in case we're oddly oriented */
-		ADJUST_FOR_ORIENTATION(UINT32, orient, bitmap, priority_bitmap, x, y);
-		/* with pen lookups */
-		if (pens)
-		{
-			if (transparent_pen == -1)
-				while (length--)
-				{
-					*dsti = pens[*src++];
-					*dstp = pri;
-					dsti += xadv;
-					dstp += xadv;
-				}
-			else
-				while (length--)
-				{
-					UINT32 spixel = *src++;
-					if (spixel != transparent_pen)
-					{
-						*dsti = pens[spixel];
-						*dstp = pri;
-					}
-					dsti += xadv;
-					dstp += xadv;
-				}
-		}
-
-		/* without pen lookups */
-		else
-		{
-			if (transparent_pen == -1)
-				while (length--)
-				{
-					*dsti = *src++;
-					*dstp = pri;
-					dsti += xadv;
-					dstp += xadv;
-				}
-			else
-				while (length--)
-				{
-					UINT32 spixel = *src++;
-					if (spixel != transparent_pen)
-					{
-						*dsti = spixel;
-						*dstp = pri;
-					}
-					dsti += xadv;
-					dstp += xadv;
-				}
-		}
-	}
-}
-
-void K053250_draw(mame_bitmap *bitmap, const rectangle *cliprect, int chip, int colorbase, int pri)
-{
-	static int pmode[2] = {-1,-1};
-	static int kc=-1, kk=0, kxx=-105, kyy=0;
-
-	const rectangle area = Machine->visible_area;
-	UINT16 *line;
-	int delta, dim1, dim1_max, dim2_max;
-	UINT32 mask1, mask2;
-	int sp;
-#if 1
-	int orientation = ((K053250_info.chip[chip].regs[4] &  8) ? ORIENTATION_FLIP_X : 0)
-		| ((K053250_info.chip[chip].regs[4] & 16) ? ORIENTATION_FLIP_Y : 0)
-		| ((K053250_info.chip[chip].regs[4] &  1) ? 0 : ORIENTATION_SWAP_XY);
-#else
-	int orientation = (!K053250_info.chip[chip].regs[4] & 8 ? ORIENTATION_FLIP_X : 0)
-		| (K053250_info.chip[chip].regs[4] & 16 ? ORIENTATION_FLIP_Y : 0)
-		| (!(K053250_info.chip[chip].regs[4] & 1) ? 0 : ORIENTATION_SWAP_XY);
-#endif
-
-	INT16 cur_x = (K053250_info.chip[chip].regs[0] << 8) | K053250_info.chip[chip].regs[1];
-	INT16 cur_y = (K053250_info.chip[chip].regs[2] << 8) | K053250_info.chip[chip].regs[3];
-
-	if(pmode[chip] != K053250_info.chip[chip].regs[4]) {
-		pmode[chip] = K053250_info.chip[chip].regs[4];
-#if 0
-		fprintf(stderr, "NEW MODE %d %02x [%x %c%c%c%c%c]\n", chip,
-				pmode[chip],
-				pmode[chip] >> 5,
-				pmode[chip] & 16 ? 'y' : '-',
-				pmode[chip] & 8 ? 'x' : '-',
-				pmode[chip] & 4 ? 'w' : '-',
-				pmode[chip] & 2 ? '?' : '-',
-				pmode[chip] & 1 ? 's' : '-');
-#endif
-	}
-
-	colorbase <<= 4;
-
-	if(orientation & ORIENTATION_SWAP_XY) {
-		dim1_max = area.max_x - area.min_x + 1;
-		dim2_max = area.max_y - area.min_y + 1;
-		// -358 for level 1 boss, huh? -495
-		if(orientation & ORIENTATION_FLIP_Y)
-			delta = 238 - cur_y;
-		else
-			delta = kyy + cur_y;
-		line = K053250_info.chip[chip].ram + (((area.min_x + cur_x + kxx) & 0x1ff) << 2);
-	} else {
-		dim1_max = area.max_y - area.min_y + 1;
-		dim2_max = area.max_x - area.min_x + 1;
-		delta = cur_x + 49;
-		line = K053250_info.chip[chip].ram + (((area.min_y + cur_y + 16) & 0x1ff) << 2);
-	}
-
-	if(chip && ++kk == 3) {
-		int kx=0, kkc = 0;
-		kk = 0;
-		if(code_pressed(KEYCODE_Y)) {
-			kx = 1;
-			kc--;
-			if(kc<-1)
-				kc = 511;
-		}
-		if(code_pressed(KEYCODE_U)) {
-			kx = 1;
-			kc++;
-			if(kc==512)
-				kc = -1;
-		}
-
-		if(code_pressed(KEYCODE_T)) {
-			kkc = 1;
-			kyy--;
-		}
-		if(code_pressed(KEYCODE_V)) {
-			kkc = 1;
-			kyy++;
-		}
-		if(code_pressed(KEYCODE_F)) {
-			kkc = 1;
-			kxx--;
-		}
-		if(code_pressed(KEYCODE_G)) {
-			kkc = 1;
-			kxx++;
-		}
-#if 0
-		if(kx) {
-			UINT16 *l1 = line + ((4*kc) & 0x7ff);
-			ui_popup("Line %d [%02x] (%04x %04x %04x %04x)", kc,
-								K053250_info.chip[chip].regs[4],
-								l1[0],
-								l1[1],
-								l1[2],
-								l1[3]);
-		}
-
-		if(kkc)
-			ui_popup("(%d, %d)", kxx, kyy);
-#endif
-	}
-
-
-	switch(K053250_info.chip[chip].regs[4] >> 5) {
-	case 0: // Not sure.  Warp level
-		mask1 = 0xffff0000;
-		mask2 = 0x0000ffff;
-		sp = 0;
-		break;
-	case 1: // Elaine's background
-		mask1 = 0xffff8000;
-		mask2 = 0x00007fff;
-		sp = 0;
-		break;
-	case 2:
-		mask1 = 0xffff0000;
-		mask2 = 0x0000ffff;
-		sp = 0;
-		break;
-	case 4: // Level 1 boss, water level (planet)
-		mask1 = 0xffffc000;
-		mask2 = 0x00003fff;
-		sp = 0;
-		break;
-	case 7: // Organic level
-		mask1 = 0xffff0000;
-		mask2 = 0x0000ffff;
-		sp = 1;
-		break;
-	default:
-//      logerror("Unknown mode %02x\n", K053250_info.chip[chip].regs[4] & 0xe0);
-		mask1 = 0xffff0000;
-		mask2 = 0x0000ffff;
-		sp = 0;
-		break;
-	}
-
-	if(K053250_info.chip[chip].regs[4] & 4)
-		mask1 = 0;
-
-	for(dim1 = 0; dim1 < dim1_max; dim1++) {
-		UINT16 color  = *line++;
-		UINT16   start  = *line++;
-		UINT16 inc    = *line++;
-		INT16    offset = *line++;
-		int dim2;
-		unsigned char *pixel;
-		UINT32 cpos;
-		unsigned char scanline[512];
-		unsigned char *gbase = K053250_info.chip[chip].base + (((start & 0xff00) << 7) % K053250_info.chip[chip].rommask);
-
-		if(offset >= 0x500)
-			offset -= 0x800;
-
-		if(line == K053250_info.chip[chip].rammax)
-			line = K053250_info.chip[chip].ram;
-
-		if(!color && !start)
-			continue;
-
-		pixel = scanline;
-		start = (start & 0xff) << 7;
-		cpos = (offset + delta)*inc;
-		//      fprintf(stderr, "%3d %08x %04x\n", dim1, cpos, inc);
-
-		for(dim2 = 0; dim2 < dim2_max; dim2++) {
-			int romp;
-			UINT32 rcpos = cpos;
-
-			if(sp && (rcpos & mask1))
-				rcpos += inc << 9;
-
-			if(rcpos & mask1) {
-				*pixel++ = 0;
-				cpos += inc;
-				continue;
-			}
-
-			romp = gbase[(((rcpos & mask2)>>7) + start) & 0x7fff];
-
-			if(rcpos & 0x40)
-				romp &= 0xf;
-			else
-				romp >>= 4;
-			*pixel++ = romp;
-			cpos += inc;
-		}
-		if(orientation & ORIENTATION_SWAP_XY)
-			K053250_pdraw_scanline8(bitmap, area.min_y, area.min_x+dim1, dim2_max, scanline,
-							Machine->pens + ((dim1 == kc ? 0x200 : colorbase) | ((color & 0x0f) << 4)),
-							0, orientation, pri);
-		else
-			K053250_pdraw_scanline8(bitmap, area.min_x, area.min_y+dim1, dim2_max, scanline,
-							Machine->pens + ((dim1 == kc ? 0x200 : colorbase) | ((color & 0x0f) << 4)),
-							0, orientation, pri);
-	}
-}
-
-#else
 
 // utility function to render a clipped scanline vertically or horizontally
 INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 *source,
@@ -8143,52 +7585,6 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 
 		dst_base = (UINT32 *)bitmap->line[dst_start] + linepos + dst_offset;
 	}
 
-#if 0
-	// generalized
-	src_base = source;
-	src_x = 0;
-
-	// there is no need to wrap source offsets along with source clipping
-	// so we set all bits of the wrapmask to one
-	src_wrapmask = (clipmask) ? ~0 : wrapmask;
-
-	pal_base = palette;
-	pri = (UINT8)priority;
-	dst_offset = -dst_offset; // negate target offset in order to terminated draw loop at zero condition
-
-	if (pri)
-	{
-		// draw scanline and update priority bitmap
-		do
-		{
-			pix_data = src_base[(src_fx>>FIXPOINT_PRECISION) & src_wrapmask];
-			src_fx += src_fdx;
-
-			if (pix_data)
-			{
-				pix_data = pal_base[pix_data];
-				pri_base[dst_offset] = pri;
-				dst_base[dst_offset] = pix_data;
-			}
-		}
-		while (dst_offset += dst_adv);
-	}
-	else
-	{
-		// draw scanline but do not update priority bitmap
-		do
-		{
-			pix_data = src_base[(src_fx>>FIXPOINT_PRECISION) & src_wrapmask];
-			src_fx += src_fdx;
-
-			if (pix_data)
-			{
-				dst_base[dst_offset] = pal_base[pix_data];
-			}
-		}
-		while (dst_offset += dst_adv);
-	}
-#else
 	// register efficient
 	pal_base = palette;
 	pri = (UINT8)priority;
@@ -8246,7 +7642,6 @@ INLINE void K053250_pdraw_scanline32(mame_bitmap *bitmap, pen_t *palette, UINT8 
 				do { pix_data = src_base[src_x]; ADVANCE_SOURCE_OFFSET src_fx &= src_wrapmask; DRAWPIXEL_NOPRIORITY } while (dst_offset += (512+32));
 		}
 	}
-#endif
 
 #undef FIXPOINT_PRECISION
 #undef FIXPOINT_PRECISION_HALF
@@ -8467,7 +7862,6 @@ void K053250_draw(mame_bitmap *bitmap, const rectangle *cliprect, int chip, int 
 	}
 }
 
-#endif
 
 
 

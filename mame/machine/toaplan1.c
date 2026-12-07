@@ -137,9 +137,6 @@ static void demonwld_restore_dsp(void)
 
 WRITE16_HANDLER( demonwld_dsp_ctrl_w )
 {
-#if 0
-	logerror("68000:%08x  Writing %08x to %08x.\n",activecpu_get_pc() ,data ,0xe0000a + offset);
-#endif
 
 	if (ACCESSING_LSB)
 	{

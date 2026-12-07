@@ -191,31 +191,4 @@ VIDEO_UPDATE( spacefb )
 			}
 		}
 	}
-#if 0
-	{
-		int b;
-		for (b=0;b<8;b++)
-		{
-			drawgfx(bitmap,Machine->gfx[0],
-				 // 255 - b,
-					255 - ( (colour_control & (1<<(7-b))) ? 6 : 5),
-					1,
-					0,0,
-					32,128+(7-b)*8,
-					&Machine->visible_area,TRANSPARENCY_NONE,0);
-
-		}
-		for (b=0;b<8;b++)
-		{
-			drawgfx(bitmap,Machine->gfx[0],
-				 // 255 - b,
-					255 - ( (spacefb_sound_latch & (1<<(7-b))) ? (7-b)+5 : 0),
-					1,
-					0,0,
-					32+8,128+(7-b)*8,
-					&Machine->visible_area,TRANSPARENCY_NONE,0);
-
-		}
-	}
-#endif
 }

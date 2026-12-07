@@ -897,28 +897,6 @@ void amiga_aga_render_scanline(mame_bitmap *bitmap, int scanline)
 		}
 	}
 
-#if 0
-	if ( machine->primary_screen->frame_number() % 16 == 0 && scanline == 250 )
-	{
-		const char *m_lores = "LORES";
-		const char *m_hires = "HIRES";
-		const char *m_ham = "HAM";
-		const char *m_dualpf = "DUALPF";
-		const char *m_lace = "LACE";
-		const char *m_hilace = "HI-LACE";
-		const char *p = m_lores;
-
-		if ( hires ) p = m_hires;
-		if ( ham ) p = m_ham;
-		if ( dualpf ) p = m_dualpf;
-		if ( lace ) p = m_lace;
-
-		if ( hires && lace ) p = m_hilace;
-
-		popmessage("%s(%d pl od=%02x ed=%02x start=%d stop=%d hstart=%04x hstop=%04x diwhigh=%04x fetchbits=%d )", p, planes, odelay, edelay, ddf_start_pixel, ddf_stop_pixel, CUSTOM_REG(REG_DIWSTRT), CUSTOM_REG(REG_DIWSTOP), CUSTOM_REG(REG_DIWHIGH), defbitoffs );
-
-	}
-#endif
 
 	if (scanline >= vstart && scanline < vstop)
 	{

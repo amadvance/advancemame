@@ -78,47 +78,6 @@ PALETTE_INIT( vp906iii )
 		color_prom++;
 	}
 
-#if 0
-	for (i = 0; i < Machine->drv->total_colors; i++)
-	{
-		int bit0, bit1, bit2, bit3, r, g, b;
-
-		// red component
-
-		bit0 = (*color_prom >> 0) & 0x01;
-		bit1 = (*color_prom >> 1) & 0x01;
-		bit2 = (*color_prom >> 2) & 0x01;
-		bit3 = (*color_prom >> 3) & 0x01;
-
-		r = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
-
-		color_prom++;
-
-		// green component
-
-		bit0 = (*color_prom >> 0) & 0x01;
-		bit1 = (*color_prom >> 1) & 0x01;
-		bit2 = (*color_prom >> 2) & 0x01;
-		bit3 = (*color_prom >> 3) & 0x01;
-
-		g = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
-
-		color_prom++;
-
-		// blue component
-
-		bit0 = (*color_prom >> 0) & 0x01;
-		bit1 = (*color_prom >> 1) & 0x01;
-		bit2 = (*color_prom >> 2) & 0x01;
-		bit3 = (*color_prom >> 3) & 0x01;
-
-		b = 0x0e * bit0 + 0x1f * bit1 + 0x43 * bit2 + 0x8f * bit3;
-
-		color_prom++;
-
-		palette_set_color(i, r, g, b);
-	}
-#endif
 }
 
 WRITE8_HANDLER( vp906iii_videoram_w )

@@ -275,15 +275,6 @@ static void cmd_read_binary_forward(void)
 		update_interrupt();
 		return;
 	}
-#if 0
-	else if (0)
-	{	/* rewind in progress */
-		tpc.w[0] |= 0x80 >> tap_sel;
-		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
-		update_interrupt();
-		return;
-	}
-#endif
 
 	tpc.t[tap_sel].bot = 0;
 
@@ -494,15 +485,6 @@ static void cmd_record_skip_forward(void)
 		update_interrupt();
 		return;
 	}
-#if 0
-	else if (0)
-	{	/* rewind in progress */
-		tpc.w[0] |= 0x80 >> tap_sel;
-		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
-		update_interrupt();
-		return;
-	}
-#endif
 
 	record_count = tpc.w[4];
 
@@ -631,15 +613,6 @@ static void cmd_record_skip_reverse(void)
 		update_interrupt();
 		return;
 	}
-#if 0
-	else if (0)
-	{	/* rewind in progress */
-		tpc.w[0] |= 0x80 >> tap_sel;
-		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
-		update_interrupt();
-		return;
-	}
-#endif
 
 	record_count = tpc.w[4];
 
@@ -782,15 +755,6 @@ static void cmd_rewind(void)
 		update_interrupt();
 		return;
 	}
-#if 0
-	else if (0)
-	{	/* rewind in progress */
-		tpc.w[0] |= 0x80 >> tap_sel;
-		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
-		update_interrupt();
-		return;
-	}
-#endif
 
 	tpc.t[tap_sel].eot = 0;
 
@@ -829,15 +793,6 @@ static void cmd_rewind_and_offline(void)
 		update_interrupt();
 		return;
 	}
-#if 0
-	else if (0)
-	{	/* rewind in progress */
-		tpc.w[0] |= 0x80 >> tap_sel;
-		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
-		update_interrupt();
-		return;
-	}
-#endif
 
 	/* eject tape */
 	image_unload(tpc.t[tap_sel].img);
@@ -865,14 +820,6 @@ static void read_transport_status(void)
 		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
 		update_interrupt();
 	}
-#if 0
-	else if (0)
-	{	/* rewind in progress */
-		tpc.w[0] |= /*...*/;
-		tpc.w[7] |= w7_idle | w7_error | w7_tape_error;
-		update_interrupt();
-	}
-#endif
 	else
 	{	/* no particular error condition */
 		if (tpc.t[tap_sel].bot)

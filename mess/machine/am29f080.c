@@ -73,32 +73,6 @@ typedef struct AMD_FLASH_FILE_MEMORY
 static AMD_FLASH_FILE_MEMORY amd_flash[MAX_FLASH_DEVICES];
 
 
-#if 0
-void	amd_flash_set_interface(int index1, struct amd_flash_interface *interface)
-{
-	if ((index1<0) || (index1>=MAX_FLASH_DEVICES))
-		return;
-
-	memcpy(&amd_flash[index1].interface, interface, sizeof(struct amd_flash_interface));
-}
-
-/* set sector group protection status */
-void	amd_flash_set_sector_group_protection(int index1, int group_index, int is_protected)
-{
-	if ((index1<0) || (index1>=MAX_FLASH_DEVICES))
-		return;
-
-	if ((group_index<0) || (group_index>=7))
-		return;
-
-	amd_flash[index1].sector_group_protection &= ~(1<<group_index);
-	
-	if (is_protected)
-	{
-		amd_flash[index1].sector_group_protection |= (1<<group_index);
-	}
-}
-#endif
 
 
 

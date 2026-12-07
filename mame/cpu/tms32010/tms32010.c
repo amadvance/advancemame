@@ -56,11 +56,7 @@
 
 
 /* 1 cycle equals 4 clock ticks */
-#if 0
-#define CLK  TMS32010_CLOCK_DIVIDER
-#else
 #define CLK  1		/* Moved the clock timing back into the driver */
-#endif
 
 
 #ifndef INLINE

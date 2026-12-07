@@ -97,19 +97,6 @@ static znsec_state zns[2];
 
 // Given the value for x7..x0 and linear transform coefficients a7..a0
 // compute the value of the transform
-#if 0
-static int c_linear(unsigned char x, unsigned char a)
-{
-	int i;
-	unsigned char r;
-	x &= a;
-	r = 0;
-	for(i=0; i<8; i++)
-		if(x & (1<<i))
-			r = !r;
-	return r;
-}
-#endif
 
 // Derive the sbox xor mask for a given input and select bit
 static unsigned char compute_sbox_coef(int chip, int sel, int bit)
