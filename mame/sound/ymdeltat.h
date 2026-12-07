@@ -67,7 +67,6 @@ typedef struct deltat_adpcm_state {     /* AT: rearranged and tigntened structur
 	UINT8	emulation_mode;	/* which chip we're emulating */
 }YM_DELTAT;
 
-/*void YM_DELTAT_BRDY_callback(YM_DELTAT *DELTAT);*/
 
 UINT8 YM_DELTAT_ADPCM_Read(YM_DELTAT *DELTAT);
 void YM_DELTAT_ADPCM_Write(YM_DELTAT *DELTAT,int r,int v);

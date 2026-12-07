@@ -227,7 +227,6 @@ static UINT16 cd_readWord(UINT32 addr)
 			break;
 
 		case 0x000C:
-//          logerror("CD:\tRW HIRM (%04x)  (PC=%x)", hirqmask,   activecpu_get_pc());
 			return hirqmask;
 			break;
 
@@ -245,22 +244,18 @@ static UINT16 cd_readWord(UINT32 addr)
 				cr1 = 0;
 				cd_stat = CD_STAT_PAUSE;
 			}
-//          logerror("CD: R CR1 (%04x)  (PC=%x HIRR=%04x)\n", rv, activecpu_get_pc(), hirqreg);
 			return rv;
 			break;
 
 		case 0x001c:
-//          logerror("CD: R CR2 (%04x)  (PC=%x HIRR=%04x)\n", cr2,   activecpu_get_pc(), hirqreg);
 			return cr2;
 			break;
 
 		case 0x0020:
-//          logerror("CD: R CR3 (%04x)  (PC=%x HIRR=%04x)\n", cr3,   activecpu_get_pc(), hirqreg);
 			return cr3;
 			break;
 
 		case 0x0024:
-//          logerror("CD: R CR4 (%04x)  (PC=%x HIRR=%04x)\n", cr4,   activecpu_get_pc(), hirqreg);
 			rv = cr4;
 			if (state == STATE_HWINFO)
 			{
@@ -278,7 +273,6 @@ static UINT16 cd_readWord(UINT32 addr)
 		case 0x8000:
 			wordsread++;
 			rv = databuf[dbufptr]<<8 | databuf[dbufptr+1];
-//          logerror( "CD: RW %04x DATA (PC=%x)\n", rv,   activecpu_get_pc());
 			if (dbufptr < (512*1024))
 			{
 				dbufptr += 2;
@@ -310,7 +304,6 @@ static UINT32 cd_readLong(UINT32 addr)
 
 			rv = databuf[dbufptr]<<24 | databuf[dbufptr+1]<<16 | databuf[dbufptr+2]<<8 | databuf[dbufptr+3];
 
-//          logerror( "CD: RL %08x DATA (PC=%x)", rv,   activecpu_get_pc());
 			if (dbufptr < (512*1024))
 			{
 				dbufptr += 4;
@@ -336,28 +329,22 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 	switch(addr & 0xffff)
 	{
 	case 0x0008:
-//      logerror("CD: W HIRR %04x (PC=%x)\n", data,   activecpu_get_pc());
 		hirqreg |= data;	// never let write to HIRQ clear things (?)
 		return;
 	case 0x000C:
-//      logerror("CD: W HIRM %04x (PC=%x)\n", data,   activecpu_get_pc());
 		hirqmask = data;
 		return;
 	case 0x0018:
-//      logerror("CD: W CR1 %04x (PC=%x)\n", data,   activecpu_get_pc());
 		cr1 = data;
 		cd_stat &= ~CD_STAT_PERI;
 		break;
 	case 0x001c:
-//      logerror("CD: W CR2 %04x (PC=%x)\n", data,   activecpu_get_pc());
 		cr2 = data;
 		break;
 	case 0x0020:
-//      logerror("CD: W CR3 %04x (PC=%x)\n", data,   activecpu_get_pc());
 		cr3 = data;
 		break;
 	case 0x0024:
-//      logerror("CD: W CR4 %04x (PC=%x)\n", data,   activecpu_get_pc());
 		cr4 = data;
 		switch (cr1 & 0xff00)
 		{
@@ -526,7 +513,6 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 					}
 				}
 
-	//          cd_stat = CD_STAT_PAUSE;
 				hirqreg |= (CMOK|ESEL);
 			}
 			break;
@@ -678,7 +664,6 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			// multiblock reads.
 			fadstoplay = 6;	// go 6 sectors at a time - oughta beat the timeout
 			cd_playdata();
-//          logerror(  "Got next sector (curFAD=%ld), in_buffer = %ld", cd_curfad, in_buffer);
 			break;
 
 		case 0x6300:	// get then delete sector data
@@ -845,7 +830,6 @@ static void cd_writeWord(UINT32 addr, UINT16 data)
 			hirqreg |= (CMOK|DRDY);
 			break;
 		}
-//      scu_cdinterrupt();
 		break;
 	default:
 		logerror("CD: WW %08x %04x (PC=%x)\n", addr, data, activecpu_get_pc());
@@ -1152,7 +1136,6 @@ static void cd_playdata(void)
 	{
 		while (fadstoplay)
 		{
-//          logerror(  "cd_playdata: Reading FAD %d", cd_curfad);
 
 			if (cdrom)
 			{

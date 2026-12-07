@@ -122,11 +122,9 @@ READ8_HANDLER( wow_speech_r )
 	Phoneme = data & 0x3F;
 	Intonation = data >> 6;
 
-//  logerror("Data : %d Speech : %s at intonation %d\n",Phoneme, PhonemeTable[Phoneme],Intonation);
 
 	if(Phoneme==63) {
    		sample_stop(0);
-//              logerror("Clearing sample %s\n",totalword);
 				totalword[0] = 0;				   /* Clear the total word stack */
 				return data;
 	}
@@ -138,7 +136,6 @@ READ8_HANDLER( wow_speech_r )
 	if (strlen(totalword) == 0) {
 	   strcpy(totalword,PhonemeTable[Phoneme]);	                   /* Copy over the first phoneme */
 	   if (plural != 0) {
-//        logerror("found a possible plural at %d\n",plural-1);
 		  if (!strcmp("S",totalword)) {		   /* Plural check */
 			 sample_start(0, num_samples-2, 0);	   /* play the sample at position of word */
 			 sample_set_freq(0, 11025);    /* play at correct rate */
@@ -152,7 +149,6 @@ READ8_HANDLER( wow_speech_r )
 	} else
 	   strcat(totalword,PhonemeTable[Phoneme]);	                   /* Copy over the first phoneme */
 
-//  logerror("Total word = %s\n",totalword);
 
 	for (i=0; wowWordTable[i]; i++) {
 	   if (!strcmp(wowWordTable[i],totalword)) {		   /* Scan the word (sample) table for the complete word */
@@ -160,13 +156,11 @@ READ8_HANDLER( wow_speech_r )
 		  if ((!strcmp("GDTO1RFYA2N",totalword)) || (!strcmp("RO1U1BAH1T",totalword)) || (!strcmp("KO1UH3I3E1N",totalword))) {		   /* May be plural */
 			 plural=i+1;
 			 strcpy(oldword,totalword);
-//       logerror("Storing sample position %d and copying string %s\n",plural,oldword);
 		  } else {
 			 plural=0;
 		  }
 		  sample_start(0, i, 0);	                   /* play the sample at position of word */
 		  sample_set_freq(0, 11025);         /* play at correct rate */
-//        logerror("Playing sample %d\n",i);
 		  totalword[0] = 0;				   /* Clear the total word stack */
 		  return data;
 	   }
@@ -178,7 +172,6 @@ READ8_HANDLER( wow_speech_r )
 
 int wow_status_r(void)
 {
-//  logerror("asked for samples status %d\n",0);
 	return !sample_playing(0);
 }
 

@@ -226,19 +226,9 @@ WRITE8_HANDLER( roundup5_control_w )
 
 	if ((tatsumi_control_word&0x8)==0 && !(tatsumi_last_control&0x8))
 		cpunum_set_input_line(1, INPUT_LINE_IRQ4, ASSERT_LINE);
-//  if (tatsumi_control_w&0x200)
-//      cpu_set_reset_line(1, CLEAR_LINE);
-//  else
-//      cpu_set_reset_line(1, ASSERT_LINE);
 
-//  if ((tatsumi_control_w&0x200) && (last_bank&0x200)==0)
-//      logerror("68k irq\n");
-//  if ((tatsumi_control_w&0x200)==0 && (last_bank&0x200)==0x200)
-//      logerror("68k reset\n");
 
 	if (tatsumi_control_word==0x3a00) {
-//      cpu_set_reset_line(1, CLEAR_LINE);
-	//  logerror("68k on\n");
 
 	}
 
@@ -248,7 +238,6 @@ WRITE8_HANDLER( roundup5_control_w )
 WRITE16_HANDLER( roundup5_d0000_w )
 {
 	COMBINE_DATA(&roundup5_d0000_ram[offset]);
-//  logerror("d_68k_d0000_w %06x %04x\n",activecpu_get_pc(),data);
 }
 
 WRITE16_HANDLER( roundup5_e0000_w )
@@ -260,14 +249,12 @@ WRITE16_HANDLER( roundup5_e0000_w )
 	COMBINE_DATA(&roundup5_e0000_ram[offset]);
 	cpunum_set_input_line(1, INPUT_LINE_IRQ4, CLEAR_LINE); // guess, probably wrong
 
-//  logerror("d_68k_e0000_w %06x %04x\n",activecpu_get_pc(),data);
 }
 
 /******************************************************************************/
 
 READ16_HANDLER(cyclwarr_control_r)
 {
-//  logerror("%08x:  control_r\n",activecpu_get_pc());
 	return tatsumi_control_word;
 }
 
@@ -288,20 +275,16 @@ WRITE16_HANDLER(cyclwarr_control_w)
 */
 
 	if ((tatsumi_control_word&4)==4 && (tatsumi_last_control&4)==0) {
-//      logerror("68k 2 halt\n");
 		cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
 	}
 
 	if ((tatsumi_control_word&4)==0 && (tatsumi_last_control&4)==4) {
-//      logerror("68k 2 irq go\n");
 		cpunum_set_input_line(1, INPUT_LINE_HALT, CLEAR_LINE);
 	}
 
 
 	// hack
 	if (activecpu_get_pc()==0x2c3c34) {
-//      cpu_set_reset_line(1, CLEAR_LINE);
-	//  logerror("hack 68k2 on\n");
 	}
 
 	tatsumi_last_control=tatsumi_control_word;

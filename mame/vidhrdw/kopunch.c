@@ -120,7 +120,6 @@ VIDEO_UPDATE( kopunch )
 	int offs;
 
 	tilemap_draw(bitmap, &Machine->visible_area, bg_tilemap, 0, 0);
-	//tilemap_draw(bitmap, &Machine->visible_area, fg_tilemap, 0, 0);
 
 	for (offs = 1023;offs >= 0;offs--)
 	{

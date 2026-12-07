@@ -423,12 +423,10 @@ WRITE8_HANDLER( a7800_cart_w )
 		}
 		memory_set_bankptr(2,memory_region(REGION_CPU1) + 0x10000 + (data << 14));
 		memory_set_bankptr(3,memory_region(REGION_CPU1) + 0x12000 + (data << 14));
-	/*	logerror("BANK SEL: %d\n",data); */
 	}
 	else if(( a7800_cart_type == MBANK_TYPE_ABSOLUTE ) &&( offset == 0x4000 ) )
 	{
 		/* F18 Hornet */
-		/*logerror( "F18 BANK SEL: %d\n", data );*/
 		if( data & 1 )
 		{
 			memory_set_bankptr(1,memory_region(REGION_CPU1) + 0x10000 );
@@ -443,7 +441,6 @@ WRITE8_HANDLER( a7800_cart_w )
 		/* Activision */
 		data = offset & 7;
 
-		/*logerror( "Activision BANK SEL: %d\n", data );*/
 
 		memory_set_bankptr( 3, memory_region( REGION_CPU1 ) + 0x10000 + ( data << 14 ) );
 		memory_set_bankptr( 4, memory_region( REGION_CPU1 ) + 0x12000 + ( data << 14 ) );

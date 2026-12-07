@@ -2339,10 +2339,6 @@ INLINE void mips_step( void )
 		if( ( mipscpu.cp0r[ CP0_SR ] & SR_ISC ) != 0 )
 		{
 			/* todo: */
-/* used by bootstrap
-                logerror( "%08x: SW SR_ISC not supported\n", mipscpu.pc );
-                mips_stop();
-*/
 			mips_advance_pc();
 		}
 		else

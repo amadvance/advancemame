@@ -258,7 +258,6 @@ static READ8_HANDLER(ide_mem_r)
 			}
 
 			/* return latched input */
-			/*reply = (offset & 1) ? input_latch : (input_latch >> 8);*/
 			/* return latched input - bytes are swapped in 2004 IDE card */
 			reply = (offset & 1) ? (input_latch >> 8) : input_latch;
 			break;
@@ -269,7 +268,6 @@ static READ8_HANDLER(ide_mem_r)
 			}
 
 			/* return latched input */
-			/*reply = (offset & 1) ? input_latch : (input_latch >> 8);*/
 			/* return latched input - bytes are swapped in 2004 IDE card */
 			reply = (offset & 1) ? (input_latch >> 8) : input_latch;
 			break;
@@ -318,10 +316,6 @@ static WRITE8_HANDLER(ide_mem_w)
 			break;
 		case 2:		/* IDE registers set 1 (CS1Fx) */
 			/* latch write */
-			/*if (offset & 1)
-				output_latch = (output_latch & 0xff00) | data;
-			else
-				output_latch = (output_latch & 0x00ff) | (data << 8);*/
 			/* latch write - bytes are swapped in 2004 IDE card */
 			if (offset & 1)
 				output_latch = (output_latch & 0x00ff) | (data << 8);
@@ -335,10 +329,6 @@ static WRITE8_HANDLER(ide_mem_w)
 			break;
 		case 3:		/* IDE registers set 2 (CS3Fx) */
 			/* latch write */
-			/*if (offset & 1)
-				output_latch = (output_latch & 0xff00) | data;
-			else
-				output_latch = (output_latch & 0x00ff) | (data << 8);*/
 			/* latch write - bytes are swapped in 2004 IDE card */
 			if (offset & 1)
 				output_latch = (output_latch & 0x00ff) | (data << 8);

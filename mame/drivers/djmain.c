@@ -401,17 +401,14 @@ static WRITE32_HANDLER( light_ctrl_2_w )
 
 static WRITE32_HANDLER( unknown590000_w )
 {
-	//logerror("%08X: unknown 590000 write %08X: %08X & %08X\n", activecpu_get_previouspc(), offset, data, ~mem_mask);
 }
 
 static WRITE32_HANDLER( unknown802000_w )
 {
-	//logerror("%08X: unknown 802000 write %08X: %08X & %08X\n", activecpu_get_previouspc(), offset, data, ~mem_mask);
 }
 
 static WRITE32_HANDLER( unknownc02000_w )
 {
-	//logerror("%08X: unknown c02000 write %08X: %08X & %08X\n", activecpu_get_previouspc(), offset, data, ~mem_mask);
 }
 
 
@@ -432,7 +429,6 @@ static INTERRUPT_GEN( vb_interrupt )
 		return;
 	}
 
-	//logerror("V-Blank interrupt\n");
 	cpunum_set_input_line(0, MC68000_IRQ_4, HOLD_LINE);
 }
 
@@ -441,12 +437,10 @@ static void ide_interrupt(int state)
 {
 	if (state != CLEAR_LINE)
 	{
-		//logerror("IDE interrupt asserted\n");
 		cpunum_set_input_line(0, MC68000_IRQ_1, HOLD_LINE);
 	}
 	else
 	{
-		//logerror("IDE interrupt cleared\n");
 		cpunum_set_input_line(0, MC68000_IRQ_1, CLEAR_LINE);
 	}
 }

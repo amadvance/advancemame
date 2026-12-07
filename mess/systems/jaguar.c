@@ -108,7 +108,6 @@ static MACHINE_RESET( jaguar )
 
 	memory_set_bankptr(15, cart_base);
 	memory_set_bankptr(16, rom_base);
-//	memory_set_bankptr(17, jaguar_gpu_ram);
 
 	/* clear any spinuntil stuff */
 	jaguar_gpu_resume();

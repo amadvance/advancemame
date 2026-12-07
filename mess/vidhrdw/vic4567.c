@@ -790,7 +790,6 @@ INTERRUPT_GEN( vic3_raster_irq )
 			/* lightpen timer starten */
 			timer_set (tme, 1, vic2_timer_timeout);
 		}
-		//state_display(vic2.bitmap);
 	}
 	if (vic2.rasterline == C64_2_RASTERLINE (RASTERLINE))
 	{

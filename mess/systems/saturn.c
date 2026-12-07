@@ -197,7 +197,6 @@ extern UINT32* stv_vdp1_vram;
 /*to be added into a stv Header file,remember to remove all the static...*/
 
 static UINT8 *smpc_ram;
-//static void stv_dump_ram(void);
 
 UINT32* stv_workram_l;
 UINT32* stv_workram_h;
@@ -459,16 +458,15 @@ static UINT8 stv_SMPC_r8 (int offset)
 		return_data = 0x00;	// must be clear for Saturn BIOS to boot
 
 	if (offset == 0x75)//PDR1 read
-		return_data = 0xff; //readinputport(0);
+		return_data = 0xff;
 
 	if (offset == 0x77)//PDR2 read
-		return_data=  0xff; // | EEPROM_read_bit());
+		return_data=  0xff;
 
 	if (offset == 0x33) return_data = 1;	// region code (1=japan, 4=US, 12=Europe)
 
 	if (activecpu_get_pc()==0x060020E6) return_data = 0x10;//???
 
-	//if(LOG_SMPC) logerror ("cpu #%d (PC=%08X) SMPC: Read from Byte Offset %02x Returns %02x\n", cpu_getactivecpu(), activecpu_get_pc(), offset, return_data);
 
 
 	return return_data;
@@ -481,7 +479,6 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 	mame_get_time(&ltime);
 	today = mame_get_localtime(&ltime);
 
-//  if(LOG_SMPC) logerror ("8-bit SMPC Write to Offset %02x with Data %02x\n", offset, data);
 	smpc_ram[offset] = data;
 
 	if(offset == 0x75)
@@ -491,13 +488,6 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 		EEPROM_set_cs_line((data & 0x04) ? CLEAR_LINE : ASSERT_LINE);
 
 
-//      if (data & 0x01)
-//          if(LOG_SMPC) logerror("bit 0 active\n");
-//      if (data & 0x02)
-//          if(LOG_SMPC) logerror("bit 1 active\n");
-//      if (data & 0x10)
-			//if(LOG_SMPC) logerror("bit 4 active\n");//LOT
-		//if(LOG_SMPC) logerror("SMPC: ram [0x75] = %02x\n",smpc_ram[0x75]);
 		PDR1 = (data & 0x60);
 	}
 
@@ -507,7 +497,6 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
             ACTIVE LOW
             bit 4(0x10) - Enable Sound System
         */
-		//ui_popup("PDR2 = %02x",smpc_ram[0x77]);
 		if(!(smpc_ram[0x77] & 0x10))
 		{
 			if(LOG_SMPC) logerror("SMPC: M68k on\n");
@@ -521,7 +510,6 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 			cpunum_set_input_line(2, INPUT_LINE_HALT, ASSERT_LINE);
 			en_68k = 0;
 		}
-		//if(LOG_SMPC) logerror("SMPC: ram [0x77] = %02x\n",smpc_ram[0x77]);
 		PDR2 = (data & 0x60);
 	}
 
@@ -588,8 +576,6 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 				smpc_ram[0x5f]=0x07;
 				break;
 			/*CD (SH-1) ON/OFF,guess that this is needed for Sports Fishing games...*/
-			//case 0x08:
-			//case 0x09:
 			case 0x0d:
 				if(LOG_SMPC) logerror ("SMPC: System Reset\n");
 				smpc_ram[0x5f]=0x0d;
@@ -627,7 +613,6 @@ static void stv_SMPC_w8 (int offset, UINT8 data)
 
 				smpc_ram[0x31]=0x00;  //?
 
-				//smpc_ram[0x33]=readinputport(7);
 
 				smpc_ram[0x35]=0x00;
 				smpc_ram[0x37]=0x00;
@@ -905,13 +890,11 @@ READ32_HANDLER ( stv_io_r32 )
 					case 0xef:  return 0xff000000 | (readinputport(11) << 16) | 0x0000ff00 | (readinputport(16));
 					/*Joystick panel*/
 					default:
-					//ui_popup("%02x MUX DATA",mux_data);
 				    return (readinputport(2) << 16) | (readinputport(3));
 				}
 			}
 			//default:
 			default:
-			//ui_popup("%02x PORT SEL",port_sel);
 			return (readinputport(2) << 16) | (readinputport(3));
 		}
 		case 1:
@@ -925,7 +908,6 @@ READ32_HANDLER ( stv_io_r32 )
 			case 0x10:  return ((ioga[2] & 0xffff) << 16) | 0xffff;
 			case 0x60:  return 0xffffffff;/**/
 			default:
-			//ui_popup("offs: 2 %02x",port_sel);
 			return 0xffffffff;
 		}
 		break;
@@ -934,7 +916,6 @@ READ32_HANDLER ( stv_io_r32 )
 		{
 			case 0x60:  return ((ioga[2] & 0xffff) << 16) | 0xffff;
 			default:
-			//ui_popup("offs: 3 %02x",port_sel);
 			return 0xffffffff;
 		}
 		break;
@@ -943,7 +924,6 @@ READ32_HANDLER ( stv_io_r32 )
 		{
 			case 0x60:  return ioga[5];
 			default:
-			//ui_popup("offs: 6 %02x",port_sel);
 			return 0xffffffff;
 		}
 		break;
@@ -1122,11 +1102,6 @@ static UINT32 scu_add_tmp;
 READ32_HANDLER( stv_scu_r32 )
 {
 	/*TODO: write only registers must return 0...*/
-	//ui_popup("%02x",DMA_STATUS);
-	//if (offset == 23)
-	//{
-		//Super Major League reads here???
-	//}
 
 	// Saturn BIOS needs this (need to investigate further)
 	if (offset == 32)
@@ -1212,7 +1187,6 @@ WRITE32_HANDLER( stv_scu_w32 )
 			/*Sound IRQ*/
 			if(/*(!(stv_scu[40] & 0x40)) &&*/ scsp_to_main_irq == 1)
 			{
-				//cpunum_set_input_line_and_vector(0, 9, HOLD_LINE , 0x46);
 				logerror("SCSP: Main CPU interrupt\n");
 			}
 		}
@@ -1263,7 +1237,6 @@ WRITE32_HANDLER( stv_scu_w32 )
 			/*Sound IRQ*/
 			if(/*(!(stv_scu[40] & 0x40)) &&*/ scsp_to_main_irq == 1)
 			{
-				//cpunum_set_input_line_and_vector(0, 9, HOLD_LINE , 0x46);
 				logerror("SCSP: Main CPU interrupt\n");
 			}
 		}
@@ -1313,7 +1286,6 @@ WRITE32_HANDLER( stv_scu_w32 )
 			/*Sound IRQ*/
 			if(/*(!(stv_scu[40] & 0x40)) &&*/ scsp_to_main_irq == 1)
 			{
-				//cpunum_set_input_line_and_vector(0, 9, HOLD_LINE , 0x46);
 				logerror("SCSP: Main CPU interrupt\n");
 			}
 		}
@@ -1768,8 +1740,6 @@ static void dma_indirect_lv0()
 			scu_src_0+=scu_src_add_0;
 		}
 
-		//if(DRUP(0))   program_write_dword(tmp_src+8,scu_src_0|job_done ? 0x80000000 : 0);
-		//if(DWUP(0)) program_write_dword(tmp_src+4,scu_dst_0);
 
 		scu_index_0 = tmp_src+0xc;
 
@@ -1840,8 +1810,6 @@ static void dma_indirect_lv1()
 			scu_src_1+=scu_src_add_1;
 		}
 
-		//if(DRUP(1))   program_write_dword(tmp_src+8,scu_src_1|job_done ? 0x80000000 : 0);
-		//if(DWUP(1)) program_write_dword(tmp_src+4,scu_dst_1);
 
 		scu_index_1 = tmp_src+0xc;
 
@@ -1911,8 +1879,6 @@ static void dma_indirect_lv2()
 			scu_src_2+=scu_src_add_2;
 		}
 
-		//if(DRUP(2))   program_write_dword(tmp_src+8,scu_src_2|job_done ? 0x80000000 : 0);
-		//if(DWUP(2)) program_write_dword(tmp_src+4,scu_dst_2);
 
 		scu_index_2 = tmp_src+0xc;
 

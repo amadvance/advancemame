@@ -547,7 +547,6 @@ WRITE16_HANDLER(tumbleb2_soundmcu_w)
 	if (sound == 0x00)
 	{
 		/* pangpang has more commands than tumbleb2, extra sounds */
-		//printf("Command %04x\n",data);
 	}
 	else if (sound == -2)
 	{
@@ -3740,7 +3739,6 @@ static DRIVER_INIT( fncywld )
 
 static READ16_HANDLER( bcstory_1a0_read )
 {
-//  printf("bcstory_io %06x\n",activecpu_get_pc());
 	if (activecpu_get_pc()==0x0560) return 0x1a0;
 	else return readinputport(2);
 }
@@ -3756,19 +3754,12 @@ static DRIVER_INIT ( bcstory )
 static DRIVER_INIT( htchctch )
 {
 
-//  UINT16 *HCROM = (UINT16*)memory_region(REGION_CPU1);
 	UINT16 *PROTDATA = (UINT16*)memory_region(REGION_USER1);
 	int i;
 	/* simulate RAM initialization done by the protection MCU */
 	/* verified on real hardware */
-//  static UINT16 htchctch_mcu68k[] =
-//  {
-//      /* moved to protdata.bin file .. */
-//  };
 
 
-//  for (i = 0;i < sizeof(htchctch_mcu68k)/sizeof(htchctch_mcu68k[0]);i++)
-//      tumblepb_mainram[0x000/2 + i] = htchctch_mcu68k[i];
 
 	/* the sets with the decapped MCU don't need the protection data */
 	if (PROTDATA)

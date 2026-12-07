@@ -110,7 +110,6 @@ static void HandleALU( UINT32 insn);
 static void HandleMul( UINT32 insn);
 static void HandleUMulLong( UINT32 insn);
 static void HandleSMulLong( UINT32 insn);
-//static void HandleBranch( UINT32 insn);
 INLINE void HandleBranch( UINT32 insn);       //pretty short, so inline should be ok
 static void HandleMemSingle( UINT32 insn);
 static void HandleMemBlock( UINT32 insn);
@@ -329,7 +328,6 @@ static UINT32 decodeShift( UINT32 insn, UINT32 *pCarry)
     /* All shift types ending in 1 are Rk, not #k */
     if( t & 1 )
     {
-//      LOG(("%08x:  RegShift %02x %02x\n",R15, k>>1,GET_REGISTER(k >> 1)));
         #if ARM7_DEBUG_CORE
             if((insn&0x80)==0x80)
                 LOG(("%08x:  RegShift ERROR (p36)\n",R15));
@@ -343,7 +341,6 @@ static UINT32 decodeShift( UINT32 insn, UINT32 *pCarry)
 
         if( k == 0 ) /* Register shift by 0 is a no-op */
         {
-//          LOG(("%08x:  NO-OP Regshift\n",R15));
             if (pCarry) *pCarry = GET_CPSR & C_MASK;
             return rm;
         }
@@ -890,7 +887,6 @@ static void HandleMemSingle( UINT32 insn )
                     LOG(("Wrote R15 in 32bit mode\n"));
             #endif
 
-            //WRITE32(rnv, rd == eR15 ? R15 + 8 : GET_REGISTER(rd));
             WRITE32(rnv, rd == eR15 ? R15 + 8 + 4 : GET_REGISTER(rd)); //manual says STR rd = PC, +12
         }
         //Store takes only 2 N Cycles, so add + 1
@@ -1049,7 +1045,6 @@ static void HandleHalfWordDT(UINT32 insn)
     /* Store */
     else
     {
-        //WRITE16(rnv, rd == eR15 ? R15 + 8 : GET_REGISTER(rd));
         WRITE16(rnv, rd == eR15 ? R15 + 8 + 4 : GET_REGISTER(rd)); //manual says STR RD=PC, +12 of address
         if(rn != eR15)
             R15 += 4;

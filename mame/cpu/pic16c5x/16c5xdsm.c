@@ -212,7 +212,6 @@ unsigned Dasm16C5x(char *str, unsigned pc)
 
 	while (bit >= 0)
 	{
-		/* printf("{%c/%d}",*cp,bit); */
 		switch(*cp)
 		{
 			case 'a': a <<=1; a |= ((code & (1<<bit)) ? 1 : 0); bit--; break;

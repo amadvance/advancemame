@@ -226,7 +226,6 @@ static void generate_sprites(UINT32 src, UINT32 spr, int count)
 			ecount++;
 		}
 	}
-	//qsort(sprites, ecount, sizeof(struct sprite_entry), pri_comp);
 
 	for(i=0; i<ecount; i++) {
 		unsigned int adr = sprites[i].adr;
@@ -412,17 +411,6 @@ static WRITE32_HANDLER( esc_w )
 		case 2: // Load program
 			for(i=0; i<4096; i++)
 				esc_program[i] = program_read_byte(params+i);
-/*
-            {
-                FILE *f;
-
-                f = fopen("esc.bin", "wb");
-                fwrite(esc_program, 4096, 1, f);
-                fclose(f);
-
-                logerror("Dumping ESC program\n");
-            }
-*/
 			break;
 		case 1: // Run program
 			if(esc_cb) {
@@ -434,7 +422,6 @@ static WRITE32_HANDLER( esc_w )
 			}
 			break;
 		default:
-//          logerror("Unknown ESC opcode %d\n", opcode);
 			break;
 		}
 		program_write_byte(data+9, ESTATE_END);
@@ -451,7 +438,6 @@ static WRITE32_HANDLER( esc_w )
            there is not normal command parsing here. */
 		if (opcode == ESC_INIT_CONSTANT)
 		{
-//          logerror("Got ESC_INIT_CONSTANT, 'booting' ESC\n");
 			return;
 		}
 
@@ -539,7 +525,6 @@ static WRITE32_HANDLER( eeprom_w )
         */
 
 		konamigx_wrport1_1 = (data>>16)&0xff;
-//      logerror("write %x to IRQ register (PC=%x)\n", konamigx_wrport1_1, activecpu_get_pc());
 
 		// gx_syncen is to ensure each IRQ is trigger at least once after being enabled
 		if (konamigx_wrport1_1 & 0x80) gx_syncen |= konamigx_wrport1_1 & 0x1f;
@@ -548,7 +533,6 @@ static WRITE32_HANDLER( eeprom_w )
 
 static WRITE32_HANDLER( control_w )
 {
-	//logerror("write %x to control register (mask=%x)\n", data, mem_mask);
 
 	// known controls:
 	// bit 23 = reset graphics chips
@@ -622,7 +606,6 @@ static READ32_HANDLER( ccu_r )
 	}
 	else
 	{
-//      logerror("Read unhandled CCU register %x\n", offset);
 	}
 
 	return 0;
@@ -783,7 +766,6 @@ static READ32_HANDLER( sound020_r )
 		rv |= LSW<<8;
 	}
 
-//  printf("Read 68k @ %x (PC=%x)\n", reg, activecpu_get_pc());
 
 	// we clearly have some problem because some games require these hacks
 	// perhaps 68000/68020 timing is skewed?
@@ -1323,7 +1305,6 @@ static READ16_HANDLER( sndcomm68k_r )
 
 static WRITE16_HANDLER( sndcomm68k_w )
 {
-//  logerror("68K: write %x to %x\n", data, offset);
 	sndto020[offset] = data;
 }
 

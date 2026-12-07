@@ -3747,10 +3747,7 @@ static void xchb_b( void )
 /*	UINT16	u;	*/
 
 	t = RDB;
-/*	u = RDB;	*/
 
-/*	WRB(t);		*/
-/*	WRB(u);		*/
 
 	CLR_NZC;
 	SET_N8(t);

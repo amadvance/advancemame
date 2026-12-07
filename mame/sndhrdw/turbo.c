@@ -211,8 +211,6 @@ if (!((data >> 2) & 1)) printf("/TRIG2\n");
 if (!((data >> 3) & 1)) printf("/TRIG3\n");
 if (!((data >> 4) & 1)) printf("/TRIG4\n");
 
-//  osel = (osel & 6) | ((data >> 5) & 1);
-//  turbo_update_samples();
 }
 #endif
 

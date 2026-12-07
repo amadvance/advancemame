@@ -192,7 +192,6 @@ INST(LERI)
 	else
 		Context.ER=SEX(14,Imm);
 
-	//sprintf(dst,"LERI  0x%x\t\tER=%08X",Imm,Context.ER);
 	sprintf(dst,"LERI  0x%x",Imm/*,Context.ER*/);
 
 	SETFLAG(FLAG_E);
@@ -1309,8 +1308,6 @@ static _OP DecodeOp(UINT16 Opcode)
 									return LSR;
 								case 2:
 									return ASL;
-								//case 3:
-								//  return LSL;
 							}
 							break;
 						case 4:

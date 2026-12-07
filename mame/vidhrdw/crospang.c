@@ -187,7 +187,6 @@ VIDEO_START( crospang )
 
 	tilemap_set_transparent_pen(fg_layer,0);
 
-//  alpha_set_level(0x80);
 
 	return 0;
 }

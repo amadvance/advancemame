@@ -202,7 +202,6 @@ static void K054539_update(void *param, stream_sample_t **inputs, stream_sample_
     actually be 1/freq_ratio because the target is an offset to the reverb buffer not sample source.
 */
 			rdelta = (base1[6] | (base1[7] << 8)) >> 3;
-//          rdelta = (reverb_pos + (int)((rdelta - 0x2000) * info->freq_ratio)) & 0x3fff;
 			rdelta = (int)((double)rdelta / info->freq_ratio + reverb_pos) & 0x3fff;
 			revb = rbase + rdelta;
 

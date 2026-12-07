@@ -124,9 +124,6 @@ static DRIVER_INIT( omotesnd )
 	// Program ROM check skip
 	ROM[0x0233] = 0x00;
 	ROM[0x0234] = 0x00;
-	// Voice ROM check skip
-//  ROM[0x0269] = 0x00;
-//  ROM[0x026a] = 0x00;
 #endif
 
 	init_nb1413m3();

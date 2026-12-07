@@ -201,17 +201,8 @@ static void set_display_settings( void ) {
 		}
 	} else {
 		/* original TMS9918 mode */
-//		if ( ! M1 && ! M2 && ! M3 ) {
-//			vdp_mode = 0;
-//		} else
-//		if ( M1 && ! M2 && ! M3 ) {
-//			vdp_mode = 1;
-//		} else
 		if ( ! M1 && M2 && ! M3 ) {
 			vdp_mode = 2;
-//		} else
-//		if ( ! M1 && ! M2 && M3 ) {
-//			vdp_mode = 3;
 		} else {
 			logerror( "Unknown video mode detected (M1=%c, M2=%c, M3=%c, M4=%c)\n", M1 ? '1' : '0', M2 ? '1' : '0', M3 ? '1' : '0', M4 ? '1' : '0');
 		}
@@ -463,7 +454,6 @@ WRITE8_HANDLER(sms_vdp_data_w) {
 		break;
 	}
 
-	//buffer = data;
 	addr += 1;
 }
 
@@ -481,7 +471,6 @@ WRITE8_HANDLER(sms_vdp_ctrl_w) {
 		pending = 0;
 
 		code = (data >> 6) & 0x03;
-//		addr = ((data & 0x3F) << 8) | latch;
 		addr = ( addr & 0xff ) | ( data << 8 );
 #ifdef LOG_REG
 		logerror("code = %x, addr = %x\n", code, addr);
@@ -631,7 +620,6 @@ void sms_refresh_line_mode4(mame_bitmap *bitmap, int line, int pixelPlotY, int p
 			}
 			pixelPlotX = (0 - (xScroll & 0x07) + (tileColumn << 3) + pixelPlotX);
 			if (pixelPlotX >= 0 && pixelPlotX < 256) {
-//				logerror("%x %x\n", pixelPlotX + pixelOffsetX, pixelPlotY);
 				plot_pixel(bitmap, pixelPlotX + pixelOffsetX, pixelPlotY, Machine->pens[penSelected]);
 				prioritySelected[pixelPlotX] = prioritySelect | ( penSelected & 0x0F );
 			}
@@ -1073,7 +1061,6 @@ VIDEO_UPDATE(sms) {
 	}
 	if (!prevBitMapSaved) {
 		copybitmap(prevBitMap, tmpbitmap, 0, 0, 0, 0, &Machine->visible_area, TRANSPARENCY_NONE, 0);
-	//prevBitMapSaved = 1;
 	}
 }
 

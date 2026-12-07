@@ -239,7 +239,6 @@ static WRITE8_HANDLER( rallyx_latch_w )
 
 		case 0x02:	/* SOUND ON */
 			/* this doesn't work in New Rally X so I'm not supporting it */
-//          pacman_sound_enable_w(0,bit);
 			break;
 
 		case 0x03:	/* FLIP */

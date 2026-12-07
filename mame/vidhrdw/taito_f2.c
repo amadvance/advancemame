@@ -346,8 +346,6 @@ WRITE16_HANDLER( taitof2_spritebank_w )
 		spritebank_buffered[j] = i;
 		spritebank_buffered[j+1] = (i + 0x400);
 
-//logerror("bank %d, set to: %04x\n", j, i);
-//logerror("bank %d, paired so: %04x\n", j + 1, i + 0x400);
 
 	}
 	else   /* last 4 are individual banks */
@@ -355,7 +353,6 @@ WRITE16_HANDLER( taitof2_spritebank_w )
 		i = data << 10;
 		spritebank_buffered[offset] = i;
 
-//logerror("bank %d, new value: %04x\n", offset, i);
 	}
 
 }
@@ -650,7 +647,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int *prim
 			continue;
 		}
 
-//ui_popup("%04x",area);
 
 		/* check for extra scroll offset */
 		if ((spriteram_buffered[(offs+4)/2] & 0xf000) == 0xa000)
@@ -766,11 +762,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int *prim
                    of our sprite chunk. So it is difference in x and y
                    coords of our chunk and diagonally adjoining one. */
 
-// These calcs caused black lines between flames in Gunfront attract...
-//              x = xlatch + x_no * (0x100 - zoomx) / 16;
-//              y = ylatch + y_no * (0x100 - zoomy) / 16;
-//              zx = xlatch + (x_no+1) * (0x100 - zoomx) / 16 - x;
-//              zy = ylatch + (y_no+1) * (0x100 - zoomy) / 16 - y;
 
 				x = xlatch + (x_no * (0x100 - zoomx)+12) / 16;    //ks
 				y = ylatch + (y_no * (0x100 - zoomy)+12) / 16;    //ks

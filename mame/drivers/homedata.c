@@ -364,7 +364,6 @@ static WRITE8_HANDLER( reikaids_upd7807_portc_w )
        1 \ ROM bank
        0 /
       */
-//  logerror("%04x: port C wr %02x (STATUS %d DATA %d)\n",activecpu_get_pc(),data,BIT(data,2),BIT(data,6));
 
 
 	memory_set_bankptr(2,memory_region(REGION_CPU2) + 0x10000 * (data & 0x03));
@@ -408,7 +407,6 @@ READ8_HANDLER( reikaids_io_r )
 
 	vblank = 0;
 
-//logerror("%04x: io_r %02x\n",activecpu_get_pc(),res);
 
 	return res;
 }
@@ -417,14 +415,12 @@ static int snd_command;
 
 static READ8_HANDLER( reikaids_snd_command_r )
 {
-//logerror("%04x: sndmcd_r (%02x)\n",activecpu_get_pc(),snd_command);
 	return snd_command;
 }
 
 static WRITE8_HANDLER( reikaids_snd_command_w )
 {
 	snd_command = data;
-//logerror("%04x: coprocessor_command_w %02x\n",activecpu_get_pc(),data);
 }
 
 
@@ -441,13 +437,11 @@ static int to_cpu,from_cpu;
 
 static WRITE8_HANDLER( pteacher_snd_command_w )
 {
-//logerror("%04x: snd_command_w %02x\n",activecpu_get_pc(),data);
 	from_cpu = data;
 }
 
 static READ8_HANDLER( pteacher_snd_r )
 {
-//logerror("%04x: pteacher_snd_r %02x\n",activecpu_get_pc(),to_cpu);
 	return to_cpu;
 }
 
@@ -471,7 +465,6 @@ static READ8_HANDLER( pteacher_keyboard_r )
 {
 	int dips = readinputport(0);
 
-//  logerror("%04x: keyboard_r with port A = %02x\n",activecpu_get_pc(),upd7807_porta);
 
 	if (upd7807_porta & 0x80)
 	{
@@ -502,7 +495,6 @@ logerror("%04x: read PA with PC *not* clear\n",activecpu_get_pc());
 static WRITE8_HANDLER( pteacher_snd_answer_w )
 {
 	to_cpu = data;
-//logerror("%04x: to_cpu = %02x\n",activecpu_get_pc(),to_cpu);
 }
 
 static WRITE8_HANDLER( pteacher_upd7807_porta_w )
@@ -523,7 +515,6 @@ static WRITE8_HANDLER( pteacher_upd7807_portc_w )
        0 input (coin)
       */
 
-//  logerror("%04x: port C wr %02x\n",activecpu_get_pc(),data);
 
 	memory_set_bankptr(2,memory_region(REGION_CPU2) + 0x10000 * ((data & 0x0c) >> 2));
 

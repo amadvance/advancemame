@@ -599,7 +599,6 @@ DRIVER_INIT( kim1 )
 			}
 		}
 	}
-//	artwork_set_overlay(kim1_overlay);
 }
 
 static void set_chip_clock(int chip, int data)

@@ -73,8 +73,6 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		{
 			switch(egghunt_gfx_banking & 0x30)
 			{
-	//          case 0x00:
-	//          case 0x10: code += 0; break;
 				case 0x20: code += 0x400; break;
 				case 0x30: code += 0x800; break;
 			}

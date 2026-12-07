@@ -63,7 +63,6 @@ static INTERRUPT_GEN( gcpinbal_interrupt )
 	/* Unsure of actual sequence */
 
 	timer_set(TIME_IN_CYCLES(500,0),0, gcpinbal_interrupt1);
-//	timer_set(TIME_IN_CYCLES(1000,0),0, gcpinbal_interrupt3);
 	cpunum_set_input_line(0, 4, HOLD_LINE);
 }
 
@@ -94,7 +93,6 @@ static READ16_HANDLER( ioc_r )
 
 	}
 
-//logerror("CPU #0 PC %06x: warning - read unmapped ioc offset %06x\n",activecpu_get_pc(),offset);
 
 	return gcpinbal_ioc_ram[offset];
 }
@@ -104,16 +102,6 @@ static WRITE16_HANDLER( ioc_w )
 {
 	COMBINE_DATA(&gcpinbal_ioc_ram[offset]);
 
-//  switch (offset)
-//  {
-//      case 0x??:  /* */
-//          return;
-//
-//      case 0x88/2:    /* coin control (+ others) ??? */
-//          coin_lockout_w(0, ~data & 0x01);
-//          coin_lockout_w(1, ~data & 0x02);
-//ui_popup(" address %04x value %04x",offset,data);
-//  }
 
 	switch (offset)
 	{

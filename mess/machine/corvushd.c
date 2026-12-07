@@ -483,19 +483,8 @@ static UINT8 parse_hdc_command(UINT8 data) {
 			case SEMAPHORE_LOCK_CODE:
 		//	case SEMAPHORE_UNLOCK_CODE:
 			case SEMAPHORE_INIT_CODE:
-		//	case PIPE_READ_CODE:
-		//	case PIPE_WRITE_CODE:
-		//	case PIPE_CLOSE_CODE:
-		//	case PIPE_STATUS_CODE:
-		//	case SEMAPHORE_STATUS_CODE:
 			case PIPE_OPEN_WRITE_CODE:
-		//	case PIPE_AREA_INIT_CODE:
-		//	case PIPE_OPEN_READ_CODE:
 			case ADDACTIVE_CODE:
-		//	case DELACTIVEUSR_REVBH_CODE:
-		//	case DELACTIVEUSR_OMNI_CODE:
-		//	case DELACTIVENUM_OMNI_CODE:
-		//	case FINDACTIVE_CODE:
 				c->awaiting_modifier = TRUE;
 				#if VERBOSE
 				logerror("parse_hdc_command: Double byte command recoginized: 0x%2.2x\n", data);

@@ -336,7 +336,6 @@ READ16_HANDLER( namcos2_68k_key_r )
 		{
 	//  case 3: return 0x142;
 		case 4: return 0x142;
-	//  case 3: ui_popup("blah %08x",activecpu_get_pc());
 		default: return mame_rand();
 		}
 		break;
@@ -532,7 +531,6 @@ ReadWriteC148( int cpu, offs_t offset, UINT16 data, int bWrite )
 		break;
 
 	case 0x1e6000: /* Watchdog reset kicker */
-		/* watchdog_reset_w(0,0); */
 		break;
 
 	default:

@@ -198,15 +198,7 @@ static READ32_HANDLER( hpc3_pbus6_r )
 		return ret8;
 		break;
 	case 0x008/4:
-//		if( nIOC_ParReadCnt > 7 )
-//		{
-//			ret8 = 0x40;
-//		}
-//		else
-//		{
 			ret8 = pc_parallelport0_r(1) ^ 0x80;
-//			nIOC_ParReadCnt++;
-//		}
 		verboselog( 0, "Parallel Status Read: %02x\n", ret8 );
 		return ret8;
 		break;
@@ -249,7 +241,6 @@ static READ32_HANDLER( hpc3_pbus6_r )
 	case 0xa4/4:
 	case 0xa8/4:
 	case 0xac/4:
-//		printf("INT3: r @ %x mask %08x (PC=%x)\n", offset*4, mem_mask, activecpu_get_pc());
 		return int3_regs[offset-0x80/4];
 		break;
 	case 0xb0/4:
@@ -288,7 +279,6 @@ static WRITE32_HANDLER( hpc3_pbus6_w )
 	case 0x004/4:
 		verboselog( 0, "Parallel Control Write: %08x\n", data );
 		pc_parallelport0_w(2, data ^ 0x0d);
-//		nIOC_ParCntl = data;
 		break;
 	case 0x030/4:
 		if( ( data & 0x000000ff ) >= 0x20 )
@@ -302,7 +292,6 @@ static WRITE32_HANDLER( hpc3_pbus6_w )
 		cChar = data & 0x000000ff;
 		if( cChar >= 0x20 || cChar == 0x0d || cChar == 0x0a )
 		{
-//			printf( "%c", cChar );
 		}
 		break;
 	case 0x034/4:
@@ -317,7 +306,6 @@ static WRITE32_HANDLER( hpc3_pbus6_w )
 		cChar = data & 0x000000ff;
 		if( cChar >= 0x20 || cChar == 0x0d || cChar == 0x0a )
 		{
-//			printf( "%c", cChar );
 		}
 		break;
 	case 0x40/4:
@@ -336,7 +324,6 @@ static WRITE32_HANDLER( hpc3_pbus6_w )
 	case 0x9c/4:
 	case 0xa0/4:
 	case 0xa4/4:
-//		printf("INT3: w %x to %x (reg %d) mask %08x (PC=%x)\n", data, offset*4, offset-0x80/4, mem_mask, activecpu_get_pc());
 		int3_regs[offset-0x80/4] = data;
 
 		// if no local0 interrupts now, clear the input to the CPU
@@ -443,7 +430,6 @@ static READ32_HANDLER( hpc3_hd0_r )
 	{
 	case 0x0000/4:
 	case 0x4000/4:
-//		verboselog( 2, "HPC3 HD0 Status Read: %08x (%08x): %08x\n", 0x1fb90000 + ( offset << 2), mem_mask, nHPC3_hd0_regs[0x17] );
 		if (!(mem_mask & 0x000000ff))
 		{
 			return wd33c93_r( 0 );
@@ -455,7 +441,6 @@ static READ32_HANDLER( hpc3_hd0_r )
 		break;
 	case 0x0004/4:
 	case 0x4004/4:
-//		verboselog( 2, "HPC3 HD0 Register Read: %08x (%08x): %08x\n", 0x1fb90000 + ( offset << 2), mem_mask, nHPC3_hd0_regs[nHPC3_hd0_register] );
 		if (!(mem_mask & 0x000000ff))
 		{
 			return wd33c93_r( 1 );
@@ -479,7 +464,6 @@ static WRITE32_HANDLER( hpc3_hd0_w )
 	{
 	case 0x0000/4:
 	case 0x4000/4:
-//		verboselog( 2, "HPC3 HD0 Register Select Write: %08x\n", data );
 		if (!(mem_mask & 0x000000ff))
 		{
 			wd33c93_w( 0, data & 0x000000ff );
@@ -487,7 +471,6 @@ static WRITE32_HANDLER( hpc3_hd0_w )
 		break;
 	case 0x0004/4:
 	case 0x4004/4:
-//		verboselog( 2, "HPC3 HD0 Register %d Write: %08x\n", nHPC3_hd0_register, data );
 		if (!(mem_mask & 0x000000ff))
 		{
 			wd33c93_w( 1,  data & 0x000000ff );
@@ -583,18 +566,15 @@ static WRITE32_HANDLER( hpc3_pbus4_w )
 
 static READ32_HANDLER( rtc_r )
 {
-//	printf("RTC_R: offset %x = %x (PC=%x)\n", offset, nRTC_Regs[offset], activecpu_get_pc());
 
 	if( offset <= 0x0d )
 	{
 		switch( offset )
 		{
 		case 0x0000:
-//			verboselog( 2, "RTC Seconds Read: %d \n", RTC_SECONDS );
 			return RTC_SECONDS;
 			break;
 		case 0x0001:
-//			verboselog( 2, "RTC Seconds Alarm Read: %d \n", RTC_SECONDS_A );
 			return RTC_SECONDS_A;
 			break;
 		case 0x0002:
@@ -750,7 +730,6 @@ static WRITE32_HANDLER( rtc_w )
 {
 	RTC_WRITECNT++;
 
-//	printf("RTC_W: offset %x => %x (PC=%x)\n", data, offset, activecpu_get_pc());
 
 	if( offset <= 0x0d )
 	{
@@ -890,7 +869,6 @@ static WRITE32_HANDLER( rtc_w )
 
 static READ32_HANDLER( unk_r )
 {
-//	printf("UNK_R: PC=%x\n", activecpu_get_pc());
 	return 0x12345678;
 }
 
@@ -1098,7 +1076,6 @@ static void ip22_dma(int refcon)
 	if( nPBUS_DMA_Active )
 	{
 		INT16 temp16;
-//		printf( "nPBUS_DMA_CurPtr - 0x08000000/4 = %08x\n", (nPBUS_DMA_CurPtr - 0x08000000)/4 );
 		verboselog( 0, "nPBUS_DMA_CurPtr - 0x08000000/4 = %08x\n", (nPBUS_DMA_CurPtr - 0x08000000)/4 );
 		temp16 = ( ip22_mainram[(nPBUS_DMA_CurPtr - 0x08000000)/4] & 0xffff0000 ) >> 16;
 		temp16 = ( ( temp16 & 0xff00 ) >> 8 ) | ( ( temp16 & 0x00ff ) << 8 );
@@ -1249,7 +1226,6 @@ static MACHINE_RESET( ip225015 )
 
 static void dump_chain(UINT32 ch_base)
 {
-//	printf("node: %08x %08x %08x (len = %x)\n", program_read_dword(ch_base), program_read_dword(ch_base+4), program_read_dword(ch_base+8), program_read_dword(ch_base+4) & 0x3fff);
 
 	if ((program_read_dword(ch_base+8) != 0) && !(program_read_dword(ch_base+4) & 0x80000000))
 	{
@@ -1342,7 +1318,6 @@ static void scsi_irq(int state)
 				wptr = program_read_dword(nHPC_SCSI0Descriptor);
 				sptr = 0;
 
-//				printf("DMA from device: %d words @ %x\n", words, wptr);
 
 				dump_chain(nHPC_SCSI0Descriptor);
 

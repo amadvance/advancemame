@@ -1421,7 +1421,6 @@ static void recompute_video_memory(voodoo_state *v)
 	}
 	v->fbi.rowpixels = v->fbi.tile_width * v->fbi.x_tiles;
 
-//  logerror("VOODOO.%d.VIDMEM: buffer_pages=%X  fifo=%X-%X  tiles=%X  rowpix=%d\n", v->index, buffer_pages, fifo_start_page, fifo_last_page, v->fbi.x_tiles, v->fbi.rowpixels);
 
 	/* first RGB buffer always starts at 0 */
 	v->fbi.rgb[0] = v->fbi.ram;
@@ -1477,7 +1476,6 @@ static void recompute_video_memory(voodoo_state *v)
             (UINT8 *)v->fbi.rgb[1] - (UINT8 *)v->fbi.ram,
             v->fbi.rgb[2] ? ((UINT8 *)v->fbi.rgb[2] - (UINT8 *)v->fbi.ram) : 0,
             (UINT8 *)v->fbi.aux - (UINT8 *)v->fbi.ram);*/
-//  logerror("VOODOO.%d.VIDMEM: rgbmax=%X,%X,%X  auxmax=%X\n", v->index, v->fbi.rgbmax[0], v->fbi.rgbmax[1], v->fbi.rgbmax[2], v->fbi.auxmax);
 
 	/* compute the memory FIFO location and size */
 	if (fifo_last_page > v->fbi.mask / 0x1000)

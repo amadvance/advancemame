@@ -1392,7 +1392,6 @@ void dss_trianglewave_reset(struct node_description *node)
 
 void dss_adsrenv_step(struct node_description *node)
 {
-//  struct dss_adsr_context *context = node->context;
 
 	if(DSS_ADSR__ENABLE)
 	{

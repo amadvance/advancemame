@@ -49,7 +49,6 @@ VIDEO_START( goldstar )
 	}
 
 	/* leave everything at the default, but map all foreground 0 pens as transparent */
-//        for (i = 0;i < 16;i++) palette_used_colors[8 * i] = PALETTE_COLOR_TRANSPARENT;
 
 	return 0;
 }

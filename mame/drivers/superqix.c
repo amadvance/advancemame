@@ -472,7 +472,6 @@ static UINT8 portA_in, portB_out, portC;
 
 READ8_HANDLER( hotsmash_68705_portA_r )
 {
-//logerror("%04x: 68705 reads port A = %02x\n",activecpu_get_pc(),portA_in);
 	return portA_in;
 }
 
@@ -542,7 +541,6 @@ logerror("%04x: z80 reads answer %02x\n",activecpu_get_pc(),from_mcu);
 
 static READ8_HANDLER(hotsmash_ay_port_a_r)
 {
-//logerror("%04x: ay_port_a_r and mcu_pending is %d\n",activecpu_get_pc(),from_mcu_pending);
 	return readinputport(2) | ((from_mcu_pending^1) << 7);
 }
 
@@ -577,7 +575,6 @@ static READ8_HANDLER(pbillian_from_mcu_r)
 
 static READ8_HANDLER(pbillian_ay_port_a_r)
 {
-//  logerror("%04x: ay_port_a_r\n",activecpu_get_pc());
 	 /* bits 76------  MCU status bits */
 	return (mame_rand()&0xc0)|readinputport(3);
 }

@@ -136,7 +136,6 @@ int cbm_ieee_atn_r(void)
 int cbm_ieee_eoi_r(void)
 {
 	int data=cbmieee.bus[0].eoi&&cbmieee.bus[1].eoi;
-/*	DBG_LOG(1,"cbm ieee eoi",("read %d\n", data)); */
 	return data;
 }
 

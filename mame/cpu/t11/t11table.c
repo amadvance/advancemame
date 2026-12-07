@@ -170,7 +170,6 @@ static void asl_ded(void);
 static void asl_ix(void);
 static void asl_ixd(void);
 
-/*static void mark(void);*/
 
 static void sxt_rg(void);
 static void sxt_rgd(void);

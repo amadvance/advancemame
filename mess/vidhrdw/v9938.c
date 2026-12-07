@@ -199,28 +199,6 @@ PALETTE_INIT( v9958 )
 		logerror ("Table creation failed - %d colours out of 19286 created\n", i);
 }
 
-/*
-
- so lookups for screen 12 will look like:
-
- int ind;
-
- ind = (*data & 7) << 11 | (*(data + 1) & 7) << 14 |
-	   (*(data + 2) & 7) << 5 | (*(data + 3) & 7) << 8;
-
- pixel0 = pal_indYJK[ind | (*data >> 3) & 31];
- pixel1 = pal_indYJK[ind | (*(data + 1) >> 3) & 31];
- pixel2 = pal_indYJK[ind | (*(data + 2) >> 3) & 31];
- pixel3 = pal_indYJK[ind | (*(data + 3) >> 3) & 31];
-
-and for screen 11:
-
-pixel0 = (*data) & 8 ? pal_ind16[(*data) >> 4] : pal_indYJK[ind | (*data >> 3) & 30];
-pixel1 = *(data+1) & 8 ? pal_ind16[*(data+1) >> 4] : pal_indYJK[ind | *(data+1) >> 3) & 30];
-pixel2 = *(data+2) & 8 ? pal_ind16[*(data+2) >> 4] : pal_indYJK[ind | *(data+2) >> 3) & 30];
-pixel3 = *(data+3) & 8 ? pal_ind16[*(data+3) >> 4] : pal_indYJK[ind | *(data+3) >> 3) & 30];
-
-*/
 
 WRITE8_HANDLER (v9938_palette_w)
 	{
@@ -326,7 +304,6 @@ WRITE8_HANDLER (v9938_vram_w)
 	{
 	int address;
 
-	/*v9938_update_command ();*/
 
 	vdp.cmd_write_first = 0;
 
@@ -547,7 +524,6 @@ static void v9938_register_write (int reg, int data)
 		return;
 	}
 
-	/*v9938_update_command (); */
 
 	switch (reg) {
 	/* registers that affect interrupt and display mode */
@@ -637,7 +613,6 @@ static void v9938_register_write (int reg, int data)
 				ret |= vdp.button_state & 0xc0;
 			break;
 		case 2:
-			/*v9938_update_command ();*/
 			n = cycles_currently_ran ();
 			if ( (n < 28) || (n > 199) ) vdp.statReg[2] |= 0x20;
 			else vdp.statReg[2] &= ~0x20;

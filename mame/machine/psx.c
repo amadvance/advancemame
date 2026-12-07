@@ -407,13 +407,6 @@ WRITE32_HANDLER( psx_dma_w )
 				( ~mem_mask & 0x80000000 & m_n_dicr ) |
 				( ~data & ~mem_mask & 0x7f000000 & m_n_dicr ) |
 				( data & ~mem_mask & 0x00ffffff );
-/* todo: find out whether to do this instead of dma_interrupt_update()
-
-            if( ( m_n_dicr & 0x7f000000 ) != 0 )
-            {
-                m_n_dicr &= ~0x80000000;
-            }
-*/
 			verboselog( 1, "psx_dma_w( %04x, %08x, %08x ) dicr -> %08x\n", offset, data, mem_mask, m_n_dicr );
 			dma_interrupt_update();
 			break;
@@ -608,12 +601,6 @@ WRITE32_HANDLER( psx_counter_w )
 		}
 		/* Writes to the mode register leave the latched status bits alone. */
 		m_p_n_root_mode[ n_counter ] = ( data & ~RC_REACHED ) | ( m_p_n_root_mode[ n_counter ] & RC_REACHED );
-//      if( ( data & 0xfca6 ) != 0 ||
-//          ( ( data & 0x0100 ) != 0 && n_counter != 0 && n_counter != 1 ) ||
-//          ( ( data & 0x0200 ) != 0 && n_counter != 2 ) )
-//      {
-//          printf( "mode %d 0x%04x\n", n_counter, data & 0xfca6 );
-//      }
 		break;
 	case 2:
 		m_p_n_root_target[ n_counter ] = data;

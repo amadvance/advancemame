@@ -20,7 +20,6 @@
 static tilemap *bg_tilemap;
 static UINT8 sound_flag;
 static UINT8 tile_bank = 0;
-//static UINT8 player_mux = 0;
 
 
 static WRITE8_HANDLER( bgram_w )

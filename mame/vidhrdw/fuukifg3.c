@@ -136,8 +136,6 @@ VIDEO_START( fuuki32 )
 	tilemap_set_transparent_pen(tilemap_2,0x0f);	// 4 bits
 	tilemap_set_transparent_pen(tilemap_3,0x0f);	// 4 bits
 
-//	Machine->gfx[1]->color_granularity=16; /* 256 colour tiles with palette selectable on 16 colour boundaries */
-//	Machine->gfx[2]->color_granularity=16;
 
 	return 0;
 }

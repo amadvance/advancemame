@@ -107,9 +107,7 @@ WRITE16_HANDLER( salamand_soundlatch_word_w )
 		cpunum_set_input_line(1,0,HOLD_LINE);
 	}
 
-//logerror("z80 data write\n");
 
-//cpunum_set_input_line(1,INPUT_LINE_NMI,PULSE_LINE);
 }
 
 static int gx400_irq1_cnt;
@@ -227,8 +225,6 @@ READ16_HANDLER( konamigt_input_word_r )
 
 	int ret=0x0000;
 
-//  if(data&0x10) ret|=0x0800;          // turbo/gear?
-//  if(data&0x80) ret|=0x0400;          // turbo?
 	if(data&0x20) ret|=0x0300;			// brake        (0-3)
 
 	if(data&0x40) ret|=0xf000;			// accel        (0-f)
@@ -2120,7 +2116,6 @@ static struct k005289_interface k005289_interface =
 static void sound_irq(int state)
 {
 /* Interrupts _are_ generated, I wonder where they go.. */
-/*cpunum_set_input_line(1,0,HOLD_LINE);*/
 }
 
 static struct YM2151interface ym2151_interface =

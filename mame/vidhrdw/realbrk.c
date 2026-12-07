@@ -368,5 +368,4 @@ if ( code_pressed(KEYCODE_Z) )
 
 	if (layers_ctrl & 4)	tilemap_draw(bitmap,cliprect,tilemap_2,0,0);
 
-//  ui_popup("%04x",realbrk_vregs[0x8/2]);
 }

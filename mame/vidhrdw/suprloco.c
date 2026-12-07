@@ -155,7 +155,6 @@ WRITE8_HANDLER( suprloco_control_w )
 
 	if ((control & 0x10) != (data & 0x10))
 	{
-		/*logerror("Bit 4 = %d\n", (data >> 4) & 1); */
 	}
 
 	coin_counter_w(0, data & 0x01);

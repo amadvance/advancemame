@@ -3629,9 +3629,6 @@ static void jitsupro_gfx_unmangle(int region)
 
 static DRIVER_INIT( 64street )
 {
-//  UINT16 *RAM = (UINT16 *) memory_region(REGION_CPU1);
-//  RAM[0x006b8/2] = 0x6004;        // d8001 test
-//  RAM[0x10EDE/2] = 0x6012;        // watchdog
 
 	ip_select_values[0] = 0x57;
 	ip_select_values[1] = 0x53;

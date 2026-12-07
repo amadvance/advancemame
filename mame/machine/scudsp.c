@@ -407,9 +407,7 @@ static void dsp_operation(void)
 		case 0x4:	/* ADD */
 			i3 = dsp_reg.acl.si + dsp_reg.pl.si;
 			dsp_reg.alu = (UINT64)(UINT32)i3;
-			//SET_Z(i3 == 0);
 			SET_Z( (i3 & S64(0xffffffffffff)) == 0 );
-			//SET_S(i3 < 0);
 			SET_S( i3 & S64(0x1000000000000));
 			SET_C(i3 & S64(0x100000000));
 			SET_V(((i3) ^ (dsp_reg.acl.si)) & ((i3) ^ (dsp_reg.pl.si)) & 0x80000000);
@@ -658,7 +656,6 @@ static void dsp_dma( void )
 			else
 			{
 				data = 0;
-				//ui_popup( "Bad DSP DMA mem read = %08X", source );
 #if DEBUG_DSP
 				fprintf( log_file, "/*Bad DSP DMA mem read = %08X*/\n", source );
 #endif
@@ -684,7 +681,6 @@ static void dsp_dma( void )
 		source &= 0x07ffffff;
 		dest &= 0x07ffffff;
 		transfer_cnt &= 0xff;
-		//logerror("[DSP DMA] SRC = %08x | DEST = %08x | SIZE = %08x | ADD VALUE = %08x\n",source,dest,transfer_cnt,add);
 
 #if DEBUG_DSP
 		fprintf( log_file, "/*DSP DMA [RAM%d],D0,%d\tadd=%d,source=%08X*/\n", dsp_mem, transfer_cnt, add, source );

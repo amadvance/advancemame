@@ -210,7 +210,6 @@ static void process_clock(void)
 						break;
 
 					default:
-						//fatalerror("NYI");
 						break;
 				}
 			}
@@ -257,7 +256,6 @@ static void process_clock(void)
 			break;
 
 		default:
-			//fatalerror("NYI");
 			break;
 	}
 }

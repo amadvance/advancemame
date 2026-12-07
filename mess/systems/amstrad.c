@@ -51,7 +51,6 @@ Some bugs left :
 #define MANUFACTURER_NAME 0x07
 #define TV_REFRESH_RATE 0x10
 
-//int selected_crtc6845_address = 0;
 
 /* the hardware allows selection of 256 ROMs. Rom 0 is usually BASIC and Rom 7 is AMSDOS */
 /* With the CPC hardware, if a expansion ROM is not connected, BASIC rom will be selected instead */
@@ -204,7 +203,7 @@ static READ8_HANDLER (amstrad_ppi_portb_r)
 	data |= (ppi_port_inputs[amstrad_ppi_PortB] & 0x1e);
 
 /* 	Set b0 with VSync state from the CRTC */
-	data |= amstrad_CRTC_VS; // crtc6845_vertical_sync_r(0);
+	data |= amstrad_CRTC_VS;
 
 	return data;
 }
@@ -688,13 +687,11 @@ static WRITE8_HANDLER ( AmstradCPC_WritePortHandler )
   			EventList_AddItemOffset((EVENT_LIST_CODE_CRTC_INDEX_WRITE<<6), data, TIME_TO_CYCLES(0,cpu_getscanline()*cpu_getscanlineperiod()));
 #endif
         crtc6845_address_w(0,data);
-//          selected_crtc6845_address = (data & 0x1F);
       } break;
   		case 0x01: {/* Write to selected internal 6845 register Write Only */
 #ifdef AMSTRAD_VIDEO_EVENT_LIST
 				EventList_AddItemOffset((EVENT_LIST_CODE_CRTC_WRITE<<6), data, TIME_TO_CYCLES(0,cpu_getscanline()*cpu_getscanlineperiod()));
 #endif
-//       	  logerror("crtc6845 register (%02d : %04x)\n", selected_crtc6845_address, (data&0x3F));
         crtc6845_register_w(0,data);
   		} break;
   		default: {
@@ -1259,7 +1256,6 @@ static void amstrad_common_init(void)
 The CRTC generates a memory address using it's MA and RA signal outputs 
 The Gate-Array fetches two bytes for each address*/
 
-//	timer_pulse(TIME_IN_USEC(AMSTRAD_US_PER_SCANLINE), 0, amstrad_vh_execute_crtc_cycles);
 	timer_pulse(TIME_IN_USEC(1), 0, amstrad_vh_execute_crtc_cycles);
 
 	/* The opcode timing in the Amstrad is different to the opcode

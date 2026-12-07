@@ -87,7 +87,6 @@ PALETTE_INIT( astrocde )
 		if (i == 0)
 			BY = 0;
 		else
-//          BY = C*cos(i*2.0*M_PI/32.0);
 			BY = 1.15*cos(i*2.0*M_PI/32.0);
 
 
@@ -262,7 +261,6 @@ WRITE8_HANDLER( astrocde_colour_split_w )
 
 WRITE8_HANDLER( astrocde_mode_w )
 {
-//  astrocade_mode = data & 0x01;
 }
 
 

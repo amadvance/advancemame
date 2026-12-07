@@ -337,7 +337,6 @@ INLINE void blt_write(const int tmap, const offs_t offs, const UINT16 data, cons
 		case 2:	hyprduel_vram_1_w(offs,data,mask);	break;
 		case 3:	hyprduel_vram_2_w(offs,data,mask);	break;
 	}
-//  logerror("CPU #0 PC %06X : Blitter %X] %04X <- %04X & %04X\n",activecpu_get_pc(),tmap,offs,data,mask);
 }
 
 
@@ -362,7 +361,6 @@ static WRITE16_HANDLER( hyprduel_blitter_w )
 		int shift			=	(dst_offs & 0x80) ? 0 : 8;
 		UINT16 mask		=	(dst_offs & 0x80) ? 0xff00 : 0x00ff;
 
-//      logerror("CPU #0 PC %06X : Blitter regs %08X, %08X, %08X\n",activecpu_get_pc(),tmap,src_offs,dst_offs);
 
 		dst_offs >>= 7+1;
 		switch( tmap )
@@ -382,7 +380,6 @@ static WRITE16_HANDLER( hyprduel_blitter_w )
 
 			src_offs %= src_len;
 			b1 = blt_read(src,src_offs);
-//          logerror("CPU #0 PC %06X : Blitter opcode %02X at %06X\n",activecpu_get_pc(),b1,src_offs);
 			src_offs++;
 
 			count = ((~b1) & 0x3f) + 1;
@@ -851,8 +848,6 @@ static DRIVER_INIT( hyprduel )
 	for (i = 0;i < memory_region_length(REGION_GFX1);i++)
 		ROM[i] ^= 0xff;
 
-//  ROM[(0x174b9*0x20)+0x1f] |= 0x0e;       /* I */
-//  ROM[(0x174e9*0x20)+0x1f] |= 0x0e;
 
 	int_num = strcmp(Machine->gamedrv->name, "magerror") ? 2 : 1;
 

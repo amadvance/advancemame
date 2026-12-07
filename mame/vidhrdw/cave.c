@@ -465,7 +465,6 @@ int cave_vh_start( int num )
 	cave_row_effect_offs_n = -1;
 	cave_row_effect_offs_f = 1;
 
-//  background_color =   Machine->drv->gfxdecodeinfo[0].color_codes_start;
 	background_color =	 Machine->drv->gfxdecodeinfo[0].color_codes_start +
 						(Machine->drv->gfxdecodeinfo[0].total_color_codes-1) *
 						 Machine->gfx[0]->color_granularity;

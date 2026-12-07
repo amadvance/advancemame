@@ -715,7 +715,6 @@ static void scanline_callback( int num )
 	int blanked = ( ppu_regs[PPU_CONTROL1] & ( PPU_CONTROL1_BACKGROUND | PPU_CONTROL1_SPRITES ) ) == 0;
 	int vblank = ( ppu_regs[PPU_STATUS] & PPU_STATUS_VBLANK ) ? 1 : 0;
 
-/*  logerror("SCANLINE CALLBACK %d\n",chips[num].scanline); */
 
 	/* if a callback is available, call it */
 	if ( chips[num].scanline_callback_proc )
@@ -1150,7 +1149,6 @@ void ppu2c03b_render( int num, mame_bitmap *bitmap, int flipx, int flipy, int sx
 		return;
 	}
 
-/*  logerror("PPU %d:VBLANK HIT (scanline %d)\n",num, chips[num].scanline); */
 
 	copybitmap( bitmap, chips[num].bitmap, flipx, flipy, sx, sy, 0, TRANSPARENCY_NONE, 0 );
 }

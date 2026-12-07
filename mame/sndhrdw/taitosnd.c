@@ -66,7 +66,6 @@ WRITE8_HANDLER( taitosound_port_w )
 	data &= 0x0f;
 
 	tc0140syt.mainmode = data;
-	//logerror("taitosnd: Master cpu mode [%02x]\n", data);
 	if (data > 4)
 	{
 		logerror("tc0140syt : error Master entering unknown mode[%02x]\n", data);
@@ -82,26 +81,22 @@ WRITE8_HANDLER( taitosound_comm_w )
 	{
 		case 0x00:		// mode #0
 			tc0140syt.slavedata[tc0140syt.mainmode ++] = data;
-			//logerror("taitosnd: Master cpu written port 0, data %01x\n", data);
 			break;
 
 		case 0x01:		// mode #1
 			tc0140syt.slavedata[tc0140syt.mainmode ++] = data;
 			tc0140syt.status |= TC0140SYT_PORT01_FULL;
 			tc0140syt.nmi_req = 1;
-			//logerror("taitosnd: Master cpu sends 0/1 : %01x%01x\n",tc0140syt.slavedata[1],tc0140syt.slavedata[0]);
         	break;
 
 		case 0x02:		// mode #2
 			tc0140syt.slavedata[tc0140syt.mainmode ++] = data;
-			//logerror("taitosnd: Master cpu written port 2, data %01\n", data);
 			break;
 
 		case 0x03:		// mode #3
 			tc0140syt.slavedata[tc0140syt.mainmode ++] = data;
 			tc0140syt.status |= TC0140SYT_PORT23_FULL;
 			tc0140syt.nmi_req = 1;
-			//logerror("taitosnd: Master cpu sends 2/3 : %01x%01x\n",tc0140syt.slavedata[3],tc0140syt.slavedata[2]);
 			break;
 
 		case 0x04:		// port status
@@ -167,7 +162,6 @@ WRITE8_HANDLER( taitosound_slave_port_w )
 {
 	data &= 0x0f;
 	tc0140syt.submode = data;
-	//logerror("taitosnd: Slave cpu mode [%02x]\n", data);
 	if (data > 6)
 		logerror("tc0140syt error : Slave cpu unknown mode[%02x]\n", data);
 }
@@ -180,13 +174,11 @@ WRITE8_HANDLER( taitosound_slave_comm_w )
 	{
 		case 0x00:		// mode #0
 			tc0140syt.masterdata[tc0140syt.submode ++] = data;
-			//logerror("taitosnd: Slave cpu written port 0, data %01x\n", data);
 			break;
 
 		case 0x01:		// mode #1
 			tc0140syt.masterdata[tc0140syt.submode ++] = data;
 			tc0140syt.status |= TC0140SYT_PORT01_FULL_MASTER;
-			//logerror("taitosnd: Slave cpu sends 0/1 : %01x%01x\n",tc0140syt.masterdata[1],tc0140syt.masterdata[0]);
 			cpu_spin(); /* writing should take longer than emulated, so spin */
 			break;
 
@@ -198,13 +190,10 @@ WRITE8_HANDLER( taitosound_slave_comm_w )
 		case 0x03:		// mode #3
 			tc0140syt.masterdata[tc0140syt.submode ++] = data;
 			tc0140syt.status |= TC0140SYT_PORT23_FULL_MASTER;
-			//logerror("taitosnd: Slave cpu sends 2/3 : %01x%01x\n",tc0140syt.masterdata[3],tc0140syt.masterdata[2]);
 			cpu_spin(); /* writing should take longer than emulated, so spin */
 			break;
 
-		case 0x04:		// port status
-			//tc0140syt.status = TC0140SYT_SET_OK;
-			//logerror("tc0140syt : Slave cpu status ok.\n");
+		case 0x04:
 			break;
 
 		case 0x05:		// nmi disable

@@ -106,8 +106,6 @@ typedef struct nec765
 	char *execution_phase_data;
 	unsigned int	nec765_flags;
 
-//	unsigned char specify[2];
-//	unsigned char perpendicular_mode[1];
 
 	int command;
 
@@ -118,7 +116,6 @@ typedef struct nec765
 	mame_timer *command_timer;
 } NEC765;
 
-//static void nec765_setup_data_request(unsigned char Data);
 static void nec765_setup_command(void);
 static void nec765_continue_command(int dummy);
 static int nec765_sector_count_complete(void);

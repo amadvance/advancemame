@@ -335,7 +335,6 @@ VIDEO_UPDATE( fuuki16 )
 	/* The backmost tilemap decides the background color(s) but sprites can
        go below the opaque pixels of that tilemap. We thus need to mark the
        transparent pixels of this layer with a different priority value */
-//  fuuki16_draw_layer(bitmap,cliprect, tm_back,  TILEMAP_IGNORE_TRANSPARENCY, 0);
 
 	/* Actually, bg colour is simply the last pen i.e. 0x1fff -pjp */
 	fillbitmap(bitmap,(0x800*4)-1,cliprect);

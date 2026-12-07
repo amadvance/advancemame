@@ -197,7 +197,6 @@ static WRITE8_HANDLER( meadows_sound_w )
             break;
 
 		case 3:
-/*          S2650_Clear_Pending_Interrupts(); */
 			break;
 	}
 }

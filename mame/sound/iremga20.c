@@ -126,7 +126,6 @@ WRITE8_HANDLER( IremGA20_w )
 	struct IremGA20_chip_def *chip = sndti_token(SOUND_IREMGA20, 0);
 	int channel;
 
-	//logerror("GA20:  Offset %02x, data %04x\n",offset,data);
 
 	stream_update(chip->stream, 0);
 

@@ -1351,7 +1351,6 @@ case 0xE8: /*	   ADD SP,n8 */
 	register UINT32 r1, r2;
 	register UINT8 f;
 
-    /* printf( "Hmmm.. ADD SP,n8\n" ); */
 
 	n = (INT32) ((INT8) mem_ReadByte (Regs.w.PC++));
     r1 = Regs.w.SP + n;

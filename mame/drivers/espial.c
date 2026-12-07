@@ -19,7 +19,6 @@ static UINT8 sound_nmi_enabled;
 
 static void interrupt_disable(int param)
 {
-	//interrupt_enable = 0;
 	cpu_interrupt_enable(0,0);
 }
 

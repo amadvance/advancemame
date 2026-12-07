@@ -281,7 +281,6 @@ static void hedpanic_draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect
 		int	sy		=	spriteram16[ offs + 0 ];
 		int	code	=	spriteram16[ offs + 1 ];
 		int	sx		=	spriteram16[ offs + 2 ];
-//      int attr    =   spriteram16[ offs + 3 ];
 
 		int dimy	=	1 << ((sy >> 9) & 3);
 

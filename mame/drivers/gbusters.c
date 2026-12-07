@@ -60,8 +60,6 @@ static WRITE8_HANDLER( gbusters_1f98_w )
 
 	/* other bits unused/unknown */
 	if (data & 0xfe){
-		//logerror("%04x: (1f98) write %02x\n",activecpu_get_pc(), data);
-		//ui_popup("$1f98 = %02x", data);
 	}
 }
 
@@ -85,7 +83,6 @@ static WRITE8_HANDLER( gbusters_coin_counter_w )
 		char baf[40];
 		logerror("%04x: (ccount) write %02x\n",activecpu_get_pc(), data);
 		sprintf(baf,"ccnt = %02x", data);
-//      ui_popup(baf);
 	}
 }
 
@@ -96,7 +93,6 @@ static WRITE8_HANDLER( gbusters_unknown_w )
 {
 char baf[40];
 	sprintf(baf,"??? = %02x", data);
-//  ui_popup(baf);
 }
 }
 
@@ -392,8 +388,6 @@ static void gbusters_banking( int lines )
 	memory_set_bankptr( 1, &RAM[offs] );
 
 	if (lines & 0xf0){
-		//logerror("%04x: (lines) write %02x\n",activecpu_get_pc(), lines);
-		//ui_popup("lines = %02x", lines);
 	}
 
 	/* other bits unknown */

@@ -238,7 +238,6 @@ READ16_HANDLER(equites_8404_r)
 	{
 		pc = activecpu_get_pc();
 
-		//logerror("%04x: 8404 reads offset %04x\n", pc, offset<<1);
 
 		ruleptr = mrulemap[offset].head;
 		while (ruleptr)

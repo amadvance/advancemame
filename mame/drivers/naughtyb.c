@@ -139,7 +139,6 @@ static READ8_HANDLER( dsw0_port_r )
    If the values all match then it will jump to 0x0011 instead of 0x0009 (refresh instead of reset)
    Paul Priest: tourniquet@mameworld.net */
 
-//static int popflame_prot_count = 0;
 
 READ8_HANDLER( popflame_protection_r ) /* Not used by bootleg/hack */
 {

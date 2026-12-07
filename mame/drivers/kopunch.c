@@ -224,7 +224,6 @@ ROM_END
 
 static DRIVER_INIT( kopunch )
 {
-//  UINT8 *rom = memory_region(REGION_CPU1);
 
 	/* It looks like there is a security chip, that changes instruction of the form:
         0334: 3E 0C       ld   a,$0C
@@ -233,11 +232,6 @@ static DRIVER_INIT( kopunch )
        from the operand of the JR  NC instruction (in the example above, 0337).
        For now, I'm just patching the affected instructions. */
 
-/*  rom[0x119] = 0;
-    rom[0x336] = 0;
-    rom[0x381] = 0;
-    rom[0xf0b] = 0;
-    rom[0xf33] = 0;*/
 }
 
 

@@ -284,7 +284,6 @@ static UINT16 *ac_devram;
 
 static READ16_HANDLER(ac_devices_r)
 {
-//  ui_popup("(PC=%06x) read at %04x",activecpu_get_pc(),offset*2);
 	switch(offset)
 	{
 		case 0x0008/2:

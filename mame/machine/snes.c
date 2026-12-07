@@ -854,9 +854,6 @@ READ8_HANDLER( snes_r_io )
 			snes_ram[offset] = 0;	/* Register is reset on read */
 			return value;
 		case HVBJOY:		/* H/V blank and joypad controller enable */
-			// electronics test says hcounter 272 is start of hblank, which is beampos 363
-//          if (cpu_gethorzbeampos() >= 363) snes_ram[offset] |= 0x40;
-//              else snes_ram[offset] &= ~0x40;
 			return snes_ram[offset];
 		case RDIO:			/* Programmable I/O port - echos back what's written to WRIO */
 			return snes_ram[WRIO];
@@ -927,7 +924,6 @@ WRITE8_HANDLER( snes_w_io )
 	// APU is mirrored from 2140 to 217f
 	if (offset >= APU00 && offset < WMDATA)
 	{
-//          printf("816: %02x to APU @ %d\n", data, offset&3);
 	     	spc_port_in[offset & 0x3] = data;
 		cpu_boost_interleave(0, TIME_IN_USEC(20));
 		return;
@@ -1131,7 +1127,6 @@ WRITE8_HANDLER( snes_w_io )
 			{
 				vram_fgr_count = 0;
 			}
-//          printf("VMAIN: high %x inc %x count %x mask %x shift %x\n", vram_fgr_high, vram_fgr_increment, vram_fgr_count, vram_fgr_mask, vram_fgr_shift);
 			break;
 		case VMADDL:	/* Address for VRAM read/write (low) */
 		case VMADDH:	/* Address for VRAM read/write (high) */
@@ -1384,7 +1379,6 @@ WRITE8_HANDLER( snes_w_io )
 		case MEMSEL:	/* Access cycle designation in memory (2) area */
 			/* FIXME: Need to adjust the speed only during access of banks 0x80+
              * Currently we are just increasing it no matter what */
-//          cpunum_set_clockscale( 0, (data & 0x1) ? 1.335820896 : 1.0 );
 #ifdef SNES_DBG_REG_W
 			if( (data & 0x1) != (snes_ram[MEMSEL] & 0x1) )
 				printf( "CPU speed: %f Mhz\n", (data & 0x1) ? 3.58 : 2.68 );
@@ -1493,7 +1487,6 @@ DRIVER_INIT( snes )
 	snes_cart.sram_max = 0x40000;
 
 	/* Find the number of blocks in this ROM */
-	//totalblocks = ((mame_fsize(file) - offset) >> (snes_cart.mode == MODE_20 ? 15 : 16));
 	totalblocks = (memory_region_length(REGION_USER3) / 0x8000) - 1;
 
 	/* FIXME: Insert crc check here */
@@ -1512,7 +1505,6 @@ DRIVER_INIT( snes )
 		i = 0;
 		while( i < 96 && readblocks <= totalblocks )
 		{
-			//mame_fread( file, &snes_ram[(i++ * 0x10000) + 0x8000], 0x8000);
 			memcpy(&snes_ram[(i * 0x10000) + 0x8000], &rom[i * 0x8000], 0x8000);
 			i++;
 			readblocks++;
@@ -1543,7 +1535,6 @@ DRIVER_INIT( snes_hirom )
  	snes_cart.sram_max = 0x40000;
  
  	/* Find the number of blocks in this ROM */
- 	//totalblocks = ((mame_fsize(file) - offset) >> (snes_cart.mode == MODE_20 ? 15 : 16));
  	totalblocks = (memory_region_length(REGION_USER3) / 0x10000) - 1;
  
  	/* FIXME: Insert crc check here */

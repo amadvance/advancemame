@@ -281,7 +281,6 @@ static WRITE16_HANDLER( daisenpu_input_w )
 			coin_counter_w(1,data & 0x02);
 			coin_lockout_w(0,~data & 0x04);
 			coin_lockout_w(1,~data & 0x08);
-//logerror("taitox coin control %04x to offset %04x\n",data,offset);
 			break;
 
 		default:
@@ -299,7 +298,6 @@ static WRITE16_HANDLER( kyustrkr_input_w )
 			coin_counter_w(1,data & 0x02);
 			coin_lockout_w(0,data & 0x04);
 			coin_lockout_w(1,data & 0x08);
-//logerror("taitox coin control %04x to offset %04x\n",data,offset);
 			break;
 
 		default:

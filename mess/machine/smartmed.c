@@ -38,13 +38,6 @@ INLINE UINT32 get_UINT32BE(UINT32BE word)
 	return (word.bytes[0] << 24) | (word.bytes[1] << 16) | (word.bytes[2] << 8) | word.bytes[3];
 }
 
-/*INLINE void set_UINT32BE(UINT32BE *word, UINT32 data)
-{
-	word->bytes[0] = (data >> 24) & 0xff;
-	word->bytes[1] = (data >> 16) & 0xff;
-	word->bytes[2] = (data >> 8) & 0xff;
-	word->bytes[3] = data & 0xff;
-}*/
 
 /* SmartMedia image header */
 typedef struct disk_image_header
@@ -198,7 +191,6 @@ DEVICE_UNLOAD( smartmedia )
 		return;
 	}
 
-	//device_unload_mess_hd(image);
 
 	smartmedia[id].page_data_size = 0;
 	smartmedia[id].page_total_size = 0;
@@ -323,8 +315,6 @@ void smartmedia_command_w(int id, UINT8 data)
 			smartmedia[id].mode = SM_M_INIT;
 		}
 		break;
-	/*case 0x11:
-		break;*/
 	case 0x60:
 		smartmedia[id].mode = SM_M_ERASE;
 		smartmedia[id].page_addr = 0;
@@ -349,13 +339,9 @@ void smartmedia_command_w(int id, UINT8 data)
 	case 0x70:
 		smartmedia[id].mode = SM_M_READSTATUS;
 		break;
-	/*case 0x71:
-		break;*/
 	case 0x90:
 		smartmedia[id].mode = SM_M_READID;
 		break;
-	/*case 0x91:
-		break;*/
 	default:
 		logerror("smartmedia: unsupported command 0x%02x\n", data);
 		smartmedia[id].mode = SM_M_INIT;

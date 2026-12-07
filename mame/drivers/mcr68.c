@@ -108,7 +108,6 @@ static READ16_HANDLER( zwackery_6840_r )
 static WRITE16_HANDLER( xenophobe_control_w )
 {
 	COMBINE_DATA(&control_word);
-/*  soundsgood_reset_w(~control_word & 0x0020);*/
 	soundsgood_data_w(offset, ((control_word & 0x000f) << 1) | ((control_word & 0x0010) >> 4));
 }
 
@@ -123,7 +122,6 @@ static WRITE16_HANDLER( xenophobe_control_w )
 static WRITE16_HANDLER( blasted_control_w )
 {
 	COMBINE_DATA(&control_word);
-/*  soundsgood_reset_w(~control_word & 0x0020);*/
 	soundsgood_data_w(offset, (control_word >> 8) & 0x1f);
 }
 
@@ -155,7 +153,6 @@ static WRITE16_HANDLER( spyhunt2_control_w )
 {
 	COMBINE_DATA(&control_word);
 
-/*  turbocs_reset_w(~control_word & 0x0080);*/
 	turbocs_data_w(offset, (control_word >> 8) & 0x001f);
 
 	soundsgood_reset_w(~control_word & 0x2000);

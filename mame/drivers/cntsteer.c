@@ -115,8 +115,6 @@ static void drawsprites(mame_bitmap *bitmap, int pri)
 		sy = 241 - spriteram[offs];
 		color = (spriteram[offs+1] & 0x03) + ((spriteram[offs+1] & 0x08) >> 1);
 
-//      if (pri==0 && color!=0) continue;
-//      if (pri==1 && color==0) continue;
 
 		fx = spriteram[offs+1] & 0x04;
 		fy = spriteram[offs+1] & 0x02;  //check
@@ -229,12 +227,8 @@ static int scroll=0;
 		printf("scrollx = %d\n",scrollx);
 	}
 
-//  if (code_pressed(KEYCODE_A)) cpu_cause_interrupt(0,M6809_INT_IRQ);
 
 
-//  spriteram=batwings_ram+0x100;
-//  tilemap_set_scrolly( bg_tilemap, 0, scrolly | scrolly_hi);
-//  tilemap_draw(bitmap,cliprect,bg_tilemap,0,0);
 
 	scrollx = 256;
 
@@ -291,11 +285,9 @@ static WRITE8_HANDLER( cntsteer_sound_w )
 static WRITE8_HANDLER( zerotrgt_ctrl_w )
 {
 	logerror("CTRL: %04x: %04x: %04x\n",activecpu_get_pc(),offset,data);
-//  if (offset==0) cpunum_set_input_line(1, INPUT_LINE_RESET, ASSERT_LINE);
 
 	// Wrong - bits 0 & 1 used on this
 	if (offset==1) cpunum_set_input_line(1, M6809_IRQ_LINE, ASSERT_LINE);
-//  if (offset==2) cpunum_set_input_line(1, INPUT_LINE_RESET, CLEAR_LINE);
 }
 
 
@@ -346,8 +338,6 @@ static WRITE8_HANDLER(scrivi)
 	if(offset == 2)
 	{
 		bg_bank = (data & 0x30) << 4;
-	//  scrollx = data & 0x0f;
-	//  printf("scrollx = %d %X\n",scrollx<<8,scrollx);
 		if(data != newdata[offset])
 		{newdata[offset] = data;
 			if(data & ~0x30)

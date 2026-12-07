@@ -81,7 +81,6 @@ static void i8271_seek_to_track(int track)
 		/* seek to track 0 */
 		unsigned char StepCount = 0x0ff;
 
-        /*logerror("step\n"); */
 
 		while (
 			/* track 0 not set */
@@ -90,7 +89,6 @@ static void i8271_seek_to_track(int track)
 			(StepCount!=0)
 			)
 		{
-/*            logerror("step\n"); */
 			StepCount--;
 			floppy_drive_seek(img, -1);
 		}
@@ -289,21 +287,17 @@ static void i8271_update_state(void)
 				/* setup data with byte */
 				i8271.data = i8271.pExecutionPhaseData[i8271.ExecutionPhaseCount];
 			
-/*				logerror("read data %02x\n", i8271.data); */
 
 				/* update counters */
 				i8271.ExecutionPhaseCount++;
 				i8271.ExecutionPhaseTransferCount--;
 
-			//	logerror("Count: %04x\n", i8271.ExecutionPhaseCount);
-			//	logerror("Remaining: %04x\n", i8271.ExecutionPhaseTransferCount);
 
 				/* completed? */
 				if (i8271.ExecutionPhaseTransferCount==0)
 				{
 					/* yes */
 
-			//		logerror("sector read complete!\n");
 					/* continue command */
 					i8271_command_continue();
 				}
@@ -943,7 +937,6 @@ static void i8271_command_execute(void)
 
 					FDC_LOG_COMMAND("Write Drive Control Input port\n");
 
-					//					i8271.drive_control_input = i8271.CommandParameters[1];
 				}
 				break;
 
@@ -1435,7 +1428,6 @@ WRITE8_HANDLER(i8271_dack_w)
 
 	i8271_update_state();
 
-  //  logerror("I8271 R data: %02x\n",i8271.data);
 
 
 	return i8271.data;
@@ -1445,7 +1437,6 @@ WRITE8_HANDLER(i8271_data_w)
 {
 	i8271.data = data;
 
-//    logerror("I8271 W data: %02x\n",i8271.data);
 
 	i8271_clear_data_request();
 

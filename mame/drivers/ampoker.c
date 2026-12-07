@@ -362,9 +362,6 @@ static DRIVER_INIT( ampoker2 )
 	ROM[0x139c] = 0x00;
 	ROM[0x139d] = 0x00;
 	ROM[0x139e] = 0x00;
-/*  ROM[0x0094] = 0x00;
-    ROM[0x0095] = 0x00;
-    ROM[0x0096] = 0x00;*/
 }
 
 GAME( 198?, ampoker2, 0,        ampoker2, ampoker2, ampoker2, ROT0, "Novomatic", "American Poker II (set 1)", GAME_NOT_WORKING )

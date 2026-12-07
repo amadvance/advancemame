@@ -187,14 +187,6 @@ UINT32 intelflash_read(int chip, UINT32 address)
 		break;
 	case FM_READAMDID3:
 		// DDR and baseball require Intel 29F016, fishing requires 280F16
-		/*if( ( address & 1 ) != 0 )
-        {
-            data = c->device_id;
-        }
-        else
-        {
-            data = c->maker_id;
-        }*/
 		switch (address)
 		{
 			case 0:	data = c->maker_id; break;
@@ -228,7 +220,6 @@ UINT32 intelflash_read(int chip, UINT32 address)
 		break;
 	}
 
-//  logerror( "%08x: intelflash_read( %d, %08x ) %08x\n", activecpu_get_pc(), chip, address, data );
 
 	return data;
 }
@@ -245,7 +236,6 @@ void intelflash_write(int chip, UINT32 address, UINT32 data)
 	if( c->type == FLASH_INTEL_28F640J5 )
 		address &= 0x3fffff;
 
-//  logerror( "%08x: intelflash_write( %d, %08x, %08x )\n", activecpu_get_pc(), chip, address, data );
 
 	switch( c->flash_mode )
 	{

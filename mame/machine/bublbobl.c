@@ -150,14 +150,12 @@ WRITE8_HANDLER( bublbobl_mcu_ddr4_w )
 
 READ8_HANDLER( bublbobl_mcu_port1_r )
 {
-//logerror("%04x: 6801U4 port 1 read\n",activecpu_get_pc());
 	port1_in = readinputport(0);
 	return (port1_out & ddr1) | (port1_in & ~ddr1);
 }
 
 WRITE8_HANDLER( bublbobl_mcu_port1_w )
 {
-//logerror("%04x: 6801U4 port 1 write %02x\n",activecpu_get_pc(),data);
 
 	// bit 4: coin lockout
 	coin_lockout_global_w(~data & 0x10);
@@ -168,7 +166,6 @@ WRITE8_HANDLER( bublbobl_mcu_port1_w )
 	// trigger on high->low transition
 	if ((port1_out & 0x40) && (~data & 0x40))
 	{
-//      logerror("triggering IRQ on main CPU\n");
 		cpunum_set_input_line_vector(0,0,bublbobl_mcu_sharedram[0]);
 		cpunum_set_input_line(0,0,HOLD_LINE);
 	}
@@ -180,13 +177,11 @@ WRITE8_HANDLER( bublbobl_mcu_port1_w )
 
 READ8_HANDLER( bublbobl_mcu_port2_r )
 {
-//logerror("%04x: 6801U4 port 2 read\n",activecpu_get_pc());
 	return (port2_out & ddr2) | (port2_in & ~ddr2);
 }
 
 WRITE8_HANDLER( bublbobl_mcu_port2_w )
 {
-//logerror("%04x: 6801U4 port 2 write %02x\n",activecpu_get_pc(),data);
 
 	// bits 0-3: bits 8-11 of shared RAM address
 
@@ -203,7 +198,6 @@ WRITE8_HANDLER( bublbobl_mcu_port2_w )
 				port3_in = readinputport((address & 3) + 1);
 			else if ((address & 0x0c00) == 0x0c00)
 				port3_in = bublbobl_mcu_sharedram[address & 0x03ff];
-//          logerror("reading %02x from shared RAM %04x\n",port3_in,address);
 		}
 		else
 		{
@@ -219,26 +213,22 @@ WRITE8_HANDLER( bublbobl_mcu_port2_w )
 
 READ8_HANDLER( bublbobl_mcu_port3_r )
 {
-//logerror("%04x: 6801U4 port 3 read\n",activecpu_get_pc());
 	return (port3_out & ddr3) | (port3_in & ~ddr3);
 }
 
 WRITE8_HANDLER( bublbobl_mcu_port3_w )
 {
-//logerror("%04x: 6801U4 port 3 write %02x\n",activecpu_get_pc(),data);
 
 	port3_out = data;
 }
 
 READ8_HANDLER( bublbobl_mcu_port4_r )
 {
-//logerror("%04x: 6801U4 port 4 read\n",activecpu_get_pc());
 	return (port4_out & ddr4) | (port4_in & ~ddr4);
 }
 
 WRITE8_HANDLER( bublbobl_mcu_port4_w )
 {
-//logerror("%04x: 6801U4 port 4 write %02x\n",activecpu_get_pc(),data);
 
 	// bits 0-7 of shared RAM address
 
@@ -310,13 +300,11 @@ WRITE8_HANDLER( boblbobl_ic43_b_w )
 {
 	static int xor[4] = { 4, 1, 8, 2 };
 
-//  logerror("%04x: ic43_b_w (offs %d) %02x\n",activecpu_get_pc(),offset,data);
 	ic43_b = (data >> 4) ^ xor[offset];
 }
 
 READ8_HANDLER( boblbobl_ic43_b_r )
 {
-//  logerror("%04x: ic43_b_r (offs %d)\n",activecpu_get_pc(),offset);
 	if (offset == 0)
 		return ic43_b << 4;
 	else

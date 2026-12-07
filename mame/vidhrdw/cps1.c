@@ -1388,8 +1388,6 @@ void cps1_render_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 		int colour=*(base+3);
 		int col=colour&0x1f;
 
-//      x-=0x20;
-//      y+=0x20;
 
 		if (cps1_game_config->kludge == 7)
 		{
@@ -1556,7 +1554,6 @@ static UINT16 *cps2_objbase(void)
 
 	if (cps2_objram_bank & 1) baseptr ^= 0x0080;
 
-//ui_popup("%04x %d",cps2_port(CPS2_OBJ_BASE),cps2_objram_bank&1);
 
 	if (baseptr == 0x7000)
 		return cps2_objram1;

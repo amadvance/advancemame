@@ -369,7 +369,6 @@ static WRITE8_HANDLER( adder2_c001_w )
 {
 	logerror("c101 = %02X\n",data);
 
-	//adder2_screen_page_reg = 0;
 }
 
 ///////////////////////////////////////////////////////////////////////////

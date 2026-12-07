@@ -1169,7 +1169,6 @@ static WRITE64_HANDLER( model3_ctrl_w )
 						}
 						break;
 					default:
-						//printf("Lightgun: Unknown command %02X at %08X\n", (UINT32)(data >> 24), activecpu_get_pc());
 						break;
 				}
 			}

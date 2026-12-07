@@ -181,14 +181,12 @@ static void ym2608_reset(void *token)
 /************************************************/
 READ8_HANDLER( YM2608_status_port_0_A_r )
 {
-//logerror("PC %04x: 2608 S0A=%02X\n",activecpu_get_pc(),YM2608Read(sndti_token(SOUND_YM2608, 0),0));
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 0);
 	return YM2608Read(info->chip,0);
 }
 
 READ8_HANDLER( YM2608_status_port_0_B_r )
 {
-//logerror("PC %04x: 2608 S0B=%02X\n",activecpu_get_pc(),YM2608Read(sndti_token(SOUND_YM2608, 0),2));
 	struct ym2608_info *info = sndti_token(SOUND_YM2608, 0);
 	return YM2608Read(info->chip,2);
 }

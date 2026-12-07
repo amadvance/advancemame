@@ -347,7 +347,6 @@ void gb_sound_w_internal(int offset, UINT8 data ) {
 			gb_sound_w_internal( NR12, 0x00 );
 			gb_sound_w_internal( NR13, 0xFE );
 			gb_sound_w_internal( NR14, 0xBF );
-//			gb_sound_w_internal( NR20, 0xFF );
 			gb_sound_w_internal( NR21, 0x3F );
 			gb_sound_w_internal( NR22, 0x00 );
 			gb_sound_w_internal( NR23, 0xFF );
@@ -357,7 +356,6 @@ void gb_sound_w_internal(int offset, UINT8 data ) {
 			gb_sound_w_internal( NR32, 0x9F );
 			gb_sound_w_internal( NR33, 0xFF );
 			gb_sound_w_internal( NR34, 0xBF );
-//			gb_sound_w_internal( NR40, 0xFF );
 			gb_sound_w_internal( NR41, 0xFF );
 			gb_sound_w_internal( NR42, 0x00 );
 			gb_sound_w_internal( NR43, 0x00 );

@@ -1004,10 +1004,7 @@ static void execute_instruction_8kw(void)
 			break;
 
 		case 22:	/* Transfer on external LeVel */
-			/*if (...)
-			{
-				PC = MAR & 0017777;
-				tx0.cycle = 0;*/	/* instruction only takes one cycle if branch
+	/* instruction only takes one cycle if branch
 									is taken */
 			/*}*/
 			break;
@@ -1209,7 +1206,6 @@ static void execute_instruction_8kw(void)
 				{	/* (1.1) PEN = set ac bit 0 from light PEN ff, and ac bit 1 from
 						light gun ff.  (ffs contain one if pen or gun saw displayed
 						point.)  Then clear both light pen and light gun ffs */
-					/*AC = (AC & 0177777) |Ê...;*/
 					/*... = 0;*/
 				}
 
@@ -1336,10 +1332,10 @@ static void pulse_reset(void)
 	/* processor registers */
 	PC = 0;			/* ??? */
 	IR = 0;			/* ??? */
-	/*MBR = 0;*/	/* ??? */
-	/*MAR = 0;*/	/* ??? */
-	/*AC = 0;*/		/* ??? */
-	/*LR = 0;*/		/* ??? */
+	/* ??? */
+	/* ??? */
+		/* ??? */
+		/* ??? */
 
 	/* processor state flip-flops */
 	tx0.run = 0;		/* ??? */

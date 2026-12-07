@@ -116,7 +116,6 @@ static  READ8_HANDLER(avigo_flash_0x4000_read_handler)
 
         int flash_offset = (avigo_rom_bank_l<<14) | offset;
 
-	//	logerror("flash offset: %04x offset: %04x\n",flash_offset, offset);
 
 
         return amd_flash_bank_handler_r(avigo_flash_at_0x4000, flash_offset);
@@ -137,7 +136,6 @@ static WRITE8_HANDLER(avigo_flash_0x4000_write_handler)
 
         int flash_offset = (avigo_rom_bank_l<<14) | offset;
 
-	//	logerror("flash offset: %04x offset: %04x\n",flash_offset, offset);
 
         amd_flash_bank_handler_w(avigo_flash_at_0x4000, flash_offset, data);
 }
@@ -148,7 +146,6 @@ static  READ8_HANDLER(avigo_flash_0x8000_read_handler)
 
         int flash_offset = (avigo_ram_bank_l<<14) | offset;
 
-	//	logerror("flash offset: %04x offset: %04x\n",flash_offset, offset);
 
         return amd_flash_bank_handler_r(avigo_flash_at_0x8000, flash_offset);
 }
@@ -159,7 +156,6 @@ static WRITE8_HANDLER(avigo_flash_0x8000_write_handler)
 
         int flash_offset = (avigo_ram_bank_l<<14) | offset;
 
-	//	logerror("flash offset: %04x offset: %04x\n",flash_offset, offset);
 
         amd_flash_bank_handler_w(avigo_flash_at_0x8000, flash_offset, data);
 }

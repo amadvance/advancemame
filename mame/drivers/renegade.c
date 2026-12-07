@@ -348,19 +348,6 @@ static WRITE8_HANDLER( bankswitch_w )
 
 static INTERRUPT_GEN( renegade_interrupt )
 {
-/*
-    static int coin;
-    int port = readinputport(1) & 0xc0;
-    if (port != 0xc0)
-    {
-        if (coin == 0)
-        {
-            coin = 1;
-            return irq0_line_hold();
-        }
-    }
-    else coin = 0;
-*/
 
 	static int count;
 	count = !count;
@@ -372,7 +359,6 @@ static INTERRUPT_GEN( renegade_interrupt )
 
 static WRITE8_HANDLER( renegade_coin_counter_w )
 {
-	//coin_counter_w(offset, data);
 }
 
 

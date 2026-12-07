@@ -615,9 +615,6 @@ static DRIVER_INIT( xexex )
 {
 	if (!strcmp(Machine->gamedrv->name, "xexex"))
 	{
-		// Invulnerability
-//      *(UINT16 *)(memory_region(REGION_CPU1) + 0x648d4) = 0x4a79;
-//      *(UINT16 *)(memory_region(REGION_CPU1) + 0x00008) = 0x5500;
 		xexex_strip0x1a = 1;
 	}
 

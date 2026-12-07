@@ -524,7 +524,6 @@ static void fdc_cru_w(int offset, int data)
 					DSKnum = drive;
 
 					wd179x_set_drive(DSKnum);
-					/*wd179x_set_side(DSKside);*/
 				}
 			}
 			else
@@ -733,7 +732,6 @@ static void ccfdc_cru_w(int offset, int data)
 					DSKnum = drive;
 
 					wd179x_set_drive(DSKnum);
-					/*wd179x_set_side(DSKside);*/
 				}
 			}
 			else
@@ -954,7 +952,6 @@ static void bwg_cru_w(int offset, int data)
 					DSKnum = drive;
 
 					wd179x_set_drive(DSKnum);
-					/*wd179x_set_side(DSKside);*/
 				}
 			}
 			else
@@ -1406,12 +1403,10 @@ static  READ8_HANDLER(hfdc_mem_r)
 		{
 		case 0x0fd0:
 			reply = smc92x4_r(0, 0);
-			//logerror("hfdc9234 data read\n");
 			break;
 
 		case 0x0fd4:
 			reply = smc92x4_r(0, 1);
-			//logerror("hfdc9234 status read\n");
 			break;
 		}
 		if (offset >= 0x0fd8)
@@ -1456,12 +1451,10 @@ static WRITE8_HANDLER(hfdc_mem_w)
 		{
 		case 0x0fd2:
 			smc92x4_w(0, 0, data);
-			//logerror("hfdc9234 data write %d\n", data);
 			break;
 
 		case 0x0fd6:
 			smc92x4_w(0, 1, data);
-			//logerror("hfdc9234 command write %d\n", data);
 			break;
 		}
 		if (offset >= 0x0fd8)

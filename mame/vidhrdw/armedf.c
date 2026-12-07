@@ -141,7 +141,6 @@ VIDEO_START( armedf )
 		sprite_offy = 128;
 	}
 
-	//bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_cols,TILEMAP_OPAQUE,16,16,64,32);
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT,16,16,64,32);
 	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT,16,16,64,32);
 	armedf_tx_tilemap = tilemap_create(get_tx_tile_info,armedf_scan,TILEMAP_TRANSPARENT,8,8,64,32);
@@ -174,7 +173,6 @@ VIDEO_START( legion )
 		sprite_offy = 128;
 	}
 
-	//bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_cols,TILEMAP_OPAQUE,16,16,64,32);
 	bg_tilemap = tilemap_create(get_bg_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT,16,16,64,32);
 	fg_tilemap = tilemap_create(get_fg_tile_info,tilemap_scan_cols,TILEMAP_TRANSPARENT,16,16,64,32);
 	armedf_tx_tilemap = tilemap_create(get_legion_tx_tile_info,armedf_scan,TILEMAP_TRANSPARENT,8,8,64,32);
@@ -305,9 +303,7 @@ static void armedf_drawgfx(mame_bitmap *dest_bmp, const rectangle *clip, const g
 							UINT32 code,UINT32 color, UINT32 clut,int flipx,int flipy,int offsx,int offsy,
 							int transparent_color)
 {
-//	const pen_t *pal = &gfx->machine().pens[gfx->color_base + gfx->color_granularity * (color % gfx->total_colors)];
 	const pen_t *pal = &gfx->colortable[0 + gfx->color_granularity * (color % gfx->total_colors)];
-//	const UINT8 *source_base = gfx_element_get_data(gfx, code % gfx->total_elements);
 	const UINT8 *source_base = gfx->gfxdata + (code % gfx->total_elements) * gfx->char_modulo;
 	int x_index_base, y_index, sx, sy, ex, ey;
 	int xinc, yinc;
@@ -358,7 +354,6 @@ static void armedf_drawgfx(mame_bitmap *dest_bmp, const rectangle *clip, const g
 			for (y = sy; y < ey; y++)
 			{
 				const UINT8 *source = source_base + y_index*gfx->line_modulo;
-                //UINT16 *dest = BITMAP_ADDR16(dest_bmp, y, 0);
 				UINT16 *dest = (UINT16*)dest_bmp->line[y];
 				int x_index = x_index_base;
 				for (x = sx; x < ex; x++)
@@ -461,16 +456,13 @@ VIDEO_UPDATE( armedf )
 			if ((mcu_mode&0x000f)==0x0004) {		// transparent tx
 				tilemap_set_transparent_pen(armedf_tx_tilemap, 0x0f);
 				tilemap_mark_all_tiles_dirty( armedf_tx_tilemap );
-				//logerror("? Transparent TX 0x0f\n");
 			}
 			if ((mcu_mode&0x000f)==0x000f) {		// opaque tx
 				tilemap_set_transparent_pen(armedf_tx_tilemap, 0x10);
 				tilemap_mark_all_tiles_dirty( armedf_tx_tilemap );
-				//logerror("? Opaque TX\n");
 			}
 
 			old_mcu_mode = mcu_mode;
-			//logerror("MCU Change => %04x\n",mcu_mode);
 		}
 	}
 
@@ -521,14 +513,6 @@ VIDEO_UPDATE( armedf )
 	}
 
 	if (armedf_vreg & 0x0800) tilemap_draw( bitmap, cliprect, bg_tilemap, 0, 0);
-	/*if( armedf_vreg & 0x0800 )
-    {
-        tilemap_draw( bitmap, cliprect, bg_tilemap, 0, 0);
-    }
-    else
-    {
-        fillbitmap( bitmap, get_black_pen()&0x0f, cliprect );
-    }*/
 
 	if ((mcu_mode&0x0030)==0x0030) tilemap_draw( bitmap, cliprect, armedf_tx_tilemap, 0, 0);
 	if( sprite_enable ) draw_sprites( bitmap, cliprect, 2 );

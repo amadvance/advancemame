@@ -351,9 +351,6 @@ static void f1gp2_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		color = (f1gp2_spritelist[attr_start + 2] & 0x1f00) >> 8;
 		map_start = f1gp2_spritelist[attr_start + 3] & 0x7fff;
 
-// aerofgt has the following adjustment, but doing it here would break the title screen
-//      ox += (xsize*zoomx+2)/4;
-//      oy += (ysize*zoomy+2)/4;
 
 		zoomx = 32 - zoomx;
 		zoomy = 32 - zoomy;

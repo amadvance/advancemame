@@ -306,7 +306,6 @@ static INTERRUPT_GEN( neogeo_raster_interrupt )
 	{
 		if (line == irq2start)
 		{
-//logerror("trigger IRQ2 at raster line %d (raster counter %d)\n",line,current_rastercounter);
 			if (irq2control & IRQ2CTRL_AUTOLOAD_REPEAT)
 				irq2start += (irq2pos_value + 3) / 0x180;	/* ridhero gives 0x17d */
 
@@ -338,7 +337,6 @@ static INTERRUPT_GEN( neogeo_raster_interrupt )
 		}
 
 		/* return a standard vblank interrupt */
-//logerror("trigger IRQ1\n");
 		vblank_int = 1;	   /* vertical blank */
 	}
 
@@ -355,7 +353,6 @@ static READ16_HANDLER( timer16_r )
 	int coinflip = pd4990a_testbit_r(0);
 	int databit = pd4990a_databit_r(0);
 
-//  logerror("CPU %04x - Read timer\n",activecpu_get_pc());
 
 	res = (readinputport(4) & ~(readinputport(5) & 0x20)) ^ (coinflip << 6) ^ (databit << 7);
 
@@ -375,7 +372,6 @@ static WRITE16_HANDLER( neo_z80_w )
 	pending_command = 1;
 	cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
 	/* spin for a while to let the Z80 read the command (fixes hanging sound in pspikes2) */
-//  cpu_spinuntil_time(TIME_IN_USEC(20));
 	cpu_boost_interleave(0, TIME_IN_USEC(20));
 }
 
@@ -8435,7 +8431,6 @@ DRIVER_INIT( ms5plus )
 {
 	cmc50_neogeo_gfx_decrypt(0x19);
 	neo_pcm2_swap(2);
-//  decrypt_ms5plus_s1();
     neogeo_bootleg_sx_decrypt(1);
 	neogeo_fix_bank_type = 1;
 	init_neogeo();
@@ -8495,7 +8490,6 @@ DRIVER_INIT( svcplus )
 {
 	svcplus_px_decrypt();
 	svcboot_cx_decrypt();
-//  svcplus_sx_decrypt();
 	neogeo_bootleg_sx_decrypt(1);
 	svcplus_px_hack();
 	init_neogeo();
@@ -8512,7 +8506,6 @@ DRIVER_INIT( svcplusa )
 DRIVER_INIT( svcsplus )
 {
 	svcsplus_px_decrypt();
-//  svcsplus_sx_decrypt();
 	neogeo_bootleg_sx_decrypt(2);
 	svcboot_cx_decrypt();
 	svcsplus_px_hack();
@@ -8572,7 +8565,6 @@ DRIVER_INIT( kof2003b )
 {
 	cmc50_neogeo_gfx_decrypt(0x9d);
 	neo_pcm2_swap(5);
-//  kof2003b_sx_decrypt();
 	neogeo_bootleg_sx_decrypt(1);
     init_neogeo();
 	kof2003b_install_protection();
@@ -8583,7 +8575,6 @@ DRIVER_INIT( kof2k3pl )
 	cmc50_neogeo_gfx_decrypt(0x9d);
 	neo_pcm2_swap(5);
 	kof2k3pl_px_decrypt();
-	//decrypt_ms5plus_s1();
     neogeo_bootleg_sx_decrypt(1);
 	init_neogeo();
 	kf2k3pl_install_protection();
@@ -8595,7 +8586,6 @@ DRIVER_INIT( kof2k3up )
 	cmc50_neogeo_gfx_decrypt(0x9d);
 	neo_pcm2_swap(5);
     kof2k3up_px_decrypt();
-//  kof2k3up_sx_decrypt();
 	neogeo_bootleg_sx_decrypt(2);
     init_neogeo();
 	kof2k3up_install_protection();
@@ -8660,9 +8650,6 @@ DRIVER_INIT( jockeygp )
 	kof2000_neogeo_gfx_decrypt(0xac);
 	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x201FFF, 0, 0, brza_sram16_2_r);
 	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x200000, 0x201FFF, 0, 0, brza_sram16_2_w);
-//  memory_install_read16_handler( 0, ADDRESS_SPACE_PROGRAM, 0x320000, 0x320001, 0, 0, vliner_timer16_r );
-//  memory_install_read16_handler( 0, ADDRESS_SPACE_PROGRAM, 0x280000, 0x280001, 0, 0, vliner_coins_r );
-//  memory_install_read16_handler( 0, ADDRESS_SPACE_PROGRAM, 0x2c0000, 0x2c0001, 0, 0, vliner_2c0000_r );
 
 	init_neogeo();
 }

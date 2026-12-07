@@ -177,7 +177,6 @@ static READ8_HANDLER( scrambls_input_port_2_r )
 
 	res = readinputport(2);
 
-/*logerror("%04x: read IN2\n",activecpu_get_pc());*/
 
 	/* avoid protection */
 	if (activecpu_get_pc() == 0x00e4) res &= 0x7f;
@@ -988,7 +987,6 @@ DRIVER_INIT( mariner )
 	memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xb401, 0xb401, 0, 0, mariner_protection_1_r);
 
 	/* ??? (it's NOT a background enable) */
-	/*memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x6803, 0x6803, 0, 0, MWA8_NOP);*/
 }
 
 DRIVER_INIT( frogger )

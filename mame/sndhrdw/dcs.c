@@ -1175,7 +1175,6 @@ static WRITE16_HANDLER( sdrc_w )
 		/* offset 1 controls RAM mapping */
 		case 1:
 			sdrc.reg[1] = data;
-//          dmadac_enable(0, dcs.channels, SDRC_MUTE);
 			if (diff & 0x0003)
 				sdrc_remap_memory();
 			break;

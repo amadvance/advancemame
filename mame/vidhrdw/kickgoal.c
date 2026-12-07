@@ -197,7 +197,6 @@ static void topdrive_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 		int xpos = spriteram16[offs+3];
 		int ypos = spriteram16[offs+0] & 0x00ff;
 		int tileno = spriteram16[offs+2] & 0x3fff;
-//		int flipx = spriteram16[offs+1] & 0x0020;
 		int pri   = (spriteram16[offs + 1] & 0x0010)>>4; // 0x0020 is NOT flip like kickgoal.cpp, probably another priority bit
 		int color = spriteram16[offs+1] & 0x000f;
 

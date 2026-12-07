@@ -571,7 +571,6 @@ READ8_HANDLER ( vic2_port_r )
 		val = vic2.reg[offset] | 1;
 		break;
 	case 0x19:						   /* interrupt flag register */
-		/*    vic2_clear_interrupt(0xf); */
 		val = vic2.reg[offset] | 0x70;
 		break;
 	case 0x1a:

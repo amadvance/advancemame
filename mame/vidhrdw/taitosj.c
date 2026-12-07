@@ -941,5 +941,5 @@ VIDEO_UPDATE( taitosj )
 	/*check_sprite_plane_collision() uses drawn bitmaps, so it must me called _AFTER_ drawplane() */
 	check_sprite_plane_collision();
 
-	/*check_plane_plane_collision();*/	/*not implemented !!!*/
+	/*not implemented !!!*/
 }

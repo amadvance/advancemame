@@ -354,10 +354,6 @@ VIDEO_UPDATE( m90 )
     if (m90_video_control_data[0xe]&0x04) video_enable=0; else video_enable=1;
 	if (m90_video_control_data[0xa]&0x10) pf1_enable=0; else pf1_enable=1;
 	if (m90_video_control_data[0xc]&0x10) pf2_enable=0; else pf2_enable=1;
-//  tilemap_set_enable(pf1_layer,pf1_enable);
-//  tilemap_set_enable(pf2_layer,pf2_enable);
-//  tilemap_set_enable(pf1_wide_layer,pf1_enable);
-//  tilemap_set_enable(pf2_wide_layer,pf2_enable);
 
 	/* Dirty tilemaps if VRAM base changes */
 	if (pf1_base!=last_pf1)

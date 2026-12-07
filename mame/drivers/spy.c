@@ -52,12 +52,10 @@ static READ8_HANDLER( spy_bankedram1_r )
 	{
 		if (pmcbank)
 		{
-			//logerror("%04x read pmcram %04x\n",activecpu_get_pc(),offset);
 			return pmcram[offset];
 		}
 		else
 		{
-			//logerror("%04x read pmc internal ram %04x\n",activecpu_get_pc(),offset);
 			return 0;
 		}
 	}
@@ -75,7 +73,6 @@ static WRITE8_HANDLER( spy_bankedram1_w )
 	{
 		if (pmcbank)
 		{
-			//logerror("%04x pmcram %04x = %02x\n",activecpu_get_pc(),offset,data);
 			pmcram[offset] = data;
 		}
 		//else
@@ -306,23 +303,11 @@ static WRITE8_HANDLER( spy_3f90_w )
 	/* bit 7 = PMC-BK */
 	pmcbank = (data & 0x80) >> 7;
 
-//logerror("%04x: 3f90_w %02x\n",activecpu_get_pc(),data);
 	/* bit 6 = PMC-START */
 	if ((data & 0x40) && !(old & 0x40))
 	{
 		/* we should handle collision here */
 //AT
-/*
-int i;
-
-logerror("collision test:\n");
-for (i = 0;i < 0xfe;i++)
-{
-    logerror("%02x ",pmcram[i]);
-    if (i == 0x0f || (i > 0x10 && (i - 0x10) % 14 == 13))
-        logerror("\n");
-}
-*/
 		spy_collision();
 //ZT
 		cpunum_set_input_line(0,M6809_FIRQ_LINE,HOLD_LINE);

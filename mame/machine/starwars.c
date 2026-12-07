@@ -260,7 +260,6 @@ void run_mbox(void)
 		MA_byte = MA << 1;
 		RAMWORD = (starwars_mathram[MA_byte + 1] & 0x00ff) | ((starwars_mathram[MA_byte] & 0x00ff) << 8);
 
-//      logerror("MATH ADDR: %x, CPU ADDR: %x, RAMWORD: %x\n", MA, MA_byte, RAMWORD);
 
 		/*
          * RAMWORD is the sixteen bit Math RAM value for the selected address

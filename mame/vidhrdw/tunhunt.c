@@ -158,7 +158,6 @@ Color Array Ram Assignments:
 */
 static void update_palette( void )
 {
-//  const unsigned char *color_prom = memory_region( REGION_PROMS );
 /*
     The actual contents of the color proms (unused by this driver)
     are as follows:
@@ -226,7 +225,6 @@ static void draw_motion_object( mame_bitmap *bitmap )
  *      MOBSC1  0x1081
  *          always 0x00?
  */
-//  int skip = tunhunt_ram[MOBST];
 	int x0 = 255-tunhunt_ram[MOBJV];
 	int y0 = 255-tunhunt_ram[MOBJH];
 	int scalex,scaley;

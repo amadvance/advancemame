@@ -296,7 +296,6 @@ static void reload_interval_timer(int which)
 
 static void set_rts(int which, int state)
 {
-	/*state = state != 0;*/
 
 	if (state != tms9902[which].RTS)
 	{
@@ -310,7 +309,6 @@ static void set_rts(int which, int state)
 
 static void set_brk(int which, int state)
 {
-	/*state = state != 0;*/
 
 	if (state != tms9902[which].BRK)
 	{

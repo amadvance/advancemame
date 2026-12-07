@@ -673,7 +673,6 @@ WRITE16_HANDLER( toaplan2_txvideoram16_offs_w )
 		}
 		COMBINE_DATA(&toaplan2_txvideoram16_offs[offset]);
 	}
-//  logerror("Writing %04x to text offs RAM offset %04x\n",data,offset);
 }
 
 READ16_HANDLER( toaplan2_txscrollram16_r )
@@ -688,7 +687,6 @@ WRITE16_HANDLER( toaplan2_txscrollram16_w )
 
 	tilemap_set_scrollx(tx_tilemap, offset, data_tx);
 
-//  logerror("Writing %04x to text scroll RAM offset %04x\n",data,offset);
 	COMBINE_DATA(&toaplan2_txscrollram16[offset]);
 }
 

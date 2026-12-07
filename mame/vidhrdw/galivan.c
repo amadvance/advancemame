@@ -264,7 +264,6 @@ WRITE8_HANDLER( galivan_gfxbank_w )
 		memory_set_bankptr(1,&RAM[0x10000 + 0x2000 * bank]);
 	}
 
-/*  logerror("Address: %04X - port 40 = %02x\n",activecpu_get_pc(),data); */
 }
 
 WRITE8_HANDLER( ninjemak_gfxbank_w )
@@ -378,7 +377,6 @@ static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect)
 			flipy = !flipy;
 		}
 
-//      code = spriteram[offs+1] + ((attr & 0x02) << 7);
 		code = spriteram[offs+1] + ((attr & 0x06) << 7);	// for ninjemak, not sure ?
 
 		drawgfx(bitmap,Machine->gfx[2],

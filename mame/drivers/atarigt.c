@@ -215,7 +215,6 @@ static WRITE32_HANDLER( latch_w )
 
 	if (!(mem_mask & 0x00ff0000))
 	{
-//      cage_reset_w(data & 0x00100000);
 		coin_counter_w(0, data & 0x00080000);
 		coin_counter_w(1, data & 0x00010000);
 	}
@@ -232,7 +231,6 @@ static WRITE32_HANDLER( mo_command_w )
 
 static WRITE32_HANDLER( led_w )
 {
-//  logerror("LED = %08X & %08X\n", data, ~mem_mask);
 }
 
 
@@ -355,21 +353,18 @@ static void primage_update_mode(offs_t offset)
 		/* this is from the code at $20f90 */
 		if (protaddr[1] == 0xdcc7c4 && protaddr[2] == 0xdcc7c4 && protaddr[3] == 0xdc4010)
 		{
-//          logerror("prot:Entering mode 1\n");
 			protmode = 1;
 		}
 
 		/* this is from the code at $27592 */
 		if (protaddr[0] == 0xdcc7ca && protaddr[1] == 0xdcc7ca && protaddr[2] == 0xdcc7c6 && protaddr[3] == 0xdc4022)
 		{
-//          logerror("prot:Entering mode 2\n");
 			protmode = 2;
 		}
 
 		/* this is from the code at $3d8dc */
 		if (protaddr[0] == 0xdcc7c0 && protaddr[1] == 0xdcc7c0 && protaddr[2] == 0xdc80f2 && protaddr[3] == 0xdc7af2)
 		{
-//          logerror("prot:Entering mode 3\n");
 			protmode = 3;
 		}
 	}
@@ -432,7 +427,6 @@ static void primrage_protection_w(offs_t offset, UINT16 data)
 	if (protmode == 2)
 	{
 		int temp = (offset - 0xdc7800) / 2;
-//      logerror("prot:mode 2 param = %04X\n", temp);
 		protresult = temp * 0x6915 + 0x6915;
 	}
 
@@ -440,7 +434,6 @@ static void primrage_protection_w(offs_t offset, UINT16 data)
 	{
 		if (offset == 0xdc4700)
 		{
-//          logerror("prot:Clearing mode 3\n");
 			protmode = 0;
 		}
 	}
@@ -541,7 +534,6 @@ static void primrage_protection_r(offs_t offset, UINT16 *data)
 			{
 				*data = protresult;
 				protmode = 0;
-//              logerror("prot:Clearing mode 2\n");
 			}
 			break;
 
@@ -549,7 +541,6 @@ static void primrage_protection_r(offs_t offset, UINT16 *data)
 			if (protmode == 1)
 			{
 				protmode = 0;
-//              logerror("prot:Clearing mode 1\n");
 			}
 			break;
 	}

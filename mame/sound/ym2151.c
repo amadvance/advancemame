@@ -530,8 +530,6 @@ static void init_tables(void)
 			tl_tab[ x*2+1 + i*2*TL_RES_LEN ] = -tl_tab[ x*2+0 + i*2*TL_RES_LEN ];
 		}
 	}
-	/*logerror("TL_TAB_LEN = %i (%i bytes)\n",TL_TAB_LEN, (int)sizeof(tl_tab));*/
-	/*logerror("ENV_QUIET= %i\n",ENV_QUIET );*/
 
 
 	for (i=0; i<SIN_LEN; i++)
@@ -555,7 +553,6 @@ static void init_tables(void)
 			n = n>>1;
 
 		sin_tab[ i ] = n*2 + (m>=0.0? 0: 1 );
-		/*logerror("sin [0x%4x]= %4i (tl_tab value=%8x)\n", i, sin_tab[i],tl_tab[sin_tab[i]]);*/
 	}
 
 
@@ -564,7 +561,6 @@ static void init_tables(void)
 	{
 		m = (i!=15 ? i : i+16) * (4.0/ENV_STEP);   /* every 3 'dB' except for all bits = 1 = 45+48 'dB' */
 		d1l_tab[i] = m;
-		/*logerror("d1l_tab[%02x]=%08x\n",i,d1l_tab[i] );*/
 	}
 
 #ifdef SAVE_SAMPLE
@@ -590,7 +586,6 @@ static void init_chip_tables(YM2151 *chip)
 	double scaler;
 
 	scaler = ( (double)chip->clock / 64.0 ) / ( (double)chip->sampfreq );
-	/*logerror("scaler    = %20.15f\n", scaler);*/
 
 
 	/* this loop calculates Hertz values for notes from c-0 to b-7 */
@@ -691,7 +686,6 @@ static void init_chip_tables(YM2151 *chip)
 		j = (65536.0 / (double)(j*32.0));	/* number of samples per one shift of the shift register */
 		/*chip->noise_tab[i] = j * 64;*/	/* number of chip clock cycles per one shift */
 		chip->noise_tab[i] = j * 64 * scaler;
-		/*logerror("noise_tab[%02x]=%08x\n", i, chip->noise_tab[i]);*/
 	}
 }
 
@@ -1482,7 +1476,6 @@ void * YM2151Init(int index, int clock, int rate)
 	init_tables();
 
 	PSG->clock = clock;
-	/*rate = clock/64;*/
 	PSG->sampfreq = rate ? rate : 44100;	/* avoid division by 0 in init_chip_tables() */
 	PSG->irqhandler = NULL;					/* interrupt handler  */
 	PSG->porthandler = NULL;				/* port write handler */
@@ -1492,7 +1485,6 @@ void * YM2151Init(int index, int clock, int rate)
 
 	PSG->eg_timer_add  = (1<<EG_SH)  * (clock/64.0) / PSG->sampfreq;
 	PSG->eg_timer_overflow = ( 3 ) * (1<<EG_SH);
-	/*logerror("YM2151[init] eg_timer_add=%8x eg_timer_overflow=%8x\n", PSG->eg_timer_add, PSG->eg_timer_overflow);*/
 
 #ifdef USE_MAME_TIMERS
 /* this must be done _before_ a call to YM2151ResetChip() */
@@ -1503,7 +1495,6 @@ void * YM2151Init(int index, int clock, int rate)
 	PSG->tim_B      = 0;
 #endif
 	YM2151ResetChip(PSG);
-	/*logerror("YM2151[init] clock=%i sampfreq=%i\n", PSG->clock, PSG->sampfreq);*/
 
 #ifdef LOG_CYM_FILE
 	cymfile = fopen("2151_.cym","wb");
@@ -1632,11 +1623,9 @@ INLINE signed int op_calc1(YM2151Operator * OP, unsigned int env, signed int pm)
 
 	i = (OP->phase & ~FREQ_MASK) + pm;
 
-/*logerror("i=%08x (i>>16)&511=%8i phase=%i [pm=%08x] ",i, (i>>16)&511, OP->phase>>FREQ_SH, pm);*/
 
 	p = (env<<3) + sin_tab[ (i>>FREQ_SH) & SIN_MASK];
 
-/*logerror("(p&255=%i p>>8=%i) out= %i\n", p&255,p>>8, tl_tab[p&255]>>(p>>8) );*/
 
 	if (p >= TL_TAB_LEN)
 		return 0;
@@ -2255,8 +2244,8 @@ INLINE void advance(void)
 	#ifdef SAVE_SAMPLE
 	  #define SAVE_ALL_CHANNELS \
 	  {	signed int pom = outl; \
-		/*pom = acc_calc(pom);*/ \
-		/*fprintf(sample[8]," %i\n",pom);*/ \
+ \
+ \
 		fputc((unsigned short)pom&0xff,sample[8]); \
 		fputc(((unsigned short)pom>>8)&0xff,sample[8]); \
 	  }

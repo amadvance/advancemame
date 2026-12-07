@@ -18,7 +18,6 @@ static int kc85_pio_data[2];
 static void kc85_4_update_0x0c000(void);
 static void kc85_4_update_0x0e000(void);
 static void kc85_4_update_0x08000(void);
-//static void kc85_4_update_0x04000(void);
 
 /* PIO PORT A: port 0x088:
 
@@ -1237,7 +1236,6 @@ static void kc85_4_update_0x00000(void)
 		logerror("no memory at ram0!\n");
 #endif
 
-//		memory_set_bankptr(1,memory_region(REGION_CPU1) + 0x013000);
 		/* ram is disabled */
 		memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x3fff, 0, 0, MRA8_NOP);
 		memory_install_write8_handler(0, ADDRESS_SPACE_PROGRAM, 0x0000, 0x3fff, 0, 0, MWA8_NOP);
@@ -1742,7 +1740,6 @@ WRITE8_HANDLER ( kc85_pio_control_w )
 
 WRITE8_HANDLER ( kc85_ctc_w )
 {
-	//logerror("ctc data w:%02x\n",data);
 
 	z80ctc_0_w(offset,data);
 }

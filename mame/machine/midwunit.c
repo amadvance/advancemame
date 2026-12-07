@@ -105,7 +105,6 @@ WRITE16_HANDLER( midwunit_io_w )
 		case 3:
 			/* watchdog reset */
 			/* MK3 resets with this enabled */
-/*          watchdog_reset_w(0,0);*/
 			break;
 
 		default:
@@ -129,12 +128,10 @@ WRITE16_HANDLER( midxunit_io_w )
 	{
 		case 2:
 			/* watchdog reset */
-//          watchdog_reset_w(0,0);
 			break;
 
 		default:
 			logerror("%08X:I/O write to %d = %04X\n", activecpu_get_pc(), offset, data);
-//          logerror("%08X:Unknown I/O write to %d = %04X\n", activecpu_get_pc(), offset, data);
 			break;
 	}
 	iodata[offset] = newword;
@@ -298,7 +295,6 @@ READ16_HANDLER( midxunit_uart_r )
 			break;
 	}
 
-/*  logerror("%08X:UART R @ %X = %02X\n", activecpu_get_pc(), offset, result);*/
 	return result;
 }
 
@@ -334,7 +330,6 @@ WRITE16_HANDLER( midxunit_uart_w )
 			break;
 	}
 
-/*  logerror("%08X:UART W @ %X = %02X\n", activecpu_get_pc(), offset, data);*/
 }
 
 

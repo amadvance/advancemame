@@ -875,7 +875,6 @@ INTERRUPT_GEN(wswan_scanline_interrupt)
 		}
 	}
 
-//	vdp.current_line = (vdp.current_line + 1) % 159;
 
 	if( vdp.current_line == 144 ) {
 		wswan_set_irq_line( WSWAN_IFLAG_VBL );
@@ -895,7 +894,6 @@ INTERRUPT_GEN(wswan_scanline_interrupt)
 		}
 	}
 
-//	vdp.current_line = (vdp.current_line + 1) % 159; 
 
 	if ( vdp.current_line == vdp.line_compare ) {
 		wswan_set_irq_line( WSWAN_IFLAG_LCMP );

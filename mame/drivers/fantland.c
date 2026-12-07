@@ -138,7 +138,6 @@ static WRITE8_HANDLER( borntofi_nmi_enable_w )
 	if ((fantland_nmi_enable != 0) && (fantland_nmi_enable != 8))
 		logerror("CPU #0 PC = %04X: nmi_enable = %02x\n", activecpu_get_pc(), data);
 
-//  ui_popup("%02X",data);
 }
 
 // Trackball doesn't work correctly
@@ -173,7 +172,6 @@ static READ8_HANDLER( borntofi_inputs_r )
 	if		(old_y[offset] > 0)	{	ret[offset]	=	(ret[offset] ^ 0x10) | ((  ret[offset]  & 0x10) << 1);	old_y[offset]--;	}
 	else if	(old_y[offset] < 0)	{	ret[offset]	=	(ret[offset] ^ 0x10) | (((~ret[offset]) & 0x10) << 1);	old_y[offset]++;	}
 
-//  if (offset == 0)    ui_popup("x %02d y %02d",old_x[offset], old_y[offset]);
 
 	if ((f - old_f[offset]) > 0)
 	{
@@ -307,7 +305,6 @@ static void borntofi_adpcm_start(int voice)
 	MSM5205_reset_w(voice,0);
 	borntofi_adpcm[voice].playing = 1;
 	borntofi_adpcm[voice].nibble  = 0;
-//  logerror("CPU #0 PC = %04X: adpcm start = %06x, stop = %06x\n", activecpu_get_pc(), borntofi_adpcm[voice].addr[0], borntofi_adpcm[voice].addr[1]);
 }
 
 static void borntofi_adpcm_stop(int voice)

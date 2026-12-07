@@ -356,7 +356,6 @@ static WRITE8_HANDLER( crtc_w )
 		reg = data;
 		break;
 	case 1:
-		//crtc6845_0_port_w(reg, data);
 		break;
 	}
 }
@@ -414,7 +413,6 @@ static UINT8 abc80_pio_r(UINT16 offset)
 	{
 		UINT8 data;
 		data = z80pio_d_r(0, 0);
-//		z80pio_d_w(0, 0, data & ~0x80);
 		return data;
 	}
 	case 1:
@@ -480,16 +478,6 @@ static WRITE8_HANDLER( sio2_w )
 
 // DART
 
-/*
-typedef struct
-{
-	UINT8 latch;
-	UINT8 wreg[8];
-	UINT8 rreg[3];	
-} typDART;
-
-static typDART abc80_dart[2];
-*/
 
 static READ8_HANDLER( dart_r )
 {
@@ -981,11 +969,8 @@ static gfx_decode gfxdecodeinfo_abc802[] =
 static void abc80_pio_interrupt( int state )
 {
 	logerror("pio irq state: %02x\n",state);
-//	cpu_set_irq_line(0, 3, state);
-//	cpunum_set_input_line (0, 0, HOLD_LINE);
 
 	cpunum_set_input_line(0, 0, (state ? HOLD_LINE : CLEAR_LINE));
-//	cpu_set_irq_line(0, Z80_IRQ_STATE, state ? ASSERT_LINE : CLEAR_LINE);
 }
 
 /*
@@ -1049,17 +1034,6 @@ INTERRUPT_GEN( abc80_nmi_interrupt )
 	cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
 }
 
-/*static INTERRUPT_GEN( abc800_interrupt )
-{
-	//cpu_set_irq_line(0, 0, HOLD_LINE);
-//	if (~readinputport(0))
-		//cpu_set_irq_line_and_vector(0, 0, PULSE_LINE, 26);
-	//	cpu_set_irq_line(0, 0, ASSERT_LINE);
-//	else
-		//cpu_set_irq_line(0, 0, CLEAR_LINE);
-
-	cpu_set_irq_line(0, 1, PULSE_LINE);
-}*/
 
 /* Machine Initialization */
 

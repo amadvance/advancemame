@@ -66,7 +66,6 @@ static void KDAC_A_make_fncode( struct kdacApcm *info ){
   for( i = 0; i < 0x200; i++ ){
     //fncode[i] = (0x200 * 55) / (0x200 - i);
     info->fncode[i] = ((0x200 * 55.2) / (0x200 - i)) / (440.00 / 2);
-    //    logerror("2 : fncode[%04x] = %.2f\n", i, fncode[i] );
   }
 
 }

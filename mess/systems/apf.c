@@ -109,7 +109,6 @@ static WRITE8_HANDLER(apf_m1000_pia_out_b_func)
 		if (data & 0x10)	apf_m6847_attr |= M6847_GM0;
 		previous_mode = data;
 	}
-	//	schedule_full_refresh();
 }
 
 static WRITE8_HANDLER(apf_m1000_pia_out_ca2_func)
@@ -151,7 +150,6 @@ static void	apf_m1000_irq_a_func(int state)
 
 static void	apf_m1000_irq_b_func(int state)
 {
-	//logerror("pia 0 irq b %d\n",state);
 
 	if (state)
 	{

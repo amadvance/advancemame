@@ -381,8 +381,6 @@ WRITE8_HANDLER( phoenix_sound_control_a_w )
 
 	discrete_sound_w(PHOENIX_EFFECT_2_DATA, data & 0x0f);
 	discrete_sound_w(PHOENIX_EFFECT_2_FREQ, (data & 0x30) >> 4);
-//  discrete_sound_w(PHOENIX_EFFECT_3_EN  , data & 0x40);
-//  discrete_sound_w(PHOENIX_EFFECT_4_EN  , data & 0x80);
 
 	stream_update(channel,0);
 	sound_latch_a = data;

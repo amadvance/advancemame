@@ -122,7 +122,6 @@ VIDEO_START(starspnr)
 
 VIDEO_UPDATE(starspnr)
 {
-//  tilemap_draw(bitmap, cliprect, bg_tilemap, 0, 0);
 }
 
 /* Memory Map */

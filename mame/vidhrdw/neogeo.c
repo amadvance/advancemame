@@ -1018,7 +1018,6 @@ static void neogeo_draw_s_layer(mame_bitmap *bitmap, const rectangle *cliprect)
 							0,0,
 							x*8,y*8,
 							cliprect,TRANSPARENCY_PEN,0);
-							//x = x +8;
 				}
 			}
 		} // Not banked

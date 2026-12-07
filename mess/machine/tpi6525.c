@@ -373,7 +373,6 @@ static void tpi6525_port_w(TPI6525 *This, int offset, int data)
 		}
 		break;
 	case 7:
-		/*This->air=data; */
 		break;
 	}
 }

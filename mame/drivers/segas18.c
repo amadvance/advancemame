@@ -324,10 +324,6 @@ static WRITE16_HANDLER( io_chip_w )
 			system18_set_grayscale(~data & 0x40);
 			segaic16_tilemap_set_flip(0, data & 0x20);
 			segaic16_sprites_set_flip(0, data & 0x20);
-/* These are correct according to cgfm's docs, but mwalker and ddcrew both
-   enable the lockout and never turn it off
-            coin_lockout_w(1, data & 0x08);
-            coin_lockout_w(0, data & 0x04); */
 			coin_counter_w(1, data & 0x02);
 			coin_counter_w(0, data & 0x01);
 			break;
@@ -453,7 +449,6 @@ static WRITE16_HANDLER( rom_837_7525_bank_w )
 	/* tile banking */
 	if (offset < 8)
 	{
-	//	int maxbanks = m_gfxdecode->gfx(0)->elements() / 1024;
 		data &= 0x9f;
 
 		if (data & 0x80) data += 0x20;

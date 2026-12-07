@@ -876,11 +876,9 @@ static void dgnbeta_fdc_callback(int event)
 			pia_2_ca1_w(0,ASSERT_LINE);
 			break;
 		case WD179X_DRQ_CLR:
-			/*wd2797_drq=CLEAR_LINE;*/
 			cpu1_recalc_firq(CLEAR_LINE);
 			break;
 		case WD179X_DRQ_SET:
-			/*wd2797_drq=ASSERT_LINE;*/
 			cpu1_recalc_firq(ASSERT_LINE);
 			break;		
 	}
@@ -977,7 +975,6 @@ INTERRUPT_GEN( dgn_beta_frame_interrupt )
 	/* Toggle PIA line, so it recognises inturrupt */
 	pia_2_cb2_w(0,CLEAR_LINE);
 	pia_2_cb2_w(0,ASSERT_LINE);
-//	cpu0_recalc_irq(ASSERT_LINE);
 	logerror("Vblank\n");
 	ScanInKeyboard();
 }	

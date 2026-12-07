@@ -325,7 +325,6 @@ void wd179x_init(wd179x_type_t type, void (*callback)(int))
 	wd.status = STA_1_TRACK0;
 	wd.type = type;
 	wd.callback = callback;
-//	wd.status_ipl = STA_1_IPL;
 	wd.density = DEN_MFM_LO;
 	busy_timer = mame_timer_alloc(wd179x_busy_callback);
 	wd.timer = mame_timer_alloc(wd179x_misc_timer_callback);
@@ -431,7 +430,6 @@ static void wd179x_read_id(WD179X * w)
 	{
 		/* record not found */
 		w->status |= STA_2_REC_N_FND;
-		//w->sector = w->track_reg;
 		logerror("read id failed\n");
 
 		wd179x_complete_command(w, DELAY_ERROR);
@@ -667,7 +665,6 @@ static void wd179x_clear_data_request(void)
 {
 	WD179X *w = &wd;
 
-//	w->status_drq = 0;
 	if (w->callback)
 		(*w->callback) (WD179X_DRQ_CLR);
 	w->status &= ~STA_2_DRQ;
@@ -687,7 +684,6 @@ static void wd179x_set_data_request(void)
 	}
 
 	/* set drq */
-//	w->status_drq = STA_2_DRQ;
 	if (w->callback)
 		(*w->callback) (WD179X_DRQ_SET);
 	w->status |= STA_2_DRQ;
@@ -817,11 +813,6 @@ static void wd179x_timed_write_sector_request(void)
 
 	if (w->callback)
 		(*w->callback) (WD179X_IRQ_CLR);
-//	if (w->busy_count)
-//	{
-//		if (!--w->busy_count)
-//			w->status &= ~STA_1_BUSY;
-//	}
 
 	/* type 1 command or force int command? */
 	if ((w->command_type==TYPE_I) || (w->command_type==TYPE_IV))
@@ -839,7 +830,6 @@ static void wd179x_timed_write_sector_request(void)
 		if (floppy_drive_get_flag_state(wd179x_current_image(), FLOPPY_DRIVE_HEAD_AT_TRACK_0))
 			result |= STA_1_TRACK0;
 
-	//	floppy_drive_set_ready_state(wd179x_current_image(), 1,1);
 		w->status &= ~STA_1_NOT_READY;
 		
 		/* TODO: What is this?  We need some more info on this */
@@ -984,8 +974,6 @@ WRITE8_HANDLER ( wd179x_command_w )
 		}
 
 
-//		w->status_ipl = STA_1_IPL;
-/*		w->status_ipl = 0; */
 		
 		w->busy_count = 0;
 		w->command_type = TYPE_IV;
@@ -994,7 +982,6 @@ WRITE8_HANDLER ( wd179x_command_w )
 
 	if (data & 0x80)
 	{
-		/*w->status_ipl = 0;*/
 
 		if ((data & ~FDC_MASK_TYPE_II) == FDC_READ_SEC)
 		{
@@ -1038,7 +1025,6 @@ WRITE8_HANDLER ( wd179x_command_w )
 			w->status &= ~STA_2_LOST_DAT;
 			wd179x_clear_data_request();
 #if 1
-//			w->status = seek(w, w->track, w->head, w->sector);
 			if (w->status == 0)
 				read_track(w);
 #endif

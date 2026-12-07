@@ -132,7 +132,6 @@ VIDEO_UPDATE( fcrash )
 
 	flip_screen_set(videocontrol & 0x8000);
 
-//  layercontrol = cps1_output[cps1_game_config->layer_control/2];
 
 	/* Get video memory base registers */
 	cps1_get_video_base();

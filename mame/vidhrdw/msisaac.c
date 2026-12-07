@@ -190,7 +190,6 @@ static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )
 
 		if (attributes&4)
 		{
-			//color = mame_rand()&15;
 			gfx = Machine->gfx[3];
 		}
 

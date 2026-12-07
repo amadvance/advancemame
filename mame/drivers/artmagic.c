@@ -199,7 +199,6 @@ static void ultennis_protection(void)
 			{
 				UINT16 a = (INT16)(prot_input[1] | (prot_input[2] << 8));
 				UINT16 b = (INT16)(prot_input[3] | (prot_input[4] << 8));
-				/*UINT16 c = (INT16)(prot_input[5] | (prot_input[6] << 8));*/
 				UINT32 x = a * a * (b/2);
 				prot_output[0] = x;
 				prot_output[1] = x >> 8;
@@ -329,7 +328,6 @@ static void stonebal_protection(void)
 		case 0x02:	/* 02 aaaa (xx) */
 			if (prot_input_index == 3)
 			{
-				/*UINT16 a = prot_input[1] | (prot_input[2] << 8);*/
 				UINT8 x = 0xa5;
 				prot_output[0] = x;
 				prot_output_index = 0;

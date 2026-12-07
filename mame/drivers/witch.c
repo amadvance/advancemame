@@ -324,10 +324,6 @@ static READ8_HANDLER( gfx0_cram_r )
 }
 
 #define FIX_OFFSET() do { offset=(offset+scrolly/8*32)&0x3ff; } while(0)
-//#define FIX_OFFSET() do { offset=(offset+((signed char)scrollx+7)/8+(scrolly)/8*32)&0x3ff; } while(0)
-//#define FIX_OFFSET() do { offset=(offset+(scrollx+7)/8+(scrolly+7)/8*32)&0x3ff; }while(0)
-//#define FIX_OFFSET() do {offset=((offset+(scrollx)/8)&0x01f)|(((offset&0x3e0)+(scrolly)/8*32)&0x3e0);} while(0)
-//#define FIX_OFFSET()
 
 static WRITE8_HANDLER( gfx1_vram_w )
 {
@@ -362,7 +358,6 @@ static READ8_HANDLER( gfx1_cram_r )
 
 static READ8_HANDLER(read_a00x)
 {
-	//printf("0xA00%X read at 0x%04X\n",offset,activecpu_get_pc());
 
 	switch(offset)
 	{
@@ -376,8 +371,6 @@ static READ8_HANDLER(read_a00x)
 			return input_port_0_r(0); // stats / reset
 		case 0x0e:
 			return readinputportbytag("A00E");// coin/reset
-/*      case 0x01:
-            return 0;*/
 	}
 
 
@@ -421,47 +414,21 @@ static WRITE8_HANDLER(write_a00x)
 		    ROM = &ROM[0x8000 * newbank + UNBANKED_SIZE];
 		    memory_set_bankptr(1,ROM);
 
-		   // printf("Bank switched @ 0x%04X: bank #%d data=0x%02X\n",activecpu_get_pc(),newbank,data);
 	     }
 	     return;
 	     break;
 		}
 		case 0x06:
-/*
-            if(data&0x02) {
-                printf("COIN LOCK\n");
-            } else {
-                printf("COIN RELEASE\n");
-            }
-*/
-			//printf("0xA006 Written@ 0x%04X: value=0x%02X\n",activecpu_get_pc(),data);
 			break;
 
     case 0x08: //A008
 //      if(cpu_getactivecpu()==0) cpunum_set_input_line(1,0,HOLD_LINE);
     	cpunum_set_input_line(cpu_getactivecpu(),0,CLEAR_LINE);
-    /*
-      switch(data)
-      {
-        case 0x00:
-          cpunum_set_input_line(cpu_getactivecpu(),0,CLEAR_LINE);
-//          cpunum_set_input_line(0,0,CLEAR_LINE);
-//          cpunum_set_input_line(1,0,CLEAR_LINE);
-          break;
-        case 0x80:
-        //  cpunum_set_input_line(1,0,ASSERT_LINE);
-          break;
-        case 0x40:
-         // cpunum_set_input_line(0,0,ASSERT_LINE);
-          break;
-      }*/
       break;
 
     default:
-//      printf("cpu #%d (PC=%08X): Write @ 0xa0%02x = 0x%02x\n",cpu_getactivecpu(), activecpu_get_pc(),offset,data);
 			break;
   }
-  //printf("cpu #%d (PC=%08X): Write @ 0xa0%02x = 0x%02x\n",cpu_getactivecpu(), activecpu_get_pc(),offset,data);
 }
 
 static READ8_HANDLER(read_700x)
@@ -484,7 +451,6 @@ static WRITE8_HANDLER(xscroll_w)
 {
 	if(scrollx!=data)
 	{
-		//printf("set scrollx to 0x%02X\n",data);
 	}
 	scrollx=data;
 }
@@ -492,7 +458,6 @@ static WRITE8_HANDLER(yscroll_w)
 {
 	if(scrolly!=data)
 	{
-		//printf("set scrolly to 0x%02X\n",data);
 	}
 	scrolly=data;
 }
@@ -722,12 +687,6 @@ INPUT_PORTS_START( witch )
 	PORT_DIPSETTING(    0x00, "0" )
 	PORT_DIPSETTING(    0x80, "1" )
 
-/*
-F180 kkkbbppp ; Read on port 0xA005
- ppp  = PAY OUT | 60 ; 65 ; 70 ; 75 ; 80 ; 85 ; 90 ; 95
- bb   = MAX BET | 20 ; 30 ; 40 ; 60
- kkk  = KEY IN  | 1-10 ; 1-20 ; 1-40 ; 1-50 ; 1-100 ; 1-200 ; 1-250 ; 1-500
-*/
 	PORT_START_TAG("A005")	/* DSW */
 		PORT_DIPNAME( 0x07, 0x07, "PAY OUT" )
 			PORT_DIPSETTING(    0x07, "60" )
@@ -753,11 +712,6 @@ F180 kkkbbppp ; Read on port 0xA005
 			PORT_DIPSETTING(    0x20, "1-250" )
 			PORT_DIPSETTING(    0x00, "1-500" )
 
-/*
-*f181   : ccccxxxd ; Read on port 0xA004
- d    = DOUBLE UP | ON ; OFF
- cccc = COIN IN1 | 1-1 ; 1-2 ; 1-3 ; 1-4 ; 1-5 ; 1-6 ; 1-7 ; 1-8 ; 1-9 ; 1-10 ; 1-15 ; 1-20 ; 1-25 ; 1-30 ; 1-40 ; 1-50
-*/
 	PORT_START_TAG("A004")	/* DSW */
 		PORT_DIPNAME( 0x01, 0x00, "DOUBLE UP" )
 			PORT_DIPSETTING(    0x01, DEF_STR( Off  ) )
@@ -780,13 +734,6 @@ F180 kkkbbppp ; Read on port 0xA005
 			PORT_DIPSETTING(    0x10, "1-40" )
 			PORT_DIPSETTING(    0x00, "1-50" )
 
-/*
-*f182   : sttpcccc ; Read on Port A of YM2203 @ 0x8001
- cccc = COIN IN2 | 1-1 ; 1-2 ; 1-3 ; 1-4 ; 1-5 ; 1-6 ; 1-7 ; 1-8 ; 1-9 ; 1-10 ; 2-1 ; 3-1 ; 4-1 ; 5-1 ; 6-1 ; 10-1
- p    = PAYOUT SWITCH | ON ; OFF
- tt   = TIME | 40 ; 45 ; 50 ; 55
- s    = DEMO SOUND | ON ; OFF
-*/
 	PORT_START_TAG("YM_PortA")	/* DSW */
 		PORT_DIPNAME( 0x0f, 0x0f, "COIN IN2" )
 			PORT_DIPSETTING(    0x0f, "1-1" )
@@ -817,12 +764,6 @@ F180 kkkbbppp ; Read on port 0xA005
 			PORT_DIPSETTING(    0x80, DEF_STR( Off  ) )
 			PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
-/*
-*f183 : xxxxhllb ; Read on Port B of YM2203 @ 0x8001
- b    = AUTO BET | ON ; OFF
- ll   = GAME LIMIT | 500 ; 1000 ; 5000 ; 990000
- h    = HOPPER ACTIVE | LOW ; HIGH
-*/
 	PORT_START_TAG("YM_PortB")	/* DSW */
 		PORT_DIPNAME( 0x01, 0x01, "AUTO BET" )
 			PORT_DIPSETTING(    0x01, DEF_STR( Off  ) )

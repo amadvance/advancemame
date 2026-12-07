@@ -690,9 +690,6 @@ INLINE void arcadia_vh_draw_line(mame_bitmap *bitmap,
 	    switch (ch) {
 		case 0xc0: graphics=TRUE;break;
 		case 0x40: graphics=FALSE;break;
-//		case 0x80:
-//			alien invaders shields are empty 0x80
-//		    ui_popup(5, "graphics code 0x80 used");
 	    }
 	}
 	if (graphics)

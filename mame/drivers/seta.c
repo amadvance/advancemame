@@ -1390,7 +1390,6 @@ READ16_HANDLER( mirror_ram_r )
 WRITE16_HANDLER( mirror_ram_w )
 {
 	COMBINE_DATA(&mirror_ram[offset]);
-//  logerror("PC %06X - Mirror RAM Written: %04X <- %04X\n", activecpu_get_pc(), offset*2, data);
 }
 
 
@@ -2754,12 +2753,10 @@ ADDRESS_MAP_END
 
 static READ16_HANDLER( thunderl_protection_r )
 {
-//  logerror("PC %06X - Protection Read\n", activecpu_get_pc());
 	return 0x00dd;
 }
 static WRITE16_HANDLER( thunderl_protection_w )
 {
-//  logerror("PC %06X - Protection Written: %04X <- %04X\n", activecpu_get_pc(), offset*2, data);
 }
 
 /* Similar to downtown etc. */
@@ -3121,14 +3118,12 @@ READ16_HANDLER( pairlove_prot_r )
 {
 	int retdata;
 	retdata = pairslove_protram[offset];
-	//printf("pairs love protection? read %06x %04x %04x\n",activecpu_get_pc(), offset,retdata);
 	pairslove_protram[offset]=pairslove_protram_old[offset];
 	return retdata;
 }
 
 WRITE16_HANDLER( pairlove_prot_w )
 {
-//  printf("pairs love protection? write %06x %04x %04x\n",activecpu_get_pc(), offset,data);
 	pairslove_protram_old[offset]=pairslove_protram[offset];
 	pairslove_protram[offset]=data;
 }
@@ -9352,8 +9347,6 @@ DRIVER_INIT( metafox )
 	UINT16 *RAM = (UINT16 *) memory_region(REGION_CPU1);
 
 	/* This game uses the 21c000-21ffff area for protection? */
-//  memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x21c000, 0x21ffff, 0, 0, MRA16_NOP);
-//  memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x21c000, 0x21ffff, 0, 0, MWA16_NOP);
 
 	RAM[0x8ab1c/2] = 0x4e71;	// patch protection test: "cp error"
 	RAM[0x8ab1e/2] = 0x4e71;

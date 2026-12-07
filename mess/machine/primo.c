@@ -188,7 +188,6 @@ WRITE8_HANDLER( primo_ki_2_w )
 
 	if (data & 0x04)
 		logerror ("SRQ WRITE\n");
-//	logerror ("IOW KI-2 data:%02x\n", data);
 }
 
 WRITE8_HANDLER( primo_FD_w )

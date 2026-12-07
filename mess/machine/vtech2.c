@@ -289,7 +289,6 @@ static int mra_bank(int bank, int offs)
 	level_old = level;
 
 	data &= ~cassette_bit;
-    // logerror("bank #%d keyboard_r [$%04X] $%02X\n", bank, offs, data);
 
     return data;
 }

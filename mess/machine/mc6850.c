@@ -174,14 +174,12 @@ void MC6850_config(const struct MC6850_interface *intf)
 void MC6850_data_w(int offset, int data)
 {
 
-	//logerror("MC6850 write to output buffer %02x\n",data);
 	STR=STR&0xfd;
 	TDR=data;
 }
 
 int MC6850_data_r(int offset)
 {
-	//logerror("MC6850 Read from RDR value %02x and clear flags\n",RDR);
 	STR=STR&0x7e;
 	// clear the IRQ
 	if ((MC6850_calls.out_IRQ_func) && (IRQ==1))
@@ -198,7 +196,6 @@ void MC6850_control_w(int offset, int data)
 	int CTRT; // Temp bits from CTR
 	CTR=data;
 
-	//logerror("MC6850 set control flags to %02x\n",CTR);
 	divide_by=divide_by_lookup[CTR&0x03];
 
 	CTRT=(CTR>>2)&0x07;
@@ -235,7 +232,6 @@ void MC6850_control_w(int offset, int data)
 int MC6850_status_r(int offset)
 {
 
-	//logerror("MC6850 read status flags %02x\n",STR);
 	return STR;
 }
 
@@ -268,7 +264,6 @@ void MC6850_Receive_Clock(int Receive_Data)
 		// 10 is the default bit size for the cassette input
 		if (RSC==bytelength)
 		{
-			//logerror("MC6850 Full byte recieved $%02x\n",(RSR&0xff));
 			if (~(STR&0x01))
 			{
 				RDR=(RSR&0xff);

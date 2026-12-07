@@ -94,7 +94,6 @@ WRITE8_HANDLER( mcu_portB_w )
 	}
 	if ( (data & 0x3) == 0x3 )
 	{
-		/*digitA = digitB = digitC = -1;*/
 	}
 }
 
@@ -182,7 +181,6 @@ WRITE8_HANDLER( mcu_tcr_w )
 		if ( !(tcr & 0x20) )
 		{
 			/* internal clock / 4*/
-			//period_in_hz = 1000000 / 4;
 			period_in_hz = 3579545 / 4;
 		}
 		else

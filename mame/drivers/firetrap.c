@@ -115,7 +115,6 @@ static MACHINE_RESET( firetrap )
 
 static READ8_HANDLER( firetrap_8751_r )
 {
-	//logerror("PC:%04x read from 8751\n",activecpu_get_pc());
 	return i8751_return;
 }
 

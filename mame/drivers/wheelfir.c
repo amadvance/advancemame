@@ -57,12 +57,12 @@ READ16_HANDLER( wheelfir_rand1 )
 
 	toggle_bit ^= 0x8000; // must toggle..
 
-	return readinputport(0)^toggle_bit;// mame_rand();
+	return readinputport(0)^toggle_bit;
 }
 
 READ16_HANDLER( wheelfir_rand2 )
 {
-	return readinputport(1);// mame_rand();
+	return readinputport(1);
 }
 
 
@@ -154,7 +154,6 @@ static WRITE16_HANDLER(wheelfir_blit_w)
 	//wheelfir_blitdata[offset]=data;
 	COMBINE_DATA(&wheelfir_blitdata[offset]);
 
-	//printf("%x %x %x\n",activecpu_get_pc(),offset,data);
 
 	/* a bit of a hack really .. */
 	if(offset==0x6)
@@ -212,18 +211,12 @@ static WRITE16_HANDLER(wheelfir_blit_w)
 
 				if (wheelfir_blitdata[7]&0x0040) destx +=0x100;
 				if (wheelfir_blitdata[7]&0x0080) desty +=0x100;
-//              if (wheelfir_blitdata[9]&0x0004) destx +=0x100;
-//              if (wheelfir_blitdata[9]&0x0008) desty +=0x100;
 
 				diffx=wheelfir_blitdata[0]>>8;
 				diffy=wheelfir_blitdata[2]>>8;
 
-			//  diffx-=0xf700;
-			//  diffx&=511;
 
 
-			//  diffy-=0xf400;
-//              diffy&=1023;
 
 
 				diffx &= 0xff;
@@ -250,7 +243,6 @@ static WRITE16_HANDLER(wheelfir_blit_w)
 
 
 
-	//  drawgfx(wheelfir_tmp_bitmap, Machine->gfx[0], 5, 0, 0, 0, wheelfir_blitdata[3], wheelfir_blitdata[1], NULL, TRANSPARENCY_NONE, 0);
 
 	}
 
@@ -307,7 +299,6 @@ VIDEO_UPDATE(wheelfir)
 
 	for (x = 0; x + 2 < sizeof(wheelfir_palette); x += 3)
 	{
-		//int paldat = (wheelfir_palette[x]<<8) | wheelfir_palette[x+1];
 		int b,g,r;
 
 		r = wheelfir_palette[x];
@@ -317,17 +308,6 @@ VIDEO_UPDATE(wheelfir)
 
 	}
 
-/*
-    {
-        FILE* fp;
-        fp=fopen("wheelfir_pal.dmp", "w+b");
-        if (fp)
-        {
-            fwrite(wheelfir_palette, 1024, 1, fp);
-            fclose(fp);
-        }
-    }
-*/
 }
 
 static WRITE16_HANDLER( pal_reset_pos_w )

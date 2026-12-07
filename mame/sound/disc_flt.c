@@ -879,13 +879,7 @@ void dst_rcfilter_reset(struct node_description *node)
 
 void dst_rcfilterN_reset(struct node_description *node)
 {
-//  double f=1.0/(2*M_PI* DST_RCFILTERN__R * DST_RCFILTERN__C);
 
-// !!!!!!!!!!!!!! CAN'T CHEAT LIKE THIS !!!!!!!!!!!!!!!!
-// Put this stuff in a context
-//
-//  node->input[2] = f;
-//  node->input[3] = DISC_FILTER_LOWPASS;
 
 	/* Use first order filter */
 	dst_filter1_reset(node);
@@ -910,13 +904,7 @@ void dst_rcfilterN_reset(struct node_description *node)
 
 void dst_rcdiscN_reset(struct node_description *node)
 {
-//  double f=1.0/(2*M_PI* DST_RCDISCN__R * DST_RCDISCN__C);
 
-// !!!!!!!!!!!!!! CAN'T CHEAT LIKE THIS !!!!!!!!!!!!!!!!
-// Put this stuff in a context
-//
-//  node->input[2] = f;
-//  node->input[3] = DISC_FILTER_LOWPASS;
 
 	/* Use first order filter */
 	dst_filter1_reset(node);

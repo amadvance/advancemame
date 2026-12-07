@@ -69,7 +69,6 @@ static READ8_HANDLER( tankbust_soundtimer_r )
 
 static void soundirqline_callback (int param)
 {
-//logerror("sound_irq_line write = %2x (after CPUs synced) \n",param);
 
 		if ((param&1) == 0)
 			cpunum_set_input_line(1, 0, HOLD_LINE);

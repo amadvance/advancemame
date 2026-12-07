@@ -112,8 +112,6 @@ static int device_load_exidy_floppy(mess_image *image, mame_file *file)
 }
 
 
-//static unsigned char exidy_fc;
-//static unsigned char exidy_fd;
 static unsigned char exidy_fe;
 //static unsigned char exidy_ff;
 
@@ -282,11 +280,7 @@ static MACHINE_RESET( exidy )
 
 	/* this is temporary. Normally when a Z80 is reset, it will
 	execute address 0. The exidy starts executing from 0x0e000 */
-//	memory_set_opbase_handler(0, exidy_opbaseoverride);
 	
-//	cpunum_write_byte(0,0,0x0c3);
-//	cpunum_write_byte(0,1,0x000);
-//	cpunum_write_byte(0,2,0x0e0);
 
 }
 

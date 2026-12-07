@@ -120,7 +120,6 @@ int rriot_r(int chip, int offset)
 				data = (*rriot[chip].config->port_b.input)(chip);
 			/* mask input bits and combine with output bits */
 			data = (data & ~rriot[chip].port_b.ddr) | (rriot[chip].port_b.out & rriot[chip].port_b.ddr);
-//			LOG(("rriot(%d) DRB   read : $%02x\n", chip, data));
 			break;
 		case 3: /* Data direction register B */
 			data = rriot[chip].port_b.ddr;
@@ -196,7 +195,6 @@ void rriot_w(int chip, int offset, int data)
 			rriot[chip].port_a.ddr = data;
 			break;
 		case 2: /* Data register B */
-//			LOG(("rriot(%d) DRB   write: $%02x\n", chip, data));
 			rriot[chip].port_b.out = data;
 			if( rriot[chip].config->port_b.output )
 				(*rriot[chip].config->port_b.output)(chip,data);
@@ -230,7 +228,6 @@ void rriot_w(int chip, int offset, int data)
 			break;
 		case 2: /* Timer 64 start */
 			LOG(("rriot(%d) TMR64 write: $%02x%s\n", chip, data, (char*)((offset & 8) ? " (IRQ)":" ")));
-//			LOG(("rriot(%d) TMR64 write: time is $%f\n", chip, (double)(64.0 * (data + 1) / rriot[chip].clock)));
 			timer_adjust(rriot[chip].timer, TIME_IN_HZ( (data+1) * 64 / rriot[chip].config->baseclock), 
 										  chip, 0);
 			rriot[chip].state=Delay64;

@@ -240,7 +240,6 @@ void vfd_shift_data(int id, int data)
 		{
 			vfds[id].changed |= 1;
 		}
-	//logerror("vfd %3d -> %02X \"%s\"\n", id, vfds[id].data, vfds[id].string);
 
 	vfds[id].count = 0;
 	vfds[id].data  = 0;

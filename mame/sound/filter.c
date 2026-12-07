@@ -96,10 +96,10 @@ filter* filter_lp_fir_alloc(double freq, int order) {
 		double c = sin(2*M_PI*freq*i) / (M_PI*i);
 
 		/* apply only one window or none */
-		/* double w = 2 - 2*n/(order-1); */ /* Bartlett (triangular) */
-		/* double w = 0.5 * (1 - cos(2*M_PI*n/(order-1))); */ /* Hanning */
+ /* Bartlett (triangular) */
+ /* Hanning */
 		double w = 0.54 - 0.46 * cos(2*M_PI*n/(order-1)); /* Hamming */
-		/* double w = 0.42 - 0.5 * cos(2*M_PI*n/(order-1)) + 0.08 * cos(4*M_PI*n/(order-1)); */ /* Blackman */
+ /* Blackman */
 
 		/* apply the window */
 		c *= w;

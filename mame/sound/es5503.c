@@ -83,7 +83,6 @@ static void halt_osc(ES5503Chip *chip, int onum, int type)
 	ES5503Osc *pPartner = &chip->oscillators[onum^1];
 	int mode = (pOsc->control>>1) & 3;
 
-//  printf("halt_osc %d, control %02x, mode = %d, type = %d\n", onum, pOsc->control, mode, type);
 
 	// if 0 found in sample data or mode is not free-run, halt this oscillator
 	if ((type) || (mode > 0))
@@ -94,7 +93,6 @@ static void halt_osc(ES5503Chip *chip, int onum, int type)
 	// if swap mode, start the partner
 	if (mode == 3)
 	{
-//      printf("swap mode, starting partner\n");
 		pPartner->control &= ~1;	// clear the halt bit
 		pPartner->accumulator = 0;	// make sure it's at the beginning
 	}
@@ -119,7 +117,6 @@ static void es5503_pcm_update(void *param, stream_sample_t **inputs, stream_samp
 	UINT32 ramptr;
 	ES5503Chip *chip = param;
 
-//  printf("5503_pcm_update: %d oscs\n", ES5503[num].oscsenabled);
 
 	memset(mix, 0, sizeof(mix));
 
@@ -141,9 +138,7 @@ static void es5503_pcm_update(void *param, stream_sample_t **inputs, stream_samp
 			int resshift = resshifts[pOsc->resolution] - pOsc->wavetblsize;
 			UINT32 resmask = accmasks[pOsc->resolution];
 
-//          printf("Acc: %08x => %08x\n", acc, (acc>>resshift) & resmask);
 
-//          printf("Ch [%02d]: wtptr: %04x (wtsize %d, ptr %x)\n", osc, wtptr, pOsc->wavetblsize, pOsc->wavetblpointer);
 
 			for (snum = 0; snum < length; snum++)
 			{
@@ -151,7 +146,6 @@ static void es5503_pcm_update(void *param, stream_sample_t **inputs, stream_samp
 
 				acc += freq;
 
-//              printf("[%02d] Acc: %08x  Frq: %04x  RAMptr: %08x WTsize: %04x (wtsize %d res %d)\n", osc, acc, freq, ramptr, wtsize, pOsc->wavetblsize, pOsc->resolution);
 
 				data = chip->docram[ramptr + wtptr] ^ 0x80;
 
@@ -168,7 +162,6 @@ static void es5503_pcm_update(void *param, stream_sample_t **inputs, stream_samp
 
 				if (chip->docram[ramptr + wtptr] == 0x00)
 				{
-//                  printf("osc %d hit zero @ %x (mode %d pmode %d)\n", osc, ramptr + wtptr, (pOsc->control>>1)&3, (chip->oscillators[osc^1].control>>1)&3);
 					halt_osc(chip, osc, 1);
 					acc = 0;
 				}
@@ -312,7 +305,6 @@ READ8_HANDLER(ES5503_reg_0_r)
 					}
 				}
 
-//              printf("Read e0 = %02x, PC = %x\n", retval, activecpu_get_pc());
 
 				return retval;
 				break;

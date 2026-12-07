@@ -217,12 +217,6 @@ if (current_pixel!=96) return; //hmm
 
 		current_pixel=end;
 
-//	if (resolution==0) {
-//		bm = Machine->scrbitmap->line[line+1];
-//		bn = Machine->scrbitmap->line[line];
-//		for (x=0; x<640; x++)
-//			bm[x]=bn[x];
-//	}
 
 }
 
@@ -237,14 +231,7 @@ void atarist_pixel_update(void)
 	/* Are we in right border?  If so, we can draw entire line */
 //	if (c>415) {
 		atarist_drawline(current_line,96/*current_pixel*/,(320+96)*2);
-//		return;
-//	}
 
-//	/* Else midline update */
-//	if ( c > current_pixel + 8) {
-//		atarist_drawline(current_line,current_pixel,c);
-	//	return;
-//	}
 }
 
 static VIDEO_UPDATE( atarist )
@@ -294,7 +281,6 @@ static void timer_b_callback(int param)
 {
 	if (mfp.iea&0x01) { /* Interrupt enabled */
 		mfp.ipa=mfp.ipa|0x01; /* Set pending interrupt bit */
-//		logerror("Timer B IRQ fired! (line %d)\n",current_line);
 		if (mfp.ima&0x01)
 			atarist_mfp_interrupt(8);
 	}
@@ -325,20 +311,16 @@ static READ16_HANDLER( atarist_mfp_r )
 {
 	switch (offset) {
 	case 0x00: /* General purpose IO */
-//		logerror("%06x: MFP 00 read\n", activecpu_get_pc());
 		return 0x80 | mfp.genr | wd1772_active; //wd1772_active=0x20 for BUSY
 	case 0x02: /* Active Edge Register */
-//		logerror("%06x: MFP 02 read\n", activecpu_get_pc());
 		return mfp.aer;
 	case 0x04: /* Data direction */
-//		logerror("%06x: MFP 04 read\n", activecpu_get_pc());
 		return mfp.ddr;
 
 
 	case 0x06: /* Interrupt enable A */
 		return mfp.iea;
 	case 0x0a: /* Interrupt Pending A */
-//		logerror("%06x: MFP 0xa read (Timer A poll)\n", activecpu_get_pc());
 		return mfp.ipa;
 	case 0x0e: /* Interrupt In Service A */
 		return mfp.isa;
@@ -348,7 +330,6 @@ static READ16_HANDLER( atarist_mfp_r )
 	case 0x08: /* Interrupt enable B */
 		return mfp.ieb;
 	case 0x0c: /* Interrupt Pending B */
-//		logerror("%06x: MFP 0xC read (Timer B poll)\n", activecpu_get_pc());
 		return mfp.ipb;
 	case 0x10: /* Interrupt In Service B */
 		return mfp.isb;
@@ -384,9 +365,8 @@ if (mfp.timer_c)
 		logerror("Timer C read - unsupported, timer c cycles is %d, reload is %02x, cyc values is %d, data value is %04x\n",mfp.timer_c_cycles,mfp.tcrl,TIME_IN_CYCLES(timer_timeelapsed(mfp.timer_c),0),(TIME_IN_CYCLES(timer_timeelapsed(mfp.timer_c),0)/mfp.timer_c_cycles/mfp.tcrl));
 
 
-		//logerror("Timer C read, value is %02x\n",mfp.tcdr-((TIME_IN_CYCLES(MASTER_CLOCK/MK68901_CLOCK,0)-TIME_IN_CYCLES(timer_timeleft,0)/precounter[(mfp.tcdr>>4)&7]));
 		if (mfp.timer_c && mfp.timer_c_cycles && mfp.tcrl)
-			return (TIME_IN_CYCLES(timer_timeleft(mfp.timer_c),0)/(mfp.timer_c_cycles/mfp.tcrl));   //(mfp.tcdr&0xff)-((TIME_IN_CYCLES(MASTER_CLOCK/MK68901_CLOCK,0)-  TIME_IN_CYCLES(timer_timeleft,0)/precounter[(mfp.tcdr>>4)&7]);
+			return (TIME_IN_CYCLES(timer_timeleft(mfp.timer_c),0)/(mfp.timer_c_cycles/mfp.tcrl));
 		return mfp.tcdr&0xff;
 	case 0x24: /* Timer D data register (TDDR) */
 		logerror("Timer D read - unsupported\n");
@@ -483,7 +463,6 @@ static WRITE16_HANDLER( atarist_mfp_w )
 			mfp.tbty=DELAY;
 		}
 		if ((data&0x8)!=0 && mfp.timer_b==NULL) { /* Timer B started, from stopped state */
-//			logerror("Timer B event count enabled (%06x), dt is %02x (line %d)\n",activecpu_get_pc(),mfp.tbrl,current_line);
 			mfp.tbty=EVENT;
 		}
 
@@ -700,7 +679,6 @@ static READ16_HANDLER( atarist_acia_r )
 {
 	int a;
 
-//	logerror("%06x: ikbd read %02x\n", activecpu_get_pc(),offset);
 
 	switch (offset) {
 	case 0: return (acia_status)<<8;
@@ -709,7 +687,6 @@ static READ16_HANDLER( atarist_acia_r )
 		a=acia_buffer[(acia_bufpos-acia_bufptr)&0x3f];
 		acia_bufptr-=1;
 		acia_bufpos&=0xff;
-//		if (acia_bufptr<0) acia_bufptr=0;
 		if (acia_bufptr==0) { acia_status=0xe; mfp.genr=0x10; }
 		return a<<8;
 	case 4: return (0xe)<<8;
@@ -797,7 +774,6 @@ static void atarist_keyboard_update(void)
 
 /************************************************************************************/
 
-/*void dma_transfer(unsigned char *mem, int length); */
 
 struct FDC {
 	UINT8 dma_status;
@@ -889,7 +865,6 @@ static READ16_HANDLER( atarist_fdc_r )
 			}
 			break;
 		case 6: /* Status register */
-			//logerror("%06x:  DMA fdc read (%02x)\n",activecpu_get_pc(),0xfe | fdc.dma_status);
 			return 0xfe | fdc.dma_status;
 	}
 
@@ -1101,7 +1076,6 @@ logerror("Doing blit\n");
 			blitter_op(blitter.op,dest_addr,src_data,dst_data,end_mask3);
 		}
 
-	//	logerror("Blitted line to %08x dest (x incs is %d, x incd is %d),(y incs is %d, y incd is %d)\n",dest_addr,src_x_inc,dst_x_inc,src_y_inc,dst_y_inc);
 
 		source_addr+=src_y_inc;
 		dest_addr+=dst_y_inc;
@@ -1117,7 +1091,6 @@ logerror("Doing blit\n");
 
 static READ16_HANDLER( atarist_blitter_r )
 {
-//	logerror("%06x:  blitter read %02x\n",activecpu_get_pc(),offset);
 	if (offset==0x3c) return READ_WORD(&atarist_blitter_ram[0x3c])&0x3fff;
 	return READ_WORD(&atarist_blitter_ram[offset]);
 }
@@ -1127,8 +1100,6 @@ static WRITE16_HANDLER( atarist_blitter_w )
 if (offset==0x3c) logerror("%06x:  blitter write %02x %04x\n",activecpu_get_pc(),offset,data);
 	COMBINE_WORD_MEM(&atarist_blitter_ram[offset],data);
 
-//if (offset==0x20) logerror("%06x:  blitter write xinc %02x %04x\n",activecpu_get_pc(),offset,data);
-//if (offset==0x22) logerror("%06x:  blitter write yinc %02x %04x\n",activecpu_get_pc(),offset,data);
 
 	if (offset==0x3c) {
 		if ((data&0xffff8000)==0x8000) do_blit();
@@ -1705,7 +1676,6 @@ static WRITE8_HANDLER( ym2149_port_a_w )
 	/* for now select drive 0 */
 	wd179x_set_drive(0);
 
-//	logerror("PSG port a %02x\n",data);
 	/* BIT 8 RTS */
 	/* BIT 10 DTR */
 

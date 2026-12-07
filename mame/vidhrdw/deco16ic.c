@@ -797,7 +797,6 @@ void deco16_pf34_update(const UINT16 *rowscroll_1_ptr, const UINT16 *rowscroll_2
 	if (deco16_bank_callback_3) {
 		bank1=deco16_bank_callback_3(deco16_pf34_control[7]&0xff);
 		if (bank1!=deco16_pf3_bank) {
-			//if (pf3_tilemap_8x8) tilemap_mark_all_tiles_dirty(pf3_tilemap_8x8);
 			if (pf3_tilemap_16x16) tilemap_mark_all_tiles_dirty(pf3_tilemap_16x16);
 		}
 
@@ -807,7 +806,6 @@ void deco16_pf34_update(const UINT16 *rowscroll_1_ptr, const UINT16 *rowscroll_2
 	if (deco16_bank_callback_4) {
 		bank2=deco16_bank_callback_4(deco16_pf34_control[7]>>8);
 		if (bank2!=deco16_pf4_bank) {
-			//if (pf4_tilemap_8x8) tilemap_mark_all_tiles_dirty(pf4_tilemap_8x8);
 			if (pf4_tilemap_16x16) tilemap_mark_all_tiles_dirty(pf4_tilemap_16x16);
 		}
 

@@ -1021,7 +1021,6 @@ VIDEO_START( hotchase )
 	if (K051316_vh_start_1(ZOOMROM1_MEM_REGION,4,TILEMAP_TRANSPARENT,0,zoom_callback_1)) return 1;
 
 	K051316_wraparound_enable(0,1);
-//  K051316_wraparound_enable(1,1);
 	K051316_set_offset(0, -0xB0/2, -16);
 	K051316_set_offset(1, -0xB0/2, -16);
 

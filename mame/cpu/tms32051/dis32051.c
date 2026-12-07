@@ -76,7 +76,6 @@ static UINT16 FETCH(void)
 	w = cpu_readop_arg16((npc-1) * 2);
 
 	return w;
-	//return (UINT16)((w >> 8) | (w << 8));
 }
 
 static char *GET_ADDRESS(int addr_mode, int address)

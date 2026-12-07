@@ -292,11 +292,8 @@ INLINE void waveCalcCycleLen(sidOperator* pVoice)
 /*	if ( pVoice->cycleLenCount == 0 ) */
 /*	{ */
 /*#if defined(DIRECT_FIXPOINT) */
-/*		pVoice->waveStep.l = 0; */
 /*#else */
-/*		pVoice->waveStep = (pVoice->waveStepPnt = 0); */
 /*#endif */
-/*		pVoice->cycleLenCount = 0; */
 /*	} */
 /*	else */
 	{
@@ -503,7 +500,6 @@ void sidEmuSet(sidOperator* pVoice)
 		  enveTemp = ENVE_STARTRELEASE;
 /*		else if ( pVoice->gateOnCtrl ) */
 /*		{ */
-/*			enveTemp = ENVE_STARTSHORTATTACK; */
 /*		} */
     }
 	else if ( /*pVoice->gateOffCtrl || */((oldWave&1)==0) )

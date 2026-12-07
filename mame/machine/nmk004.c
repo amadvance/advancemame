@@ -227,7 +227,6 @@ static void effects_update(int channel)
 
 			do
 			{
-//logerror("channel %d address %04x token %02x\n",channel,effects->current,read8(effects->current));
 				token = read8(effects->current++);
 
 				if (token == 0x0ef || (token & 0xf0) == 0xf0)
@@ -340,7 +339,6 @@ static void fm_update(int channel)
 
 			do
 			{
-//logerror("channel %d address %04x token %02x\n",channel,fm->current,read8(fm->current));
 				token = read8(fm->current++);
 
 				if (token == 0x0ef || (token & 0xf0) == 0xf0)
@@ -349,9 +347,6 @@ static void fm_update(int channel)
 
 					switch (token)
 					{
-//                      case 0xef:  // play sample
-//                          oki_play_sample(read8(fm->current++));
-//                          break;
 
 						case 0xf0:	// slot (for keyon ym2203 command)
 							fm->flags |= FM_FLAG_MUST_SEND_CONFIGURATION;
@@ -919,7 +914,6 @@ static void get_command(void)
 
 				if (channel == 0xef) break;	// bioship bug?
 
-//logerror("%04x: channel %d table %04x\n",cmd_table-3,channel,table_start);
 				if (channel < FM_CHANNELS)
 				{
 					NMK004_state.fm_control[channel].current = table_start;

@@ -185,7 +185,6 @@ static READ16_HANDLER( sndcomm68k_r )
 
 static WRITE16_HANDLER( sndcomm68k_w )
 {
-//  logerror("68K: write %x to %x\n", data, offset);
 	sndtoppc[offset] = data;
 }
 

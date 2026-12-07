@@ -366,8 +366,6 @@ READ32_HANDLER( namcos23_textram_r )
 WRITE32_HANDLER( namcos23_textram_w )
 {
 	COMBINE_DATA( &namcos23_textram[offset] );
-//  tilemap_mark_tile_dirty( bgtilemap, offset*2 );
-//  tilemap_mark_tile_dirty( bgtilemap, offset*2+1 );
 }
 
 VIDEO_START( ss23 )

@@ -22,9 +22,6 @@ DAVE SOUND CHIP FOUND IN ENTERPRISE
 static DAVE dave;
 static DAVE_INTERFACE *dave_iface;
 
-//static unsigned char Dave_IntRegRead(void);
-//static void Dave_IntRegWrite(unsigned char);
-//static void     Dave_SetInterruptWanted(void);
 
 /* temp here */
 static int nick_virq = 0;
@@ -95,7 +92,6 @@ static void dave_refresh_selectable_int(void)
 
 static void dave_1khz_callback(int dummy)
 {
-//	logerror("1khz int\n");
 
 	/* time over - want int */
 	dave.one_khz_state^=0x0ffffffff;
@@ -153,7 +149,6 @@ void	Dave_Init(void)
 {
 	int i;
 
-	//logerror("dave init\n");
 
 	Dave_reset();
 
@@ -190,7 +185,6 @@ static void dave_update_sound(void *param,stream_sample_t **inputs, stream_sampl
 	int left_volume;
 	int right_volume;
 
-	//logerror("sound update!\n");
 
 	buffer1 = _buffer[0];
 	buffer2 = _buffer[1];
@@ -278,7 +272,6 @@ void *Dave_sh_start(int clock, const struct CustomSound_interface *config)
 static WRITE8_HANDLER(Dave_sound_w)
 {
 
-	//logerror("sound w: %04x %02x\n",offset,data);
 
 	/* update stream */
 	stream_update(dave.sound_stream,0);

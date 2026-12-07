@@ -325,10 +325,6 @@ WRITE32_HANDLER ( stv_vdp1_vram_w )
 
 	COMBINE_DATA (&stv_vdp1_vram[offset]);
 
-//  if (((offset * 4) > 0xdf) && ((offset * 4) < 0x140))
-//  {
-//      logerror("cpu #%d (PC=%08X): VRAM dword write to %08X = %08X & %08X\n", cpu_getactivecpu(), activecpu_get_pc(), offset*4, data, mem_mask ^ 0xffffffff);
-//  }
 
 	data = stv_vdp1_vram[offset];
 	/* put in gfx region for easy decoding */
@@ -340,7 +336,6 @@ WRITE32_HANDLER ( stv_vdp1_vram_w )
 
 WRITE32_HANDLER ( stv_vdp1_framebuffer0_w )
 {
-	//ui_popup ("STV VDP1 Framebuffer 0 WRITE offset %08x data %08x",offset, data);
 	if ( STV_VDP1_TVM & 0 )
 	{
 		/* 8-bit mode */
@@ -362,7 +357,6 @@ WRITE32_HANDLER ( stv_vdp1_framebuffer0_w )
 READ32_HANDLER ( stv_vdp1_framebuffer0_r )
 {
 	UINT32 result = 0;
-	//ui_popup ("STV VDP1 Framebuffer 0 READ offset %08x",offset);
 	if ( STV_VDP1_TVM & 0 )
 	{
 		/* 8-bit mode */
@@ -386,12 +380,10 @@ READ32_HANDLER ( stv_vdp1_framebuffer0_r )
 
 WRITE32_HANDLER ( stv_vdp1_framebuffer1_w )
 {
-	//ui_popup ("STV VDP1 Framebuffer 1 WRITE offset %08x data %08x",offset, data);
 }
 
 READ32_HANDLER ( stv_vdp1_framebuffer1_r )
 {
-	//ui_popup ("STV VDP1 Framebuffer 1 READ offset %08x",offset);
 	return 0xffff;
 }
 
@@ -671,7 +663,6 @@ INLINE void drawpixel(UINT16 *dest, int patterndata, int offsetcnt)
 				pix = pix+(stv2_current_sprite.CMDCOLR&0xff80);
 				transmask = 0x7f;
 				mode = 3;
-			//  pix = mame_rand();
 				break;
 			case 0x0020: // mode 4 256 colour bank mode (8bits) (hanagumi title)
 				pix = gfxdata[patterndata+offsetcnt];
@@ -741,7 +732,6 @@ INLINE void drawpixel(UINT16 *dest, int patterndata, int offsetcnt)
 					break;
 				default:
 					*dest = pix;
-					//ui_popup( "Unsupported VDP1 draw mode %x", stv2_current_sprite.CMDPMOD & 0x7 );
 					break;
 			}
 		}
@@ -1050,19 +1040,11 @@ static void vdp1_fill_quad(mame_bitmap *bitmap, const rectangle *cliprect, int p
 
 static int x2s(int v)
 {
-	/*int r = v & 0x7ff;
-    if (r & 0x400)
-        r -= 0x800;
-    return r + stvvdp1_local_x;*/
 	return (INT32)(INT16)v + stvvdp1_local_x;
 }
 
 static int y2s(int v)
 {
-	/*int r = v & 0x7ff;
-    if (r & 0x400)
-        r -= 0x800;
-    return r + stvvdp1_local_y;*/
 	return (INT32)(INT16)v + stvvdp1_local_y;
 }
 
@@ -1442,11 +1424,6 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 
 		draw_this_sprite = 1;
 
-	//  if (position >= ((0x80000/0x20)/4)) // safety check
-	//  {
-	//      if (vdp1_sprite_log) logerror ("Sprite List Position Too High!\n");
-	//      position = 0;
-	//  }
 
 		stv2_current_sprite.CMDCTRL = (stv_vdp1_vram[position * (0x20/4)+0] & 0xffff0000) >> 16;
 
@@ -1470,7 +1447,6 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 		stv2_current_sprite.CMDXD   = (stv_vdp1_vram[position * (0x20/4)+6] & 0xffff0000) >> 16;
 		stv2_current_sprite.CMDYD   = (stv_vdp1_vram[position * (0x20/4)+6] & 0x0000ffff) >> 0;
 		stv2_current_sprite.CMDGRDA = (stv_vdp1_vram[position * (0x20/4)+7] & 0xffff0000) >> 16;
-//      stv2_current_sprite.UNUSED  = (stv_vdp1_vram[position * (0x20/4)+7] & 0x0000ffff) >> 0;
 
 		/* proecess jump / skip commands, set position for next sprite */
 		switch (stv2_current_sprite.CMDCTRL & 0x7000)
@@ -1646,21 +1622,7 @@ void video_update_vdp1(mame_bitmap *bitmap, const rectangle *cliprect)
 {
 	int framebufer_changed = 0;
 
-//  int enable;
-//  if (code_pressed (KEYCODE_R)) vdp1_sprite_log = 1;
-//  if (code_pressed (KEYCODE_T)) vdp1_sprite_log = 0;
 
-//  if (code_pressed (KEYCODE_Y)) vdp1_sprite_log = 0;
-//  {
-//      FILE *fp;
-//
-//      fp=fopen("vdp1_ram.dmp", "w+b");
-//      if (fp)
-//      {
-//          fwrite(stv_vdp1, 0x00100000, 1, fp);
-//          fclose(fp);
-//      }
-//  }
 	if (vdp1_sprite_log) logerror("video_update_vdp1 called\n");
 	if (vdp1_sprite_log) logerror( "FBCR = %0x, accessed = %d\n", STV_VDP1_FBCR, stv_vdp1_fbcr_accessed );
 
@@ -1718,5 +1680,4 @@ void video_update_vdp1(mame_bitmap *bitmap, const rectangle *cliprect)
 			logerror("Warning: Invalid PTM mode set for VDP1!\n");
 			break;
 	}
-	//ui_popup("%04x %04x",STV_VDP1_EWRR_X3,STV_VDP1_EWRR_Y3);
 }

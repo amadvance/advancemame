@@ -1502,7 +1502,6 @@ static WRITE8_HANDLER( i186_internal_port_w )
 				memory_install_read8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0xff, 0, 0, i186_internal_port_r);
 				memory_install_write8_handler(2, ADDRESS_SPACE_IO, temp, temp + 0xff, 0, 0, i186_internal_port_w);
 			}
-/*          ui_popup("Sound CPU reset");*/
 			break;
 
 		default:
@@ -1678,7 +1677,6 @@ WRITE8_HANDLER( leland_i86_control_w )
     the next command, it uses an NMI to force the issue; unfortunately, this
     seems to really screw up the sound system. It turns out it's better to
     just wait for the original interrupt to occur naturally */
-/*  cpunum_set_input_line(2, INPUT_LINE_NMI, data & 0x40  ? CLEAR_LINE : ASSERT_LINE);*/
 
 	/* INT0 */
 	if (data & 0x20)

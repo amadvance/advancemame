@@ -94,10 +94,6 @@ PROM  : Type MB7051
 #include "cpu/z80/z80.h"
 #include "sound/ay8910.h"
 
-//VIDEO_START( shougi )
-//{
-//  generic_vh_start();
-//}
 
 #include "vidhrdw/res_net.h"
 /***************************************************************************
@@ -172,8 +168,6 @@ int offs;
 
 			sx = offs >> 8;		/*00..0x3f (64*4=256)*/
 			sy = offs & 0xff;	/*00..0xff*/
-	//      if (flipscreen[0]) sx = 31 - sx;
-	//      if (flipscreen[1]) sy = 31 - sy;
 
 			data1 = videoram[offs];				/* color */
 			data2 = videoram[0x4000 + offs];	/* pixel data */
@@ -188,20 +182,15 @@ int offs;
 		}
 	}
 	/* copy the character mapped graphics */
-	//copybitmap(bitmap,tmpbitmap,0,0,0,0,&Machine->visible_area,TRANSPARENCY_NONE,0);
 }
 
 
 static WRITE8_HANDLER ( cpu_shared_ctrl_sub_w )
 {
-//  cpu_sharedram_control_val = 0;
-//logerror("cpu_sharedram_ctrl=SUB");
 }
 
 static WRITE8_HANDLER ( cpu_shared_ctrl_main_w )
 {
-//  cpu_sharedram_control_val = 1;
-//logerror("cpu_sharedram_ctrl=MAIN");
 }
 
 static WRITE8_HANDLER( shougi_watchdog_reset_w )
@@ -211,13 +200,11 @@ static WRITE8_HANDLER( shougi_watchdog_reset_w )
 
 static WRITE8_HANDLER( shougi_mcu_halt_off_w )
 {
-	/* logerror("mcu HALT OFF"); */
 	cpunum_set_input_line(2, INPUT_LINE_HALT, CLEAR_LINE);
 }
 
 static WRITE8_HANDLER( shougi_mcu_halt_on_w )
 {
-	/* logerror("mcu HALT ON"); */
 	cpunum_set_input_line(2, INPUT_LINE_HALT,ASSERT_LINE);
 }
 

@@ -58,13 +58,6 @@ WRITE8_HANDLER( battlane_cpu_command_w )
         cause the NMI to trigger. I really don't know.
     */
 
-    /*
-    if (~battlane_cpu_control & 0x08)
-    {
-        cpunum_set_input_line(0, INPUT_LINE_NMI, PULSE_LINE);
-        cpunum_set_input_line(1, INPUT_LINE_NMI, PULSE_LINE);
-    }
-    */
 
 	/*
         CPU2's SWI will trigger an 6809 IRQ on the master by resetting 0x04

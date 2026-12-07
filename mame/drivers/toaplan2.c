@@ -413,7 +413,7 @@ int thunder6 = 0;
 ***************************************************************************/
 
 
-static MACHINE_RESET( toaplan2 )		/* machine_reset_toaplan2(); */
+static MACHINE_RESET( toaplan2 )
 {
 	mcu_data = 0x00;
 }
@@ -466,7 +466,7 @@ static MACHINE_RESET( batrider )
 	machine_reset_toaplan2();
 }
 
-static DRIVER_INIT( T2_Z80 )		/* init_t2_Z80(); */
+static DRIVER_INIT( T2_Z80 )
 {
 	toaplan2_sub_cpu = CPU_2_Z80;
 }
@@ -668,7 +668,6 @@ static READ16_HANDLER( video_count_r )
 	current_scanline = prev_scanline = vpos; //Remove
 	logerror("VC: scanline=%04x iloop=%04x beampos=%04x VBL=%04x\n",vpos,cpu_getiloops(),hpos,cpu_getvblank());
 #else
-//  logerror("Was VS=%04x  Vbl=%02x  VS=%04x - ",video_status,vblank_irq,prev_scanline );
 
 	video_status = 0xff00;						/* Set signals inactive */
 	if ((current_scanline & 0x100) == 0) {
@@ -688,7 +687,6 @@ static READ16_HANDLER( video_count_r )
 	}
 	prev_scanline = current_scanline;
 
-//  logerror("Now VC=%04x  Vbl=%02x  VS=%04x  HS=%04x\n",video_status,vblank_irq,cpu_getscanline(),cpu_gethorzbeampos() );
 #endif
 
 	return video_status;
@@ -1264,10 +1262,8 @@ WRITE16_HANDLER( dogyuun_snd_cpu_w )
 	if (ACCESSING_LSB)
 	{
 		mcu_data = data;
-		/* dogyuun_okisnd_w(data); */
 	}
 	
-	/* logerror("PC:%06x Writing command (%04x) to the NEC V25+ secondary CPU port\n",activecpu_get_previouspc(),mcu_data); */
 }
 
 static READ16_HANDLER( kbash_snd_cpu_r )
@@ -1456,7 +1452,6 @@ WRITE16_HANDLER( vfive_snd_cpu_w )
 	{
 		mcu_data = data;
 	}
-	/* logerror("PC:%06x Writing command (%04x) to the NEC V25+ secondary CPU port\n",activecpu_get_previouspc(),mcu_data); */
 }
 
 WRITE16_HANDLER( batsugun_snd_cpu_w )
@@ -1568,9 +1563,7 @@ WRITE16_HANDLER( batsugun_snd_cpu_w )
 	if (ACCESSING_LSB)
 	{
 		mcu_data = data;
-		/* batsugun_okisnd_w(data); */
 	}
-	/* logerror("PC:%06x Writing command (%04x) to the NEC V25+ secondary CPU port %02x\n",activecpu_get_previouspc(),mcu_data,(offset*2)); */
 }
 
 static READ16_HANDLER( V25_sharedram_r )
@@ -1866,12 +1859,10 @@ static WRITE16_HANDLER( bbakraid_nvram_w )
 /****** Battle Bakraid 68K handlers ******/
 static READ16_HANDLER ( raizing_sndcomms_r )
 {
-//  logerror("68K (PC:%06x) reading %04x from $50001%01x\n",activecpu_get_pc(),(raizing_cpu_reply[offset] & 0xff),(offset*2));
 	return (raizing_cpu_reply[offset] & 0xff);
 }
 static WRITE16_HANDLER ( raizing_sndcomms_w )
 {
-//  logerror("68K (PC:%06x) writing %04x to $50001%01x\n",activecpu_get_pc(),data,((offset*2)+4));
 	COMBINE_DATA(&raizing_cpu_comm16[offset]);
 
 	cpunum_set_input_line(1, INPUT_LINE_NMI, ASSERT_LINE);
@@ -1895,26 +1886,22 @@ static READ8_HANDLER ( raizing_request_r )
 }
 static WRITE8_HANDLER ( raizing_command_ack_w )
 {
-//  logerror("Z80 (PC:%04x) writing %02x to $40\n",activecpu_get_pc(),data);
 	raizing_cpu_reply[0] = data;
 }
 static WRITE8_HANDLER ( raizing_request_ack_w )
 {
-//  logerror("Z80 (PC:%04x) writing %02x to $42\n",activecpu_get_pc(),data);
 	raizing_cpu_reply[1] = data;
 }
 
 
 static WRITE8_HANDLER ( raizing_clear_nmi_w )
 {
-//  logerror("Clear NMI on the Z80 (Z80 PC:%06x writing %04x)\n",activecpu_get_pc(),data);
 	cpunum_set_input_line(1, INPUT_LINE_NMI, CLEAR_LINE);
 	cpu_yield();
 }
 
 static WRITE16_HANDLER ( bbakraid_trigger_z80_irq )
 {
-//  logerror("Triggering IRQ on the Z80 (PC:%06x)\n",activecpu_get_pc());
 	cpunum_set_input_line(1, 0, HOLD_LINE);
 	cpu_yield();
 }

@@ -466,7 +466,6 @@ void init_ti99_4p(void)
 
 	/* set up memory pointers */
 	xRAM_ptr = (UINT16 *) (memory_region(REGION_CPU1) + offset_xram_4p);
-	/*console_GROMs.data_ptr = memory_region(region_grom);*/
 }
 
 DEVICE_INIT( ti99_cart )
@@ -499,12 +498,6 @@ DEVICE_LOAD( ti99_cart )
 	/* There is a circuitry in TI99/4(a) that resets the console when a
 	cartridge is inserted or removed.  We emulate this instead of resetting the
 	emulator (which is the default in MESS). */
-	/*cpunum_set_input_line(0, INPUT_LINE_RESET, PULSE_LINE);
-	tms9901_reset(0);
-	if (! has_evpc)
-		TMS9928A_reset();
-	if (has_evpc)
-		v9938_reset();*/
 
 	ch = strrchr(name, '.');
 	ch2 = (ch-1 >= name) ? ch-1 : "";
@@ -592,12 +585,6 @@ DEVICE_UNLOAD( ti99_cart )
 	/* There is a circuitry in TI99/4(a) that resets the console when a
 	cartridge is inserted or removed.  We emulate this instead of resetting the
 	emulator (which is the default in MESS). */
-	/*cpunum_set_input_line(0, INPUT_LINE_RESET, PULSE_LINE);
-	tms9901_reset(0);
-	if (! has_evpc)
-		TMS9928A_reset();
-	if (has_evpc)
-		v9938_reset();*/
 
 	switch (slot_type[id])
 	{
@@ -659,7 +646,6 @@ DEVICE_UNLOAD( ti99_hd )
 */
 MACHINE_RESET( ti99 )
 {
-	/*console_GROMs.data_ptr = memory_region(region_grom);*/
 	console_GROMs.addr = 0;
 
 	if (ti99_model == model_99_8)
@@ -2597,22 +2583,6 @@ static void ti99_4p_mapper_init(void)
 	int i;
 
 	/* Not required at run-time */
-	/*memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0x2fff, MRA16_BANK3);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x2000, 0x2fff, MWA16_BANK3);
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0x3000, 0x3fff, MRA16_BANK4);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0x3000, 0x3fff, MWA16_BANK4);
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa000, 0xafff, MRA16_BANK5);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xa000, 0xafff, MWA16_BANK5);
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xb000, 0xbfff, MRA16_BANK6);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xb000, 0xbfff, MWA16_BANK6);
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xcfff, MRA16_BANK7);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xc000, 0xcfff, MWA16_BANK7);
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xd000, 0xdfff, MRA16_BANK8);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xd000, 0xdfff, MWA16_BANK8);
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xe000, 0xefff, MRA16_BANK9);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xe000, 0xefff, MWA16_BANK9);
-	memory_install_read16_handler(0, ADDRESS_SPACE_PROGRAM, 0xf000, 0xffff, MRA16_BANK10);
-	memory_install_write16_handler(0, ADDRESS_SPACE_PROGRAM, 0xf000, 0xffff, MWA16_BANK10);*/
 
 	ti99_peb_set_16bit_card_handlers(0x1e00, & ti99_4p_mapper_handlers);
 
@@ -3074,7 +3044,6 @@ static WRITE8_HANDLER(evpc_mem_w)
 					evpc_palette.state = 0;
 					evpc_palette.write_index++;
 				}
-				//evpc_palette.dirty = 1;
 			}
 			break;
 

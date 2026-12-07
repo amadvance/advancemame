@@ -109,7 +109,6 @@ WRITE8_HANDLER( atarifb_out3_w )
 		case 0x03:
 			break;
 	}
-//  logerror("out3_w, %02x:%02x\n", loop, data);
 }
 
 

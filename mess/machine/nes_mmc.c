@@ -48,7 +48,6 @@ read8_handler mmc_read_low;
 write8_handler mmc_write_mid;
 read8_handler mmc_read_mid;
 write8_handler mmc_write;
-/*void (*ppu_latch)(offs_t offset);*/
 
 static int vrom_bank[16];
 static int mult1, mult2;
@@ -363,7 +362,6 @@ static WRITE8_HANDLER( mapper1_w )
 
 	if (MMC1_reg_count == 5)
 	{
-//		logerror("   MMC1 reg#%02x val:%02x\n", offset, MMC1_reg);
 		switch (reg)
 		{
 			case 0:
@@ -449,7 +447,6 @@ static WRITE8_HANDLER( mapper1_w )
 				}
 				else if (nes.chr_chunks > 0)
 				{
-//					logerror("MMC1_SizeVrom_4k: %02x bank:%02x\n", MMC1_SizeVrom_4k, MMC1_reg);
 
 					if (!MMC1_SizeVrom_4k)
 					{
@@ -470,7 +467,6 @@ static WRITE8_HANDLER( mapper1_w )
 				}
 				break;
 			case 2:
-//				logerror("MMC1_Reg_2: %02x\n",MMC1_Reg_2);
 				MMC1_extended_bank = (MMC1_extended_bank & ~0x02) | ((MMC1_reg & 0x10) >> 3);
 				if (MMC1_extended == 2 && MMC1_SizeVrom_4k)
 				{
@@ -639,7 +635,6 @@ static WRITE8_HANDLER( mapper4_w )
 {
 	static UINT8 last_bank = 0xff;
 
-//	logerror("mapper4_w offset: %04x, data: %02x, scanline: %d\n", offset, data, current_scanline);
 
 	//only bits 14,13, and 0 matter for offset!
 	switch (offset & 0x6001)
@@ -752,7 +747,6 @@ static WRITE8_HANDLER( mapper118_w )
 {
 	static UINT8 last_bank = 0xff;
 
-//	logerror("mapper4_w offset: %04x, data: %02x, scanline: %d\n", offset, data, current_scanline);
 
 	//uses just bits 14, 13, and 0
 	switch (offset & 0x6001)
@@ -903,13 +897,6 @@ static  READ8_HANDLER( mapper5_l_r )
 	}
 }
 
-//static void mapper5_sync_vrom (int mode)
-//{
-//	int i;
-//
-//	for (i = 0; i < 8; i ++)
-//		nes_vram[i] = vrom_bank[0 + (mode * 8)] * 64;
-//}
 
 static WRITE8_HANDLER( mapper5_l_w )
 {
@@ -917,7 +904,6 @@ static WRITE8_HANDLER( mapper5_l_w )
 	static int vrom_page_a;
 	static int vrom_page_b;
 
-//	logerror("Mapper 5 write, offset: %04x, data: %02x\n", offset + 0x4100, data);
 	/* Send $5000-$5015 to the sound chip */
 	if ((offset >= 0xf00) && (offset <= 0xf15))
 	{
@@ -1095,12 +1081,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[0] = data;
-//					mapper5_sync_vrom(0);
 					ppu2c03b_set_videorom_bank(0, 0, 1, vrom_bank[0], 64);
-//					nes_vram_sprite[0] = vrom_bank[0] * 64;
-//					vrom_next[0] = 4;
-//					vrom_page_a = 1;
-//					vrom_page_b = 0;
 					break;
 			}
 			break;
@@ -1115,12 +1096,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[1] = data;
-//					mapper5_sync_vrom(0);
 					ppu2c03b_set_videorom_bank(0, 1, 1, vrom_bank[1], 64);
-//					nes_vram_sprite[1] = vrom_bank[0] * 64;
-//					vrom_next[1] = 5;
-//					vrom_page_a = 1;
-//					vrom_page_b = 0;
 					break;
 			}
 			break;
@@ -1131,12 +1107,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[2] = data;
-//					mapper5_sync_vrom(0);
 					ppu2c03b_set_videorom_bank(0, 2, 1, vrom_bank[2], 64);
-//					nes_vram_sprite[2] = vrom_bank[0] * 64;
-//					vrom_next[2] = 6;
-//					vrom_page_a = 1;
-//					vrom_page_b = 0;
 					break;
 			}
 			break;
@@ -1154,12 +1125,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[3] = data;
-//					mapper5_sync_vrom(0);
 					ppu2c03b_set_videorom_bank(0, 3, 1, vrom_bank[3], 64);
-//					nes_vram_sprite[3] = vrom_bank[0] * 64;
-//					vrom_next[3] = 7;
-//					vrom_page_a = 1;
-//					vrom_page_b = 0;
 					break;
 			}
 			break;
@@ -1170,12 +1136,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[4] = data;
-//					mapper5_sync_vrom(0);
 					ppu2c03b_set_videorom_bank(0, 4, 1, vrom_bank[4], 64);
-//					nes_vram_sprite[4] = vrom_bank[0] * 64;
-//					vrom_next[0] = 0;
-//					vrom_page_a = 0;
-//					vrom_page_b = 0;
 					break;
 			}
 			break;
@@ -1190,12 +1151,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[5] = data;
-//					mapper5_sync_vrom(0);
 					ppu2c03b_set_videorom_bank(0, 5, 1, vrom_bank[5], 64);
-//					nes_vram_sprite[5] = vrom_bank[0] * 64;
-//					vrom_next[1] = 1;
-//					vrom_page_a = 0;
-//					vrom_page_b = 0;
 					break;
 			}
 			break;
@@ -1206,12 +1162,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[6] = data;
-//					mapper5_sync_vrom(0);
 					ppu2c03b_set_videorom_bank(0, 6, 1, vrom_bank[6], 64);
-//					nes_vram_sprite[6] = vrom_bank[0] * 64;
-//					vrom_next[2] = 2;
-//					vrom_page_a = 0;
-//					vrom_page_b = 0;
 					break;
 			}
 			break;
@@ -1234,12 +1185,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[7] = data;
-//					mapper5_sync_vrom(0);
 					ppu2c03b_set_videorom_bank(0, 7, 1, vrom_bank[7], 64);
-//					nes_vram_sprite[7] = vrom_bank[0] * 64;
-//					vrom_next[3] = 3;
-//					vrom_page_a = 0;
-//					vrom_page_b = 0;
 					break;
 			}
 			break;
@@ -1250,11 +1196,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[8] = vrom_bank[12] = data;
-//					nes_vram[vrom_next[0]] = data * 64;
-//					nes_vram[0 + (vrom_page_a*4)] = data * 64;
-//					nes_vram[0] = data * 64;
 					ppu2c03b_set_videorom_bank(0, 4, 1, data, 64);
-//					mapper5_sync_vrom(1);
 					if (!vrom_page_b)
 					{
 						vrom_page_a ^= 0x01;
@@ -1275,11 +1217,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[9] = vrom_bank[13] = data;
-//					nes_vram[vrom_next[1]] = data * 64;
-//					nes_vram[1 + (vrom_page_a*4)] = data * 64;
-//					nes_vram[1] = data * 64;
 					ppu2c03b_set_videorom_bank(0, 5, 1, data, 64);
-//					mapper5_sync_vrom(1);
 					if (!vrom_page_b)
 					{
 						vrom_page_a ^= 0x01;
@@ -1295,11 +1233,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[10] = vrom_bank[14] = data;
-//					nes_vram[vrom_next[2]] = data * 64;
-//					nes_vram[2 + (vrom_page_a*4)] = data * 64;
-//					nes_vram[2] = data * 64;
 					ppu2c03b_set_videorom_bank(0, 6, 1, data, 64);
-//					mapper5_sync_vrom(1);
 					if (!vrom_page_b)
 					{
 						vrom_page_a ^= 0x01;
@@ -1329,11 +1263,7 @@ static WRITE8_HANDLER( mapper5_l_w )
 				case 0x03:
 					/* 1k switch */
 					vrom_bank[11] = vrom_bank[15] = data;
-//					nes_vram[vrom_next[3]] = data * 64;
-//					nes_vram[3 + (vrom_page_a*4)] = data * 64;
-//					nes_vram[3] = data * 64;
 					ppu2c03b_set_videorom_bank(0, 7, 1, data, 64);
-//					mapper5_sync_vrom(1);
 					if (!vrom_page_b)
 					{
 						vrom_page_a ^= 0x01;
@@ -1704,9 +1634,6 @@ static WRITE8_HANDLER( mapper17_l_w )
 				ppu2c03b_set_mirroring(0, PPU_MIRROR_VERT);
 			break;
 		/* $4501 - $4503 */
-//		case 0x401:
-//		case 0x402:
-//		case 0x403:
 			/* IRQ control */
 //			break;
 		/* $4504 - $4507 : 8k PRG-Rom switch */
@@ -1715,7 +1642,6 @@ static WRITE8_HANDLER( mapper17_l_w )
 		case 0x406:
 		case 0x407:
 			data &= ((nes.prg_chunks << 1) - 1);
-//			logerror("Mapper 17 bank switch, bank: %02x, data: %02x\n", offset & 0x03, data);
 			memory_set_bankptr ((offset & 0x03) + 1, &nes.rom[0x2000 * (data) + 0x10000]);
 			break;
 		/* $4510 - $4517 : 1k CHR-Rom switch */
@@ -1946,7 +1872,6 @@ static WRITE8_HANDLER( mapper18_w )
 		case 0x7000: /* IRQ Control 0 */
 			if (data & 0x01)
 			{
-//				IRQ_enable = 1;
 				IRQ_count = IRQ_count_latch;
 			}
 			logerror("     Mapper 18 IRQ Control 0: %02x\n", data);
@@ -1968,9 +1893,6 @@ static WRITE8_HANDLER( mapper18_w )
 			break;
 
 /* $f003 uncaught, writes 0(start) & various(ingame) */
-//		case 0x7003:
-//			IRQ_count = data;
-//			break;
 
 		default:
 			logerror("Mapper 18 uncaught addr: %04x value: %02x\n", offset + 0x8000, data);
@@ -2236,7 +2158,6 @@ static WRITE8_HANDLER( konami_vrc2b_w )
 {
 	UINT16 select;
 
-//	logerror("konami_vrc2b_w offset: %04x value: %02x\n", offset, data);
 
 	if (offset < 0x3000)
 	{
@@ -2524,14 +2445,12 @@ static WRITE8_HANDLER( konami_vrc4_w )
 			/* Set low 4 bits of latch */
 			IRQ_count_latch &= ~0x0f;
 			IRQ_count_latch |= data & 0x0f;
-//			logerror("konami_vrc4 irq_latch low: %02x\n", IRQ_count_latch);
 			break;
 		case 0x7002:
 		case 0x7040:
 			/* Set high 4 bits of latch */
 			IRQ_count_latch &= ~0xf0;
 			IRQ_count_latch |= (data << 4) & 0xf0;
-//			logerror("konami_vrc4 irq_latch high: %02x\n", IRQ_count_latch);
 			break;
 		case 0x7004:
 		case 0x7001:
@@ -2539,15 +2458,11 @@ static WRITE8_HANDLER( konami_vrc4_w )
 			IRQ_count = IRQ_count_latch;
 			IRQ_enable = data & 0x02;
 			IRQ_enable_latch = data & 0x01;
-//			logerror("konami_vrc4 irq_count set: %02x\n", IRQ_count);
-//			logerror("konami_vrc4 enable: %02x\n", IRQ_enable);
-//			logerror("konami_vrc4 enable latch: %02x\n", IRQ_enable_latch);
 			break;
 		case 0x7006:
 		case 0x7003:
 		case 0x70c0:
 			IRQ_enable = IRQ_enable_latch;
-//			logerror("konami_vrc4 enable copy: %02x\n", IRQ_enable);
 			break;
 		default:
 			logerror("konami_vrc4_w uncaught offset: %04x value: %02x\n", offset, data);
@@ -2557,7 +2472,6 @@ static WRITE8_HANDLER( konami_vrc4_w )
 
 static WRITE8_HANDLER( konami_vrc6a_w )
 {
-//	logerror("konami_vrc6_w offset: %04x, data: %02x, scanline: %d\n", offset, data, current_scanline);
 
 	switch (offset & 0x7003)
 	{
@@ -2620,7 +2534,6 @@ static WRITE8_HANDLER( konami_vrc6a_w )
 
 static WRITE8_HANDLER( konami_vrc6b_w )
 {
-//	logerror("konami_vrc6_w offset: %04x, data: %02x, scanline: %d\n", offset, data, current_scanline);
 
 	switch (offset & 0x7003)
 	{
@@ -2700,7 +2613,6 @@ static WRITE8_HANDLER( mapper32_w )
 {
 	static int bankSel;
 
-//	logerror("mapper32_w offset: %04x, data: %02x, scanline: %d\n", offset, data, current_scanline);
 
 	switch (offset & 0x7000)
 	{
@@ -2735,7 +2647,6 @@ static WRITE8_HANDLER( mapper32_w )
 static WRITE8_HANDLER( mapper33_w )
 {
 
-//	logerror("mapper33_w offset: %04x, data: %02x, scanline: %d\n", offset, data, current_scanline);
 
 	switch (offset & 0x7003)
 	{
@@ -2886,12 +2797,10 @@ static WRITE8_HANDLER( mapper64_w )
 
 /* TODO: something in the IRQ handling hoses Skull & Crossbones */
 
-//	logerror("mapper64_w offset: %04x, data: %02x, scanline: %d\n", offset, data, current_scanline);
 
 	switch (offset & 0x7001)
 	{
 		case 0x0000:
-//			logerror("Mapper 64 0x8000 write value: %02x\n",data);
 			cmd = data & 0x0f;
 			if (data & 0x80)
 				chr = 0x1000;
@@ -2919,7 +2828,6 @@ static WRITE8_HANDLER( mapper64_w )
 			}
 
 			select_high = data & 0x40;
-//			logerror("   Mapper 64 select_high: %02x\n", select_high);
 			break;
 
 		case 0x0001:
@@ -2955,12 +2863,10 @@ static WRITE8_HANDLER( mapper64_w )
 					if (select_high)
 					{
 						memory_set_bankptr (2, &nes.rom[0x2000 * (data) + 0x10000]);
-//						logerror("     Mapper 64 switch ($A000) cmd 6 value: %02x\n", data);
 					}
 					else
 					{
 						memory_set_bankptr (1, &nes.rom[0x2000 * (data) + 0x10000]);
-//						logerror("     Mapper 64 switch ($8000) cmd 6 value: %02x\n", data);
 					}
 					break;
 				case 7:
@@ -2968,12 +2874,10 @@ static WRITE8_HANDLER( mapper64_w )
 					if (select_high)
 					{
 						memory_set_bankptr (3, &nes.rom[0x2000 * (data) + 0x10000]);
-//						logerror("     Mapper 64 switch ($C000) cmd 7 value: %02x\n", data);
 					}
 					else
 					{
 						memory_set_bankptr (2, &nes.rom[0x2000 * (data) + 0x10000]);
-//						logerror("     Mapper 64 switch ($A000) cmd 7 value: %02x\n", data);
 					}
 					break;
 				case 8:
@@ -2989,12 +2893,10 @@ static WRITE8_HANDLER( mapper64_w )
 					if (select_high)
 					{
 						memory_set_bankptr (1, &nes.rom[0x2000 * (data) + 0x10000]);
-//						logerror("     Mapper 64 switch ($C000) cmd 15 value: %02x\n", data);
 					}
 					else
 					{
 						memory_set_bankptr (3, &nes.rom[0x2000 * (data) + 0x10000]);
-//						logerror("     Mapper 64 switch ($A000) cmd 15 value: %02x\n", data);
 					}
 					break;
 			}
@@ -3139,12 +3041,8 @@ static void sunsoft_irq ( int num, int scanline, int vblank, int blanked )
 
 static WRITE8_HANDLER( mapper67_w )
 {
-//	logerror("mapper67_w, offset %04x, data: %02x\n", offset, data);
 	switch (offset & 0x7801)
 	{
-//		case 0x0000: /* IRQ acknowledge */
-//			IRQ_enable = 0;
-//			break;
 		case 0x0800:
 			chr2_0 (data);
 			break;
@@ -3158,16 +3056,12 @@ static WRITE8_HANDLER( mapper67_w )
 			chr2_6 (data);
 			break;
 		case 0x4800:
-//			nes_vram[5] = data * 64;
-//			break;
 		case 0x4801:
 			/* IRQ count? */
 			IRQ_count = IRQ_count_latch;
 			IRQ_count_latch = data;
 			break;
 		case 0x5800:
-//			chr4_0 (data);
-//			break;
 		case 0x5801:
 			IRQ_enable = data;
 			break;
@@ -3279,7 +3173,6 @@ static WRITE8_HANDLER( mapper69_w )
 {
 	static int cmd = 0;
 
-//	logerror("mapper69_w offset: %04x, data: %02x, scanline: %d\n", offset, data, current_scanline);
 
 	switch (offset & 0x7000)
 	{
@@ -3347,10 +3240,8 @@ static WRITE8_HANDLER( mapper70_w )
 
 #if 1
 	if (data & 0x80)
-//		ppu2c03b_set_mirroring(0, PPU_MIRROR_HORZ);
 		ppu2c03b_set_mirroring(0, PPU_MIRROR_HIGH);
 	else
-//		ppu2c03b_set_mirroring(0, PPU_MIRROR_VERT);
 		ppu2c03b_set_mirroring(0, PPU_MIRROR_LOW);
 #endif
 }
@@ -3475,14 +3366,8 @@ static WRITE8_HANDLER( mapper77_w )
 	switch (offset)
 	{
 		case 0x7c84:
-//			prg8_89 (data);
 			break;
 		case 0x7c86:
-//			prg8_89 (data);
-//			prg8_ab (data);
-//			prg8_cd (data);
-//			prg16_89ab (data); /* red screen */
-//			prg16_cdef (data);
 			break;
 	}
 }
@@ -3653,7 +3538,6 @@ static WRITE8_HANDLER( mapper82_m_w )
 
 static WRITE8_HANDLER( konami_vrc7_w )
 {
-//	logerror("konami_vrc7_w offset: %04x, data: %02x, scanline: %d\n", offset, data, current_scanline);
 
 	switch (offset & 0x7018)
 	{
@@ -3740,11 +3624,8 @@ static WRITE8_HANDLER( mapper86_w )
 	{
 		case 0x7541:
 			prg16_89ab (data >> 4);
-//			prg16_cdef (data >> 4);
 			break;
 		case 0x7d41:
-//			prg16_89ab (data >> 4);
-//			prg16_cdef (data >> 4);
 			break;
 	}
 }
@@ -3842,9 +3723,6 @@ static WRITE8_HANDLER( mapper95_w )
 	{
 		case 0x0000:
 			/* Switch 8k bank at $8000 */
-//			prg8_89 (data);
-//			prg8_ab (data);
-//			prg16_89ab (data);
 			break;
 		case 0x0001:
 			/* Switch 8k bank at $a000 */
@@ -4397,7 +4275,6 @@ int mapper_reset (int mapperNum)
 			break;
 		case 79:
 			/* Mirroring always horizontal...? */
-//			Mirroring = 1;
 			prg32(0);
 			break;
 		case 80:

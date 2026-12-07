@@ -78,7 +78,6 @@ static void	acia_6551_timer_callback(int id)
 	/* if transmit is not empty... transmit data */
 	if ((acia.transmit_reg.flags & TRANSMIT_REGISTER_EMPTY)==0)
 	{
-	//	logerror("UART6551\n");
 		transmit_register_send_bit(&acia.transmit_reg, &acia.connection);
 	}
 }

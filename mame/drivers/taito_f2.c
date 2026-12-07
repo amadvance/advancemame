@@ -404,8 +404,6 @@ static READ16_HANDLER( footchmp_input_r )
 		case 0x02:
 			return input_port_2_word_r(0,mem_mask); /* IN2 */
 
-//      case 0x03:
-//          return (coin_word & ~mem_mask);
 
 		case 0x05:
 			return input_port_0_word_r(0,mem_mask); /* IN0 */
@@ -450,8 +448,6 @@ static READ16_HANDLER( ninjak_input_r )
 		case 0x06:
 			return (input_port_2_word_r(0,0) << 8); /* IN 2 */
 
-//      case 0x07:
-//          return (coin_word & ~mem_mask);
 	}
 
 logerror("CPU #0 PC %06x: warning - read unmapped input offset %06x\n",activecpu_get_pc(),offset);
@@ -513,8 +509,6 @@ static READ16_HANDLER( deadconx_input_r )
 		case 0x02:
 			return input_port_2_word_r(0,mem_mask); /* IN2 */
 
-//      case 0x03:
-//          return (coin_word & ~mem_mask);
 
 		case 0x05:
 			return input_port_0_word_r(0,mem_mask); /* IN0 */
@@ -848,7 +842,6 @@ static INT32 driveout_sound_latch = 0;
 static READ8_HANDLER( driveout_sound_command_r)
 {
 	cpunum_set_input_line(1,0,CLEAR_LINE);
-//  logerror("sound IRQ OFF (sound command=%02x)\n",driveout_sound_latch);
 	return driveout_sound_latch;
 }
 

@@ -192,7 +192,6 @@ static void sasuke_build_waveform(int mask)
 
 	mask &= 7;
 
-	//logerror("0: wave form = %d\n", mask);
 	bit0 = bit1 = bit3 = 0;
 	bit2 = 1;
 
@@ -218,7 +217,6 @@ static void sasuke_build_waveform(int mask)
 		if (i & 8)
 			data += bit3;
 
-		//logerror(" %3d\n", data);
 		tone_channels[0].form[i] = data - base;
 	}
 
@@ -234,7 +232,6 @@ static void satansat_build_waveform(int mask)
 
 	mask &= 7;
 
-	//logerror("1: wave form = %d\n", mask);
 	bit0 = bit1 = bit2 = 1;
 	bit3 = 0;
 
@@ -256,7 +253,6 @@ static void satansat_build_waveform(int mask)
 		if (i & 8)
 			data += bit3;
 
-		//logerror(" %3d\n", data);
 		tone_channels[1].form[i] = data - base;
 	}
 
@@ -272,7 +268,6 @@ static void build_waveform(int channel, int mask)
 
 	mask &= 15;
 
-	//logerror("%d: wave form = %d\n", channel, mask);
 	bit0 = bit1 = bit2 = bit3 = 0;
 
 	// bit 3
@@ -330,7 +325,6 @@ static void build_waveform(int channel, int mask)
 			if (i & 8)
 				data += bit3;
 
-			//logerror(" %3d\n", data);
 			tone_channels[channel].form[i] = data - base;
 		}
 	}

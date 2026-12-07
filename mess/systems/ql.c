@@ -48,7 +48,6 @@ WRITE8_HANDLER( ql_videoram_w )
 	x = (offs % 64) << 3;
 	y = offs / 64;
 
-//	logerror("ofs %u data %u x %u y %u\n", offset, data, x, y);
 
 		/*
 
@@ -66,7 +65,6 @@ WRITE8_HANDLER( ql_videoram_w )
 
 			color = r | g;
 			
-//			logerror("x %u y %u color %u\n", x, y, color);
 
 			plot_pixel(tmpbitmap, x++, y, Machine->pens[mode4_colors[color]]);
 
@@ -83,22 +81,6 @@ WRITE8_HANDLER( ql_videoram_w )
 
 		*/
 
-/*
-		for (i = 0; i < 8; i++)
-		{
-			r = (data & 0x0080) >> 5;
-			g = (data & 0x8000) >> 14;
-			b = (data & 0x0040) >> 6;
-			f = (data & 0x4000) >> 14;
-
-			color = r | g | b;
-
-			plot_pixel(tmpbitmap, x++, y, Machine->pens[color]);
-			plot_pixel(tmpbitmap, x++, y, Machine->pens[color]);
-
-			data <<= 2;
-		}
-*/
 }
 
 /* Read/Write Handlers */

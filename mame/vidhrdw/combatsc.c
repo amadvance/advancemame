@@ -205,7 +205,6 @@ static void get_tile_info1_bootleg(int tile_index)
 
 static void get_text_info_bootleg(int tile_index)
 {
-//  UINT8 attributes = combasc_page[0][tile_index + 0x800];
 	int number = combasc_page[0][tile_index + 0xc00];
 	int color = 16;// + (attributes & 0x0f);
 
@@ -613,9 +612,6 @@ static void bootleg_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect
 			color = (circuit*4)*16 + (color >> 4);
 
 			/*  hacks to select alternate palettes */
-//          if(combasc_vreg == 0x40 && (attributes & 0x40)) color += 1*16;
-//          if(combasc_vreg == 0x23 && (attributes & 0x02)) color += 1*16;
-//          if(combasc_vreg == 0x66 ) color += 2*16;
 
 			drawgfx( bitmap, gfx,
 				number, color,

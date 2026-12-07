@@ -49,43 +49,36 @@ static int inport16_step,inport17_step,inport23_step;
 
 static READ8_HANDLER( inport16_r )
 {
-//  logerror("IN  $16 : pc = %04x - data = %02x\n",activecpu_get_pc(),inport16_step);
 	return(inport16_step);
 }
 
 static READ8_HANDLER( inport1c_r )
 {
-//  logerror("IN  $1c : pc = %04x - data = 0x80\n",activecpu_get_pc());
 	return(0x80);	// infinite loop (at 0x0fb3) until bit 7 is set
 }
 
 static READ8_HANDLER( inport22_r )
 {
-//  logerror("IN  $22 : pc = %04x - data = %02x\n",activecpu_get_pc(),inport17_step);
 	return(inport17_step);
 }
 
 static READ8_HANDLER( inport23_r )
 {
-//  logerror("IN  $23 : pc = %04x - step = %02x\n",activecpu_get_pc(),inport23_step);
 	return(inport23_step);
 }
 
 static WRITE8_HANDLER( outport16_w )
 {
-//  logerror("OUT $16 : pc = %04x - data = %02x\n",activecpu_get_pc(),data);
 	inport16_step = data;
 }
 
 static WRITE8_HANDLER( outport17_w )
 {
-//  logerror("OUT $17 : pc = %04x - data = %02x\n",activecpu_get_pc(),data);
 	inport17_step = data;
 }
 
 static WRITE8_HANDLER( outport24_w )
 {
-//  logerror("OUT $24 : pc = %04x - data = %02x\n",activecpu_get_pc(),data);
 	inport23_step = data;
 }
 
@@ -4819,11 +4812,7 @@ static DRIVER_INIT( nobb )
 	/* Patch to get PRG ROMS ('T', 'R' and 'S) status as "GOOD" in the "test mode" */
 	/* not really needed */
 
-//  UINT8 *ROM = memory_region(REGION_CPU1);
 
-//  ROM[0x3296] = 0x18;     // 'jr' instead of 'jr z' - 'T' (PRG Main ROM)
-//  ROM[0x32be] = 0x18;     // 'jr' instead of 'jr z' - 'R' (Banked ROM 1)
-//  ROM[0x32ea] = 0x18;     // 'jr' instead of 'jr z' - 'S' (Banked ROM 2)
 
 	/* Patch to avoid the internal checksum that will hang the game after an amount of time
        (check code at 0x3313 in 'R' (banked ROM 1)) */

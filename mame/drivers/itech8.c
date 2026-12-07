@@ -595,7 +595,6 @@ static INTERRUPT_GEN( generate_nmi )
 static WRITE8_HANDLER( itech8_nmi_ack_w )
 {
 /* doesn't seem to hold for every game (e.g., hstennis) */
-/*  cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE);*/
 }
 
 

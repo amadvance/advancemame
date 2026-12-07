@@ -801,7 +801,6 @@ static void typewriter_out(UINT8 data)
 		{
 		case 034:
 			/* Black: ignore */
-			//color = color_typewriter_black;
 			{
 				static char black[5] = { '\033', '[', '3', '0', 'm' };
 				mame_fwrite(typewriter.fd, black, sizeof(black));
@@ -810,7 +809,6 @@ static void typewriter_out(UINT8 data)
 
 		case 035:
 			/* Red: ignore */
-			//color = color_typewriter_red;
 			{
 				static char red[5] = { '\033', '[', '3', '1', 'm' };
 				mame_fwrite(typewriter.fd, red, sizeof(red));
@@ -1429,7 +1427,6 @@ INTERRUPT_GEN( pdp1_interrupt )
 			pdp1_pulse_start_clear();	/* pulse Start Clear line */
 			cpunum_set_reg(0, PDP1_PC, (cpunum_get_reg(0, PDP1_TA) & 0170000)
 										|  (cpunum_get_reg(0, PDP1_PC) & 0007777));	/* transfer ETA to EPC */
-			/*cpunum_set_reg(0, PDP1_MA, cpunum_get_reg(0, PDP1_PC));*/
 			cpunum_set_reg(0, PDP1_EXD, cpunum_get_reg(0, PDP1_EXTEND_SW));
 			cpunum_set_reg(0, PDP1_OV, 0);		/* right??? */
 			cpunum_set_reg(0, PDP1_RUN, 0);

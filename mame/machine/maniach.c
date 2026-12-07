@@ -28,13 +28,11 @@ static unsigned char portA_in,portA_out,ddrA;
 
 READ8_HANDLER( maniach_68705_portA_r )
 {
-//logerror("%04x: 68705 port A read %02x\n",activecpu_get_pc(),portA_in);
 	return (portA_out & ddrA) | (portA_in & ~ddrA);
 }
 
 WRITE8_HANDLER( maniach_68705_portA_w )
 {
-//logerror("%04x: 68705 port A write %02x\n",activecpu_get_pc(),data);
 	portA_out = data;
 }
 
@@ -63,17 +61,14 @@ READ8_HANDLER( maniach_68705_portB_r )
 
 WRITE8_HANDLER( maniach_68705_portB_w )
 {
-//logerror("%04x: 68705 port B write %02x\n",activecpu_get_pc(),data);
 
 	if ((ddrB & 0x02) && (~data & 0x02) && (portB_out & 0x02))
 	{
 		portA_in = from_main;
 		main_sent = 0;
-//logerror("read command %02x from main cpu\n",portA_in);
 	}
 	if ((ddrB & 0x04) && (data & 0x04) && (~portB_out & 0x04))
 	{
-//logerror("send command %02x to main cpu\n",portA_out);
 		from_mcu = portA_out;
 		mcu_sent = 1;
 	}
@@ -94,13 +89,11 @@ READ8_HANDLER( maniach_68705_portC_r )
 	portC_in = 0;
 	if (main_sent) portC_in |= 0x01;
 	if (!mcu_sent) portC_in |= 0x02;
-//logerror("%04x: 68705 port C read %02x\n",activecpu_get_pc(),portC_in);
 	return (portC_out & ddrC) | (portC_in & ~ddrC);
 }
 
 WRITE8_HANDLER( maniach_68705_portC_w )
 {
-//logerror("%04x: 68705 port C write %02x\n",activecpu_get_pc(),data);
 	portC_out = data;
 }
 
@@ -112,14 +105,12 @@ WRITE8_HANDLER( maniach_68705_ddrC_w )
 
 WRITE8_HANDLER( maniach_mcu_w )
 {
-//logerror("%04x: 3040_w %02x\n",activecpu_get_pc(),data);
 	from_main = data;
 	main_sent = 1;
 }
 
 READ8_HANDLER( maniach_mcu_r )
 {
-//logerror("%04x: 3040_r %02x\n",activecpu_get_pc(),from_mcu);
 	mcu_sent = 0;
 	return from_mcu;
 }
@@ -130,7 +121,6 @@ READ8_HANDLER( maniach_mcu_status_r )
 
 	/* bit 0 = when 0, mcu has sent data to the main cpu */
 	/* bit 1 = when 1, mcu is ready to receive data from main cpu */
-//logerror("%04x: 3041_r\n",activecpu_get_pc());
 	if (!mcu_sent) res |= 0x01;
 	if (!main_sent) res |= 0x02;
 

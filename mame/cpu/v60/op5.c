@@ -7,18 +7,6 @@
 
 static UINT32 opBRK(void)
 {
-/*
-    UINT32 oldPSW = v60_update_psw_for_exception(0, 0);
-
-    SP -=4;
-    MemWrite32(SP, EXCEPTION_CODE_AND_SIZE(0x0d00, 4));
-    SP -=4;
-    MemWrite32(SP, oldPSW);
-    SP -=4;
-    MemWrite32(SP, PC + 1);
-    PC = GETINTVECT(13);
-    ChangePC(PC);
-*/
 	logerror("Skipping BRK opcode! PC=%x", PC);
 
 	return 1;

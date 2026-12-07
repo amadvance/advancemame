@@ -95,7 +95,6 @@ static void c364_speech_timer(int arg)
 	} else {
 		speech.endOfSample=
 				(memcmp(speech.sample.data,"\xff\xff\xff\xff\xff\xff",6)==0);
-		/*speech.endOfSample=TRUE; */
 		speech.busy=FALSE;
 	}
 }
@@ -126,7 +125,6 @@ WRITE8_HANDLER(c364_speech_w)
 					break;
 				case 2:
 					speech.endOfSample=FALSE;
-					/*speech.busy=FALSE; */
 					timer_reset(speech.timer, TIME_NEVER);
 					speech.playing=FALSE;
 					break;
@@ -164,7 +162,6 @@ WRITE8_HANDLER(c364_speech_w)
 							   speech.sample.data[4],
 							   speech.sample.data[5]));
 			speech.sample.index=0;
-			/*speech.endOfSample=false; */
 			speech.busy=TRUE;
 			speech.state=0;
 		}

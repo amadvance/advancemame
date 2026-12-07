@@ -283,7 +283,6 @@ WRITE8_HANDLER ( videoULA_w )
 	video_refresh=1;
 	force_partial_update(cpu_getscanline() - 1);
 
-//	logerror("setting videoULA %s at %.4x size:%.4x\n",image_filename(image), addr, size);
 	logerror("setting videoULA %.4x to:%.4x   at :%d \n",data,offset,cpu_getscanline() );
 
 

@@ -154,7 +154,6 @@ static READ32_HANDLER( ps4_eeprom_r )
 		return ((EEPROM_read_bit() << 20)); /* EEPROM */
 	}
 
-//  logerror("Unk EEPROM read mask %x\n", mem_mask);
 
 	return readinputportbytag("JP4")<<16;
 }

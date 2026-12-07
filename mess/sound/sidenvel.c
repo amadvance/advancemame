@@ -183,7 +183,6 @@ void enveEmuResetOperator(sidOperator* pVoice)
 {
 	/* mute, end of R-phase */
 	pVoice->ADSRctrl = ENVE_MUTE;
-//	pVoice->gateOnCtrl = (pVoice->gateOffCtrl = false);
 
 #ifdef SID_FPUENVE
 	pVoice->fenveStep = (pVoice->fenveStepAdd = 0);
@@ -547,7 +546,6 @@ INLINE UINT16 enveEmuShortAttack(sidOperator* pVoice)
 	if ((pVoice->enveStep >= attackTabLen) ||
 		(pVoice->enveShortAttackCount == 0))
 #endif
-/*		return enveEmuStartRelease(pVoice); */
 		return enveEmuStartDecay(pVoice);
 	else
 	{

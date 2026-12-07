@@ -606,7 +606,6 @@ VIDEO_UPDATE( slikshot )
 		curx = temp;
 
 		compute_sensors();
-//      ui_popup("V=%02x,%02x  X=%02x", curvx, curvy, curx);
 		crosshair_vis = 0;
 	}
 	last_ytotal = totaldy;

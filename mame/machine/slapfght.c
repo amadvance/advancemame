@@ -152,7 +152,6 @@ WRITE8_HANDLER( slapfight_68705_portB_w )
 		portA_in = from_main;
 
 		if (main_sent)
-			//cputag_set_input_line(space->machine, "mcu", 0, CLEAR_LINE);
 			cpunum_set_input_line(2,0,CLEAR_LINE);
 
 		main_sent = 0;
@@ -205,7 +204,6 @@ WRITE8_HANDLER( slapfight_mcu_w )
 {
 	from_main = data;
 	main_sent = 1;
-	//cputag_set_input_line(space->machine, "mcu", 0, ASSERT_LINE);
     cpunum_set_input_line(2,0,ASSERT_LINE);
 }
 
@@ -262,7 +260,6 @@ INTERRUPT_GEN( getstar_interrupt )
 
 WRITE8_HANDLER( getstar_port_04_w )
 {
-//  cpu_halt(0,0);
 }
 
 

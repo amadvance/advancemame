@@ -1248,7 +1248,6 @@ int PC090OJ_vh_start(int gfxnum,int x_offset,int y_offset,int use_buffer)
 	state_save_register_global_pointer(PC090OJ_ram_buffered, PC090OJ_RAM_SIZE/2);
 	state_save_register_global(PC090OJ_ctrl);
 
-//  state_save_register_func_postload(PC090OJ_restore);
 
 	return 0;
 }
@@ -1874,14 +1873,6 @@ static void TC0080VCO_bg0_tilemap_draw(mame_bitmap *bitmap,const rectangle *clip
 			}
 /***********/
 
-//          while (x_index<x_max)
-//          {
-//              *dst16++ = src16[(x_index >> 16) &width_mask];
-//              x_index += x_step;
-//          }
-//
-//                  pdraw_scanline16(bitmap,0,y,screen_width,
-//                      scanline,0,0,rot,priority);
 
 /*** NEW ***/
 			if (flags & TILEMAP_IGNORE_TRANSPARENCY)

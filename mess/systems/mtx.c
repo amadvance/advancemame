@@ -196,7 +196,6 @@ static  READ8_HANDLER ( mtx_key_hi_r )
 
 static void mtx_ctc_interrupt(int state)
 {
-	//logerror("interrupting ctc %02x\r\n ",state);
 	cpunum_set_input_line(0, 0, state);
 }
 
@@ -207,7 +206,6 @@ static  READ8_HANDLER ( mtx_ctc_r )
 
 static WRITE8_HANDLER ( mtx_ctc_w )
 {
-	//logerror("CTC W: %02x\r\n",data);
 	if (offset < 3)
 		z80ctc_0_w(offset,data);
 }
@@ -224,7 +222,6 @@ static z80ctc_interface	mtx_ctc_intf =
 
 static void mtx_tms9929A_interrupt (int data)
 {
-//	logerror ("tms9929A_interrupt: %d\n", data);
 	z80ctc_0_trg0_w (0, data ? 0 : 1);
 }
 
@@ -235,12 +232,6 @@ static void mtx_set_bank_offsets (unsigned int bank1, unsigned int bank2,
 {
 	unsigned char * romimage;
 
-//	logerror ("CPM %d  RAM %x  ROM %x\n", mtx_relcpmh,
-//			mtx_rampage, mtx_rompage);
-//	logerror ("map: [0000] %04x [2000] %04x [4000] %04x [6000] %04x\n",
-//			bank1, bank2, bank3, bank4);
-//	logerror ("     [8000] %04x [a000] %04x [c000] %04x [e000] %04x\n",
-//			bank5, bank6, bank7, bank8);
 
 	romimage = memory_region (REGION_CPU1);
 
@@ -521,7 +512,6 @@ static void mtx_load_hack(int start, int length)
 
 static void mtx_verify_hack(int start, int length)
 {
-	// logerror("mtx_verify_hack:  start=0x%x  length=0x%x (%d)  not implemented\n", start, length, length);
 }
 
 static WRITE8_HANDLER ( mtx_trap_write )
@@ -542,7 +532,6 @@ static WRITE8_HANDLER ( mtx_trap_write )
 		start = activecpu_get_reg(Z80_HL);
 		length = activecpu_get_reg(Z80_DE);
 
-		// logerror("PC %04x\nStart %04x, Length %04x, 0xFD67 %02x, 0xFD68 %02x index 0x%04x\n", pc, start, length, mess_ram[0xfd67], mess_ram[0xfd68], mtx_loadsize);
 
 		if(mtx_peek(0xfd68) == 0)
 			mtx_save_hack(start, length);

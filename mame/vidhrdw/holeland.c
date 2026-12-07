@@ -25,10 +25,6 @@ static void holeland_get_tile_info(int tile_index)
 	int attr = colorram[tile_index];
 	int tile_number = videoram[tile_index] | ((attr & 0x03) << 8);
 
-/*if (code_pressed(KEYCODE_Q) && (attr & 0x10)) tile_number = mame_rand(); */
-/*if (code_pressed(KEYCODE_W) && (attr & 0x20)) tile_number = mame_rand(); */
-/*if (code_pressed(KEYCODE_E) && (attr & 0x40)) tile_number = mame_rand(); */
-/*if (code_pressed(KEYCODE_R) && (attr & 0x80)) tile_number = mame_rand(); */
 	SET_TILE_INFO(
 			0,
 			tile_number,
@@ -196,7 +192,6 @@ static void crzrally_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 VIDEO_UPDATE( holeland )
 {
-/*tilemap_mark_all_tiles_dirty(bg_tilemap); */
 	tilemap_draw(bitmap,cliprect,bg_tilemap,TILEMAP_BACK,0);
 	holeland_draw_sprites(bitmap,cliprect);
 	tilemap_draw(bitmap,cliprect,bg_tilemap,TILEMAP_FRONT,0);

@@ -311,7 +311,6 @@ void	receive_register_update_bit(struct serial_receive_register *receive, int bi
 			/* yes */
 			if (bit==0)
 			{
-				//logerror("receive register saw start bit\n");
 
 				/* seen start bit! */
 				/* not waiting for start bit now! */
@@ -331,7 +330,6 @@ void	receive_register_update_bit(struct serial_receive_register *receive, int bi
 			receive->bit_count_received = 0;
 			receive->flags &=~RECEIVE_REGISTER_SYNCHRONISED;
 			receive->flags |= RECEIVE_REGISTER_WAITING_FOR_START_BIT;
-			//logerror("receive register full\n");
 			receive->flags |= RECEIVE_REGISTER_FULL;
 		}
 	}
@@ -535,7 +533,6 @@ static void	serial_device_baud_rate_callback(int id)
 
 	if (serial_devices[id].receive_reg.flags & RECEIVE_REGISTER_FULL)
 	{
-		//logerror("SERIAL DEVICE\n");
 		receive_register_extract(&serial_devices[id].receive_reg, &serial_devices[id].data_form);
 
 		logerror("serial device receive char: %02x\n",serial_devices[id].receive_reg.byte_received);

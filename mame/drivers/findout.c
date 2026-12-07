@@ -70,7 +70,6 @@ static WRITE8_HANDLER( findout_bitmap_w )
 static READ8_HANDLER( portC_r )
 {
 	return 4;
-//  return (mame_rand()&2);
 }
 
 static WRITE8_HANDLER( lamps_w )
@@ -92,8 +91,6 @@ static WRITE8_HANDLER( sound_w )
 	/* bit 7 goes directly to the sound amplifier */
 	DAC_data_w(0,((data & 0x80) >> 7) * 255);
 
-//  logerror("%04x: sound_w %02x\n",activecpu_get_pc(),data);
-//  ui_popup("%02x",data);
 }
 
 static ppi8255_interface ppi8255_intf =

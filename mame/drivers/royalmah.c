@@ -317,7 +317,6 @@ static WRITE8_HANDLER ( dynax_bank_w )
 	UINT8 *rom = memory_region(REGION_CPU1);
 	int address;
 
-//logerror("%04x: bank %02x\n",activecpu_get_pc(),data);
 
 	majs101b_dsw_select = data & 0x60;
 

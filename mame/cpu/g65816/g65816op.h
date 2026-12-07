@@ -319,7 +319,6 @@ INLINE void g65816i_set_flag_e(uint value)
 #endif
 }
 
-//INLINE void g65816i_check_maskable_interrupt(void);
 
 INLINE void g65816i_set_flag_i(uint value)
 {
@@ -330,7 +329,6 @@ INLINE void g65816i_set_flag_i(uint value)
 		return;
 	}
 	FLAG_I = value;
-//  g65816i_check_maskable_interrupt();
 }
 
 
@@ -2237,7 +2235,6 @@ TABLE_FUNCTION(void, set_line, (int line, int state))
 					CPU_STOPPED &= ~STOP_LEVEL_WAI;
 				return;
 			}
-//          g65816i_interrupt_hardware(VECTOR_IRQ);
 			return;
 		case G65816_LINE_NMI:
 			if(state == CLEAR_LINE)

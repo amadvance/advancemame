@@ -27,7 +27,6 @@ static void schedule_chained_dma_op(int channel, UINT32 dma_chain_ptr, int chain
 	UINT32 int_modifier     = dm_read32(op_ptr - 1);
 	UINT32 int_count        = dm_read32(op_ptr - 2);
 	UINT32 chain_ptr        = dm_read32(op_ptr - 3);
-	/*UINT32 gen_purpose      = dm_read32(op_ptr - 4);*/
 	UINT32 ext_index        = dm_read32(op_ptr - 5);
 	UINT32 ext_modifier     = dm_read32(op_ptr - 6);
 	UINT32 ext_count        = dm_read32(op_ptr - 7);

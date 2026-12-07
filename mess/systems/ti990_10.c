@@ -93,9 +93,6 @@ static void ti990_10_line_interrupt(void)
 	ti990_line_interrupt();
 }
 
-/*static void idle_callback(int state)
-{
-}*/
 
 static void rset_callback(void)
 {

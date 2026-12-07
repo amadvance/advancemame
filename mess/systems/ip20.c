@@ -40,7 +40,6 @@ INLINE void verboselog( int n_level, const char *s_fmt, ... )
 		vsprintf( buf, s_fmt, v );
 		va_end( v );
 		logerror( "%08x: %s", activecpu_get_pc(), buf );
-//		printf("%08x: %s", activecpu_get_pc(), buf);
 	}
 }
 
@@ -156,7 +155,6 @@ static READ32_HANDLER( hpc_r )
 		return nHPC_MiscStatus;
 		break;
 	case 0x01bc:
-//		verboselog( 2, "HPC CPU Serial EEPROM Read\n" );
 		return ( ( EEPROM_read_bit() << 4 ) );
 		break;
 	case 0x01c4:
@@ -178,7 +176,7 @@ static READ32_HANDLER( hpc_r )
 	case 0x0d00:
 		verboselog( 2, "HPC DUART0 Channel B Control Read\n" );
 //		return 0x00000004;
-		return 0x7c; //scc_r(0);
+		return 0x7c;
 		break;
 	case 0x0d04:
 		verboselog( 2, "HPC DUART0 Channel B Data Read\n" );
@@ -188,7 +186,7 @@ static READ32_HANDLER( hpc_r )
 	case 0x0d08:
 		verboselog( 2, "HPC DUART0 Channel A Control Read (%08x)\n", mem_mask	 );
 //		return 0x40;
-		return 0x7c; //scc_r(1);
+		return 0x7c;
 		break;
 	case 0x0d0c:
 		verboselog( 2, "HPC DUART0 Channel A Data Read\n" );
@@ -196,7 +194,6 @@ static READ32_HANDLER( hpc_r )
 		return scc_r(3);
 		break;
 	case 0x0d10:
-//		verboselog( 2, "HPC DUART1 Channel B Control Read\n" );
 		return 0x00000004;
 		break;
 	case 0x0d14:
@@ -340,7 +337,6 @@ static WRITE32_HANDLER( hpc_w )
 		nHPC_MiscStatus = data;
 		break;
 	case 0x01bc:
-//		verboselog( 2, "HPC CPU Serial EEPROM Write: %08x (%08x)\n", data, mem_mask );
 		if( data & 0x00000001 )
 		{
 			verboselog( 2, "    CPU board LED on\n" );
@@ -384,12 +380,9 @@ static WRITE32_HANDLER( hpc_w )
 	case 0x0d10:
 		if( ( data & 0x000000ff ) >= 0x00000020 )
 		{
-//			verboselog( 2, "HPC DUART1 Channel B Control Write: %08x (%08x) %c\n", data, mem_mask, data & 0x000000ff );
-			//printf( "%c", data & 0x000000ff );
 		}
 		else
 		{
-//			verboselog( 2, "HPC DUART1 Channel B Control Write: %08x (%08x)\n", data, mem_mask );
 		}
 		break;
 	case 0x0d14:

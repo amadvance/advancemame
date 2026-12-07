@@ -241,7 +241,6 @@ static WRITE8_HANDLER(tutor_mapper_w)
 
 static void tape_interrupt_handler(int dummy)
 {
-	//assert(tape_interrupt_enable);
 	cpunum_set_input_line(0, 1, (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0.0) ? ASSERT_LINE : CLEAR_LINE);
 }
 
@@ -269,7 +268,6 @@ static WRITE8_HANDLER(tutor_cassette_w)
 			break;
 		case 1:
 			/* interrupt control??? */
-			//logerror("ignoring write of %d to cassette port 1\n", data);
 			if (tape_interrupt_enable != ! data)
 			{
 				tape_interrupt_enable = ! data;
@@ -388,15 +386,6 @@ static WRITE8_HANDLER(tutor_printer_w)
 	@>f000-@>f0fb: tms9995 internal RAM 2
 */
 
-/*static WRITE8_HANDLER(test_w)
-{
-	switch (offset)
-	{
-	default:
-		logerror("unmapped write %d %d\n", offset, data);
-		break;
-	}
-}*/
 
 static ADDRESS_MAP_START(tutor_memmap, ADDRESS_SPACE_PROGRAM, 8)
 

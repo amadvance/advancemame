@@ -34,41 +34,35 @@ static void ic13_shifter(void)
 
 	for(i=(0);i<(0x100000-1);i+=8)
 	{
-		//printf("%08x\n",i);
 		tmp[((i)/4)+0] = rom[(i/2)/4]; /*0.0 -> 2.1 -> 4.2*/
 		tmp[((i)/4)+1] = rom[(i/2)/4]; /*1.0 -> 3.1 -> 5.2*/
 	}
 
 	for(i=(0);i<(0x100000-1);i+=8)
 	{
-		//printf("%08x\n",i);
 		tmp[(i/4)+0] = ((tmp[(i/4)+0] & 0xff000000) >> 8) | ((tmp[(i/4)+0] & 0x00ff0000) >> 16);
 		tmp[(i/4)+1] = ((tmp[(i/4)+1] & 0x0000ff00) << 8) | ((tmp[(i/4)+1] & 0x000000ff) >> 0);
 	}
 
 	for(i=(0);i<(0x100000-1);i+=4)
 	{
-		//printf("%08x\n",i);
 		rom[i/4] = tmp[(i)/4];
 	}
 
 	for(i=(0x300000);i<(0x400000-1);i+=8)
 	{
-		//printf("%08x\n",i);
 		tmp[((i-0x300000)/4)+0] = rom[(i/2)/4]; /*0.0 -> 2.1 -> 4.2*/
 		tmp[((i-0x300000)/4)+1] = rom[(i/2)/4]; /*1.0 -> 3.1 -> 5.2*/
 	}
 
 	for(i=(0);i<(0x100000-1);i+=8)
 	{
-		//printf("%08x\n",i);
 		tmp[(i/4)+0] = ((tmp[(i/4)+0] & 0xff000000) >> 8) | ((tmp[(i/4)+0] & 0x00ff0000) >> 16);
 		tmp[(i/4)+1] = ((tmp[(i/4)+1] & 0x0000ff00) << 8) | ((tmp[(i/4)+1] & 0x000000ff) >> 0);
 	}
 
 	for(i=(0x100000);i<(0x200000-1);i+=4)
 	{
-		//printf("%08x\n",i);
 		rom[i/4] = tmp[(i-0x100000)/4];
 	}
 	free(tmp);
@@ -507,20 +501,17 @@ DRIVER_INIT(fhboxers)
 static READ32_HANDLER( groovef_hack1_r )
 {
 	if(activecpu_get_pc() == 0x6005e7e) stv_workram_h[0x0fffcc/4] = 0x00000000;
-//  ui_popup("1 %08x",activecpu_get_pc());
 	return stv_workram_h[0x0fffcc/4];
 }
 
 static READ32_HANDLER( groovef_hack2_r )
 {
 	if(activecpu_get_pc() == 0x6005e88) stv_workram_h[0x0ca6cc/4] = 0x00000000;
-//  ui_popup("2 %08x",activecpu_get_pc());
 	return stv_workram_h[0x0ca6cc/4];
 }
 
 static READ32_HANDLER( groovef_speedup_r )
 {
-//  logerror ("groove speedup \n");
 	if (activecpu_get_pc()==0x060a4972)
 	{
 		cpu_spinuntil_int(); // title logos
@@ -530,13 +521,6 @@ static READ32_HANDLER( groovef_speedup_r )
 
 	return stv_workram_h[0x0c64ec/4];
 }
-/*
-static READ32_HANDLER( groovef_second_cpu_off_r )
-{
-    if (activecpu_get_pc()==0x060060c2)     cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
-    return 0;
-}
-*/
 
 static void groovef_slave_speedup( UINT32 data )
 {
@@ -776,7 +760,6 @@ static void grdforce_slave_speedup( UINT32 data )
 			{
 				logerror("cpu1 skip %08x %08x\n",stv_workram_h[0x0ffc44/4],stv_workram_h[0x0ffc48/4]);
 
-				//cpu_spinuntil_time(TIME_IN_USEC(200));
 				cpunum_spinuntil_trigger(1, 1000);
 			}
 		}
@@ -849,7 +832,7 @@ DRIVER_INIT(colmns97)
 
 static READ32_HANDLER(winterht_speedup_r)
 {
-	if ( activecpu_get_pc() == 0x06098aec ) cpu_spinuntil_time(TIME_IN_USEC(20));//cpu_spinuntil_int();
+	if ( activecpu_get_pc() == 0x06098aec ) cpu_spinuntil_time(TIME_IN_USEC(20));
 	return stv_workram_h[0x000ffc10/4];
 }
 
@@ -937,7 +920,6 @@ static READ32_HANDLER(diehard_slave_speedup_r)
 DRIVER_INIT(diehard)
 {
 	memory_install_read32_handler(0, ADDRESS_SPACE_PROGRAM, 0x060986ac, 0x060986af, 0, 0, diehard_speedup_r );
-	//memory_install_read32_handler(1, ADDRESS_SPACE_PROGRAM, 0x060e0be0, 0x060e0be3, 0, 0, diehard_slave_speedup_r );
 
 
 	init_ic13();

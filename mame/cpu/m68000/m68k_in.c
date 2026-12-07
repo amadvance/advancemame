@@ -9355,8 +9355,6 @@ M68KMAKE_OP(sbcd, 8, rr, .)
 
 	res = MASK_OUT_ABOVE_8(res);
 
-//  FLAG_V &= res; /* Undefined V behavior part II */
-//  FLAG_N = NFLAG_8(res); /* Undefined N behavior */
 	FLAG_Z |= res;
 
 	*r_dst = MASK_OUT_BELOW_8(*r_dst) | res;
@@ -9387,8 +9385,6 @@ M68KMAKE_OP(sbcd, 8, mm, ax7)
 
 	res = MASK_OUT_ABOVE_8(res);
 
-//  FLAG_V &= res; /* Undefined V behavior part II */
-//  FLAG_N = NFLAG_8(res); /* Undefined N behavior */
 	FLAG_Z |= res;
 
 	m68ki_write_8(ea, res);
@@ -9419,8 +9415,6 @@ M68KMAKE_OP(sbcd, 8, mm, ay7)
 
 	res = MASK_OUT_ABOVE_8(res);
 
-//  FLAG_V &= res; /* Undefined V behavior part II */
-//  FLAG_N = NFLAG_8(res); /* Undefined N behavior */
 	FLAG_Z |= res;
 
 	m68ki_write_8(ea, res);
@@ -9451,8 +9445,6 @@ M68KMAKE_OP(sbcd, 8, mm, axy7)
 
 	res = MASK_OUT_ABOVE_8(res);
 
-//  FLAG_V &= res; /* Undefined V behavior part II */
-//  FLAG_N = NFLAG_8(res); /* Undefined N behavior */
 	FLAG_Z |= res;
 
 	m68ki_write_8(ea, res);
@@ -9483,8 +9475,6 @@ M68KMAKE_OP(sbcd, 8, mm, .)
 
 	res = MASK_OUT_ABOVE_8(res);
 
-//  FLAG_V &= res; /* Undefined V behavior part II */
-//  FLAG_N = NFLAG_8(res); /* Undefined N behavior */
 	FLAG_Z |= res;
 
 	m68ki_write_8(ea, res);

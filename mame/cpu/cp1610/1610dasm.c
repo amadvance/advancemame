@@ -18,7 +18,6 @@ unsigned DasmCP1610(char *buffer, unsigned pc)
 	{
 	/* opcode  bitmask */
 	case 0x00: /* 0 000 000 000 */
-//		sym = set_ea_info( 0, 12, EA_UINT8, EA_ZPG_RD );
         sprintf(buffer, "HLT");
 		break;
 	case 0x001: /* 0 000 000 001 */

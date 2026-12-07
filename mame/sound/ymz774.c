@@ -321,7 +321,6 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 			case 0x70: // Start / Stop
 				if (data)
 				{
-					//logerror("SEQ %d start (%s)\n", sq, m_sequences[sq].is_playing ? "playing":"stopped");
 					m_sequences[sq].offset = get_seq_offs(m_sequences[sq].sequence);
 					m_sequences[sq].delay = 0;
 					m_sequences[sq].is_playing = true;
@@ -329,7 +328,6 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 				}
 				else
 				{
-					//logerror("SEQ %d stop (%s)\n", sq, m_sequences[sq].is_playing ? "playing" : "stopped");
 					if (m_sequences[sq].is_playing)
 						for (int ch = 0; ch < 16; ch++)
 							if (m_sequences[sq].stopchan & (1 << ch))
@@ -369,14 +367,12 @@ static void internal_reg_write(uint8_t reg, uint8_t data)
 			case 0xb8: // SQC start / stop
 				if (data)
 				{
-					//logerror("SQC %d start (%s)\n", sq, m_sqcs[sq].is_playing ? "playing" : "stopped");
 					m_sqcs[sq].offset = get_sqc_offs(m_sqcs[sq].sqc);
 					m_sqcs[sq].is_playing = true;
 					m_sqcs[sq].is_waiting = false;
 				}
 				else
 				{
-					//logerror("SQC %d stop (%s)\n", sq, m_sqcs[sq].is_playing ? "playing" : "stopped");
 					m_sqcs[sq].is_playing = false;
 					// stop SEQ too, and stop channels
 					if (m_sequences[sq].is_playing)

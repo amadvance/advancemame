@@ -166,7 +166,6 @@ static READ64_HANDLER(unk2_r)
 static UINT64 unk3 = -1;
 static READ64_HANDLER(unk3_r)
 {
-	//return U64(0xffffffffffffffff);
 	return unk3;
 }
 
@@ -188,8 +187,6 @@ static READ64_HANDLER(unk30000_r)
 
 static READ64_HANDLER(unk4000280_r)
 {
-	//return (UINT64)(0x03640000) << 32;
-	//return (UINT64)(0x0364ffff) << 32;
 	UINT32 sys_config = 0x03640000;
 
 	sys_config |= 0x00000000;		// Bit 0:       PAL/NTSC switch (default is selected by encoder)
@@ -274,7 +271,6 @@ static ppc_config ppc602_config =
 static INTERRUPT_GEN(m2)
 {
 
-	//cpunum_set_input_line(0, INPUT_LINE_IRQ1, ASSERT_LINE);
 }
 
 static MACHINE_DRIVER_START( m2 )

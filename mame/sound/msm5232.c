@@ -166,7 +166,6 @@ static void msm5232_init_tables( MSM5232 *chip )
 
 	scale = ((double)chip->clock) / (double)chip->rate;
 	chip->noise_step = ((1<<STEP_SH)/128.0) * scale; /* step of the rng reg in 16.16 format */
-	/* logerror("noise step=%8x\n", chip->noise_step); */
 
 
 
@@ -294,7 +293,6 @@ static void msm5232_write(MSM5232 *chip, int ofst, int data)
 		{
 			if(data >= 0xd8)
 			{
-				/*if ((data&0x7f) != 0x5f) logerror("MSM5232: WRONG PITCH CODE = %2x\n",data&0x7f);*/
 				chip->voi[ch].mode = 1;		/* noise mode */
 				chip->voi[ch].eg_sect = 0;	/* Key On */
 			}

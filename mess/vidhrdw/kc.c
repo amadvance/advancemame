@@ -297,7 +297,6 @@ static void kc85_common_process_cycles(struct video_update_state *video_update, 
 		/* do as many cycles up to end of current state */
 		cycles_to_do = MIN(video_update->horizontal.cycles_remaining_in_state, cycles);
 
-		//logerror("process cycles: cycles_to_do %d\n",cycles_to_do);
 
 		/* update screen based on current state */
 		switch (video_update->horizontal.state)
@@ -383,7 +382,6 @@ static int kc85_common_vh_process_line(struct video_update_state *video_update, 
 		/* do as many cycles as will fit onto the line */
 		cycles_to_do = MIN(cycles,video_update->horizontal.cycles_remaining);
 	
-		//logerror("process line: cycles_to_do: %d\n",cycles_to_do);
 		
 		/* do the cycles - draw them */
 		kc85_common_process_cycles(video_update, cycles_to_do);
@@ -433,7 +431,6 @@ static void kc85_common_vh_process_lines(struct video_update_state *video_update
 		cycles_to_do = MIN(cycles, KC85_CYCLES_PER_LINE);
 		cycles_done = cycles_to_do;
 
-		//logerror("process lines: cycles_to_do: %d\n",cycles_to_do);
 
 
 		switch (video_update->vertical.state)
@@ -441,7 +438,6 @@ static void kc85_common_vh_process_lines(struct video_update_state *video_update
 			/* border */
 			case 0:
 			{
-	//			cycles_done = cycles_to_do;
 			}
 			break;
 
@@ -461,20 +457,17 @@ static void kc85_common_vh_process_lines(struct video_update_state *video_update
 			/* border */
 			case 2:
 			{
-	//			cycles_done = cycles_to_do;
 			}
 			break;
 
 			/* not visible */
 			case 3:
 			{
-	//			cycles_done = cycles_to_do;
 			}
 			break;
 		}
 
 			
-		//logerror("cycles done: %d\n",cycles_done);
 		video_update->vertical.cycles_remaining_in_state -=cycles_done;
 
 		/* is state over? */
@@ -528,7 +521,6 @@ static void kc85_common_process_frame(mame_bitmap *bitmap, void (*pixel_grab_cal
 		/* number of cycles until event will trigger */
 		delta_cycles = pItem->Event_Time - cycles_offset;
 
-		//logerror("cycles between this event and next: %d\n",delta_cycles);
 		kc85_common_vh_process_lines(&video_update, delta_cycles);
 
 		/* update number of cycles remaining in frame */

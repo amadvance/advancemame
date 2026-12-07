@@ -426,7 +426,6 @@ WRITE16_HANDLER( bonzeadv_c_chip_w )
 
 READ16_HANDLER( bonzeadv_c_chip_r )
 {
-//  logerror("%08x:  read %04x cchip\n", activecpu_get_pc(), offset);
 
 	/* C-chip ID */
 	if (offset == 0x401)

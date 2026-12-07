@@ -92,7 +92,6 @@ void system18_set_grayscale(int enable)
 	{
 		force_partial_update(cpu_getscanline());
 		grayscale_enable = enable;
-//      printf("Grayscale = %02X\n", enable);
 	}
 }
 

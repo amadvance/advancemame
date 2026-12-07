@@ -264,7 +264,6 @@ static READ32_HANDLER ( macrossp_soundstatus_r )
 {
 	static int toggle;
 
-//  logerror("%08x read soundstatus\n",activecpu_get_pc());
 
 	/* bit 1 is sound status */
 	/* bit 0 unknown - it is expected to toggle, vblank? */
@@ -278,7 +277,6 @@ static WRITE32_HANDLER( macrossp_soundcmd_w )
 {
 	if (ACCESSING_MSW32)
 	{
-		//logerror("%08x write soundcmd %08x (%08x)\n",activecpu_get_pc(),data,mem_mask);
 		soundlatch_word_w(0,data >> 16,0);
 		sndpending = 1;
 		cpunum_set_input_line(1,2,HOLD_LINE);
@@ -289,7 +287,6 @@ static WRITE32_HANDLER( macrossp_soundcmd_w )
 
 static READ16_HANDLER( macrossp_soundcmd_r )
 {
-//  logerror("%06x read soundcmd\n",activecpu_get_pc());
 	sndpending = 0;
 	return soundlatch_word_r(offset,mem_mask);
 }
@@ -749,7 +746,6 @@ static void irqhandler(int irq)
 
 	/* IRQ lines 1 & 4 on the sound 68000 are definitely triggered by the ES5506,
     but I haven't noticed the ES5506 ever assert the line - maybe only used when developing the game? */
-//  cpunum_set_input_line(1,1,irq ? ASSERT_LINE : CLEAR_LINE);
 }
 
 static struct ES5506interface es5506_interface =

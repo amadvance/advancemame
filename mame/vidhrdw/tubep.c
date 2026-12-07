@@ -414,8 +414,6 @@ PALETTE_INIT( tubep )
 			for (c=0; c<2*6; c++)	out += weights_b[c] * bits_b[c];
 			b = (int)(out + 0.5);
 
-			//logerror("Calculate [%x:%x] (active resistors:r=%i g=%i b=%i) = ", i, shade, active_r, active_g, active_b);
-			//logerror("r:%3i g:%3i b:%3i\n",r,g,b );
 
 			palette_set_color(32+i*0x40+sh, r,g,b);
 		}
@@ -670,9 +668,7 @@ VIDEO_UPDATE( tubep )
 			dirtybuff[offs/2] = 0;
 
 			sx = (offs/2) % 32;
-			//if (flipscreen[0]) sx = 31 - sx;
 			sy = (offs/2) / 32;
-			//if (flipscreen[1]) sy = 31 - sy;
 
 			drawgfx(tmpbitmap,Machine->gfx[0],
 					tubep_textram[offs],
@@ -791,9 +787,7 @@ VIDEO_UPDATE( rjammer )
 			dirtybuff[offs/2] = 0;
 
 			sx = (offs/2) % 32;
-			//if (flipscreen[0]) sx = 31 - sx;
 			sy = (offs/2) / 32;
-			//if (flipscreen[1]) sy = 31 - sy;
 
 			drawgfx(tmpbitmap,Machine->gfx[0],
 					tubep_textram[offs],

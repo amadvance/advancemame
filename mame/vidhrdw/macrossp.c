@@ -182,7 +182,6 @@ VIDEO_START(macrossp)
 static void macrossp_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect, int priority )
 {
 	const gfx_element *gfx = Machine->gfx[0];
-//  UINT32 *source = macrossp_spriteram;
 	UINT32 *source = spriteram_old2; /* buffers by two frames */
 	UINT32 *finish = source + spriteram_size/4;
 

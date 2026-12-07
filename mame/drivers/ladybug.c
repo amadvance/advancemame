@@ -89,8 +89,6 @@ READ8_HANDLER( mrsdyna_rnd_r )
 	return mame_rand() % 4;
 }
 
-//extern UINT8 sraider_grid_status;
-//extern UINT8 sraider_0x30, sraider_0x38;
 
 static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x5fff) AM_READ(MRA8_ROM)

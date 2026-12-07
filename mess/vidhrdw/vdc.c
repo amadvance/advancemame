@@ -137,13 +137,10 @@ WRITE8_HANDLER ( vdc_w )
                      break;
 
                 case LENR:
-//                   logerror("LENR LSB = %02X\n", data);
                      break;
                 case SOUR:
-//                   logerror("SOUR LSB = %02X\n", data);
                      break;
                 case DESR:
-//                   logerror("DESR LSB = %02X\n", data);
                      break;
              }
              break;
@@ -157,8 +154,6 @@ WRITE8_HANDLER ( vdc_w )
                      vram_write(vdc.vdc_data[MAWR].w*2+0, vdc.vdc_latch);
                      vram_write(vdc.vdc_data[MAWR].w*2+1, data);
                      vdc.vdc_data[MAWR].w += vdc.inc;
-                     //vdc.vdc_data[MAWR].w &= 0x7FFF;
-                     //vdc.vdc_latch = 0;
                      break;
 
                 case CR:
@@ -188,10 +183,8 @@ WRITE8_HANDLER ( vdc_w )
       	         vdc_do_dma();
                      break;
                 case SOUR:
-//                   logerror("SOUR MSB = %02X\n", data);
                      break;
                 case DESR:
-//                   logerror("DESR MSB = %02X\n", data);
                      break;
              }
              break;
@@ -433,7 +426,6 @@ void pce_refresh_sprites(int bitmap_line, int line)
     static int cgy_table[] = {16, 32, 64, 64};
 
     int center_x = ((360/2) - (vdc.physical_width/2));
-//    int center_y = ((256/2) - (vdc.physical_height/2));
 
     int obj_x, obj_y, obj_i, obj_a;
     int obj_w, obj_h, obj_l, cgypos;

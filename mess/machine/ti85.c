@@ -382,7 +382,6 @@ WRITE8_HANDLER ( ti85_port_0003_w )
 {
 	if (ti85_LCD_status && !(data&0x08))	ti85_timer_interrupt_mask = 0;
 	ti85_ON_interrupt_mask = data&0x01;
-//	ti85_timer_interrupt_mask = data&0x04;
 	ti85_LCD_mask = data&0x02;
 	ti85_LCD_status = data&0x08;
 }

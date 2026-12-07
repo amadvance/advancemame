@@ -52,7 +52,6 @@ void s24_fd1094_setstate_and_decrypt(int state)
 		}
 	}
 
-// printf("new state %04x\n",state);
 
 	/* mark it as cached (because it will be once we decrypt it) */
 	fd1094_cached_states[fd1094_current_cacheposition]=state;

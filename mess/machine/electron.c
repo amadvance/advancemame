@@ -62,7 +62,6 @@ static void electron_tape_timer_handler( int param ) {
 			switch( ula.bit_count ) {
 			case 0:	/* start bit */
 				ula.start_bit = ( ( ula.tape_value == 0x0000FFFF ) ? 0 : 1 );
-				//logerror( "++ Read start bit: %d\n", ula.start_bit );
 				if ( ula.start_bit ) {
 					if ( ula.high_tone_set ) {
 						ula.bit_count--;
@@ -73,17 +72,14 @@ static void electron_tape_timer_handler( int param ) {
 				break;
 			case 1: case 2: case 3: case 4:
 			case 5: case 6: case 7: case 8:
-				//logerror( "++ Read regular bit: %d\n", ula.tape_value == 0x0000FFFF ? 0 : 1 );
 				ula.tape_byte = ( ula.tape_byte >> 1 ) | ( ula.tape_value == 0x0000FFFF ? 0 : 0x80 );
 				break;
 			case 9: /* stop bit */
 				ula.stop_bit = ( ( ula.tape_value == 0x0000FFFF ) ? 0 : 1 );
-				//logerror( "++ Read stop bit: %d\n", ula.stop_bit );
 				if ( ula.start_bit && ula.stop_bit && ula.tape_byte == 0xFF && ! ula.high_tone_set ) {
 					electron_interrupt_handler( INT_SET, INT_HIGH_TONE );
 					ula.high_tone_set = 1;
 				} else if ( ! ula.start_bit && ula.stop_bit ) {
-					//logerror( "-- Byte read from tape: %02x\n", ula.tape_byte );
 					electron_interrupt_handler( INT_SET, INT_RECEIVE_FULL );
 				} else {
 					logerror( "Invalid start/stop bit combination detected: %d,%d\n", ula.start_bit, ula.stop_bit );
@@ -98,14 +94,12 @@ static void electron_tape_timer_handler( int param ) {
 READ8_HANDLER( electron_read_keyboard ) {
 	UINT8 data = 0;
 	int i;
-	//logerror( "PC=%04x: keyboard read from paged rom area, address: %04x", activecpu_get_pc(), offset );
 	for( i = 0; i < 14; i++ ) {
 		if ( ! ( offset & 1 ) ) {
 			data |= readinputport(i) & 0x0f;
 		}
 		offset = offset >> 1;
 	}
-	//logerror( ", data: %02x\n", data );
 	return data;
 }
 

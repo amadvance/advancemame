@@ -28,7 +28,6 @@ typedef struct {
 	UINT16	r[8];	/* registers */
 	UINT8	flags;	/* flags */
 	int 	intr_enabled;
-	//int		(*reset_callback)(void);
 	int 	(*irq_callback)(int irqline);
 	UINT16	intr_vector;
 	int 	reset_state;
@@ -1114,9 +1113,6 @@ static void cp1610_mviat_i(int m, int d)
 	cp1610.r[d] = temp;
 	cp1610_icount -= 8;
 
-	//cp1610.r[d] = cp1610_readmem16(cp1610.r[m]);
-	//cp1610.r[m]++;
-	//cp1610_icount -= 8;
 }
 
 /***************************************************
@@ -2039,7 +2035,6 @@ static void cp1610_do_sdbd(void)
 	/* Even though SDBD is uninterruptable, we don't need to set the mask bit,
 	 * because we already treat the SDBD prefixed instructions as uninterruptable
 	 */
-	//cp1610.mask_interrupts = 1;
 
 	sdbdtype = cp1610_readop(cp1610.r[7]);
 	dest = sdbdtype & 0x07;
@@ -2123,7 +2118,6 @@ static void cp1610_do_jumps(void)
 	arg2 = cp1610_readop(cp1610.r[7]);
     cp1610.r[7]++;
 
-    /*logerror("jumps: pc = 0x%04x, arg1 = 0x%04x, arg2 = 0x%04x\n",cp1610.r[7]-1,arg1,arg2);*/
 	jumptype = arg1 & 0x303;
 	addr = ((arg1 & 0x0fc) << 8) | (arg2 & 0x3ff);
 

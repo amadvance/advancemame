@@ -1186,8 +1186,6 @@ static DRIVER_INIT( spacezap )
 static DRIVER_INIT( gorf )
 {
 	/* This is part of the timing/interrupt hack stuff */
-//  extern UINT8 *gorf_timer_ram;
-//  gorf_timer_ram = memory_install_read8_handler(0, ADDRESS_SPACE_PROGRAM, 0xd0a5, 0xd0a5, 0, 0, gorf_timer_r);
 
 	memory_install_read8_handler(0, ADDRESS_SPACE_IO, 0x12, 0x12, 0, 0xff00, gorf_port_2_r);
 	memory_install_read8_matchmask_handler(0, ADDRESS_SPACE_IO, 0x15, 0xff, 0, 0, gorf_io_1_r);

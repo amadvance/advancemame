@@ -1736,9 +1736,6 @@ static void tms99xx_set_irq_line(int irqline, int state)
 	{
 #if SILLY_INTERRUPT_HACK
 		#error "OK, this does not work with tms9980a"
-		/*I.load_state = 0;
-        I.irq_state = 1;
-        I.irq_level = IRQ_MAGIC_LEVEL;*/
 #else
 		int level;
 
@@ -2199,7 +2196,6 @@ static cru_error_code writeCRU(int CRUAddr, int Number, UINT16 Value)
 {
 	int count;
 
-	/*logerror("PC %4.4x Write CRU %x for %x =%x\n",I.PC,CRUAddr,Number,Value);*/
 
 	CRUAddr &= wCRUAddrMask;
 
@@ -2400,7 +2396,6 @@ static int readCRU(int CRUAddr, int Number)
 
 	int Offset,Location,Value;
 
-	/*logerror("Read CRU %x for %x\n",CRUAddr,Number);*/
 
 	Location = (CRUAddr >> 3)  & rCRUAddrMask;
 	Offset   = CRUAddr & 07;
@@ -3075,9 +3070,6 @@ static void h0200(UINT16 opcode)
 		I.STATUS &= 0xFFF0; /*clear IM.*/
 		field_interrupt();  /*IM has been modified.*/
 
-		#if (TMS99XX_MODEL == TMS9995_ID)
-			/*I.MID_flag = 0;*/		/* not sure about this */
-		#endif
 		#if (TMS99XX_MODEL == TI990_10_ID)
 			I.error_interrupt_register = 0;
 			I.mapping_on = 0;
@@ -3670,10 +3662,6 @@ static void h1000(UINT16 opcode)
 			}
 
 			/* Set ST_OP bit. */
-			/*if (i & 1)
-                I.STATUS |= ST_OP;
-            else
-                I.STATUS &= ~ ST_OP;*/
 
 			/* Jump accordingly. */
 			if (i & 1)  /*(I.STATUS & ST_OP)*/
@@ -4443,10 +4431,6 @@ void TMS99XX_GET_INFO(UINT32 state, union cpuinfo *info)
 		case CPUINFO_INT_ADDRBUS_SHIFT + ADDRESS_SPACE_IO: 		info->i = 0;					break;
 
 /* not implemented */
-/*      case CPUINFO_INT_INPUT_STATE + INPUT_LINE_NMI:      info->i = get_irq_line(INPUT_LINE_NMI); break;
-        case CPUINFO_INT_INPUT_STATE + 0:               info->i = get_irq_line(0);              break;
-        case CPUINFO_INT_INPUT_STATE + 1:               info->i = get_irq_line(1);              break;
-        case CPUINFO_INT_INPUT_STATE + 2:                   info->i = get_irq_line(2);              break;*/
 
 		case CPUINFO_INT_PREVIOUSPC:					/* not implemented */					break;
 

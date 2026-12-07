@@ -1080,7 +1080,6 @@ static void write_register(YMF271Chip *chip, int slotnum, int reg, int data)
 			{
 				if (slot->active)
 				{
-					//slot->active = 0;
 					slot->env_state = ENV_RELEASE;
 				}
 			}
@@ -1454,7 +1453,6 @@ static void ymf271_write_timer(YMF271Chip *chip, int data)
 
 					if (chip->irq_callback) chip->irq_callback(0);
 
-					//period = (double)(256.0 - chip->timerAVal ) * ( 384.0 * 4.0 / (double)CLOCK);
 					period = (384.0 * (1024.0 - chip->timerAVal)) / (double)chip->clock;
 
 					timer_adjust_ptr(chip->timA, TIME_IN_SEC(period), TIME_IN_SEC(period));

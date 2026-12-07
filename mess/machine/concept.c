@@ -237,7 +237,6 @@ static WRITE8_HANDLER(via_out_a)
 #if VERBOSE
 	logerror("via_out_a: VIA port A status written: data=0x%2.2x\n", data);
 #endif
-	/*iox = (data & 0x80) != 0;*/
 }
 
 /*
@@ -516,7 +515,6 @@ WRITE16_HANDLER(concept_io_w)
 			/* NSR0 data comm port 0 */
 		case 2:
 			/* NSR1 data comm port 1 */
-			/*acia_6551_w((offset >> 4) & 7, offset & 0x3, data);*/
 			break;
 
 		case 3:
@@ -533,8 +531,6 @@ WRITE16_HANDLER(concept_io_w)
 					/* latch address when enable goes low */
 					clock_address = data & 0x0f;
 			}
-			/*volume_control = (data & 0x20) != 0;*/
-			/*alt_map = (data & 0x40) != 0;*/
 			break;
 
 		case 5:
@@ -676,9 +672,6 @@ static WRITE8_HANDLER(concept_fdc_reg_w)
 		wd179x_set_side((data & LC_FLPSD1_mask) != 0);
 		current_drive = ((data >> LC_DE0_bit) & 1) | ((data >> (LC_DE1_bit-1)) & 2);
 		wd179x_set_drive(current_drive);
-		/*motor_on = (data & LC_MOTOROF_mask) == 0;*/
-		// floppy_drive_set_motor_state(image_from_devtype_and_index(IO_FLOPPY, current_drive), (data & LC_MOTOROF_mask) == 0 ? 1 : 0);
-		/*flp_8in = (data & LC_FLP8IN_mask) != 0;*/
 		wd179x_set_density((data & LC_FMMFM_mask) ? DEN_FM_LO : DEN_MFM_LO);
 		floppy_drive_set_ready_state(image_from_devtype_and_index(IO_FLOPPY, current_drive), 1, 0);
 		break;

@@ -75,7 +75,6 @@ static void cbmb_tpi0_port_a_w(int data)
 	cbm_ieee_eoi_w(0,data&0x20);
 	cbm_ieee_dav_w(0,data&0x10);
 	cbm_ieee_atn_w(0,data&8);
-/*	cbm_ieee_ren_w(0,data&4); */
 	logerror("cbm ieee %d %d\n",data&2, data&1);
 }
 
@@ -225,7 +224,6 @@ static void cbmb_change_font(int level)
 static void cbmb_common_driver_init (void)
 {
 	cbmb_chargen=memory_region(REGION_CPU1)+0x100000;
-	/*    memset(c64_memory, 0, 0xfd00); */
 
 	cia_config(0, &cbmb_cia);
 

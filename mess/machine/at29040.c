@@ -345,7 +345,6 @@ void at29c040a_w(int id, offs_t offset, UINT8 data)
 					at29c040a[id].s_pgm = s_pgm_1;
 					at29c040a[id].s_disabling_sdb = TRUE;
 					/* set command timeout (right???) */
-					//timer_adjust(at29c040a[id].programming_timer, TIME_IN_USEC(150), id, 0.);
 				}
 				break;
 
@@ -365,7 +364,6 @@ void at29c040a_w(int id, offs_t offset, UINT8 data)
 				at29c040a[id].s_pgm = s_pgm_1;
 				at29c040a[id].s_enabling_sdb = TRUE;
 				/* set command timeout (right???) */
-				//timer_adjust(at29c040a[id].programming_timer, TIME_IN_USEC(150), id, 0.);
 				break;
 
 			case 0xf0:

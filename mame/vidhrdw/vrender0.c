@@ -458,7 +458,6 @@ int ProcessPacket(UINT32 PacketPtr,UINT16 *Dest,UINT8 *TEXTURE)
 
 		Quad.Pitch=1024;
 
-//      assert(Endx>=Dx && Endy>=Dy);
 
 		if(Packet0&2)
 		{
@@ -488,13 +487,6 @@ int ProcessPacket(UINT32 PacketPtr,UINT16 *Dest,UINT8 *TEXTURE)
 			Quad.Shade=RenderState.ShadeColor;
 			if(!Mode)		//Alpha includes Shade
 				Mode=2;
-			/*
-            //simulate shade with alphablend (SLOW!!!)
-            if(!Quad.SrcAlpha && (Packet0&0x8))
-            {
-                Quad.SrcAlpha=0x21; //1
-                Quad.DstAlpha=0x01; //0
-            }*/
 		}
 		else
 			Quad.Shade=RGB32(255,255,255);
@@ -502,7 +494,6 @@ int ProcessPacket(UINT32 PacketPtr,UINT16 *Dest,UINT8 *TEXTURE)
 		Quad.TWidth=RenderState.Width;
 		Quad.THeight=RenderState.Height;
 		Quad.Trans=Packet0&4;
-		//Quad.Trans=0;
 		Quad.Clamp=Packet0&0x20;
 
 		if(Packet0&0x8)	//Texture Enable

@@ -1859,7 +1859,6 @@ static void PREFIX86(_popw)(void)    /* Opcode 0x8f */
 
 static void PREFIX86(_nop)(void)    /* Opcode 0x90 */
 {
-    /* this is XchgAXReg(AX); */
 	ICOUNT -= cycles.nop;
 }
 

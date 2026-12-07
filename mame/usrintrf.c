@@ -1984,16 +1984,6 @@ static void switch_menu_pick_next(input_port_entry *in, int switch_entry)
 }
 
 
-/*
-static int compare_switch_inputs(const void *i1, const void *i2)
-{
-    const ui_menu_item *item1 = i1;
-    const ui_menu_item *item2 = i2;
-    const input_port_entry *data1 = item1->ref;
-    const input_port_entry *data2 = item2->ref;
-    return strcmp(input_port_name(data1), input_port_name(data2));
-}
-*/
 
 
 static UINT32 menu_switches(UINT32 state)
@@ -2016,7 +2006,6 @@ static UINT32 menu_switches(UINT32 state)
 			switch_menu_add_item(&item_list[menu_items++], in, switch_entry, in);
 
 	/* sort the list */
-//  qsort(item_list, menu_items, sizeof(item_list[0]), compare_switch_inputs);
 	selected_in = item_list[selected].ref;
 
 	/* add an item to return */
@@ -2797,7 +2786,6 @@ static void showcharset(mame_bitmap *bitmap)
 			{
 				bank = next_bank;
 				mode = next_mode;
-//              firstdrawn = 0;
 				changed = 1;
 			}
 		}
@@ -2833,7 +2821,6 @@ static void showcharset(mame_bitmap *bitmap)
 			{
 				bank = next_bank;
 				mode = next_mode;
-//              firstdrawn = 0;
 				changed = 1;
 			}
 		}

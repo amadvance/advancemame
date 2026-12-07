@@ -443,7 +443,6 @@ int Stepper_update(int id, UINT8 pattern)
 	  update_optic(id);
 
 	  changed++;
-	  //logerror("reel %d: %3d %d\n", id, pos, steppers[id].optic);
 	}
   }
 

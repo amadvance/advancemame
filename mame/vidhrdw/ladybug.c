@@ -389,7 +389,6 @@ WRITE8_HANDLER( mrsdyna_io_w )
 		              ((data&0x20)>>5)*0xff,
 		              ((data&0x10)>>4)*0xff);
 					  
-	//m_grid_color = data & 0x70;
 
 }
 

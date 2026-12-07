@@ -1191,7 +1191,6 @@ INLINE void advance_eg_channel(FM_OPN *OPN, FM_SLOT *SLOT)
 
 							/* restart of the Phase Generator should be here,
                                 only if AR is not maximum ??? */
-							/*SLOT->phase = 0;*/
 
 							/* phase -> Attack */
 							SLOT->state = EG_ATT;
@@ -1478,7 +1477,6 @@ static int init_tables(void)
 			tl_tab[ x*2+1 + i*2*TL_RES_LEN ] = -tl_tab[ x*2+0 + i*2*TL_RES_LEN ];
 		}
 	}
-	/*logerror("FM.C: TL_TAB_LEN = %i elements (%i bytes)\n",TL_TAB_LEN, (int)sizeof(tl_tab));*/
 
 
 	for (i=0; i<SIN_LEN; i++)
@@ -1502,10 +1500,8 @@ static int init_tables(void)
 			n = n>>1;
 
 		sin_tab[ i ] = n*2 + (m>=0.0? 0: 1 );
-		/*logerror("FM.C: sin [%4i]= %4i (tl_tab value=%5i)\n", i, sin_tab[i],tl_tab[sin_tab[i]]);*/
 	}
 
-	/*logerror("FM.C: ENV_QUIET= %08x\n",ENV_QUIET );*/
 
 
 	/* build LFO PM modulation table */
@@ -2116,7 +2112,6 @@ void YM2203Postload(void *chip)
 				OPNWriteReg(&F2203->OPN,r,F2203->REGS[r]);
 
 		/* channels */
-		/*FM_channel_postload(F2203->CH,3);*/
 	}
 }
 
@@ -2443,7 +2438,7 @@ static void FM_ADPCMAWrite(YM2610 *F2610,int r,int v)
 					} else{
 						if(adpcm[c].end >= F2610->pcm_size){	/* Check End in Range */
 							logerror("YM2610: ADPCM-A end out of range: $%08x\n",adpcm[c].end);
-							/*adpcm[c].end = F2610->pcm_size-1;*/ /* JB: DO NOT uncomment this, otherwise you will break the comparison in the ADPCM_CALC_CHA() */
+ /* JB: DO NOT uncomment this, otherwise you will break the comparison in the ADPCM_CALC_CHA() */
 						}
 						if(adpcm[c].start >= F2610->pcm_size)	/* Check Start in Range */
 						{
@@ -3319,7 +3314,6 @@ void YM2608Postload(void *chip)
 				OPNWriteReg(&F2608->OPN,r|0x100,F2608->REGS[r|0x100]);
 			}
 		/* FM channels */
-		/*FM_channel_postload(F2608->CH,6);*/
 		/* rhythm(ADPCMA) */
 		FM_ADPCMAWrite(F2608,1,F2608->REGS[0x111]);
 		for( r=0x08 ; r<0x0c ; r++)
@@ -3393,8 +3387,8 @@ void * YM2608Init(void *param, int index, int clock, int rate,
 	F2608->deltaT.memory = (UINT8 *)pcmrom;
 	F2608->deltaT.memory_size = pcmsize;
 
-	/*F2608->deltaT.write_time = 20.0 / clock;*/	/* a single byte write takes 20 cycles of main clock */
-	/*F2608->deltaT.read_time  = 18.0 / clock;*/	/* a single byte read takes 18 cycles of main clock */
+	/* a single byte write takes 20 cycles of main clock */
+	/* a single byte read takes 18 cycles of main clock */
 
 	F2608->deltaT.status_set_handler = YM2608_deltat_status_set;
 	F2608->deltaT.status_reset_handler = YM2608_deltat_status_reset;
@@ -3484,7 +3478,6 @@ void YM2608ResetChip(void *chip)
 
 		F2608->adpcm[i].now_addr  = 0;
 		F2608->adpcm[i].now_step  = 0;
-		/* F2608->adpcm[i].delta     = 21866; */
 		F2608->adpcm[i].vol_mul   = 0;
 		F2608->adpcm[i].pan       = &out_adpcm[OUTD_CENTER]; /* default center */
 		F2608->adpcm[i].flagMask  = 0;
@@ -3990,7 +3983,6 @@ void YM2610Postload(void *chip)
 				OPNWriteReg(&F2610->OPN,r|0x100,F2610->REGS[r|0x100]);
 			}
 		/* FM channels */
-		/*FM_channel_postload(F2610->CH,6);*/
 
 		/* rhythm(ADPCMA) */
 		FM_ADPCMAWrite(F2610,1,F2610->REGS[0x101]);
@@ -4141,7 +4133,6 @@ void YM2610ResetChip(void *chip)
 		F2610->adpcm[i].now_step  = 0;
 		F2610->adpcm[i].start     = 0;
 		F2610->adpcm[i].end       = 0;
-		/* F2610->adpcm[i].delta     = 21866; */
 		F2610->adpcm[i].vol_mul   = 0;
 		F2610->adpcm[i].pan       = &out_adpcm[OUTD_CENTER]; /* default center */
 		F2610->adpcm[i].flagMask  = 1<<i;
@@ -4488,7 +4479,6 @@ void YM2612Postload(void *chip)
 				OPNWriteReg(&F2612->OPN,r|0x100,F2612->REGS[r|0x100]);
 			}
 		/* channels */
-		/*FM_channel_postload(F2612->CH,6);*/
 	}
 }
 
@@ -4531,8 +4521,6 @@ void * YM2612Init(void *param, int index, int clock, int rate,
 	F2612->OPN.P_CH = F2612->CH;
 	F2612->OPN.ST.clock = clock;
 	F2612->OPN.ST.rate = rate;
-	/* F2612->OPN.ST.irq = 0; */
-	/* F2612->OPN.ST.status = 0; */
 	/* Extend handler */
 	F2612->OPN.ST.Timer_Handler = TimerHandler;
 	F2612->OPN.ST.IRQ_Handler   = IRQHandler;

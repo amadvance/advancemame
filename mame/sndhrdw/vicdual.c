@@ -132,12 +132,7 @@ WRITE8_HANDLER( frogs_sh_port2_w )
 	int new_croak = data & 0x08;
 	int new_buzzz = data & 0x10;
 
-//  discrete_sound_w(FROGS_HOP_EN, data & 0x01);
-//  discrete_sound_w(FROGS_JUMP_EN, data & 0x02);
 	discrete_sound_w(FROGS_TONGUE_EN, data & 0x04);
-//  discrete_sound_w(FROGS_CAPTURE_EN, data & 0x08);
-//  discrete_sound_w(FROGS_FLY_EN, data & 0x10);
-//  discrete_sound_w(FROGS_SPLASH_EN, data & 0x80);
 
 	if (data & 0x01)
 		sample_start (3, 3, 0);	// Hop

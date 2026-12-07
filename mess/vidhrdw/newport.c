@@ -168,8 +168,6 @@ static UINT32 nREX3_ClipMode;
 static UINT32 nREX3_Config;
 static UINT32 nREX3_Status;
 static UINT8 nREX3_XFerWidth;
-/*static UINT32 nREX3_CurrentX;
-static UINT32 nREX3_CurrentY;*/
 static UINT32 nREX3_Kludge_SkipLine;
 
 static UINT32 *video_base;
@@ -601,10 +599,6 @@ static WRITE32_HANDLER( newport_vc2_w )
 READ32_HANDLER( newport_rex3_r )
 {
 	UINT32 nTemp;
-//	if( offset >= ( 0x0800 / 4 ) )
-//	{
-//		verboselog( 2, "%08x:\n", 0xbf0f0000 + ( offset << 2 ) );
-//	}
 	switch( offset )
 	{
 	case 0x0000/4:
@@ -979,7 +973,6 @@ static void DoREX3Command(void)
 		nX = nStartX;
 		nY = nStartY;
 		verboselog( 3, "Tux Logo Draw: %04x, %04x = %08x\n", nX, nY, nCMAP0_Palette[ ( nREX3_HostDataPortMSW & 0xff000000 ) >> 24 ] );
-//		nREX3_Kludge_SkipLine = 1;
 		nREX3_BresOctInc1 = 0;
 		video_base[ nY*(1280+64) + nX ] = nCMAP0_Palette[ ( nREX3_HostDataPortMSW & 0xff000000 ) >> 24 ];
 		nX++;
@@ -1226,10 +1219,6 @@ WRITE32_HANDLER( newport_rex3_w )
 			break;
 		}
 		nREX3_DrawMode1 = data;
-//		if( offset >= ( 0x800 / 4 ) )
-//		{
-//			DoREX3Command();
-//		}
 		break;
 	case 0x0004/4:
 		verboselog( 2, "REX3 Draw Mode 0 Write: %08x\n", data );
@@ -1646,12 +1635,6 @@ WRITE32_HANDLER( newport_rex3_w )
 		}
 		verboselog( 2, "    DCB Reg Select Adr: %d\n", ( data & 0x00000070 ) >> 4 );
 		verboselog( 2, "     DCB Slave Address: %d\n", ( data & 0x00000780 ) >> 7 );
-//		verboselog( 2, "    Use Sync XFer ACK:  %d\n", ( data & 0x00000800 ) >> 11 );
-//		verboselog( 2, "    Use Async XFer ACK: %d\n", ( data & 0x00001000 ) >> 12 );
-//		verboselog( 2, "   GIO CLK Cycle Width: %d\n", ( data & 0x0003e000 ) >> 13 );
-//		verboselog( 2, "    GIO CLK Cycle Hold: %d\n", ( data & 0x007c0000 ) >> 18 );
-//		verboselog( 2, "   GIO CLK Cycle Setup: %d\n", ( data & 0x0f800000 ) >> 23 );
-//		verboselog( 2, "    Swap Byte Ordering: %d\n", ( data & 0x10000000 ) >> 28 );
 		nREX3_DCBRegSelect = ( data & 0x00000070 ) >> 4;
 		nREX3_DCBSlvSelect = ( data & 0x00000780 ) >> 7;
 		nREX3_DCBMode = data & 0x1fffffff;

@@ -271,8 +271,6 @@ void draw_7segment_led_temp(mame_bitmap *bitmap, int x, int y, UINT8 value, int 
 static int alpha_data_line;
 static int alpha_clock;
 static int ay8910_address;
-//static int expansion_latch;
-//static int global_volume;
 
 static int signal_50hz;
 static int ic4_input_b;
@@ -399,7 +397,6 @@ static MACHINE_RESET( mpu4_vid )
 		optic_pattern = pattern;
 	}
 
-	//led_mux_strobe = 0;
 	lamp_strobe    = 0;
 	lamp_data      = 0;
 
@@ -524,12 +521,10 @@ static READ8_HANDLER( pia_ic3_ca1_r )
 
 static READ8_HANDLER( pia_ic3_ca2_r )
 {
-//  LOG_IC3(("%04x IC3 PIA Read CA2\n",activecpu_get_previouspc()));
 	return alpha_data_line;//0;
 }
 static READ8_HANDLER( pia_ic3_cb1_r )
 {
-//  LOG_IC3(("%04x IC3 PIA Read CB1\n",activecpu_get_previouspc()));
 	return 0;
 }
 static READ8_HANDLER( pia_ic3_cb2_r )
@@ -582,14 +577,6 @@ static WRITE8_HANDLER( pia_ic4_porta_w )
 
 	logerror("%04x IC4 PIA Port A Set to %2x\n", activecpu_get_previouspc(),data);
 
-//  p = 1;
-//  i = 0;
-//  while ( p )
-//  {
-//      if ( led_mux_strobe & p ) led_segs[i] = data;
-//      i++;
-//      p <<= 1;
-//  }
 }
 
 static WRITE8_HANDLER( pia_ic4_portb_w )
@@ -607,8 +594,6 @@ static READ8_HANDLER( pia_ic4_portb_r )
 {
 	logerror("%04x IC4 PIA Read of Port B\n",activecpu_get_previouspc());
 
-	// if ( serial_data  ) ic4_input_b |=  0x80;
-	// else                ic4_input_b &= ~0x80;
 
 	if ( optic_pattern & 0x01 ) ic4_input_b |=  0x40; // reel A tab
 	else                        ic4_input_b &= ~0x40;
@@ -622,8 +607,6 @@ static READ8_HANDLER( pia_ic4_portb_r )
 	if ( optic_pattern & 0x08 ) ic4_input_b |=  0x08; // reel D tab
 	else                        ic4_input_b &= ~0x08;
 
-	// if ( lamp_overcurrent  ) ic4_input_b |= 0x02;
-	// if ( lamp_undercurrent ) ic4_input_b |= 0x01;
 	if (offset & 2)
 	{
 	return signal_50hz;
@@ -706,7 +689,6 @@ static WRITE8_HANDLER( pia_ic5_portb_w )
 {
 	logerror("%04x IC5 PIA Port B Set to %2x\n", activecpu_get_previouspc(), data);
 	pia_set_input_b(2, data);
-//  led_mux_strobe = data;
 }
 
 static READ8_HANDLER( pia_ic5_porta_r )
@@ -718,7 +700,6 @@ static READ8_HANDLER( pia_ic5_porta_r )
 
 static READ8_HANDLER( pia_ic5_portb_r )
 {
-	//int result = 0;
 	logerror("%04x IC5 PIA Read of Port B (coin input AUX2 )\n",activecpu_get_previouspc());
 
 	//result = coin_latch()
@@ -780,7 +761,6 @@ static WRITE8_HANDLER( pia_ic6_porta_w )
 {
 	logerror("%04x IC6 PIA Write A %2x\n", activecpu_get_previouspc(),data);
 
-	//AY8910_control_port_0_w(0, data);
 }
 
 static WRITE8_HANDLER( pia_ic6_portb_w )
@@ -828,8 +808,6 @@ static WRITE8_HANDLER( pia_ic7_porta_w )
 static WRITE8_HANDLER( pia_ic7_portb_w )
 {
 	logerror("%04x IC7 PIA Port B Set to %2x (Meters, Reel E and F)\n", activecpu_get_previouspc(),data);
-//  Stepper_update(4, (data >> 4) & 0x0F );
-//  Stepper_update(5, data        & 0x0F );
 
 }
 
@@ -1035,8 +1013,6 @@ VIDEO_UPDATE( mpu4_vid )
 
 
 	/* this is in main ram.. i think it must transfer it out of here??? */
-//  count = 0x0018b6/2; // crmaze
-//  count = 0x004950/2; // turnover
 
 	/* we're in row table mode...thats why */
 
@@ -1477,8 +1453,6 @@ READ16_HANDLER( mpu4_vid_scn2674_r )
         */
 		case 0:
 			printf("Read Irq Register %06x\n",activecpu_get_pc());
-	//      return scn2674_irq_register|0x08;
-	//      return 0x04;
 			return scn2674_irq_register;
 
 		case 1:
@@ -1533,7 +1507,6 @@ WRITE16_HANDLER( mpu4_vid_scn2674_w )
 
 READ16_HANDLER( mpu4_vid_unmap_r )
 {
-	//logerror("Data %s Offset %s", data, offset);
 	return mame_rand();
 }
 
@@ -1780,10 +1753,6 @@ IRQ 4-7 Program Card
 
 INTERRUPT_GEN(mpu4_vid_irq)
 {
-//  if (cpu_getiloops()&1)
-//      cpunum_set_input_line(1, 1, HOLD_LINE);
-//  else
-//  LOGSTUFF("scn2674_irq_mask %02x",scn2674_irq_mask);
 
 	if (cpu_getiloops()==0) // vbl
 	{
@@ -1794,7 +1763,6 @@ INTERRUPT_GEN(mpu4_vid_irq)
 				LOGSTUFF("vblank irq\n");
 				scn2674_irq_state = 1; //need to check priorities
 				update_mpu68_interrupts();
- 				//cpunum_set_input_line(1, 3, ASSERT_LINE);
 
 				scn2674_irq_register |= 0x10;
 			}
@@ -1814,19 +1782,11 @@ MACHINE_START( mpu4_vid )
 	pia_config(4, PIA_STANDARD_ORDERING, &pia_ic7_intf);
 	pia_config(5, PIA_STANDARD_ORDERING, &pia_ic8_intf);
 
-	//pia_config(6, PIA_ALTERNATE_ORDERING, &pia_gameboard_intf);
 
 	pia_reset();
 
-//  pia_set_input_ca1(2, 1);    // set IC5 CA1
-//  pia_set_input_ca2(2, 1);    // set IC5 CA2
 
-//  pia_set_input_b(6, 0x80);
 
-//  pia_set_input_cb1(0, 1);    // IC3
-//  pia_set_input_ca1(0, 1);    // set IC3 CA1
-//  pia_set_input_ca2(0, 1);    // set IC5 CA2
-//  pia_set_input_ca1(0, 1);    // set IC3 CA1
 
 // setup ptm ////////////////////////////////////////////////////////////
 

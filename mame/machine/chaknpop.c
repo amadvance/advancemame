@@ -26,13 +26,11 @@ static unsigned char portA_in,portA_out,ddrA;
 
 READ8_HANDLER( chaknpop_68705_portA_r )
 {
-//logerror("%04x: 68705 port A read %02x\n",activecpu_get_pc(),portA_in);
 	return (portA_out & ddrA) | (portA_in & ~ddrA);
 }
 
 WRITE8_HANDLER( chaknpop_68705_portA_w )
 {
-//logerror("%04x: 68705 port A write %02x\n",activecpu_get_pc(),data);
 	portA_out = data;
 }
 
@@ -61,7 +59,6 @@ READ8_HANDLER( chaknpop_68705_portB_r )
 
 WRITE8_HANDLER( chaknpop_68705_portB_w )
 {
-//logerror("%04x: 68705 port B write %02x\n",activecpu_get_pc(),data);
 
 	if ((ddrB & 0x02) && (~data & 0x02) && (portB_out & 0x02))
 	{
@@ -93,7 +90,6 @@ READ8_HANDLER( chaknpop_68705_portC_r )
 	portC_in = 0;
 	if (main_sent) portC_in |= 0x01;
 	if (!mcu_sent) portC_in |= 0x02;
-//logerror("%04x: 68705 port C read %02x\n",activecpu_get_pc(),portC_in);
 	return (portC_out & ddrC) | (portC_in & ~ddrC);
 }
 
@@ -129,7 +125,6 @@ READ8_HANDLER( chaknpop_mcu_status_r )
 
 	/* bit 0 = when 1, mcu is ready to receive data from main cpu */
 	/* bit 1 = when 1, mcu has sent data to the main cpu */
-//logerror("%04x: mcu_status_r\n",activecpu_get_pc());
 	if (!main_sent) res |= 0x01;
 	if (mcu_sent) res |= 0x02;
 

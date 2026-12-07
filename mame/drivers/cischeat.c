@@ -553,8 +553,6 @@ WRITE16_HANDLER( scudhamm_leds_w )
 
 	if (ACCESSING_LSB)
 	{
-//      set_led_status(3, data & 0x0010);   // if we had more leds..
-//      set_led_status(4, data & 0x0020);
 	}
 }
 

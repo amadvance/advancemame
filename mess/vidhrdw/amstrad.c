@@ -270,12 +270,6 @@ static void amstrad_init_lookups(void)
 /* Set the new colour from the GateArray */
 void amstrad_vh_update_colour(int PenIndex, int hw_colour_index)
 {
-/*  int cpu_cycles = ((cycles_currently_ran()>>2)-1) & 63;
-
-	logerror("color is changed(%d,%d) = %d\n",PenIndex, cpu_cycles, Machine->pens[hw_colour_index]);
-  amstrad_GateArray_colours_ischanged++;
-	amstrad_GateArray_changed_colours[cpu_cycles][PenIndex] = Machine->pens[hw_colour_index];
-*/
   amstrad_GateArray_render_colours[PenIndex] = Machine->pens[hw_colour_index];
 }
 
@@ -296,8 +290,8 @@ static void amstrad_draw_screen_enabled_mode_0(void)
 {
 	mame_bitmap *bitmap = amstrad_bitmap;
 
-	int ma = amstrad_CRTC_MA; // crtc6845_memory_address_r(0);
-	int ra = amstrad_CRTC_RA; // crtc6845_row_address_r(0);
+	int ma = amstrad_CRTC_MA;
+	int ra = amstrad_CRTC_RA;
 	/* calc mem addr to fetch data from	based on ma, and ra */
 	unsigned int addr = (((ma>>(4+8)) & 0x03)<<14) |
 			((ra & 0x07)<<11) |
@@ -337,8 +331,8 @@ static void amstrad_draw_screen_enabled_mode_1(void)
 {
 	mame_bitmap *bitmap = amstrad_bitmap;
 
-	int ma = amstrad_CRTC_MA; // crtc6845_memory_address_r(0);
-	int ra = amstrad_CRTC_RA; // crtc6845_row_address_r(0);
+	int ma = amstrad_CRTC_MA;
+	int ra = amstrad_CRTC_RA;
 /* calc mem addr to fetch data from	based on ma, and ra */
 	unsigned int addr = (((ma>>(4+8)) & 0x03)<<14) |
 			((ra & 0x07)<<11) |
@@ -371,8 +365,8 @@ static void amstrad_draw_screen_enabled_mode_2(void)
 {
 	mame_bitmap *bitmap = amstrad_bitmap;
 
-	int ma = amstrad_CRTC_MA; // crtc6845_memory_address_r(0);
-	int ra = amstrad_CRTC_RA; // crtc6845_row_address_r(0);
+	int ma = amstrad_CRTC_MA;
+	int ra = amstrad_CRTC_RA;
 /* calc mem addr to fetch data from	based on ma, and ra */
 	unsigned int addr = (((ma>>(4+8)) & 0x03)<<14) |
 			((ra & 0x07)<<11) |
@@ -399,8 +393,8 @@ static void amstrad_draw_screen_enabled_mode_3(void)
 {
 	mame_bitmap *bitmap = amstrad_bitmap;
 
-	int ma = amstrad_CRTC_MA; // crtc6845_memory_address_r(0);
-	int ra = amstrad_CRTC_RA; // crtc6845_row_address_r(0);
+	int ma = amstrad_CRTC_MA;
+	int ra = amstrad_CRTC_RA;
 /* calc mem addr to fetch data from	based on ma, and ra */
 	unsigned int addr = (((ma>>(4+8)) & 0x03)<<14) |
 			((ra & 0x07)<<11) |

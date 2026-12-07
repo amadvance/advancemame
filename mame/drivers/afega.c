@@ -261,7 +261,6 @@ static WRITE8_HANDLER( twinactn_oki_bank_w )
 	if (data & (~3))
 		logerror("%04x: invalid oki bank %02x\n", activecpu_get_pc(), data);
 
-//  logerror("%04x: oki bank %02x\n", activecpu_get_pc(), data);
 }
 
 static ADDRESS_MAP_START( twinactn_sound_cpu, ADDRESS_SPACE_PROGRAM, 8 )

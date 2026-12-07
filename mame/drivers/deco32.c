@@ -295,7 +295,6 @@ static WRITE32_HANDLER( deco32_irq_controller_w )
 
 	switch (offset) {
 	case 0: /* IRQ enable - probably an irq mask, but only values used are 0xc8 and 0xca */
-//      logerror("%08x:  IRQ write %d %08x\n",activecpu_get_pc(),offset,data);
 		raster_enable=(data&0xff)==0xc8; /* 0xca seems to be off */
 		break;
 
@@ -372,22 +371,18 @@ static WRITE32_HANDLER( fghthist_eeprom_w )
 
 static READ32_HANDLER( dragngun_service_r )
 {
-//  logerror("%08x:Read service\n",activecpu_get_pc());
 	return readinputport(3);
 }
 
 static READ32_HANDLER( lockload_gun_mirror_r )
 {
-//logerror("%08x:Read gun %d\n",activecpu_get_pc(),offset);
-//return ((mame_rand()%0xffff)<<16) | mame_rand()%0xffff;
 	if (offset) /* Mirror of player 1 and player 2 fire buttons */
 		return readinputport(5) | ((mame_rand()%0xff)<<16);
-	return readinputport(4) | readinputport(6) | (readinputport(6)<<16) | (readinputport(6)<<24); //((mame_rand()%0xff)<<16);
+	return readinputport(4) | readinputport(6) | (readinputport(6)<<16) | (readinputport(6)<<24);
 }
 
 static READ32_HANDLER( dragngun_prot_r )
 {
-//  logerror("%08x:Read prot %08x (%08x)\n",activecpu_get_pc(),offset<<1,mem_mask);
 
 	static int strobe=0;
 	if (!strobe) strobe=8;
@@ -415,13 +410,11 @@ static READ32_HANDLER( dragngun_lightgun_r )
 	case 7: return readinputport(7); break;
 	}
 
-//  logerror("Illegal lightgun port %d read \n",dragngun_lightgun_port);
 	return 0;
 }
 
 static WRITE32_HANDLER( dragngun_lightgun_w )
 {
-//  logerror("Lightgun port %d\n",dragngun_lightgun_port);
 	dragngun_lightgun_port=offset;
 }
 
@@ -612,7 +605,6 @@ static WRITE32_HANDLER( tattass_control_w )
 	/* bit 0x4 fade cancel? */
 	/* bit 0x8 ?? */
 	/* Bit 0x100 ?? */
-	//logerror("%08x: %08x data\n",data,mem_mask);
 }
 
 /**********************************************************************************/
@@ -626,7 +618,6 @@ static READ32_HANDLER( nslasher_prot_r )
 	case 0x35a: return (EEPROM_read_bit()<< 16) | 0xffff; // Debug switch in low word??
 	}
 
-	//logerror("%08x: Read unmapped prot %08x (%08x)\n",activecpu_get_pc(),offset<<1,mem_mask);
 
 	return 0xffffffff;
 }
@@ -3152,7 +3143,6 @@ static READ32_HANDLER( captaven_skip )
 	UINT32 ret=deco32_ram[0x748c/4];
 
 	if (activecpu_get_pc()==0x39e8 && (ret&0xff)!=0) {
-//      logerror("CPU Spin - %d cycles left this frame ran %d (%d)\n",cycles_left_to_run(),cycles_currently_ran(),cycles_left_to_run()+cycles_currently_ran());
 		cpu_spinuntil_int();
 	}
 
@@ -3164,7 +3154,6 @@ static READ32_HANDLER( dragngun_skip )
 	UINT32 ret=deco32_ram[0x1f15c/4];
 
 	if (activecpu_get_pc()==0x628c && (ret&0xff)!=0) {
-		//logerror("%08x (%08x): CPU Spin - %d cycles left this frame ran %d (%d)\n",activecpu_get_pc(),ret,cycles_left_to_run(),cycles_currently_ran(),cycles_left_to_run()+cycles_currently_ran());
 		cpu_spinuntil_int();
 	}
 
@@ -3177,7 +3166,6 @@ static READ32_HANDLER( tattass_skip )
 	UINT32 ret=deco32_ram[0];
 
 	if (activecpu_get_pc()==0x1c5ec && left>32) {
-		//logerror("%08x (%08x): CPU Spin - %d cycles left this frame ran %d (%d)\n",activecpu_get_pc(),ret,cycles_left_to_run(),cycles_currently_ran(),cycles_left_to_run()+cycles_currently_ran());
 		cpu_spinuntil_int();
 	}
 
@@ -3238,7 +3226,6 @@ static DRIVER_INIT( fghthist )
 static DRIVER_INIT( lockload )
 {
 	UINT8 *RAM = memory_region(REGION_CPU1);
-//  UINT32 *ROM = (UINT32 *)memory_region(REGION_CPU1);
 
 	deco74_decrypt(REGION_GFX1);
 	deco74_decrypt(REGION_GFX2);
@@ -3248,9 +3235,6 @@ static DRIVER_INIT( lockload )
 	memcpy(RAM+0x300000,RAM+0x100000,0x100000);
 	memset(RAM+0x100000,0,0x100000);
 
-//  ROM[0x3fe3c0/4]=0xe1a00000;//  NOP test switch lock
-//  ROM[0x3fe3cc/4]=0xe1a00000;//  NOP test switch lock
-//  ROM[0x3fe40c/4]=0xe1a00000;//  NOP test switch lock
 }
 
 static DRIVER_INIT( tattass )

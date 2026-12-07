@@ -255,13 +255,11 @@ static int parse_frame (struct vlm5030_info *chip)
 		if( cmd & 0x02 )
 		{	/* end of speech */
 
-			/* logerror("VLM5030 %04X end \n",chip->address ); */
 			return 0;
 		}
 		else
 		{	/* silent frame */
 			int nums = ( (cmd>>2)+1 )*2;
-			/* logerror("VLM5030 %04X silent %d frame\n",chip->address,nums ); */
 			return nums * FR_SIZE;
 		}
 	}
@@ -334,7 +332,6 @@ static void vlm5030_update_callback(void *param,stream_sample_t **inputs, stream
 					/* is this a zero energy frame? */
 					if (chip->current_energy == 0)
 					{
-						/*printf("processing frame: zero energy\n");*/
 						chip->target_energy = 0;
 						chip->target_pitch = chip->current_pitch;
 						for(i=0;i<=9;i++)
@@ -342,9 +339,6 @@ static void vlm5030_update_callback(void *param,stream_sample_t **inputs, stream
 					}
 					else
 					{
-						/*printf("processing frame: Normal\n");*/
-						/*printf("*** Energy = %d\n",chip->current_energy);*/
-						/*printf("proc: %d %d\n",last_fbuf_head,fbuf_head);*/
 						chip->target_energy = chip->new_energy;
 						chip->target_pitch = chip->new_pitch;
 						for(i=0;i<=9;i++)
@@ -414,8 +408,6 @@ phase_stop:
 		if( chip->sample_count <= length)
 		{
 			chip->sample_count = 0;
-			/* logerror("VLM5030 BSY=H\n" ); */
-			/* pin_BSY = 1; */
 			chip->phase = PH_WAIT;
 		}
 		else
@@ -427,7 +419,6 @@ phase_stop:
 		if( chip->sample_count <= length)
 		{
 			chip->sample_count = 0;
-			/* logerror("VLM5030 BSY=L\n" ); */
 			chip->pin_BSY = 0;
 			chip->phase = PH_IDLE;
 		}
@@ -605,7 +596,6 @@ void VLM5030_ST(int pin )
 					                |        chip->rom[(table+1)&chip->address_mask];
 				}
 				VLM5030_update(chip);
-				/* logerror("VLM5030 %02X start adr=%04X\n",table/2,chip->address ); */
 				/* reset process status */
 				chip->sample_count = chip->frame_size;
 				chip->interp_count = FR_SIZE;

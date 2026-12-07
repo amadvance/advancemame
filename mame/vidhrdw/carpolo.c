@@ -78,7 +78,6 @@ static mame_bitmap *sprite_border_collision_bitmap;
 PALETTE_INIT( carpolo )
 {
 	/* thanks to Jarek Burczynski for analyzing the circuit */
-//  const static float MAX_VOLTAGE = 6.9620;
 	const static float MIN_VOLTAGE = 1.7434;
 	const static float MAX_VOLTAGE = 5.5266;
 
@@ -108,18 +107,15 @@ PALETTE_INIT( carpolo )
 		bit0 = (*color_prom >> 7) & 0x01;
 		bit1 = (*color_prom >> 6) & 0x01;
 		bit2 = (*color_prom >> 5) & 0x01;
-		//r = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 		r = ((r_voltage[*color_prom >> 5         ] - MIN_VOLTAGE) / (MAX_VOLTAGE - MIN_VOLTAGE)) * 255.;
 		/* green component */
 		bit0 = (*color_prom >> 4) & 0x01;
 		bit1 = (*color_prom >> 3) & 0x01;
 		bit2 = (*color_prom >> 2) & 0x01;
-		//g = 0x21 * bit0 + 0x47 * bit1 + 0x97 * bit2;
 		g = ((g_voltage[(*color_prom >> 2) & 0x07] - MIN_VOLTAGE) / (MAX_VOLTAGE - MIN_VOLTAGE)) * 255.;
 		/* blue component */
 		bit0 = (*color_prom >> 1) & 0x01;
 		bit1 = (*color_prom >> 0) & 0x01;
-		//b = 0x4f * bit0 + 0xa8 * bit1;
 		b = ((b_voltage[*color_prom & 0x03       ] - MIN_VOLTAGE) / (MAX_VOLTAGE - MIN_VOLTAGE)) * 255.;
 
 

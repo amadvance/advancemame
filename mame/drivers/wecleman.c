@@ -369,7 +369,6 @@ static WRITE16_HANDLER( irqctrl_w )
 {
 	if (ACCESSING_LSB)
 	{
-		// logerror("CPU #0 - PC = %06X - $140005 <- %02X (old value: %02X)\n",activecpu_get_pc(), data&0xFF, old_data&0xFF);
 
 		// Bit 0 : SUBINT
 		if ( (wecleman_irqctrl & 1) && (!(data & 1)) )	// 1->0 transition
@@ -466,8 +465,6 @@ static WRITE16_HANDLER( blitter_w )
 
 		/* 80002.w = ?? always 0 - ? increment per horizontal line ? */
 		/* no proof at all, it's always 0 */
-		//int srcdisp = blitter_regs[0x2/2] & 0xFF00;
-		//int destdisp = blitter_regs[0x2/2] & 0x00FF;
 
 		/* 80004.l = source data address */
 		int src  = ( blitter_regs[0x4/2] << 16 ) + blitter_regs[0x6/2];
@@ -1315,8 +1312,6 @@ DRIVER_INIT( wecleman )
 {
 	int i;
 	unsigned char *RAM;
-//  UINT16 *RAM1 = (UINT16 *) memory_region(REGION_CPU1);   /* Main CPU patches */
-//  RAM1[0x08c2/2] = 0x601e;    // faster self test
 
 	/* Decode GFX Roms - Compensate for the address lines scrambling */
 
@@ -1456,8 +1451,6 @@ void hotchase_sprite_decode( int num16_banks, int bank_size )
 /* Unpack sprites data and do some patching */
 DRIVER_INIT( hotchase )
 {
-//  UINT16 *RAM1 = (UINT16) memory_region(REGION_CPU1); /* Main CPU patches */
-//  RAM[0x1140/2] = 0x0015; RAM[0x195c/2] = 0x601A; // faster self test
 
 	unsigned char *RAM;
 

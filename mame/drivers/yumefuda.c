@@ -134,20 +134,17 @@ static UINT8 prot_lock;
 /*Custom RAM (Protection)*/
 static READ8_HANDLER( custom_ram_r )
 {
-//  logerror("Custom RAM read at %02x PC = %x\n",offset+0xaf80,activecpu_get_pc());
 	return cus_ram[offset];// ^ 0x55;
 }
 
 static WRITE8_HANDLER( custom_ram_w )
 {
-//  logerror("Custom RAM write at %02x : %02x PC = %x\n",offset+0xaf80,data,activecpu_get_pc());
 	if(prot_lock)	{ cus_ram[offset] = data; }
 }
 
 /*this might be used as NVRAM commands btw*/
 static WRITE8_HANDLER( prot_lock_w )
 {
-//  logerror("PC %04x Prot lock value written %02x\n",activecpu_get_pc(),data);
 	prot_lock = data;
 }
 
@@ -160,7 +157,6 @@ static WRITE8_HANDLER( eeprom_w )
 
 static WRITE8_HANDLER( port_c0_w )
 {
-//  logerror("PC %04x (Port $c0) value written %02x\n",activecpu_get_pc(),data);
 }
 
 

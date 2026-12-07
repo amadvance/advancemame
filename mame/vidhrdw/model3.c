@@ -252,7 +252,6 @@ static void draw_layer(mame_bitmap *bitmap, const rectangle *cliprect, int layer
 	int tile_index = 0;
 	UINT16 *tiles = (UINT16*)&m3_tile_ram[layer * 0x400];
 
-	//logerror("Layer %d: X: %d, Y: %d\n", layer, x1, y1);
 
 	if(layer > 1) {
 		int modr = (model3_layer_modulate2 >> 8) & 0xff;
@@ -404,7 +403,6 @@ VIDEO_UPDATE( model3 )
 	if(!(debug_layer_disable & 0x1)) {
 		draw_layer(bitmap3d, cliprect, 0, (model3_layer_enable >> 0) & 0x1);
 	}
-	//copy_screen(bitmap, cliprect);
 
 	if(model3_draw_crosshair) {
 		int gun1_x, gun1_y, gun2_x, gun2_y;
@@ -416,7 +414,6 @@ VIDEO_UPDATE( model3 )
 		draw_crosshair(bitmap, gun2_x, gun2_y, cliprect, 1);
 	}
 
-	//draw_texture_sheet(bitmap, cliprect);
 
 	real3d_display_list = 0;
 }
@@ -598,8 +595,6 @@ static void real3d_upload_texture(UINT32 header, UINT32 *data)
 				write_texture16(xpos, ypos, width, height, page, (UINT16*)data);
 			} else {
 				/* TODO: 8-bit textures are weird. need to figure out some additional bits */
-				//logerror("W: %d, H: %d, X: %d, Y: %d, P: %d, Bit: %d, : %08X, %08X\n", width, height, xpos, ypos, page, bitdepth, header & 0x00681040, header);
-				//write_texture8(xpos, ypos, width, height, page, (UINT16*)data);
 			}
 			break;
 		case 0x01:		/* Texture without mipmaps */
@@ -607,8 +602,6 @@ static void real3d_upload_texture(UINT32 header, UINT32 *data)
 				write_texture16(xpos, ypos, width, height, page, (UINT16*)data);
 			} else {
 				/* TODO: 8-bit textures are weird. need to figure out some additional bits */
-				//logerror("W: %d, H: %d, X: %d, Y: %d, P: %d, Bit: %d, : %08X, %08X\n", width, height, xpos, ypos, page, bitdepth, header & 0x00681040, header);
-				//write_texture8(xpos, ypos, width, height, page, (UINT16*)data);
 			}
 			break;
 		case 0x02:		/* Only mipmaps */
@@ -1006,7 +999,6 @@ static void draw_model(UINT32 *model)
 		}
 
 		if(header[6] == 0) {
-			//logerror("draw_model: header word 6 == 0\n");
 			return;
 		}
 

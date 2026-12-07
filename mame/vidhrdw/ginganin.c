@@ -183,9 +183,6 @@ WRITE16_HANDLER( ginganin_vregs16_w )
 	case 4:
 		layers_ctrl = data;
 		break;
-/*  case 5:
- *      break;
- */
 	case 6:
 		flipscreen = !(data & 1);
 		tilemap_set_flip(ALL_TILEMAPS,flipscreen ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);

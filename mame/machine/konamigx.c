@@ -1798,7 +1798,6 @@ void konamigx_mixer(mame_bitmap *bitmap, const rectangle *cliprect,
 		ox -= (zoomx * k) >> 13;
 		oy -= (zoomy * l) >> 13;
 
-		// substitutes: i=x, j=y, k=w, l=h, temp=code, temp1=fx, temp2=fy, temp3=sx, temp4=sy;
 		for (j=0; j<l; j++)
 		{
 			temp4 = oy + ((zoomy * j + (1<<11)) >> 12);
@@ -2008,7 +2007,6 @@ WRITE16_HANDLER( K055550_word_w )
 			break;
 
 			default:
-//              logerror("%06x: unknown K055550 command %02x\n", activecpu_get_pc(), data);
 			break;
 		}
 	}

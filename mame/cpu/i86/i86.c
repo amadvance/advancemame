@@ -414,7 +414,6 @@ static void v30_interrupt(unsigned int_num, BOOLEAN md_flag)
 	if (int_num == -1)
 	{
 		int_num = (*I.irq_callback) (0);
-/*      logerror(" (indirect ->%02d) ",int_num); */
 	}
 
 	dest_off = ReadWord(int_num * 4);
@@ -426,7 +425,6 @@ static void v30_interrupt(unsigned int_num, BOOLEAN md_flag)
 	I.base[CS] = SegBase(CS);
 	I.pc = (I.base[CS] + dest_off) & AMASK;
 	change_pc(I.pc);
-/*  logerror("=%06x\n",activecpu_get_pc()); */
 }
 
 static void v30_trap(void)

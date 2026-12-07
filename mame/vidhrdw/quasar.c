@@ -49,9 +49,6 @@ extern mame_bitmap *collision_background;
 extern int CollisionRegister;
 
 
-// Used here
-//static int    scroll[8];
-//static int    scroll_reg = 0;
 
 unsigned char *effectram;
 unsigned char *effectdirty;

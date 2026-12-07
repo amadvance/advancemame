@@ -2019,10 +2019,6 @@ static UINT32 *geo_data_mem_push(geo_state *geo, UINT32 opcode, UINT32 *input)
 	logerror("SEGA GEO: Executing unsupported geo_data_mem_push (address = %08x, count = %08x)\n", address, count);
 
 	(void)i;
-/*
-    for (i = 0; i < count; i++)
-        model2_3d_push(0);
-*/
 
 	return input;
 }
@@ -2118,7 +2114,6 @@ static UINT32 *geo_dummy(geo_state *geo, UINT32 opcode, UINT32 *input)
 	(void)opcode;
 
 	/* do the dummy read cycle */
-/*  data = *input++; */
 	input++;
 
 	return input;
@@ -2184,7 +2179,6 @@ static UINT32 *geo_code_upload(geo_state *geo, UINT32 opcode, UINT32 *input)
 	(void)opcode;
 
 	/* read in the flags */
-/*  flags = *input++; */
 	input++;
 
 	/* read in the count */
@@ -2233,7 +2227,6 @@ static UINT32 *geo_code_jump(geo_state *geo, UINT32 opcode, UINT32 *input)
 
 	(void)opcode;
 
-/*  address = *input++ & 0x3ff; */
 	input++;
 
 /*

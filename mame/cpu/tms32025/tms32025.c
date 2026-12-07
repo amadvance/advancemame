@@ -1462,11 +1462,6 @@ static void subc(void)
 // System22 games - for example, the score display in Prop Cycle.
 //  R.ACC.d = ((INT32)oldacc.d < 0) ? 0x80000000 : 0x7fffffff;
 
-//      if ((INT32)((oldacc.d ^ subval ) & (oldacc.d ^ R.ALU.d)) < 0)
-//      {
-//          SET0(OV_FLAG);
-//      }
-//      CALCULATE_SUB_CARRY();
 }
 
 static void subh(void)
@@ -1870,7 +1865,6 @@ static int process_IRQs(void)
 		PUSH_STACK(R.PC);
 
 		if ((R.IFR & 0x01) && (IMR & 0x01)) {		/* IRQ line 0 */
-			//logerror("TMS32025:  Active INT0\n");
 			SET_PC(0x0002);
 			(*R.irq_callback)(0);
 			R.idle = 0;
@@ -1879,7 +1873,6 @@ static int process_IRQs(void)
 			return R.tms32025_irq_cycles;
 		}
 		if ((R.IFR & 0x02) && (IMR & 0x02)) {		/* IRQ line 1 */
-			//logerror("TMS32025:  Active INT1\n");
 			SET_PC(0x0004);
 			(*R.irq_callback)(1);
 			R.idle = 0;
@@ -1888,7 +1881,6 @@ static int process_IRQs(void)
 			return R.tms32025_irq_cycles;
 		}
 		if ((R.IFR & 0x04) && (IMR & 0x04)) {		/* IRQ line 2 */
-			//logerror("TMS32025:  Active INT2\n");
 			SET_PC(0x0006);
 			(*R.irq_callback)(2);
 			R.idle = 0;
@@ -1897,7 +1889,6 @@ static int process_IRQs(void)
 			return R.tms32025_irq_cycles;
 		}
 		if ((R.IFR & 0x08) && (IMR & 0x08)) {		/* Timer IRQ (internal) */
-//          logerror("TMS32025:  Active TINT (Timer)\n");
 			SET_PC(0x0018);
 			R.idle = 0;
 			R.IFR &= (~0x08);
@@ -1905,7 +1896,6 @@ static int process_IRQs(void)
 			return R.tms32025_irq_cycles;
 		}
 		if ((R.IFR & 0x10) && (IMR & 0x10)) {		/* Serial port receive IRQ (internal) */
-//          logerror("TMS32025:  Active RINT (Serial recieve)\n");
 			DRR = S_IN(TMS32025_DR);
 			SET_PC(0x001A);
 			R.idle = 0;
@@ -1914,7 +1904,6 @@ static int process_IRQs(void)
 			return R.tms32025_irq_cycles;
 		}
 		if ((R.IFR & 0x20) && (IMR & 0x20)) {		/* Serial port transmit IRQ (internal) */
-//          logerror("TMS32025:  Active XINT (Serial transmit)\n");
 			S_OUT(TMS32025_DX,DXR);
 			SET_PC(0x001C);
 			R.idle = 0;

@@ -165,7 +165,7 @@ INLINE void push(UINT8 d)
 }
 
 INLINE UINT8 pull(void) {
-	R.SP  = (R.SP + 15) & 0x0f;		/*  if (--R.SP < 0) R.SP = 15;  */
+	R.SP  = (R.SP + 15) & 0x0f;
 	R.PSW = R.PSW & 0xf8;
 	R.PSW = R.PSW | (R.SP >> 1);
 	/* regPTR = ((M_By) ? 24 : 0);  regPTR should not change */
@@ -618,7 +618,6 @@ static int Ext_IRQ(void)
 
 	if (R.xirq_en) {
 		if (R.irq_executing == I8039_NO_INT) {
-//          logerror("I8039:  EXT INTERRUPT being serviced\n");
 			R.irq_executing = I8039_EXTERNAL_INT;
 			push(R.PC.b.l);
 			push((R.PC.b.h & 0x0f) | (R.PSW & 0xf0));
@@ -643,7 +642,6 @@ static int Timer_IRQ(void)
 
 	if (R.tirq_en) {
 		if (R.irq_executing == I8039_NO_INT) {
-//          logerror("I8039:  TIMER/COUNTER INTERRUPT\n");
 			R.irq_executing = I8039_TIMCNT_INT;
 			R.pending_irq &= ~I8039_TIMCNT_INT;
 			push(R.PC.b.l);
@@ -690,7 +688,6 @@ static int i8039_execute(int cycles)
 
 		opcode=M_RDOP(R.PC.w.l);
 
-/*      logerror("I8039:  PC = %04x,  opcode = %02x\n", R.PC.w.l, opcode); */
 
 		R.PC.w.l++;
 		inst_cycles = opcode_main[opcode].cycles;

@@ -2173,17 +2173,6 @@ static void mix_all_layers(int which, int xoffs, mame_bitmap *bitmap, const rect
 		layerorder[groupnum][sprindex].sprblendmask = 0;
 		layerorder[groupnum][sprindex].coloroffs = compute_color_offsets(which, (mixer_control[which][0x3e/2] >> 6) & 1, (mixer_control[which][0x4c/2] >> 15) & 1);
 	}
-/*
-{
-    static const char *layname[] = { "TEXT", "NBG0", "NBG1", "NBG2", "NBG3", "BITM", "SPRI", "LINE" };
-    for (groupnum = 0; groupnum <= sprgroup_mask; groupnum++)
-    {
-        printf("%X: ", groupnum);
-        for (i = 0; i <= numlayers; i++)
-            printf("%s(%02X) ", layname[layerorder[groupnum][i].index], layerorder[groupnum][i].effpri);
-        printf("\n");
-    }
-}*/
 
 	/* based on the sprite controller flip bits, the data is scanned to us in different */
 	/* directions; account for this */

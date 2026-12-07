@@ -805,8 +805,6 @@ static INT32 dblaxle_int6 = 0;
 static INT32 ioc220_port = 0;
 static UINT16 eep_latch = 0;
 
-//static UINT16 *taitoz_ram;
-//static UINT16 *motor_ram;
 
 static size_t taitoz_sharedram_size;
 UINT16 *taitoz_sharedram;	/* read externally to draw Spacegun crosshair */
@@ -1331,13 +1329,6 @@ static WRITE16_HANDLER( taitoz_sound_w )
 		taitosound_comm_w (0, data & 0xff);
 
 #ifdef MAME_DEBUG
-//  if (data & 0xff00)
-//  {
-//      char buf[80];
-//
-//      sprintf(buf,"taitoz_sound_w to high byte: %04x",data);
-//      ui_popup(buf);
-//  }
 #endif
 }
 
@@ -6187,7 +6178,6 @@ ROM_END
 
 static DRIVER_INIT( taitoz )
 {
-//  taitosnd_setz80_soundcpu( 2 );
 
 	cpua_ctrl = 0xff;
 }

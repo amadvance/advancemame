@@ -143,7 +143,6 @@ WRITE8_HANDLER(wd33c93_w)
 		break;
 	case 1:
 		n33C93_Data = data;
-//		logerror("%x to WD register %x (PC=%x)\n", data, n33C93_RegisterSelect, activecpu_get_pc());
 		if( n33C93_RegisterSelect <= 0x16 )
 		{
 			n33C93_Registers[ n33C93_RegisterSelect ] = data;
@@ -228,13 +227,11 @@ WRITE8_HANDLER(wd33c93_w)
 		}
 		else if ( n33C93_RegisterSelect == SBIC_data)
 		{
-//			logerror("Write %02x to SBIC data (PC=%x)\n", n33C93_Data, activecpu_get_pc());
 		}
 
 		n33C93_RegisterSelect++;
 		break;
 	default:
-//		logerror("ERROR: unk 33c93 W offset %d\n", offset);
 		break;
 	}
 }
@@ -251,7 +248,6 @@ READ8_HANDLER(wd33c93_r)
 		rv = n33C93_Registers[ SBIC_aux_status ];
 		break;
 	case 1:
-//		logerror("Read WD register %x = %x (PC=%x)\n", n33C93_RegisterSelect, n33C93_Registers[ n33C93_RegisterSelect ], activecpu_get_pc());
 
 		// ack IRQ on status read
 		if (n33C93_RegisterSelect == SBIC_csr)
@@ -267,7 +263,6 @@ READ8_HANDLER(wd33c93_r)
 		n33C93_RegisterSelect++;
 		break;
 	default:
-//		logerror("ERROR: unk 33c93 R offset %d\n", offset);
 		break;
 	}
 

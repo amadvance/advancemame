@@ -112,7 +112,6 @@ void set_cgboard_texture_bank(int bank)
 
 READ32_HANDLER( cgboard_dsp_comm_r_ppc )
 {
-//  printf("dsp_cmd_r: %08X, %08X at %08X\n", offset, mem_mask, activecpu_get_pc());
 	if (cgboard_id >= num_cgboards)
 		return 0;
 	return dsp_comm_sharc[cgboard_id][offset] | (dsp_state[cgboard_id] << 16);
@@ -120,7 +119,6 @@ READ32_HANDLER( cgboard_dsp_comm_r_ppc )
 
 WRITE32_HANDLER( cgboard_dsp_comm_w_ppc )
 {
-//  printf("dsp_cmd_w: %08X, %08X, %08X at %08X\n", data, offset, mem_mask, activecpu_get_pc());
 
 	if (cgboard_id >= num_cgboards)
 		return;
@@ -304,7 +302,6 @@ WRITE32_HANDLER( cgboard_dsp_comm_w_sharc )
 		}
 	}
 
-//  printf("cgboard_dsp_comm_w_sharc: %08X, %08X, %08X at %08X\n", data, offset, mem_mask, activecpu_get_pc());
 	dsp_comm_sharc[board][offset] = data;
 }
 
@@ -314,7 +311,6 @@ READ32_HANDLER( cgboard_dsp_shared_r_sharc )
 {
 	int board = cpu_getactivecpu() - 2;
 
-//  printf("dsp_shared_r: %08X, (%08X, %08X)\n", offset, dsp_shared_ram[(offset >> 1)], dsp_shared_ram[offset]);
 
 	if (offset & 0x1)
 	{
@@ -330,7 +326,6 @@ WRITE32_HANDLER( cgboard_dsp_shared_w_sharc )
 {
 	int board = cpu_getactivecpu() - 2;
 
-//  printf("dsp_shared_w: %08X, %08X\n", offset, data);
 	if (offset & 0x1)
 	{
 		dsp_shared_ram[board][(offset >> 1) + ((dsp_shared_ram_bank[board] ^ 1) * 0x4000)] &= 0xffff0000;

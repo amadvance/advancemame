@@ -95,7 +95,6 @@ PALETTE_INIT( nick )
 
 	palette_set_colors(0, nick_colour_palette, sizeof(nick_colour_palette) / 3);
 	memcpy(colortable, nick_colour_table, sizeof(nick_colour_table));
-	//color_prom=malloc(0*sizeof(char));
 }
 
 /* first clock visible on left hand side */
@@ -156,8 +155,6 @@ static void	Nick_Init(void)
 
 	Nick_CalcVisibleClocks(50*16);
 
-//	Nick.BORDER = 0;
-//	Nick.FIXBIAS = 0;
 }
 
 /* write border colour */
@@ -315,13 +312,6 @@ static void Nick_WritePixels(unsigned char DataByte, unsigned char CharIndex)
 				}
 			}
 
-//			if (Nick.LPT.RM & NICK_RM_ALTIND0)
-//			{
-//				if (Data & 0x040)
-//				{
-//					PenOffset|=0x04;
-//				}
-//			}
 
 
 
@@ -332,7 +322,6 @@ static void Nick_WritePixels(unsigned char DataByte, unsigned char CharIndex)
 
 		case NICK_4_COLOUR_MODE:
 		{
-			//printf("4 colour\r\n");
 
 			/* left margin attributes */
 			if (Nick.LPT.LM & NICK_LM_MSBALT)
@@ -361,7 +350,6 @@ static void Nick_WritePixels(unsigned char DataByte, unsigned char CharIndex)
 
 		case NICK_16_COLOUR_MODE:
 		{
-			//printf("16 colour\r\n");
 
 			/* left margin attributes */
 			if (Nick.LPT.LM & NICK_LM_MSBALT)
@@ -470,13 +458,6 @@ static void Nick_WritePixelsLPIXEL(unsigned char DataByte, unsigned char CharInd
 				}
 			}
 
-//			if (Nick.LPT.RM & NICK_RM_ALTIND0)
-//			{
-//				if (Data & 0x040)
-//				{
-//					PenOffset|=0x04;
-//				}
-//			}
 
 
 
@@ -486,7 +467,6 @@ static void Nick_WritePixelsLPIXEL(unsigned char DataByte, unsigned char CharInd
 
 		case NICK_4_COLOUR_MODE:
 		{
-			//printf("4 colour\r\n");
 
 			/* left margin attributes */
 			if (Nick.LPT.LM & NICK_LM_MSBALT)
@@ -517,7 +497,6 @@ static void Nick_WritePixelsLPIXEL(unsigned char DataByte, unsigned char CharInd
 
 		case NICK_16_COLOUR_MODE:
 		{
-			//printf("16 colour\r\n");
 
 			/* left margin attributes */
 			if (Nick.LPT.LM & NICK_LM_MSBALT)
@@ -766,14 +745,12 @@ static void Nick_DoDisplay(LPT_ENTRY *pLPT)
 
 			case NICK_ATTR_MODE:
 			{
-				//printf("attr mode\r\n");
                             Nick_DoAttr(ClocksVisible);
 			}
 			break;
 
 			case NICK_CH256_MODE:
 			{
-				//printf("ch256 mode\r\n");
 				Nick_DoCh256(ClocksVisible);
 			}
 			break;
@@ -786,7 +763,6 @@ static void Nick_DoDisplay(LPT_ENTRY *pLPT)
 
 			case NICK_CH64_MODE:
 			{
-				//printf("ch64 mode\r\n");
 				Nick_DoCh64(ClocksVisible);
 			}
 			break;
@@ -868,7 +844,6 @@ static void	Nick_DoLine(void)
 	/* scan line count for this LPT */
 	ScanLineCount = ((~Nick.LPT.SC)+1) & 0x0ff;
 
-//	printf("ScanLineCount %02x\r\n",ScanLineCount);
 
 	/* update count of scanlines done so far */
 	Nick.ScanLineCount++;
@@ -898,7 +873,6 @@ int	Nick_vh_start(void)
 
 void	Nick_reg_w(int RegIndex, int Data)
 {
-	//printf("Nick write %02x %02x\r\n",RegIndex, Data);
 
   /* write to a nick register */
   Nick.Reg[RegIndex & 0x0f] = Data;

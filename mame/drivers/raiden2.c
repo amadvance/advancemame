@@ -484,7 +484,6 @@ static void r2_main_bankswitch(UINT16 data)
 		memory_set_bankptr(3, rom + bb * 0x20000);
 		memory_set_bankptr(4, rom + bb * 0x20000 + 0x10000);
 	}
-//	if (cpu_getactivecpu() == 0) r2_debug_bank();
 }
 
 static void r2_dx_bankswitch(int bb)
@@ -530,7 +529,6 @@ static READ8_HANDLER(r2_cop_r)
 		case 0x6dc: ret = r2_cop_spr_maxx; break;
 		default: break;
 	}
-//	r2_debug_access(addr, ret & (0xff << ((addr & 1)*8)), 0);
 	return (ret >> ((addr & 1) * 8)) & 0xff;
 }
 
@@ -550,7 +548,6 @@ static WRITE8_HANDLER(r2_cop_w)
 	}
 
 	if (o < sizeof(r2_copram)) r2_copram[o] = data;
-//	r2_debug_access(addr, r2_copram_word(pair), 1);
 	if (addr >= 0x600 && addr <= 0x64f) r2_crtc_write(addr, (UINT8)data);
 
 	if (addr == 0x470 || addr == 0x471)
@@ -1178,7 +1175,6 @@ VIDEO_UPDATE(r2play)
 	if (r2_cur_spri[3] >= 0) r2play_draw_sprites(bitmap, cliprect, r2_cur_spri[3]);
 	if (!(r2_video_enable() & 0x08)) tilemap_draw(bitmap, cliprect, r2play_text_layer, 0, 0);
 	if (r2_cur_spri[4] >= 0) r2play_draw_sprites(bitmap, cliprect, r2_cur_spri[4]);
-//	r2_debug_video(bitmap, cliprect);
 }
 
 /* -----------------------------------------------------------------------
@@ -1197,7 +1193,6 @@ static READ8_HANDLER(r2_inputs_r)
 	case 5: value=readinputport(1); break;
 	case 12: value=readinputport(4); break;
 	}
-//	r2_debug_access(0x740+offset, (value&0xff)<<((offset&1)*8), 0);
 	return value;
 }
 
@@ -1208,13 +1203,11 @@ static READ8_HANDLER(r2_sound_main_r)
 {
  UINT16 word = seibu_main_word_r((offset >> 2) & 7, 0);
  int value = (word >> ((offset & 1) * 8)) & 0xff;
-// r2_debug_access(0x700 + offset, value << ((offset & 1) * 8), 0);
  return value;
 }
 
 static WRITE8_HANDLER(r2_sound_main_w)
 {
-// r2_debug_access(0x700 + offset, (data & 0xff) << ((offset & 1) * 8), 1);
  /* Only the low byte is wired. Bit 1 of the address is a mirror. */
  if (!(offset & 1)) seibu_main_word_w((offset >> 2) & 7, data & 0xff, 0xff00);
 }
@@ -1270,20 +1263,17 @@ static READ8_HANDLER(r2_sound_z80_r)
 	if(offset<2) value=seibu_soundlatch_r(offset);
 	else if(offset==2) value=seibu_main_data_pending_r(0);
 	else value=readinputport(5);
-//	r2_debug_sound_access(0x4010+offset,value,0);
 	return value;
 }
 
 static WRITE8_HANDLER(r2_sound_z80_reply_w)
 {
 	seibu_main_data_w(offset,data);
-//	r2_debug_sound_access(0x4018+offset,data,1);
 }
 
 static WRITE8_HANDLER(r2_sound_z80_pending_w)
 {
 	seibu_pending_w(offset,data);
-//	r2_debug_sound_access(0x4000,data,1);
 }
 
 static ADDRESS_MAP_START( r2play_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -1791,77 +1781,8 @@ static const gfx_decode r2dx_gfxdecodeinfo[] =
 
 static INTERRUPT_GEN( r2play_interrupt )
 {
-//	r2_debug_frame();
 	cpunum_set_input_line_and_vector(cpu_getactivecpu(), 0, HOLD_LINE, 0xc0/4);
 }
-/*
-static void r2_state_postload(void)
-{
-	r2_main_bankswitch(r2_prg_bank);
-	if (r2play_background_layer) tilemap_mark_all_tiles_dirty(r2play_background_layer);
-	if (r2play_midground_layer) tilemap_mark_all_tiles_dirty(r2play_midground_layer);
-	if (r2play_foreground_layer) tilemap_mark_all_tiles_dirty(r2play_foreground_layer);
-	if (r2play_text_layer) tilemap_mark_all_tiles_dirty(r2play_text_layer);
-}
-
-static void r2_state_save_register(void)
-{
-	int i;
-	state_save_register_int("r2play", 0, "r2play_bg_bank", &r2play_bg_bank);
-	state_save_register_int("r2play", 0, "r2play_mid_bank", &r2play_mid_bank);
-	state_save_register_int("r2play", 0, "r2play_fg_bank", &r2play_fg_bank);
-	state_save_register_int("r2play", 0, "r2play_tx_bank", &r2play_tx_bank);
-	state_save_register_UINT8("r2play", 0, "scroll", r2_scroll, 12);
-	state_save_register_UINT16("r2play", 0, "layer_enable", &r2_layer_enable, 1);
-	state_save_register_UINT16("r2play", 0, "prg_bank", &r2_prg_bank, 1);
-
-	state_save_register_UINT8("r2play_cop", 0, "ram", r2_copram, sizeof(r2_copram));
-	state_save_register_UINT32("r2play_cop", 0, "regs", r2_cop_regs, 8);
-	state_save_register_UINT32("r2play_cop", 0, "itoa", &r2_cop_itoa, 1);
-	state_save_register_UINT16("r2play_cop", 0, "status", &r2_cop_status, 1);
-	state_save_register_UINT16("r2play_cop", 0, "scale", &r2_cop_scale, 1);
-	state_save_register_UINT16("r2play_cop", 0, "itoa_digit_count", &r2_cop_itoa_digit_count, 1);
-	state_save_register_UINT8("r2play_cop", 0, "itoa_digits", r2_cop_itoa_digits, 10);
-	state_save_register_UINT16("r2play_cop", 0, "angle", &r2_cop_angle, 1);
-	state_save_register_UINT16("r2play_cop", 0, "distance", &r2_cop_dist, 1);
-	state_save_register_UINT16("r2play_cop", 0, "angle_target", &r2_cop_angle_target, 1);
-	state_save_register_UINT16("r2play_cop", 0, "angle_step", &r2_cop_angle_step, 1);
-	state_save_register_UINT16("r2play_cop", 0, "dma_mode", &r2_cop_dma_mode, 1);
-	state_save_register_UINT16("r2play_cop", 0, "dma_src", r2_cop_dma_src, 0x200);
-	state_save_register_UINT16("r2play_cop", 0, "dma_dst", r2_cop_dma_dst, 0x200);
-	state_save_register_UINT16("r2play_cop", 0, "dma_size", r2_cop_dma_size, 0x200);
-	state_save_register_UINT16("r2play_cop", 0, "dma_v1", &r2_cop_dma_v1, 1);
-	state_save_register_UINT16("r2play_cop", 0, "dma_v2", &r2_cop_dma_v2, 1);
-	state_save_register_UINT16("r2play_cop", 0, "dma_adr_rel", &r2_cop_dma_adr_rel, 1);
-	state_save_register_UINT16("r2play_cop", 0, "sprites_start", &r2_sprites_cur_start, 1);
-	state_save_register_UINT16("r2play_cop", 0, "brightness", &r2_pal_brightness_val, 1);
-	state_save_register_UINT16("r2play_cop", 0, "bank", &r2_cop_bank, 1);
-	state_save_register_UINT16("r2play_cop", 0, "sprite_x", &r2_sprite_prot_x, 1);
-	state_save_register_UINT16("r2play_cop", 0, "sprite_y", &r2_sprite_prot_y, 1);
-	state_save_register_UINT16("r2play_cop", 0, "dst1", &r2_dst1, 1);
-	state_save_register_UINT16("r2play_cop", 0, "sprite_maxx", &r2_cop_spr_maxx, 1);
-	state_save_register_UINT16("r2play_cop", 0, "sprite_off", &r2_cop_spr_off, 1);
-	state_save_register_UINT16("r2play_cop", 0, "sprite_src", r2_sprite_prot_src_addr, 2);
-	state_save_register_UINT16("r2play_cop", 0, "hit_status", &r2_cop_hit_status, 1);
-	state_save_register_UINT16("r2play_cop", 0, "hit_base", &r2_cop_hit_baseadr, 1);
-	state_save_register_UINT16("r2play_cop", 0, "hit_value_status", &r2_cop_hit_val_stat, 1);
-	state_save_register_INT16("r2play_cop", 0, "hit_values", r2_cop_hit_val, 3);
-	state_save_register_UINT32("r2play_cop", 0, "sort_ram", &r2_cop_sort_ram_addr, 1);
-	state_save_register_UINT32("r2play_cop", 0, "sort_lookup", &r2_cop_sort_lookup, 1);
-	state_save_register_UINT16("r2play_cop", 0, "sort_param", &r2_cop_sort_param, 1);
-	for (i = 0; i < 2; ++i) {
-		state_save_register_INT16("r2play_collision", i, "pos", r2_collision[i].pos, 3);
-		state_save_register_INT8("r2play_collision", i, "delta", r2_collision[i].dx, 3);
-		state_save_register_UINT8("r2play_collision", i, "size", r2_collision[i].size, 3);
-		state_save_register_int("r2play_collision", i, "allow_swap", &r2_collision[i].allow_swap);
-		state_save_register_UINT16("r2play_collision", i, "flags_swap", &r2_collision[i].flags_swap, 1);
-		state_save_register_UINT32("r2play_collision", i, "sprite_address", &r2_collision[i].spradr, 1);
-		state_save_register_INT16("r2play_collision", i, "minimum", r2_collision[i].min, 3);
-		state_save_register_INT16("r2play_collision", i, "maximum", r2_collision[i].max, 3);
-	}
-	state_save_register_func_postload(r2_state_postload);
-}
-*/
 
 static MACHINE_RESET(raiden2)
 {
@@ -1885,7 +1806,6 @@ static MACHINE_RESET(raiden2)
 	   sound CPU can keep BANK1 for the Seibu sound ROM. */
 	if (r2_bank_rom)
 		r2_main_bankswitch(0);
-//	r2_debug_reset();
 }
 #define machine_reset_r2play machine_reset_raiden2
 

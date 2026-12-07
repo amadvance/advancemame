@@ -40,8 +40,6 @@ static READ8_HANDLER(kc85_4_port_r)
 
 	switch (port)
 	{
-//		case 0x080:
-//			return kc85_module_r(offset);
 
 		case 0x085:
 		case 0x084:
@@ -78,9 +76,6 @@ static WRITE8_HANDLER(kc85_4_port_w)
 
 	switch (port)
 	{
-//		case 0x080:
-//			kc85_module_w(offset,data);
-//			return;
 
 		case 0x085:
 		case 0x084:
@@ -243,8 +238,6 @@ static READ8_HANDLER(kc85_3_port_r)
 
 	switch (port)
 	{
-//		case 0x080:
-//			return kc85_module_r(offset);
 
 		case 0x088:
 		case 0x089:
@@ -271,9 +264,6 @@ static WRITE8_HANDLER(kc85_3_port_w)
 
 	switch (port)
 	{
-//		case 0x080:
-//			kc85_module_w(offset,data);
-//			return;
 
 		case 0x088:
 		case 0x089:

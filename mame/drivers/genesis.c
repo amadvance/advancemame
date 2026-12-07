@@ -235,14 +235,12 @@ READ16_HANDLER(genesis_ctrl_r)
 {
 /*  int returnval; */
 
-/*  logerror("genesis_ctrl_r %x\n", offset); */
 	switch (offset)
 	{
 	case 0:							/* DRAM mode is write only */
 		return 0xffff;
 		break;
 	case 0x80:						/* return Z80 CPU Function Stop Accessible or not */
-		/* logerror("Returning z80 state\n"); */
 		return (z80running ? 0x0100 : 0x0);
 		break;
 	case 0x100:						/* Z80 CPU Reset - write only */
@@ -258,7 +256,6 @@ WRITE16_HANDLER(genesis_ctrl_w)
 {
 	data &= ~mem_mask;
 
-/*  logerror("genesis_ctrl_w %x, %x\n", offset, data); */
 
 	switch (offset)
 	{
@@ -270,15 +267,12 @@ WRITE16_HANDLER(genesis_ctrl_w)
 		{
 			z80running = 0;
 			cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);	/* halt Z80 */
-			/* logerror("z80 stopped by 68k BusReq\n"); */
 		}
 		else
 		{
 			z80running = 1;
-//          memory_set_bankptr(1, &genesis_z80_ram[0]);
 
 			cpunum_set_input_line(1, INPUT_LINE_HALT, CLEAR_LINE);
-			/* logerror("z80 started, BusReq ends\n"); */
 		}
 		return;
 		break;
@@ -289,13 +283,11 @@ WRITE16_HANDLER(genesis_ctrl_w)
 			cpunum_set_input_line(1, INPUT_LINE_RESET, PULSE_LINE);
 
 			cpunum_set_input_line(1, INPUT_LINE_HALT, ASSERT_LINE);
-			/* logerror("z80 reset, ram is %p\n", &genesis_z80_ram[0]); */
 			z80running = 0;
 			return;
 		}
 		else
 		{
-			/* logerror("z80 out of reset\n"); */
 		}
 		return;
 
@@ -312,7 +304,6 @@ READ16_HANDLER ( genesis_68k_to_z80_r )
 	if ((offset >= 0x0000) && (offset <= 0x3fff))
 	{
 		offset &=0x1fff;
-//      logerror("soundram_r returning %x\n",(gen_z80_shared[offset] << 8) + gen_z80_shared[offset+1]);
 		return (genesis_z80_ram[offset] << 8) + genesis_z80_ram[offset+1];
 	}
 
@@ -364,7 +355,6 @@ READ16_HANDLER ( megaplay_68k_to_z80_r )
 	if ((offset >= 0x0000) && (offset <= 0x1fff))
 	{
 		offset &=0x1fff;
-//      logerror("soundram_r returning %x\n",(gen_z80_shared[offset] << 8) + gen_z80_shared[offset+1]);
 		return (genesis_z80_ram[offset] << 8) + genesis_z80_ram[offset+1];
 	}
 
@@ -554,7 +544,6 @@ READ16_HANDLER ( genesis_io_r )
 			}
 
 			return_value = (genesis_io_ram[offset] & 0x80) | return_value;
-//          logerror ("reading joypad 1 , type %02x %02x\n",genesis_io_ram[offset] & 0x80, return_value &0x7f);
 			if(bios_ctrl_inputs & 0x04) return_value = 0xff;
 			break;
 
@@ -575,7 +564,6 @@ READ16_HANDLER ( genesis_io_r )
 					return_value+=1;
 			}
 			return_value = (genesis_io_ram[offset] & 0x80) | return_value;
-//          logerror ("reading joypad 2 , type %02x %02x\n",genesis_io_ram[offset] & 0x80, return_value &0x7f);
 			if(bios_ctrl_inputs & 0x04) return_value = 0xff;
 			break;
 
@@ -621,7 +609,6 @@ READ16_HANDLER ( megaplay_genesis_io_r )
 			/* Output pins, including TH, read back their latched value. */
 			return_value = (return_value & ~(genesis_io_ram[offset + 3] | 0x80))
 				| (genesis_io_ram[offset] & (genesis_io_ram[offset + 3] | 0x80));
-//          logerror ("reading joypad 1 , type %02x %02x\n",genesis_io_ram[offset] & 0xb0, return_value &0x7f);
 			break;
 
 		case 2: /* port B data (joypad 2) */
@@ -637,12 +624,8 @@ READ16_HANDLER ( megaplay_genesis_io_r )
 			/* Output pins, including TH, read back their latched value. */
 			return_value = (return_value & ~(genesis_io_ram[offset + 3] | 0x80))
 				| (genesis_io_ram[offset] & (genesis_io_ram[offset + 3] | 0x80));
-//          logerror ("reading joypad 2 , type %02x %02x\n",genesis_io_ram[offset] & 0xb0, return_value &0x7f);
 			break;
 
-//      case 3: /* port C data */
-//          return_value = bios_6402 << 3;
-//          break;
 
 	default:
 			return_value = genesis_io_ram[offset];
@@ -653,7 +636,6 @@ READ16_HANDLER ( megaplay_genesis_io_r )
 
 WRITE16_HANDLER ( genesis_io_w )
 {
-//  logerror ("write io offset :%02x data %04x PC: 0x%06x\n",offset,data,activecpu_get_previouspc());
 
 	switch (offset)
 	{
@@ -746,14 +728,12 @@ READ16_HANDLER ( genesis_68000_io_r )
 	int paddata,p;
 	int inlines, outlines;
 
-//printf("I/O read .. offset %02x data %02x\n",offset,genesis_io_ram[offset]);
 
 	switch (offset)
 	{
 		case 0x00: // version register
 			return genesis_io_ram[offset];
 		case 0x01:
-//			printf("I/O Data A read \n");
 
 /*
                 When TH=0          When TH=1
@@ -782,7 +762,6 @@ READ16_HANDLER ( genesis_68000_io_r )
 			inlines = (genesis_io_ram[0x04]^0xff)&0x7f;
 			outlines = (genesis_io_ram[0x04] | 0x80);
 
-//			printf ("ioram %02x inlines %02x paddata %02x outlines %02x othdata %02x\n",genesis_io_ram[0x04], inlines, paddata, outlines, genesis_io_ram[0x01]);
 
 
 
@@ -793,7 +772,6 @@ READ16_HANDLER ( genesis_68000_io_r )
 
 			return genesis_io_ram[offset];
 		case 0x02:
-//			printf("I/O Data B read \n");
 
 			p = readinputport(1);
 			if (genesis_io_ram[offset]&0x40)
@@ -814,7 +792,6 @@ READ16_HANDLER ( genesis_68000_io_r )
 			return p | p <<8;
 
 		case 0x03:
-//			printf("I/O Data C read \n");
 			return genesis_io_ram[offset];
 
 		case 0x04:
@@ -849,9 +826,6 @@ READ16_HANDLER ( genesis_68000_io_r )
     */
 
 
-//	return 0x30;
-//	return mame_rand();
-//	return 0xff;
 }
 
 /*
@@ -884,7 +858,6 @@ $A1001F 	Port C serial contro
 WRITE16_HANDLER ( genesis_68000_io_w )
 {
 
-//	printf("I/O write offset %02x data %04x\n",offset,data);
 
 	switch (offset)
 	{
@@ -963,7 +936,6 @@ ADDRESS_MAP_END
 static WRITE8_HANDLER ( genesis_bank_select_w ) /* note value will be meaningless unless all bits are correctly set in */
 {
 	if (offset !=0 ) return;
-//  if (!z80running) logerror("undead Z80 latch write!\n");
 	if (z80_latch_bitcount == 0) z80_68000_latch = 0;
 
 	z80_68000_latch = z80_68000_latch | ((( ((unsigned char)data) & 0x01) << (15+z80_latch_bitcount)));

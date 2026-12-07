@@ -310,7 +310,6 @@ static READ16_HANDLER ( dblewing_prot_r )
 	}
 
 
-//  printf("dblewing prot r %08x, %04x, %04x\n",cpu_get_pc(space->cpu), offset*2, mem_mask);
 
 	if ((offset*2)==0x0f8) return 0; // dblwings_080_data;
 	if ((offset*2)==0x104) return 0;
@@ -324,7 +323,7 @@ static READ16_HANDLER ( dblewing_prot_r )
 
 	printf("dblewing prot r %08x, %04x, %04x\n",activecpu_get_pc(), offset*2, mem_mask);
 
-	return 0;//mame_rand();
+	return 0;
 }
 
 static WRITE16_HANDLER( dblewing_prot_w )
@@ -365,7 +364,6 @@ static WRITE16_HANDLER( dblewing_prot_w )
 				case 0x3b28: boss_move = 2; break;
 				case 0x1d4d: boss_move = 1; break;
 			}
-			//popmessage("%04x",dblwings_200_data);
 			return;
 		case 0x280:
 			dblwings_280_data = data;
@@ -377,7 +375,6 @@ static WRITE16_HANDLER( dblewing_prot_w )
 				case 0x02dd: boss_5sx_data = 0x50; break;
 				case 0x613c: boss_5sx_data = 0x50; break;
 			}
-			//printf("%04x\n",dblwings_280_data);
 			return;
 		case 0x380: // sound write
 			soundlatch_w(0,data&0xff);
@@ -408,8 +405,6 @@ static WRITE16_HANDLER( dblewing_prot_w )
 
 				case 0xeff5: boss_move = 1; break;
 				case 0xd2f1: boss_move = 2; break;
-				//default:   printf("%04x\n",dblwings_38e_data); break;
-				//case 0xe65a: boss_shoot_type = 0; break;
 			}
 			return;
 		case 0x58c: // 3rd player 1st level
@@ -432,7 +427,6 @@ static WRITE16_HANDLER( dblewing_prot_w )
 			return;  // p2 inputs select screen  OK
 	}
 
-//  printf("dblewing prot w %08x, %04x, %04x %04x\n",cpu_get_pc(space->cpu), offset*2, mem_mask,data);
 
 	if ((offset*2)==0x008) { dblwings_008_data = data; return; }
 	if ((offset*2)==0x080) { dblwings_080_data = data; return; } // p3 3rd boss?

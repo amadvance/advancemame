@@ -220,7 +220,6 @@ WRITE8_HANDLER ( astrocade_videoram_w )
 WRITE8_HANDLER ( astrocade_magic_expand_color_w )
 {
 #ifdef MAME_DEBUG
-//	logerror("%04x: magic_expand_color = %02x\n",cpu_getpc(),data);
 #endif
 
 	magic_expand_color = data;
@@ -230,7 +229,6 @@ WRITE8_HANDLER ( astrocade_magic_expand_color_w )
 WRITE8_HANDLER ( astrocade_magic_control_w )
 {
 #ifdef MAME_DEBUG
-//	logerror("%04x: magic_control = %02x\n",cpu_getpc(),data);
 #endif
 	magic_expand_flipflop = 0;	/* initialize the expand nibble */
 	LastShifter = 0;			/* clear the shifter */
@@ -243,7 +241,6 @@ WRITE8_HANDLER ( astrocade_magicram_w )
 	unsigned int data1,shift,bits,bibits,stib,k,old_data;
 
 #ifdef MAME_DEBUG
-//	logerror("%04x: magicram_w(%04x) = %02x, magic_register = %02x\n",cpu_getpc(),offset,data,magic_control);
 #endif
 
 	if (magic_control & EXPAND_MASK)	/* expand mode */

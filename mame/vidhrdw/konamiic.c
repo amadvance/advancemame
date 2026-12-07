@@ -1361,8 +1361,6 @@ void K007121_sprites_draw(int chip,mame_bitmap *bitmap,const rectangle *cliprect
 				case 0x00: width = height = 2; number &= (~3); break;
 				case 0x08: width = height = 4; number &= (~3); break;
 				default: width = 1; height = 1;
-//                  logerror("Unknown sprite size %02x\n",attr&0xe);
-//                  ui_popup("Unknown sprite size %02x\n",attr&0xe);
 			}
 
 			for (y = 0;y < height;y++)
@@ -1614,7 +1612,6 @@ void K007342_tilemap_update(void)
 			break;
 
 		default:
-//          ui_popup("unknown scroll ctrl %02x",K007342_regs[2] & 0x1c);
 			break;
 	}
 
@@ -1732,7 +1729,6 @@ void K007420_sprites_draw(mame_bitmap *bitmap,const rectangle *cliprect)
 			case 0x00: w = h = 2; code &= (~3); break;
 			case 0x40: w = h = 4; code &= (~3); break;
 			default: w = 1; h = 1;
-//logerror("Unknown sprite size %02x\n",(K007420_ram[offs+4] & 0x70)>>4);
 		}
 
 		if (K007342_flipscreen)
@@ -2054,7 +2050,6 @@ READ8_HANDLER( K052109_r )
 		addr = (code << 5) + (offset & 0x1f);
 		addr &= memory_region_length(K052109_memory_region)-1;
 
-//  ui_popup("%04x: off%04x sub%02x (bnk%x) adr%06x",activecpu_get_pc(),offset,K052109_romsubbank,bank,addr);
 
 		return memory_region(K052109_memory_region)[addr];
 	}
@@ -2083,14 +2078,11 @@ WRITE8_HANDLER( K052109_w )
 		{
 			if (K052109_scrollctrl != data)
 			{
-//ui_popup("scrollcontrol = %02x",data);
-//logerror("%04x: rowscrollcontrol = %02x\n",activecpu_get_pc(),data);
 				K052109_scrollctrl = data;
 			}
 		}
 		else if (offset == 0x1d00)
 		{
-//logerror("%04x: 052109 register 1d00 = %02x\n",activecpu_get_pc(),data);
 			/* bit 2 = irq enable */
 			/* the custom chip can also generate NMI and FIRQ, for use with a 6809 */
 			K052109_irq_enabled = data & 0x04;
@@ -2120,12 +2112,10 @@ WRITE8_HANDLER( K052109_w )
 		}
 		else if (offset == 0x1e00)
 		{
-//logerror("%04x: 052109 register 1e00 = %02x\n",activecpu_get_pc(),data);
 			K052109_romsubbank = data;
 		}
 		else if (offset == 0x1e80)
 		{
-//if ((data & 0xfe)) logerror("%04x: 052109 register 1e80 = %02x\n",activecpu_get_pc(),data);
 			tilemap_set_flip(K052109_tilemap[0],(data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 			tilemap_set_flip(K052109_tilemap[1],(data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
 			tilemap_set_flip(K052109_tilemap[2],(data & 1) ? (TILEMAP_FLIPY | TILEMAP_FLIPX) : 0);
@@ -2450,7 +2440,6 @@ static int K051960_fetchromdata(int byte)
 	addr = (code << 7) | (off1 << 2) | byte;
 	addr &= memory_region_length(K051960_memory_region)-1;
 
-//  ui_popup("%04x: addr %06x",activecpu_get_pc(),addr);
 
 	return memory_region(K051960_memory_region)[addr];
 }
@@ -2500,7 +2489,6 @@ READ8_HANDLER( K051937_r )
 			/* some games need bit 0 to pulse */
 			return (counter++) & 1;
 		}
-//logerror("%04x: read unknown 051937 address %x\n",activecpu_get_pc(),offset);
 		return 0;
 	}
 }
@@ -2510,7 +2498,6 @@ WRITE8_HANDLER( K051937_w )
 	if (offset == 0)
 	{
 
-//if (data & 0xc2) ui_popup("051937 reg 00 = %02x",data);
 
 		/* bit 0 is IRQ enable */
 		K051960_irq_enabled = (data & 0x01);
@@ -2527,12 +2514,9 @@ WRITE8_HANDLER( K051937_w )
 
 		/* bit 5 = enable gfx ROM reading */
 		K051960_readroms = data & 0x20;
-//logerror("%04x: write %02x to 051937 address %x\n",activecpu_get_pc(),data,offset);
 	}
 	else if (offset == 1)
 	{
-//  ui_popup("%04x: write %02x to 051937 address %x",activecpu_get_pc(),data,offset);
-//logerror("%04x: write %02x to unknown 051937 address %x\n",activecpu_get_pc(),data,offset);
 	}
 	else if (offset >= 2 && offset < 5)
 	{
@@ -2540,8 +2524,6 @@ WRITE8_HANDLER( K051937_w )
 	}
 	else
 	{
-//  ui_popup("%04x: write %02x to 051937 address %x",activecpu_get_pc(),data,offset);
-//logerror("%04x: write %02x to unknown 051937 address %x\n",activecpu_get_pc(),data,offset);
 	}
 }
 
@@ -2988,7 +2970,6 @@ UINT8 K053244_chip_r (int chip, int offset)
 			| ((offset & 3) ^ 1);
 		addr &= memory_region_length(K053245_memory_region[chip])-1;
 
-//  ui_popup("%04x: offset %02x addr %06x",activecpu_get_pc(),offset&3,addr);
 
 		return memory_region(K053245_memory_region[chip])[addr];
 	}
@@ -2999,7 +2980,6 @@ UINT8 K053244_chip_r (int chip, int offset)
 	}
 	else
 	{
-//logerror("%04x: read from unknown 053244 address %x\n",activecpu_get_pc(),offset);
 		return 0;
 	}
 }
@@ -3019,7 +2999,6 @@ void K053244_chip_w(int chip, int offset, int data)
 //          ui_popup("053244 reg 05 = %02x",data);
 		/* bit 2 = unknown, Parodius uses it */
 		/* bit 5 = unknown, Rollergames uses it */
-//      logerror("%04x: write %02x to 053244 address 5\n",activecpu_get_pc(),data);
 		break;
 	}
 	case 0x06:
@@ -4538,7 +4517,6 @@ int K051316_vh_start(int chip, int gfx_memory_region,int bpp,
 	}
 	else
 	{
-//logerror("K051316_vh_start supports only 4, 7 and 8 bpp\n");
 		return 1;
 	}
 
@@ -4655,13 +4633,11 @@ int K051316_rom_r(int chip, int offset)
 		if (K051316_bpp[chip] <= 4) addr /= 2;
 		addr &= memory_region_length(K051316_memory_region[chip])-1;
 
-//  ui_popup("%04x: offset %04x addr %04x",activecpu_get_pc(),offset,addr);
 
 		return memory_region(K051316_memory_region[chip])[addr];
 	}
 	else
 	{
-//logerror("%04x: read 051316 ROM offset %04x but reg 0x0c bit 0 not clear\n",activecpu_get_pc(),offset);
 		return 0;
 	}
 }
@@ -4686,7 +4662,6 @@ READ8_HANDLER( K051316_rom_2_r )
 void K051316_ctrl_w(int chip,int offset,int data)
 {
 	K051316_ctrlram[chip][offset] = data;
-//if (offset >= 0x0c) logerror("%04x: write %02x to 051316 reg %x\n",activecpu_get_pc(),data,offset);
 }
 
 WRITE8_HANDLER( K051316_ctrl_0_w )
@@ -5008,7 +4983,6 @@ static unsigned char K054000_ram[0x20];
 
 WRITE8_HANDLER( K054000_w )
 {
-//logerror("%04x: write %02x to 054000 address %02x\n",activecpu_get_pc(),data,offset);
 
 	K054000_ram[offset] = data;
 }
@@ -5018,7 +4992,6 @@ READ8_HANDLER( K054000_r )
 	int Acx,Acy,Aax,Aay;
 	int Bcx,Bcy,Bax,Bay;
 
-//logerror("%04x: read 054000 address %02x\n",activecpu_get_pc(),offset);
 
 	if (offset != 0x18) return 0;
 
@@ -5073,7 +5046,6 @@ static unsigned char K051733_ram[0x20];
 
 WRITE8_HANDLER( K051733_w )
 {
-//logerror("%04x: write %02x to 051733 address %02x\n",activecpu_get_pc(),data,offset);
 
 	K051733_ram[offset] = data;
 }
@@ -5107,7 +5079,6 @@ READ8_HANDLER( K051733_r )
 	int yobj2c = (K051733_ram[0x0c] << 8) | K051733_ram[0x0d];
 	int xobj2c = (K051733_ram[0x0e] << 8) | K051733_ram[0x0f];
 
-//logerror("%04x: read 051733 address %02x\n",activecpu_get_pc(),offset);
 
 	switch(offset){
 		case 0x00:
@@ -6632,10 +6603,8 @@ void K056832_tilemap_draw(mame_bitmap *bitmap, const rectangle *cliprect, int la
 
 			if (colspan > 1)
 			{
-				//sx = (unsigned)dx % width;
 				sx = (unsigned)dx & (width-1);
 
-				//tx = c * K056832_PAGE_WIDTH;
 				tx = c << 9;
 
 				if (!flipx)
@@ -6889,10 +6858,8 @@ void K056832_tilemap_draw_dj(mame_bitmap *bitmap, const rectangle *cliprect, int
 
 			if (colspan > 1)
 			{
-				//sx = (unsigned)dx % width;
 				sx = (unsigned)dx & (width-1);
 
-				//tx = c * K056832_PAGE_WIDTH;
 				tx = c << 9;
 
 				if (!flipx)
@@ -7051,7 +7018,6 @@ WRITE32_HANDLER( K055555_long_w )
 		}
 		else
 		{
-//          logerror("5^5: unknown mem_mask %08x\n", mem_mask);
 			return;
 		}
 	}
@@ -7427,7 +7393,6 @@ READ16_HANDLER( K053250_0_ram_r )
 
 READ16_HANDLER( K053250_0_rom_r )
 {
-//  if (!(K053250_info.chip[0].regs[5] & 1)) logerror("Back: Reading rom memory with enable=0\n");
 
 	return *(K053250_info.chip[0].base + 0x80000*K053250_info.chip[0].regs[6] + 0x800*K053250_info.chip[0].regs[7] + (offset>>1));
 }
@@ -7460,7 +7425,6 @@ READ16_HANDLER( K053250_1_ram_r )
 
 READ16_HANDLER( K053250_1_rom_r )
 {
-//  if (!(K053250_info.chip[1].regs[5] & 1)) logerror("Back: Reading rom memory with enable=0\n");
 
 	return *(K053250_info.chip[1].base + 0x80000*K053250_info.chip[1].regs[6] + 0x800*K053250_info.chip[1].regs[7] + (offset>>1));
 }

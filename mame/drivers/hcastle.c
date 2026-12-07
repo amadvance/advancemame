@@ -247,7 +247,6 @@ static const gfx_decode gfxdecodeinfo[] =
 
 static void irqhandler(int linestate)
 {
-//  cpunum_set_input_line(1,0,linestate);
 }
 
 static void volume_callback(int v)

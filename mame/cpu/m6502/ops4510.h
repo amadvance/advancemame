@@ -64,14 +64,14 @@
   CHANGE_PC; \
 } else { \
   /*UINT16 low, high;*/ \
-  /*low=m4510.low;*/ \
-  /*high=m4510.high;*/ \
+ \
+ \
   m4510.low=m4510.a|(m4510.x<<8); \
   m4510.high=m4510.y|(m4510.z<<8); \
-  /*m4510.a=low&0xff;*/ \
-  /*m4510.x=low>>8;*/ \
-  /*m4510.y=high&0xff;*/ \
-  /*m4510.z=high>>8;*/ \
+ \
+ \
+ \
+ \
   m4510.mem[0]=(m4510.low&0x1000) ? (m4510.low&0xfff)<<8:0; \
   m4510.mem[1]=(m4510.low&0x2000) ? (m4510.low&0xfff)<<8:0; \
   m4510.mem[2]=(m4510.low&0x4000) ? (m4510.low&0xfff)<<8:0; \

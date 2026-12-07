@@ -446,7 +446,6 @@ static void cbm_command (CBM_Drive * drive)
 			 && ((drive->cmdbuffer[1] & 0xf0) == 0xe0)
 			 && (drive->cmdbuffer[2] == 0x3f))
 	{
-/*    if (drive->buffer) free(drive->buffer);drive->buffer=0; */
 		drive->state = 0;
 	}
 	else if ((drive->cmdpos == 2) && ((drive->cmdbuffer[0] & 0xf0) == 0x40)
@@ -1355,7 +1354,6 @@ void c2031_state(CBM_Drive *drive)
 	case 13:
 		if (!cbm_ieee_atn_r()) {
 			drive->i.ieee.state=10;
-/*			cbm_ieee_nrfd_w(1,0); */
 		}
 		break;
 

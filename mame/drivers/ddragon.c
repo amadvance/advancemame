@@ -171,7 +171,6 @@ static WRITE8_HANDLER( toffy_bankswitch_w )
 	ddragon_scrolly_hi = ( ( data & 0x02 ) << 7 );
 	ddragon_scrollx_hi = ( ( data & 0x01 ) << 8 );
 
-//  flip_screen_set(~data & 0x04);
 
 	/* bit 3 unknown */
 
@@ -188,7 +187,6 @@ static WRITE8_HANDLER( darktowr_bankswitch_w )
 	ddragon_scrolly_hi = ( ( data & 0x02 ) << 7 );
 	ddragon_scrollx_hi = ( ( data & 0x01 ) << 8 );
 
-//  flip_screen_set(~data & 0x04);
 
 	/* bit 3 unknown */
 
@@ -198,8 +196,6 @@ static WRITE8_HANDLER( darktowr_bankswitch_w )
 		cpunum_set_input_line( 1, sprite_irq, (sprite_irq == INPUT_LINE_NMI) ? PULSE_LINE : HOLD_LINE );
 
 	darktowr_bank=(data & 0xe0) >> 5;
-//  memory_set_bankptr( 1,&RAM[ 0x10000 + ( 0x4000 * ( ( data & 0xe0) >> 5 ) ) ] );
-//  logerror("Bank %05x %02x %02x\n",activecpu_get_pc(),darktowr_bank,data);
 }
 
 static READ8_HANDLER( darktowr_bank_r )
@@ -208,7 +204,6 @@ static READ8_HANDLER( darktowr_bank_r )
 
 	/* MCU is mapped into main cpu memory as a bank */
 	if (darktowr_bank==4) {
-		// logerror("BankRead %05x %08x\n",activecpu_get_pc(),offset);
 
 		/* Horrible hack - the alternate TStrike set is mismatched against the MCU,
         so just hack around the protection here.  (The hacks are 'right' as I have

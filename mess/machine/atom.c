@@ -351,7 +351,6 @@ DEVICE_LOAD( atom_floppy )
 
  READ8_HANDLER (atom_8255_porta_r )
 {
-	/* logerror("8255: Read port a\n"); */
 	return (atom_8255_porta);
 }
 
@@ -384,7 +383,6 @@ DEVICE_LOAD( atom_floppy )
 
 	atom_8255_portc |= (readinputport (0) & 0x80);
 	atom_8255_portc |= (readinputport (12) & 0x40);
-	/* logerror("8255: Read port c (%02X)\n",atom_8255.atom_8255_portc); */
 	return (atom_8255_portc);
 }
 

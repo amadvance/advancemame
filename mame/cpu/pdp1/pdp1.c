@@ -542,7 +542,6 @@ static void pdp1_set_irq_line (int irqline, int state)
 			if ((new_state) && ((pdp1.b1 >> irqline) & 1))
 				pdp1.b2 |= (new_state << irqline);
 
-			/*pdp1.b3 = pdp1.irq_state | pdp1.b2;*/
 
 			field_interrupt();  /* interrupt state has changed */
 		}
@@ -846,7 +845,6 @@ static int pdp1_execute(int cycles)
 					if ((! pdp1.defer) && (! (instruction_kind[IR] & 2)))
 					{
 						execute_instruction();	/* execute instruction at once */
-						/*pdp1.cycle = 0;*/
 						pdp1.exc = 0;
 
 						if (pdp1.sbs_restore)
@@ -1155,12 +1153,12 @@ static void execute_instruction(void)
 		if ((instruction_kind[IR] & 1) && (MB & 010000))
 		{
 			pdp1.defer = 1;
-			/*pdp1.cycle = 1;*/			/* instruction shall be executed later */
+			/* instruction shall be executed later */
 			goto no_fetch;			/* fall through to next instruction */
 		}
 		else if (instruction_kind[IR] & 2)
 		{
-			/*pdp1.cycle = 1;*/			/* instruction shall be executed later */
+			/* instruction shall be executed later */
 			goto no_fetch;			/* fall through to next instruction */
 		}
 		else
@@ -1307,10 +1305,8 @@ static void execute_instruction(void)
 			{
 				if (IO & 1)
 				{
-					/*assert(! (AC & 0400000));*/
 					AC = AC + MB;
 					/* we can save carry around since both numbers are positive */
-					/*AC = (AC + (AC >> 18)) & 0777777;*/
 					etime += .65;		/* approximative */
 				}
 				IO = (IO >> 1) | ((AC & 1) << 17);
@@ -1794,7 +1790,6 @@ static void sbs_iot(int op2, int nac, int mb, int *io, int ac)
 		if (LOG_EXTRA)
 			logerror("CBS instruction: mb=0%06o, pc=0%06o\n", mb, pdp1.pc);
 
-		/*pdp1.b3 = 0;*/
 		pdp1.b4 = 0;
 		field_interrupt();
 		break;
@@ -1876,11 +1871,11 @@ static void pulse_start_clear(void)
 	/* processor registers */
 	PC = 0;			/* according to maintainance manual p. 6-17 */
 	IR = 0;			/* according to maintainance manual p. 6-13 */
-	/*MB = 0;*/		/* ??? */
-	/*MA = 0;*/		/* ??? */
-	/*AC = 0;*/		/* ??? */
-	/*IO = 0;*/		/* ??? */
-	/*PF = 0;*/		/* ??? */
+		/* ??? */
+		/* ??? */
+		/* ??? */
+		/* ??? */
+		/* ??? */
 
 	/* processor state flip-flops */
 	pdp1.run = 0;		/* ??? */

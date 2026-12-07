@@ -64,7 +64,6 @@ static void rumba_get_tile_info(int tile_index)
 VIDEO_START( flstory )
 {
 	bg_tilemap = tilemap_create( get_tile_info,tilemap_scan_rows,TILEMAP_SPLIT,8,8,32,32 );
-//  tilemap_set_transparent_pen( bg_tilemap,15 );
 	tilemap_set_transmask(bg_tilemap,0,0x3fff,0xc000); /* split type 0 has pens 0-13 transparent in front half */
 	tilemap_set_transmask(bg_tilemap,1,0x8000,0x7fff); /* split type 1 has pen 15 transparent in front half */
 	tilemap_set_scroll_cols(bg_tilemap,32);
@@ -133,7 +132,6 @@ WRITE8_HANDLER( flstory_gfxctrl_w )
 
 	flip_screen_set(flipscreen);
 
-//ui_popup("%04x: gfxctrl = %02x\n",activecpu_get_pc(),data);
 
 }
 
@@ -151,7 +149,6 @@ WRITE8_HANDLER( victnine_gfxctrl_w )
 		flip_screen_set(flipscreen);
 	}
 
-//ui_popup("%04x: gfxctrl = %02x\n",activecpu_get_pc(),data);
 
 }
 

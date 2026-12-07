@@ -675,7 +675,6 @@ static CDP1802_CONFIG tmc2000e_config =
 
 static void tmc600_out_q(int level)
 {
-	//logerror("q level: %u\n", level);
 }
 
 static UINT8 tmc600_in_ef(void)
@@ -890,23 +889,6 @@ ROM_END
 
 QUICKLOAD_LOAD( tmc600 )
 {
-/*	int i;
-	int size = mame_fsize(fp);
-	UINT8 *buffer = malloc(size);
-
-	if (!buffer)
-		return INIT_FAIL;
-logerror("malloc ok\n");
-
-	mame_fread(fp, buffer, size);
-logerror("read ok\n");
-
-	for (i = 0; i < size; i++)
-		program_write_byte(0x6300 + i, buffer[i]);
-logerror("memwrite ok\n");
-
-	free(buffer);
-*/
 	mame_fread(fp, memory_region(REGION_CPU1) + 0x6300, 0x9500);
 
 	return INIT_PASS;

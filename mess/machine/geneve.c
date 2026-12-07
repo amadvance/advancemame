@@ -194,12 +194,10 @@ enum
 
 DRIVER_INIT( geneve )
 {
-	/*has_genmod = FALSE;*/
 }
 
 DRIVER_INIT( genmod )
 {
-	/*has_genmod = TRUE;*/
 }
 
 
@@ -1265,10 +1263,6 @@ static void poll_mouse(void)
 /*
 	set the state of int2 (called by tms9928 core)
 */
-/*void tms9901_set_int2(int state)
-{
-	tms9901_set_single_int(0, 2, state);
-}*/
 
 /*
 	Called by the 9901 core whenever the state of INTREQ and IC0-3 changes

@@ -1764,7 +1764,6 @@ static void calculate_clip(int y, UINT16 pri, UINT32* clip0, UINT32* clip1, int*
 		}
 		break;
 	default:
-		// ui_popup("Illegal clip mode");
 		break;
 	}
 }
@@ -2858,7 +2857,6 @@ INLINE void f3_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 	if( gfx && gfx->colortable )
 	{
 		const pen_t *pal = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)]; /* ASG 980209 */
-//      int palBase = &gfx->colortable[gfx->color_granularity * (color % gfx->total_colors)] - Machine->remapped_colortable;
 		int source_base = (code % gfx->total_elements) * 16;
 
 		{
@@ -2958,7 +2956,7 @@ INLINE void f3_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 	p##_addition = 0x100 - block_zoom_##p + p##_addition_left;	\
 	p##_addition_left = p##_addition & 0xf;						\
 	p##_addition = p##_addition >> 4;							\
-	/*zoom##p = p##_addition << 12;*/							\
+							\
 }
 
 static void get_sprite_info(const UINT32 *spriteram32_ptr)
@@ -3342,5 +3340,4 @@ VIDEO_UPDATE( f3 )
 	/* Draw final framebuffer */
 	f3_scanline_draw(bitmap,cliprect);
 
-//  print_debug_info(bitmap);
 }

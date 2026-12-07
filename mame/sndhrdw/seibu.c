@@ -325,7 +325,6 @@ static void update_irq_lines(int param)
 WRITE8_HANDLER( seibu_irq_clear_w )
 {
 	/* Denjin Makai and SD Gundam doesn't like this, it's tied to the rst18 ack ONLY so it could be related to it. */
-	/* update_irq_lines(VECTOR_INIT); */
 }
 
 WRITE8_HANDLER( seibu_rst10_ack_w )
@@ -425,7 +424,6 @@ WRITE8_HANDLER( seibu_pending_w )
 
 READ16_HANDLER( seibu_main_word_r )
 {
-	//logerror("%06x: seibu_main_word_r(%x)\n",activecpu_get_pc(),offset);
 	switch (offset)
 	{
 		case 2:
@@ -434,14 +432,12 @@ READ16_HANDLER( seibu_main_word_r )
 		case 5:
 			return main2sub_pending ? 1 : 0;
 		default:
-			//logerror("%06x: seibu_main_word_r(%x)\n",activecpu_get_pc(),offset);
 			return 0xffff;
 	}
 }
 
 WRITE16_HANDLER( seibu_main_word_w )
 {
-	//logerror("%06x: seibu_main_word_w(%x,%02x)\n",activecpu_get_pc(),offset,data);
 	if (ACCESSING_LSB)
 	{
 		switch (offset)
@@ -459,7 +455,6 @@ WRITE16_HANDLER( seibu_main_word_w )
 				main2sub_pending = 1;
 				break;
 			default:
-				//logerror("%06x: seibu_main_word_w(%x,%02x)\n",activecpu_get_pc(),offset,data);
 				break;
 		}
 	}
@@ -480,7 +475,6 @@ WRITE16_HANDLER( seibu_main_mustb_w )
 	main2sub[0] = data&0xff;
 	main2sub[1] = data>>8;
 
-//  logerror("seibu_main_mustb_w: %x -> %x %x\n", data, main2sub[0], main2sub[1]);
 
 	update_irq_lines(RST18_ASSERT);
 }

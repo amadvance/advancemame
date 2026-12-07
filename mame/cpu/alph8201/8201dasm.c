@@ -154,10 +154,6 @@ static void InitDasm8201(void)
 			switch (chr) {
 				case '1': bits |= 1<<bit;
 				case '0': mask |= 1<<bit; bit--; break;
-/*
-                case 'b':
-                    type |= 0x80;
-*/
 				case 'a':
 					pmask |= 1<<bit;
 					pdown  = bit;

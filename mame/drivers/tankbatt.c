@@ -113,7 +113,6 @@ WRITE8_HANDLER( tankbatt_interrupt_enable_w )
 	}
 	/* hack - turn off the engine noise if the normal game nmi's are disabled */
 	if (data) sample_stop (2);
-//  interrupt_enable_w (offset, !data);
 }
 
 WRITE8_HANDLER( tankbatt_demo_interrupt_enable_w )
@@ -124,7 +123,6 @@ WRITE8_HANDLER( tankbatt_demo_interrupt_enable_w )
 		cpunum_set_input_line(0, 0, CLEAR_LINE);
 		cpunum_set_input_line(0, INPUT_LINE_NMI, CLEAR_LINE);
 	}
-//  interrupt_enable_w (offset, data);
 }
 
 WRITE8_HANDLER( tankbatt_sh_expl_w )

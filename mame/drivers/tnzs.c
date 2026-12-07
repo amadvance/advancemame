@@ -302,7 +302,6 @@ void kageki_init_samples(void)
 		{
 			*dest++ = (INT8)((*scan++) ^ 0x80) * 256;
 		}
-	//  logerror("samples num:%02X ofs:%04X lng:%04X\n", i, start, size);
 	}
 }
 
@@ -331,7 +330,6 @@ static READ8_HANDLER( kageki_csport_r )
 			break;
 		default:
 			dsw = 0x00;
-		//  logerror("kageki_csport_sel error !! (0x%08X)\n", kageki_csport_sel);
 	}
 
 	return (dsw & 0xff);
@@ -356,7 +354,6 @@ static WRITE8_HANDLER( kageki_csport_w )
 			sample_start_raw(0, sampledata[data], samplesize[data], 7000, 0);
 			sprintf(mess, "VOICE:%02X PLAY", data);
 		}
-	//  ui_popup(mess);
 	}
 }
 

@@ -559,7 +559,6 @@ static void cop411_reset(void)
 	WRITE_G(0);
 
 	/* TEMP */
-/*	M_OUT(0x20,0x0F);*/
 	cop411_masterclock=0;
 }
 
