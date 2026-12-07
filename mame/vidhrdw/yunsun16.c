@@ -64,7 +64,7 @@ static void get_tile_info_0(int tile_index)
 			TMAP_GFX,
 			code,
 			attr & 0xf,
-			0)
+			0);
 }
 
 static void get_tile_info_1(int tile_index)
@@ -75,7 +75,7 @@ static void get_tile_info_1(int tile_index)
 			TMAP_GFX,
 			code,
 			attr & 0xf,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( yunsun16_vram_0_w )

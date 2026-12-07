@@ -29,7 +29,7 @@ static void get_bg_tile_info(int tile_index){
 				0,
 				tile_number,
 				color,
-				(attributes&0x04)?TILE_FLIPX:0)
+				(attributes&0x04)?TILE_FLIPX:0);
 	}
 	else
 	{
@@ -43,7 +43,7 @@ static void get_bg_tile_info(int tile_index){
 				0,
 				tile_number,
 				color,
-				(attributes&0x80)?TILE_FLIPX:0)
+				(attributes&0x80)?TILE_FLIPX:0);
 	}
 
 	tile_info.priority =

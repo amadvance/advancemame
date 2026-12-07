@@ -94,7 +94,7 @@ static void get_aquarium_txt_tile_info(int tile_index)
 
 	tileno = (aquarium_txt_videoram[tile_index] & 0x0fff);
 	colour = (aquarium_txt_videoram[tile_index] & 0xf000) >> 12;
-	SET_TILE_INFO(2,tileno,colour,0)
+	SET_TILE_INFO(2,tileno,colour,0);
 }
 
 WRITE16_HANDLER( aquarium_txt_videoram_w )
@@ -116,7 +116,7 @@ static void get_aquarium_mid_tile_info(int tile_index)
 	colour = (aquarium_mid_videoram[tile_index*2+1] & 0x001f);
 	flag   = TILE_FLIPYX((aquarium_mid_videoram[tile_index*2+1] & 0x300) >> 8);
 
-	SET_TILE_INFO(1,tileno,colour,flag)
+	SET_TILE_INFO(1,tileno,colour,flag);
 
 	tile_info.priority = (aquarium_mid_videoram[tile_index*2+1] & 0x20) >> 5;
 }
@@ -140,7 +140,7 @@ static void get_aquarium_bak_tile_info(int tile_index)
 	colour = (aquarium_bak_videoram[tile_index*2+1] & 0x001f);
 	flag   = TILE_FLIPYX((aquarium_bak_videoram[tile_index*2+1] & 0x300) >> 8);
 
-	SET_TILE_INFO(3,tileno,colour,flag)
+	SET_TILE_INFO(3,tileno,colour,flag);
 
 	tile_info.priority = (aquarium_bak_videoram[tile_index*2+1] & 0x20) >> 5;
 }

@@ -51,7 +51,7 @@ static void get_mogura_tile_info(int tile_index)
 			0,
 			code,
 			(attr>>1)&7,
-			0)
+			0);
 }
 
 

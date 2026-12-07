@@ -91,7 +91,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			num,
 			0,
-			TILE_FLIPYX((attr & 0x30) >> 4))
+			TILE_FLIPYX((attr & 0x30) >> 4));
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -103,7 +103,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			num,
 			0,
-			TILE_FLIPYX((attr & 0x30) >> 4))
+			TILE_FLIPYX((attr & 0x30) >> 4));
 }
 
 /***************************************************************************

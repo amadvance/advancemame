@@ -200,7 +200,7 @@ static void get_text_tile_info(int tile_index)
 	int code;
 
 	code = dday_textvideoram[tile_index];
-	SET_TILE_INFO(1, code, code >> 5, 0)
+	SET_TILE_INFO(1, code, code >> 5, 0);
 }
 
 static void get_sl_tile_info(int tile_index)
@@ -227,7 +227,7 @@ static void get_sl_tile_info(int tile_index)
 		}
 	}
 
-	SET_TILE_INFO(3, code & 0x3f, 0, flipx ? TILE_FLIPX : 0)
+	SET_TILE_INFO(3, code & 0x3f, 0, flipx ? TILE_FLIPX : 0);
 }
 
 

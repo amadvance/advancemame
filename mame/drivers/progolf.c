@@ -20,7 +20,7 @@ static UINT32 progolf_scan(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_r
 
 static void get_tile_info(int tile_index)
 {
-	SET_TILE_INFO(0, tile_ram[tile_index], 1, 0)
+	SET_TILE_INFO(0, tile_ram[tile_index], 1, 0);
 }
 
 static READ8_HANDLER( tile_r )

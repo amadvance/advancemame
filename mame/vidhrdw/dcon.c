@@ -94,7 +94,7 @@ static void get_back_tile_info(int tile_index)
 			1,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_fore_tile_info(int tile_index)
@@ -108,7 +108,7 @@ static void get_fore_tile_info(int tile_index)
 			2,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_mid_tile_info(int tile_index)
@@ -122,7 +122,7 @@ static void get_mid_tile_info(int tile_index)
 			3,
 			tile|dcon_gfx_bank_select,
 			color,
-			0)
+			0);
 }
 
 static void get_text_tile_info(int tile_index)
@@ -136,7 +136,7 @@ static void get_text_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 VIDEO_START( dcon )

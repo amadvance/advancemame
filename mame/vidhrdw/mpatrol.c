@@ -195,7 +195,7 @@ static void get_tile_info(int tile_index)
 		flag |= TILE_IGNORE_TRANSPARENCY; /* lines 0 to 6 are opaqe? */
 	}
 
-	SET_TILE_INFO(0, code, color & (alpha1v_video ? 0x7f : 0x3f), flag)
+	SET_TILE_INFO(0, code, color & (alpha1v_video ? 0x7f : 0x3f), flag);
 }
 
 

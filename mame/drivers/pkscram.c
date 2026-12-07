@@ -176,7 +176,7 @@ static void get_bg_tile_info(int tile_index)
 	int tile  = pkscramble_bgtilemap_ram[tile_index*2];
 	int color = pkscramble_bgtilemap_ram[tile_index*2 + 1] & 0x7f;
 
-	SET_TILE_INFO(0,tile,color,0)
+	SET_TILE_INFO(0,tile,color,0);
 }
 
 static void get_md_tile_info(int tile_index)
@@ -184,7 +184,7 @@ static void get_md_tile_info(int tile_index)
 	int tile  = pkscramble_mdtilemap_ram[tile_index*2];
 	int color = pkscramble_mdtilemap_ram[tile_index*2 + 1] & 0x7f;
 
-	SET_TILE_INFO(0,tile,color,0)
+	SET_TILE_INFO(0,tile,color,0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -192,7 +192,7 @@ static void get_fg_tile_info(int tile_index)
 	int tile  = pkscramble_fgtilemap_ram[tile_index*2];
 	int color = pkscramble_fgtilemap_ram[tile_index*2 + 1] & 0x7f;
 
-	SET_TILE_INFO(0,tile,color,0)
+	SET_TILE_INFO(0,tile,color,0);
 }
 
 VIDEO_START( pkscramble )

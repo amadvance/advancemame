@@ -128,7 +128,7 @@ static void get_bg0_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 	tile_info.priority = 0;
 }
 
@@ -147,7 +147,7 @@ static void get_bg1_tile_info(int tile_index)
 			1,
 			tile,
 			color,
-			0)
+			0);
 	tile_info.priority = 0;
 }
 
@@ -166,7 +166,7 @@ static void get_bg2_tile_info(int tile_index)
 			2,
 			tile,
 			color,
-			0)
+			0);
 	tile_info.priority = 0;
 }
 
@@ -185,7 +185,7 @@ static void robokid_get_bg0_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 	tile_info.priority = 0;
 }
 
@@ -204,7 +204,7 @@ static void robokid_get_bg1_tile_info(int tile_index)
 			1,
 			tile,
 			color,
-			0)
+			0);
 	tile_info.priority = 0;
 }
 
@@ -223,7 +223,7 @@ static void robokid_get_bg2_tile_info(int tile_index)
 			2,
 			tile,
 			color,
-			0)
+			0);
 	tile_info.priority = 0;
 }
 
@@ -240,7 +240,7 @@ static void get_fg_tile_info(int tile_index)
 			5,
 			tile,
 			color,
-			0)
+			0);
 	tile_info.priority = 0;
 }
 

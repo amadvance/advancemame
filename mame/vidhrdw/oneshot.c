@@ -25,7 +25,7 @@ static void get_oneshot_bg_tile_info(int tile_index)
 
 	tileno = oneshot_bg_videoram[tile_index*2+1];
 
-	SET_TILE_INFO(0,tileno,0,0)
+	SET_TILE_INFO(0,tileno,0,0);
 }
 
 WRITE16_HANDLER( oneshot_bg_videoram_w )
@@ -44,7 +44,7 @@ static void get_oneshot_mid_tile_info(int tile_index)
 
 	tileno = oneshot_mid_videoram[tile_index*2+1];
 
-	SET_TILE_INFO(0,tileno,2,0)
+	SET_TILE_INFO(0,tileno,2,0);
 }
 
 WRITE16_HANDLER( oneshot_mid_videoram_w )
@@ -64,7 +64,7 @@ static void get_oneshot_fg_tile_info(int tile_index)
 
 	tileno = oneshot_fg_videoram[tile_index*2+1];
 
-	SET_TILE_INFO(0,tileno,3,0)
+	SET_TILE_INFO(0,tileno,3,0);
 }
 
 WRITE16_HANDLER( oneshot_fg_videoram_w )

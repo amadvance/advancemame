@@ -52,7 +52,7 @@ static void get_bg0_tile_info(int tile_index)
 			0,
 			code,
 			((videoflags & 0x0010) >> 1) | ((data >> 13) & 7),
-			0)
+			0);
 }
 
 static void get_bg1_tile_info(int tile_index)
@@ -66,7 +66,7 @@ static void get_bg1_tile_info(int tile_index)
 			1,
 			code,
 			((videoflags & 0x0020) >> 2) | ((data >> 13) & 7),
-			0)
+			0);
 }
 
 

@@ -102,7 +102,7 @@ static void get_tile_info(int tile_index)
 	if (region == 1)
 		color &= 0x1f;
 
-	SET_TILE_INFO(region, code, color, 0)
+	SET_TILE_INFO(region, code, color, 0);
 }
 
 VIDEO_START( speedatk )

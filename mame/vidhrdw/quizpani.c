@@ -29,7 +29,7 @@ static void bg_tile_info(int tile_index)
 			1,
 			(code & 0xfff) + (0x1000 * quizpani_bgbank),
 			code >> 12,
-			0)
+			0);
 }
 
 static void txt_tile_info(int tile_index)
@@ -40,7 +40,7 @@ static void txt_tile_info(int tile_index)
 			0,
 			(code & 0xfff) + (0x1000 * quizpani_txtbank),
 			code >> 12,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( quizpani_bg_videoram_w )

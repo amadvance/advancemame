@@ -47,7 +47,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			(bionicc_bgvideoram[2*tile_index] & 0xff) + ((attr & 0x07) << 8),
 			(attr & 0x18) >> 3,
-			TILE_FLIPXY((attr & 0xc0) >> 6))
+			TILE_FLIPXY((attr & 0xc0) >> 6));
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -70,7 +70,7 @@ static void get_fg_tile_info(int tile_index)
 			2,
 			(bionicc_fgvideoram[2*tile_index] & 0xff) + ((attr & 0x07) << 8),
 			(attr & 0x18) >> 3,
-			flags)
+			flags);
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -80,7 +80,7 @@ static void get_tx_tile_info(int tile_index)
 			0,
 			(bionicc_txvideoram[tile_index] & 0xff) + ((attr & 0x00c0) << 2),
 			attr & 0x3f,
-			0)
+			0);
 }
 
 

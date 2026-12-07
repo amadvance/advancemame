@@ -96,7 +96,7 @@ static void get_tile_info(int tile_index)
 			0,
 			circusc_videoram[tile_index] + ((attr & 0x20) << 3),
 			attr & 0x0f,
-			TILE_FLIPYX((attr & 0xc0) >> 6))
+			TILE_FLIPYX((attr & 0xc0) >> 6));
 }
 
 

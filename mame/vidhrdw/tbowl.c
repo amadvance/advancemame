@@ -30,7 +30,7 @@ static void get_tx_tile_info(int tile_index)
 	tileno = tbowl_txvideoram[tile_index] | ((tbowl_txvideoram[tile_index+0x800] & 0x07) << 8);
 	col = (tbowl_txvideoram[tile_index+0x800] & 0xf0) >> 4;
 
-	SET_TILE_INFO(0,tileno,col,0)
+	SET_TILE_INFO(0,tileno,col,0);
 }
 
 WRITE8_HANDLER( tbowl_txvideoram_w )
@@ -52,7 +52,7 @@ static void get_bg_tile_info(int tile_index)
 	tileno = tbowl_bgvideoram[tile_index] | ((tbowl_bgvideoram[tile_index+0x1000] & 0x0f) << 8);
 	col = (tbowl_bgvideoram[tile_index+0x1000] & 0xf0) >> 4;
 
-	SET_TILE_INFO(1,tileno,col,0)
+	SET_TILE_INFO(1,tileno,col,0);
 }
 
 WRITE8_HANDLER( tbowl_bg2videoram_w )
@@ -99,7 +99,7 @@ static void get_bg2_tile_info(int tile_index)
 	tileno ^= 0x400;
 	col = (tbowl_bg2videoram[tile_index+0x1000] & 0xf0) >> 4;
 
-	SET_TILE_INFO(2,tileno,col,0)
+	SET_TILE_INFO(2,tileno,col,0);
 }
 
 WRITE8_HANDLER( tbowl_bgvideoram_w )

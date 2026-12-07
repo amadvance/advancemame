@@ -75,7 +75,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			tile + bank*0x100 + pf1_bankbase,
 			((K007121_ctrlram[0][6]&0x30)*2+16) + color,
-			0)
+			0);
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -97,7 +97,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			tile + bank*0x100 + pf2_bankbase,
 			((K007121_ctrlram[1][6]&0x30)*2+16) + color,
-			0)
+			0);
 }
 
 

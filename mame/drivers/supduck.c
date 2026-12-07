@@ -24,7 +24,7 @@ static void get_text_info(int tile_index)
 	UINT16 data = text_ram[tile_index];
 	int attr = data >> 8;
 	int code = (data & 255) + ((attr & 0xc0) << 2) + ((attr & 0x20) << 5);
-	SET_TILE_INFO(0, code, attr & 15, (attr & 0x10) ? TILE_FLIPY : 0)
+	SET_TILE_INFO(0, code, attr & 15, (attr & 0x10) ? TILE_FLIPY : 0);
 }
 
 static void get_fore_info(int tile_index)
@@ -32,7 +32,7 @@ static void get_fore_info(int tile_index)
 	UINT16 data = fore_ram[tile_index];
 	int code = (data & 255) | ((data & 0xc000) >> 6);
 	int flags = ((data & 0x2000) ? TILE_FLIPX : 0) | ((data & 0x1000) ? TILE_FLIPY : 0);
-	SET_TILE_INFO(1, code, (data >> 8) & 15, flags)
+	SET_TILE_INFO(1, code, (data >> 8) & 15, flags);
 }
 
 static void get_back_info(int tile_index)
@@ -40,7 +40,7 @@ static void get_back_info(int tile_index)
 	UINT16 data = back_ram[tile_index];
 	int code = (data & 255) | ((data & 0xc000) >> 6);
 	int flags = ((data & 0x2000) ? TILE_FLIPX : 0) | ((data & 0x1000) ? TILE_FLIPY : 0);
-	SET_TILE_INFO(2, code, (data >> 8) & 15, flags)
+	SET_TILE_INFO(2, code, (data >> 8) & 15, flags);
 }
 
 static WRITE16_HANDLER( text_w )

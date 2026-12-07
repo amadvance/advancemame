@@ -38,7 +38,7 @@ static void get_tile_info(int tile_index)
 			0,
 			tile +0x1000 * tilebank,
 			pal,TILE_FLIPY;
-			)
+			);
 }
 
 WRITE8_HANDLER( ladyfrog_videoram_w )

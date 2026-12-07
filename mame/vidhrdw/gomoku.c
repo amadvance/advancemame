@@ -76,7 +76,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			code,
 			color,
-			TILE_FLIPYX(flipyx))
+			TILE_FLIPYX(flipyx));
 }
 
 WRITE8_HANDLER( gomoku_videoram_w )

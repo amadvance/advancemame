@@ -87,7 +87,7 @@ static void get_fg0_tile_info(int tile_index)
 			0,
 			tileno,
 			colbank,
-			0)
+			0);
 }
 
 static void get_bg0_tile_info(int tile_index)
@@ -117,7 +117,7 @@ static void get_bg0_tile_info(int tile_index)
 			2,
 			tileno,
 			colbank,
-			TILE_FLIPYX((tilebase[0] & 0x00c0) >> 6))
+			TILE_FLIPYX((tilebase[0] & 0x00c0) >> 6));
 }
 
 static void get_bg1_tile_info(int tile_index)
@@ -143,7 +143,7 @@ static void get_bg1_tile_info(int tile_index)
 			3,
 			tileno,
 			colbank,
-			0)
+			0);
 }
 
 /*******************************************************************************

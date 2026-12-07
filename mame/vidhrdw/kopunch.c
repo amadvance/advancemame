@@ -86,14 +86,14 @@ static void get_bg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index];
 
-	SET_TILE_INFO(0, code, 0, 0)
+	SET_TILE_INFO(0, code, 0, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
 {
 	int code = (kopunch_videoram2[tile_index] & 0x7f) + 128 * gfxbank;
 
-	SET_TILE_INFO(1, code, 0, 0)
+	SET_TILE_INFO(1, code, 0, 0);
 }
 
 VIDEO_START( kopunch )

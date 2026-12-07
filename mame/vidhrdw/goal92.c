@@ -62,7 +62,7 @@ static void get_text_tile_info(int tile_index)
 
 	tile |= 0xc000;
 
-	SET_TILE_INFO(1,tile,color,0)
+	SET_TILE_INFO(1,tile,color,0);
 }
 
 static void get_back_tile_info(int tile_index)
@@ -72,7 +72,7 @@ static void get_back_tile_info(int tile_index)
 
 	tile &= 0xfff;
 
-	SET_TILE_INFO(2,tile,color,0)
+	SET_TILE_INFO(2,tile,color,0);
 }
 
 static void get_fore_tile_info(int tile_index)
@@ -94,7 +94,7 @@ static void get_fore_tile_info(int tile_index)
 		tile |= 0x2000;
 	}
 
-	SET_TILE_INFO(region,tile,color,0)
+	SET_TILE_INFO(region,tile,color,0);
 }
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,int pri)

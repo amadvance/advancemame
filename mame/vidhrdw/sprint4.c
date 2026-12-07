@@ -68,11 +68,11 @@ static void sprint4_tile_info(int tile_index)
 
 	if ((code & 0x30) == 0x30)
 	{
-		SET_TILE_INFO(0, code & ~0x40, (code >> 6) ^ 3, 0)
+		SET_TILE_INFO(0, code & ~0x40, (code >> 6) ^ 3, 0);
 	}
 	else
 	{
-		SET_TILE_INFO(0, code, 4, 0)
+		SET_TILE_INFO(0, code, 4, 0);
 	}
 }
 
@@ -83,11 +83,11 @@ static void ultratnk_tile_info(int tile_index)
 
 	if (code & 0x20)
 	{
-		SET_TILE_INFO(0, code, code >> 6, 0)
+		SET_TILE_INFO(0, code, code >> 6, 0);
 	}
 	else
 	{
-		SET_TILE_INFO(0, code, 4, 0)
+		SET_TILE_INFO(0, code, 4, 0);
 	}
 }
 

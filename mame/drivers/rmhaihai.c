@@ -61,7 +61,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] + (gfxbank << 12) + ((attr & 0x07) << 8) + ((attr & 0x80) << 4);
 	int color = (gfxbank << 5) + (attr >> 3);
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( rmhaihai )

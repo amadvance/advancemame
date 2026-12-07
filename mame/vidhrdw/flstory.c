@@ -27,7 +27,7 @@ static void get_tile_info(int tile_index)
 			0,
 			tile_number,
 			attr & 0x0f,
-			flags)
+			flags);
 }
 
 static void victnine_get_tile_info(int tile_index)
@@ -41,7 +41,7 @@ static void victnine_get_tile_info(int tile_index)
 			0,
 			tile_number,
 			attr & 0x07,
-			flags)
+			flags);
 }
 
 
@@ -56,7 +56,7 @@ static void rumba_get_tile_info(int tile_index)
 			0,
 			tile_number,
 			col,
-			0)
+			0);
 }
 
 

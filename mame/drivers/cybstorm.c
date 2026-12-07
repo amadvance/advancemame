@@ -16,20 +16,20 @@ static void get_alpha_tile_info(int tile_index)
 {
 	UINT16 data = atarigen_alpha[tile_index];
 	int code = ((data & 0x400) ? alpha_tile_bank * 0x400 : 0) + (data & 0x3ff);
-	SET_TILE_INFO(2, code, (data >> 11) & 15, (data & 0x8000) ? TILE_IGNORE_TRANSPARENCY : 0)
+	SET_TILE_INFO(2, code, (data >> 11) & 15, (data & 0x8000) ? TILE_IGNORE_TRANSPARENCY : 0);
 }
 
 static void get_playfield_tile_info(int tile_index)
 {
 	UINT16 attr = atarigen_playfield_upper[tile_index] & 0xff;
-	SET_TILE_INFO(0, atarigen_playfield[tile_index], 8 + (attr & 7), (attr & 0x80) ? TILE_FLIPX : 0)
+	SET_TILE_INFO(0, atarigen_playfield[tile_index], 8 + (attr & 7), (attr & 0x80) ? TILE_FLIPX : 0);
 	tile_info.priority = (attr >> 4) & 3;
 }
 
 static void get_playfield2_tile_info(int tile_index)
 {
 	UINT16 attr = atarigen_playfield_upper[tile_index] >> 8;
-	SET_TILE_INFO(0, atarigen_playfield2[tile_index], attr & 7, (attr & 0x80) ? TILE_FLIPX : 0)
+	SET_TILE_INFO(0, atarigen_playfield2[tile_index], attr & 7, (attr & 0x80) ? TILE_FLIPX : 0);
 	tile_info.priority = (attr >> 4) & 3;
 }
 

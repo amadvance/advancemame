@@ -43,7 +43,7 @@ static void get_usg_tile_info(int tile_index)
 	tileno = usg_videoram[tile_index*2];
 	colour = usg_videoram[tile_index*2+1];
 
-	SET_TILE_INFO(0,tileno,colour,0)
+	SET_TILE_INFO(0,tileno,colour,0);
 }
 
 VIDEO_START(usg)

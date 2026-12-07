@@ -33,7 +33,7 @@ static void get_ltcasino_tile_info(int tile_index)
 
 	tileno += (colour & 0x80) << 1;
 
-	SET_TILE_INFO(0,tileno,0,0)
+	SET_TILE_INFO(0,tileno,0,0);
 }
 
 VIDEO_START(ltcasino)

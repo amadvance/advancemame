@@ -15,12 +15,12 @@ static tilemap *fg_tilemap, *bg_tilemap;
 static void get_fg_tile_info(int tile_index)
 {
 	int attr = fg_ram[tile_index * 2];
-	SET_TILE_INFO(0, fg_ram[tile_index * 2 + 1] | ((attr & 7) << 8), attr >> 3, 0)
+	SET_TILE_INFO(0, fg_ram[tile_index * 2 + 1] | ((attr & 7) << 8), attr >> 3, 0);
 }
 static void get_bg_tile_info(int tile_index)
 {
 	int attr = bg_ram[tile_index * 2 + 1];
-	SET_TILE_INFO(1, bg_ram[tile_index * 2] | ((attr & 15) << 8), attr >> 4, 0)
+	SET_TILE_INFO(1, bg_ram[tile_index * 2] | ((attr & 15) << 8), attr >> 4, 0);
 }
 static WRITE8_HANDLER( fg_ram_w )
 {

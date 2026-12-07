@@ -69,7 +69,7 @@ static void get_tile_info(int index)
 		color = y < 0x0c ? 0x15 : (y < 0x14 ? 0x16 : 0x14);
 	else
 		color = palette | ((y == 4 || y == 0x1b) ? 0x0c : x >> 1);
-	SET_TILE_INFO(0, videoram[index], color, 0)
+	SET_TILE_INFO(0, videoram[index], color, 0);
 }
 
 WRITE8_HANDLER( cheekyms_videoram_w )

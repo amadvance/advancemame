@@ -113,7 +113,7 @@ static void lasso_get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0,
 				  code + (gfxbank << 8),
 				  color & 0x0f,
-				  0)
+				  0);
 }
 
 static void wwjgtin_get_track_tile_info(int tile_index)
@@ -124,7 +124,7 @@ static void wwjgtin_get_track_tile_info(int tile_index)
 	SET_TILE_INFO(2,
 				  code,
 				  color & 0x0f,
-				  0)
+				  0);
 }
 
 static void pinbo_get_bg_tile_info(int tile_index)
@@ -134,7 +134,7 @@ static void pinbo_get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(0,
 				  code + ((color & 0x30) << 4),
 				  color & 0x0f,
-				  0)
+				  0);
 }
 
 

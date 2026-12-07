@@ -569,7 +569,7 @@ static void get_tilemap_A_tile_info(int tile_index)
 			0+depth,
 			code,
 			0x40+colr,
-			tile_info.flags)
+			tile_info.flags);
 }
 
 WRITE32_HANDLER ( skns_tilemapA_w )
@@ -592,7 +592,7 @@ static void get_tilemap_B_tile_info(int tile_index)
 			1+depth,
 			code,
 			0x40+colr,
-			tile_info.flags)
+			tile_info.flags);
 }
 
 WRITE32_HANDLER ( skns_tilemapB_w )

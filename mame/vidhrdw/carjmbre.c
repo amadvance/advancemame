@@ -76,7 +76,7 @@ static void get_tile_info(int tile_index)
 {
 	int attr = carjmbre_videoram[tile_index | 0x400];
 	int code = carjmbre_videoram[tile_index] | (attr << 1 & 0x100);
-	SET_TILE_INFO(0,code,attr & 0xf,0)
+	SET_TILE_INFO(0,code,attr & 0xf,0);
 	tile_info.priority = (code >> 6) & 3;
 }
 

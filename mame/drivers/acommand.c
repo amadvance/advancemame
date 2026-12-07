@@ -74,7 +74,7 @@ static void ac_get_bg_tile_info(int tile_index)
 			1,
 			code & 0xfff,
 			(code & 0xf000) >> 12,
-			0)
+			0);
 }
 
 static void ac_get_tx_tile_info(int tile_index)
@@ -84,7 +84,7 @@ static void ac_get_tx_tile_info(int tile_index)
 			0,
 			code & 0xfff,
 			(code & 0xf000) >> 12,
-			0)
+			0);
 }
 
 static void draw_sprites(mame_bitmap *bitmap, const rectangle *cliprect, int priority, int pri_mask)

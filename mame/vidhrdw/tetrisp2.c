@@ -173,7 +173,7 @@ static void get_tile_info_bg(int tile_index)
 			1,
 			code_hi,
 			code_lo & 0xf,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( tetrisp2_vram_bg_w )
@@ -196,7 +196,7 @@ static void get_tile_info_fg(int tile_index)
 			3,
 			code_hi,
 			code_lo & 0xf,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( tetrisp2_vram_fg_w )
@@ -215,7 +215,7 @@ static void get_tile_info_rot(int tile_index)
 			2,
 			code_hi,
 			code_lo & 0xf,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( tetrisp2_vram_rot_w )
@@ -233,7 +233,7 @@ static void get_tile_info_rocknms_sub_bg(int tile_index)
 			5,
 			code_hi,
 			code_lo & 0xf,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( rocknms_sub_vram_bg_w )
@@ -252,7 +252,7 @@ static void get_tile_info_rocknms_sub_fg(int tile_index)
 			7,
 			code_hi,
 			code_lo & 0xf,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( rocknms_sub_vram_fg_w )
@@ -271,7 +271,7 @@ static void get_tile_info_rocknms_sub_rot(int tile_index)
 			6,
 			code_hi,
 			code_lo & 0xf,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( rocknms_sub_vram_rot_w )

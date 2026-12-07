@@ -28,7 +28,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			code & 0xfff,
 			code >> 12,
-			0)
+			0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -38,7 +38,7 @@ static void get_fg_tile_info(int tile_index)
 			2,
 			code & 0xfff,
 			code >> 12,
-			0)
+			0);
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -48,7 +48,7 @@ static void get_tx_tile_info(int tile_index)
 			0,
 			code & 0xfff,
 			code >> 12,
-			0)
+			0);
 }
 
 

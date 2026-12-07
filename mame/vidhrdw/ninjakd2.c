@@ -14,14 +14,14 @@ static void get_bg_tile_info(int tile_index)
 {
 	int code = ((ninjakd2_bg_videoram[tile_index*2 + 1] & 0xc0) << 2) | ninjakd2_bg_videoram[tile_index*2];
 	int color = ninjakd2_bg_videoram[tile_index*2 + 1] & 0xf;
-	SET_TILE_INFO(0, code, color, TILE_FLIPYX((ninjakd2_bg_videoram[tile_index*2 + 1] & 0x30) >> 4))
+	SET_TILE_INFO(0, code, color, TILE_FLIPYX((ninjakd2_bg_videoram[tile_index*2 + 1] & 0x30) >> 4));
 }
 
 static void get_fg_tile_info(int tile_index)
 {
 	int code = ((ninjakd2_fg_videoram[tile_index*2 + 1] & 0xc0) << 2) | ninjakd2_fg_videoram[tile_index*2];
 	int color = ninjakd2_fg_videoram[tile_index*2 + 1] & 0xf;
-	SET_TILE_INFO(2, code, color, TILE_FLIPYX((ninjakd2_fg_videoram[tile_index*2 + 1] & 0x30) >> 4))
+	SET_TILE_INFO(2, code, color, TILE_FLIPYX((ninjakd2_fg_videoram[tile_index*2 + 1] & 0x30) >> 4));
 }
 
 VIDEO_START( ninjakd2 )

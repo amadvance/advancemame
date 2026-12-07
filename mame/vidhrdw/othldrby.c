@@ -32,7 +32,7 @@ INLINE void get_tile_info(int tile_index,int plane)
 			1,
 			vram[tile_index+1],
 			attr & 0x7f,
-			0)
+			0);
 	tile_info.priority = (attr & 0x0600) >> 9;
 }
 

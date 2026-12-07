@@ -175,7 +175,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] + 256 * charbank;
 	int color = (colorram[tile_index] & 0x38) >> 3;
 
-	SET_TILE_INFO(1, code, color, 0)
+	SET_TILE_INFO(1, code, color, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -186,7 +186,7 @@ static void get_fg_tile_info(int tile_index)
 	decodechar(Machine->gfx[0], code, rockola_charram,
 		Machine->drv->gfxdecodeinfo[0].gfxlayout);
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( rockola )
@@ -311,7 +311,7 @@ static void satansat_get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index];
 	int color = (colorram[tile_index] & 0x0c) >> 2;
 
-	SET_TILE_INFO(1, code, color, 0)
+	SET_TILE_INFO(1, code, color, 0);
 }
 
 static void satansat_get_fg_tile_info(int tile_index)
@@ -322,7 +322,7 @@ static void satansat_get_fg_tile_info(int tile_index)
 	decodechar(Machine->gfx[0], code, rockola_charram,
 		Machine->drv->gfxdecodeinfo[0].gfxlayout);
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( satansat )

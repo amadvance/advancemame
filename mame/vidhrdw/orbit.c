@@ -52,7 +52,7 @@ static void get_tile_info(int tile_index)
 		flags |= TILE_FLIPY;
 	}
 
-	SET_TILE_INFO(3, code & 0x3f, 0, flags)
+	SET_TILE_INFO(3, code & 0x3f, 0, flags);
 }
 
 

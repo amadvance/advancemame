@@ -18,7 +18,7 @@ static UINT8 earom_address, earom_data, earom_control;
 static void get_tile_info(int tile_index)
 {
 	int attr = akkaarrh_videoram[tile_index + 0x400];
-	SET_TILE_INFO(0, akkaarrh_videoram[tile_index], attr & 15, TILE_FLIPYX(attr >> 6))
+	SET_TILE_INFO(0, akkaarrh_videoram[tile_index], attr & 15, TILE_FLIPYX(attr >> 6));
 }
 
 static VIDEO_START( akkaarrh )

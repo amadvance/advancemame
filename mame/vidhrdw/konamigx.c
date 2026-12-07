@@ -32,7 +32,7 @@ static void get_gx_psac_tile_info(int tile_index)
 	colour = ((psac_colorbase << 4) + ((data >> 13) & 1)) % Machine->gfx[0]->total_colors;
 	if (data & 0x4000) flip |= TILE_FLIPX;
 	if (data & 0x8000) flip |= TILE_FLIPY;
-	SET_TILE_INFO(0, tileno, colour, TILE_FLIPYX(flip))
+	SET_TILE_INFO(0, tileno, colour, TILE_FLIPYX(flip));
 }
 
 /* Soccer Superstars (tile and flip bits now TRUSTED) */
@@ -48,7 +48,7 @@ static void get_gx_psac3_tile_info(int tile_index)
 	if (tmap[(tile_index*2)+1] & 0x20) flip |= TILE_FLIPX;
 	if (tmap[(tile_index*2)+1] & 0x10) flip |= TILE_FLIPY;
 
-	SET_TILE_INFO(0, tileno, colour, flip)
+	SET_TILE_INFO(0, tileno, colour, flip);
 }
 
 /* PSAC4 */
@@ -68,7 +68,7 @@ static void get_gx_psac1a_tile_info(int tile_index)
 	if (flipx) flip |= TILE_FLIPX;
 	if (flipy) flip |= TILE_FLIPY;
 
-	SET_TILE_INFO(1, tileno, colour, flip)
+	SET_TILE_INFO(1, tileno, colour, flip);
 }
 
 static void get_gx_psac1b_tile_info(int tile_index)
@@ -85,7 +85,7 @@ static void get_gx_psac1b_tile_info(int tile_index)
 	if (flipx) flip |= TILE_FLIPX;
 	if (flipy) flip |= TILE_FLIPY;
 
-	SET_TILE_INFO(0, tileno, colour, flip)
+	SET_TILE_INFO(0, tileno, colour, flip);
 }
 
 static void konamigx_type2_tile_callback(int layer, int *code, int *color)

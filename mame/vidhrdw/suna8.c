@@ -114,7 +114,7 @@ static void get_tile_info(int tile_index)
 			0,
 			( (attr & 0x03) << 8 ) + code + tiles*0x400,
 			(attr >> 2) & 0xf,
-			TILE_FLIPYX( (attr >> 6) & 3 ))
+			TILE_FLIPYX( (attr >> 6) & 3 ));
 }
 #endif
 

@@ -214,7 +214,7 @@ static void superpac_get_tile_info(int tile_index)
 			0,
 			mappy_videoram[tile_index],
 			attr & 0x3f,
-			0)
+			0);
 }
 
 static void phozon_get_tile_info(int tile_index)
@@ -225,7 +225,7 @@ static void phozon_get_tile_info(int tile_index)
 			0,
 			mappy_videoram[tile_index] + ((attr & 0x80) << 1),
 			attr & 0x3f,
-			0)
+			0);
 }
 
 static void mappy_get_tile_info(int tile_index)
@@ -236,7 +236,7 @@ static void mappy_get_tile_info(int tile_index)
 			0,
 			mappy_videoram[tile_index],
 			attr & 0x3f,
-			0)
+			0);
 }
 
 

@@ -126,7 +126,7 @@ static void scotrsht_get_bg_tile_info(int tile_index)
 
 	// data & 0x80 -> tile priority?
 
-	SET_TILE_INFO(0, code, color, flag)
+	SET_TILE_INFO(0, code, color, flag);
 }
 
 /* Same as Jailbreak + palette bank */

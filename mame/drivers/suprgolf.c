@@ -25,7 +25,7 @@ static void get_tile_info(int tile_index)
 	int code = tile_ram[tile_index * 2] | (tile_ram[tile_index * 2 + 1] << 8);
 	int color = tile_ram[tile_index * 2 + 0x800] & 0x7f;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static VIDEO_START( suprgolf )

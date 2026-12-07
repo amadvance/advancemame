@@ -250,7 +250,7 @@ static void get_tile_info(int tile_index)
 	if (code1 & 4) flags |= TILE_FLIPX;
 	if (code1 & 8) flags |= TILE_FLIPY;
 
-	SET_TILE_INFO(0, code0 + 256 * code1, palette_bank, flags)
+	SET_TILE_INFO(0, code0 + 256 * code1, palette_bank, flags);
 }
 
 

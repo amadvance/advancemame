@@ -207,7 +207,7 @@ static void get_welltris_tile_info(int tile_index)
 			0,
 			(code & 0x0fff) + (gfxbank[bank] << 12),
 			((code & 0xe000) >> 13) + (8 * charpalettebank),
-			0)
+			0);
 }
 
 WRITE16_HANDLER( welltris_charvideoram_w )

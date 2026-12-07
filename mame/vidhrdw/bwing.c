@@ -185,7 +185,7 @@ INLINE void get_bgtileinfo(int i)
 
 INLINE void get_charinfo(int i)
 {
-	SET_TILE_INFO(0, videoram[i], 0, 0)
+	SET_TILE_INFO(0, videoram[i], 0, 0);
 }
 
 INLINE UINT32 bwing_scan_cols(UINT32 col, UINT32 row, UINT32 nc, UINT32 nr)

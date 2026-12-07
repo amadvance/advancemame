@@ -89,7 +89,7 @@ static void get_tile_info_0( int tile_index )
 			0,
 			code,
 			attr & 0x1f,
-			TILE_FLIPYX((attr >> 6) & 3))
+			TILE_FLIPYX((attr >> 6) & 3));
 
 	tile_info.priority = (attr >> 5) & 1;
 }
@@ -102,7 +102,7 @@ static void get_tile_info_1( int tile_index )
 			0,
 			code,
 			attr & 0x1f,
-			TILE_FLIPYX((attr >> 6) & 3))
+			TILE_FLIPYX((attr >> 6) & 3));
 
 	tile_info.priority = (attr >> 5) & 1;
 }

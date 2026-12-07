@@ -157,7 +157,7 @@ static void get_lockon_tile_info(int tile_index)
 	UINT32 col = (data >> 10) & 0x3f;
 
 	col = (col & 0x1f) + (col & 0x20 ? 64 : 0);
-	SET_TILE_INFO(0, tileno, col, 0)
+	SET_TILE_INFO(0, tileno, col, 0);
 }
 
 

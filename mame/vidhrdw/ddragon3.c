@@ -84,7 +84,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = (attr & 0x0fff) | ((ddragon3_bg_tilebase & 0x01) << 12);
 	int color = ((attr & 0xf000) >> 12) + 16;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static void get_fg_tile_info(int tile_index)

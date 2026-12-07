@@ -76,12 +76,12 @@ static WRITE8_HANDLER( attr1_w )
 
 static void get_tile_info0(int tile_index)
 {
-	SET_TILE_INFO(0, vram[0][tile_index] | ((attr[0][tile_index] & 3) << 8), 5, 0)
+	SET_TILE_INFO(0, vram[0][tile_index] | ((attr[0][tile_index] & 3) << 8), 5, 0);
 }
 
 static void get_tile_info1(int tile_index)
 {
-	SET_TILE_INFO(0, vram[1][tile_index] | ((attr[1][tile_index] & 3) << 8), 5, 0)
+	SET_TILE_INFO(0, vram[1][tile_index] | ((attr[1][tile_index] & 3) << 8), 5, 0);
 }
 
 static PALETTE_INIT( deco_ld )

@@ -73,7 +73,7 @@ static void get_tile_info(int tile_index)
 		0,
 		code,
 		0,
-		0)
+		0);
 }
 
 static void get_tile_info2(int tile_index)
@@ -86,7 +86,7 @@ static void get_tile_info2(int tile_index)
 		code,
 		color,
 		0
-	)
+	);
 }
 
 VIDEO_START ( pipeline )

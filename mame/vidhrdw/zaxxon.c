@@ -175,7 +175,7 @@ static void zaxxon_get_fg_tile_info(int tile_index)
 	int color = (color_codes[sx + 32 * (sy / 4)] & 0x0f) + 16 * (*zaxxon_char_color_bank & 1);
 	// not sure about the color code calculation - char_color_bank is used only in test mode
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( zaxxon )
@@ -292,7 +292,7 @@ static void razmataz_get_fg_tile_info(int tile_index)
 	int code = videoram[tile_index];
 	int color = (color_codes[code] & 0x0f) + 16 * (*zaxxon_char_color_bank & 0x01);
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( razmataz )
@@ -378,7 +378,7 @@ static void congo_get_fg_tile_info(int tile_index)
 	int code = videoram[tile_index];
 	int color = colorram[tile_index] & 0x1f;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( congo )

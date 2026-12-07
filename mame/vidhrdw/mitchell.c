@@ -37,7 +37,7 @@ static void get_tile_info(int tile_index)
 			0,
 			code,
 			attr & 0x7f,
-			(attr & 0x80) ? TILE_FLIPX : 0)
+			(attr & 0x80) ? TILE_FLIPX : 0);
 }
 
 

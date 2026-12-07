@@ -31,7 +31,7 @@ static void pb_get_bg_tile_info(int tile_index)
 	int attr = superqix_videoram[tile_index + 0x400];
 	int code = superqix_videoram[tile_index] + 256 * (attr & 0x7);
 	int color = (attr & 0xf0) >> 4;
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static void sqix_get_bg_tile_info(int tile_index)
@@ -43,7 +43,7 @@ static void sqix_get_bg_tile_info(int tile_index)
 
 	if (bank) code += 1024 * gfxbank;
 
-	SET_TILE_INFO(bank, code, color, TILE_SPLIT((attr & 0x08) >> 3))
+	SET_TILE_INFO(bank, code, color, TILE_SPLIT((attr & 0x08) >> 3));
 }
 
 

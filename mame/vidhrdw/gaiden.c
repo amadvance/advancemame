@@ -30,7 +30,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			videoram1[tile_index] & 0x0fff,
 			(videoram2[tile_index] & 0xf0) >> 4,
-			0)
+			0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -41,7 +41,7 @@ static void get_fg_tile_info(int tile_index)
 			2,
 			videoram1[tile_index] & 0x0fff,
 			(videoram2[tile_index] & 0xf0) >> 4,
-			0)
+			0);
 }
 
 static void get_fg_tile_info_raiga(int tile_index)
@@ -56,7 +56,7 @@ static void get_fg_tile_info_raiga(int tile_index)
 			2,
 			videoram1[tile_index] & 0x0fff,
 			((videoram2[tile_index] & 0xf0) >> 4) | (tile_info.priority ? 0x80 : 0x00),
-			0)
+			0);
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -67,7 +67,7 @@ static void get_tx_tile_info(int tile_index)
 			0,
 			videoram1[tile_index] & 0x07ff,
 			(videoram2[tile_index] & 0xf0) >> 4,
-			0)
+			0);
 }
 
 

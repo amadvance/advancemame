@@ -70,7 +70,7 @@ static void get_tile_info(int tile_index)
 	int code = videoram[tile_index] & 0x7f;
 	int color = (memory_region(REGION_PROMS)[code | tile_color_base] ^ 0xff) & 7;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static VIDEO_START( mmagic )

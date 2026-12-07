@@ -61,7 +61,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			senjyo_fgvideoram[tile_index] + ((attr & 0x10) << 4),
 			attr & 0x07,
-			(attr & 0x80) ? TILE_FLIPY : 0)
+			(attr & 0x80) ? TILE_FLIPY : 0);
 	if (senjyo && (tile_index & 0x1f) >= 32-8)
 		tile_info.flags |= TILE_IGNORE_TRANSPARENCY;
 }
@@ -73,7 +73,7 @@ static void senjyo_bg1_tile_info(int tile_index)
 			1,
 			code,
 			(code & 0x70) >> 4,
-			0)
+			0);
 }
 
 static void starforc_bg1_tile_info(int tile_index)
@@ -86,7 +86,7 @@ static void starforc_bg1_tile_info(int tile_index)
 			1,
 			code,
 			colormap[(code & 0xe0) >> 5],
-			0)
+			0);
 }
 
 static void get_bg2_tile_info(int tile_index)
@@ -96,7 +96,7 @@ static void get_bg2_tile_info(int tile_index)
 			2,
 			code,
 			(code & 0xe0) >> 5,
-			0)
+			0);
 }
 
 static void get_bg3_tile_info(int tile_index)
@@ -106,7 +106,7 @@ static void get_bg3_tile_info(int tile_index)
 			3,
 			code,
 			(code & 0xe0) >> 5,
-			0)
+			0);
 }
 
 

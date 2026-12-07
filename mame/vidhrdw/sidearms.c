@@ -118,7 +118,7 @@ INLINE void get_sidearms_bg_tile_info(int offs)
 	color = attr>>3 & 0x1f;
 	flags = attr>>1 & 0x03;
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 INLINE void get_philko_bg_tile_info(int offs)
@@ -131,7 +131,7 @@ INLINE void get_philko_bg_tile_info(int offs)
 	color = attr>>3 & 0x0f;
 	flags = attr>>1 & 0x03;
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 INLINE void get_fg_tile_info(int tile_index)
@@ -140,7 +140,7 @@ INLINE void get_fg_tile_info(int tile_index)
 	int code = videoram[tile_index] + (attr<<2 & 0x300);
 	int color = attr & 0x3f;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 INLINE UINT32 sidearms_tilemap_scan( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )

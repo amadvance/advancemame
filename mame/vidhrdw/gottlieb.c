@@ -161,7 +161,7 @@ static void get_bg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index];
 
-	SET_TILE_INFO(0, code^swap_bg_ramrom, 0, 0)
+	SET_TILE_INFO(0, code^swap_bg_ramrom, 0, 0);
 }
 
 static int gottlieb_video_start_common(void)

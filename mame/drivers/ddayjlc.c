@@ -354,7 +354,7 @@ static void get_tile_info_bg(int tile_index)
 	UINT8 attr = bgram[tile_index+0x400];
 	int code = bgram[tile_index]+((attr&0x08)<<5);
 	int color = (attr&7)|((attr&0x40)>>3);
-	SET_TILE_INFO(2, code, color, 0)
+	SET_TILE_INFO(2, code, color, 0);
 	tile_info.priority = (attr>>7)&1;
 }
 
@@ -362,7 +362,7 @@ static void get_tile_info_fg(int tile_index)
 {
 	int code = videoram[tile_index]+(char_bank<<8);
 	int color = memory_region(REGION_PROMS)[0x400|((tile_index>>2)&0xe0)|(tile_index&0x1f)];
-	SET_TILE_INFO(1, code, color&0x0f, 0)
+	SET_TILE_INFO(1, code, color&0x0f, 0);
 }
 
 VIDEO_START( ddayjlc )

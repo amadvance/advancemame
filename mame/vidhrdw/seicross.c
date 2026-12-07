@@ -90,7 +90,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = colorram[tile_index] & 0x0f;
 	int flags = ((colorram[tile_index] & 0x40) ? TILE_FLIPX : 0) | ((colorram[tile_index] & 0x80) ? TILE_FLIPY : 0);
 
-	SET_TILE_INFO(0, code, color, flags)
+	SET_TILE_INFO(0, code, color, flags);
 }
 
 VIDEO_START( seicross )

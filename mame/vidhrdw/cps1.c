@@ -1036,7 +1036,7 @@ static void get_tile0_info(int tile_index)
 			gfxset,
 			code + base,
 			(attr & 0x1f) + palette_basecolor[1],
-			TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7))
+			TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7));
 }
 
 static void get_tile1_info(int tile_index)
@@ -1053,7 +1053,7 @@ static void get_tile1_info(int tile_index)
 			2,
 			code + base,
 			(attr & 0x1f) + palette_basecolor[2],
-			TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7))
+			TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7));
 
 	if (code < startcode || code > endcode
 	/*
@@ -1094,7 +1094,7 @@ static void get_tile2_info(int tile_index)
 			3,
 			code + base,
 			(attr & 0x1f) + palette_basecolor[3],
-			TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7))
+			TILE_FLIPYX((attr & 0x60) >> 5) | TILE_SPLIT((attr & 0x0180) >> 7));
 
 	if (code < startcode || code > endcode)
 	{

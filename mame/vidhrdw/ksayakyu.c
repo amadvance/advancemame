@@ -57,7 +57,7 @@ static void get_ksayakyu_tile_info(int tile_index)
 	int code = memory_region(REGION_USER1)[tile_index];
 	int attr = memory_region(REGION_USER1)[tile_index+0x2000];
 	code+=(attr&3)<<8;
-	SET_TILE_INFO(1,code,((attr>>2)&0x0f)*2,(attr&0x80) ? TILE_FLIPX : 0)
+	SET_TILE_INFO(1,code,((attr>>2)&0x0f)*2,(attr&0x80) ? TILE_FLIPX : 0);
 }
 
 static void get_text_tile_info(int tile_index)
@@ -69,7 +69,7 @@ static void get_text_tile_info(int tile_index)
 
 	code|=(attr&3)<<8;
 
-	SET_TILE_INFO(0,code,((attr>>2)&15),flags)
+	SET_TILE_INFO(0,code,((attr>>2)&15),flags);
 }
 
 static void draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect )

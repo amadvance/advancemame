@@ -26,7 +26,7 @@ static void get_bg_tile_info(int tile_index)
 			0,
 			code,
 			color,
-			TILE_FLIPYX(attr & 3))
+			TILE_FLIPYX(attr & 3));
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -39,7 +39,7 @@ static void get_fg_tile_info(int tile_index)
 			1,
 			code,
 			color,
-			TILE_FLIPYX(attr & 3))
+			TILE_FLIPYX(attr & 3));
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -49,7 +49,7 @@ static void get_tx_tile_info(int tile_index)
 			3,
 			code & 0x3ff,
 			code>>12,
-			TILE_FLIPYX((code & 0xc00)>>10))
+			TILE_FLIPYX((code & 0xc00)>>10));
 }
 
 

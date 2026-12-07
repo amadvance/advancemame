@@ -22,7 +22,7 @@ static void get_joe_tile_info(int tile_index)
 			2,
 			code & 0xfff,
 			((code >> 12) & 0x0f),
-			0)
+			0);
 }
 
 static void get_joe_tile_info_2(int tile_index)
@@ -34,7 +34,7 @@ static void get_joe_tile_info_2(int tile_index)
 			4,
 			(code & 0x7fff),
 			((attr >> 8) & 0x1f) + 0x40,
-			0)
+			0);
 }
 
 static void get_joe_tile_info_3(int tile_index)
@@ -45,7 +45,7 @@ static void get_joe_tile_info_3(int tile_index)
 			0,
 			code & 0xfff,
 			((code >> 12) & 0x0f) + 0x10,
-			0)
+			0);
 }
 
 static void get_joe_tile_info_4(int tile_index)
@@ -56,7 +56,7 @@ static void get_joe_tile_info_4(int tile_index)
 			1,
 			code & 0xfff,
 			((code >> 12) & 0x0f) + 0x60,
-			0)
+			0);
 }
 
 static void get_joe_tile_info_5(int tile_index)
@@ -68,7 +68,7 @@ static void get_joe_tile_info_5(int tile_index)
 			4,
 			(code & 0x7fff),
 			((attr >> 8) & 0x1f) + 0x20,
-			0)
+			0);
 }
 
 static void get_joe_tile_info_6(int tile_index)
@@ -80,7 +80,7 @@ static void get_joe_tile_info_6(int tile_index)
 			3,
 			(code & 0x1fff),
 			((attr >> 8) & 0x1f) + 0x70,
-			0)
+			0);
 }
 
 
@@ -93,7 +93,7 @@ static void get_joe_tile_info_7(int tile_index)
 			3,
 			(code & 0x1fff),
 			((attr >> 8) & 0x1f) + 0x70,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( ashnojoe_tileram_w )

@@ -30,21 +30,21 @@ static void f1gp_get_roz_tile_info(int tile_index)
 {
 	int code = f1gp_rozvideoram[tile_index];
 
-	SET_TILE_INFO(3,code & 0x7ff,code >> 12,0)
+	SET_TILE_INFO(3,code & 0x7ff,code >> 12,0);
 }
 
 static void f1gp2_get_roz_tile_info(int tile_index)
 {
 	int code = f1gp_rozvideoram[tile_index];
 
-	SET_TILE_INFO(2,(code & 0x7ff) + (f1gp2_roz_bank << 11),code >> 12,0)
+	SET_TILE_INFO(2,(code & 0x7ff) + (f1gp2_roz_bank << 11),code >> 12,0);
 }
 
 static void get_fg_tile_info(int tile_index)
 {
 	int code = f1gp_fgvideoram[tile_index];
 
-	SET_TILE_INFO(0,code & 0x7fff,0,(code & 0x8000)?TILE_FLIPY:0)
+	SET_TILE_INFO(0,code & 0x7fff,0,(code & 0x8000)?TILE_FLIPY:0);
 }
 
 

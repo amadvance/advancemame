@@ -114,7 +114,7 @@ static void get_suprslam_tile_info(int tile_index)
 	tileno += screen_bank;
 	colour = colour >> 12;
 
-	SET_TILE_INFO(0,tileno,colour,0)
+	SET_TILE_INFO(0,tileno,colour,0);
 }
 
 
@@ -138,7 +138,7 @@ static void get_suprslam_bg_tile_info(int tile_index)
 	tileno += bg_bank;
 	colour = colour >> 12;
 
-	SET_TILE_INFO(2,tileno,colour,0)
+	SET_TILE_INFO(2,tileno,colour,0);
 }
 
 

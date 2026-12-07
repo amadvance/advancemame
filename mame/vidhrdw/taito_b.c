@@ -173,7 +173,7 @@ static void get_bg_tile_info(int tile_index)
 		1,
 		tile,
 		b_bg_color_base + (color&0x3f),
-		TILE_FLIPYX((color & 0x00c0)>>6))
+		TILE_FLIPYX((color & 0x00c0)>>6));
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -185,7 +185,7 @@ static void get_fg_tile_info(int tile_index)
 		1,
 		tile,
 		b_fg_color_base + (color&0x3f),
-		TILE_FLIPYX((color & 0x00c0)>>6))
+		TILE_FLIPYX((color & 0x00c0)>>6));
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -196,7 +196,7 @@ static void get_tx_tile_info(int tile_index)
 		0,
 		(tile & 0x07ff) | ((TC0180VCU_ctrl[4 + ((tile & 0x800) >> 11)]>>8) << 11),
 		b_tx_color_base + ((tile >> 12) & 0x0f),
-		0)
+		0);
 }
 
 

@@ -119,7 +119,7 @@ INLINE void get_bg_tile_info(int tile_index,int gfx_bank,UINT16 *gfx_base)
 			gfx_bank,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_bg_tile_info2(int tile_index) { get_bg_tile_info(tile_index,1,darkseal_pf2_data); }
@@ -135,7 +135,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 /******************************************************************************/

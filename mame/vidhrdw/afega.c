@@ -124,7 +124,7 @@ static void get_tile_info_0(int tile_index)
 			1,
 			code,
 			(code & 0xf000) >> 12,
-			0)
+			0);
 }
 static void get_tile_info_1(int tile_index)
 {
@@ -133,7 +133,7 @@ static void get_tile_info_1(int tile_index)
 			2,
 			code,
 			(code & 0xf000) >> 12,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( afega_vram_0_w )

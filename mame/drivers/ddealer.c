@@ -115,25 +115,25 @@ static WRITE16_HANDLER( flipscreen_w )
 static void get_back_tile_info(int tile_index)
 {
 	int code = ddealer_back_vram[tile_index];
-	SET_TILE_INFO(0, code & 0xfff, code >> 12, 0)
+	SET_TILE_INFO(0, code & 0xfff, code >> 12, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
 {
 	int code = ddealer_fg_vram[tile_index];
-	SET_TILE_INFO(1, code & 0xfff, code >> 12, 0)
+	SET_TILE_INFO(1, code & 0xfff, code >> 12, 0);
 }
 
 static void get_fg_left_tile_info(int tile_index)
 {
 	int code = ddealer_fg_vram[tile_index & 0x17ff];
-	SET_TILE_INFO(1, code & 0xfff, code >> 12, 0)
+	SET_TILE_INFO(1, code & 0xfff, code >> 12, 0);
 }
 
 static void get_fg_right_tile_info(int tile_index)
 {
 	int code = ddealer_fg_vram[0x800 + (tile_index & 0x17ff)];
-	SET_TILE_INFO(1, code & 0xfff, code >> 12, 0)
+	SET_TILE_INFO(1, code & 0xfff, code >> 12, 0);
 }
 
 static UINT32 scan_fg(UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows)

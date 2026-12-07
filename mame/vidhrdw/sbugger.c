@@ -15,7 +15,7 @@ static void get_sbugger_tile_info(int tile_index)
 	tileno = sbugger_videoram[tile_index];
 	color = sbugger_videoram_attr[tile_index];
 
-	SET_TILE_INFO(0,tileno,color,0)
+	SET_TILE_INFO(0,tileno,color,0);
 }
 
 WRITE8_HANDLER( sbugger_videoram_w )

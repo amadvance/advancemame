@@ -926,7 +926,7 @@ WRITE8_HANDLER ( atari_serout_w )
 		/* store data */
 		atari_fdc.serout_buff[atari_fdc.serout_offs] = data;
 #if VERBOSE_SERIAL
-		logerror("atari serout[$%04x] <- $%02x; count %d\n", atari_fdc.serout_offs, data, atari_fdc.serout_count));
+		logerror("atari serout[$%04x] <- $%02x; count %d\n", atari_fdc.serout_offs, data, atari_fdc.serout_count);
 #endif
 		atari_fdc.serout_offs++;
 		if (--atari_fdc.serout_count == 0)

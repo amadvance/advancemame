@@ -29,7 +29,7 @@ static void get_jackpool_layer0_tile_info(int tile_index)
 	tileno = jackpool_layer0_videoram[tile_index]&0x7fff;
 	attr = jackpool_layer0_videoram[tile_index+0x800]&0x1f;
 
-	SET_TILE_INFO(0,tileno,attr,0)
+	SET_TILE_INFO(0,tileno,attr,0);
 }
 
 WRITE16_HANDLER( jackpool_layer0_videoram_w )
@@ -46,7 +46,7 @@ static void get_jackpool_layer1_tile_info(int tile_index)
 	tileno = jackpool_layer1_videoram[tile_index]&0x7fff;
 	attr = jackpool_layer1_videoram[tile_index+0x800]&0x1f;
 
-	SET_TILE_INFO(0,tileno,attr,0)
+	SET_TILE_INFO(0,tileno,attr,0);
 }
 
 WRITE16_HANDLER( jackpool_layer1_videoram_w )
@@ -63,7 +63,7 @@ static void get_jackpool_layer2_tile_info(int tile_index)
 	tileno = jackpool_layer2_videoram[tile_index]&0x7fff;
 	attr = jackpool_layer2_videoram[tile_index+0x800]&0x1f;
 
-	SET_TILE_INFO(0,tileno,attr,0)
+	SET_TILE_INFO(0,tileno,attr,0);
 }
 
 WRITE16_HANDLER( jackpool_layer2_videoram_w )

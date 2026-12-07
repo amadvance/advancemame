@@ -168,7 +168,7 @@ static void chaknpop_get_tx_tile_info(int tile_index)
 		tile += 0xc0;					/* 0xc0-0xff -> 0x180-0x1bf */
 	tile |= tile_h_bank;
 
-	SET_TILE_INFO(1, tile, color, 0)
+	SET_TILE_INFO(1, tile, color, 0);
 }
 
 

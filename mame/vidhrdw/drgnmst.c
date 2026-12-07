@@ -35,7 +35,7 @@ static void get_drgnmst_fg_tile_info(int tile_index)
 
 	tileno ^= 0x18000;
 
-	SET_TILE_INFO(1,tileno,colour,TILE_FLIPYX(flipyx))
+	SET_TILE_INFO(1,tileno,colour,TILE_FLIPYX(flipyx));
 }
 
 WRITE16_HANDLER( drgnmst_fg_videoram_w )
@@ -58,7 +58,7 @@ static void get_drgnmst_bg_tile_info(int tile_index)
 
 	tileno ^= 0x1000;
 
-	SET_TILE_INFO(3,tileno,colour,TILE_FLIPYX(flipyx))
+	SET_TILE_INFO(3,tileno,colour,TILE_FLIPYX(flipyx));
 }
 
 WRITE16_HANDLER( drgnmst_bg_videoram_w )
@@ -82,7 +82,7 @@ static void get_drgnmst_md_tile_info(int tile_index)
 
 
 
-	SET_TILE_INFO(2,tileno,colour,TILE_FLIPYX(flipyx))
+	SET_TILE_INFO(2,tileno,colour,TILE_FLIPYX(flipyx));
 }
 
 WRITE16_HANDLER( drgnmst_md_videoram_w )

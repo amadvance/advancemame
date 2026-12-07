@@ -320,7 +320,7 @@ INLINE void get_bg_tile_info(int tile_index,int gfx_bank,UINT16 *gfx_base)
 			gfx_bank,
 			(data & 0x0fff)|(bcstory_tilebank>>2),
 			data >> 12,
-			0)
+			0);
 }
 
 static void get_bg1_tile_info(int tile_index) { get_bg_tile_info(tile_index,2,tumblepb_pf1_data); }
@@ -334,7 +334,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			(data & 0x0fff)|bcstory_tilebank,
 			data >> 12,
-			0)
+			0);
 }
 
 INLINE void get_fncywld_bg_tile_info(int tile_index,int gfx_bank,UINT16 *gfx_base)
@@ -346,7 +346,7 @@ INLINE void get_fncywld_bg_tile_info(int tile_index,int gfx_bank,UINT16 *gfx_bas
 			gfx_bank,
 			data & 0x1fff,
 			attr & 0x1f,
-			0)
+			0);
 }
 
 static void get_fncywld_bg1_tile_info(int tile_index) { get_fncywld_bg_tile_info(tile_index,2,tumblepb_pf1_data); }
@@ -361,7 +361,7 @@ static void get_fncywld_fg_tile_info(int tile_index)
 			0,
 			data & 0x1fff,
 			attr & 0x1f,
-			0)
+			0);
 }
 
 
@@ -374,7 +374,7 @@ static void get_jumppop_bg1_tile_info(int tile_index)
 			2,
 			data & 0x3fff,
 			0,
-			0)
+			0);
 }
 
 static void get_jumppop_bg2_tile_info(int tile_index)
@@ -385,7 +385,7 @@ static void get_jumppop_bg2_tile_info(int tile_index)
 			1,
 			data & 0x1fff,
 			1,
-			0)
+			0);
 }
 
 static void get_jumppop_bg2_alt_tile_info(int tile_index)
@@ -396,7 +396,7 @@ static void get_jumppop_bg2_alt_tile_info(int tile_index)
 			0,
 			data & 0x7fff,
 			1,
-			0)
+			0);
 }
 
 
@@ -408,7 +408,7 @@ static void get_jumppop_fg_tile_info(int tile_index)
 			0,
 			data & 0x7fff,
 			0,
-			0)
+			0);
 }
 
 
@@ -439,7 +439,7 @@ INLINE void pangpang_get_bg_tile_info(int tile_index,int gfx_bank,UINT16 *gfx_ba
 			gfx_bank,
 			data & 0x1fff,
 			(attr >>12) & 0xf,
-			0)
+			0);
 }
 
 INLINE void pangpang_get_bg2x_tile_info(int tile_index,int gfx_bank,UINT16 *gfx_base)
@@ -451,7 +451,7 @@ INLINE void pangpang_get_bg2x_tile_info(int tile_index,int gfx_bank,UINT16 *gfx_
 			gfx_bank,
 			(data & 0xfff)+0x1000,
 			(attr >>12) & 0xf,
-			0)
+			0);
 }
 
 
@@ -467,7 +467,7 @@ static void pangpang_get_fg_tile_info(int tile_index)
 			0,
 			data & 0x1fff,
 			(attr >> 12)& 0x1f,
-			0)
+			0);
 }
 
 

@@ -117,7 +117,7 @@ static void get_tile_info1(int tile_index)
 		color |= 4;
 	}
 
-	SET_TILE_INFO(1, code & 0x3f, color, 0)
+	SET_TILE_INFO(1, code & 0x3f, color, 0);
 }
 
 
@@ -173,7 +173,7 @@ static void get_tile_info2(int tile_index)
 		}
 	}
 
-	SET_TILE_INFO(2, code & 0x3f, color, 0)
+	SET_TILE_INFO(2, code & 0x3f, color, 0);
 }
 
 

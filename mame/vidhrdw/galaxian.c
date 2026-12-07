@@ -859,7 +859,7 @@ static void drivfrcg_get_tile_info(int tile_index)
 	code |= (bank << 4);
 	color |= ((galaxian_attributesram[(x << 1) | 1] & 0x40) >> 3);
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( drivfrcg )
@@ -963,7 +963,7 @@ static void racknrol_get_tile_info(int tile_index)
 
 	code |= (bank << 8);
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( racknrol )
@@ -1985,13 +1985,13 @@ static void get_tile_info(int tile_index)
 		}
 		else if ((attr & 0xfe) == 0x20) code += 0x400;
 	}
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static void rockclim_get_tile_info(int tile_index)
 {
 	UINT16 code = rockclim_videoram[tile_index];
-	SET_TILE_INFO(2, code, 0, 0)
+	SET_TILE_INFO(2, code, 0, 0);
 }
 
 static void draw_bullets_common(mame_bitmap *bitmap)
@@ -2267,7 +2267,7 @@ static void dambustr_tile_info2(int tile_index)
 	UINT16 code = dambustr_videoram2[tile_index];
 	int color = galaxian_attributesram[(x << 1) | 1] & color_mask;
 	dambustr_modify_charcode(&code, x);
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( dambustr )
@@ -2333,7 +2333,7 @@ static void harem_get_tile_info(int tile_index)
 	int x = tile_index & 31;
 	int code = galaxian_videoram[tile_index] | (((racknrol_tiles_bank[0] >> (x / 4)) & 1) << 9);
 	int color = galaxian_attributesram[x * 2 + 1] & 7;
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static void harem_modify_spritecode(UINT8 *ram, int *code, int *flipx, int *flipy, int offs)

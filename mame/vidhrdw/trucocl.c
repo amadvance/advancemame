@@ -84,7 +84,7 @@ static void get_bg_tile_info(int tile_index)
 	code |= ( bank & 2 ) << 8;
 	code += ( bank & 4 ) << 6;
 
-	SET_TILE_INFO(gfxsel,code,colour,0)
+	SET_TILE_INFO(gfxsel,code,colour,0);
 }
 
 VIDEO_START( trucocl )

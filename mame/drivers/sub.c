@@ -49,7 +49,7 @@ static void get_tile_info(int tile_index)
 	int code = sub_vram[tile_index] | ((sub_attr[tile_index] & 0xe0) << 3);
 	int color = (sub_attr[tile_index] & 0x1f) + 0x40;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static WRITE8_HANDLER( sub_vram_w )

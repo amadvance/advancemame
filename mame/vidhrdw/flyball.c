@@ -45,7 +45,7 @@ static void flyball_get_tile_info(int tile_index)
 		code += 64;
 	}
 
-	SET_TILE_INFO(0, code, 0, flags)
+	SET_TILE_INFO(0, code, 0, flags);
 }
 
 

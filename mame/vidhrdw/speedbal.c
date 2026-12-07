@@ -20,7 +20,7 @@ static void get_tile_info_bg(int tile_index)
 	int code = speedbal_background_videoram[tile_index*2] + ((speedbal_background_videoram[tile_index*2+1] & 0x30) << 4);
 	int color = speedbal_background_videoram[tile_index*2+1] & 0x0f;
 
-	SET_TILE_INFO(1, code, color, TILE_SPLIT(color == 8 ? 1 : 0))
+	SET_TILE_INFO(1, code, color, TILE_SPLIT(color == 8 ? 1 : 0));
 }
 
 static void get_tile_info_fg(int tile_index)
@@ -28,7 +28,7 @@ static void get_tile_info_fg(int tile_index)
 	int code = speedbal_foreground_videoram[tile_index*2] + ((speedbal_foreground_videoram[tile_index*2+1] & 0x30) << 4);
 	int color = speedbal_foreground_videoram[tile_index*2+1] & 0x0f;
 
-	SET_TILE_INFO(0, code, color, TILE_SPLIT(color == 9 ? 1 : 0))
+	SET_TILE_INFO(0, code, color, TILE_SPLIT(color == 9 ? 1 : 0));
 }
 
 /*************************************

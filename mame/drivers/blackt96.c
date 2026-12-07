@@ -18,7 +18,7 @@ static int music_bank;
 static void get_text_info(int tile_index)
 {
 	int code = (text_ram[tile_index * 2] & 255) | (text_bank << 8);
-	SET_TILE_INFO(0, code, text_ram[tile_index * 2 + 1] & 15, 0)
+	SET_TILE_INFO(0, code, text_ram[tile_index * 2 + 1] & 15, 0);
 }
 
 static WRITE16_HANDLER( text_w )

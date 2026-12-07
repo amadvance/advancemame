@@ -517,7 +517,7 @@ static void get_fg_tile_info(int tile_index)
 	int code = attr & 0x1ff;
 	int color = (attr >> 9) & 0x0f;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( twin16 )

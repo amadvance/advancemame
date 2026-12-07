@@ -57,7 +57,7 @@ static void get_bg_tile_info(int tile_index)
 	int tile = videoram[tile_index*2] | (((videoram[tile_index*2+1] & 0x01)) << 8);
 	int color = (videoram[tile_index*2+1] & 0x0e) >> 1;
 
-	SET_TILE_INFO(0,tile,color,0)
+	SET_TILE_INFO(0,tile,color,0);
 }
 
 static void dodgeman_get_bg_tile_info(int tile_index)
@@ -65,7 +65,7 @@ static void dodgeman_get_bg_tile_info(int tile_index)
 	int attr = videoram[tile_index * 2 + 1];
 	int tile = videoram[tile_index * 2] | ((attr & 3) << 8);
 	int color = (attr & 0x0c) >> 2;
-	SET_TILE_INFO(0,tile,color,0)
+	SET_TILE_INFO(0,tile,color,0);
 }
 
 VIDEO_START( dodgeman )

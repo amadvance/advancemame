@@ -18,15 +18,15 @@ static tilemap *musclem_tilemap[3];
 
 static void get_tile0_info(int tile_index)
 {
-	SET_TILE_INFO(0, musclem_vram[0][tile_index], 0, 0)
+	SET_TILE_INFO(0, musclem_vram[0][tile_index], 0, 0);
 }
 static void get_tile1_info(int tile_index)
 {
-	SET_TILE_INFO(1, musclem_vram[1][tile_index], 0, 0)
+	SET_TILE_INFO(1, musclem_vram[1][tile_index], 0, 0);
 }
 static void get_tile2_info(int tile_index)
 {
-	SET_TILE_INFO(2, musclem_vram[2][tile_index], 0, 0)
+	SET_TILE_INFO(2, musclem_vram[2][tile_index], 0, 0);
 }
 
 static WRITE16_HANDLER( vram0_w )

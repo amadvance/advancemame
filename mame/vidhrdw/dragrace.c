@@ -51,7 +51,7 @@ static void get_tile_info(int tile_index)
 		break;
 	}
 
-	SET_TILE_INFO(((code & 0xA0) == 0x80) ? 1 : 0, num, col, 0)
+	SET_TILE_INFO(((code & 0xA0) == 0x80) ? 1 : 0, num, col, 0);
 }
 
 

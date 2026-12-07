@@ -84,7 +84,7 @@ static void get_sslam_tx_tile_info(int tile_index)
 	int code = sslam_tx_tileram[tile_index] & 0x0fff;
 	int colr = sslam_tx_tileram[tile_index] & 0xf000;
 
-	SET_TILE_INFO(3,code+0xc000 ,colr >> 12,0)
+	SET_TILE_INFO(3,code+0xc000 ,colr >> 12,0);
 }
 
 WRITE16_HANDLER( sslam_tx_tileram_w )
@@ -100,7 +100,7 @@ static void get_sslam_md_tile_info(int tile_index)
 	int code = sslam_md_tileram[tile_index] & 0x0fff;
 	int colr = sslam_md_tileram[tile_index] & 0xf000;
 
-	SET_TILE_INFO(2,code+0x2000 ,colr >> 12,0)
+	SET_TILE_INFO(2,code+0x2000 ,colr >> 12,0);
 }
 
 WRITE16_HANDLER( sslam_md_tileram_w )
@@ -116,7 +116,7 @@ static void get_sslam_bg_tile_info(int tile_index)
 	int code = sslam_bg_tileram[tile_index] & 0x1fff;
 	int colr = sslam_bg_tileram[tile_index] & 0xe000;
 
-	SET_TILE_INFO(1,code ,colr >> 13,0)
+	SET_TILE_INFO(1,code ,colr >> 13,0);
 }
 
 WRITE16_HANDLER( sslam_bg_tileram_w )
@@ -133,7 +133,7 @@ static void get_powerbls_bg_tile_info(int tile_index)
 
 	//(sslam_bg_tileram[tile_index*2] & 0x0f00) == 0xf000 ???
 
-	SET_TILE_INFO(1,code,colr,0)
+	SET_TILE_INFO(1,code,colr,0);
 }
 
 WRITE16_HANDLER( powerbls_bg_tileram_w )

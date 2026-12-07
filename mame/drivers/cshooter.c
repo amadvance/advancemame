@@ -103,7 +103,7 @@ static void get_cstx_tile_info(int tile_index)
 			rg,
 			(code & 0x1ff),
 			0x2c+(attr&0x1f), //test
-			0)
+			0);
 }
 
 WRITE8_HANDLER(cshooter_txram_w)

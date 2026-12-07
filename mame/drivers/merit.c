@@ -513,7 +513,7 @@ static void get_tile_info_bg(int tile_index)
 	if(region == 0)
 		code |= extra_video_bank_bit;
 
-	SET_TILE_INFO(region, code, 0, 0)
+	SET_TILE_INFO(region, code, 0, 0);
 }
 
 

@@ -71,7 +71,7 @@ static void get_bsb_tile_info(int tile_index)
 	tileno = bsb_videoram[tile_index] & 0x0fff;
 	col= 	bsb_videoram[tile_index] & 0xf000;
 
-	SET_TILE_INFO(0,tileno,col>>12,0)
+	SET_TILE_INFO(0,tileno,col>>12,0);
 }
 
 WRITE16_HANDLER( bsb_videoram_w )
@@ -90,7 +90,7 @@ static void get_bsb_tile2_info(int tile_index)
 	tileno = bsb_videoram2[tile_index] & 0x0fff;
 	col= 	bsb_videoram2[tile_index] & 0xf000;
 
-	SET_TILE_INFO(1,tileno,col>>12,0)
+	SET_TILE_INFO(1,tileno,col>>12,0);
 }
 
 WRITE16_HANDLER( bsb_videoram2_w )
@@ -110,7 +110,7 @@ static void get_bsb_tile3_info(int tile_index)
 	tileno = bsb_videoram3[tile_index] & 0x0fff;
 	col= 	bsb_videoram3[tile_index] & 0xf000;
 
-	SET_TILE_INFO(1,tileno+0x2000,(col>>12)+(0x100/16),0)
+	SET_TILE_INFO(1,tileno+0x2000,(col>>12)+(0x100/16),0);
 }
 
 WRITE16_HANDLER( bsb_videoram3_w )

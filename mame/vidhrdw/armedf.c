@@ -65,7 +65,7 @@ static void get_tx_tile_info(int tile_index)
 			0,
 			tile_number + 256 * (attributes & 0x3),
 			attributes >> 4,
-			0)
+			0);
 }
 
 static void get_legion_tx_tile_info(int tile_index)
@@ -96,7 +96,7 @@ static void get_legion_tx_tile_info(int tile_index)
 			0,
 			tile_number + 256 * (attributes & 0x3),
 			attributes >> 4,
-			0)
+			0);
 }
 
 static void get_fg_tile_info( int tile_index )
@@ -106,7 +106,7 @@ static void get_fg_tile_info( int tile_index )
 			1,
 			data&0x7ff,
 			data>>11,
-			0)
+			0);
 }
 
 
@@ -117,7 +117,7 @@ static void get_bg_tile_info( int tile_index )
 			2,
 			data&0x3ff,
 			data>>11,
-			0)
+			0);
 }
 
 

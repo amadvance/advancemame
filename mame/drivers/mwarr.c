@@ -286,7 +286,7 @@ static void get_bg_tile_info(int tile_index)
 	tileno = bg_videoram[tile_index] & 0x1fff;
 	colour = (bg_videoram[tile_index] & 0xe000) >> 13;
 
-	SET_TILE_INFO(4,tileno,colour,0)
+	SET_TILE_INFO(4,tileno,colour,0);
 }
 
 static void get_mlow_tile_info(int tile_index)
@@ -296,7 +296,7 @@ static void get_mlow_tile_info(int tile_index)
 	tileno = mlow_videoram[tile_index] & 0x1fff;
 	colour = (mlow_videoram[tile_index] & 0xe000) >> 13;
 
-	SET_TILE_INFO(3,tileno,colour,0)
+	SET_TILE_INFO(3,tileno,colour,0);
 }
 
 static void get_mhigh_tile_info(int tile_index)
@@ -306,7 +306,7 @@ static void get_mhigh_tile_info(int tile_index)
 	tileno = mhigh_videoram[tile_index] & 0x1fff;
 	colour = (mhigh_videoram[tile_index] & 0xe000) >> 13;
 
-	SET_TILE_INFO(2,tileno,colour,0)
+	SET_TILE_INFO(2,tileno,colour,0);
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -316,7 +316,7 @@ static void get_tx_tile_info(int tile_index)
 	tileno = tx_videoram[tile_index] & 0x1fff;
 	colour = (tx_videoram[tile_index] & 0xe000) >> 13;
 
-	SET_TILE_INFO(1,tileno,colour,0)
+	SET_TILE_INFO(1,tileno,colour,0);
 }
 
 VIDEO_START( mwarr )

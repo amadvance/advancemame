@@ -50,7 +50,7 @@ static void get_tile_info_A(int tile_index)
 			0,
 			code + 256*bank,
 			(attr & 0x0f) + 16,
-			(attr & 0x20) ? TILE_FLIPY : 0)
+			(attr & 0x20) ? TILE_FLIPY : 0);
 }
 
 static void get_tile_info_B(int tile_index)
@@ -62,7 +62,7 @@ static void get_tile_info_B(int tile_index)
 			0,
 			code,
 			(attr & 0x0f) + 16,
-			0)
+			0);
 }
 
 

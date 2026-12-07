@@ -82,7 +82,7 @@ static void get_mugsmash_tile_info1(int tile_index)
 	colour = mugsmash_videoram1[tile_index *2] & 0x000f;
 	fx = (mugsmash_videoram1[tile_index *2] & 0xc0) >>6;
 
-	SET_TILE_INFO(1,tileno,colour,TILE_FLIPYX(fx))
+	SET_TILE_INFO(1,tileno,colour,TILE_FLIPYX(fx));
 }
 
 WRITE16_HANDLER( mugsmash_videoram1_w )
@@ -111,7 +111,7 @@ static void get_mugsmash_tile_info2(int tile_index)
 	colour = mugsmash_videoram2[tile_index *2] & 0x000f;
 	fx = (mugsmash_videoram2[tile_index *2] & 0xc0) >>6;
 
-	SET_TILE_INFO(1,tileno,16+colour,TILE_FLIPYX(fx))
+	SET_TILE_INFO(1,tileno,16+colour,TILE_FLIPYX(fx));
 }
 
 WRITE16_HANDLER( mugsmash_videoram2_w )

@@ -17,7 +17,7 @@ static void get_speedspn_tile_info(int tile_index)
 	int code = speedspn_vidram[tile_index*2+1] | (speedspn_vidram[tile_index*2] << 8);
 	int attr = speedspn_attram[tile_index^0x400];
 
-	SET_TILE_INFO(0,code,attr & 0x3f,(attr & 0x80) ? TILE_FLIPX : 0)
+	SET_TILE_INFO(0,code,attr & 0x3f,(attr & 0x80) ? TILE_FLIPX : 0);
 }
 
 VIDEO_START(speedspn)

@@ -30,7 +30,7 @@ static void actual_get_fg_tile_info(UINT16 *ram,int gfxnum,int tile_index)
 			gfxnum,
 			code,
 			((attr & 0xff) << 2),
-			TILE_FLIPYX((attr & 0xc000) >> 14))
+			TILE_FLIPYX((attr & 0xc000) >> 14));
 }
 
 static void get_fg_tile_info(int tile_index)

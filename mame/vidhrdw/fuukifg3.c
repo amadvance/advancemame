@@ -65,7 +65,7 @@ static UINT32 spr_buffered_tilebank[2];
  { \
  	UINT16 code = (fuuki32_vram_##_N_[tile_index]&0xffff0000)>>16; \
  	UINT16 attr = (fuuki32_vram_##_N_[tile_index]&0x0000ffff); \
- 	SET_TILE_INFO(1 + _N_, code, (attr & 0x3f)>>4,TILE_FLIPYX( (attr >> 6) & 3 )) \
+ 	SET_TILE_INFO(1 + _N_, code, (attr & 0x3f)>>4,TILE_FLIPYX( (attr >> 6) & 3 )); \
  } \
  \
  WRITE32_HANDLER( fuuki32_vram_##_N_##_w ) \
@@ -85,7 +85,7 @@ static void get_tile_info_##_N_(int tile_index) \
 { \
 	UINT16 code = (fuuki32_vram_##_N_[tile_index]&0xffff0000)>>16; \
 	UINT16 attr = (fuuki32_vram_##_N_[tile_index]&0x0000ffff); \
-	SET_TILE_INFO(1 + _N_, code, attr & 0x3f,TILE_FLIPYX( (attr >> 6) & 3 )) \
+	SET_TILE_INFO(1 + _N_, code, attr & 0x3f,TILE_FLIPYX( (attr >> 6) & 3 )); \
 } \
 \
 WRITE32_HANDLER( fuuki32_vram_##_N_##_w ) \

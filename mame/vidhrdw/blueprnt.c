@@ -89,7 +89,7 @@ static void get_bg_tile_info(int tile_index)
 
 	tile_info.priority = (attr & 0x80) ? 1 : 0;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( blueprnt )

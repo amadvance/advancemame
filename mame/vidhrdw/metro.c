@@ -84,7 +84,7 @@ static void metro_K053936_get_tile_info(int tile_index)
 			2,
 			code & 0x7fff,
 			0x1e,
-			0)
+			0);
 }
 
 static void metro_K053936_gstrik2_get_tile_info(int tile_index)
@@ -95,7 +95,7 @@ static void metro_K053936_gstrik2_get_tile_info(int tile_index)
 			2,
 			(code & 0x7fff)>>2,
 			0x1e,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( metro_K053936_w )
@@ -222,7 +222,7 @@ INLINE void get_tile_info(int tile_index,int layer,UINT16 *vram)
 				0,
 				(tile & 0xfffff) + (code & 0xf),
 				(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
-				TILE_FLIPXY((code & 0x6000) >> 13))
+				TILE_FLIPXY((code & 0x6000) >> 13));
 }
 
 
@@ -260,13 +260,13 @@ INLINE void get_tile_info_8bit(int tile_index,int layer,UINT16 *vram)
 				1,
 				(tile & 0xfffff) + 2*(code & 0xf),
 				((tile & 0x0f000000) >> 24) + 0x10,
-				TILE_FLIPXY((code & 0x6000) >> 13))
+				TILE_FLIPXY((code & 0x6000) >> 13));
 	else
 		SET_TILE_INFO(
 				0,
 				(tile & 0xfffff) + (code & 0xf),
 				(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
-				TILE_FLIPXY((code & 0x6000) >> 13))
+				TILE_FLIPXY((code & 0x6000) >> 13));
 }
 
 /* 16x16x4 or 16x16x8 tiles. It's the tile's color that decides: if its low 4
@@ -303,13 +303,13 @@ INLINE void get_tile_info_16x16_8bit(int tile_index,int layer,UINT16 *vram)
 				3,
 				(tile & 0xfffff) + 8*(code & 0xf),
 				((tile & 0x0f000000) >> 24) + 0x10,
-				TILE_FLIPXY((code & 0x6000) >> 13))
+				TILE_FLIPXY((code & 0x6000) >> 13));
 	else
 		SET_TILE_INFO(
 				2,
 				(tile & 0xfffff) + 4*(code & 0xf),
 				(((tile & 0x0ff00000) >> 20) ^ 0x0f) + 0x100,
-				TILE_FLIPXY((code & 0x6000) >> 13))
+				TILE_FLIPXY((code & 0x6000) >> 13));
 }
 
 

@@ -29,7 +29,7 @@ static void holeland_get_tile_info(int tile_index)
 			0,
 			tile_number,
 			palette_offset + ((attr >> 4) & 0x0f),
-			TILE_FLIPYX((attr >> 2) & 0x03) | TILE_SPLIT((attr >> 4) & 1))
+			TILE_FLIPYX((attr >> 2) & 0x03) | TILE_SPLIT((attr >> 4) & 1));
 }
 
 static void crzrally_get_tile_info(int tile_index)
@@ -41,7 +41,7 @@ static void crzrally_get_tile_info(int tile_index)
 			0,
 			tile_number,
 			palette_offset + ((attr >> 4) & 0x0f),
-			TILE_FLIPYX((attr >> 2) & 0x03) | TILE_SPLIT((attr >> 4) & 1))
+			TILE_FLIPYX((attr >> 2) & 0x03) | TILE_SPLIT((attr >> 4) & 1));
 }
 
 /***************************************************************************

@@ -102,7 +102,7 @@ static void get_tile_info( int offset )
 			0,
 			tile_number,
 			color,
-			0)
+			0);
 }
 
 WRITE8_HANDLER( looping_flip_screen_x_w )

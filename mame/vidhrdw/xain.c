@@ -58,7 +58,7 @@ static void get_bgram0_tile_info(int tile_index)
 			2,
 			xain_bgram0[tile_index] | ((attr & 7) << 8),
 			(attr & 0x70) >> 4,
-			(attr & 0x80) ? TILE_FLIPX : 0)
+			(attr & 0x80) ? TILE_FLIPX : 0);
 }
 
 static void get_bgram1_tile_info(int tile_index)
@@ -68,7 +68,7 @@ static void get_bgram1_tile_info(int tile_index)
 			1,
 			xain_bgram1[tile_index] | ((attr & 7) << 8),
 			(attr & 0x70) >> 4,
-			(attr & 0x80) ? TILE_FLIPX : 0)
+			(attr & 0x80) ? TILE_FLIPX : 0);
 }
 
 static void get_char_tile_info(int tile_index)
@@ -78,7 +78,7 @@ static void get_char_tile_info(int tile_index)
 			0,
 			xain_charram[tile_index] | ((attr & 3) << 8),
 			(attr & 0xe0) >> 5,
-			0)
+			0);
 }
 
 

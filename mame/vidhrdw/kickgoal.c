@@ -15,7 +15,7 @@ static void get_kickgoal_fg_tile_info(int tile_index)
 	int tileno = kickgoal_fgram[tile_index*2] & 0x0fff;
 	int color = kickgoal_fgram[tile_index*2+1] & 0x000f;
 
-	SET_TILE_INFO(0,tileno + 0x7000,color + 0x00,0)
+	SET_TILE_INFO(0,tileno + 0x7000,color + 0x00,0);
 }
 
 static void get_topdrive_fg_tile_info(int tile_index)
@@ -23,7 +23,7 @@ static void get_topdrive_fg_tile_info(int tile_index)
 	int tileno = topdrive_fgram[tile_index] & 0x1fff;
 	int color = (topdrive_fgram[tile_index] & 0xe000) >> 13;
 	
-	SET_TILE_INFO(0,tileno + 0x4000,color + 0x00,0)
+	SET_TILE_INFO(0,tileno + 0x4000,color + 0x00,0);
 }
 
 /* BG */
@@ -32,7 +32,7 @@ static void get_kickgoal_bg_tile_info(int tile_index)
 	int tileno = kickgoal_bgram[tile_index*2] & 0x0fff;
 	int color = kickgoal_bgram[tile_index*2+1] & 0x000f;
 
-	SET_TILE_INFO(1,tileno + 0x1000,color + 0x10,0)
+	SET_TILE_INFO(1,tileno + 0x1000,color + 0x10,0);
 }
 
 static void get_topdrive_bg_tile_info(int tile_index)
@@ -40,7 +40,7 @@ static void get_topdrive_bg_tile_info(int tile_index)
 	int tileno = topdrive_bgram[tile_index] & 0x1fff;
 	int color = (topdrive_bgram[tile_index] & 0xe000) >> 13;
 
-	SET_TILE_INFO(0,tileno + 0x6000,color + 0x10,0)
+	SET_TILE_INFO(0,tileno + 0x6000,color + 0x10,0);
 }
 
 /* BG 2 */
@@ -276,7 +276,7 @@ static void get_actionhw_fg_tile_info(int tile_index)
 	int tileno = kickgoal_fgram[tile_index*2] & 0x0fff;
 	int color = kickgoal_fgram[tile_index*2+1] & 0x000f;
 
-	SET_TILE_INFO(0,tileno + 0x7000*2,color + 0x00,0)
+	SET_TILE_INFO(0,tileno + 0x7000*2,color + 0x00,0);
 }
 
 /* BG */
@@ -287,7 +287,7 @@ static void get_actionhw_bg_tile_info(int tile_index)
 	int flipx = kickgoal_bgram[tile_index*2+1] & 0x0020;
 	int flipy = kickgoal_bgram[tile_index*2+1] & 0x0040;
 
-	SET_TILE_INFO(1,tileno + 0x0000,color + 0x10,(flipx ? TILE_FLIPX : 0) | (flipy ? TILE_FLIPY : 0))
+	SET_TILE_INFO(1,tileno + 0x0000,color + 0x10,(flipx ? TILE_FLIPX : 0) | (flipy ? TILE_FLIPY : 0));
 }
 
 /* BG 2 */
@@ -298,7 +298,7 @@ static void get_actionhw_bg2_tile_info(int tile_index)
 	int flipx = kickgoal_bg2ram[tile_index*2+1] & 0x0020;
 	int flipy = kickgoal_bg2ram[tile_index*2+1] & 0x0040;
 
-	SET_TILE_INFO(1,tileno + 0x2000,color + 0x20,(flipx ? TILE_FLIPX : 0) | (flipy ? TILE_FLIPY : 0))
+	SET_TILE_INFO(1,tileno + 0x2000,color + 0x20,(flipx ? TILE_FLIPX : 0) | (flipy ? TILE_FLIPY : 0));
 }
 
 

@@ -78,7 +78,7 @@ static void get_tile_info_0(int tile_index)
 			0,
 			code,
 			attr & 0x7f,
-			TILE_FLIPYX( attr >> 14 ))
+			TILE_FLIPYX( attr >> 14 ));
 }
 
 static void get_tile_info_1(int tile_index)
@@ -89,7 +89,7 @@ static void get_tile_info_1(int tile_index)
 			0,
 			code,
 			attr & 0x7f,
-			TILE_FLIPYX( attr >> 14 ))
+			TILE_FLIPYX( attr >> 14 ));
 }
 
 WRITE16_HANDLER( realbrk_vram_0_w )
@@ -127,7 +127,7 @@ static void get_tile_info_2(int tile_index)
 			1,
 			code & 0x0fff,
 			((code & 0xf000) >> 12) | ((realbrk_vregs[0xa/2] & 0x7f) << 4),
-			0)
+			0);
 }
 
 WRITE16_HANDLER( realbrk_vram_2_w )

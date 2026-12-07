@@ -20,7 +20,7 @@ static void get_tile_info_fg(int tile_index)
 {
 	int code  = drtomy_videoram_fg[tile_index] & 0xfff;
 	int color = (drtomy_videoram_fg[tile_index] & 0xf000) >> 12;
-	SET_TILE_INFO(2, code, color, 0)
+	SET_TILE_INFO(2, code, color, 0);
 }
 
 
@@ -28,7 +28,7 @@ static void get_tile_info_bg(int tile_index)
 {
 	int code  = drtomy_videoram_bg[tile_index] & 0xfff;
 	int color = (drtomy_videoram_bg[tile_index] & 0xf000) >> 12;
-	SET_TILE_INFO(1, code, color, 0)
+	SET_TILE_INFO(1, code, color, 0);
 }
 
 

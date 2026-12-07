@@ -136,14 +136,14 @@ INLINE void get_rabbit_tilemap_info(int whichtilemap, int tilesize, int tile_ind
 		tileno >>=(1+tilesize*2);
 		colour&=0x0f;
 		colour+=0x20;
-		SET_TILE_INFO(6+tilesize,tileno,colour,TILE_FLIPXY(flipxy))
+		SET_TILE_INFO(6+tilesize,tileno,colour,TILE_FLIPXY(flipxy));
 	}
 	else
 	{
 		tileno >>=(0+tilesize*2);
 		colour+=0x200;
 		colour ^=0xf; // ^0xf because we've inverted palette writes (see notes in driver init)
-		SET_TILE_INFO(4+tilesize,tileno,colour,TILE_FLIPXY(flipxy))
+		SET_TILE_INFO(4+tilesize,tileno,colour,TILE_FLIPXY(flipxy));
 	}
 }
 

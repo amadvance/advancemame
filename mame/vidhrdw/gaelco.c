@@ -47,7 +47,7 @@ static void get_tile_info_gaelco_screen0(int tile_index)
 
 	tile_info.priority = (data2 >> 6) & 0x03;
 
-	SET_TILE_INFO(1, 0x4000 + code, data2 & 0x3f, TILE_FLIPYX(data & 0x03))
+	SET_TILE_INFO(1, 0x4000 + code, data2 & 0x3f, TILE_FLIPYX(data & 0x03));
 }
 
 
@@ -59,7 +59,7 @@ static void get_tile_info_gaelco_screen1(int tile_index)
 
 	tile_info.priority = (data2 >> 6) & 0x03;
 
-	SET_TILE_INFO(1, 0x4000 + code, data2 & 0x3f, TILE_FLIPYX(data & 0x03))
+	SET_TILE_INFO(1, 0x4000 + code, data2 & 0x3f, TILE_FLIPYX(data & 0x03));
 }
 
 /***************************************************************************

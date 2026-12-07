@@ -69,7 +69,7 @@ static void y_get_bg_tile_info(int tile_index)
 			0,
 			code + ((color & 0xf8) << 3),
 			color & 0x7,
-			0)
+			0);
 }
 
 

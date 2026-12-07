@@ -23,7 +23,7 @@ static void get_fg_tile_info(int tile_index)
 
 	code &= 0x7fff;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static WRITE8_HANDLER( onetwo_fgram_w )

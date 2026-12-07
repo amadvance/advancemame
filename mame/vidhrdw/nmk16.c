@@ -51,7 +51,7 @@ static void macross_get_bg_tile_info(int tile_index)
 			1,
 			(code & 0xfff) + (bgbank << 12),
 			code >> 12,
-			0)
+			0);
 }
 
 static void strahl_get_fg_tile_info(int tile_index)
@@ -61,7 +61,7 @@ static void strahl_get_fg_tile_info(int tile_index)
 			3,
 			(code & 0xfff),
 			code >> 12,
-			0)
+			0);
 }
 
 static void macross_get_tx_tile_info(int tile_index)
@@ -71,7 +71,7 @@ static void macross_get_tx_tile_info(int tile_index)
 			0,
 			code & 0xfff,
 			code >> 12,
-			0)
+			0);
 }
 
 static void bjtwin_get_bg_tile_info(int tile_index)
@@ -82,7 +82,7 @@ static void bjtwin_get_bg_tile_info(int tile_index)
 			bank,
 			(code & 0x7ff) + ((bank) ? (bgbank << 11) : 0),
 			code >> 12,
-			0)
+			0);
 }
 
 static void get_tile_info_0_8bit(int tile_index)

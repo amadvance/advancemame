@@ -17,7 +17,7 @@ static void get_tile_info(int tile_index)
 {
 	int attr = videoram[tile_index * 2];
 	int code = videoram[tile_index * 2 + 1] | ((attr & 63) << 8);
-	SET_TILE_INFO(0, code, attr >> 6, 0)
+	SET_TILE_INFO(0, code, attr >> 6, 0);
 }
 
 static WRITE8_HANDLER( video_w )

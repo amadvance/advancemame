@@ -16,13 +16,13 @@ static UINT16 scroll;
 static void get_text_info(int tile_index)
 {
 	int code = text_ram[tile_index] + ((text_color[tile_index] & 1) << 8);
-	SET_TILE_INFO(0, code, (text_color[tile_index] >> 1) & 31, 0)
+	SET_TILE_INFO(0, code, (text_color[tile_index] >> 1) & 31, 0);
 }
 
 static void get_back_info(int tile_index)
 {
 	SET_TILE_INFO(2, back_ram[tile_index], (back_color[tile_index] >> 1) & 31,
-		(back_color[tile_index] & 1) ? TILE_FLIPY : 0)
+		(back_color[tile_index] & 1) ? TILE_FLIPY : 0);
 }
 
 static WRITE8_HANDLER( text_w )

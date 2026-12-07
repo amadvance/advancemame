@@ -853,14 +853,14 @@ static UINT32 deco16_scan_rows(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_
 static void get_pf1_tile_info(int tile_index)
 {
 	int tile=deco32_pf1_data[tile_index];
-	SET_TILE_INFO(0,(tile&0xfff)|deco32_pf1_bank,(tile>>12)&0xf,0)
+	SET_TILE_INFO(0,(tile&0xfff)|deco32_pf1_bank,(tile>>12)&0xf,0);
 }
 
 static void get_pf1a_tile_info(int tile_index)
 {
 
 	int tile=deco32_pf1_data[tile_index];
-	SET_TILE_INFO(1,(tile&0xfff)|deco32_pf1_bank,(tile>>12)&0xf,0)
+	SET_TILE_INFO(1,(tile&0xfff)|deco32_pf1_bank,(tile>>12)&0xf,0);
 }
 
 static void get_pf2_tile_info(int tile_index)
@@ -880,7 +880,7 @@ static void get_pf2_tile_info(int tile_index)
 		}
 	}
 
-	SET_TILE_INFO(1,(tile&0xfff)|deco32_pf2_bank,colour+deco32_pf2_colourbank,flags)
+	SET_TILE_INFO(1,(tile&0xfff)|deco32_pf2_bank,colour+deco32_pf2_colourbank,flags);
 }
 
 static void get_pf3_tile_info(int tile_index)
@@ -900,7 +900,7 @@ static void get_pf3_tile_info(int tile_index)
 		}
 	}
 
-	SET_TILE_INFO(2,(tile&0xfff)|deco32_pf3_bank,colour,flags)
+	SET_TILE_INFO(2,(tile&0xfff)|deco32_pf3_bank,colour,flags);
 }
 
 static void get_pf4_tile_info(int tile_index)
@@ -920,14 +920,14 @@ static void get_pf4_tile_info(int tile_index)
 		}
 	}
 
-	SET_TILE_INFO(2,(tile&0xfff)|deco32_pf4_bank,colour+deco32_pf4_colourbank,flags)
+	SET_TILE_INFO(2,(tile&0xfff)|deco32_pf4_bank,colour+deco32_pf4_colourbank,flags);
 }
 
 /* Captain America tilemap chip 2 has different banking and colour from normal */
 static void get_ca_pf3_tile_info(int tile_index)
 {
 	int tile=deco32_pf3_data[tile_index];
-	SET_TILE_INFO(2,(tile&0x3fff)+deco32_pf3_bank,(tile >> 14)&3,0)
+	SET_TILE_INFO(2,(tile&0x3fff)+deco32_pf3_bank,(tile >> 14)&3,0);
 }
 
 static void get_ll_pf3_tile_info(int tile_index)
@@ -942,7 +942,7 @@ static void get_ll_pf3_tile_info(int tile_index)
 			flags|=TILE_FLIPY;
 	}
 
-	SET_TILE_INFO(2,(tile&0x0fff)|deco32_pf3_bank,(tile >> 12)&3,flags)
+	SET_TILE_INFO(2,(tile&0x0fff)|deco32_pf3_bank,(tile >> 12)&3,flags);
 }
 
 static void get_ll_pf4_tile_info(int tile_index)
@@ -957,7 +957,7 @@ static void get_ll_pf4_tile_info(int tile_index)
 			flags|=TILE_FLIPY;
 	}
 
-	SET_TILE_INFO(2,(tile&0x0fff)|deco32_pf4_bank,(tile >> 12)&3,flags)
+	SET_TILE_INFO(2,(tile&0x0fff)|deco32_pf4_bank,(tile >> 12)&3,flags);
 }
 
 VIDEO_START( captaven )

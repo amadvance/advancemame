@@ -37,7 +37,7 @@ static void get_bg_tile_info(int tile_index)
 			0,
 			code,
 			0	,
-			0)
+			0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -50,7 +50,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			code,
 			0	,
-			0)
+			0);
 }
 
 

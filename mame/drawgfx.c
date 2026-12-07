@@ -628,9 +628,9 @@ int pdrawgfx_shadow_lowpri = 0;
 		DATA_TYPE *dstdata,int dstwidth,int dstheight,int dstmodulo
 
 #define COLOR_ARG unsigned int colorbase,UINT8 *pridata,UINT32 pmask
-#define INCREMENT_DST(n) {dstdata+=(n);pridata += (n);}
+#define INCREMENT_DST(n) do {dstdata+=(n);pridata += (n);} while (0)
 #define LOOKUP(n) (colorbase + (n))
-#define SETPIXELCOLOR(dest,n) { if (((1 << (pridata[dest] & 0x1f)) & pmask) == 0) { if (pridata[dest] & 0x80) { dstdata[dest] = palette_shadow_table[n];} else { dstdata[dest] = (n);} } pridata[dest] = (pridata[dest] & 0x7f) | afterdrawmask; }
+#define SETPIXELCOLOR(dest,n) do { if (((1 << (pridata[dest] & 0x1f)) & pmask) == 0) { if (pridata[dest] & 0x80) { dstdata[dest] = palette_shadow_table[n];} else { dstdata[dest] = (n);} } pridata[dest] = (pridata[dest] & 0x7f) | afterdrawmask; } while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##_raw_pri8 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -640,7 +640,7 @@ int pdrawgfx_shadow_lowpri = 0;
 
 #define COLOR_ARG const pen_t *paldata,UINT8 *pridata,UINT32 pmask
 #define LOOKUP(n) (paldata[n])
-#define SETPIXELCOLOR(dest,n) { if (((1 << (pridata[dest] & 0x1f)) & pmask) == 0) { if (pridata[dest] & 0x80) { dstdata[dest] = palette_shadow_table[n];} else { dstdata[dest] = (n);} } pridata[dest] = (pridata[dest] & 0x7f) | afterdrawmask; }
+#define SETPIXELCOLOR(dest,n) do { if (((1 << (pridata[dest] & 0x1f)) & pmask) == 0) { if (pridata[dest] & 0x80) { dstdata[dest] = palette_shadow_table[n];} else { dstdata[dest] = (n);} } pridata[dest] = (pridata[dest] & 0x7f) | afterdrawmask; } while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##_pri8 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -650,9 +650,9 @@ int pdrawgfx_shadow_lowpri = 0;
 #undef SETPIXELCOLOR
 
 #define COLOR_ARG unsigned int colorbase
-#define INCREMENT_DST(n) {dstdata+=(n);}
+#define INCREMENT_DST(n) do {dstdata+=(n);} while (0)
 #define LOOKUP(n) (colorbase + (n))
-#define SETPIXELCOLOR(dest,n) {dstdata[dest] = (n);}
+#define SETPIXELCOLOR(dest,n) do {dstdata[dest] = (n);} while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##_raw8 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -662,7 +662,7 @@ int pdrawgfx_shadow_lowpri = 0;
 
 #define COLOR_ARG const pen_t *paldata
 #define LOOKUP(n) (paldata[n])
-#define SETPIXELCOLOR(dest,n) {dstdata[dest] = (n);}
+#define SETPIXELCOLOR(dest,n) do {dstdata[dest] = (n);} while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##8 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -721,9 +721,9 @@ int pdrawgfx_shadow_lowpri = 0;
 		DATA_TYPE *dstdata,int dstwidth,int dstheight,int dstmodulo
 
 #define COLOR_ARG unsigned int colorbase,UINT8 *pridata,UINT32 pmask
-#define INCREMENT_DST(n) {dstdata+=(n);pridata += (n);}
+#define INCREMENT_DST(n) do {dstdata+=(n);pridata += (n);} while (0)
 #define LOOKUP(n) (colorbase + (n))
-#define SETPIXELCOLOR(dest,n) { if (((1 << (pridata[dest] & 0x1f)) & pmask) == 0) { if (pridata[dest] & 0x80) { dstdata[dest] = palette_shadow_table[n];} else { dstdata[dest] = (n);} } pridata[dest] = (pridata[dest] & 0x7f) | afterdrawmask; }
+#define SETPIXELCOLOR(dest,n) do { if (((1 << (pridata[dest] & 0x1f)) & pmask) == 0) { if (pridata[dest] & 0x80) { dstdata[dest] = palette_shadow_table[n];} else { dstdata[dest] = (n);} } pridata[dest] = (pridata[dest] & 0x7f) | afterdrawmask; } while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##_raw_pri16 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -733,7 +733,7 @@ int pdrawgfx_shadow_lowpri = 0;
 
 #define COLOR_ARG const pen_t *paldata,UINT8 *pridata,UINT32 pmask
 #define LOOKUP(n) (paldata[n])
-#define SETPIXELCOLOR(dest,n) { if (((1 << (pridata[dest] & 0x1f)) & pmask) == 0) { if (pridata[dest] & 0x80) { dstdata[dest] = palette_shadow_table[n];} else { dstdata[dest] = (n);} } pridata[dest] = (pridata[dest] & 0x7f) | afterdrawmask; }
+#define SETPIXELCOLOR(dest,n) do { if (((1 << (pridata[dest] & 0x1f)) & pmask) == 0) { if (pridata[dest] & 0x80) { dstdata[dest] = palette_shadow_table[n];} else { dstdata[dest] = (n);} } pridata[dest] = (pridata[dest] & 0x7f) | afterdrawmask; } while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##_pri16 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -743,9 +743,9 @@ int pdrawgfx_shadow_lowpri = 0;
 #undef SETPIXELCOLOR
 
 #define COLOR_ARG unsigned int colorbase
-#define INCREMENT_DST(n) {dstdata+=(n);}
+#define INCREMENT_DST(n) do {dstdata+=(n);} while (0)
 #define LOOKUP(n) (colorbase + (n))
-#define SETPIXELCOLOR(dest,n) {dstdata[dest] = (n);}
+#define SETPIXELCOLOR(dest,n) do {dstdata[dest] = (n);} while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##_raw16 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -755,7 +755,7 @@ int pdrawgfx_shadow_lowpri = 0;
 
 #define COLOR_ARG const pen_t *paldata
 #define LOOKUP(n) (paldata[n])
-#define SETPIXELCOLOR(dest,n) {dstdata[dest] = (n);}
+#define SETPIXELCOLOR(dest,n) do {dstdata[dest] = (n);} while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##16 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -821,9 +821,9 @@ INLINE UINT32 SHADOW32(UINT32 c) {
 		DATA_TYPE *dstdata,int dstwidth,int dstheight,int dstmodulo
 
 #define COLOR_ARG unsigned int colorbase,UINT8 *pridata,UINT32 pmask
-#define INCREMENT_DST(n) {dstdata+=(n);pridata += (n);}
+#define INCREMENT_DST(n) do {dstdata+=(n);pridata += (n);} while (0)
 #define LOOKUP(n) (colorbase + (n))
-#define SETPIXELCOLOR(dest,n) { UINT8 r8=pridata[dest]; if(!(1<<(r8&0x1f)&pmask)){ if(afterdrawmask){ r8&=0x7f; r8|=0x1f; dstdata[dest]=(n); pridata[dest]=r8; } else if(!(r8&0x80)){ dstdata[dest]=SHADOW32(n); pridata[dest]|=0x80; } } }
+#define SETPIXELCOLOR(dest,n) do { UINT8 r8=pridata[dest]; if(!(1<<(r8&0x1f)&pmask)){ if(afterdrawmask){ r8&=0x7f; r8|=0x1f; dstdata[dest]=(n); pridata[dest]=r8; } else if(!(r8&0x80)){ dstdata[dest]=SHADOW32(n); pridata[dest]|=0x80; } } } while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##_raw_pri32 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -833,7 +833,7 @@ INLINE UINT32 SHADOW32(UINT32 c) {
 
 #define COLOR_ARG const pen_t *paldata,UINT8 *pridata,UINT32 pmask
 #define LOOKUP(n) (paldata[n])
-#define SETPIXELCOLOR(dest,n) { UINT8 r8=pridata[dest]; if(!(1<<(r8&0x1f)&pmask)){ if(afterdrawmask){ r8&=0x7f; r8|=0x1f; dstdata[dest]=(n); pridata[dest]=r8; } else if(!(r8&0x80)){ dstdata[dest]=SHADOW32(n); pridata[dest]|=0x80; } } }
+#define SETPIXELCOLOR(dest,n) do { UINT8 r8=pridata[dest]; if(!(1<<(r8&0x1f)&pmask)){ if(afterdrawmask){ r8&=0x7f; r8|=0x1f; dstdata[dest]=(n); pridata[dest]=r8; } else if(!(r8&0x80)){ dstdata[dest]=SHADOW32(n); pridata[dest]|=0x80; } } } while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##_pri32 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -843,9 +843,9 @@ INLINE UINT32 SHADOW32(UINT32 c) {
 #undef SETPIXELCOLOR
 
 #define COLOR_ARG unsigned int colorbase
-#define INCREMENT_DST(n) {dstdata+=(n);}
+#define INCREMENT_DST(n) do {dstdata+=(n);} while (0)
 #define LOOKUP(n) (colorbase + (n))
-#define SETPIXELCOLOR(dest,n) {dstdata[dest] = (n);}
+#define SETPIXELCOLOR(dest,n) do {dstdata[dest] = (n);} while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##_raw32 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -855,7 +855,7 @@ INLINE UINT32 SHADOW32(UINT32 c) {
 
 #define COLOR_ARG const pen_t *paldata
 #define LOOKUP(n) (paldata[n])
-#define SETPIXELCOLOR(dest,n) {dstdata[dest] = (n);}
+#define SETPIXELCOLOR(dest,n) do {dstdata[dest] = (n);} while (0)
 #define DECLARE_SWAP_RAW_PRI(function,args,body) void function##32 args body
 #include "drawgfx.c"
 #undef DECLARE_SWAP_RAW_PRI
@@ -3689,7 +3689,7 @@ void draw_crosshair(mame_bitmap *bitmap,int x,int y,const rectangle *clip,int pl
 	int ydir;														\
 	if (flipy)														\
 	{																\
-		INCREMENT_DST(VMODULO * (dstheight-1))						\
+		INCREMENT_DST(VMODULO * (dstheight-1));						\
 		srcdata += (srcheight - dstheight - topskip) * srcmodulo;	\
 		ydir = -1;													\
 	}																\
@@ -3700,7 +3700,7 @@ void draw_crosshair(mame_bitmap *bitmap,int x,int y,const rectangle *clip,int pl
 	}																\
 	if (flipx)														\
 	{																\
-		INCREMENT_DST(HMODULO * (dstwidth-1))						\
+		INCREMENT_DST(HMODULO * (dstwidth-1));						\
 		srcdata += (srcwidth - dstwidth - leftskip);				\
 	}																\
 	else															\
@@ -3712,7 +3712,7 @@ void draw_crosshair(mame_bitmap *bitmap,int x,int y,const rectangle *clip,int pl
 	int ydir;														\
 	if (flipy)														\
 	{																\
-		INCREMENT_DST(VMODULO * (dstheight-1))						\
+		INCREMENT_DST(VMODULO * (dstheight-1));						\
 		srcdata += (srcheight - dstheight - topskip) * srcmodulo;	\
 		ydir = -1;													\
 	}																\
@@ -3723,7 +3723,7 @@ void draw_crosshair(mame_bitmap *bitmap,int x,int y,const rectangle *clip,int pl
 	}																\
 	if (flipx)														\
 	{																\
-		INCREMENT_DST(HMODULO * (dstwidth-1))						\
+		INCREMENT_DST(HMODULO * (dstwidth-1));						\
 		srcdata += (srcwidth - dstwidth - leftskip)/2;				\
 		leftskip = (srcwidth - dstwidth - leftskip) & 1;			\
 	}																\
@@ -3750,26 +3750,26 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_opaque,(COMMON_ARGS,
 			end = dstdata - dstwidth*HMODULO;
 			while (dstdata >= end + 8*HMODULO)
 			{
-				INCREMENT_DST(-8*HMODULO)
-				SETPIXELCOLOR(8*HMODULO,LOOKUP(srcdata[0]))
-				SETPIXELCOLOR(7*HMODULO,LOOKUP(srcdata[1]))
-				SETPIXELCOLOR(6*HMODULO,LOOKUP(srcdata[2]))
-				SETPIXELCOLOR(5*HMODULO,LOOKUP(srcdata[3]))
-				SETPIXELCOLOR(4*HMODULO,LOOKUP(srcdata[4]))
-				SETPIXELCOLOR(3*HMODULO,LOOKUP(srcdata[5]))
-				SETPIXELCOLOR(2*HMODULO,LOOKUP(srcdata[6]))
-				SETPIXELCOLOR(1*HMODULO,LOOKUP(srcdata[7]))
+				INCREMENT_DST(-8*HMODULO);
+				SETPIXELCOLOR(8*HMODULO,LOOKUP(srcdata[0]));
+				SETPIXELCOLOR(7*HMODULO,LOOKUP(srcdata[1]));
+				SETPIXELCOLOR(6*HMODULO,LOOKUP(srcdata[2]));
+				SETPIXELCOLOR(5*HMODULO,LOOKUP(srcdata[3]));
+				SETPIXELCOLOR(4*HMODULO,LOOKUP(srcdata[4]));
+				SETPIXELCOLOR(3*HMODULO,LOOKUP(srcdata[5]));
+				SETPIXELCOLOR(2*HMODULO,LOOKUP(srcdata[6]));
+				SETPIXELCOLOR(1*HMODULO,LOOKUP(srcdata[7]));
 				srcdata += 8;
 			}
 			while (dstdata > end)
 			{
-				SETPIXELCOLOR(0,LOOKUP(*srcdata))
+				SETPIXELCOLOR(0,LOOKUP(*srcdata));
 				srcdata++;
-				INCREMENT_DST(-HMODULO)
+				INCREMENT_DST(-HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -3782,26 +3782,26 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_opaque,(COMMON_ARGS,
 			end = dstdata + dstwidth*HMODULO;
 			while (dstdata <= end - 8*HMODULO)
 			{
-				SETPIXELCOLOR(0*HMODULO,LOOKUP(srcdata[0]))
-				SETPIXELCOLOR(1*HMODULO,LOOKUP(srcdata[1]))
-				SETPIXELCOLOR(2*HMODULO,LOOKUP(srcdata[2]))
-				SETPIXELCOLOR(3*HMODULO,LOOKUP(srcdata[3]))
-				SETPIXELCOLOR(4*HMODULO,LOOKUP(srcdata[4]))
-				SETPIXELCOLOR(5*HMODULO,LOOKUP(srcdata[5]))
-				SETPIXELCOLOR(6*HMODULO,LOOKUP(srcdata[6]))
-				SETPIXELCOLOR(7*HMODULO,LOOKUP(srcdata[7]))
+				SETPIXELCOLOR(0*HMODULO,LOOKUP(srcdata[0]));
+				SETPIXELCOLOR(1*HMODULO,LOOKUP(srcdata[1]));
+				SETPIXELCOLOR(2*HMODULO,LOOKUP(srcdata[2]));
+				SETPIXELCOLOR(3*HMODULO,LOOKUP(srcdata[3]));
+				SETPIXELCOLOR(4*HMODULO,LOOKUP(srcdata[4]));
+				SETPIXELCOLOR(5*HMODULO,LOOKUP(srcdata[5]));
+				SETPIXELCOLOR(6*HMODULO,LOOKUP(srcdata[6]));
+				SETPIXELCOLOR(7*HMODULO,LOOKUP(srcdata[7]));
 				srcdata += 8;
-				INCREMENT_DST(8*HMODULO)
+				INCREMENT_DST(8*HMODULO);
 			}
 			while (dstdata < end)
 			{
-				SETPIXELCOLOR(0,LOOKUP(*srcdata))
+				SETPIXELCOLOR(0,LOOKUP(*srcdata));
 				srcdata++;
-				INCREMENT_DST(HMODULO)
+				INCREMENT_DST(HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -3821,37 +3821,37 @@ DECLARE_SWAP_RAW_PRI(blockmove_4toN_opaque,(COMMON_ARGS,
 			end = dstdata - dstwidth*HMODULO;
 			if (leftskip)
 			{
-				SETPIXELCOLOR(0,LOOKUP(*srcdata>>4))
+				SETPIXELCOLOR(0,LOOKUP(*srcdata>>4));
 				srcdata++;
-				INCREMENT_DST(-HMODULO)
+				INCREMENT_DST(-HMODULO);
 			}
 			while (dstdata >= end + 8*HMODULO)
 			{
-				INCREMENT_DST(-8*HMODULO)
-				SETPIXELCOLOR(8*HMODULO,LOOKUP(srcdata[0]&0x0f))
-				SETPIXELCOLOR(7*HMODULO,LOOKUP(srcdata[0]>>4))
-				SETPIXELCOLOR(6*HMODULO,LOOKUP(srcdata[1]&0x0f))
-				SETPIXELCOLOR(5*HMODULO,LOOKUP(srcdata[1]>>4))
-				SETPIXELCOLOR(4*HMODULO,LOOKUP(srcdata[2]&0x0f))
-				SETPIXELCOLOR(3*HMODULO,LOOKUP(srcdata[2]>>4))
-				SETPIXELCOLOR(2*HMODULO,LOOKUP(srcdata[3]&0x0f))
-				SETPIXELCOLOR(1*HMODULO,LOOKUP(srcdata[3]>>4))
+				INCREMENT_DST(-8*HMODULO);
+				SETPIXELCOLOR(8*HMODULO,LOOKUP(srcdata[0]&0x0f));
+				SETPIXELCOLOR(7*HMODULO,LOOKUP(srcdata[0]>>4));
+				SETPIXELCOLOR(6*HMODULO,LOOKUP(srcdata[1]&0x0f));
+				SETPIXELCOLOR(5*HMODULO,LOOKUP(srcdata[1]>>4));
+				SETPIXELCOLOR(4*HMODULO,LOOKUP(srcdata[2]&0x0f));
+				SETPIXELCOLOR(3*HMODULO,LOOKUP(srcdata[2]>>4));
+				SETPIXELCOLOR(2*HMODULO,LOOKUP(srcdata[3]&0x0f));
+				SETPIXELCOLOR(1*HMODULO,LOOKUP(srcdata[3]>>4));
 				srcdata += 4;
 			}
 			while (dstdata > end)
 			{
-				SETPIXELCOLOR(0,LOOKUP(*srcdata&0x0f))
-				INCREMENT_DST(-HMODULO)
+				SETPIXELCOLOR(0,LOOKUP(*srcdata&0x0f));
+				INCREMENT_DST(-HMODULO);
 				if (dstdata > end)
 				{
-					SETPIXELCOLOR(0,LOOKUP(*srcdata>>4))
+					SETPIXELCOLOR(0,LOOKUP(*srcdata>>4));
 					srcdata++;
-					INCREMENT_DST(-HMODULO)
+					INCREMENT_DST(-HMODULO);
 				}
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -3864,37 +3864,37 @@ DECLARE_SWAP_RAW_PRI(blockmove_4toN_opaque,(COMMON_ARGS,
 			end = dstdata + dstwidth*HMODULO;
 			if (leftskip)
 			{
-				SETPIXELCOLOR(0,LOOKUP(*srcdata>>4))
+				SETPIXELCOLOR(0,LOOKUP(*srcdata>>4));
 				srcdata++;
-				INCREMENT_DST(HMODULO)
+				INCREMENT_DST(HMODULO);
 			}
 			while (dstdata <= end - 8*HMODULO)
 			{
-				SETPIXELCOLOR(0*HMODULO,LOOKUP(srcdata[0]&0x0f))
-				SETPIXELCOLOR(1*HMODULO,LOOKUP(srcdata[0]>>4))
-				SETPIXELCOLOR(2*HMODULO,LOOKUP(srcdata[1]&0x0f))
-				SETPIXELCOLOR(3*HMODULO,LOOKUP(srcdata[1]>>4))
-				SETPIXELCOLOR(4*HMODULO,LOOKUP(srcdata[2]&0x0f))
-				SETPIXELCOLOR(5*HMODULO,LOOKUP(srcdata[2]>>4))
-				SETPIXELCOLOR(6*HMODULO,LOOKUP(srcdata[3]&0x0f))
-				SETPIXELCOLOR(7*HMODULO,LOOKUP(srcdata[3]>>4))
+				SETPIXELCOLOR(0*HMODULO,LOOKUP(srcdata[0]&0x0f));
+				SETPIXELCOLOR(1*HMODULO,LOOKUP(srcdata[0]>>4));
+				SETPIXELCOLOR(2*HMODULO,LOOKUP(srcdata[1]&0x0f));
+				SETPIXELCOLOR(3*HMODULO,LOOKUP(srcdata[1]>>4));
+				SETPIXELCOLOR(4*HMODULO,LOOKUP(srcdata[2]&0x0f));
+				SETPIXELCOLOR(5*HMODULO,LOOKUP(srcdata[2]>>4));
+				SETPIXELCOLOR(6*HMODULO,LOOKUP(srcdata[3]&0x0f));
+				SETPIXELCOLOR(7*HMODULO,LOOKUP(srcdata[3]>>4));
 				srcdata += 4;
-				INCREMENT_DST(8*HMODULO)
+				INCREMENT_DST(8*HMODULO);
 			}
 			while (dstdata < end)
 			{
-				SETPIXELCOLOR(0,LOOKUP(*srcdata&0x0f))
-				INCREMENT_DST(HMODULO)
+				SETPIXELCOLOR(0,LOOKUP(*srcdata&0x0f));
+				INCREMENT_DST(HMODULO);
 				if (dstdata < end)
 				{
-					SETPIXELCOLOR(0,LOOKUP(*srcdata>>4))
+					SETPIXELCOLOR(0,LOOKUP(*srcdata>>4));
 					srcdata++;
-					INCREMENT_DST(HMODULO)
+					INCREMENT_DST(HMODULO);
 				}
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -3921,24 +3921,24 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transpen,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(-HMODULO)
+				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(-HMODULO);
 			}
 			sd4 = (UINT32 *)srcdata;
 			while (dstdata >= end + 4*HMODULO)
 			{
 				UINT32 col4;
 
-				INCREMENT_DST(-4*HMODULO)
+				INCREMENT_DST(-4*HMODULO);
 				if ((col4 = *(sd4++)) != trans4)
 				{
 					UINT32 xod4;
 
 					xod4 = col4 ^ trans4;
-					if (xod4 & (0xff<<SHIFT0)) SETPIXELCOLOR(4*HMODULO,LOOKUP((col4>>SHIFT0) & 0xff))
-					if (xod4 & (0xff<<SHIFT1)) SETPIXELCOLOR(3*HMODULO,LOOKUP((col4>>SHIFT1) & 0xff))
-					if (xod4 & (0xff<<SHIFT2)) SETPIXELCOLOR(2*HMODULO,LOOKUP((col4>>SHIFT2) & 0xff))
-					if (xod4 & (0xff<<SHIFT3)) SETPIXELCOLOR(1*HMODULO,LOOKUP((col4>>SHIFT3) & 0xff))
+					if (xod4 & (0xff<<SHIFT0)) SETPIXELCOLOR(4*HMODULO,LOOKUP((col4>>SHIFT0) & 0xff));
+					if (xod4 & (0xff<<SHIFT1)) SETPIXELCOLOR(3*HMODULO,LOOKUP((col4>>SHIFT1) & 0xff));
+					if (xod4 & (0xff<<SHIFT2)) SETPIXELCOLOR(2*HMODULO,LOOKUP((col4>>SHIFT2) & 0xff));
+					if (xod4 & (0xff<<SHIFT3)) SETPIXELCOLOR(1*HMODULO,LOOKUP((col4>>SHIFT3) & 0xff));
 				}
 			}
 			srcdata = (UINT8 *)sd4;
@@ -3947,8 +3947,8 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transpen,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(-HMODULO)
+				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(-HMODULO);
 			}
 
 			srcdata += srcmodulo;
@@ -3972,8 +3972,8 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transpen,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(HMODULO)
+				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(HMODULO);
 			}
 			sd4 = (UINT32 *)srcdata;
 			while (dstdata <= end - 4*HMODULO)
@@ -3985,12 +3985,12 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transpen,(COMMON_ARGS,
 					UINT32 xod4;
 
 					xod4 = col4 ^ trans4;
-					if (xod4 & (0xff<<SHIFT0)) SETPIXELCOLOR(0*HMODULO,LOOKUP((col4>>SHIFT0) & 0xff))
-					if (xod4 & (0xff<<SHIFT1)) SETPIXELCOLOR(1*HMODULO,LOOKUP((col4>>SHIFT1) & 0xff))
-					if (xod4 & (0xff<<SHIFT2)) SETPIXELCOLOR(2*HMODULO,LOOKUP((col4>>SHIFT2) & 0xff))
-					if (xod4 & (0xff<<SHIFT3)) SETPIXELCOLOR(3*HMODULO,LOOKUP((col4>>SHIFT3) & 0xff))
+					if (xod4 & (0xff<<SHIFT0)) SETPIXELCOLOR(0*HMODULO,LOOKUP((col4>>SHIFT0) & 0xff));
+					if (xod4 & (0xff<<SHIFT1)) SETPIXELCOLOR(1*HMODULO,LOOKUP((col4>>SHIFT1) & 0xff));
+					if (xod4 & (0xff<<SHIFT2)) SETPIXELCOLOR(2*HMODULO,LOOKUP((col4>>SHIFT2) & 0xff));
+					if (xod4 & (0xff<<SHIFT3)) SETPIXELCOLOR(3*HMODULO,LOOKUP((col4>>SHIFT3) & 0xff));
 				}
-				INCREMENT_DST(4*HMODULO)
+				INCREMENT_DST(4*HMODULO);
 			}
 			srcdata = (UINT8 *)sd4;
 			while (dstdata < end)
@@ -3998,8 +3998,8 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transpen,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(HMODULO)
+				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(HMODULO);
 			}
 
 			srcdata += srcmodulo;
@@ -4026,24 +4026,24 @@ DECLARE_SWAP_RAW_PRI(blockmove_4toN_transpen,(COMMON_ARGS,
 			if (leftskip)
 			{
 				col = *(srcdata++)>>4;
-				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(-HMODULO)
+				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(-HMODULO);
 			}
 			while (dstdata > end)
 			{
 				col = *(srcdata)&0x0f;
-				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(-HMODULO)
+				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(-HMODULO);
 				if (dstdata > end)
 				{
 					col = *(srcdata++)>>4;
-					if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-					INCREMENT_DST(-HMODULO)
+					if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+					INCREMENT_DST(-HMODULO);
 				}
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4059,24 +4059,24 @@ DECLARE_SWAP_RAW_PRI(blockmove_4toN_transpen,(COMMON_ARGS,
 			if (leftskip)
 			{
 				col = *(srcdata++)>>4;
-				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(HMODULO)
+				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(HMODULO);
 			}
 			while (dstdata < end)
 			{
 				col = *(srcdata)&0x0f;
-				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(HMODULO)
+				if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(HMODULO);
 				if (dstdata < end)
 				{
 					col = *(srcdata++)>>4;
-					if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col))
-					INCREMENT_DST(HMODULO)
+					if (col != transpen) SETPIXELCOLOR(0,LOOKUP(col));
+					INCREMENT_DST(HMODULO);
 				}
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4103,7 +4103,7 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transblend,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (col != transpen) SETPIXELCOLOR(0,*dstdata | LOOKUP(col))
+				if (col != transpen) SETPIXELCOLOR(0,*dstdata | LOOKUP(col));
 				INCREMENT_DST(-HMODULO);
 			}
 			sd4 = (UINT32 *)srcdata;
@@ -4117,10 +4117,10 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transblend,(COMMON_ARGS,
 					UINT32 xod4;
 
 					xod4 = col4 ^ trans4;
-					if (xod4 & (0xff<<SHIFT0)) SETPIXELCOLOR(4*HMODULO,dstdata[4*HMODULO] | LOOKUP((col4>>SHIFT0) & 0xff))
-					if (xod4 & (0xff<<SHIFT1)) SETPIXELCOLOR(3*HMODULO,dstdata[3*HMODULO] | LOOKUP((col4>>SHIFT1) & 0xff))
-					if (xod4 & (0xff<<SHIFT2)) SETPIXELCOLOR(2*HMODULO,dstdata[2*HMODULO] | LOOKUP((col4>>SHIFT2) & 0xff))
-					if (xod4 & (0xff<<SHIFT3)) SETPIXELCOLOR(1*HMODULO,dstdata[1*HMODULO] | LOOKUP((col4>>SHIFT3) & 0xff))
+					if (xod4 & (0xff<<SHIFT0)) SETPIXELCOLOR(4*HMODULO,dstdata[4*HMODULO] | LOOKUP((col4>>SHIFT0) & 0xff));
+					if (xod4 & (0xff<<SHIFT1)) SETPIXELCOLOR(3*HMODULO,dstdata[3*HMODULO] | LOOKUP((col4>>SHIFT1) & 0xff));
+					if (xod4 & (0xff<<SHIFT2)) SETPIXELCOLOR(2*HMODULO,dstdata[2*HMODULO] | LOOKUP((col4>>SHIFT2) & 0xff));
+					if (xod4 & (0xff<<SHIFT3)) SETPIXELCOLOR(1*HMODULO,dstdata[1*HMODULO] | LOOKUP((col4>>SHIFT3) & 0xff));
 				}
 			}
 			srcdata = (UINT8 *)sd4;
@@ -4129,7 +4129,7 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transblend,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (col != transpen) SETPIXELCOLOR(0,*dstdata | LOOKUP(col))
+				if (col != transpen) SETPIXELCOLOR(0,*dstdata | LOOKUP(col));
 				INCREMENT_DST(-HMODULO);
 			}
 
@@ -4154,7 +4154,7 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transblend,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (col != transpen) SETPIXELCOLOR(0,*dstdata | LOOKUP(col))
+				if (col != transpen) SETPIXELCOLOR(0,*dstdata | LOOKUP(col));
 				INCREMENT_DST(HMODULO);
 			}
 			sd4 = (UINT32 *)srcdata;
@@ -4167,10 +4167,10 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transblend,(COMMON_ARGS,
 					UINT32 xod4;
 
 					xod4 = col4 ^ trans4;
-					if (xod4 & (0xff<<SHIFT0)) SETPIXELCOLOR(0*HMODULO,dstdata[0*HMODULO] | LOOKUP((col4>>SHIFT0) & 0xff))
-					if (xod4 & (0xff<<SHIFT1)) SETPIXELCOLOR(1*HMODULO,dstdata[1*HMODULO] | LOOKUP((col4>>SHIFT1) & 0xff))
-					if (xod4 & (0xff<<SHIFT2)) SETPIXELCOLOR(2*HMODULO,dstdata[2*HMODULO] | LOOKUP((col4>>SHIFT2) & 0xff))
-					if (xod4 & (0xff<<SHIFT3)) SETPIXELCOLOR(3*HMODULO,dstdata[3*HMODULO] | LOOKUP((col4>>SHIFT3) & 0xff))
+					if (xod4 & (0xff<<SHIFT0)) SETPIXELCOLOR(0*HMODULO,dstdata[0*HMODULO] | LOOKUP((col4>>SHIFT0) & 0xff));
+					if (xod4 & (0xff<<SHIFT1)) SETPIXELCOLOR(1*HMODULO,dstdata[1*HMODULO] | LOOKUP((col4>>SHIFT1) & 0xff));
+					if (xod4 & (0xff<<SHIFT2)) SETPIXELCOLOR(2*HMODULO,dstdata[2*HMODULO] | LOOKUP((col4>>SHIFT2) & 0xff));
+					if (xod4 & (0xff<<SHIFT3)) SETPIXELCOLOR(3*HMODULO,dstdata[3*HMODULO] | LOOKUP((col4>>SHIFT3) & 0xff));
 				}
 				INCREMENT_DST(4*HMODULO);
 			}
@@ -4180,7 +4180,7 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transblend,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (col != transpen) SETPIXELCOLOR(0,*dstdata | LOOKUP(col))
+				if (col != transpen) SETPIXELCOLOR(0,*dstdata | LOOKUP(col));
 				INCREMENT_DST(HMODULO);
 			}
 
@@ -4212,8 +4212,8 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transmask,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(-HMODULO)
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(-HMODULO);
 			}
 			sd4 = (UINT32 *)srcdata;
 			while (dstdata >= end + 4*HMODULO)
@@ -4221,16 +4221,16 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transmask,(COMMON_ARGS,
 				int col;
 				UINT32 col4;
 
-				INCREMENT_DST(-4*HMODULO)
+				INCREMENT_DST(-4*HMODULO);
 				col4 = *(sd4++);
 				col = (col4 >> SHIFT0) & 0xff;
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(4*HMODULO,LOOKUP(col))
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(4*HMODULO,LOOKUP(col));
 				col = (col4 >> SHIFT1) & 0xff;
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(3*HMODULO,LOOKUP(col))
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(3*HMODULO,LOOKUP(col));
 				col = (col4 >> SHIFT2) & 0xff;
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(2*HMODULO,LOOKUP(col))
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(2*HMODULO,LOOKUP(col));
 				col = (col4 >> SHIFT3) & 0xff;
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(1*HMODULO,LOOKUP(col))
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(1*HMODULO,LOOKUP(col));
 			}
 			srcdata = (UINT8 *)sd4;
 			while (dstdata > end)
@@ -4238,12 +4238,12 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transmask,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(-HMODULO)
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(-HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4260,8 +4260,8 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transmask,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(HMODULO)
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(HMODULO);
 			}
 			sd4 = (UINT32 *)srcdata;
 			while (dstdata <= end - 4*HMODULO)
@@ -4271,14 +4271,14 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transmask,(COMMON_ARGS,
 
 				col4 = *(sd4++);
 				col = (col4 >> SHIFT0) & 0xff;
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0*HMODULO,LOOKUP(col))
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0*HMODULO,LOOKUP(col));
 				col = (col4 >> SHIFT1) & 0xff;
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(1*HMODULO,LOOKUP(col))
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(1*HMODULO,LOOKUP(col));
 				col = (col4 >> SHIFT2) & 0xff;
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(2*HMODULO,LOOKUP(col))
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(2*HMODULO,LOOKUP(col));
 				col = (col4 >> SHIFT3) & 0xff;
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(3*HMODULO,LOOKUP(col))
-				INCREMENT_DST(4*HMODULO)
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(3*HMODULO,LOOKUP(col));
+				INCREMENT_DST(4*HMODULO);
 			}
 			srcdata = (UINT8 *)sd4;
 			while (dstdata < end)
@@ -4286,12 +4286,12 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transmask,(COMMON_ARGS,
 				int col;
 
 				col = *(srcdata++);
-				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(HMODULO)
+				if (PEN_IS_OPAQUE) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4311,13 +4311,13 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transcolor,(COMMON_ARGS,
 			end = dstdata - dstwidth*HMODULO;
 			while (dstdata > end)
 			{
-				if (colortable[*srcdata] != transcolor) SETPIXELCOLOR(0,LOOKUP(*srcdata))
+				if (colortable[*srcdata] != transcolor) SETPIXELCOLOR(0,LOOKUP(*srcdata));
 				srcdata++;
-				INCREMENT_DST(-HMODULO)
+				INCREMENT_DST(-HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4330,13 +4330,13 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_transcolor,(COMMON_ARGS,
 			end = dstdata + dstwidth*HMODULO;
 			while (dstdata < end)
 			{
-				if (colortable[*srcdata] != transcolor) SETPIXELCOLOR(0,LOOKUP(*srcdata))
+				if (colortable[*srcdata] != transcolor) SETPIXELCOLOR(0,LOOKUP(*srcdata));
 				srcdata++;
-				INCREMENT_DST(HMODULO)
+				INCREMENT_DST(HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4359,24 +4359,24 @@ DECLARE_SWAP_RAW_PRI(blockmove_4toN_transcolor,(COMMON_ARGS,
 			if (leftskip)
 			{
 				col = *(srcdata++)>>4;
-				if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(-HMODULO)
+				if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(-HMODULO);
 			}
 			while (dstdata > end)
 			{
 				col = *(srcdata)&0x0f;
-				if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(-HMODULO)
+				if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(-HMODULO);
 				if (dstdata > end)
 				{
 					col = *(srcdata++)>>4;
-					if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col))
-					INCREMENT_DST(-HMODULO)
+					if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col));
+					INCREMENT_DST(-HMODULO);
 				}
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4392,24 +4392,24 @@ DECLARE_SWAP_RAW_PRI(blockmove_4toN_transcolor,(COMMON_ARGS,
 			if (leftskip)
 			{
 				col = *(srcdata++)>>4;
-				if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(HMODULO)
+				if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(HMODULO);
 			}
 			while (dstdata < end)
 			{
 				col = *(srcdata)&0x0f;
-				if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col))
-				INCREMENT_DST(HMODULO)
+				if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col));
+				INCREMENT_DST(HMODULO);
 				if (dstdata < end)
 				{
 					col = *(srcdata++)>>4;
-					if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col))
-					INCREMENT_DST(HMODULO)
+					if (colortable[col] != transcolor) SETPIXELCOLOR(0,LOOKUP(col));
+					INCREMENT_DST(HMODULO);
 				}
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4438,20 +4438,20 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_pen_table,(COMMON_ARGS,
 					switch(gfx_drawmode_table[col])
 					{
 					case DRAWMODE_SOURCE:
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 						break;
 					case DRAWMODE_SHADOW:
 						afterdrawmask = 0;
-						SETPIXELCOLOR(0,*dstdata)
+						SETPIXELCOLOR(0,*dstdata);
 						afterdrawmask = 31;
 						break;
 					}
 				}
-				INCREMENT_DST(-HMODULO)
+				INCREMENT_DST(-HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4472,20 +4472,20 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_pen_table,(COMMON_ARGS,
 					switch(gfx_drawmode_table[col])
 					{
 					case DRAWMODE_SOURCE:
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 						break;
 					case DRAWMODE_SHADOW:
 						afterdrawmask = 0;
-						SETPIXELCOLOR(0,*dstdata)
+						SETPIXELCOLOR(0,*dstdata);
 						afterdrawmask = 31;
 						break;
 					}
 				}
-				INCREMENT_DST(HMODULO)
+				INCREMENT_DST(HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4515,20 +4515,20 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_pen_table,(COMMON_ARGS,
 					switch(gfx_drawmode_table[col])
 					{
 					case DRAWMODE_SOURCE:
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 						break;
 					case DRAWMODE_SHADOW:
 						afterdrawmask = eax;
-						SETPIXELCOLOR(0,palette_shadow_table[*dstdata])
+						SETPIXELCOLOR(0,palette_shadow_table[*dstdata]);
 						afterdrawmask = 31;
 						break;
 					}
 				}
-				INCREMENT_DST(-HMODULO)
+				INCREMENT_DST(-HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO + dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4549,20 +4549,20 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_pen_table,(COMMON_ARGS,
 					switch(gfx_drawmode_table[col])
 					{
 					case DRAWMODE_SOURCE:
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 						break;
 					case DRAWMODE_SHADOW:
 						afterdrawmask = eax;
-						SETPIXELCOLOR(0,palette_shadow_table[*dstdata])
+						SETPIXELCOLOR(0,palette_shadow_table[*dstdata]);
 						afterdrawmask = 31;
 						break;
 					}
 				}
-				INCREMENT_DST(HMODULO)
+				INCREMENT_DST(HMODULO);
 			}
 
 			srcdata += srcmodulo;
-			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO)
+			INCREMENT_DST(ydir*VMODULO - dstwidth*HMODULO);
 			dstheight--;
 		}
 	}
@@ -4595,9 +4595,9 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_alphaone,(COMMON_ARGS,
 				if (col != transpen)
 				{
 					if (col == alphapen)
-						SETPIXELCOLOR(0,alpha_blend(*dstdata,alphacolor))
+						SETPIXELCOLOR(0,alpha_blend(*dstdata,alphacolor));
 					else
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 				}
 				INCREMENT_DST(-HMODULO);
 			}
@@ -4615,30 +4615,30 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_alphaone,(COMMON_ARGS,
 					if (xod4 & (0xff<<SHIFT0))
 					{
 						if (((col4>>SHIFT0) & 0xff) == alphapen)
-							SETPIXELCOLOR(4*HMODULO,alpha_blend(dstdata[4*HMODULO], alphacolor))
+							SETPIXELCOLOR(4*HMODULO,alpha_blend(dstdata[4*HMODULO], alphacolor));
 						else
-							SETPIXELCOLOR(4*HMODULO,LOOKUP((col4>>SHIFT0) & 0xff))
+							SETPIXELCOLOR(4*HMODULO,LOOKUP((col4>>SHIFT0) & 0xff));
 					}
 					if (xod4 & (0xff<<SHIFT1))
 					{
 						if (((col4>>SHIFT1) & 0xff) == alphapen)
-							SETPIXELCOLOR(3*HMODULO,alpha_blend(dstdata[3*HMODULO], alphacolor))
+							SETPIXELCOLOR(3*HMODULO,alpha_blend(dstdata[3*HMODULO], alphacolor));
 						else
-							SETPIXELCOLOR(3*HMODULO,LOOKUP((col4>>SHIFT1) & 0xff))
+							SETPIXELCOLOR(3*HMODULO,LOOKUP((col4>>SHIFT1) & 0xff));
 					}
 					if (xod4 & (0xff<<SHIFT2))
 					{
 						if (((col4>>SHIFT2) & 0xff) == alphapen)
-							SETPIXELCOLOR(2*HMODULO,alpha_blend(dstdata[2*HMODULO], alphacolor))
+							SETPIXELCOLOR(2*HMODULO,alpha_blend(dstdata[2*HMODULO], alphacolor));
 						else
-							SETPIXELCOLOR(2*HMODULO,LOOKUP((col4>>SHIFT2) & 0xff))
+							SETPIXELCOLOR(2*HMODULO,LOOKUP((col4>>SHIFT2) & 0xff));
 					}
 					if (xod4 & (0xff<<SHIFT3))
 					{
 						if (((col4>>SHIFT3) & 0xff) == alphapen)
-							SETPIXELCOLOR(1*HMODULO,alpha_blend(dstdata[1*HMODULO], alphacolor))
+							SETPIXELCOLOR(1*HMODULO,alpha_blend(dstdata[1*HMODULO], alphacolor));
 						else
-							SETPIXELCOLOR(1*HMODULO,LOOKUP((col4>>SHIFT3) & 0xff))
+							SETPIXELCOLOR(1*HMODULO,LOOKUP((col4>>SHIFT3) & 0xff));
 					}
 				}
 			}
@@ -4651,9 +4651,9 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_alphaone,(COMMON_ARGS,
 				if (col != transpen)
 				{
 					if (col == alphapen)
-						SETPIXELCOLOR(0,alpha_blend(*dstdata, alphacolor))
+						SETPIXELCOLOR(0,alpha_blend(*dstdata, alphacolor));
 					else
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 				}
 				INCREMENT_DST(-HMODULO);
 			}
@@ -4683,9 +4683,9 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_alphaone,(COMMON_ARGS,
 				if (col != transpen)
 				{
 					if (col == alphapen)
-						SETPIXELCOLOR(0,alpha_blend(*dstdata, alphacolor))
+						SETPIXELCOLOR(0,alpha_blend(*dstdata, alphacolor));
 					else
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 				}
 				INCREMENT_DST(HMODULO);
 			}
@@ -4702,30 +4702,30 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_alphaone,(COMMON_ARGS,
 					if (xod4 & (0xff<<SHIFT0))
 					{
 						if (((col4>>SHIFT0) & 0xff) == alphapen)
-							SETPIXELCOLOR(0*HMODULO,alpha_blend(dstdata[0*HMODULO], alphacolor))
+							SETPIXELCOLOR(0*HMODULO,alpha_blend(dstdata[0*HMODULO], alphacolor));
 						else
-							SETPIXELCOLOR(0*HMODULO,LOOKUP((col4>>SHIFT0) & 0xff))
+							SETPIXELCOLOR(0*HMODULO,LOOKUP((col4>>SHIFT0) & 0xff));
 					}
 					if (xod4 & (0xff<<SHIFT1))
 					{
 						if (((col4>>SHIFT1) & 0xff) == alphapen)
-							SETPIXELCOLOR(1*HMODULO,alpha_blend(dstdata[1*HMODULO], alphacolor))
+							SETPIXELCOLOR(1*HMODULO,alpha_blend(dstdata[1*HMODULO], alphacolor));
 						else
-							SETPIXELCOLOR(1*HMODULO,LOOKUP((col4>>SHIFT1) & 0xff))
+							SETPIXELCOLOR(1*HMODULO,LOOKUP((col4>>SHIFT1) & 0xff));
 					}
 					if (xod4 & (0xff<<SHIFT2))
 					{
 						if (((col4>>SHIFT2) & 0xff) == alphapen)
-							SETPIXELCOLOR(2*HMODULO,alpha_blend(dstdata[2*HMODULO], alphacolor))
+							SETPIXELCOLOR(2*HMODULO,alpha_blend(dstdata[2*HMODULO], alphacolor));
 						else
-							SETPIXELCOLOR(2*HMODULO,LOOKUP((col4>>SHIFT2) & 0xff))
+							SETPIXELCOLOR(2*HMODULO,LOOKUP((col4>>SHIFT2) & 0xff));
 					}
 					if (xod4 & (0xff<<SHIFT3))
 					{
 						if (((col4>>SHIFT3) & 0xff) == alphapen)
-							SETPIXELCOLOR(3*HMODULO,alpha_blend(dstdata[3*HMODULO], alphacolor))
+							SETPIXELCOLOR(3*HMODULO,alpha_blend(dstdata[3*HMODULO], alphacolor));
 						else
-							SETPIXELCOLOR(3*HMODULO,LOOKUP((col4>>SHIFT3) & 0xff))
+							SETPIXELCOLOR(3*HMODULO,LOOKUP((col4>>SHIFT3) & 0xff));
 					}
 				}
 				INCREMENT_DST(4*HMODULO);
@@ -4739,9 +4739,9 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_alphaone,(COMMON_ARGS,
 				if (col != transpen)
 				{
 					if (col == alphapen)
-						SETPIXELCOLOR(0,alpha_blend(*dstdata, alphacolor))
+						SETPIXELCOLOR(0,alpha_blend(*dstdata, alphacolor));
 					else
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 				}
 				INCREMENT_DST(HMODULO);
 			}
@@ -4883,9 +4883,9 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_alpharange,(COMMON_ARGS,
 				if (col != transpen)
 				{
 					if (gfx_alpharange_table[col] == 0xff)
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 					else
-						SETPIXELCOLOR(0,alpha_blend_r(*dstdata,LOOKUP(col),gfx_alpharange_table[col]))
+						SETPIXELCOLOR(0,alpha_blend_r(*dstdata,LOOKUP(col),gfx_alpharange_table[col]));
 				}
 				INCREMENT_DST(-HMODULO);
 			}
@@ -4910,9 +4910,9 @@ DECLARE_SWAP_RAW_PRI(blockmove_8toN_alpharange,(COMMON_ARGS,
 				if (col != transpen)
 				{
 					if (gfx_alpharange_table[col] == 0xff)
-						SETPIXELCOLOR(0,LOOKUP(col))
+						SETPIXELCOLOR(0,LOOKUP(col));
 					else
-						SETPIXELCOLOR(0,alpha_blend_r(*dstdata,LOOKUP(col),gfx_alpharange_table[col]))
+						SETPIXELCOLOR(0,alpha_blend_r(*dstdata,LOOKUP(col),gfx_alpharange_table[col]));
 				}
 				INCREMENT_DST(HMODULO);
 			}

@@ -562,7 +562,7 @@ INPUT_PORTS_END
 
 INLINE void get_tile_info(int tile_index,UINT16 *vram,int color)
 {
-	SET_TILE_INFO(0,vram[tile_index] | (gfx_bank << 16),color,0)
+	SET_TILE_INFO(0,vram[tile_index] | (gfx_bank << 16),color,0);
 }
 
 static void fg_get_tile_info(int tile_index) { get_tile_info(tile_index,fg_videoram, 0); }

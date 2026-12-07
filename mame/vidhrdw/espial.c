@@ -89,7 +89,7 @@ static void get_tile_info(int tile_index)
 	SET_TILE_INFO(0,
 				  code | ((attr & 0x03) << 8),
 				  col & 0x3f,
-				  TILE_FLIPYX(attr >> 2))
+				  TILE_FLIPYX(attr >> 2));
 }
 
 

@@ -449,7 +449,7 @@ static void get_bac0_tile_info( int tile_index )
 			2,
 			tile&0xfff,
 			color&gfx_mask,
-			0)
+			0);
 }
 
 static void get_bac1_tile_info( int tile_index )
@@ -464,7 +464,7 @@ static void get_bac1_tile_info( int tile_index )
 			3,
 			tile&0xfff,
 			color&3,
-			0)
+			0);
 }
 
 static UINT32 bac0_scan_rows(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
@@ -483,7 +483,7 @@ static void get_cobracom_fix_tile_info( int tile_index )
 			0,
 			tile&0xfff,
 			color,
-			0)
+			0);
 }
 
 VIDEO_START( cobracom )
@@ -535,7 +535,7 @@ static void get_ghostb_fix_tile_info( int tile_index )
 			0,
 			tile&0x3ff,
 			color,
-			0)
+			0);
 }
 
 VIDEO_START( ghostb )
@@ -579,7 +579,7 @@ static void get_oscar_fix_tile_info( int tile_index )
 			0,
 			tile&0xfff,
 			color,
-			0)
+			0);
 }
 
 VIDEO_START( oscar )
@@ -642,7 +642,7 @@ static void get_lastmiss_tile_info( int tile_index )
 			2,
 			tile&0xfff,
 			color,
-			0)
+			0);
 }
 
 static void get_lastmiss_fix_tile_info( int tile_index )
@@ -655,7 +655,7 @@ static void get_lastmiss_fix_tile_info( int tile_index )
 			0,
 			tile&0xfff,
 			color,
-			0)
+			0);
 }
 
 VIDEO_START( lastmiss )
@@ -711,7 +711,7 @@ static void get_srdarwin_fix_tile_info( int tile_index )
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 //AT: improved priority and fixed stage 4+ crashes caused by bank overflow
@@ -729,7 +729,7 @@ static void get_srdarwin_tile_info(int tile_index)
 			bank,
 			tile,
 			color,
-			flag)
+			flag);
 }
 
 VIDEO_START( srdarwin )
@@ -784,7 +784,7 @@ static void get_gondo_fix_tile_info( int tile_index )
 			0,
 			tile&0xfff,
 			color,
-			0)
+			0);
 }
 
 static void get_gondo_tile_info( int tile_index )
@@ -799,7 +799,7 @@ static void get_gondo_tile_info( int tile_index )
 			2,
 			tile&0xfff,
 			color,
-			0)
+			0);
 }
 
 VIDEO_START( gondo )

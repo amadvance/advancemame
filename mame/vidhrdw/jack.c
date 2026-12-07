@@ -54,7 +54,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] + ((colorram[tile_index] & 0x18) << 5);
 	int color = colorram[tile_index] & 0x07;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static UINT32 tilemap_scan_cols_flipy( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
@@ -162,7 +162,7 @@ static void joinem_get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] + ((colorram[tile_index] & 0x03) << 8);
 	int color = ((colorram[tile_index] & 0x38) >> 3) | joinem_palette_bank;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( joinem )

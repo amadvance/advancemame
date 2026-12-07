@@ -208,7 +208,7 @@ static void rallyx_get_tile_info(int ram_offs,int tile_index)
 			0,
 			rallyx_videoram[ram_offs + tile_index],
 			attr & 0x3f,
-			TILE_FLIPYX(attr >> 6) ^ TILE_FLIPX)
+			TILE_FLIPYX(attr >> 6) ^ TILE_FLIPX);
 }
 
 static void rallyx_bg_get_tile_info(int tile_index)
@@ -232,7 +232,7 @@ static void locomotn_get_tile_info(int ram_offs,int tile_index)
 			0,
 			code,
 			attr & 0x3f,
-			(attr & 0x80) ? (TILE_FLIPX | TILE_FLIPY) : 0)
+			(attr & 0x80) ? (TILE_FLIPX | TILE_FLIPY) : 0);
 }
 
 static void locomotn_bg_get_tile_info(int tile_index)

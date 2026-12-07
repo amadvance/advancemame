@@ -80,7 +80,7 @@ static void get_bg_tile_info(int tile_index)
 	int tile  = (data & 0x3ff) + (tilebank[(data >> 10) & 3] << 10);
 	int color = (data >> 12) & 0x0f;
 
-	SET_TILE_INFO(1,tile,color + 0x20,0)
+	SET_TILE_INFO(1,tile,color + 0x20,0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -89,7 +89,7 @@ static void get_fg_tile_info(int tile_index)
 	int tile  = (data & 0x3ff) + (tilebank[(data >> 10) & 3] << 10);
 	int color = (data >> 12) & 0x0f;
 
-	SET_TILE_INFO(1,tile,color + 0x10,0)
+	SET_TILE_INFO(1,tile,color + 0x10,0);
 }
 
 /*

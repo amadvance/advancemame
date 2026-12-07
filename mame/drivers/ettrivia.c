@@ -176,7 +176,7 @@ INLINE void get_tile_info(int tile_index, UINT8 *vidram, int gfx_code)
 
 	code += gfx_bank * 0x100;
 
-	SET_TILE_INFO(gfx_code,code,color,0)
+	SET_TILE_INFO(gfx_code,code,color,0);
 }
 
 static void get_tile_info_bg(int tile_index)

@@ -109,8 +109,8 @@ typedef enum { AH,AL,CH,CL,DH,DL,BH,BL,SPH,SPL,BPH,BPL,IXH,IXL,IYH,IYL } BREGS;
     Extra cycles for PUSH'ing or POP'ing registers to odd addresses is not emulated.
 */
 
-#define CLK(v30mz) { nec_ICount-=v30mz; }
-#define CLKM(v30mz,v30mzm) { nec_ICount-=( ModRM >=0xc0 )?v30mz:v30mzm; }
+#define CLK(v30mz) do { nec_ICount-=v30mz; } while (0)
+#define CLKM(v30mz,v30mzm) do { nec_ICount-=( ModRM >=0xc0 )?v30mz:v30mzm; } while (0)
 
 /************************************************************************/
 #define CompressFlags() (WORD)(CF | (PF << 2) | (AF << 4) | (ZF << 6) \

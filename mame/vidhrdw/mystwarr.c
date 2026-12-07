@@ -154,7 +154,7 @@ static void get_gai_936_tile_info(int tile_index)
 
 	colour |= sub1_colorbase << 4;
 
-	SET_TILE_INFO(0, tileno, colour, 0)
+	SET_TILE_INFO(0, tileno, colour, 0);
 }
 
 VIDEO_START(gaiapols)
@@ -204,7 +204,7 @@ static void get_ult_936_tile_info(int tile_index)
 
 	colour = sub1_colorbase;
 
-	SET_TILE_INFO(0, tileno, colour, (dat1[tile_index]&0x40) ? TILE_FLIPX : 0)
+	SET_TILE_INFO(0, tileno, colour, (dat1[tile_index]&0x40) ? TILE_FLIPX : 0);
 }
 
 VIDEO_START(dadandrn)

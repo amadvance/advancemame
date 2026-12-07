@@ -1229,11 +1229,11 @@ static void copy_scroll_op(mame_bitmap *bitmap, WORD *source, int sx, int sy)
 
 //--------------------------------------------------------------------------
 
-#define OPCOPY_COMMON { \
+#define OPCOPY_COMMON do { \
 	memcpy(edi, esi+sx, rcw); \
 	memcpy((BYTE*)edi+rcw, esi, CLIP_BYTEW-rcw); \
 	esi += SCREEN_WIDTH; \
-	edi += edx; }
+	edi += edx; } while (0)
 
 //--------------------------------------------------------------------------
 
@@ -1251,12 +1251,12 @@ static void copy_scroll_op(mame_bitmap *bitmap, WORD *source, int sx, int sy)
 	edx = bitmap->rowpixels;
 
 	// draw top split
-	for (ecx=bch; ecx; ecx--) OPCOPY_COMMON
+	for (ecx=bch; ecx; ecx--) OPCOPY_COMMON;
 
 	esi = source + CLIP_SKIP;
 
 	// draw bottom split
-	for (ecx=CLIP_H-bch; ecx; ecx--) OPCOPY_COMMON
+	for (ecx=CLIP_H-bch; ecx; ecx--) OPCOPY_COMMON;
 
 #undef OPCOPY_COMMON
 }
@@ -1280,11 +1280,11 @@ static void copy_scroll_xp(mame_bitmap *bitmap, WORD *source, int sx, int sy)
 
 //--------------------------------------------------------------------------
 
-#define YCOPY_COMMON { \
+#define YCOPY_COMMON do { \
 	esi = src_base + sx; ecx = rcw; XCOPY_COMMON \
 	esi = src_base; ecx = CLIP_W - rcw; XCOPY_COMMON \
 	src_base += SCREEN_WIDTH; \
-	edi += dst_adv; }
+	edi += dst_adv; } while (0)
 
 //--------------------------------------------------------------------------
 
@@ -1305,12 +1305,12 @@ static void copy_scroll_xp(mame_bitmap *bitmap, WORD *source, int sx, int sy)
 	dst_adv = bitmap->rowpixels - CLIP_W;
 
 	// draw top split
-	for (edx=bch; edx; edx--) YCOPY_COMMON
+	for (edx=bch; edx; edx--) YCOPY_COMMON;
 
 	src_base = source + CLIP_SKIP;
 
 	// draw bottom split
-	for (edx=CLIP_H-bch; edx; edx--) YCOPY_COMMON
+	for (edx=CLIP_H-bch; edx; edx--) YCOPY_COMMON;
 
 #undef XCOPY_COMMON
 #undef YCOPY_COMMON

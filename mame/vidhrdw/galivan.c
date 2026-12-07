@@ -146,7 +146,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			code,
 			(attr & 0x78) >> 3,		/* seems correct */
-			0)
+			0);
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -157,7 +157,7 @@ static void get_tx_tile_info(int tile_index)
 			0,
 			code,
 			(attr & 0xe0) >> 5,		/* not sure */
-			0)
+			0);
 	tile_info.priority = attr & 8 ? 0 : 1;	/* wrong */
 }
 
@@ -170,7 +170,7 @@ static void ninjemak_get_bg_tile_info(int tile_index)
 			1,
 			code,
 			((attr & 0x60) >> 3) | ((attr & 0x0c) >> 2),	/* seems correct */
-			0)
+			0);
 }
 
 static void ninjemak_get_tx_tile_info(int tile_index)
@@ -181,7 +181,7 @@ static void ninjemak_get_tx_tile_info(int tile_index)
 			0,
 			code,
 			(attr & 0x1c) >> 2,		/* seems correct ? */
-			0)
+			0);
 }
 
 

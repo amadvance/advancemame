@@ -95,7 +95,7 @@ static void get_bg_tile_info(int tile_index)
 			color |= (tile_index & 0xc0) ? 1 : 0;
 	}
 
-	SET_TILE_INFO(0, code & 0x7f, color, 0)
+	SET_TILE_INFO(0, code & 0x7f, color, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -110,7 +110,7 @@ static void get_fg_tile_info(int tile_index)
 
 	flags = ((tile_index & 0x1f) >= 0x03) ? 0 : TILE_IGNORE_TRANSPARENCY;
 
-	SET_TILE_INFO(1, code & 0x7f, color, flags)
+	SET_TILE_INFO(1, code & 0x7f, color, flags);
 }
 
 VIDEO_START( safarir )

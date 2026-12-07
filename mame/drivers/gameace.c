@@ -20,7 +20,7 @@ static tilemap *gameace_tilemap;
 static void gameace_get_tile_info(int tile_index)
 {
 	int code = gameace_fgram[tile_index * 2] | (gameace_fgram[tile_index * 2 + 1] << 8);
-	SET_TILE_INFO(0, code, gameace_colram[tile_index], 0)
+	SET_TILE_INFO(0, code, gameace_colram[tile_index], 0);
 }
 
 static void gameace_update_color(int offset)

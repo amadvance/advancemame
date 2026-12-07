@@ -57,14 +57,14 @@ static void get_back_tile_info( int tile_index )
 
 	tile=RAM[tile_index];
 	if (tile>0x7f) bank=3; else bank=2;
-	SET_TILE_INFO(bank,tile&0x7f,background_color,0)
+	SET_TILE_INFO(bank,tile&0x7f,background_color,0);
 }
 
 static void prosport_get_back_tile_info(int tile_index)
 {
 	int tile = (prosport_bg_vram[tile_index] >> 4) + ((tile_index & 8) ? 0x10 : 0);
 	tile += deco16_io_ram[0] & 0x20;
-	SET_TILE_INFO(8,tile,0,0)
+	SET_TILE_INFO(8,tile,0,0);
 }
 
 static void prosoccr_get_back_tile_info( int tile_index )
@@ -84,7 +84,7 @@ static void prosoccr_get_back_tile_info( int tile_index )
 			tile_index=(tile_index&0xff)+(deco16_io_ram[2]<<8); /* Top left */
 	}
 
-	SET_TILE_INFO(2,RAM[tile_index]&0x7f,0,0)
+	SET_TILE_INFO(2,RAM[tile_index]&0x7f,0,0);
 }
 
 static void get_fix_tile_info( int tile_index )
@@ -95,7 +95,7 @@ static void get_fix_tile_info( int tile_index )
 	color=(videoram[tile_index]&0x70)>>4;
 
 
-	SET_TILE_INFO(0,tile,color,0)
+	SET_TILE_INFO(0,tile,color,0);
 }
 
 /***************************************************************************/

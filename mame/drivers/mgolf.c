@@ -23,7 +23,7 @@ static void get_tile_info(int tile_index)
 {
 	UINT8 code = mgolf_video_ram[tile_index];
 
-	SET_TILE_INFO(0, code, code >> 7, 0)
+	SET_TILE_INFO(0, code, code >> 7, 0);
 }
 
 

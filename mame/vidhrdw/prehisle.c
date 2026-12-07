@@ -80,7 +80,7 @@ static void get_bg2_tile_info(int tile_index)
 	int color = attr >> 12;
 	int flags = (attr & 0x800) ? TILE_FLIPX : 0;
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -90,7 +90,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = attr >> 12;
 	int flags = (attr & 0x800) ? TILE_FLIPY : 0;
 
-	SET_TILE_INFO(2, code, color, flags)
+	SET_TILE_INFO(2, code, color, flags);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -99,7 +99,7 @@ static void get_fg_tile_info(int tile_index)
 	int code = attr & 0xfff;
 	int color = attr >> 12;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( prehisle )

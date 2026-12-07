@@ -31,7 +31,7 @@ static void dblwidth_gettileinfo(int memory_offset)
 		1,									/* gfx */
 		translate[videoram[memory_offset]],	/* character */
 		color,								/* color */
-		0)									/* flags */
+		0);									/* flags */
 }
 
 static void normwidth_gettileinfo(int memory_offset)
@@ -40,7 +40,7 @@ static void normwidth_gettileinfo(int memory_offset)
 		0,									/* gfx */
 		translate[videoram[memory_offset]],	/* character */
 		color,								/* color */
-		0)									/* flags */
+		0);									/* flags */
 }
 
 /***************************************************************************

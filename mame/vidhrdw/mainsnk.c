@@ -26,7 +26,7 @@ static void get_me_fg_tile_info(int tile_index)
 			0,
 			code,
 			0x10,
-			0)
+			0);
 }
 
 static void stuff_palette( int source_index, int dest_index, int num_colors )
@@ -90,7 +90,7 @@ static void get_me_bg_tile_info(int tile_index)
 			0,
 			code  + ((me_gfx_ctrl<<4)&0x700),
 			0x10,
-			0)
+			0);
 }
 
 

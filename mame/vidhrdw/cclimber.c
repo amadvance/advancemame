@@ -873,7 +873,7 @@ static void get_tile_info_bg(int tile_index)
 
 	palette=(attr&0xf)+0x18 ;
 
-	SET_TILE_INFO(1, code, palette, (flipx?TILE_FLIPX:0)|(flipy?TILE_FLIPY:0))
+	SET_TILE_INFO(1, code, palette, (flipx?TILE_FLIPX:0)|(flipy?TILE_FLIPY:0));
 }
 
 VIDEO_START( toprollr )

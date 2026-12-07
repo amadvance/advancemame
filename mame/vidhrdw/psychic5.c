@@ -263,7 +263,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = attr & 0x0f;
 	int flags = ((attr & 0x10) ? TILE_FLIPX : 0) + ((attr & 0x20) ? TILE_FLIPY : 0);
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -274,7 +274,7 @@ static void get_fg_tile_info(int tile_index)
 	int color = attr & 0x0f;
 	int flags = ((attr & 0x10) ? TILE_FLIPX : 0) + ((attr & 0x20) ? TILE_FLIPY : 0);
 
-	SET_TILE_INFO(2, code, color, flags)
+	SET_TILE_INFO(2, code, color, flags);
 }
 
 VIDEO_START( psychic5 )

@@ -134,7 +134,7 @@ static void get_text_tile_info(int tile_index)
 
 	tile &= 0xfff;
 
-	SET_TILE_INFO(0,tile,color,0)
+	SET_TILE_INFO(0,tile,color,0);
 }
 
 

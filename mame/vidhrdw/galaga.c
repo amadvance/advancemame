@@ -423,7 +423,7 @@ static void get_tile_info(int tile_index)
 			0,
 			(galaga_videoram[tile_index] & 0x7f) | (flip_screen ? 0x80 : 0) | (galaga_gfxbank << 8),
 			galaga_videoram[tile_index + 0x400] & 0x3f,
-			flip_screen ? TILE_FLIPX : 0)
+			flip_screen ? TILE_FLIPX : 0);
 }
 
 

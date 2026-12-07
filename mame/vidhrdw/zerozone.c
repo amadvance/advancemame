@@ -37,7 +37,7 @@ static void get_zerozone_tile_info(int tile_index)
 
 	if (zerozone_videoram[tile_index] & 0x0800) tileno += zerozone_tilebank * 0x800;
 
-	SET_TILE_INFO(0,tileno,colour>>12,0)
+	SET_TILE_INFO(0,tileno,colour>>12,0);
 }
 
 VIDEO_START( zerozone )

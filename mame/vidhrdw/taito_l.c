@@ -35,7 +35,7 @@ static void get_bg18_tile_info(int tile_index)
 			0,
 			code,
 			(attr & 0xf0) >> 4,
-			0)
+			0);
 }
 
 static void get_bg19_tile_info(int tile_index)
@@ -50,7 +50,7 @@ static void get_bg19_tile_info(int tile_index)
 			0,
 			code,
 			(attr & 0xf0) >> 4,
-			0)
+			0);
 }
 
 static void get_ch1a_tile_info(int tile_index)
@@ -62,7 +62,7 @@ static void get_ch1a_tile_info(int tile_index)
 			2,
 			code,
 			(attr & 0xf0) >> 4,
-			0)
+			0);
 }
 
 

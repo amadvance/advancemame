@@ -107,13 +107,13 @@ static void get_tile_info_##_N_(int tile_index) \
 { \
 	UINT16 code = unico_vram_##_N_[ 2 * tile_index + 0 ]; \
 	UINT16 attr = unico_vram_##_N_[ 2 * tile_index + 1 ]; \
-	SET_TILE_INFO(1, code, attr & 0x1f, TILE_FLIPYX( attr >> 5 )) \
+	SET_TILE_INFO(1, code, attr & 0x1f, TILE_FLIPYX( attr >> 5 )); \
 } \
 \
 static void get_tile_info32_##_N_(int tile_index) \
 { \
 	UINT32 code = unico_vram32_##_N_[tile_index]; \
-	SET_TILE_INFO(1, code >> 16, code & 0x1f, TILE_FLIPYX( code >> 5 )) \
+	SET_TILE_INFO(1, code >> 16, code & 0x1f, TILE_FLIPYX( code >> 5 )); \
 } \
 \
 WRITE16_HANDLER( unico_vram_##_N_##_w ) \

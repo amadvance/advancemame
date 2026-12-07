@@ -154,19 +154,19 @@ WRITE16_HANDLER( sshangha_control_0_w )
 static void get_pf2_tile_info(int tile_index)
 {
 	UINT16 tile=sshangha_pf2_data[tile_index];
-	SET_TILE_INFO(1,(tile&0xfff)|sshangha_pf2_bank,(tile>>12)|32,0)
+	SET_TILE_INFO(1,(tile&0xfff)|sshangha_pf2_bank,(tile>>12)|32,0);
 }
 
 static void get_pf1_16x16_tile_info(int tile_index)
 {
 	UINT16 tile=sshangha_pf1_data[tile_index];
-	SET_TILE_INFO(1,(tile&0xfff)|sshangha_pf1_bank,tile>>12,0)
+	SET_TILE_INFO(1,(tile&0xfff)|sshangha_pf1_bank,tile>>12,0);
 }
 
 static void get_pf1_8x8_tile_info(int tile_index)
 {
 	UINT16 tile=sshangha_pf1_data[tile_index];
-	SET_TILE_INFO(0,(tile&0xfff)|sshangha_pf1_bank,tile>>12,0)
+	SET_TILE_INFO(0,(tile&0xfff)|sshangha_pf1_bank,tile>>12,0);
 }
 
 VIDEO_START( sshangha )

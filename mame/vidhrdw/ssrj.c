@@ -26,7 +26,7 @@ static void get_tile_info1(int tile_index)
 		0,
 		code&1023,
 		(code>>12)&0x3,
-	  ((code & 0x8000) ? TILE_FLIPX:0) |( (code & 0x4000) ? TILE_FLIPY:0)	)
+	  ((code & 0x8000) ? TILE_FLIPX:0) |( (code & 0x4000) ? TILE_FLIPY:0)	);
 }
 
 /* tilemap 2 */
@@ -50,7 +50,7 @@ static void get_tile_info2(int tile_index)
 		0,
 		code&1023,
 		((code>>12)&0x3)+4,
-	  ((code & 0x8000) ? TILE_FLIPX:0) |( (code & 0x4000) ? TILE_FLIPY:0)	)
+	  ((code & 0x8000) ? TILE_FLIPX:0) |( (code & 0x4000) ? TILE_FLIPY:0)	);
 }
 
 /* tilemap 4 */
@@ -74,7 +74,7 @@ static void get_tile_info4(int tile_index)
 		0,
 		code&1023,
 		((code>>12)&0x3)+12,
-	  ((code & 0x8000) ? TILE_FLIPX:0) |( (code & 0x4000) ? TILE_FLIPY:0)	)
+	  ((code & 0x8000) ? TILE_FLIPX:0) |( (code & 0x4000) ? TILE_FLIPY:0)	);
 }
 
 

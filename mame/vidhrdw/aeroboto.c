@@ -31,7 +31,7 @@ static void get_tile_info(int tile_index)
 			0,
 			code + (aeroboto_charbank << 8),
 			aeroboto_tilecolor[code],
-			(aeroboto_tilecolor[code] >= 0x33) ? 0 : TILE_IGNORE_TRANSPARENCY)
+			(aeroboto_tilecolor[code] >= 0x33) ? 0 : TILE_IGNORE_TRANSPARENCY);
 }
 // transparency should only affect tiles with color 0x33 or higher
 

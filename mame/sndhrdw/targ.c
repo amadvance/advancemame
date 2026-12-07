@@ -112,15 +112,15 @@ WRITE8_HANDLER( targ_sh_w )
             DAC_data_w(0,(data & 0x01) * 0xFF);
         }
         /* Shoot */
-        if FALLING_EDGE(0x02) {
+        if (FALLING_EDGE(0x02)) {
             if (!sample_playing(0))  sample_start(0,1,0);
         }
-        if RISING_EDGE(0x02) {
+        if (RISING_EDGE(0x02)) {
             sample_stop(0);
         }
 
         /* Crash */
-        if RISING_EDGE(0x20) {
+        if (RISING_EDGE(0x20)) {
             if (data & 0x40) {
                 sample_start(1,2,0); }
             else {
@@ -141,7 +141,7 @@ WRITE8_HANDLER( targ_sh_w )
         }
 
         /* Game (tone generator enable) */
-        if FALLING_EDGE(0x80) {
+        if (FALLING_EDGE(0x80)) {
            tone_pointer=0;
            tone_active=0;
            if (sound_a_freq == 0xFF || sound_a_freq == 0x00)
@@ -154,7 +154,7 @@ WRITE8_HANDLER( targ_sh_w )
              sample_set_volume(3,0);
 		   }
         }
-        if RISING_EDGE(0x80) {
+        if (RISING_EDGE(0x80)) {
             tone_active=1;
         }
         targ_sh_ctrl0 = data;

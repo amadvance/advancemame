@@ -69,7 +69,7 @@ static void get_bg_tile_info(int tile_index)
 			0,
 			code + ((attr & 0x1f) << 8),
 			((attr & 0xe0) >> 5) + 8 * tile_palbank,
-			0)
+			0);
 }
 
 

@@ -113,7 +113,7 @@ static void get_tile_info(int ram_offs,int tile_index)
 			0,
 			bosco_videoram[ram_offs + tile_index],
 			attr & 0x3f,
-			TILE_FLIPYX(attr >> 6) ^ TILE_FLIPX)
+			TILE_FLIPYX(attr >> 6) ^ TILE_FLIPX);
 }
 
 static void bg_get_tile_info(int tile_index)

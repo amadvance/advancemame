@@ -155,7 +155,7 @@ static void get_pf1_tile_info(int tile_index)
 			0,
 			tile,
 			color&0x7f,
-			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri))
+			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri));
 }
 
 static void get_pf2_tile_info(int tile_index)
@@ -173,7 +173,7 @@ static void get_pf2_tile_info(int tile_index)
 			0,
 			tile,
 			color&0x7f,
-			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri))
+			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri));
 }
 
 static void get_pf3_tile_info(int tile_index)
@@ -190,7 +190,7 @@ static void get_pf3_tile_info(int tile_index)
 			0,
 			tile,
 			color&0x7f,
-			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri))
+			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri));
 }
 
 static void get_pf1_wide_tile_info(int tile_index)
@@ -208,7 +208,7 @@ static void get_pf1_wide_tile_info(int tile_index)
 			0,
 			tile,
 			color&0x7f,
-			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri))
+			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri));
 }
 
 static void get_pf3_wide_tile_info(int tile_index)
@@ -226,7 +226,7 @@ static void get_pf3_wide_tile_info(int tile_index)
 			0,
 			tile,
 			color&0x7f,
-			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri))
+			TILE_FLIPYX((m92_vram_data[tile_index+3] & 0x6)>>1) | TILE_SPLIT(pri));
 }
 
 /*****************************************************************************/

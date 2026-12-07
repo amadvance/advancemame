@@ -36,7 +36,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			code | ((attr & 0x7) << 8) | (goindol_char_bank << 11),
 			(attr & 0xf8) >> 3,
-			0)
+			0);
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -47,7 +47,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			code | ((attr & 0x7) << 8) | (goindol_char_bank << 11),
 			(attr & 0xf8) >> 3,
-			0)
+			0);
 }
 
 

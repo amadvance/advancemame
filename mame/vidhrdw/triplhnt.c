@@ -36,7 +36,7 @@ static void get_tile_info(int tile_index)
 {
 	int code = triplhnt_playfield_ram[tile_index] & 0x3f;
 
-	SET_TILE_INFO(2, code, code == 0x3f ? 1 : 0, 0)
+	SET_TILE_INFO(2, code, code == 0x3f ? 1 : 0, 0);
 }
 
 

@@ -99,7 +99,7 @@ static const char *regnames[32] =
 };
 
 #define DIS_NI 		sprintf(diss->buffer,"%s %02x:%01x %08x %1x %1x",mnemonic[op].mnem,op,op2,iCode, modeh, model);
-#define DIS	    	sprintf(diss->buffer,
+#define DIS(...)	sprintf(diss->buffer, __VA_ARGS__)
 #define REG_DST		regnames[dst]
 #define REG_ABASE	regnames[abase]
 #define REG_REG2	regnames[reg2]
@@ -182,16 +182,16 @@ char *i960_disassemble(disassemble_t *diss)
 		switch(modeh)
 		{
 		case 0:
-			DIS "%s\t%s, 0x%x",NEM,REG_DST, iCode&0xfff);
+			DIS("%s\t%s, 0x%x",NEM,REG_DST, iCode&0xfff);
 			break;
 		case 1:
 			switch (model)
 			{
 			case 0:
-				DIS "%s\t%s,(%s)",NEM,REG_DST, REG_ABASE);
+				DIS("%s\t%s,(%s)",NEM,REG_DST, REG_ABASE);
 				break;
 			case 3:
-				DIS "%s\t%s,(%s)[%s*%u]",NEM,REG_DST, REG_ABASE,REG_REG2,(iCode>>7)&0x7);
+				DIS("%s\t%s,(%s)[%s*%u]",NEM,REG_DST, REG_ABASE,REG_REG2,(iCode>>7)&0x7);
 				break;
 			default:
 				DIS_NI;
@@ -199,25 +199,25 @@ char *i960_disassemble(disassemble_t *diss)
 			}
 			break;
 		case 2:
-			DIS "%s\t%s, 0x%x(%s)",NEM,REG_DST, iCode&0xfff,REG_ABASE);
+			DIS("%s\t%s, 0x%x(%s)",NEM,REG_DST, iCode&0xfff,REG_ABASE);
 			break;
 		case 3:
 			switch (model)
 			{
 			case 0:
-				DIS "%s\t%s,0x%x",NEM,REG_DST, cpu_readop32(diss->IP + 4));
+				DIS("%s\t%s,0x%x",NEM,REG_DST, cpu_readop32(diss->IP + 4));
 				diss->IPinc = 8;
 				break;
 			case 1:
-				DIS "%s\t%s,0x%x(%s)",NEM,REG_DST, cpu_readop32(diss->IP + 4),REG_ABASE);
+				DIS("%s\t%s,0x%x(%s)",NEM,REG_DST, cpu_readop32(diss->IP + 4),REG_ABASE);
 				diss->IPinc = 8;
 				break;
 			case 2:
-				DIS "%s\t%s,0x%x[%s*%u]",NEM,REG_DST, cpu_readop32(diss->IP + 4),REG_REG2,(iCode>>7)&0x7);
+				DIS("%s\t%s,0x%x[%s*%u]",NEM,REG_DST, cpu_readop32(diss->IP + 4),REG_REG2,(iCode>>7)&0x7);
 				diss->IPinc = 8;
 				break;
 			case 3:
-				DIS "%s\t%s,0x%x(%s)[%s*%u]",NEM,REG_DST, cpu_readop32(diss->IP + 4),REG_ABASE,REG_REG2,(iCode>>7)&0x7);
+				DIS("%s\t%s,0x%x(%s)[%s*%u]",NEM,REG_DST, cpu_readop32(diss->IP + 4),REG_ABASE,REG_REG2,(iCode>>7)&0x7);
 				diss->IPinc = 8;
 				break;
 			default:
@@ -240,7 +240,7 @@ char *i960_disassemble(disassemble_t *diss)
 			i++;
 		}
 
-		if (mnem_reg[i].type == opc) DIS "%s\t%s", mnem_reg[i].mnem,dis_decode_reg(iCode,tmpStr,1));
+		if (mnem_reg[i].type == opc) DIS("%s\t%s", mnem_reg[i].mnem,dis_decode_reg(iCode,tmpStr,1));
 		else DIS_NI;
 		break;
 	case 3:
@@ -253,24 +253,24 @@ char *i960_disassemble(disassemble_t *diss)
 			i++;
 		}
 
-		if (mnem_reg[i].type == opc) DIS "%s\t%s", mnem_reg[i].mnem,dis_decode_reg(iCode,tmpStr,0));
+		if (mnem_reg[i].type == opc) DIS("%s\t%s", mnem_reg[i].mnem,dis_decode_reg(iCode,tmpStr,0));
 		else DIS_NI;
 		break;
 
 	case 6: // bitpos and branch type
-		DIS "%s\t%u,%s,0x%lx",NEM, COBRSRC1, REG_COBR_SRC2,((((long)iCode&0x00fffffc)<<19)>>19) + (diss->IP));
+		DIS("%s\t%u,%s,0x%lx",NEM, COBRSRC1, REG_COBR_SRC2,((((long)iCode&0x00fffffc)<<19)>>19) + (diss->IP));
 		break;
 	case 7: // compare and branch type
-		DIS "%s\t%s,%s,0x%lx",NEM,REG_COBR_SRC1,REG_COBR_SRC2,((((long)iCode&0x00fffffc)<<19)>>19) + (diss->IP));
+		DIS("%s\t%s,%s,0x%lx",NEM,REG_COBR_SRC1,REG_COBR_SRC2,((((long)iCode&0x00fffffc)<<19)>>19) + (diss->IP));
 		break;
 	case 8: // target type
-		DIS "%s\t%08lx",NEM,((((long)iCode&0x00fffffc)<<8)>>8) + (diss->IP));
+		DIS("%s\t%08lx",NEM,((((long)iCode&0x00fffffc)<<8)>>8) + (diss->IP));
 		break;
 	case 9: // no operands
-		DIS "%s",NEM);
+		DIS("%s",NEM);
 		break;
 	case 10: // TEST type: register only
-		DIS "%s %s", NEM, REG_DST);
+		DIS("%s %s", NEM, REG_DST);
 		break;
 	}
 	return diss->buffer;

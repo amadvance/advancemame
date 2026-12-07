@@ -54,7 +54,7 @@ static void get_tile_info( int tile_index )
 			0,
 			code + ((color & 0x18)<<5),
 			color & 0x07,
-			0)
+			0);
 }
 
 WRITE8_HANDLER( amspdwy_videoram_w )
