@@ -4,7 +4,6 @@
 
 static tilemap *shadfrce_fgtilemap, *shadfrce_bg0tilemap,  *shadfrce_bg1tilemap;
 extern UINT16 *shadfrce_fgvideoram, *shadfrce_bg0videoram,  *shadfrce_bg1videoram,   *shadfrce_spvideoram;
-/* extern UINT16 *shadfrce_videoregs; */
 
 static UINT16 *shadfrce_spvideoram_old; /* I *think* the sprites need to be delayed anyway */
 

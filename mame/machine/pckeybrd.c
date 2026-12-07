@@ -746,7 +746,7 @@ void at_keyboard_write(UINT8 data)
 				break;
 			case 0xfe: /* resend */
 				/* should not happen, for now send 0 */
-				at_keyboard_queue_insert(0);	/* keyboard.last_code); */
+				at_keyboard_queue_insert(0);
 				break;
 			case 0xff: /* reset */
 				/*

@@ -52,7 +52,6 @@
 typedef enum { OFF, INPUT, OUTPUT } MODE;
 static struct {
 	SOUNDBLASTER_CONFIG config;
-/* int channel; */
 
 	MODE mode;
 	int on;

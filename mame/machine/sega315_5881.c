@@ -681,7 +681,6 @@ static int get_compressed_bit(void)
 		buffer2a = get_decrypted_16();
 		buffer2[0] = buffer2a;
 		buffer2[1] = buffer2a >> 8;
-	/* block_pos+=2; */
 		buffer_pos = 0;
 
 	}

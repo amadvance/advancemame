@@ -1878,7 +1878,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 	if (flipscreen)
 	{
 		line_base=0xa1fe + (pos*0x200);
-		zoom_base=0x81fe; /* + (pos*0x200); */
+		zoom_base=0x81fe;
 		col_base =0x41fe + (pos*0x200);
 		pri_base =0xb1fe + (pos*0x200);
 		inc=-2;
@@ -1892,7 +1892,7 @@ static void get_line_ram_info(tilemap *tmap, int sx, int sy, int pos, UINT32 *f3
 	else
 	{
 		line_base=0xa000 + (pos*0x200);
-		zoom_base=0x8000; /* + (pos*0x200); */
+		zoom_base=0x8000;
 		col_base =0x4000 + (pos*0x200);
 		pri_base =0xb000 + (pos*0x200);
 		inc=2;
@@ -3241,7 +3241,6 @@ VIDEO_UPDATE( f3 )
 			if (vram_dirty[tile]) {
 				decodechar(Machine->gfx[0],tile,(UINT8 *)f3_vram,Machine->drv->gfxdecodeinfo[0].gfxlayout);
 				tilemap_mark_all_tiles_dirty(vram_layer); /* TODO */
-				/* tilemap_mark_tile_dirty(vram_layer,tile); */
 				vram_dirty[tile]=0;
 			}
 

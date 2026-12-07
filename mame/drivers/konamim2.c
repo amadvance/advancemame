@@ -146,7 +146,6 @@ VIDEO_UPDATE( m2 )
 static READ64_HANDLER(unk1_r)
 {
 	return U64(0xffffffffffffffff);
-	/* return 0; */
 }
 
 static READ64_HANDLER(unk2_r)
@@ -248,7 +247,7 @@ static ADDRESS_MAP_START( m2_main, ADDRESS_SPACE_PROGRAM, 64 )
 /* AM_RANGE(0x10000000, 0x10000007) AM_RAM */
 	AM_RANGE(0x20000000, 0x201fffff) AM_ROM AM_SHARE(2)
 	AM_RANGE(0x40000000, 0x407fffff) AM_RAM AM_BASE(&main_ram)
-	AM_RANGE(0xff000000, 0xff000fff) AM_RAM /* AM_READ(unk1_r) */
+	AM_RANGE(0xff000000, 0xff000fff) AM_RAM
 	AM_RANGE(0xfff00000, 0xffffffff) AM_ROM AM_REGION(REGION_USER1, 0) AM_SHARE(2)
 ADDRESS_MAP_END
 

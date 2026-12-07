@@ -294,7 +294,6 @@ static int pc_t1t_status_r(void)
 static void pc_t1t_lightpen_strobe_w(int data)
 {
 	T1T_LOG(1,"T1T_lightpen_strobe_w",("$%02x\n", data));
-/* pc_port[0x3db] = data; */
 }
 
 

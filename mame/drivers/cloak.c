@@ -151,7 +151,6 @@ static ADDRESS_MAP_START( master_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0400, 0x07ff) AM_READWRITE(MRA8_RAM, cloak_videoram_w) AM_BASE(&videoram)
 	AM_RANGE(0x0800, 0x0fff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0x1000, 0x100f) AM_READWRITE(pokey1_r, pokey1_w)		/* DSW0 also */
-/* AM_RANGE(0x1008, 0x1008) AM_READ(MRA8_RAM) */
 	AM_RANGE(0x1800, 0x180f) AM_READWRITE(pokey2_r, pokey2_w)		/* DSW1 also */
 	AM_RANGE(0x2000, 0x2000) AM_READ(input_port_0_r)	/* IN0 */
 	AM_RANGE(0x2200, 0x2200) AM_READ(input_port_1_r)	/* IN1 */

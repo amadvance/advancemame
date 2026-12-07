@@ -1602,7 +1602,6 @@ void stv_vdp1_process_list(mame_bitmap *bitmap, const rectangle *cliprect)
 	SET_CEF_FROM_0_TO_1;
 
 	/* not here! this is done every frame drawn even if the cpu isn't running eg in the debugger */
-/* cpunum_set_input_line_and_vector(0, 2, HOLD_LINE , 0x4d); */
 
 	if (vdp1_sprite_log) logerror ("End of list processing!\n");
 }

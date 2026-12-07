@@ -686,7 +686,7 @@ static void init_chip_tables(YM2151 *chip)
 		j = (i!=31 ? i : 30);				/* rate 30 and 31 are the same */
 		j = 32-j;
 		j = (65536.0 / (double)(j*32.0));	/* number of samples per one shift of the shift register */
-		/*chip->noise_tab[i] = j * 64;*/	/* number of chip clock cycles per one shift */
+		/* number of chip clock cycles per one shift */
 		chip->noise_tab[i] = j * 64 * scaler;
 	}
 }
@@ -1332,7 +1332,6 @@ int YM2151ReadStatus( void *_chip )
 
 
 
-/* #ifdef USE_MAME_TIMERS */
 #if 1 /* disabled for now due to crashing with winalloc.c (ERROR_NOT_ENOUGH_MEMORY) */
 /**
  * State save support for MAME

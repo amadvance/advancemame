@@ -165,7 +165,7 @@ static void pcw16_vh_decode_mode2(mame_bitmap *bitmap, int x, int y, unsigned ch
  */
 VIDEO_UPDATE( pcw16 )
 {
-	unsigned char *pScanLine = (unsigned char *)mess_ram + 0x0fc00;	/* 0x03c00;	//0x020FC00; */
+	unsigned char *pScanLine = (unsigned char *)mess_ram + 0x0fc00;
 
 	int y;
 	int x;

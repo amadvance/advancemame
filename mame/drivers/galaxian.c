@@ -875,7 +875,6 @@ static ADDRESS_MAP_START( _4in1_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x5860, 0x587f) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_bulletsram) AM_SIZE(&galaxian_bulletsram_size)
 	AM_RANGE(0x5880, 0x58ff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x6000, 0x6001) AM_WRITE(galaxian_leds_w)
-/* AM_RANGE(0x6002, 0x6002) AM_WRITE(galaxian_coin_lockout_w) */
 	AM_RANGE(0x6003, 0x6003) AM_WRITE(galaxian_coin_counter_w)
 	AM_RANGE(0x6004, 0x6007) AM_WRITE(galaxian_lfo_freq_w)
 	AM_RANGE(0x6800, 0x6802) AM_WRITE(galaxian_background_enable_w)
@@ -1024,14 +1023,11 @@ static ADDRESS_MAP_START( dkongjrm_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x9840, 0x987f) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_spriteram) AM_SIZE(&galaxian_spriteram_size)
 	AM_RANGE(0x98c0, 0x98ff) AM_WRITE(MWA8_RAM) AM_BASE(&galaxian_spriteram2) AM_SIZE(&galaxian_spriteram2_size)
 	AM_RANGE(0xa003, 0xa003) AM_WRITE(galaxian_coin_counter_w)
-  /* AM_RANGE(0xa004, 0xa007) AM_WRITE(galaxian_lfo_freq_w) */
 	AM_RANGE(0xa800, 0xa802) AM_WRITE(galaxian_background_enable_w)
 	AM_RANGE(0xa803, 0xa803) AM_WRITE(galaxian_noise_enable_w)
-  /* AM_RANGE(0xa805, 0xa805) AM_WRITE(galaxian_shoot_enable_w) */
 	AM_RANGE(0xa806, 0xa807) AM_WRITE(galaxian_vol_w)
 	AM_RANGE(0xb000, 0xb000) AM_WRITE(galaxian_gfxbank_w)
 	AM_RANGE(0xb001, 0xb001) AM_WRITE(galaxian_nmi_enable_w)
-  /* AM_RANGE(0xb004, 0xb004) AM_WRITE(galaxian_stars_enable_w) */
 	AM_RANGE(0xb006, 0xb006) AM_WRITE(galaxian_flip_screen_x_w)
 	AM_RANGE(0xb007, 0xb007) AM_WRITE(galaxian_flip_screen_y_w)
 	AM_RANGE(0xb800, 0xb800) AM_WRITE(galaxian_pitch_w)
@@ -1189,10 +1185,6 @@ static ADDRESS_MAP_START( racknrol, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x1606, 0x1606) AM_MIRROR(0x6000) AM_WRITE(galaxian_flip_screen_x_w)
 	AM_RANGE(0x1607, 0x1607) AM_MIRROR(0x6000) AM_WRITE(galaxian_flip_screen_y_w)
 	AM_RANGE(0x1680, 0x1680) AM_MIRROR(0x6000) AM_READNOP
-/*
- * AM_RANGE(0x1700, 0x1700) AM_MIRROR(0x6000) AM_READ(trvchlng_question_r)
- * AM_RANGE(0x1701, 0x1703) AM_MIRROR(0x6000) AM_READ(trvchlng_question_w)
- */
 	AM_RANGE(0x1800, 0x1bff) AM_MIRROR(0x6000) AM_WRITE(galaxian_videoram_w) AM_BASE(&galaxian_videoram)
 	AM_RANGE(0x1c00, 0x1fff) AM_MIRROR(0x6000) AM_RAM
 	AM_RANGE(0x2000, 0x2fff) AM_ROM
@@ -1625,7 +1617,6 @@ INPUT_PORTS_START( warofbug )
 	PORT_DIPNAME( 0xc0, 0x00, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-/* PORT_DIPSETTING(    0x80, DEF_STR( 2C_1C ) ) */
 	PORT_DIPSETTING(    0xc0, DEF_STR( Free_Play ) )
 
 	PORT_START_TAG("DSW0")
@@ -2059,9 +2050,7 @@ INPUT_PORTS_START( orbitron )
 	PORT_BIT( 0x10, IP_ACTIVE_HIGH, IPT_BUTTON1 ) PORT_COCKTAIL
 	PORT_DIPNAME( 0x60, 0x40, DEF_STR( Coinage ) )		/* Routine at 0x00e1 */
 	PORT_DIPSETTING(    0x00, "A 2C/1C  B 1C/3C" )
-/* PORT_DIPSETTING(    0x20, "A 2C/1C  B 1C/3C" ) */
 	PORT_DIPSETTING(    0x40, "A 1C/1C  B 1C/6C" )
-/* PORT_DIPSETTING(    0x60, "A 1C/1C  B 1C/6C" ) */
 	PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_JOYSTICK_UP ) PORT_8WAY PORT_COCKTAIL
 
 	PORT_START_TAG("DSW0")
@@ -2487,10 +2476,6 @@ MOON_IN0
  */
 	PORT_DIPNAME( 0x0c, 0x00, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-/*
- * PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
- */
 	PORT_DIPSETTING(    0x0c, DEF_STR( On ) )
 	PORT_BIT( 0xf0, IP_ACTIVE_HIGH, IPT_UNUSED )
 INPUT_PORTS_END
@@ -2726,11 +2711,6 @@ INPUT_PORTS_END
 INPUT_PORTS_START( kingball )
 GAL_IN0
 	/* Relating to above port:Hack? - possibly multiplexed via writes to $b003 */
-	/*
-	 * PORT_DIPNAME( 0x80, 0x80, "Speech" )
-	 * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
-	 * PORT_DIPSETTING(    0x80, DEF_STR( On ) )
-	 */
 
 	PORT_START_TAG("IN1")
 	PORT_BIT( 0x01, IP_ACTIVE_HIGH, IPT_START1 )
@@ -2895,17 +2875,6 @@ INPUT_PORTS_START( 4in1 )
 	PORT_DIPSETTING(    0x03, "20000" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Lives */
-/*
- * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x08, DEF_STR( On ) )
- * PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x10, DEF_STR( On ) )
- * PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x20, DEF_STR( On ) )
- */
 	PORT_DIPNAME( 0xc0, 0x00, "Coinage (GM PT3)" )
 	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
@@ -2913,14 +2882,6 @@ INPUT_PORTS_START( 4in1 )
 	PORT_DIPSETTING(    0xc0, DEF_STR( Free_Play ) )
 
 	PORT_START_TAG("FAKE2")      /* Scramble PT2 - FAKE DSW0 (bits 0 to 5) and IN1 (bits 6 and 7) */
-/*
- * PORT_DIPNAME( 0x01, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x01, DEF_STR( On ) )
- * PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x02, DEF_STR( On ) )
- */
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Lives */
 	PORT_DIPNAME( 0x08, 0x00, "Allow Continue (S PT2)" )
 	PORT_DIPSETTING(    0x08, DEF_STR( No ) )
@@ -2944,44 +2905,16 @@ INPUT_PORTS_START( 4in1 )
 	PORT_DIPSETTING(    0x03, "7000" )
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Lives */
-/*
- * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x08, DEF_STR( On ) )
- * PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x10, DEF_STR( On ) )
- * PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x20, DEF_STR( On ) )
- */
 	PORT_DIPNAME( 0xc0, 0x00, "Coinage (G PT5)" )
 	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-/* PORT_DIPSETTING(    0x80, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0xc0, DEF_STR( Free_Play ) )
 
 	PORT_START_TAG("FAKE4")      /* Galactic Convoy - FAKE DSW0 (bits 0 to 5) and IN1 (bits 6 and 7) */
 	PORT_DIPNAME( 0x01, 0x00, "Bonus Life (GC)" )
 	PORT_DIPSETTING(    0x00, "50000" )
 	PORT_DIPSETTING(    0x01, "80000" )
-/*
- * PORT_DIPNAME( 0x02, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x02, DEF_STR( On ) )
- */
 	PORT_BIT( 0x04, IP_ACTIVE_HIGH, IPT_SPECIAL )	/* Lives */
-/*
- * PORT_DIPNAME( 0x08, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x08, DEF_STR( On ) )
- * PORT_DIPNAME( 0x10, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x10, DEF_STR( On ) )
- * PORT_DIPNAME( 0x20, 0x00, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x20, DEF_STR( On ) )
- */
 	PORT_DIPNAME( 0xc0, 0x00, "Coinage (GC)" )
 	PORT_DIPSETTING(    0x40, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
@@ -5171,10 +5104,6 @@ ROM_START( pisces )
 	ROM_LOAD( "p6.bin",       0x2800, 0x0800, CRC(5ab2822f) SHA1(bbcac3aab943dd9b173de11ddf02ff75d16b1582) )
 
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
-/*
- * ROM_LOAD( "pisces.1j",    0x0000, 0x1000, CRC(2dba9e0e) )
- * ROM_LOAD( "pisces.1k",    0x1000, 0x1000, CRC(cdc5aa26) )
- */
 	ROM_LOAD( "g09.bin",      0x0000, 0x0800, CRC(9503a23a) SHA1(23848de56841dd1de9ef74d5a9c981c784098175) )
 	ROM_LOAD( "g11.bin",      0x0800, 0x0800, CRC(0adfc3fe) SHA1(a4da488632d9906066db45ae62747caf5ffbf2d8) )
 	ROM_LOAD( "g10.bin",      0x1000, 0x0800, CRC(3e61f849) SHA1(efa0059bc843af0c3bb94f4bc0a8286ca5069179) )
@@ -5194,10 +5123,6 @@ ROM_START( piscesb )
 	ROM_LOAD( "p6.bin",       0x2800, 0x0800, CRC(5ab2822f) SHA1(bbcac3aab943dd9b173de11ddf02ff75d16b1582) )
 
 	ROM_REGION( 0x2000, REGION_GFX1, ROMREGION_DISPOSE )
-/*
- * ROM_LOAD( "pisces.1j",    0x0000, 0x1000, CRC(2dba9e0e) )
- * ROM_LOAD( "pisces.1k",    0x1000, 0x1000, CRC(cdc5aa26) )
- */
 	ROM_LOAD( "g09.bin",      0x0000, 0x0800, CRC(9503a23a) SHA1(23848de56841dd1de9ef74d5a9c981c784098175) )
 	ROM_LOAD( "g11.bin",      0x0800, 0x0800, CRC(0adfc3fe) SHA1(a4da488632d9906066db45ae62747caf5ffbf2d8) )
 	ROM_LOAD( "g10.bin",      0x1000, 0x0800, CRC(3e61f849) SHA1(efa0059bc843af0c3bb94f4bc0a8286ca5069179) )

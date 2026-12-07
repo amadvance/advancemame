@@ -394,10 +394,8 @@ static int8 apu_dpcm(struct nesapu_info *info, dpcm_t *chan)
          }
 
          if (chan->cur_byte & (1 << bit_pos))
-/* chan->regs[1]++; */
             chan->vol+=2; /* FIXED * DPCM channel only uses the upper 6 bits of the DAC */
          else
-/* chan->regs[1]--; */
             chan->vol-=2;
       }
    }
@@ -533,7 +531,6 @@ INLINE void apu_regwrite(struct nesapu_info *info,int address, uint8 value)
       break;
 
    case APU_WRE1: /* 7-bit DAC */
-      /* info->APU.dpcm.regs[1] = value - 0x40; */
       info->APU.dpcm.regs[1] = value & 0x7F;
       info->APU.dpcm.vol = (info->APU.dpcm.regs[1]-64);
       break;

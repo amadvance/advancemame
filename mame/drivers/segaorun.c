@@ -608,7 +608,6 @@ static INPUT_PORTS_START( outrun )
 	PORT_DIPSETTING(    0x03, "Moving" )
 	PORT_DIPSETTING(    0x02, "Up Cockpit" )
 	PORT_DIPSETTING(    0x01, "Mini Up" )
-/* PORT_DIPSETTING(    0x00, DEF_STR( Unused ) ) */
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Demo_Sounds ) )  PORT_DIPLOCATION("SWB:3")
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -692,17 +691,11 @@ static INPUT_PORTS_START( toutrun2 )
 
 	PORT_MODIFY("DSW")
 	PORT_DIPNAME( 0x03, 0x00, DEF_STR( Cabinet ) ) PORT_DIPLOCATION("SWB:1,2")
-/*
- * PORT_DIPSETTING(    0x03, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x02, DEF_STR( Unused ) )
- * PORT_DIPSETTING(    0x01, DEF_STR( Unused ) )
- */
 	PORT_DIPSETTING(    0x00, "Cockpit" )
 	PORT_DIPNAME( 0x04, 0x00, DEF_STR( Demo_Sounds ) ) PORT_DIPLOCATION("SWB:3")
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x08, 0x08, "Turbo" ) PORT_DIPLOCATION("SWB:4")
-/* PORT_DIPSETTING(    0x00, DEF_STR( Unused ) ) */
 	PORT_DIPSETTING(    0x08, "Use Turbo Shifter" )
 	PORT_DIPNAME( 0x30, 0x10, "Credits" ) PORT_DIPLOCATION("SWB:5,6")
 	PORT_DIPSETTING(    0x20, "3 to Start/2 to Continue" )

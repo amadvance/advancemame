@@ -35,7 +35,6 @@ static struct
 	int unit;
 	int head;
 	int sector;
-	/* int non_seq_mode; */
 	int ddam;
 
 	struct
@@ -128,7 +127,6 @@ void fd800_machine_init(void (*interrupt_callback)(int state))
  */
 static int fd800_read_id(int unit, int head, int *cylinder_id, int *sector_id)
 {
-	/* UINT8 revolution_count; */
 	chrn_id id;
 
 		if (floppy_drive_get_next_id(fd800.drv[unit].img, head, &id))
@@ -214,7 +212,6 @@ static int fd800_do_seek(int unit, int cylinder, int head)
 	/* exit if we are already at the requested track */
 	if (fd800.drv[unit].log_cylinder[head] == cylinder)
 	{
-		/* fd800.stat_reg |= status_OP_complete; */
 		return FALSE;
 	}
 	for (retries=0; retries<10; retries++)
@@ -233,7 +230,6 @@ static int fd800_do_seek(int unit, int cylinder, int head)
 		/* exit if we have reached the requested track */
 		if (fd800.drv[unit].log_cylinder[head] == cylinder)
 		{
-			/* fd800.stat_reg |= status_OP_complete; */
 			return FALSE;
 		}
 	}
@@ -275,7 +271,6 @@ static int fd800_do_restore(int unit)
 	else
 	{
 		fd800.drv[unit].phys_cylinder = 0;
-		/* fd800.stat_reg |= status_OP_complete; */
 	}
 
 	return ! seek_complete;

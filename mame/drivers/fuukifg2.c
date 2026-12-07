@@ -477,8 +477,6 @@ INTERRUPT_GEN( fuuki16_interrupt )
 	if ( cpu_getiloops() == 1 )
 		cpunum_set_input_line(0, 1, PULSE_LINE);
 
-/* cpunum_set_input_line(0, 2, PULSE_LINE); */
-
 	if ( cpu_getiloops() == 0 )
 	{
 		cpunum_set_input_line(0, 3, PULSE_LINE);	/* VBlank IRQ */

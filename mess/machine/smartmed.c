@@ -141,11 +141,6 @@ DEVICE_LOAD( smartmedia )
 		return INIT_FAIL;
 	}
 
-	/*
-	 * if (device_load_mess_hd(image, file))
-	 *   return INIT_FAIL;
-	 */
-
 	/* mess_hd_get_hard_disk_file(image) */
 
 	bytes_read = mame_fread(file, &custom_header, sizeof(custom_header));

@@ -812,23 +812,18 @@ static MACHINE_DRIVER_START(apexc)
 	/* basic machine hardware */
 	/* APEXC CPU @ 2.0 kHz (memory word clock frequency) */
 	MDRV_CPU_ADD(APEXC, 2000)
-	/* MDRV_CPU_CONFIG(NULL) */
 	MDRV_CPU_PROGRAM_MAP(apexc_mem_map, 0)
 	MDRV_CPU_IO_MAP(apexc_io_map, 0)
 	/* dummy interrupt: handles the control panel */
 	MDRV_CPU_VBLANK_INT(apexc_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	/* video hardware does not exist, but we display a control panel and the typewriter output */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_START( apexc )
-	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(256, 192)
 	MDRV_VISIBLE_AREA(0, 256-1, 0, 192-1)
 
@@ -838,7 +833,6 @@ static MACHINE_DRIVER_START(apexc)
 
 	MDRV_PALETTE_INIT(apexc)
 	MDRV_VIDEO_START(apexc)
-	/* MDRV_VIDEO_EOF(name) */
 	MDRV_VIDEO_UPDATE(apexc)
 
 MACHINE_DRIVER_END
@@ -899,5 +893,4 @@ SYSTEM_CONFIG_START(apexc)
 SYSTEM_CONFIG_END
 
 /* YEAR		NAME		PARENT			COMPAT	MACHINE		INPUT	INIT	CONFIG	COMPANY		FULLNAME */
-/* COMP( c. 1951,	apexc53,	0,				0,		apexc53,	apexc,	apexc,	apexc,	"Booth",	"APEXC (as described in 1953)" , 0) */
 COMP(      1955,	apexc,		/*apexc53*/0,	0,		apexc,		apexc,	apexc,	apexc,	"Booth",	"APEXC (as described in 1957)" , 0)

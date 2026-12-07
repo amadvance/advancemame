@@ -1410,7 +1410,6 @@ INPUT_PORTS_START( chmplst2 )
 	PORT_DIPSETTING(    0x0c, "0" )
 	PORT_DIPSETTING(    0x08, "1" )
 	PORT_DIPSETTING(    0x04, "2" )
-/* PORT_DIPSETTING(    0x00, "2" ) */
 	PORT_DIPNAME( 0x70, 0x70, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x70, "1 : 1" )
 	PORT_DIPSETTING(    0x60, "1 : 2" )
@@ -1711,18 +1710,8 @@ INPUT_PORTS_START( lhb )
 	PORT_DIPSETTING(    0x00, "5" )
 	PORT_DIPNAME( 0x70, 0x70, "DAI MANGUAN Cycle" )
 	PORT_DIPSETTING(    0x70, "300" )
-/*
- * PORT_DIPSETTING(    0x60, "300" )
- * PORT_DIPSETTING(    0x50, "300" )
- * PORT_DIPSETTING(    0x40, "300" )
- * PORT_DIPSETTING(    0x30, "300" )
- * PORT_DIPSETTING(    0x20, "300" )
- * PORT_DIPSETTING(    0x10, "300" )
- * PORT_DIPSETTING(    0x00, "300" )
- */
 	PORT_DIPNAME( 0x80, 0x80, "DAI MANGUAN Times" )
 	PORT_DIPSETTING(    0x80, "2" )
-/* PORT_DIPSETTING(    0x00, "2" ) */
 
   	PORT_START	/* IN2 - DSW3 */
 	PORT_DIPNAME( 0x03, 0x03, "Max Credit" )
@@ -2176,8 +2165,6 @@ static MACHINE_DRIVER_START( igs_base )
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
 
-/* MDRV_GFXDECODE(gfxdecodeinfo) */
-
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(512, 256)
 	MDRV_VISIBLE_AREA(0, 512-1, 0, 240-1)
@@ -2210,8 +2197,6 @@ static MACHINE_DRIVER_START( chmplst2 )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(chmplst2_readmem,chmplst2_writemem)
 	MDRV_CPU_VBLANK_INT(chmplst2_interrupt,1+4)	/* lev5 frequency drives the music tempo */
-
-/* MDRV_GFXDECODE(gfxdecodeinfo_chmplst2) */
 
 	MDRV_SOUND_ADD(YM2413, 3579545)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 2.0)
@@ -2294,7 +2279,6 @@ static MACHINE_DRIVER_START( vbowl )
 	MDRV_CPU_VBLANK_INT(vbowl_interrupt,3+4)
 
 	MDRV_VIDEO_EOF(vbowl)	/* trackball */
-/* MDRV_GFXDECODE(gfxdecodeinfo_chmplst2) */
 
 	MDRV_SOUND_REMOVE("OKIM6295")
 	MDRV_SOUND_ADD(ICS2115, 0)

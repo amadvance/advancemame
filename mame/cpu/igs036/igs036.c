@@ -322,7 +322,7 @@ static void RefreshITCM()
 {
 	if (cp15_control & (1U <<18))
 	{
-		cp15_itcm_base = 0; /* (cp15_itcm_reg & ~0xfff); */
+		cp15_itcm_base = 0;
 		cp15_itcm_size = 512 << ((cp15_itcm_reg & 0x3f) >> 1);
 		cp15_itcm_end = cp15_itcm_base + cp15_itcm_size;
 	}

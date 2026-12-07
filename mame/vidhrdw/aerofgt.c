@@ -474,7 +474,6 @@ static void spinlbrk_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 		int map_start;
 		int ox,oy,x,y,xsize,ysize,zoomx,zoomy,flipx,flipy,color,pri;
 /* some other drivers still use this wrong table, they have to be upgraded */
-/* int zoomtable[16] = { 0,7,14,20,25,30,34,38,42,46,49,52,54,57,59,61 }; */
 
 		if (!(aerofgt_spriteram3[attr_start + 2] & 0x0080)) continue;
 		pri = aerofgt_spriteram3[attr_start + 2] & 0x0010;
@@ -493,8 +492,6 @@ static void spinlbrk_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect,
 		map_start = aerofgt_spriteram3[attr_start + 3];
 
 /* aerofgt has this adjustment, but doing it here would break turbo force title screen */
-/* ox += (xsize*zoomx+2)/4; */
-/* oy += (ysize*zoomy+2)/4; */
 
 		zoomx = 32 - zoomx;
 		zoomy = 32 - zoomy;
@@ -574,7 +571,7 @@ static void pspikesb_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 
 static void aerfboot_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect)
 {
-	int attr_start; /* ,base,first; */
+	int attr_start;
 
 
 

@@ -120,7 +120,6 @@ static void z88_vh_render_line(mame_bitmap *bitmap, int x, int y,int pen)
  */
 static unsigned  char *z88_convert_address(unsigned long offset)
 {
-/* return mess_ram; */
 	if (offset>(32*16384))
 	{
 		unsigned long get_offset;
@@ -213,7 +212,7 @@ VIDEO_UPDATE( z88 )
 
 					if (ch & 0x0100)
 					{
-						ch_index =ch & 0x0ff;	/* (~0x0100); */
+						ch_index =ch & 0x0ff;
 						pCharGfx = z88_convert_address(blink.hires1);
 					}
 					else

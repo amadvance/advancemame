@@ -257,7 +257,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0xC00030, 0xC00033) AM_WRITE(silk_6295_1_w)
     AM_RANGE(0xc00034, 0xc00037) AM_WRITE(silk_6295_bank_w)
 	/* C00038 appears to be the coin counter, bit 0 is pulsed when a coin is inserted */
-/* AM_RANGE(0xC00034, 0xC00037) AM_WRITE(MWA32_NOP) */
 
 	AM_RANGE(0xC0010c, 0xC00123) AM_WRITE(MWA32_RAM) AM_BASE(&silkroad_regs)
 /*

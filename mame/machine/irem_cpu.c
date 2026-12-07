@@ -683,10 +683,6 @@ void irem_cpu_decrypt(int cpu,const UINT8 *decryption_table)
 {
 	int A,size;
 	UINT8 *rom;
-/* int t[256]; */
-#ifdef MAME_DEBUG
-/* extern char *opmap1[]; */
-#endif
 
 	rom = memory_region(cpu+REGION_CPU1);
 	size = memory_region_length(cpu+REGION_CPU1);

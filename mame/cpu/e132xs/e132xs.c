@@ -2169,12 +2169,6 @@ static void hyperstone_sums(void)
 	tmp = (INT64)((INT32)(SREG)) + (INT64)(EXTRA_S);
 	CHECK_VADD(SREG,EXTRA_S,tmp);
 
-/*
- * #if SETCARRYS
- *   CHECK_C(tmp);
- * #endif
- */
-
 	res = (INT32)(SREG) + EXTRA_S;
 
 	SET_DREG(res);
@@ -2273,12 +2267,6 @@ static void hyperstone_adds(void)
 	tmp = (INT64)((INT32)(SREG)) + (INT64)((INT32)(DREG));
 
 	CHECK_VADD(SREG,DREG,tmp);
-
-/*
- * #if SETCARRYS
- *   CHECK_C(tmp);
- * #endif
- */
 
 	res = (INT32)(SREG) + (INT32)(DREG);
 
@@ -2409,12 +2397,6 @@ static void hyperstone_subs(void)
 
 	tmp = (INT64)((INT32)(DREG)) - (INT64)((INT32)(SREG));
 
-/*
- * #ifdef SETCARRYS
- *   CHECK_C(tmp);
- * #endif
- */
-
 	CHECK_VSUB(SREG,DREG,tmp);
 
 	res = (INT32)(DREG) - (INT32)(SREG);
@@ -2513,12 +2495,6 @@ static void hyperstone_negs(void)
 
 	tmp = -(INT64)((INT32)(SREG));
 	CHECK_VSUB(SREG,0,tmp);
-
-/*
- * #if SETCARRYS
- *   CHECK_C(tmp);
- * #endif
- */
 
 	res = -(INT32)(SREG);
 
@@ -2624,12 +2600,6 @@ static void hyperstone_addsi(void)
 
 	tmp = (INT64)(imm) + (INT64)((INT32)(DREG));
 	CHECK_VADD(imm,DREG,tmp);
-
-/*
- * #if SETCARRYS
- *   CHECK_C(tmp);
- * #endif
- */
 
 	res = imm + (INT32)(DREG);
 

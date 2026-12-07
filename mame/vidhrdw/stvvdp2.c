@@ -2373,8 +2373,6 @@ static struct stv_vdp2_tilemap_capabilities
 	UINT8  fade_control;
 	UINT8  window_control;
 
-/* UINT8  real_map_offset[16]; */
-
 	int layer_name; /* just to keep track */
 } stv2_current_tilemap;
 
@@ -3367,7 +3365,6 @@ static void stv_vdp2_draw_basic_bitmap(mame_bitmap *bitmap, const rectangle *cli
 							}
 						}
 
-						/* gfxdata+=2; */
 						if ( (gfxdata + 2*xs) >= gfxdatahigh ) gfxdata = gfxdatalow;
 					}
 				}
@@ -5395,7 +5392,6 @@ static void refresh_palette_data()
 			/* Mode 0 */
 			case 0:
 			{
-				/* c_i &= 0x3ff; */
 
 				b = ((stv_vdp2_cram[c_i] & 0x00007c00) >> 10);
 				g = ((stv_vdp2_cram[c_i] & 0x000003e0) >> 5);
@@ -5416,7 +5412,6 @@ static void refresh_palette_data()
 			/* Mode 1 */
 			case 1:
 			{
-				/* c_i &= 0x7ff; */
 
 				b = ((stv_vdp2_cram[c_i] & 0x00007c00) >> 10);
 				g = ((stv_vdp2_cram[c_i] & 0x000003e0) >> 5);
@@ -5742,10 +5737,6 @@ static int stv_vdp2_window_process(int x,int y)
 			{
 				if(x < s_x || x > e_x)
 					return 1;
-				/*
-				 * else
-				 *   return 0;
-				 */
 			}
 		}
 		/* Inside Area */
@@ -5756,10 +5747,6 @@ static int stv_vdp2_window_process(int x,int y)
 				if(x > s_x && x < e_x)
 					return 1;
 			}
-			/*
-			 * else
-			 *   return 0;
-			 */
 		}
 	}
 
@@ -5776,10 +5763,6 @@ static int stv_vdp2_window_process(int x,int y)
 			{
 				if(x < s_x || x > e_x)
 					return 1;
-				/*
-				 * else
-				 *   return 0;
-				 */
 			}
 		}
 		/* Inside Area */
@@ -5790,14 +5773,9 @@ static int stv_vdp2_window_process(int x,int y)
 				if(x > s_x && x < e_x)
 					return 1;
 			}
-			/*
-			 * else
-			 *   return 0;
-			 */
 		}
 	}
 	return 0;
-/* return 1; */
 }
 
 static int stv_vdp2_apply_window_on_layer(rectangle *cliprect)

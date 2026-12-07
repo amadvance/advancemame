@@ -2289,7 +2289,6 @@ INPUT_PORTS_START( blzntrnd )
 	PORT_DIPSETTING(      0x0000, DEF_STR( Yes ) )
 	PORT_DIPNAME( 0x00c0, 0x0000, "Control Panel" )
 	PORT_DIPSETTING(      0x0000, "4 Players" )
-/* PORT_DIPSETTING(      0x0040, "4 Players" ) */
 	PORT_DIPSETTING(      0x0080, "1P & 2P Tag only" )
 	PORT_DIPSETTING(      0x00c0, "1P & 2P vs only" )
 	PORT_DIPNAME( 0x0300, 0x0300, "Half Continue" )

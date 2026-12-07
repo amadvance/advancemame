@@ -1932,7 +1932,6 @@ INLINE void SLEEP(void)
 {
 	sh2.pc -= 2;
 	sh2_icount -= 2;
-	/* Wait_for_exception; */
 }
 
 /**
@@ -3020,11 +3019,6 @@ WRITE32_HANDLER( sh2_internal_w )
 {
 	UINT32 old = sh2.m[offset];
 	COMBINE_DATA(sh2.m+offset);
-
-	/*
-	 * if(offset != 0x20)
-	 *     logerror("sh2_internal_w:  Write %08x (%x), %08x @ %08x\n", 0xfffffe00+offset*4, offset, data, mem_mask);
-	 */
 
 	switch( offset )
 	{

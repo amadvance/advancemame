@@ -501,7 +501,6 @@ void wswan_handle_sprites( int mask ) {
 						}
 					} else {
 						if ( x_offset < vdp.window_sprites_left || x_offset > vdp.window_sprites_right ) {
-/* continue; */
 						}
 					}
 				}

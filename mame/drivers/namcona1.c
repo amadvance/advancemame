@@ -1049,11 +1049,9 @@ static WRITE16_HANDLER( namcona1_vreg_w )
 
 static WRITE16_HANDLER( bogus_w )
 {
-/* DEBUGGER_BREAK; */
 }
 static READ16_HANDLER( bogus_r )
 {
-/* DEBUGGER_BREAK; */
 	return 0;
 }
 

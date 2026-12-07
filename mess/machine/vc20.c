@@ -93,7 +93,6 @@ static  READ8_HANDLER( vc20_via0_read_porta )
 	}
 	/* to short to be recognized normally */
 	/* should be reduced to about 1 or 2 microseconds */
-	/* if(LIGHTPEN_BUTTON) value&=~0x20; */
 	if (!serial_clock || !cbm_serial_clock_read ())
 		value &= ~1;
 	if (!serial_data || !cbm_serial_data_read ())

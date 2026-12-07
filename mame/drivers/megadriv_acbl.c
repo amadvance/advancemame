@@ -1165,7 +1165,6 @@ ROM_START( sonic3mb )
 	ROM_LOAD16_BYTE( "sonic3-1.bin", 0x100001, 0x080000, CRC(cee2f679) SHA1(4cc7a8a228f7fc4f7a38c69a65585765751a49e5) )
 
 	ROM_REGION( 0x1000, REGION_CPU2, ROMREGION_ERASE00 )
-/* ROM_LOAD( "pic16c57xtp", 0x0000, 0x1000, NO_DUMP ) */
 ROM_END
 
 ROM_START( jparkmb ) /* same PCB as twinktmb, JPA-028 label */
@@ -1176,7 +1175,6 @@ ROM_START( jparkmb ) /* same PCB as twinktmb, JPA-028 label */
 	ROM_LOAD16_BYTE( "f21.bin", 0x100001, 0x080000,  CRC(6ede6b6b) SHA1(cf29300d9278ea03f54cf54ea582bdd8b9bbdbbd) )
 	
 	ROM_REGION( 0x2000, REGION_CPU2, ROMREGION_ERASE00 )
-/* ROM_LOAD( "pic16c57xtp", 0x0000, 0x2000, NO_DUMP ) */
 ROM_END
 
 ROM_START( twinktmb ) /* same PCB as sonic2mb, but in this one the PIC is populated */
@@ -1185,7 +1183,6 @@ ROM_START( twinktmb ) /* same PCB as sonic2mb, but in this one the PIC is popula
 	ROM_LOAD16_BYTE( "m1.bin", 0x000001, 0x080000,  CRC(69aa916e) SHA1(7ea6b571fd0b6494051d5846ee9b4564b7692766) )
 
 	ROM_REGION( 0x2000, REGION_CPU2, ROMREGION_ERASE00 )
-/* ROM_LOAD( "pic16c57xtp", 0x0000, 0x2000, NO_DUMP ) */
 ROM_END  
 
 

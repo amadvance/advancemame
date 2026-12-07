@@ -38,7 +38,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x01800000, 0x0187ffff) AM_READWRITE(MRA16_RAM, midtunit_paletteram_w) AM_BASE(&paletteram16)
 	AM_RANGE(0x01a80000, 0x01a800ff) AM_READWRITE(midtunit_dma_r, midtunit_dma_w)
 	AM_RANGE(0x01b00000, 0x01b0001f) AM_WRITE(midtunit_control_w)
-/* AM_RANGE(0x01c00060, 0x01c0007f) AM_WRITE(midtunit_cmos_enable_w) */
 	AM_RANGE(0x01d00000, 0x01d0001f) AM_READ(midtunit_sound_state_r)
 	AM_RANGE(0x01d01020, 0x01d0103f) AM_READWRITE(midtunit_sound_r, midtunit_sound_w)
 	AM_RANGE(0x01d81060, 0x01d8107f) AM_WRITE(watchdog_reset16_w)
@@ -182,7 +181,6 @@ INPUT_PORTS_START( mk2 )
 	PORT_BIT( 0x0800, IP_ACTIVE_LOW, IPT_VOLUME_DOWN )
 	PORT_BIT( 0x1000, IP_ACTIVE_LOW, IPT_VOLUME_UP )
 	PORT_BIT( 0x6000, IP_ACTIVE_LOW, IPT_UNUSED )
-	/* PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_BUTTON5 ) PORT_PLAYER(1) */
 	PORT_BIT( 0x8000, IP_ACTIVE_LOW, IPT_UNUSED ) /* Renamed to unused because without it the game seemed to hold P1 Block down-someone with more experience should check */
 
 	PORT_START
@@ -330,7 +328,6 @@ INPUT_PORTS_START( jdreddp )
 	PORT_DIPSETTING(      0x0080, DEF_STR( Off ))
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ))
 	PORT_DIPNAME( 0x0300, 0x0000, "Coin Counters" )
-/* PORT_DIPSETTING(      0x0300, "1 Counter, 1 count/coin" ) */
 	PORT_DIPSETTING(      0x0200, "1 Counter, Totalizing" )
 	PORT_DIPSETTING(      0x0100, "2 Counters, 1 count/coin" )
 	PORT_DIPSETTING(      0x0000, "1 Counter, 1 count/coin" )
@@ -345,10 +342,6 @@ INPUT_PORTS_START( jdreddp )
 	PORT_DIPSETTING(      0x5000, "3" ) /* the game reads this as Skip Power up Test and Coinage 3 */
 	PORT_DIPSETTING(      0x1000, "4" )
 	PORT_DIPSETTING(      0x6000, "ECA" )
-/*
- * PORT_DIPSETTING(      0x4000, DEF_STR( Unused ))
- * PORT_DIPSETTING(      0x2000, DEF_STR( Unused ))
- */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ))
 	PORT_DIPNAME( 0x8000, 0x0000, "Coinage Source" )
 	PORT_DIPSETTING(      0x8000, "Dipswitch" )
@@ -438,22 +431,16 @@ INPUT_PORTS_START( nbajam )
 	PORT_DIPSETTING(      0x0300, "1 Counter, 1 count/coin" )
 	PORT_DIPSETTING(      0x0200, "1 Counter, Totalizing" )
 	PORT_DIPSETTING(      0x0100, "2 Counters, 1 count/coin" )
-/* PORT_DIPSETTING(      0x0000, "1 Counter, 1 count/coin" ) */
 	PORT_DIPNAME( 0x0c00, 0x0c00, "Country" )
 	PORT_DIPSETTING(      0x0c00, DEF_STR( USA ) )
 	PORT_DIPSETTING(      0x0800, DEF_STR( French ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( German ) )
-/* PORT_DIPSETTING(      0x0000, DEF_STR( Unused )) */
 	PORT_DIPNAME( 0x7000, 0x7000, DEF_STR( Coinage ))
 	PORT_DIPSETTING(      0x7000, "1" )
 	PORT_DIPSETTING(      0x3000, "2" )
 	PORT_DIPSETTING(      0x5000, "3" )
 	PORT_DIPSETTING(      0x1000, "4" )
 	PORT_DIPSETTING(      0x6000, "ECA" )
-/*
- * PORT_DIPSETTING(      0x4000, DEF_STR( Unused ))
- * PORT_DIPSETTING(      0x2000, DEF_STR( Unused ))
- */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ))
 	PORT_DIPNAME( 0x8000, 0x0000, "Coinage Source" )
 	PORT_DIPSETTING(      0x8000, "Dipswitch" )
@@ -543,22 +530,16 @@ INPUT_PORTS_START( nbajamte )
 	PORT_DIPSETTING(      0x0300, "1 Counter, 1 count/coin" )
 	PORT_DIPSETTING(      0x0200, "1 Counter, Totalizing" )
 	PORT_DIPSETTING(      0x0100, "2 Counters, 1 count/coin" )
-/* PORT_DIPSETTING(      0x0000, "1 Counter, 1 count/coin" ) */
 	PORT_DIPNAME( 0x0c00, 0x0c00, "Country" )
 	PORT_DIPSETTING(      0x0c00, DEF_STR( USA ) )
 	PORT_DIPSETTING(      0x0800, DEF_STR( French ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( German ) )
-/* PORT_DIPSETTING(      0x0000, DEF_STR( Unused )) */
 	PORT_DIPNAME( 0x7000, 0x7000, DEF_STR( Coinage ))
 	PORT_DIPSETTING(      0x7000, "1" )
 	PORT_DIPSETTING(      0x3000, "2" )
 	PORT_DIPSETTING(      0x5000, "3" )
 	PORT_DIPSETTING(      0x1000, "4" )
 	PORT_DIPSETTING(      0x6000, "ECA" )
-/*
- * PORT_DIPSETTING(      0x4000, DEF_STR( Unused ))
- * PORT_DIPSETTING(      0x2000, DEF_STR( Unused ))
- */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Free_Play ))
 	PORT_DIPNAME( 0x8000, 0x0000, "Coinage Source" )
 	PORT_DIPSETTING(      0x8000, "Dipswitch" )

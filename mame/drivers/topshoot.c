@@ -210,7 +210,6 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( topshoot_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)					/* Cartridge Program Rom */
-/* AM_RANGE(0x200000, 0x20007f) AM_WRITE(MWA16_RAM) */
 	AM_RANGE(0x200000, 0x2023ff) AM_WRITE(MWA16_RAM) /* tested */
 	AM_RANGE(0xa10000, 0xa1001f) AM_WRITE(genesis_io_w) AM_BASE(&genesis_io_ram)				/* Genesis Input */
 	AM_RANGE(0xa11000, 0xa11203) AM_WRITE(genesis_ctrl_w)
@@ -232,7 +231,6 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( sbubsm_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x0fffff) AM_WRITE(MWA16_ROM)					/* Cartridge Program Rom */
-/* AM_RANGE(0x200000, 0x20007f) AM_WRITE(MWA16_RAM) */
 	AM_RANGE(0x200000, 0x2023ff) AM_WRITE(MWA16_RAM) /* tested */
 	AM_RANGE(0xa10000, 0xa1001f) AM_WRITE(genesis_io_w) AM_BASE(&genesis_io_ram)				/* Genesis Input */
 	AM_RANGE(0xa11000, 0xa11203) AM_WRITE(genesis_ctrl_w)
@@ -253,7 +251,6 @@ static ADDRESS_MAP_START( genesis_z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_BANK1) AM_BASE(&genesis_z80_ram)
  	AM_RANGE(0x2000, 0x3fff) AM_WRITE(MWA8_BANK2) /* mirror */
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(genesis_z80_w)
- /* AM_RANGE(0x8000, 0xffff) AM_WRITE(genesis_z80_bank_w) */
 ADDRESS_MAP_END
 
 
@@ -334,7 +331,6 @@ ROM_START( sbubsm )  /* Super Bubble Bobble (c)1996 Sun Mixing */
 	ROM_LOAD16_BYTE( "u12.bin", 0x000001, 0x080000, CRC(f5374835) SHA1(3a97910f5f7327ec7ad6425dfdfa72c86196ed33) )
 	
 	ROM_REGION( 0x1000, REGION_CPU2, 0 ) /* could be the same as topshoot (same PCB) */
-/* ROM_LOAD( "89c51.bin", 0x0000, 0x1000, NO_DUMP ) */
 ROM_END
 
 static READ16_HANDLER( vdp_fake_r )

@@ -261,7 +261,6 @@ static int zapper_hit_pixel(const UINT32 *input)
 		retVal |= ((in_1[2] >> in_1_shift) & 0x01) << 3;
 
 		/* Handle data line 3's serial output - bits are reversed */
-/* retVal |= ((in_1[3] >> in_1_shift) & 0x01) << 4; */
 		retVal |= ((in_1[3] << in_1_shift) & 0x80) >> 3;
 	}
 

@@ -84,7 +84,6 @@ static int sprite_count;
 #define GFX_TRANSPARENT	1	/* all the pixels are the transparent pen */
 #define GFX_OPAQUE		2	/* none is */
 
-/* the sprites: pen (color << 6 | pixel) and priority << 14, 0xffff for none; */
 /* for each line the priorities drawn in it and the span of x, to skip the rest */
 static UINT16 sprite_bitmap[SPI_SCREEN_H][SPI_SCREEN_W];
 static UINT8 sprite_row_pri[SPI_SCREEN_H];

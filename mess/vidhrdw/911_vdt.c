@@ -94,7 +94,6 @@ typedef struct vdt_t
 	unsigned int cursor_address_mask;	/* 1023 for 960-char model, 2047 for 1920-char model */
 
 	void *beep_timer;					/* beep clock (beeps ends when timer times out) */
-	/*void *blink_clock;*/				/* cursor blink clock */
 
 	UINT8 keyboard_data;				/* last code pressed on keyboard */
 	unsigned int keyboard_data_ready : 1;		/* true if there is a new code in keyboard_data */
@@ -237,7 +236,7 @@ int vdt911_init_term(int unit, const vdt911_init_params_t *params)
 	timer_set(0.0, unit, setup_beep);
 
 	/* set up cursor blink clock.  2Hz frequency -> .25s half-period. */
-	/*vdt[unit].blink_clock =*/ timer_pulse(TIME_IN_SEC(.25), unit, blink_callback);
+	timer_pulse(TIME_IN_SEC(.25), unit, blink_callback);
 
 	/* alloc beep timer */
 	vdt[unit].beep_timer = timer_alloc(beep_callback);
@@ -304,16 +303,8 @@ int vdt911_cru_r(int offset, int unit)
 			reply = (vdt[unit].cursor_address >> 8) & 0x07;
 			if (vdt[unit].keyboard_data & 0x80)
 				reply |= 0x08;
-			/*
-			 * if (! vdt[unit].terminal_ready)
-			 *   reply |= 0x10;
-			 */
 			if (vdt[unit].previous_word_select)
 				reply |= 0x20;
-			/*
-			 * if (vdt[unit].keyboard_parity_error)
-			 *   reply |= 0x40;
-			 */
 			if (vdt[unit].keyboard_data_ready)
 				reply |= 0x80;
 			break;
@@ -476,11 +467,6 @@ void vdt911_refresh(mame_bitmap *bitmap, int unit, int x, int y)
 	int i, j;
 	int cur_char;
 	int color;
-
-	/*
-	 * if (use_8bit_charcodes)
-	 *   color = vdt[unit].dual_intensity_enable ? 1 : 0;
-	 */
 
 	if (! vdt[unit].display_enable)
 	{

@@ -53,7 +53,6 @@ struct _mame_display
 	UINT8			led_state;					/* bitfield of current LED states */
 	UINT8			knocker_state;					/* bitfield of current knocker states */
 };
-/* in mamecore.h: typedef struct _mame_display mame_display; */
 
 
 
@@ -64,7 +63,6 @@ struct _performance_info
 	int				vector_updates_last_second; /* # of vector updates last second */
 	int				partial_updates_this_frame; /* # of partial updates last frame */
 };
-/* In mamecore.h: typedef struct _performance_info performance_info; */
 
 
 /* set the knocker status */

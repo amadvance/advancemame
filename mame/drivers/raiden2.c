@@ -1164,11 +1164,6 @@ static const int *r2_cur_spri = r2_default_spri;
 VIDEO_UPDATE(r2play)
 {
 	int sx, sy;
-/*
- * #if RAIDEN2_DEBUG
- *     r2_trace.tiles[4]=0;
- * #endif
- */
 	fillbitmap(bitmap, get_black_pen(), cliprect);
 
 	sx = r2_scroll[0] | (r2_scroll[1] << 8); sy = r2_scroll[2] | (r2_scroll[3] << 8);

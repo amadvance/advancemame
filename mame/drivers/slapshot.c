@@ -599,15 +599,6 @@ ROM_START( slapshot )
 
 	/* no Delta-T samples */
 
-/*
- * Pals (not dumped)
- * ROM_LOAD( "d71-08.40",  0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "d71-09.57",  0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "d71-10.60",  0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "d71-11.42",  0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "d71-12.59",  0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "d71-13.8",   0x00000, 0x00???, NO_DUMP )
- */
 ROM_END
 
 ROM_START( opwolf3 )

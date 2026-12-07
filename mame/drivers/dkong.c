@@ -591,7 +591,6 @@ static ADDRESS_MAP_START( dkong_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x7800, 0x7803) AM_WRITE(MWA8_RAM)	/* ???? */
 	AM_RANGE(0x7808, 0x7808) AM_WRITE(MWA8_RAM)	/* ???? */
 	AM_RANGE(0x7c00, 0x7c00) AM_WRITE(dkong_sh_tuneselect_w)
-/* AM_RANGE(0x7c80, 0x7c80) */
 	AM_RANGE(0x7d00, 0x7d05) AM_WRITE(conversion_signals_w)
 	AM_RANGE(0x7d80, 0x7d80) AM_WRITE(dkong_sh_w)
 	AM_RANGE(0x7d81, 0x7d81) AM_WRITE(MWA8_RAM)	/* ???? */

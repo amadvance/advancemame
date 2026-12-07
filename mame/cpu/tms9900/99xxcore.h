@@ -575,7 +575,6 @@ static void reset_decrementer(void);
  */
 READ16_HANDLER(ti990_10_internal_r)
 {
-	/* return I.ROM[offset]; */
 	return program_read_word_16be(0x1ffc00+offset);
 }
 
@@ -1613,10 +1612,6 @@ static void tms99xx_set_irq_line(int irqline, int state)
 	}
 	else
 	{
-		/*
-		 * if (I.irq_state == state)
-		 *   return;
-		 */
 
 		I.irq_state = state;
 
@@ -1717,10 +1712,6 @@ static void tms99xx_set_irq_line(int irqline, int state)
 	}
 	else
 	{
-		/*
-		 * if (I.irq_state == state)
-		 *   return;
-		 */
 
 		I.irq_state = state;
 

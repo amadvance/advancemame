@@ -1372,12 +1372,6 @@ SYSTEM_BIOS_START( neogeo )
 	SYSTEM_BIOS_ADD( 6, "japan-s2",   "Japan MVS (Ver. 2)" )
 	SYSTEM_BIOS_ADD( 7, "japan-s1",   "Japan MVS (Ver. 1)" )
 
-/*
- * SYSTEM_BIOS_ADD( 8, "uni-bios.10","Unibios MVS (Hack, Ver. 1.0)" )
- * SYSTEM_BIOS_ADD( 9, "uni-bios.11","Unibios MVS (Hack, Ver. 1.1)" )
- * SYSTEM_BIOS_ADD(10, "debug",      "Debug MVS (Hack?)" )
- * SYSTEM_BIOS_ADD(11, "asia-aes",   "Asia AES" )
- */
 SYSTEM_BIOS_END
 
 SYSTEM_BIOS_START( irrmaze )
@@ -9065,7 +9059,6 @@ GAMEB( 1999, ctomaday, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Visco
 GAMEB( 1999, ganryu, neogeo,   neogeo, neogeo, neogeo,  ganryu,   ROT0, "Visco", "Ganryu / Musashi Ganryuki", 0)	/* Encrypted GFX */
 GAMEB( 2000, bangbead, neogeo,   neogeo, neogeo, neogeo,  bangbead, ROT0, "Visco", "Bang Bead", 0 )
 GAMEB( 2000, b2b, neogeo,   neogeo, neogeo, neogeo,  neogeo,   ROT0, "Visco", "Bang Bang Busters (2010 NCI release)", 0 )
-/* GAMEB( 2000, bangbedp, bangbead, neogeo, neogeo, neogeo,  neogeo,   ROT0, "Visco", "Bang Bead (prototype)", 0 ) */
 
 /* Mega Enterprise */
 GAMEB( 2002, mslug4, neogeo,   neogeo, neogeo, neogeo,  mslug4,   ROT0, "Mega / Noise Factory / Playmore", "Metal Slug 4 (NGM-2630)", 0 )

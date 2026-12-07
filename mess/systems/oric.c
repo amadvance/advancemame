@@ -335,8 +335,6 @@ INPUT_PORTS_START(oric)
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_DIPSETTING(    0x01, "Microdisc" )
 	PORT_DIPSETTING(    0x02, "Jasmin" )
-/* PORT_DIPSETTING(    0x03, "Low 8D DOS" ) */
-/* PORT_DIPSETTING(    0x04, "High 8D DOS" ) */
 
 	/*
 	 * vsync cable hardware. This is a simple cable connected to the video output
@@ -357,8 +355,6 @@ INPUT_PORTS_START(orica)
 	PORT_DIPSETTING(    0x00, DEF_STR( None ) )
 	PORT_DIPSETTING(    0x01, "Microdisc" )
 	PORT_DIPSETTING(    0x02, "Jasmin" )
-/* PORT_DIPSETTING(    0x03, "Low 8D DOS" ) */
-/* PORT_DIPSETTING(    0x04, "High 8D DOS" ) */
 
 	/*
 	 * vsync cable hardware. This is a simple cable connected to the video output

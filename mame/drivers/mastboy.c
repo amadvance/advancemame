@@ -77,7 +77,6 @@ VIDEO_UPDATE(mastboy)
 static MACHINE_DRIVER_START( mastboy )
 	MDRV_CPU_ADD_TAG("main", Z180, 8000000)	/* HD647180X0CP6-1M1R */
 	MDRV_CPU_PROGRAM_MAP(readmem,writemem)
-/* MDRV_CPU_IO_MAP(readport,writeport) */
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
 

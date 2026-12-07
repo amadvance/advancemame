@@ -769,7 +769,7 @@ INPUT_PORTS_START( vstennis )
 	VS_DUAL_CONTROLS_R /* Right Side Controls */
 
 	PORT_START /* DSW1 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
-	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )                /* PORT_DIPLOCATION("SW2:1") */
+	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )
 	PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW2:2,3")
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
@@ -871,7 +871,7 @@ INPUT_PORTS_START( balonfgt )
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unused ) ) PORT_DIPLOCATION("SW1:7")       /* Manual states this is Unused */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
-	PORT_SERVICE( 0x80, IP_ACTIVE_HIGH )                /* PORT_DIPLOCATION("SW1:8") */
+	PORT_SERVICE( 0x80, IP_ACTIVE_HIGH )
 
 	VS_DUAL_CONTROLS_REVERSE_R /* right side controls */
 
@@ -928,7 +928,7 @@ INPUT_PORTS_START( vsmahjng )
 	VS_DUAL_CONTROLS_REVERSE_R /* right side controls */
 
 	PORT_START /* DSW1 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
-	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )                /* PORT_DIPLOCATION("SW2:1") */
+	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )
 	PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW2:2,3")
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
@@ -978,7 +978,7 @@ INPUT_PORTS_START( vsbball )
 	VS_DUAL_CONTROLS_REVERSE_R /* right side controls */
 
 	PORT_START /* DSW1 */  /* bit 0 and 1 read from bit 3 and 4 on $4016, rest of the bits read on $4017 */
-	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )                /* PORT_DIPLOCATION("SW2:1") */
+	PORT_SERVICE( 0x01, IP_ACTIVE_HIGH )
 	PORT_DIPNAME( 0x06, 0x00, DEF_STR( Coinage ) )      PORT_DIPLOCATION("SW2:2,3")
 	PORT_DIPSETTING(    0x02, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )

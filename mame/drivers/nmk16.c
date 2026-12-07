@@ -362,10 +362,6 @@ static ADDRESS_MAP_START( manybloc_sound_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf500, 0xf500) AM_WRITE(OKIM6295_data_1_w)
 	AM_RANGE(0xf600, 0xf600) AM_WRITE(MWA8_NOP)
 	AM_RANGE(0xf700, 0xf700) AM_WRITE(MWA8_NOP)
-/*
- * AM_RANGE(0xf600, 0xf600) AM_WRITE(tharrier_oki6295_bankswitch_0_w)
- * AM_RANGE(0xf700, 0xf700) AM_WRITE(tharrier_oki6295_bankswitch_1_w)
- */
 ADDRESS_MAP_END
 
 static WRITE8_HANDLER( tharrier_oki6295_bankswitch_0_w )
@@ -425,14 +421,8 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( tharrier_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
 	AM_RANGE(0x080010, 0x080011) AM_WRITE(tharrier_mcu_control_w)
-/*
- * AM_RANGE(0x080012, 0x080013) AM_WRITE(MWA16_NOP)
- * AM_RANGE(0x080014, 0x080015) AM_WRITE(nmk_flipscreen_w)
- * AM_RANGE(0x080018, 0x080019) AM_WRITE(nmk_tilebank_w)
- */
 	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(soundlatch_word_w)
 	AM_RANGE(0x088000, 0x0883ff) AM_WRITE(paletteram16_RRRRGGGGBBBBRGBx_word_w) AM_BASE(&paletteram16)
-/* AM_RANGE(0x08c000, 0x08c007) AM_WRITE(nmk_scroll_w) */
 	AM_RANGE(0x090000, 0x093fff) AM_WRITE(nmk_bgvideoram_w) AM_BASE(&nmk_bgvideoram)
 	AM_RANGE(0x09c000, 0x09c7ff) AM_WRITE(MWA16_RAM) /* Unused txvideoram area? */
 	AM_RANGE(0x09d000, 0x09d7ff) AM_WRITE(nmk_txvideoram_w) AM_BASE(&nmk_txvideoram)
@@ -783,7 +773,6 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( bioship_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x000000, 0x03ffff) AM_WRITE(MWA16_ROM)
-/* AM_RANGE(0x080014, 0x080015) AM_WRITE(nmk_flipscreen_w) */
 	AM_RANGE(0x08001e, 0x08001f) AM_WRITE(NMK004_w)
 	AM_RANGE(0x084000, 0x084001) AM_WRITE(bioship_bank_w)
 	AM_RANGE(0x088000, 0x0887ff) AM_WRITE(paletteram16_RRRRGGGGBBBBRGBx_word_w) AM_BASE(&paletteram16)
@@ -894,7 +883,6 @@ static ADDRESS_MAP_START( ssmissin_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0c0000, 0x0c0001) AM_READ(input_port_0_word_r)
 	AM_RANGE(0x0c0004, 0x0c0005) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x0c0006, 0x0c0007) AM_READ(input_port_2_word_r)
-/* AM_RANGE(0x0c000e, 0x0c000f) AM_READ(??) */
 	AM_RANGE(0x0cc000, 0x0cffff) AM_READ(nmk_bgvideoram_r)
 	AM_RANGE(0x0d0000, 0x0d07ff) AM_READ(nmk_txvideoram_r)
 	AM_RANGE(0x0d0800, 0x0d0fff) AM_READ(nmk_txvideoram_r) /* mirrors for air attack */
@@ -1096,7 +1084,6 @@ static ADDRESS_MAP_START( raphero_sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE( 0xc800, 0xc800 ) AM_READWRITE( OKIM6295_status_0_r, OKIM6295_data_0_w )
 	AM_RANGE( 0xc808, 0xc808 ) AM_READWRITE( OKIM6295_status_1_r, OKIM6295_data_1_w )
 	AM_RANGE( 0xc810, 0xc817 ) AM_WRITE( NMK112_okibank_w )
-/* AM_RANGE( 0xc810, 0xc817 ) AM_WRITE( okibank_w ) */
 	AM_RANGE( 0xd000, 0xd000 ) AM_WRITE( raphero_sound_rombank_w )
 	AM_RANGE( 0xd800, 0xd800 ) AM_READWRITE( soundlatch_r, soundlatch2_w )	/* main cpu */
 	AM_RANGE( 0xe000, 0xffff ) AM_RAM
@@ -1365,7 +1352,7 @@ INPUT_PORTS_START( manybloc )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Hard ) )				/* "Level 3 */
 	PORT_DIPSETTING(      0x0040, DEF_STR( Hardest ) )				/* "Level 4 */
 	PORT_DIPNAME( 0x0080, 0x0000, DEF_STR( Flip_Screen ) )	/* "Display" */
-	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )			/* DEF_STR( Normal ) */
+	PORT_DIPSETTING(      0x0000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0080, DEF_STR( On ) )			/* "Inverse" */
 	PORT_DIPNAME( 0x0700, 0x0000, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x0700, DEF_STR( 5C_1C ) )
@@ -3077,7 +3064,6 @@ static MACHINE_DRIVER_START( manybloc )
 	MDRV_PALETTE_LENGTH(512)
 
 	MDRV_VIDEO_START(macross)
-/* MDRV_VIDEO_EOF(nmk) */
 	MDRV_VIDEO_UPDATE(manybloc)
 
 	/* sound hardware */

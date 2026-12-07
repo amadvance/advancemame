@@ -1228,10 +1228,10 @@ OP( 0xd6, i_setalc ) { Breg(AL) = (CF)?0xff:0x00; v25_ICount-=3; logerror("%06x:
 OP( 0xd7, i_trans  ) { UINT32 dest = (Wreg(BW)+Breg(AL))&0xffff; Breg(AL) = GetMemB(DS0, dest); CLKS(9,9,5); }
 OP( 0xd8, i_fpo    ) { GetModRM; GetRMByte(ModRM); v25_ICount-=2;  logerror("%06x: Unimplemented floating point control %04x\n",PC(),ModRM); }
 
-OP( 0xe0, i_loopne ) { INT8 disp = (INT8)fetch(); Wreg(CW)--; if (!ZF && Wreg(CW)) { V.ip = (WORD)(V.ip+disp); /*CHANGE_PC;*/ CLKS(14,14,6); } else CLKS(5,5,3); }
-OP( 0xe1, i_loope  ) { INT8 disp = (INT8)fetch(); Wreg(CW)--; if ( ZF && Wreg(CW)) { V.ip = (WORD)(V.ip+disp); /*CHANGE_PC;*/ CLKS(14,14,6); } else CLKS(5,5,3); }
-OP( 0xe2, i_loop   ) { INT8 disp = (INT8)fetch(); Wreg(CW)--; if (Wreg(CW)) { V.ip = (WORD)(V.ip+disp); /*CHANGE_PC;*/ CLKS(13,13,6); } else CLKS(5,5,3); }
-OP( 0xe3, i_jcxz   ) { INT8 disp = (INT8)fetch(); if (Wreg(CW) == 0) { V.ip = (WORD)(V.ip+disp); /*CHANGE_PC;*/ CLKS(13,13,6); } else CLKS(5,5,3); }
+OP( 0xe0, i_loopne ) { INT8 disp = (INT8)fetch(); Wreg(CW)--; if (!ZF && Wreg(CW)) { V.ip = (WORD)(V.ip+disp); CLKS(14,14,6); } else CLKS(5,5,3); }
+OP( 0xe1, i_loope  ) { INT8 disp = (INT8)fetch(); Wreg(CW)--; if ( ZF && Wreg(CW)) { V.ip = (WORD)(V.ip+disp); CLKS(14,14,6); } else CLKS(5,5,3); }
+OP( 0xe2, i_loop   ) { INT8 disp = (INT8)fetch(); Wreg(CW)--; if (Wreg(CW)) { V.ip = (WORD)(V.ip+disp); CLKS(13,13,6); } else CLKS(5,5,3); }
+OP( 0xe3, i_jcxz   ) { INT8 disp = (INT8)fetch(); if (Wreg(CW) == 0) { V.ip = (WORD)(V.ip+disp); CLKS(13,13,6); } else CLKS(5,5,3); }
 OP( 0xe4, i_inal   ) { UINT8 port = fetch(); Breg(AL) = read_port_byte(port); CLKS(9,9,5);  }
 OP( 0xe5, i_inax   ) { UINT8 port = fetch(); Wreg(AW) = read_port_word(port); CLKW(13,13,7,13,9,5,port); }
 OP( 0xe6, i_outal  ) { UINT8 port = fetch(); write_port_byte(port, Breg(AL)); CLKS(8,8,3);  }

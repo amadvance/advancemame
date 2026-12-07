@@ -449,7 +449,6 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( mjderngr_readport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
 	AM_RANGE(0x01, 0x01) AM_READ(AY8910_read_port_0_r)
-/* AM_RANGE(0x10, 0x10) AM_READ(input_port_11_r) */
 	AM_RANGE(0x11, 0x11) AM_READ(input_port_10_r)
 	AM_RANGE(0x40, 0x40) AM_READ(input_port_13_r)	/* DSW2 */
 	AM_RANGE(0x4c, 0x4c) AM_READ(input_port_12_r)	/* DSW3 */
@@ -1083,7 +1082,6 @@ INPUT_PORTS_START( majs101b )
 	PORT_DIPSETTING(    0x28, "600" )
 	PORT_DIPSETTING(    0x18, "700" )
 	PORT_DIPSETTING(    0x00, "1000" )
-/* PORT_DIPSETTING(    0x38, "1000" ) */
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Unknown ) )		/* check code at 0x1333 */
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )

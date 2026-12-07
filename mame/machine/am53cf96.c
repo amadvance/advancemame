@@ -233,7 +233,6 @@ void am53cf96_read_data(int bytes, UINT8 *pData)
  */
 void am53cf96_write_data(int bytes, UINT8 *pData)
 {
-/* int i; */
 
 	scsi_regs[REG_STATUS] |= 0x10;	/* indicate DMA finished */
 

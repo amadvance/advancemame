@@ -432,7 +432,6 @@ WRITE16_HANDLER( kaneko16_eeprom_w )
 		EEPROM_write_bit(data & 0x02);
 
 		/* reset line asserted: reset. */
-/* EEPROM_set_cs_line((data & 0x00) ? CLEAR_LINE : ASSERT_LINE ); */
 
 		/* clock line asserted: write latch or select next bit to read */
 		EEPROM_set_clock_line((data & 0x01) ? ASSERT_LINE : CLEAR_LINE );
@@ -460,7 +459,6 @@ static ADDRESS_MAP_START( berlwall, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x680000, 0x680001) AM_READ(input_port_0_word_r)		/* Inputs */
 	AM_RANGE(0x680002, 0x680003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x680004, 0x680005) AM_READ(input_port_2_word_r)
-/* AM_RANGE(0x680006, 0x680007) AM_READ(input_port_3_word_r) */
 	AM_RANGE(0x700000, 0x700001) AM_WRITE(kaneko16_coin_lockout_w)	/* Coin Lockout */
 	AM_RANGE(0x780000, 0x780001) AM_READ(watchdog_reset16_r)		/* Watchdog */
 	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(kaneko16_YM2149_0_r, kaneko16_YM2149_0_w)	/* Sound */
@@ -486,7 +484,6 @@ static ADDRESS_MAP_START( packbang, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x680000, 0x680001) AM_READ(input_port_0_word_r)		/* Inputs */
 	AM_RANGE(0x680002, 0x680003) AM_READ(input_port_1_word_r)
 	AM_RANGE(0x680004, 0x680005) AM_READ(input_port_2_word_r)
-/* AM_RANGE(0x680006, 0x680007) AM_READ(input_port_3_word_r) */
 	AM_RANGE(0x700000, 0x700001) AM_WRITE(kaneko16_coin_lockout_w)	/* Coin Lockout */
 	AM_RANGE(0x780000, 0x780001) AM_READ(watchdog_reset16_r)		/* Watchdog */
 	AM_RANGE(0x800000, 0x80001f) AM_READWRITE(kaneko16_YM2149_0_r, kaneko16_YM2149_0_w)	/* Sound */
@@ -863,7 +860,6 @@ static ADDRESS_MAP_START( gtmr2_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x900014, 0x900015) AM_READ(kaneko16_rnd_r			)	/* Random Number ? */
 	AM_RANGE(0xa00000, 0xa00001) AM_READ(watchdog_reset16_r		)	/* Watchdog */
 	AM_RANGE(0xb00000, 0xb00001) AM_READ(input_port_0_word_r		)	/* Inputs */
-/* AM_RANGE(0xb00002, 0xb00003) AM_READ(input_port_1_word_r        ) */
 	AM_RANGE(0xb00002, 0xb00003) AM_READ(gtmr2_IN1_r		)
 	AM_RANGE(0xb00004, 0xb00005) AM_READ(input_port_2_word_r		)
 	AM_RANGE(0xb00006, 0xb00007) AM_READ(input_port_3_word_r		)
@@ -1478,11 +1474,9 @@ INPUT_PORTS_START( blazeon )
 	PORT_DIPSETTING(      0x0009, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( 4C_3C ) )
 	PORT_DIPSETTING(      0x000f, DEF_STR( 1C_1C ) )
-/* PORT_DIPSETTING(      0x0000, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(      0x0003, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x0002, DEF_STR( 4C_5C ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( 2C_3C ) )
-/* PORT_DIPSETTING(      0x0001, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x000e, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x000d, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x000c, DEF_STR( 1C_4C ) )
@@ -1496,11 +1490,9 @@ INPUT_PORTS_START( blazeon )
 	PORT_DIPSETTING(      0x0090, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(      0x0040, DEF_STR( 4C_3C ) )
 	PORT_DIPSETTING(      0x00f0, DEF_STR( 1C_1C ) )
-/* PORT_DIPSETTING(      0x0000, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(      0x0030, "5 Coins/6 Credits" )
 	PORT_DIPSETTING(      0x0020, DEF_STR( 4C_5C ) )
 	PORT_DIPSETTING(      0x0060, DEF_STR( 2C_3C ) )
-/* PORT_DIPSETTING(      0x0010, DEF_STR( 2C_3C ) ) */
 	PORT_DIPSETTING(      0x00e0, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x00d0, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x00c0, DEF_STR( 1C_4C ) )

@@ -295,7 +295,6 @@ MACHINE_RESET( gbc )
 
 static void gb_machine_stop(void)
 {
-/* int I; */
 
 	/* Don't save if there was no battery */
 	if( !(CartType & BATTERY) )

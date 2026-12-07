@@ -281,8 +281,8 @@ INLINE void roundupt_drawgfxzoomrotate( mame_bitmap *dest_bmp,const gfx_element 
 				int dx = (gfx->width<<16)/sprite_screen_width;
 				int dy = (gfx->height<<16)/sprite_screen_height;
 
-				int sx; /* =ssx>>16; */
-				int sy; /* =ssy>>16; */
+				int sx;
+				int sy;
 
 
 
@@ -711,13 +711,13 @@ static void draw_road(mame_bitmap *bitmap,const rectangle *cliprect,mame_bitmap 
 
 		int shift=data[0];
 		int shift2=data[2];
-		int pal=4; /* (data[3]>>8)&0xf; */
+		int pal=4;
 		int step=((data[1]&0xff)<<8)|((data[1]&0xff00)>>8);
 		int samplePos=0;
-		const UINT16* linedata=roundup_p_ram; /* + (0x100 * pal); */
+		const UINT16* linedata=roundup_p_ram;
 		int startPos=0, endPos=0;
 
-		int palette_byte; /* =roundup_l_ram[visible_line/8]; */
+		int palette_byte;
 
 		/*
 		 *             Each road line consists of up to two sets of 128 pixel data that can be positioned
@@ -935,7 +935,7 @@ VIDEO_UPDATE( roundup5 )
 	update_cluts(1024, 512, 4096);
 
 	tilemap_set_scrollx(tx_layer,0,24);
-	tilemap_set_scrolly(tx_layer,0,0); /* (((roundupt_crt_reg[0xe]<<8)|roundupt_crt_reg[0xf])>>5) + 96); */
+	tilemap_set_scrolly(tx_layer,0,0);
 
 	fillbitmap(bitmap,Machine->pens[384],cliprect); /* todo */
 	fillbitmap(priority_bitmap,0,cliprect);

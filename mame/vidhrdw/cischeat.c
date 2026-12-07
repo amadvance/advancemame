@@ -387,7 +387,6 @@ READ16_HANDLER( f1gpstar_vregs_r )
 			else				return readinputport(7) | val; 	/* UK, FR */
 		}
 
-/* case 0x0002/2 : return 0xFFFF; */
 		case 0x0004/2 :	return readinputport(2) +
 						       (read_shift()<<5);	/* Buttons */
 
@@ -988,8 +987,6 @@ static void bigrun_draw_sprites(mame_bitmap *bitmap , const rectangle *cliprect,
 
 		if ( ( (xdim / 0x10000) == 0 ) || ( (ydim / 0x10000) == 0) )	continue;
 
-/* sy -= (ydim * ynum); */
-
 		code	=	source[ 6 ];
 		attr	=	source[ 7 ];
 		color	=	attr & 0x007f;
@@ -1272,10 +1269,6 @@ if ( code_pressed(KEYCODE_Z) || code_pressed(KEYCODE_X) )
 
 	flag = 0;
 	cischeat_tmap_DRAW(0)
-/*
- * else fillbitmap(bitmap,Machine->pens[0],cliprect);
- * cischeat_tmap_DRAW(1)
- */
 	if (megasys1_active_layers & 0x08)	cischeat_draw_sprites(bitmap,cliprect,0,15);
 	cischeat_tmap_DRAW(2)
 

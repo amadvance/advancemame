@@ -1754,9 +1754,6 @@ WRITE8_HANDLER ( kc85_pio_control_w )
 	unsigned char data;
 
 	data = z80ctc_0_r(offset);
-/* #ifdef KC_KEYBOARD_DEBUG */
-	/* logerror("ctc data r:%02x\n",data); */
-/* #endif */
 	return data;
 }
 

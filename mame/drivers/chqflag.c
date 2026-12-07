@@ -257,7 +257,6 @@ INPUT_PORTS_START( chqflag )
 	PORT_DIPSETTING(    0xb0, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(    0xa0, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(    0x90, DEF_STR( 1C_7C ) )
-/* PORT_DIPSETTING(    0x00, "Coin Slot 2 Invalidity" ) */
 
 	PORT_START	/* DSW #2 (according to the manual SW1 thru SW5 are not used) */
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )

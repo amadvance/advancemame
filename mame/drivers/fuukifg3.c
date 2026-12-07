@@ -154,9 +154,6 @@ VIDEO_START( fuuki32 );
 VIDEO_UPDATE( fuuki32 );
 VIDEO_EOF( fuuki32 );
 
-/**
- * UINT32 *fuuki32_shared_ram;
- */
 static WRITE32_HANDLER( paletteram32_xRRRRRGGGGGBBBBB_dword_w )
 {
 	if(ACCESSING_MSW32)

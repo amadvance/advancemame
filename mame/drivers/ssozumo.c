@@ -84,7 +84,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x4000, 0x4000) AM_WRITE(ssozumo_flipscreen_w)
 	AM_RANGE(0x4010, 0x4010) AM_WRITE(ssozumo_sh_command_w)
 	AM_RANGE(0x4020, 0x4020) AM_WRITE(ssozumo_scroll_w)
-/* AM_RANGE(0x4030, 0x4030) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0x4050, 0x407f) AM_WRITE(ssozumo_paletteram_w) AM_BASE(&paletteram)
 
 	AM_RANGE(0x6000, 0xffff) AM_WRITE(MWA8_ROM)

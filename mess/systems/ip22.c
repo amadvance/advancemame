@@ -144,7 +144,6 @@ static NVRAM_HANDLER( ip22 )
 #define INT3_LOCAL1_RETRACE	(0x80)
 
 static UINT32 int3_regs[64];
-/* static UINT8 nIOC_ParCntl; */
 static UINT32 nIOC_ParReadCnt;
 
 /**

@@ -262,7 +262,6 @@ static void avigo_dummy_timer_callback(int dummy)
  */
 static void avigo_tc8521_alarm_int(int state)
 {
-/* #if 0 */
 	avigo_irq &=~(1<<5);
 	
 	if (state)
@@ -271,7 +270,6 @@ static void avigo_tc8521_alarm_int(int state)
 	}
 
 	avigo_refresh_ints();
-/* #endif */
 }
 
 

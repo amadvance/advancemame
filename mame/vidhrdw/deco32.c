@@ -1227,8 +1227,8 @@ VIDEO_UPDATE( captaven )
 	deco32_setup_scroll(pf3_tilemap, 512,(deco32_pf34_control[5]>>0)&0xff,(deco32_pf34_control[6]>>0)&0xff,deco32_pf34_control[4],deco32_pf34_control[3],deco32_pf3_rowscroll,deco32_pf3_rowscroll+0x200);
 
 	/* PF1 & PF2 only have enough roms for 1 bank */
-	deco32_pf1_bank=0; /* (deco32_pf12_control[7]>> 4)&0xf; */
-	deco32_pf2_bank=0; /* (deco32_pf12_control[7]>>12)&0xf; */
+	deco32_pf1_bank=0;
+	deco32_pf2_bank=0;
 	deco32_pf3_bank=(deco32_pf34_control[7]>> 4)&0xf;
 
 	if (deco32_pf34_control[7]&0x0020) deco32_pf3_bank=0x4000; else deco32_pf3_bank=0;

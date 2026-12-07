@@ -582,10 +582,6 @@ INPUT_PORTS_START( uballoon )
 	PORT_DIPNAME( 0x3000, 0x3000, "Copyright" )	/* Jumpers */
 	PORT_DIPSETTING(	  0x3000, "Distributer Unico" )
 	PORT_DIPSETTING(	  0x2000, "All Rights Reserved" )
-/*
- * PORT_DIPSETTING(      0x1000, "Distributer Unico" )
- * PORT_DIPSETTING(      0x0000, "All Rights Reserved" )
- */
 	PORT_BIT(  0x4000, IP_ACTIVE_LOW, IPT_START2   )
 	PORT_BIT(  0x8000, IP_ACTIVE_LOW, IPT_COIN2    )
 

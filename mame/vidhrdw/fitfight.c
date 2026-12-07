@@ -40,8 +40,8 @@ static void fitfight_drawsprites( mame_bitmap *bitmap, const rectangle *cliprect
 
 		ypos = 0xff-ypos;
 
-		xpos -=38; /* 48; */
-		ypos -=14; /* 16; */
+		xpos -=38;
+		ypos -=14;
 
 		if (end) break;
 		if (prio == layer)

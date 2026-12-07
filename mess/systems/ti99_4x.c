@@ -365,7 +365,6 @@ INPUT_PORTS_START(ti99_4)
 		PORT_BIT(0x0002, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT/*, "(2LEFT)", CODE_NONE, OSD_JOY2_LEFT, 0*/) PORT_PLAYER(2)
 		PORT_BIT(0x0001, IP_ACTIVE_LOW, IPT_BUTTON1/*, "(2FIRE)", CODE_NONE, OSD_JOY2_FIRE, 0*/) PORT_PLAYER(2)
 				/* col 7: never used (selects IR remote handset instead) */
-		/* PORT_BITX(0xFF00, IP_ACTIVE_LOW, IPT_UNUSED, DEF_STR( Unused ), CODE_NONE, CODE_NONE) */
 
 
 	/* 13 pseudo-ports for IR remote handsets */
@@ -535,15 +534,12 @@ static MACHINE_DRIVER_START(ti99_4_60hz)
 	/* basic machine hardware */
 	/* TMS9900 CPU @ 3.0 MHz */
 	MDRV_CPU_ADD(TMS9900, 3000000)
-	/* MDRV_CPU_CONFIG(0) */
 	MDRV_CPU_PROGRAM_MAP(memmap, 0)
 	MDRV_CPU_IO_MAP(readcru, writecru)
 	MDRV_CPU_VBLANK_INT(ti99_vblank_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
@@ -568,15 +564,12 @@ static MACHINE_DRIVER_START(ti99_4_50hz)
 	/* basic machine hardware */
 	/* TMS9900 CPU @ 3.0 MHz */
 	MDRV_CPU_ADD(TMS9900, 3000000)
-	/* MDRV_CPU_CONFIG(0) */
 	MDRV_CPU_PROGRAM_MAP(memmap, 0)
 	MDRV_CPU_IO_MAP(readcru, writecru)
 	MDRV_CPU_VBLANK_INT(ti99_vblank_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
@@ -600,15 +593,12 @@ static MACHINE_DRIVER_START(ti99_4a_60hz)
 	/* basic machine hardware */
 	/* TMS9900 CPU @ 3.0 MHz */
 	MDRV_CPU_ADD(TMS9900, 3000000)
-	/* MDRV_CPU_CONFIG(0) */
 	MDRV_CPU_PROGRAM_MAP(memmap, 0)
 	MDRV_CPU_IO_MAP(readcru, writecru)
 	MDRV_CPU_VBLANK_INT(ti99_vblank_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
@@ -632,15 +622,12 @@ static MACHINE_DRIVER_START(ti99_4a_50hz)
 	/* basic machine hardware */
 	/* TMS9900 CPU @ 3.0 MHz */
 	MDRV_CPU_ADD(TMS9900, 3000000)
-	/* MDRV_CPU_CONFIG(0) */
 	MDRV_CPU_PROGRAM_MAP(memmap, 0)
 	MDRV_CPU_IO_MAP(readcru, writecru)
 	MDRV_CPU_VBLANK_INT(ti99_vblank_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
@@ -944,7 +931,6 @@ SYSTEM_CONFIG_START(ti99_4)
 	CONFIG_DEVICE(ti99_ide_harddisk_getinfo)
 	CONFIG_DEVICE(ti99_4_parallel_getinfo)
 	CONFIG_DEVICE(ti99_4_serial_getinfo)
-	/* CONFIG_DEVICE(ti99_4_quickload_getinfo) */
 	CONFIG_DEVICE(ti99_4_memcard_getinfo)
 SYSTEM_CONFIG_END
 

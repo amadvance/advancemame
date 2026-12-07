@@ -899,7 +899,6 @@ static  READ8_HANDLER( mapper5_l_r )
 
 static WRITE8_HANDLER( mapper5_l_w )
 {
-/* static int vrom_next[4]; */
 	static int vrom_page_a;
 	static int vrom_page_b;
 
@@ -1636,7 +1635,6 @@ static WRITE8_HANDLER( mapper17_l_w )
 			break;
 		/* $4501 - $4503 */
 			/* IRQ control */
-/* break; */
 		/* $4504 - $4507 : 8k PRG-Rom switch */
 		case 0x404:
 		case 0x405:
@@ -1705,7 +1703,6 @@ static void jaleco_irq ( int num, int scanline, int vblank, int blanked )
 
 static WRITE8_HANDLER( mapper18_w )
 {
-/* static int irq; */
 	static int bank_8000 = 0;
 	static int bank_a000 = 0;
 	static int bank_c000 = 0;
@@ -4344,11 +4341,6 @@ int mapper_reset (int mapperNum)
 			err = 2;
 			break;
 	}
-
-/*
- * if (nes.chr_chunks)
- *     memcpy (videoram, nes.vrom, 0x2000);
- */
 
 	return err;
 }

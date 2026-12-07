@@ -113,8 +113,6 @@ void seta_update( void *param, stream_sample_t **inputs, stream_sample_t **buffe
 	memset( buffer[0], 0, length*sizeof(*buffer[0]) );
 	memset( buffer[1], 0, length*sizeof(*buffer[1]) );
 
-/* if( info->sound_enable == 0 ) return; */
-
 	for( ch = 0; ch < SETA_NUM_CHANNELS; ch++ ) {
 		reg = (X1_010_CHANNEL *)&(info->reg[ch*sizeof(X1_010_CHANNEL)]);
 		if( (reg->status&1) != 0 ) {							/* Key On */

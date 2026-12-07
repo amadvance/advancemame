@@ -164,11 +164,6 @@ static READ8_HANDLER( pio_0_r )
 }
 
 static ADDRESS_MAP_START(super80_ports, ADDRESS_SPACE_IO, 8)
-	/*
-	 * AM_RANGE(0xdc, 0xdc) AM_READWRITE(super80_parallel_r, super80_parallel_w)
-	 * AM_RANGE(0xdd, 0xdd) AM_READWRITE(super80_serial0_r, super80_serial0_w)
-	 * AM_RANGE(0xde, 0xde) AM_READWRITE(super80_serial1_r, super80_serial1_w)
-	 */
 	AM_RANGE(0xf0, 0xf0) AM_WRITE(super80_gpo_w)
 	AM_RANGE(0xf1, 0xf1) AM_WRITE(super80_vidpg_w)
 	AM_RANGE(0xf2, 0xf2) AM_READ(super80_gpi_r)
@@ -317,9 +312,7 @@ static MACHINE_DRIVER_START( super80 )
 	MDRV_CPU_PROGRAM_MAP(super80_mem, 0)
 	MDRV_CPU_IO_MAP(super80_ports, 0)
 	MDRV_CPU_CONFIG(super80_daisy_chain)
-	/* MDRV_CPU_VBLANK_INT(super80_interrupt,1) */
 	MDRV_FRAMES_PER_SECOND(50)
-	/* MDRV_VBLANK_DURATION(2500) */
 	MDRV_INTERLEAVE(1)
 
 	MDRV_MACHINE_RESET( super80 )
@@ -356,7 +349,6 @@ ROM_START( super80 )
 ROM_END
 
 SYSTEM_CONFIG_START(super80)
-	/* CONFIG_DEVICE_CASSETTE			(1, NULL) */
 SYSTEM_CONFIG_END
 
 /* YEAR  NAME      PARENT	COMPAT	MACHINE   INPUT     INIT      CONFIG	COMPANY   FULLNAME */

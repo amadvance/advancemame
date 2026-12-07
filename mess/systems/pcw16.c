@@ -1510,7 +1510,6 @@ static void pcw16_floppy_getinfo(const device_class *devclass, UINT32 state, uni
 
 SYSTEM_CONFIG_START(pcw16)
 	CONFIG_RAM_DEFAULT(2048 * 1024)
-	/* CONFIG_DEVICE(pcw16_printer_getinfo) */
 	CONFIG_DEVICE(pcw16_floppy_getinfo)
 SYSTEM_CONFIG_END
 

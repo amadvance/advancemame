@@ -2248,7 +2248,7 @@ INLINE void update_timer(int cyc)
 				}
 				/* Auto reload? */
 				if(!GET_CP)
-					count = ((R_RCAP2H<<8) | R_RCAP2L); /* +(overflow-count); */
+					count = ((R_RCAP2H<<8) | R_RCAP2L);
 				else
 					count = overflow-count;
 			}

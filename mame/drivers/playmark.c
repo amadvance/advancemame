@@ -730,7 +730,6 @@ INPUT_PORTS_START( excelsr )
 	PORT_DIPSETTING(    0x01, "4" )
 	PORT_DIPNAME( 0x0c, 0x00, "Censor Pictures" )
 	PORT_DIPSETTING(    0x00, DEF_STR( No ) )
-/* PORT_DIPSETTING(    0x04, DEF_STR( No ) ) */
 	PORT_DIPSETTING(    0x08, "50%" )
 	PORT_DIPSETTING(    0x0c, "100%" )
 	PORT_DIPNAME( 0x30, 0x20, DEF_STR( Difficulty ) )
@@ -1120,7 +1119,6 @@ static MACHINE_DRIVER_START( wbeachvl )
 	MDRV_CPU_VBLANK_INT(irq2_line_hold,1)
 
 	/* Program and Data Maps are internal to the MCU */
-/* MDRV_CPU_IO_MAP(playmark_sound_io_map, 0) */
 
 	MDRV_FRAMES_PER_SECOND(58)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
@@ -1251,7 +1249,6 @@ ROM_START( bigtwin )
 	ROM_LOAD16_BYTE( "3.301",        0x000001, 0x80000, CRC(5aba6990) SHA1(4f664a91819fdd27821fa607425701d83fcbd8ce) )
 
 	ROM_REGION( 0x1000, REGION_CPU2, ROMREGION_ERASE00 )	/* sound (PIC16C57) */
-/* ROM_LOAD( "16c57hs.bin",  0x0000, 0x1000, CRC(b4c95cc3) SHA1(7fc9b141e7782aa5c17310ee06db99d884537c30) ) */
 	/* ROM will be copied here by the init code from REGION_USER1 */
 
 	ROM_REGION( 0x3000, REGION_USER1, ROMREGION_DISPOSE )

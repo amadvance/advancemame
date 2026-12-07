@@ -91,7 +91,6 @@ READ8_HANDLER( primo_be_2_r )
 		data &= ~0x10;
 
 	/* bit 3 - SRQ */
-/* data &= (!cbm_serial_request_read ()) ? ~0x08 : ~0x00; */
 
 	/* bit 2 - joystic 2 (not implemeted yet) */
 

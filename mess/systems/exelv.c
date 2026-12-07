@@ -54,10 +54,6 @@
 #include "driver.h"
 #include "cpu/tms7000/tms7000.h"
 #include "vidhrdw/tms3556.h"
-/*
- * #include "devices/cartslot.h"
- * #include "devices/cassette.h"
- */
 
 static void io_reset(void);
 
@@ -541,25 +537,20 @@ static MACHINE_DRIVER_START(exelv)
 	/* basic machine hardware */
 	/* TMS7020 CPU @ 4.91(?) MHz */
 	MDRV_CPU_ADD(TMS7000_EXL, 4910000)
-	/* MDRV_CPU_CONFIG(0) */
 	MDRV_CPU_PROGRAM_MAP(exelv_memmap, 0)
 	MDRV_CPU_IO_MAP(exelv_portmap, 0)
 	MDRV_CPU_VBLANK_INT(exelv_hblank_interrupt, 363)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( exelv )
-	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	/* video hardware */
 	MDRV_VIDEO_START(exelv)
 	MDRV_TMS3556
 
 	/* sound */
-	/* MDRV_SOUND_ADD(TMS5220, tms5220interface) */
 
 MACHINE_DRIVER_END
 
@@ -579,5 +570,4 @@ SYSTEM_CONFIG_START(exelv)
 SYSTEM_CONFIG_END
 
 /* YEAR	NAME	PARENT		COMPAT	MACHINE		INPUT	INIT	CONFIG		COMPANY			FULLNAME */
-/* COMP(	1984,	exl100,	0,			0,		exelv,		exelv,	NULL,	exelv,		"Exelvision",	"exl 100" , 0) */
 COMP(	1986,	exeltel,0/*exl100*/,0,		exelv,		exelv,	NULL,	exelv,		"Exelvision",	"exeltel" , 0)

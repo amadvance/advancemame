@@ -386,7 +386,6 @@ enum
 typedef struct _input_port_init_params input_port_init_params;
 
 
-/* In mamecore.h: typedef struct _input_port_default_entry input_port_default_entry; */
 struct _input_port_default_entry
 {
 	UINT32		type;			/* type of port; see enum above */
@@ -400,7 +399,6 @@ struct _input_port_default_entry
 };
 
 
-/* In mamecore.h: typedef struct _input_port_entry input_port_entry; */
 struct _input_port_entry
 {
 	UINT32		mask;			/* bits affected */

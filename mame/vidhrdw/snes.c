@@ -1447,7 +1447,6 @@ static void snes_update_objects( UINT8 screen, UINT16 curline )
 				 * FIXME: This stops the SNESTest rom from drawing the object
 				 *        test properly.  Maybe we shouldn't stop drawing?
 				 */
-				/* return; */
 			}
 		}
 	}
@@ -1735,28 +1734,22 @@ static void snes_update_windowmasks(void)
 			{
 				case 0x0:	/* OR */
 					snes_ppu.clipmasks[5][ii] = w1 | w2 ? 0xff : 0x00;
-/* snes_ppu.clipmasks[5][ii] = w1 | w2 ? 0x00 : 0xff; */
 					break;
 				case 0x4:	/* AND */
 					snes_ppu.clipmasks[5][ii] = w1 & w2 ? 0xff : 0x00;
-/* snes_ppu.clipmasks[5][ii] = w1 & w2 ? 0x00 : 0xff; */
 					break;
 				case 0x8:	/* XOR */
 					snes_ppu.clipmasks[5][ii] = w1 ^ w2 ? 0xff : 0x00;
-/* snes_ppu.clipmasks[5][ii] = w1 ^ w2 ? 0x00 : 0xff; */
 					break;
 				case 0xc:	/* XNOR */
 					snes_ppu.clipmasks[5][ii] = !(w1 ^ w2) ? 0xff : 0x00;
-/* snes_ppu.clipmasks[5][ii] = !(w1 ^ w2) ? 0x00 : 0xff; */
 					break;
 			}
 		}
 		else if( w1 >= 0 )
 			snes_ppu.clipmasks[5][ii] = w1 ? 0xff : 0x00;
-/* snes_ppu.clipmasks[5][ii] = w1 ? 0x00 : 0xff; */
 		else if( w2 >= 0 )
 			snes_ppu.clipmasks[5][ii] = w2 ? 0xff : 0x00;
-/* snes_ppu.clipmasks[5][ii] = w2 ? 0x00 : 0xff; */
 	}
 }
 

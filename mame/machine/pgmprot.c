@@ -652,7 +652,6 @@ READ16_HANDLER (ASIC28_r16)
 			{
 				int v2=ASIC28REGS[0]&0xf;
 				E0REGS[0]=E0REGS[v2];
-				/* E0REGS[v2]=0; */
 				val=0x880000;
 			}
 			break;

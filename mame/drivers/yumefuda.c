@@ -132,7 +132,7 @@ static UINT8 prot_lock;
  */
 static READ8_HANDLER( custom_ram_r )
 {
-	return cus_ram[offset]; /* ^ 0x55; */
+	return cus_ram[offset];
 }
 
 static WRITE8_HANDLER( custom_ram_w )

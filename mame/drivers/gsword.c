@@ -379,7 +379,6 @@ static ADDRESS_MAP_START( josvolly_cpu2_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x8001, 0x8001) AM_READ(input_port_2_r) /* 2PL / ACK */
 	AM_RANGE(0x8002, 0x8002) AM_READ(input_port_0_r) /* START */
 
-/* AM_RANGE(0x6000, 0x6000) AM_WRITE(adpcm_soundcommand_w) */
 	AM_RANGE(0xA000, 0xA001) AM_WRITE(josvolly_8741_1_w) AM_READ(josvolly_8741_1_r)
 ADDRESS_MAP_END
 
@@ -496,7 +495,6 @@ INPUT_PORTS_START( gsword )
 	PORT_DIPSETTING(    0x00, "Fencing" )
 	PORT_DIPSETTING(    0x10, "Kendo" )
 	PORT_DIPSETTING(    0x20, "Roman" )
-/* PORT_DIPSETTING(    0x30, "Kendo" ) */
 	PORT_DIPNAME( 0x40, 0x00, DEF_STR( Flip_Screen ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( On ) )
@@ -555,14 +553,6 @@ INPUT_PORTS_START( josvolly )
 	PORT_DIPSETTING(    0x80, DEF_STR( On ) )
 
 	PORT_START      /* DSW2 */
-/*
- * PORT_DIPNAME( 0x01, 0x00, "DSW2-0" )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x01, DEF_STR( On ) )
- * PORT_DIPNAME( 0x02, 0x00, "DSW2-1($9831)" )
- * PORT_DIPSETTING(    0x00, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x02, DEF_STR( On ) )
- */
 	PORT_DIPNAME( 0x0C, 0x0C, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 4C_1C ) )
@@ -573,10 +563,6 @@ INPUT_PORTS_START( josvolly )
 	PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_5C ) )
-/*
- * PORT_BIT( 0x40, IP_ACTIVE_HIGH, IPT_UNKNOWN )
- * PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_UNKNOWN )
- */
 INPUT_PORTS_END
 
 static const gfx_layout gsword_text =
@@ -711,7 +697,6 @@ static MACHINE_DRIVER_START( josvolly )
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(josvolly_cpu2_map,0)
 	MDRV_CPU_IO_MAP(josvolly_cpu2_io_map,0)
-/* MDRV_CPU_VBLANK_INT(gsword_snd_interrupt,1) */
 	MDRV_CPU_VBLANK_INT(irq0_line_hold,1)
 
 	MDRV_FRAMES_PER_SECOND(60)

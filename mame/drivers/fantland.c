@@ -579,7 +579,6 @@ INPUT_PORTS_START( borntofi )
 
 	PORT_START_TAG( "Controls" )	/* IN7 - 53003 */
 	PORT_DIPNAME( 0x03, 0x03, DEF_STR( Controls ) )
-/* PORT_DIPSETTING(    0x01, "Lightgun" ) */
 	PORT_DIPSETTING(    0x03, "Lightgun" )
 	PORT_DIPSETTING(    0x00, DEF_STR( Trackball ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Joystick ) )

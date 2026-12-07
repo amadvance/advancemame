@@ -1086,7 +1086,7 @@ UINT32 poly_render_quad(poly_manager *poly, void *dest, const rectangle *cliprec
 					float rparam = redge->v1->p[paramnum] + rdy * redge->dpdy[paramnum];
 					float dpdx = (rparam - lparam) * oox;
 
-					unit->extent[extnum].param[paramnum].start = lparam; /* - ((float)istartx + 0.5f) * dpdx; */
+					unit->extent[extnum].param[paramnum].start = lparam;
 					unit->extent[extnum].param[paramnum].dpdx = dpdx;
 				}
 			}
@@ -1311,7 +1311,7 @@ UINT32 poly_render_polygon(poly_manager *poly, void *dest, const rectangle *clip
 					float rparam = redge->v1->p[paramnum] + rdy * redge->dpdy[paramnum];
 					float dpdx = (rparam - lparam) * oox;
 
-					unit->extent[extnum].param[paramnum].start = lparam; /* - ((float)istartx + 0.5f) * dpdx; */
+					unit->extent[extnum].param[paramnum].start = lparam;
 					unit->extent[extnum].param[paramnum].dpdx = dpdx;
 				}
 			}

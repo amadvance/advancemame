@@ -119,8 +119,6 @@ WRITE16_HANDLER( k3_soundbanks_w )
 WRITE16_HANDLER( flagrall_soundbanks_w )
 {
 
-	/* data &= mem_mask; */
-	
 	/*
 	 * 0x0200 on startup
 	 * 0x0100 on startup

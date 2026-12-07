@@ -8,7 +8,6 @@ static UINT8 flipscreen;
 static UINT8 ninjakun_xscroll,ninjakun_yscroll;
 
 UINT8 ninjakun_io_8000_ctrl[4];
-/* static UINT8 old_scroll; */
 
 static void get_fg_tile_info(int tile_index){
 	unsigned int tile_number = videoram[tile_index] & 0xFF;

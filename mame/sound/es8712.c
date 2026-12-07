@@ -362,7 +362,7 @@ void ES8712_play(int which)
 			chip->base_offset = chip->start;
 			chip->sample = 0;
 			chip->count = 2 * (chip->end - chip->start + 1);
-			chip->repeat = 0; /* 1; */
+			chip->repeat = 0;
 
 			/* also reset the ADPCM parameters */
 			chip->signal = -2;

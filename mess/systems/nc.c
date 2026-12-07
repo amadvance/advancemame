@@ -902,9 +902,7 @@ static void nc100_txrdy_callback(int state)
 	{
 		if (state)
 		{
-/* #ifdef VERBOSE */
 			logerror("tx ready\n");
-/* #endif */
 			nc_irq_latch |= (1<<1);
 		}
 	}
@@ -920,9 +918,7 @@ static void nc100_rxrdy_callback(int state)
 	{
 		if (state)
 		{
-/* #ifdef VERBOSE */
 			logerror("rx ready\n");
-/* #endif */
 			nc_irq_latch |= (1<<0);
 		}
 	}
@@ -1335,7 +1331,6 @@ static void nc200_floppy_drive_index_callback(int drive_id)
 #ifdef NC200_DEBUG
 	logerror("nc200 index pulse\n");
 #endif
-/* nc_irq_status |= (1<<4); */
 
 }
 

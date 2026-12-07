@@ -97,10 +97,6 @@ static void get_bg_tile_info(int tile_index)
 			code += 0x2000;
 		else if((egghunt_gfx_banking & 3) == 3)
 			code += 0x4000;
-/*
- * else if((egghunt_gfx_banking & 3) == 1)
- *     code += 0;
- */
 	}
 
 	SET_TILE_INFO(0, code, colour, 0);

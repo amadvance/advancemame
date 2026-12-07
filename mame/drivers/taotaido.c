@@ -304,13 +304,7 @@ INPUT_PORTS_START( taotaido )
 	PORT_DIPSETTING(    0x00, "US" )				/* also (c) Mc O'River Inc */
 	PORT_DIPSETTING(    0x01, DEF_STR( Japan ) )
 	PORT_DIPSETTING(    0x02, "Hong-Kong/Taiwan" )
-/* PORT_DIPSETTING(    0x03, DEF_STR( Japan ) ) */
 	PORT_DIPSETTING(    0x04, "Korea" )
-/*
- * PORT_DIPSETTING(    0x05, DEF_STR( Japan ) )
- * PORT_DIPSETTING(    0x06, DEF_STR( Japan ) )
- * PORT_DIPSETTING(    0x07, DEF_STR( Japan ) )
- */
 	PORT_DIPSETTING(    0x08, DEF_STR( World ) )
 	/* 0x09 to 0x0f : DEF_STR( Japan ) */
 

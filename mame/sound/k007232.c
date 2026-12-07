@@ -62,7 +62,6 @@ typedef struct kdacApcm
 static void KDAC_A_make_fncode( struct kdacApcm *info ){
   int i;
   for( i = 0; i < 0x200; i++ ){
-    /* fncode[i] = (0x200 * 55) / (0x200 - i); */
     info->fncode[i] = ((0x200 * 55.2) / (0x200 - i)) / (440.00 / 2);
   }
 
@@ -83,7 +82,6 @@ static void KDAC_A_update(void *param, stream_sample_t **inputs, stream_sample_t
 	{
 	  int volA,volB,j,out;
 	  unsigned int addr, old_addr;
-	  /* int cen; */
 
 	  /* PCM setup */
 	  addr = info->start[i] + ((info->addr[i]>>BASE_SHIFT)&0x000fffff);

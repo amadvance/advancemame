@@ -1374,10 +1374,6 @@ static void W9901_KeyboardReset(int offset, int data)
 		KeyFakeUnshiftState = 0;
 		KeyAutoRepeatKey = 0;
 	}
-	/*
-	 * else
-	 *   poll_keyboard();
-	 */
 }
 
 /**

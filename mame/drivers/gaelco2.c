@@ -914,9 +914,7 @@ static MACHINE_DRIVER_START( touchgo )
 	 * the chip is stereo, but the game sound is mono because the right channel
 	 * output is for cabinet 1 and the left channel output is for cabinet 2
 	 */
-/* #ifndef ONE_MONITOR */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-/* #endif */
 	MDRV_SOUND_ADD(GAELCO_GAE1, 0)
 	MDRV_SOUND_CONFIG(touchgo_snd_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
@@ -953,9 +951,7 @@ static MACHINE_DRIVER_START( touchgok )
 	 * the chip is stereo, but the game sound is mono because the right channel
 	 * output is for cabinet 1 and the left channel output is for cabinet 2
 	 */
-/* #ifndef ONE_MONITOR */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-/* #endif */
 	MDRV_SOUND_ADD(GAELCO_GAE1, 0)
 	MDRV_SOUND_CONFIG(touchgo_snd_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)
@@ -1461,9 +1457,7 @@ static MACHINE_DRIVER_START( wrally2 )
 	 * the chip is stereo, but the game sound is mono because the right channel
 	 * output is for cabinet 1 and the left channel output is for cabinet 2
 	 */
-/* #ifndef ONE_MONITOR */
 	MDRV_SPEAKER_STANDARD_STEREO("left", "right")
-/* #endif */
 	MDRV_SOUND_ADD(GAELCO_GAE1, 0)
 	MDRV_SOUND_CONFIG(wrally2_snd_interface)
 	MDRV_SOUND_ROUTE(0, "left", 1.0)

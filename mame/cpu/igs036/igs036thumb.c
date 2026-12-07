@@ -1590,5 +1590,4 @@ static void tg0f_1(uint32_t pc, uint32_t op) /* BL */
 	addr += (op & THUMB_BLOP_OFFS) << 1;
 	SetRegister(14, (R15 + 2) | 1);
 	R15 = addr;
-	/* R15 += 2; */
 }

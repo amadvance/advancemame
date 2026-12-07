@@ -687,7 +687,6 @@ INPUT_PORTS_START( cadash )
 	PORT_DIPSETTING(    0xc0, "Stand alone" )
 	PORT_DIPSETTING(    0x80, "Master" )
 	PORT_DIPSETTING(    0x00, "Slave" )
-/* PORT_DIPSETTING(    0x40, "Stand alone" ) */
 
 	PORT_START_TAG("IN0")
 	CADASH_PLAYERS_INPUT( 1 )
@@ -729,7 +728,6 @@ INPUT_PORTS_START( cadashj )
 	PORT_DIPSETTING(    0xc0, "Stand alone" )
 	PORT_DIPSETTING(    0x80, "Master" )
 	PORT_DIPSETTING(    0x00, "Slave" )
-/* PORT_DIPSETTING(    0x40, "Stand alone" ) */
 
 	PORT_START_TAG("IN0")
 	CADASH_PLAYERS_INPUT( 1 )
@@ -771,7 +769,6 @@ INPUT_PORTS_START( cadashu )
 	PORT_DIPSETTING(    0xc0, "Stand alone" )
 	PORT_DIPSETTING(    0x80, "Master" )
 	PORT_DIPSETTING(    0x00, "Slave" )
-/* PORT_DIPSETTING(    0x40, "Stand alone" ) */
 
 	PORT_START_TAG("IN0")
 	CADASH_PLAYERS_INPUT( 1 )
@@ -1361,12 +1358,6 @@ ROM_START( cadash )
 	ROM_REGION( 0x08000, REGION_USER1, 0 )	/* 2 machine interface mcu rom ? */
 	ROM_LOAD( "c21-07.57",   0x00000, 0x08000, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
 
-/*
- * ROM_LOAD( "c21-09",   0x00000, 0x00ada, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
- * ROM_LOAD( "c21-10",   0x00000, 0x00ada, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
- * ROM_LOAD( "c21-11-1", 0x00000, 0x00ada, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
- * ROM_LOAD( "c21-12",   0x00000, 0x00cd5, CRC(f02292bd) SHA1(0a5c06a048ad67f90e0d766b504582e9eef035f7) )
- */
 ROM_END
 
 ROM_START( cadashj )

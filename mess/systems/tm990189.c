@@ -770,28 +770,21 @@ static MACHINE_DRIVER_START(tm990_189)
 	MDRV_CPU_CONFIG(reset_params)
 	MDRV_CPU_PROGRAM_MAP(tm990_189_memmap, 0)
 	MDRV_CPU_IO_MAP(tm990_189_readcru, tm990_189_writecru)
-	/* MDRV_CPU_VBLANK_INT(tm990_189_interrupt, 1) */
-	/* MDRV_CPU_PERIODIC_INT(NULL, 0) */
 
 	MDRV_MACHINE_RESET( tm990_189 )
-	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	/* video hardware - we emulate a 8-segment LED display */
 	MDRV_FRAMES_PER_SECOND(75)
 	MDRV_VBLANK_DURATION(/*DEFAULT_REAL_60HZ_VBLANK_DURATION*/0)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(750, 532)
 	MDRV_VISIBLE_AREA(0, 750-1, 0, 532-1)
 
-	/* MDRV_GFXDECODE(tm990_189_gfxdecodeinfo) */
 	MDRV_PALETTE_LENGTH(tm990_189_palette_size)
 	MDRV_COLORTABLE_LENGTH(/*tm990_189_colortable_size*/0)
 
 	MDRV_PALETTE_INIT(tm990_189)
-	/* MDRV_VIDEO_START(tm990_189) */
 	MDRV_VIDEO_EOF(tm990_189)
 	MDRV_VIDEO_UPDATE(tm990_189)
 
@@ -811,16 +804,12 @@ static MACHINE_DRIVER_START(tm990_189_v)
 	MDRV_CPU_CONFIG(reset_params)
 	MDRV_CPU_PROGRAM_MAP(tm990_189_v_memmap, 0)
 	MDRV_CPU_IO_MAP(tm990_189_readcru, tm990_189_writecru)
-	/* MDRV_CPU_VBLANK_INT(tm990_189_interrupt, 1) */
-	/* MDRV_CPU_PERIODIC_INT(NULL, 0) */
 
 	MDRV_MACHINE_RESET( tm990_189_v )
-	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	/* video hardware */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_TMS9928A(&tms9918_interface)
 	MDRV_VIDEO_EOF(tm990_189)
@@ -858,8 +847,6 @@ ROM_START(990189)
 
 	/* boot ROM */
 	ROM_LOAD("990-469.u33", 0x3000, 0x1000, CRC(e9b4ac1b) SHA1(96e88f4cb7a374033cdf3af0dc26ca5b1d55b9f9))
-	/*ROM_LOAD("unibasic.bin", 0x3000, 0x1000, CRC(de4d9744))*/	/* older, partial dump of university BASIC */
-
 ROM_END
 
 ROM_START(990189v)
@@ -877,8 +864,6 @@ ROM_START(990189v)
 
 	/* boot ROM */
 	ROM_LOAD("990-469.u33", 0x3000, 0x1000, CRC(e9b4ac1b) SHA1(96e88f4cb7a374033cdf3af0dc26ca5b1d55b9f9))
-	/*ROM_LOAD("unibasic.bin", 0x3000, 0x1000, CRC(de4d9744))*/	/* older, partial dump of university BASIC */
-
 ROM_END
 
 #define JOYSTICK_DELTA			10

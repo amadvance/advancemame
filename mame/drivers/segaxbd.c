@@ -448,7 +448,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x2e8000, 0x2e800f) AM_MIRROR(0x003ff0) AM_READWRITE(segaic16_compare_timer_1_r, segaic16_compare_timer_1_w)
 	AM_RANGE(0x2ec000, 0x2ecfff) AM_MIRROR(0x001000) AM_RAM AM_SHARE(5) AM_BASE(&segaic16_roadram_0)
 	AM_RANGE(0x2ee000, 0x2effff) AM_READWRITE(segaic16_road_control_0_r, segaic16_road_control_0_w)
-/* AM_RANGE(0x2f0000, 0x2f3fff) AM_READWRITE(excs_r, excs_w) */
 	AM_RANGE(0x3f8000, 0x3fbfff) AM_RAM AM_SHARE(1)
 	AM_RANGE(0x3fc000, 0x3fffff) AM_RAM AM_SHARE(2)
 ADDRESS_MAP_END
@@ -465,7 +464,6 @@ static ADDRESS_MAP_START( sub_map, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x0e8000, 0x0e800f) AM_MIRROR(0x003ff0) AM_READWRITE(segaic16_compare_timer_1_r, segaic16_compare_timer_1_w)
 	AM_RANGE(0x0ec000, 0x0ecfff) AM_MIRROR(0x001000) AM_RAM AM_SHARE(5)
 	AM_RANGE(0x0ee000, 0x0effff) AM_READWRITE(segaic16_road_control_0_r, segaic16_road_control_0_w)
-/* AM_RANGE(0x0f0000, 0x0f3fff) AM_READWRITE(excs_r, excs_w) */
 ADDRESS_MAP_END
 
 
@@ -875,7 +873,6 @@ static INPUT_PORTS_START( smgp )
 	PORT_DIPSETTING(    0x80, "Cockpit" )
 	PORT_DIPSETTING(    0xc0, "Deluxe" )
 	PORT_DIPSETTING(    0x40, DEF_STR( Upright ) )
-/* PORT_DIPSETTING(    0x00, "Deluxe" ) */
 
 	PORT_START_TAG("ADC0")	/* steering */
 	PORT_BIT( 0xff, 0x7f, IPT_PADDLE ) PORT_MINMAX(0x01,0xff) PORT_SENSITIVITY(100) PORT_KEYDELTA(4)
@@ -1064,7 +1061,6 @@ MACHINE_DRIVER_END
 
 MACHINE_DRIVER_START( loffire )
 	MDRV_IMPORT_FROM(xboard)
-/* MDRV_INTERLEAVE(1750) */
 	MDRV_VIDEO_UPDATE(loffire)
 MACHINE_DRIVER_END
 

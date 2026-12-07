@@ -2645,11 +2645,6 @@ static void dump_mem( int which, int set_title )
 
 	if( set_title )
 	{
-/*
- * if( DBGMEM[which].internal )
- *     win_set_title( WIN_MEM(active_cpu,which), "CPU internal" );
- * else
- */
 			win_set_title( WIN_MEM(active_cpu,which), name_memory(DBGMEM[which].base) );
 	}
 

@@ -194,7 +194,6 @@ char current_filespecification[32] = "*.*";
 const char fs_directory[] = "[DIR]";
 const char fs_device[] = "[DRIVE]";
 const char fs_file[] = "[FILE]";
-/* const char fs_archive[] = "[ARCHIVE]"; */
 
 static ui_menu_item *fs_item;
 static int *fs_types;
@@ -524,7 +523,7 @@ static int fileselect(int selected, const char *default_selection)
 		ui_draw_menu(fs_item, fs_total, sel);
 
 		/* borrowed from usrintrf.c */
-		visible = 0; /* Machine->uiheight / (3 * Machine->uifontheight /2) -1; */
+		visible = 0;
 
 		if (input_ui_pressed_repeat(IPT_UI_DOWN, 8))
 		{

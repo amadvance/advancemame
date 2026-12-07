@@ -333,7 +333,6 @@ ROM_START( irobot )
 ROM_END
 
 	/* Colorprom from John's driver. ? */
-	/* ROM_LOAD( "136029.125",    0x0000, 0x0020, CRC(c05abf82) ) */
 
 
 

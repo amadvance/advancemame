@@ -29,8 +29,6 @@
 
 #define READ_MEM(x) program_read_byte(x)
 
-/* static unsigned char *ROM; */
-
 #define DPPH 0x2c
 #define DPPL 0x30
 #define CTRL 0x3c

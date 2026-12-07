@@ -248,9 +248,6 @@ static UINT64 execute_max(UINT32 ref, UINT32 params, UINT64 *param)
 }
 
 
-/**
- * If (a) return b; else return c;
- */
 static UINT64 execute_if(UINT32 ref, UINT32 params, UINT64 *param)
 {
 	return param[0] ? param[1] : param[2];

@@ -382,5 +382,4 @@ VIDEO_UPDATE( denjinmk )
 	if (!(denjinmk_layer_disable&0x0008)) tilemap_draw(bitmap,cliprect,text_layer,0,2);
 
 	draw_sprites(bitmap,cliprect);
-/* return 0; */
 }

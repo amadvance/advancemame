@@ -529,7 +529,6 @@ ADDRESS_MAP_END
 	PORT_DIPSETTING(	0x0c, DEF_STR( 1C_4C ) ) \
 	PORT_DIPSETTING(	0x0b, DEF_STR( 1C_5C ) ) \
 	PORT_DIPSETTING(	0x0a, DEF_STR( 1C_6C ) ) \
-/*  PORT_DIPSETTING(    0x00, "1/1" ) */ \
 	PORT_DIPNAME( 0xf0, 0xf0, DEF_STR( Coin_B ) ) \
 	PORT_DIPSETTING(	0x70, DEF_STR( 4C_1C ) ) \
 	PORT_DIPSETTING(	0x80, DEF_STR( 3C_1C ) ) \
@@ -546,7 +545,6 @@ ADDRESS_MAP_END
 	PORT_DIPSETTING(	0xc0, DEF_STR( 1C_4C ) ) \
 	PORT_DIPSETTING(	0xb0, DEF_STR( 1C_5C ) ) \
 	PORT_DIPSETTING(	0xa0, DEF_STR( 1C_6C ) )
-/* PORT_DIPSETTING(    0x00, "1/1" ) */
 
 /* If you don't like the description, feel free to change it */
 #define DSW0_BIT7 \
@@ -2399,7 +2397,6 @@ INPUT_PORTS_START( ufosensi )
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Lives ) )
 	PORT_DIPSETTING(	0x0c, "3" )
 	PORT_DIPSETTING(	0x04, "4" )
-/* PORT_DIPSETTING(    0x08, "4" ) */
 	PORT_DIPSETTING(	0x00, "5" )
 	PORT_DIPNAME( 0x10, 0x00, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( Upright ) )

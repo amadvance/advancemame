@@ -18,7 +18,6 @@ void osd_wait_for_debugger(void);
 
 
 /* these are the parameters passed into osd_create_display */
-/* In mamecore.h: typedef struct _osd_create_params osd_create_params; */
 struct _osd_create_params
 {
 	int width, height;			/* width and height */

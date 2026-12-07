@@ -144,7 +144,6 @@ static int wheelfir_six_pos = 0;
 
 static WRITE16_HANDLER(wheelfir_blit_w)
 {
-	/* wheelfir_blitdata[offset]=data; */
 	COMBINE_DATA(&wheelfir_blitdata[offset]);
 
 
@@ -335,14 +334,6 @@ static ADDRESS_MAP_START( wheelfir_main, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x720002, 0x720003) AM_WRITE(pal_data_w) /* lots of different values.. also blitter? palette? */
 /* AM_RANGE(0x720004, 0x720005) AM_WRITE(MWA16_NOP) // always ffff? */
 
-/*
- * AM_RANGE(0x740000, 0x740001) AM_WRITE(MWA16_NOP)
- * AM_RANGE(0x760000, 0x760001) AM_WRITE(MWA16_NOP)
- * AM_RANGE(0x740000, 0x740001) AM_WRITE(MWA16_NOP)
- * AM_RANGE(0x7a0000, 0x7a0001) AM_WRITE(MWA16_NOP)
- * AM_RANGE(0x7c0000, 0x7c0001) AM_WRITE(MWA16_NOP)
- */
-
   ADDRESS_MAP_END
 
 
@@ -495,7 +486,6 @@ INPUT_PORTS_END
 static INTERRUPT_GEN( wheelfir_irq )
 {
 
-/* wheelfir_myram[0x1cb8]=mame_rand()&1; */
 	wheelfir_myram[0x1cb9]=mame_rand()&1; /* hack! */
 	switch (  cpu_getiloops() )
 	{

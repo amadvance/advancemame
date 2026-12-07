@@ -491,7 +491,6 @@ static int BD1_setdata(int id, int segdata, int data)
 			{ /* no window selected default to rotate mode */
 	  			if ( mode == 2 )      mode = 0;
 				else if ( mode == 3 ) mode = 1;
-				/* mode &= -2; */
 	}
 
 	switch ( mode )

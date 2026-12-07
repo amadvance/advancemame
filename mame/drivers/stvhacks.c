@@ -510,7 +510,6 @@ static READ32_HANDLER( groovef_speedup_r )
 	if (activecpu_get_pc()==0x060a4972)
 	{
 		cpu_spinuntil_int(); /* title logos */
-/* logerror ("groove speedup skipping\n"); */
 
 	}
 

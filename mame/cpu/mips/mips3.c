@@ -1597,7 +1597,6 @@ INLINE void handle_cop0(UINT32 op)
 					break;
 
 				case 0x08:	/* TLBP */
-/* DEBUGGER_BREAK; */
 					for (index = 0; index < 48; index++)
 					{
 						UINT64 mask = ~(mips3.tlb[index].page_mask & ((mips3.cpr[0][COP0_PRId] == 0x5500) ? U64(0x7fffe000) : U64(0x01ffe000))) & ~U64(0x1fff);
@@ -1621,7 +1620,6 @@ printf("Mask = %08X%08X  TLB = %08X%08X  MATCH = %08X%08X\n",
 						{
 #if PRINTF_TLB
 							printf("TLBP: Should have not found an entry\n");
-/* DEBUGGER_BREAK; */
 #endif
 						}
 						mips3.cpr[0][COP0_Index] = index;
@@ -1632,7 +1630,6 @@ printf("Mask = %08X%08X  TLB = %08X%08X  MATCH = %08X%08X\n",
 						{
 #if PRINTF_TLB
 							printf("TLBP: Should have found an entry\n");
-/* DEBUGGER_BREAK; */
 #endif
 						}
 						mips3.cpr[0][COP0_Index] = 0x80000000;

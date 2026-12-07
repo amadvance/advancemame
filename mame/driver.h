@@ -172,7 +172,6 @@
 
 
 
-/* In mamecore.h: typedef struct _machine_config machine_config; */
 struct _machine_config
 {
 	cpu_config			cpu[MAX_CPU];				/* array of CPUs in the system */
@@ -214,7 +213,6 @@ struct _machine_config
 };
 
 
-/* In mamecore.h: typedef struct _game_driver game_driver; */
 struct _game_driver
 {
 	const char *		source_file;				/* set this to __FILE__ */

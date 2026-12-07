@@ -188,7 +188,6 @@ DEVICE_INIT( ti990_hd )
 	d->unsafe = 1;
 
 	/* clear attention line */
-	/* hdc.w[0] &= ~ (0x80 >> id); */
 
 	return device_init_mess_hd(image);
 }
@@ -941,11 +940,6 @@ static void restore(void)
 	}
 
 	hdc.d[dsk_sel].unsafe = 0;		/* I think */
-
-	/*
-	 * if (seek_to_sector(dsk_sel, 0, 0, 0))
-	 *   return;
-	 */
 
 	hdc.w[7] |= w7_idle | w7_complete;
 	update_interrupt();

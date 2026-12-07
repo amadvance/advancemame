@@ -26,8 +26,6 @@ typedef struct _SID6581
 
 	int reg[0x20];
 
-/* bool sidKeysOn[0x20], sidKeysOff[0x20]; */
-
 	UINT8 masterVolume;
 	UINT16 masterVolumeAmplIndex;
 

@@ -140,7 +140,6 @@ static ADDRESS_MAP_START( pktgaldb_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x140006, 0x140007) AM_READ(pckgaldx_unknown_r) /* sound? */
 	AM_RANGE(0x150006, 0x150007) AM_READ(pckgaldx_unknown_r) /* sound? */
 
-/* AM_RANGE(0x160000, 0x167fff) AM_READ(MRA16_RAM) */
 	AM_RANGE(0x170000, 0x17ffff) AM_READ(MRA16_RAM)
 
 /*

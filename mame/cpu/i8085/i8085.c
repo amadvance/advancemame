@@ -293,7 +293,6 @@ INLINE void execute_one(int opcode)
 				i8085_ICount -= 7;		/* RIM  */
 				I.AF.b.h = I.IM;
 				I.AF.b.h |= RIM_IEN; RIM_IEN = 0; /* AT: read and clear IEN status latch */
-/* survival_prot ^= 0x01; */
 			} else {
 				i8085_ICount -= 4;		/* NOP undocumented */
 			}

@@ -58,8 +58,6 @@
  * #define MK68901_CLOCK   (2457600*1.2)
  */
 
-/* static int disk_changed[2]; */
-
 UINT16 *atarist_ram,*sub_ram,*atarist_bank_ram,*atarist_edfs_ram,*atarist_blitter_ram;
 unsigned int pal_lookup[16];
 
@@ -206,7 +204,6 @@ if (current_pixel!=96) return; /* hmm */
 
 		d+=8;
 		bm+=32;
-/* bm+=16; */
 	}
 
 		current_pixel=end;
@@ -1054,7 +1051,6 @@ logerror("Doing blit\n");
 		/* End */
 		if (x_count>2) {
 			dest_addr+=dst_x_inc;
-/* BLITTER_DO_SOURCE; */
 			if ((!blitter.nfsr) || ((~(0xffff>>blitter.skew))>end_mask3)) {
 				source_addr += src_x_inc;
 				BLITTER_DO_SOURCE;
@@ -1192,11 +1188,6 @@ static WRITE16_HANDLER( atarist_shifter_w )
 static int a;
 
 		resolution=(data>>8)&3;
-
-/*
- * if (a!=resolution)
- *     osd_set_display(640,480,Machine->drv->video_attributes);
- */
 
 		a=resolution;
 
@@ -1703,10 +1694,7 @@ static MACHINE_DRIVER_START( ataris )
 	/* video hardware, doubled to allow mode changes */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER | VIDEO_UPDATE_BEFORE_VBLANK)
 	MDRV_SCREEN_SIZE(512*2, 313*1)	/* 50Hz values (Note, 60Hz is 508 by 315) */
-	/* MDRV_VISIBLE_AREA(0, 639, 0+63, 239+63) */
-	/* MDRV_VISIBLE_AREA(0, 639, 0+(63*2), (239+63)*2) */
 	MDRV_VISIBLE_AREA(96*2, (320+96)*2-1, 0+63, 239+63)
-	/* MDRV_VISIBLE_AREA(0, 639, 0, 239+63) */
 	MDRV_GFXDECODE( gfxdecodeinfo )
 	MDRV_PALETTE_LENGTH(512)
 	MDRV_COLORTABLE_LENGTH(512)
@@ -1729,16 +1717,10 @@ ROM_START( atarist )
 	/* Up to 4 Meg Main RAM */
 
 	ROM_REGION(0x40000, REGION_USER1,ROMREGION_16BIT) /* System rom */
-/* ROM_LOAD_WIDE( "tos_206.img", 0x00000, 0x30000,CRC(3f2f840f) SHA1(ee58768bdfc602c9b14942ce5481e97dd24e7c83)) */
 
 	ROM_LOAD ( "tos_104.img", 0x00000, 0x30000,CRC(90f4fbff) SHA1(2487f330b0895e5d88d580d4ecb24061125e88ad))
-/*
- * ROM_LOAD_WIDE( "tos102uk.rom", 0x00000, 0x30000,CRC(3b5cd0c5) SHA1(87900a40a890fdf03bd08be6c60cc645855cbce5))
- * ROM_LOAD_WIDE( "tos100.img", 0x00000, 0x30000,CRC(d331af30) SHA1(7bcc2311d122f451bd03c9763ade5a119b2f90da))
- */
 
 	ROM_REGION(0x40000, REGION_USER2,0) /* Cartridge rom */
-	/* ROM_LOAD_WIDE( "cart.exe", 0x00000, 0x30000,CRC(b997f9cb)) */
 ROM_END
 
 /*

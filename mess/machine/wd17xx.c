@@ -666,7 +666,6 @@ static void wd179x_set_data_request(void)
 	if (w->status & STA_2_DRQ)
 	{
 		w->status |= STA_2_LOST_DAT;
-/* return; */
 	}
 
 	/* set drq */
@@ -842,7 +841,6 @@ static void wd179x_timed_write_sector_request(void)
 	}
 	
 	/* eventually set data request bit */
-/* w->status |= w->status_drq; */
 
 	if (VERBOSE)
 	{
@@ -920,7 +918,6 @@ READ8_HANDLER ( wd179x_sector_r )
 			 * not incremented after each sector - only incremented in multi-sector
 			 * operation. If this remained as it was oric software would not run!
 			 */
-		/* w->sector++; */
 			/*
 			 * Delay the INTRQ 3 byte times becuase we need to read two CRC bytes and
 			 * compare them with a calculated CRC
@@ -1157,7 +1154,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		}
 
 		/* simulate seek time busy signal */
-		w->busy_count = 0;	/* w->busy_count * ((data & FDC_STEP_RATE) + 1); */
+		w->busy_count = 0;
 		wd179x_set_busy(w,0.1);
 
 	}
@@ -1170,7 +1167,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		w->command_type = TYPE_I;
         /* if it is a real floppy, issue a step command */
 		/* simulate seek time busy signal */
-		w->busy_count = 0;	/* ((data & FDC_STEP_RATE) + 1); */
+		w->busy_count = 0;
 
 		floppy_drive_seek(wd179x_current_image(), w->direction);
 
@@ -1190,7 +1187,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		w->command_type = TYPE_I;
         w->direction = +1;
 		/* simulate seek time busy signal */
-		w->busy_count = 0;	/* ((data & FDC_STEP_RATE) + 1); */
+		w->busy_count = 0;
 
 		floppy_drive_seek(wd179x_current_image(), w->direction);
 
@@ -1208,7 +1205,7 @@ WRITE8_HANDLER ( wd179x_command_w )
 		w->command_type = TYPE_I;
         w->direction = -1;
 		/* simulate seek time busy signal */
-		w->busy_count = 0;	/* ((data & FDC_STEP_RATE) + 1); */
+		w->busy_count = 0;
 
 		/* for now only allows a single drive to be selected */
 		floppy_drive_seek(wd179x_current_image(), w->direction);
@@ -1218,11 +1215,6 @@ WRITE8_HANDLER ( wd179x_command_w )
 
 		wd179x_set_busy(w,0.1);
 	}
-
-/*
- * if (w->busy_count==0)
- *     w->status &= ~STA_1_BUSY;
- */
 
 /*
  * toggle index pulse at read

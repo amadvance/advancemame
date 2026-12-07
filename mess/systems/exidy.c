@@ -100,9 +100,7 @@ static int device_load_exidy_floppy(mess_image *image, mame_file *file)
 
 
 static unsigned char exidy_fe;
-/* static unsigned char exidy_ff; */
 
-/* static int exidy_parallel_control; */
 static int exidy_keyboard_line;
 static unsigned long exidy_hd6402_state;
 
@@ -837,12 +835,6 @@ ROM_START(exidy)
 
 	ROM_CART_LOAD(0, "rom\0", 0xc000, 0x2000, ROM_NOMIRROR | ROM_OPTIONAL)
 
-/*
- * ROM_LOAD_OPTIONAL("exsb1-1.dat", 0x0c000, 0x0800, CRC(1dd20d80) SHA1(dd34364ca1a35caa7255b18e6c953f6df664cc74))
- * ROM_LOAD_OPTIONAL("exsb1-2.dat", 0x0c800, 0x0800, CRC(1068a3f8) SHA1(6395f2c9829d537d68b75a750acbf27145f1bbad))
- * ROM_LOAD_OPTIONAL("exsb1-3.dat", 0x0d000, 0x0800, CRC(e6332518) SHA1(fe27fccc82f86b90453c4fae55371f3a050dd6dc))
- * ROM_LOAD_OPTIONAL("exsb1-4.dat", 0x0d800, 0x0800, CRC(a370cb19) SHA1(75fffd897aec8c3dbe1a918f5a29485e603004cb))
- */
 ROM_END
 
 ROM_START(exidyd)

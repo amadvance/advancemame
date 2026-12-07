@@ -7,7 +7,6 @@
 #include "driver.h"
 #include "vidhrdw/konamiic.h"
 
-/* static int spriteram_offset; */
 static unsigned char *private_spriteram_2,*private_spriteram;
 
 unsigned char *contra_fg_vram,*contra_fg_cram;

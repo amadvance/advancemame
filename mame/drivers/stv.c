@@ -2294,14 +2294,12 @@ static ADDRESS_MAP_START( stv_mem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00400000, 0x0040001f) AM_READWRITE(stv_io_r32, stv_io_w32) AM_BASE(&ioga) AM_SHARE(4) AM_MIRROR(0x20)
 	AM_RANGE(0x01000000, 0x01000003) AM_WRITE(minit_w)
 	AM_RANGE(0x01406f40, 0x01406f43) AM_WRITE(minit_w) /* prikura seems to write here .. */
-/* AM_RANGE(0x01000000, 0x01000003) AM_WRITE(minit_w) AM_MIRROR(0x00080000) */
 	AM_RANGE(0x01800000, 0x01800003) AM_WRITE(sinit_w)
 	AM_RANGE(0x02000000, 0x04ffffef) AM_ROM AM_ROMBANK(1) AM_REGION(REGION_USER1, 0) /* cartridge */
 	AM_RANGE(0x04fffff0, 0x04ffffff) AM_READWRITE(a_bus_ctrl_r,a_bus_ctrl_w)
 	AM_RANGE(0x05800000, 0x0589ffff) AM_READWRITE(stvcd_r, stvcd_w)
 	/* Sound */
 	AM_RANGE(0x05a00000, 0x05a7ffff) AM_READWRITE(stv_sh2_soundram_r, stv_sh2_soundram_w)
-	/* AM_RANGE(0x05a80000, 0x05afffff) AM_READ(stv_sh2_random_r) */
 	AM_RANGE(0x05b00000, 0x05b00fff) AM_READWRITE(stv_scsp_regs_r32, stv_scsp_regs_w32)
 	/* VDP1 */
 	/* 0x05c00000-0x05c7ffff VRAM */
@@ -2800,7 +2798,6 @@ DRIVER_INIT ( stv )
     smpc_ram[0x2d] = DectoBCD(today->tm_min);
     smpc_ram[0x2f] = DectoBCD(today->tm_sec);
     smpc_ram[0x31] = 0x00; /* CTG1=0 CTG0=0 (correct??) */
-/* smpc_ram[0x33] = readinputport(7); */
  	smpc_ram[0x5f] = 0x10;
 
  	#ifdef MAME_DEBUG
@@ -3105,7 +3102,7 @@ MACHINE_DRIVER_END
 	ROM_LOAD16_WORD_SWAP_BIOS( 6, "stv110.bin",     0x000000, 0x080000, CRC(3dfeda92) SHA1(8eb33192a57df5f3a1dfb57263054867c6b2db6d) ) /* ?? */ \
 	ROM_LOAD16_WORD_SWAP_BIOS( 7, "stv1061.bin",    0x000000, 0x080000, CRC(728dbca3) SHA1(0ed2030177f0aa8285645c395ae9ad9f568ab1d6) ) /* ST-V Dev Bios (1.061) - Sega 1994, Noted "ST-V Ver 1.061 94/11/25" on EPROM sticker, Coming from a S-TV SG5001A dev board */ \
 	ROM_LOAD16_WORD_SWAP_BIOS( 8, "epr-17740.bin",  0x000000, 0x080000, CRC(5c5aa63d) SHA1(06860d96923b81afbc21e0ad32ee19487d8ff6e7) ) /* ST-V Bios (Japan early) - Sega 1995, Found on a early board dated 02/1995 */ \
-	/*ROM_LOAD16_WORD_SWAP_BIOS( 9, "saturn.bin",       0x000000, 0x080000, CRC(653ff2d8) SHA1(20994ae7ee177ddaf3a430b010c7620dca000fb4) )*/ /* Saturn Eu Bios */ \
+	/* Saturn Eu Bios */ \
 	ROM_REGION( 0x080000, REGION_CPU2, 0 ) /* SH2 code */ \
 	ROM_COPY( REGION_CPU1,0,0,0x080000) \
 
@@ -3123,7 +3120,6 @@ SYSTEM_BIOS_START( stvbios )
 	SYSTEM_BIOS_ADD( 6, "unknown",     "Unknown (debug?)" )
 	SYSTEM_BIOS_ADD( 7, "dev1061",     "Development (bios 1.061)" )
 	SYSTEM_BIOS_ADD( 8, "japanc",      "Japan (bios epr17740)" )
-/* SYSTEM_BIOS_ADD( 9, "saturn",      "Saturn bios :)" ) */
 	/* Korea */
 	/* Asia (Pal Area) */
 	/* Brazil */

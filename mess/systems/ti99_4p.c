@@ -108,11 +108,6 @@ INPUT_PORTS_START(ti99_4p)
 #endif
 			PORT_DIPSETTING( fdc_kind_BwG << config_fdc_bit, "SNUG's BwG" )
 			PORT_DIPSETTING( fdc_kind_hfdc << config_fdc_bit, "Myarc's HFDC" )
-		/*
-		 * PORT_BIT( config_ide_mask << config_ide_bit, 1 << config_ide_bit, IPT_DIPSWITCH_NAME) PORT_NAME("Nouspickel's IDE card")
-		 *   PORT_DIPSETTING( 0x0000, DEF_STR( Off ) )
-		 *   PORT_DIPSETTING( 1 << config_ide_bit, DEF_STR( On ) )
-		 */
 		PORT_BIT( config_rs232_mask << config_rs232_bit, /*1 << config_rs232_bit*/0, IPT_DIPSWITCH_NAME) PORT_NAME("TI RS232 card")
 			PORT_DIPSETTING( 0x0000, DEF_STR( Off ) )
 			PORT_DIPSETTING( 1 << config_rs232_bit, DEF_STR( On ) )
@@ -253,31 +248,25 @@ static MACHINE_DRIVER_START(ti99_4p_60hz)
 	/* basic machine hardware */
 	/* TMS9900 CPU @ 3.0 MHz */
 	MDRV_CPU_ADD(TMS9900, 3000000)
-	/* MDRV_CPU_CONFIG(0) */
 	MDRV_CPU_PROGRAM_MAP(memmap, 0)
 	MDRV_CPU_IO_MAP(readcru, writecru)
 	MDRV_CPU_VBLANK_INT(ti99_4ev_hblank_interrupt, 263)	/* 262.5 in 60Hz, 312.5 in 50Hz */
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)	/* or 50Hz */
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
 	/* video hardware */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(512+32, (212+16)*2)
 	MDRV_VISIBLE_AREA(0, 512+32 - 1, 0, (212+16)*2 - 1)
 
-	/* MDRV_GFXDECODE(NULL) */
 	MDRV_PALETTE_LENGTH(512)
 	MDRV_COLORTABLE_LENGTH(512)
 
 	MDRV_PALETTE_INIT(v9938)
 	MDRV_VIDEO_START(ti99_4ev)
-	/* MDRV_VIDEO_EOF(name) */
 	MDRV_VIDEO_UPDATE(generic_bitmapped)
 
 
@@ -433,7 +422,6 @@ SYSTEM_CONFIG_START(ti99_4p)
 	CONFIG_DEVICE(ti99_ide_harddisk_getinfo)
 	CONFIG_DEVICE(ti99_4p_parallel_getinfo)
 	CONFIG_DEVICE(ti99_4p_serial_getinfo)
-	/* CONFIG_DEVICE(ti99_4p_quickload_getinfo) */
 	CONFIG_DEVICE(ti99_4p_memcard_getinfo)
 SYSTEM_CONFIG_END
 

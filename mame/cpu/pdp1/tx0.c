@@ -964,7 +964,6 @@ static void indexed_address_eval(void)
 {
 	MAR = MAR + XR;
 	MAR = (MAR + (MAR >> 14)) & 0037777;	/* propagate carry around */
-	/* MAR = 0; */
 	if (MAR & 0020000)			/* fix negative (right???) */
 		MAR = (MAR + 1) & 0017777;
 }
@@ -1232,7 +1231,6 @@ static void execute_instruction_8kw(void)
 			XR = XR + ((MBR & 0017777) | ((MBR >> 4) & 0020000));
 			XR = (XR + (XR >> 14)) & 0037777;	/* propagate carry around */
 
-			/* XR = 0; */
 			break;
 
 		case 13:	/* Load Lr indeXed */
@@ -1276,7 +1274,6 @@ static void execute_instruction_8kw(void)
 				 * light gun ff.  (ffs contain one if pen or gun saw displayed
 				 * point.)  Then clear both light pen and light gun ffs
 				 */
-					/* ... = 0; */
 				}
 
 				if (((IR & 001) == 00) && ((MAR & 017000) == 001000))

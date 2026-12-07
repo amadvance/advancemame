@@ -308,10 +308,10 @@ static READ16_HANDLER ( dblewing_prot_r )
 
 
 
-	if ((offset*2)==0x0f8) return 0; /* dblwings_080_data; */
+	if ((offset*2)==0x0f8) return 0;
 	if ((offset*2)==0x104) return 0;
 	if ((offset*2)==0x10e) return 0;
-	if ((offset*2)==0x206) return 0; /* dblwings_70c_data; */
+	if ((offset*2)==0x206) return 0;
 	if ((offset*2)==0x25c) return 0;
 	if ((offset*2)==0x284) return 0; /* 3rd player 2nd boss */
 	if ((offset*2)==0x432) return 0; /* boss on water level? */
@@ -325,10 +325,6 @@ static READ16_HANDLER ( dblewing_prot_r )
 
 static WRITE16_HANDLER( dblewing_prot_w )
 {
-/*
- * if(offset*2 != 0x380)
- * printf("dblewing prot w %08x, %04x, %04x %04x\n",cpu_get_pc(space->cpu), offset*2, mem_mask,data);
- */
 
 	switch(offset*2)
 	{

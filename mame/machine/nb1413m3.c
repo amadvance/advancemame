@@ -279,7 +279,7 @@ READ8_HANDLER( nb1413m3_sndrom_r )
 
 WRITE8_HANDLER( nb1413m3_sndrombank1_w )
 {
-	nb1413m3_outcoin_w(0, data);				/* (data & 0x04) >> 2; */
+	nb1413m3_outcoin_w(0, data);
 	nb1413m3_nmi_enable = ((data & 0x20) >> 5);
 	nb1413m3_sndrombank1 = (((data & 0xc0) >> 5) | ((data & 0x10) >> 4));
 }

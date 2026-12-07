@@ -3745,7 +3745,6 @@ static void xchb_a( void )
 static void xchb_b( void )
 {
 	UINT16	t;
-/* UINT16	u; */
 
 	t = RDB;
 

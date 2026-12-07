@@ -195,7 +195,6 @@ VIDEO_UPDATE(boogwing)
 		 * This mode uses playfield 3 to shadow sprites & playfield 2 (instead of
 		 * regular alpha-blending, the destination is inverted).  Not yet implemented.
 		 */
-/* deco16_tilemap_3_draw(bitmap,cliprect,TILEMAP_ALPHA,32); */
 	}
 	else
 	{

@@ -369,31 +369,6 @@ INPUT_PORTS_START( frogs )
 	PORT_BIT( 0x7e, IP_ACTIVE_LOW, IPT_UNKNOWN ) /* probably unused */
 	PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_COIN1 ) PORT_IMPULSE(30) /* PORT_RESETCPU */
 
-/*
- * PORT_START_TAG("IN2")
- * PORT_ADJUSTER( 25, "Boing Volume" )
- */
-
-/*
- * PORT_START_TAG("IN3")
- * PORT_ADJUSTER( 25, "Buzzz Volume" )
- */
-
-/*
- * PORT_START_TAG("IN4")
- * PORT_ADJUSTER( 25, "Croak Volume" )
- */
-
-/*
- * PORT_START_TAG("IN5")
- * PORT_ADJUSTER( 25, "Hop Volume" )
- */
-
-/*
- * PORT_START_TAG("IN6")
- * PORT_ADJUSTER( 50, "Splash Volume" )
- */
-
 	PORT_START_TAG("IN2")
 	PORT_ADJUSTER( 50, "Zip Volume" )
 

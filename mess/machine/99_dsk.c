@@ -1319,10 +1319,6 @@ static int hfdc_cru_r(int offset)
 				reply |= 1;
 			if (motor_on)
 				reply |= 2;
-			/*
-			 * if (hfdc_dma_in_progress)
-			 *   reply |= 4;
-			 */
 		}
 		break;
 

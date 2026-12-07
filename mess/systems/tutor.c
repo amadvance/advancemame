@@ -559,14 +559,11 @@ static MACHINE_DRIVER_START(tutor)
 	MDRV_CPU_PROGRAM_MAP(tutor_memmap, 0)
 	MDRV_CPU_IO_MAP(tutor_readcru, /*tutor_writecru*/0)
 	MDRV_CPU_VBLANK_INT(tutor_vblank_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( tutor )
-	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	/* video hardware */
 	MDRV_TMS9928A( &tms9929a_interface )

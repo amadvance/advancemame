@@ -302,7 +302,7 @@ static void draw_layer( mame_bitmap *bitmap, int opaque ){
 	int i, y1, y2, yd;
 	int bank_table[4];
 	int dx, dy, palette;
-	int tile_flipx = 0; /* video_register&TWIN16_TILE_FLIPX; */
+	int tile_flipx = 0;
 	int tile_flipy = video_register&TWIN16_TILE_FLIPY;
 
 	if( ((video_register&TWIN16_PLANE_ORDER)?1:0) != opaque ){

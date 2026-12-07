@@ -112,11 +112,6 @@ void genesis_vdp_start (genvdp *current_vdp)
 		if (Machine->gfx[gfx_index] == 0)
 			break;
 
-/*
- * if (gfx_index == MAX_GFX_ELEMENTS)
- *     return 1;
- */
-
 	/* create the char set (gfx will then be updated dynamically from RAM) */
 	Machine->gfx[gfx_index] = allocgfx(&charlayout);
 	decodegfx(Machine->gfx[gfx_index] , (UINT8 *)&current_vdp->genesis_vdp_vram, 0, 1);
@@ -428,7 +423,6 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + (line *2)];
 			break;
 		case 2: /* cell scroll */
-/* hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line>>4) *2)]; */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line&0xf8) *2)];
 
 			break;
@@ -569,7 +563,6 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + (line *2)];
 			break;
 		case 2: /* cell scroll */
-/* hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line>>4) *2)]; */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line&0xf8) *2)];
 			break;
 		case 3: /* line scroll */
@@ -726,7 +719,6 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + (line *2)];
 			break;
 		case 2: /* cell scroll */
-/* hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line>>4) *2)]; */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1)+1 + ((line&0xf8) *2)];
 			break;
 		case 3: /* line scroll */
@@ -836,7 +828,6 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + (line *2)];
 			break;
 		case 2: /* cell scroll */
-/* hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line>>4) *2)]; */
 			hscroll_line = -genesis_vdp.genesis_vdp_vram[(hscroll_base>>1) + ((line&0xf8) *2)];
 			break;
 		case 3: /* line scroll */
@@ -864,7 +855,6 @@ void genesis_vdp_render_scanline (genvdp *current_vdp, int line)
 			(( win_right)  && (_2tileblock< win_hpos))
 			);
 
-	/* if () block_is_not_vwindow = 0; */
 /* if ((line<=windowtpos) && (line>=windowtpos)) */
 		if (block_is_not_vwindow && block_is_not_hwindow)
 		{
@@ -1093,7 +1083,6 @@ READ16_HANDLER( genesis_68000_z80_read )
 	if ((offset >= 0) && (offset <= 0x3fff))
 	{
 		offset &=0x1fff; /* due to mirror */
-	/* logerror("Read Mask %04x from Z80 offset %04x\n", mem_mask, offset); */
 		return memory_region(REGION_CPU2)[offset^1] | (memory_region(REGION_CPU2)[offset] <<8);
 
 	}
@@ -1137,7 +1126,6 @@ WRITE16_HANDLER( genesis_68000_z80_write )
 
 		if ((ACCESSING_LSB) && (ACCESSING_MSB))
 		{
-		/* logerror("word access wrote to z80!\n"); */
 			/* ignore LSB */
 			memory_region(REGION_CPU2)[offset] = (data & 0xff00)>>8;
 
@@ -1179,7 +1167,6 @@ READ16_HANDLER( genesis_68000_z80_busreq_r )
 
 WRITE16_HANDLER( genesis_68000_z80_busreq_w )
 {
-/* logerror("genesis_68000_z80_busreq_w %04x",data); */
 	/* write 0100 requests z80 bus (z80 paused) */
 	if (data == 0x0000)
 	{
@@ -1404,15 +1391,12 @@ WRITE16_HANDLER ( genesis_68000_io_w )
 			logerror("attempted write to version register?!\n");
 			break;
 		case 0x01: /* Port A data */
-/* logerror("write to data port A with control register A %02x step1 %02x step2 %02x\n", genesis_io_ram[0x04], (genesis_io_ram[0x01] & !((genesis_io_ram[0x04]&0x7f)|0x80)),  (data & ((genesis_io_ram[0x04]&0x7f)|0x80))   ); */
 			genesis_io_ram[0x01] = (genesis_io_ram[0x01] & ((genesis_io_ram[0x04]^0xff)|0x80)) | (data & ((genesis_io_ram[0x04]&0x7f)|0x80));
 			break;
 		case 0x02: /* Port B data */
-/* logerror("write to data port B with control register B %02x\n", genesis_io_ram[0x05]); */
 			genesis_io_ram[0x02] = (genesis_io_ram[0x02] & ((genesis_io_ram[0x05]^0xff)|0x80)) | (data & ((genesis_io_ram[0x05]&0x7f)|0x80));
 			break;
 		case 0x03: /* Port C data */
-/* logerror("write to data port C with control register C %02x\n", genesis_io_ram[0x06]); */
 			genesis_io_ram[0x03] = (genesis_io_ram[0x03] & ((genesis_io_ram[0x06]^0xff)|0x80)) | (data & ((genesis_io_ram[0x06]&0x7f)|0x80));
 			break;
 		case 0x04: /* Port A control */
@@ -1448,7 +1432,6 @@ UINT16 genesis_vdp_data_read ( genvdp *current_vdp )
 	UINT16 retdata;
 
 	retdata = 0;
-/* return 0; */
 
 	current_vdp -> genesis_vdp_command_pending = 0;
 
@@ -1514,8 +1497,6 @@ UINT16 genesis_vdp_control_read ( genvdp *current_vdp )
 UINT16 genesis_vdp_hvcounter_read ( genvdp *current_vdp )
 {
 	int vcnt = current_vdp->sline;
-
-/* vcnt -=1; */
 
 
 	if (vcnt>0xea) vcnt -=5;
@@ -1985,8 +1966,6 @@ void genesis_vdp_write ( genvdp *current_vdp, offs_t offset, UINT16 data, UINT16
 						SN76496_1_w(0, (data) & 0xff); break;
 
 
-	/* break; */
-
 		case 0x18: /* nothing */
 		case 0x1a: /* nothing */
 			logerror("Write to VDP offset 0x18 / 0x1a, no effect!\n"); break;
@@ -2109,7 +2088,6 @@ WRITE8_HANDLER( genesis_z80_bank_sel_w )
  READ8_HANDLER ( genesis_banked_68k_r )
 {
 	UINT32 addr;
-/* UINT16 dat; */
 
 
 	addr = genesis_z80_bank_addr | offset;
@@ -2196,8 +2174,6 @@ INTERRUPT_GEN( genesis_interrupt )
 
 	if (scan==0) genesis_vdp.irq4_counter = genesis_vdp.genesis_vdp_regs[0x0a];
 
-
-/* if (scan>=0xea) genesis_vdp.irq4_counter +=5; */
 
 
 

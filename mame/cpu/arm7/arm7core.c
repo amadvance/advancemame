@@ -1338,7 +1338,6 @@ static void HandleALU( UINT32 insn )
                 R15 = rd;
 
                 /* IRQ masks may have changed in this instruction */
-/* ARM7_CHECKIRQ; */
             }
             else
                 /* S Flag is set - Write results to register & update CPSR (which was already handled using HandleALU flag macros) */
@@ -1356,7 +1355,6 @@ static void HandleALU( UINT32 insn )
             R15 = rd;
 
             /* IRQ masks may have changed in this instruction */
-/* ARM7_CHECKIRQ; */
         }
         else
         {

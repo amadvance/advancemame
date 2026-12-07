@@ -238,7 +238,7 @@ static void get_tile_info_B_8( int offset )
 		if (ygv608.bits16)
 		{
 			j += ((int)(ygv608.pattern_name_table[i+1] & ygv608.na8_mask )) << 8;
-			attr = ygv608.pattern_name_table[i+1] >> 4; /*& 0x00; 0xf0;*/
+			attr = ygv608.pattern_name_table[i+1] >> 4;
 
             if (ygv608.regs.s.r7 & r7_flip)
             {
@@ -421,7 +421,7 @@ static void get_tile_info_B_16( int offset )
     j = ygv608.pattern_name_table[i];
     if( ygv608.bits16 ) {
       j += ((int)(ygv608.pattern_name_table[i+1] & ygv608.na8_mask )) << 8;
-      attr = ygv608.pattern_name_table[i+1] >> 4; /*& 0x00; 0xf0;*/
+      attr = ygv608.pattern_name_table[i+1] >> 4;
 
       if (ygv608.regs.s.r7 & r7_flip)
       {

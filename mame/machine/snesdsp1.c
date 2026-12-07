@@ -992,7 +992,6 @@ static UINT8 dsp1_read(UINT16 address)
 	}
 
 	/* status register */
-/* printf("dsp_r: %02x\n", 0x80); */
 	return 0x80;
 }
 

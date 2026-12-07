@@ -350,7 +350,6 @@ INPUT_PORTS_START( tbowl )
 	PORT_DIPSETTING (   0xe0, "0:35" )
 	PORT_DIPSETTING (   0xe8, "0:30" )
 	PORT_DIPSETTING (   0xf0, "0:25" )
-/* PORT_DIPSETTING (   0xf8, "1:00" ) */
 
 	PORT_START	/* DSW2 (0xfc09 -> 0xffb5) */
 	PORT_DIPNAME( 0x03, 0x03, "Difficulty (unused ?)" )	/* To be checked again */
@@ -458,7 +457,6 @@ INPUT_PORTS_START( tbowlj )
 	PORT_DIPSETTING (   0xe0, "0:35" )
 	PORT_DIPSETTING (   0xe8, "0:30" )
 	PORT_DIPSETTING (   0xf0, "0:25" )
-/* PORT_DIPSETTING (   0xf8, "1:00" ) */
 
 	PORT_START	/* DSW2 (0xfc09 -> 0xffb5) */
 	PORT_DIPNAME( 0x03, 0x03, "Difficulty (unused ?)" )	/* To be checked again */

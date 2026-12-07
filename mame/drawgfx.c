@@ -388,7 +388,6 @@ INLINE void blockmove_NtoN_transpen_noremap_flipx8(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	/* srcdata += srcwidth-1; */
 	srcdata -= 3;
 
 	trans4 = transpen * 0x01010101;
@@ -477,7 +476,6 @@ INLINE void blockmove_NtoN_transpen_noremap_flipx16(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -534,7 +532,6 @@ INLINE void blockmove_NtoN_transpen_noremap_flipx32(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -4903,7 +4900,6 @@ DECLARE(blockmove_NtoN_opaque_noremap_flipx,(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -4974,7 +4970,6 @@ DECLARE(blockmove_NtoN_opaque_remap_flipx,(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -5046,7 +5041,6 @@ DECLARE(blockmove_NtoN_blend_noremap_flipx,(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{
@@ -5120,7 +5114,6 @@ DECLARE(blockmove_NtoN_blend_remap_flipx,(
 
 	srcmodulo += srcwidth;
 	dstmodulo -= srcwidth;
-	/* srcdata += srcwidth-1; */
 
 	while (srcheight)
 	{

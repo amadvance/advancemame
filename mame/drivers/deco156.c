@@ -563,7 +563,6 @@ ROM_START( hvysmsh )
 	ROM_REGION( 0x200000, REGION_SOUND2, 0 ) /* Oki samples */
 	ROM_LOAD( "mbg-04.11k",    0x00000, 0x200000, CRC(2281c758) SHA1(934691b4002ecd6bc9a09b8970ff18a09451d492) )
 
-/* ROM_LOAD( "93c46.8k",    0x00, 0x80, CRC(d31fbd5b) SHA1(bf044408c637f6b39afd30ccb86af183ec0acc02) ) */
 ROM_END
 
 /*
@@ -620,7 +619,6 @@ ROM_START( wcvol95 )
 	ROM_REGION( 0x200000, REGION_SOUND1, 0 ) /* YMZ280B-F samples */
 	ROM_LOAD( "mbx-03.13j",    0x00000, 0x200000,  CRC(061632bc) SHA1(7900ac56e59f4a4e5768ce72f4a4b7c5875f5ae8) )
 
-/* ROM_LOAD( "93c46.3k",    0x00, 0x80, CRC(88f8e270) SHA1(cb82203ad38e0c12ea998562b7b785979726afe5) ) */
 ROM_END
 
 static void descramble_sound( int region )

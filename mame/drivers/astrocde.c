@@ -152,7 +152,7 @@ static ADDRESS_MAP_START( wow_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x3fff) AM_WRITE(wow_magicram_w)
 	AM_RANGE(0x4000, 0x7fff) AM_RAM AM_BASE(&wow_videoram)
 	AM_RANGE(0x8000, 0xcfff) AM_ROM
-	AM_RANGE(0xd000, 0xd3ff) AM_RAM /* AM_READWRITE(wow_protected_ram_r, wow_protected_ram_w) AM_BASE(&wow_protected_ram) */
+	AM_RANGE(0xd000, 0xd3ff) AM_RAM
 	AM_RANGE(0xd400, 0xdfff) AM_RAM
 ADDRESS_MAP_END
 
@@ -242,7 +242,7 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xa55b, 0xa55b) AM_WRITE(wow_ramwrite_enable_w) /* ram write enable */
 	AM_RANGE(0x78, 0x7e) AM_MIRROR(0xff00) AM_WRITE(astrocde_pattern_board_w)
 
-/*  AM_RANGE(0xf8, 0xff) AM_MIRROR(0xff00) AM_WRITE(MWA8_NOP) */ /* Gorf uses these */
+/* Gorf uses these */
 ADDRESS_MAP_END
 
 

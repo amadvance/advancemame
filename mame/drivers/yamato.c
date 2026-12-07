@@ -263,11 +263,6 @@ static ADDRESS_MAP_START( yamato_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa001, 0xa001) AM_WRITE(flip_screen_x_w)
 	AM_RANGE(0xa002, 0xa002) AM_WRITE(flip_screen_y_w)
 	AM_RANGE(0xa003, 0xa007) AM_WRITE(yamato_gradient_w)
-/*
- * AM_RANGE(0xa004, 0xa004) AM_WRITE(cclimber_sample_trigger_w)
- * AM_RANGE(0xa800, 0xa800) AM_WRITE(cclimber_sample_rate_w)
- * AM_RANGE(0xb000, 0xb000) AM_WRITE(cclimber_sample_volume_w)
- */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( yamato_writeport, ADDRESS_SPACE_IO, 8 )

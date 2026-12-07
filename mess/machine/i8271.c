@@ -189,7 +189,7 @@ static void i8271_timed_command_complete(void)
 
 void i8271_reset()
 {
-	i8271.StatusRegister = 0;	/* I8271_STATUS_INT_REQUEST | I8271_STATUS_NON_DMA_REQUEST; */
+	i8271.StatusRegister = 0;
 	i8271.Mode = 0x0c0; /* bits 0, 1 are initialized to zero */
 	i8271.ParameterCountWritten = 0;
 	i8271.ParameterCount = 0;
@@ -568,7 +568,6 @@ static void i8271_do_write(void)
 static int i8271_find_sector(void)
 {
 	mess_image *img = current_image();
-/* int track_count_attempt; */
 
 /* track_count_attempt */
 	/* find sector within one revolution of the disc - 2 index pulses */

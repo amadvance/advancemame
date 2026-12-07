@@ -157,9 +157,6 @@ static struct
 	UINT8 data[32];
 }	soundbuf;
 
-/**
- * Static UINT8 sound_flag1, sound_flag2;
- */
 static READ8_HANDLER( soundflags_r )
 {
 	/*
@@ -2726,7 +2723,6 @@ static MACHINE_DRIVER_START( sailormn )
 
 	MDRV_FRAMES_PER_SECOND(15625/271.5)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
-/* MDRV_INTERLEAVE(10) */
 
 	MDRV_MACHINE_RESET(cave)
 	MDRV_NVRAM_HANDLER(cave)

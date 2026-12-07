@@ -1274,21 +1274,6 @@ ROM_START( wgp )
 	ROM_LOAD( "c32-12.7",  0x00000, 0x80000, CRC(df48a37b) SHA1(c0c191f4b8a5f55c0f1e52dac9cd3f7d15adace6) )
 
 /*
- * Pals (Guru dump)
- * ROM_LOAD( "c32-13.14", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-14.19", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-15.52", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-16.54", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-17.53", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-18.64", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-19.27", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-20.67", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-21.85", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-22.24", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c32-23.13", 0x00000, 0x00???, NO_DUMP )
- */
-
-/*
  * Pals on lan interface board
  * ROM_LOAD( "c32-34", 0x00000, 0x00???, NO_DUMP )
  * ROM_LOAD( "c32-35", 0x00000, 0x00???, NO_DUMP )

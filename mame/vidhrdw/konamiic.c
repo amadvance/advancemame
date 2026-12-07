@@ -5988,7 +5988,6 @@ WRITE16_HANDLER( K056832_word_w )
 			 * -------- -----xxx external irqlines enable (not used by GX)
 			 * -------- xx------ tilemap attribute config (FBIT0 and FBIT1)
 			 */
-			/* case 0x06/2: break; */
 
 			/*
 			 * -------- ----DCBA tile mode: 0=512x1, 1=8x8
@@ -6017,7 +6016,6 @@ WRITE16_HANDLER( K056832_word_w )
 			 * 2: rowscroll
 			 * 3: xy scroll
 			 */
-			/* case 0x0a/2: break; */
 
 			case 0x32/2:
 				K056832_change_rambank();

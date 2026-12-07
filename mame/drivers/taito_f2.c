@@ -1643,7 +1643,6 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( camltrua_sound_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM)	/* I can't see a bank control, but there ARE some bytes past 0x8000 */
-/* AM_RANGE(0x4000, 0x7fff) AM_READ(MRA8_BANK1) */
 	AM_RANGE(0x8000, 0x8fff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x9000, 0x9000) AM_READ(YM2203_status_port_0_r)
 	AM_RANGE(0xa001, 0xa001) AM_READ(taitosound_slave_comm_r)
@@ -2423,7 +2422,6 @@ INPUT_PORTS_START( pulirula )
 	PORT_DIPSETTING(    0x0c, "3" )
 	PORT_DIPSETTING(    0x08, "4" )
 	PORT_DIPSETTING(    0x04, "5" )
-/* PORT_DIPSETTING(    0x00, "5" ) */
 	PORT_DIPNAME( 0x30, 0x30, DEF_STR( Lives ) )
 	PORT_DIPSETTING(    0x20, "2" )
 	PORT_DIPSETTING(    0x30, "3" )

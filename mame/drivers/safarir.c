@@ -341,11 +341,6 @@ static MACHINE_DRIVER_START( safarir )
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-/*
- * MDRV_SOUND_ADD(SN76477, 0)
- * MDRV_SOUND_CONFIG(sn76477_interface)
- * MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.25)
- */
 	MDRV_SOUND_ADD(SAMPLES, 0)
 	MDRV_SOUND_CONFIG(safarir_samples_interface)
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 0.50)

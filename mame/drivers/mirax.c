@@ -213,10 +213,6 @@ static ADDRESS_MAP_START( mirax_main_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf400, 0xf400) AM_READ(input_port_3_r)
     AM_RANGE(0xf500, 0xf500) AM_WRITE(coin_w)
 	AM_RANGE(0xf501, 0xf501) AM_WRITE(nmi_mask_w)
-/*
- * AM_RANGE(0xf506, 0xf506)
- * AM_RANGE(0xf507, 0xf507)
- */
 	AM_RANGE(0xf800, 0xf800) AM_WRITE(mirax_sound_cmd_w)
 /* AM_RANGE(0xf900, 0xf900) //sound cmd mirror? ack? */
 ADDRESS_MAP_END

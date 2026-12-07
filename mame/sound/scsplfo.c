@@ -43,7 +43,6 @@ void LFO_Init(void)
     for(i=0;i<256;++i)
     {
 		int a,p;
-/* float TL; */
 		/* Saw */
 		a=255-i;
 		if(i<128)

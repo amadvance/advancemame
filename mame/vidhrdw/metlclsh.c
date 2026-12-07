@@ -97,7 +97,6 @@ WRITE8_HANDLER( metlclsh_bgram_w )
  * 405b (e401 = e a 6 2) writes d000++
  */
 
-/* metlclsh_otherram[offset] |= (data & metlclsh_write_mask); */
 		metlclsh_otherram[offset] = (metlclsh_otherram[offset] & ~metlclsh_write_mask) | (data & metlclsh_write_mask);
 	}
 	else

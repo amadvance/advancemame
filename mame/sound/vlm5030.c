@@ -401,7 +401,6 @@ static void vlm5030_update_callback(void *param,stream_sample_t **inputs, stream
 			/* size */
 			length--;
 		}
-/* return; */
 	}
 	/* stop phase */
 phase_stop:

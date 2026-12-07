@@ -931,7 +931,6 @@ READ8_HANDLER( snes_r_io )
  */
 
 		/* default: */
-			/* printf("snes_r: offset = %x pc = %x\n",offset,activecpu_get_pc()); */
 #endif	/* MESS */
 
 	}

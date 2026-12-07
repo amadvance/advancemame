@@ -377,7 +377,6 @@ static READ16_HANDLER( fake_r )   {   return ssv_scroll[offset];  }
 	AM_RANGE(0x300000, 0x30007f) AM_READ(ES5506_data_0_word_r	)	/*  Sound   */	\
 	AM_RANGE(0x482000, 0x482fff) AM_READWRITE(MRA16_RAM, dsp_w) AM_BASE(&dsp_ram)   \
 	AM_RANGE(_ROM, 0xffffff) AM_READ(MRA16_BANK1			)	/*  ROM     */	    \
-/* AM_RANGE(0x990000, 0x99007f) AM_READ(fake_r) */
 
 #define SSV_WRITEMEM														                                \
 	AM_RANGE(0x000000, 0x00ffff) AM_WRITE(MWA16_RAM) AM_BASE(&ssv_mainram)                    /* RAM */     \
@@ -391,7 +390,6 @@ static READ16_HANDLER( fake_r )   {   return ssv_scroll[offset];  }
 	AM_RANGE(0x240000, 0x240071) AM_WRITE(ssv_irq_ack_w )                                 /* IRQ Ack */     \
 	AM_RANGE(0x260000, 0x260001) AM_WRITE(ssv_irq_enable_w)                               /* IRQ Enable */  \
 	AM_RANGE(0x300000, 0x30007f) AM_WRITE(ES5506_data_0_word_w)                           /* Sound */       \
-/* AM_RANGE(0x990000, 0x99007f) AM_WRITE(ssv_scroll_w) */
 
 
 static UINT16 *ssv_input_sel;
@@ -1696,7 +1694,6 @@ INPUT_PORTS_START( janjans1 )
 	PORT_DIPSETTING(      0x0010, "2000" )
 	PORT_DIPSETTING(      0x0000, "3000" )
 	PORT_DIPNAME( 0x00c0, 0x00c0, "Communication" )
-/* PORT_DIPSETTING(      0x0080, "unused" ) */
 	PORT_DIPSETTING(      0x00c0, DEF_STR( None ) )
 	PORT_DIPSETTING(      0x0040, "Board 1 (Main)" )
 	PORT_DIPSETTING(      0x0000, "Board 2 (Sub)" )
@@ -1962,7 +1959,6 @@ INPUT_PORTS_START( koikois2 )
 	PORT_DIPSETTING(      0x0020, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x00c0, 0x00c0, "Communication" )
-/* PORT_DIPSETTING(      0x0080, "unused" ) */
 	PORT_DIPSETTING(      0x00c0, DEF_STR( None ) )
 	PORT_DIPSETTING(      0x0040, "Board 1 (Main)" )
 	PORT_DIPSETTING(      0x0000, "Board 2 (Sub)" )
@@ -2078,7 +2074,6 @@ INPUT_PORTS_START( meosism )
 	PORT_DIPSETTING(      0x0010, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0020, 0x0000, DEF_STR( Controls ) )
-/* PORT_DIPSETTING(      0x0020, "Simple") ) */
 	PORT_DIPSETTING(      0x0000, "Complex" )
 	PORT_DIPNAME( 0x0040, 0x0000, "Coin Sensor" )
 	PORT_DIPSETTING(      0x0040, "Active High" )
@@ -2779,17 +2774,6 @@ INPUT_PORTS_START( sxyreact )
 	PORT_DIPSETTING(      0x0001, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
 	PORT_BIT(     0x0038, IP_ACTIVE_LOW, IPT_UNUSED )
-/*
- * PORT_DIPNAME( 0x0038, 0x0038, DEF_STR( Coin_B ) )
- * PORT_DIPSETTING(      0x0028, DEF_STR( 3C_1C ) )
- * PORT_DIPSETTING(      0x0030, DEF_STR( 2C_1C ) )
- * PORT_DIPSETTING(      0x0038, DEF_STR( 1C_1C ) )
- * PORT_DIPSETTING(      0x0020, DEF_STR( 1C_2C ) )
- * PORT_DIPSETTING(      0x0018, DEF_STR( 1C_3C ) )
- * PORT_DIPSETTING(      0x0010, DEF_STR( 1C_4C ) )
- * PORT_DIPSETTING(      0x0008, DEF_STR( 1C_5C ) )
- * PORT_DIPSETTING(      0x0000, DEF_STR( 1C_6C ) )
- */
 	PORT_DIPNAME( 0x0040, 0x0040, "Credits To Play" )
 	PORT_DIPSETTING(      0x0040, "1" )
 	PORT_DIPSETTING(      0x0000, "2" )
@@ -2983,7 +2967,6 @@ INPUT_PORTS_START( ultrax )
 	PORT_DIPNAME( 0x0014, 0x0004, "Country" )
 	PORT_DIPSETTING(      0x0000, "China" )
 	PORT_DIPSETTING(      0x0014, DEF_STR( Japan ) )
-/* PORT_DIPSETTING(      0x0010, DEF_STR( Japan ) ) */
 	PORT_DIPSETTING(      0x0004, DEF_STR( World ) )
 	PORT_DIPNAME( 0x0008, 0x0008, DEF_STR( Free_Play ) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( Off ) )

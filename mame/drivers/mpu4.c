@@ -297,7 +297,6 @@ static UINT8  lamp_data;
 
 static UINT8  IC3ca1;
 
-/* static int   led_mux_strobe; */
 static UINT8 led_segs[8];
 /*
  * LED Segments related to pins (5 is not connected):
@@ -511,7 +510,7 @@ static READ8_HANDLER( pia_ic3_ca1_r )
 
 static READ8_HANDLER( pia_ic3_ca2_r )
 {
-	return alpha_data_line; /* 0; */
+	return alpha_data_line;
 }
 static READ8_HANDLER( pia_ic3_cb1_r )
 {
@@ -563,7 +562,6 @@ static WRITE8_HANDLER( pia_ic4_porta_w )
 			}
 		}
 	}
-/* int p,i; */
 
 	logerror("%04x IC4 PIA Port A Set to %2x\n", activecpu_get_previouspc(),data);
 
@@ -685,7 +683,6 @@ static READ8_HANDLER( pia_ic5_porta_r )
 {
 	logerror("%04x IC5 PIA Read of Port A\n",activecpu_get_previouspc());
 	return readinputportbytag("AUX1");
-/* return 0; */
 }
 
 static READ8_HANDLER( pia_ic5_portb_r )
@@ -694,7 +691,6 @@ static READ8_HANDLER( pia_ic5_portb_r )
 
 	/* result = coin_latch() */
 	return readinputportbytag("AUX2");
-	/* return result; */
 }
 
 static READ8_HANDLER( pia_ic5_ca1_r )
@@ -765,7 +761,6 @@ static READ8_HANDLER( pia_ic6_porta_r )
 {
 	logerror("%04x IC6 PIA Read of Port A\n",activecpu_get_previouspc());
 	return 0;
-/* return AY8910_read_port_0_r; */
 }
 
 static READ8_HANDLER( pia_ic6_portb_r )
@@ -856,7 +851,7 @@ static READ8_HANDLER( pia_ic8_porta_r )
 	LOG_IC8(("%04x IC8 PIA Read of Port A (MUX input data)\n",activecpu_get_previouspc()));
 
 	/* strobe */
-	return readinputport(input_strobe&0x07); /* inputs[ input_strobe&0x07 ]; */
+	return readinputport(input_strobe&0x07);
 }
 
 static READ8_HANDLER( pia_ic8_portb_r )
@@ -1451,7 +1446,7 @@ READ16_HANDLER( mpu4_vid_scn2674_r )
 
 		case 1:
 			printf("Read Status Register %06x\n",activecpu_get_pc());
-			return mame_rand(); /* scn2674_irq_register; */
+			return mame_rand();
 
 		case 2: printf("Read Screen1_l Register %06x\n",activecpu_get_pc());return scn2674_screen1_l;
 		case 3: printf("Read Screen1_h Register %06x\n",activecpu_get_pc());return scn2674_screen1_h;
@@ -1605,7 +1600,7 @@ static ADDRESS_MAP_START( mpu4_vid_map, ADDRESS_SPACE_PROGRAM, 16 )
 	/* the palette chip */
 	AM_RANGE(0xa00000, 0xa00001) AM_WRITE(ef9369_data_w)
 	AM_RANGE(0xa00002, 0xa00003) AM_WRITE(ef9369_address_w)
-	AM_RANGE(0xa00004, 0xa0000f) /* AM_READWRITE(mpu4_vid_unmap_r, mpu4_vid_unmap_w) */
+	AM_RANGE(0xa00004, 0xa0000f)
 
 	AM_RANGE(0xb00000, 0xb0000f) AM_READWRITE(mpu4_vid_scn2674_r, mpu4_vid_scn2674_w)
 
@@ -1906,7 +1901,6 @@ ROM_START( v4cmaze3 ) /* this set runs in MFME, so should be OK */
 	/* there were also many 128kb (64k, duplicate halves) roms in the big set... nothing else has them, maybe they're not important? */
 	/* they only seem to differ in the FFxx region.. what are they? NVRAM dumps? load one just in the remote chance we need it.. */
 	/* Appears to be the result of someone getting confused when dumping the AWP version */
-/* ROM_LOAD( "crmc.p1",  0x080000, 0x020000,  CRC(58631e6d) SHA1(cffecd4c4ca46aa0ccfbaf7592d58da0428cf143) ) */
 ROM_END
 
 ROM_START( crmazea )

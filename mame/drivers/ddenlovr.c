@@ -2951,7 +2951,6 @@ INPUT_PORTS_START( quiz365 )
 	PORT_DIPSETTING(    0x40, "0" )
 	PORT_DIPSETTING(    0x80, "1" )
 	PORT_DIPSETTING(    0xc0, "2" )
-/* PORT_DIPSETTING(    0x00, "2" ) */
 
 	PORT_START	/* IN4 - DSW */
 	PORT_DIPNAME( 0x03, 0x03, "Unknown 2-0&1" )
@@ -3218,10 +3217,6 @@ INPUT_PORTS_START( mmpanic )
 	PORT_DIPSETTING(    0x10, "3" )
 	PORT_DIPSETTING(    0x0c, "4" )
 	PORT_DIPSETTING(    0x08, "5" )
-/*
- * PORT_DIPSETTING(    0x04, "5" )
- * PORT_DIPSETTING(    0x00, "5" )
- */
 	PORT_DIPNAME( 0x20, 0x20, "Linked Cabinets" )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -3340,7 +3335,6 @@ INPUT_PORTS_START( animaljr )
 	PORT_DIPSETTING(    0x04, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 	PORT_DIPNAME( 0x18, 0x18, "Unknown 2-3&4" )	/* used ? */
-/* PORT_DIPSETTING(    0x10, "0" ) */
 	PORT_DIPSETTING(    0x00, "0" )
 	PORT_DIPSETTING(    0x18, "1" )
 	PORT_DIPSETTING(    0x08, "2" )
@@ -3990,7 +3984,6 @@ INPUT_PORTS_START( mjreach1 )
 	PORT_DIPSETTING(    0x01, "1500" )
 	PORT_DIPSETTING(    0x00, "2000" )
 	PORT_DIPNAME( 0x18, 0x18, "YAKUMAN Times" )
-/* PORT_DIPSETTING(    0x00, "1" ) */
 	PORT_DIPSETTING(    0x18, "1" )
 	PORT_DIPSETTING(    0x10, "2" )
 	PORT_DIPSETTING(    0x08, "3" )
@@ -4228,7 +4221,6 @@ INPUT_PORTS_START( mjchuuka )
 	PORT_DIPSETTING(    0x01, "1000?" )
 	PORT_DIPSETTING(    0x00, "1000?" )
 	PORT_DIPNAME( 0x18, 0x18, "YAKUMAN Times" )
-/* PORT_DIPSETTING(    0x00, "1" ) */
 	PORT_DIPSETTING(    0x18, "1" )
 	PORT_DIPSETTING(    0x10, "2" )
 	PORT_DIPSETTING(    0x08, "3?" )
@@ -4343,10 +4335,6 @@ INPUT_PORTS_START( funkyfig )
 	PORT_DIPSETTING(    0x10, "3" )
 	PORT_DIPSETTING(    0x0c, "4" )
 	PORT_DIPSETTING(    0x08, "5" )
-/*
- * PORT_DIPSETTING(    0x04, "5" )
- * PORT_DIPSETTING(    0x00, "5" )
- */
 	PORT_DIPNAME( 0x20, 0x20, "Linked Cabinets" )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -4517,7 +4505,6 @@ INPUT_PORTS_START( mjmyster )
 
 	PORT_START	/* IN8 - DSW3 */
 	PORT_DIPNAME( 0x03, 0x03, "YAKUMAN Times" )
-/* PORT_DIPSETTING(    0x00, "1" ) */
 	PORT_DIPSETTING(    0x03, "1" )
 	PORT_DIPSETTING(    0x02, "2" )
 	PORT_DIPSETTING(    0x01, "3?" )
@@ -4688,7 +4675,6 @@ static MACHINE_DRIVER_START( quizchq )
 	MDRV_CPU_PROGRAM_MAP(quizchq_readmem,quizchq_writemem)
 	MDRV_CPU_IO_MAP(quizchq_readport,quizchq_writeport)
 	MDRV_CPU_VBLANK_INT(quizchq_irq,1)
-/* MDRV_CPU_PERIODIC_INT(rtc_irq,1) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)

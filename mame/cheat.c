@@ -4642,7 +4642,6 @@ static int DoSearchMenuClassic(int selection, int startNew)
 	INT32			sel = selection - 1;
 	const char		* menu_item[kMenu_Max + 2] = { 0 };
 	const char		* menu_subitem[kMenu_Max + 2] = { 0 };
-	/* char          flagBuf[kMenu_Max + 2] = { 0 }; */
 	char			valueBuffer[60];
 	char			valueSignedBuffer[60];
 	char			cpuBuffer[20];

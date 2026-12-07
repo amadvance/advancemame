@@ -1612,7 +1612,6 @@ static ADDRESS_MAP_START( aquajack_cpub_readmem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x200000, 0x20000f) AM_READ(TC0220IOC_halfword_r)
 	AM_RANGE(0x300000, 0x300003) AM_READ(taitoz_sound_r)
 	AM_RANGE(0x800800, 0x80083f) AM_READ(aquajack_unknown_r) /* Read regularly after write to 800800... */
-/* AM_RANGE(0x900000, 0x900007) AM_READ(taitoz_unknown_r) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( aquajack_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
@@ -1621,10 +1620,6 @@ static ADDRESS_MAP_START( aquajack_cpub_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x104000, 0x107fff) AM_WRITE(sharedram_w) AM_BASE(&taitoz_sharedram)
 	AM_RANGE(0x200000, 0x20000f) AM_WRITE(TC0220IOC_halfword_w)
 	AM_RANGE(0x300000, 0x300003) AM_WRITE(taitoz_sound_w)
-/*
- * AM_RANGE(0x800800, 0x800801) AM_WRITE(taitoz_unknown_w)
- * AM_RANGE(0x900000, 0x900007) AM_WRITE(taitoz_unknown_w)
- */
 ADDRESS_MAP_END
 
 
@@ -3848,7 +3843,6 @@ static void irqhandler(int irq)	/* assumes Z80 sandwiched between 68Ks */
 static void irqhandlerb(int irq)
 {
 	/* DG: this is probably specific to Z80 and wrong? */
-/* cpunum_set_input_line(1,0,irq ? ASSERT_LINE : CLEAR_LINE); */
 }
 
 static struct YM2610interface ym2610_interface =
@@ -3940,7 +3934,6 @@ static MACHINE_DRIVER_START( contcirc )
 	MDRV_SOUND_ROUTE(1, "left",  1.0)
 	MDRV_SOUND_ROUTE(2, "right", 1.0)
 
-/* MDRV_SOUND_ADD(CUSTOM, subwoofer_interface) */
 MACHINE_DRIVER_END
 
 
@@ -4027,7 +4020,6 @@ static MACHINE_DRIVER_START( enforce )
 	MDRV_SOUND_ROUTE(1, "left",  1.0)
 	MDRV_SOUND_ROUTE(2, "right", 1.0)
 
-/* MDRV_SOUND_ADD(CUSTOM, subwoofer_interface) */
 MACHINE_DRIVER_END
 
 
@@ -5170,12 +5162,6 @@ ROM_START( sci )
 	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c09-17.24", 0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c09-18.25", 0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
-/*
- * ROM_LOAD( "c09-22.rom", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c09-24.rom", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c09-25.rom", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c09-26.rom", 0x00000, 0x00???, NO_DUMP )
- */
 ROM_END
 
 ROM_START( scia )
@@ -5268,12 +5254,6 @@ ROM_START( scij )
 	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c09-17.24", 0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c09-18.25", 0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
-/*
- * ROM_LOAD( "c09-22.rom", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c09-24.rom", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c09-25.rom", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c09-26.rom", 0x00000, 0x00???, NO_DUMP )
- */
 ROM_END
 
 ROM_START( sciu )
@@ -5366,12 +5346,6 @@ ROM_START( scin )
 	ROM_LOAD( "c09-23.14", 0x00000, 0x00100, CRC(fbf81f30) SHA1(c868452c334792345dcced075f6df69cff9e31ca) )	/* road A/B internal priority */
 	ROM_LOAD( "c09-17.24", 0x00000, 0x00400, CRC(10728853) SHA1(45d7cc8e06fbe01295cc2194bca9586f0ef8b12b) )
 	ROM_LOAD( "c09-18.25", 0x00000, 0x00400, CRC(643e8bfc) SHA1(a6e6086fb8fbd102e01ec72fe60a4232f5909565) )
-/*
- * ROM_LOAD( "c09-22.rom", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c09-24.rom", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c09-25.rom", 0x00000, 0x00???, NO_DUMP )
- * ROM_LOAD( "c09-26.rom", 0x00000, 0x00???, NO_DUMP )
- */
 ROM_END
 
 ROM_START( nightstr )
@@ -5683,13 +5657,6 @@ ROM_START( spacegun )
 	ROM_LOAD( "c57-08.75", 0x00000, 0x80000, CRC(22593550) SHA1(e802e947e6947d146e1b57dbff7ac021e19e7b2b) )
 
 /* (no unused 0x10000 rom like the rest?) */
-/*
- * ROM_LOAD( "c57-10.47", 0x00000, 0xcd5, CRC(f11474bd) )
- * ROM_LOAD( "c57-11.48", 0x00000, 0xada, CRC(b33be19f) )
- * ROM_LOAD( "c57-12.61", 0x00000, 0xcd5, CRC(f1847096) )
- * ROM_LOAD( "c57-13.72", 0x00000, 0xada, CRC(795f0a85) )
- * ROM_LOAD( "c57-14.96", 0x00000, 0xada, CRC(5b3c40b7) )
- */
 ROM_END
 
 ROM_START( spacegunj )
@@ -5722,13 +5689,6 @@ ROM_START( spacegunj )
 	ROM_LOAD( "c57-08.75", 0x00000, 0x80000, CRC(22593550) SHA1(e802e947e6947d146e1b57dbff7ac021e19e7b2b) )
 
 /* (no unused 0x10000 rom like the rest?) */
-/*
- * ROM_LOAD( "c57-10.47", 0x00000, 0xcd5, CRC(f11474bd) )
- * ROM_LOAD( "c57-11.48", 0x00000, 0xada, CRC(b33be19f) )
- * ROM_LOAD( "c57-12.61", 0x00000, 0xcd5, CRC(f1847096) )
- * ROM_LOAD( "c57-13.72", 0x00000, 0xada, CRC(795f0a85) )
- * ROM_LOAD( "c57-14.96", 0x00000, 0xada, CRC(5b3c40b7) )
- */
 ROM_END
 
 ROM_START( spacegunu )
@@ -5761,13 +5721,6 @@ ROM_START( spacegunu )
 	ROM_LOAD( "c57-08.75", 0x00000, 0x80000, CRC(22593550) SHA1(e802e947e6947d146e1b57dbff7ac021e19e7b2b) )
 
 /* (no unused 0x10000 rom like the rest?) */
-/*
- * ROM_LOAD( "c57-10.47", 0x00000, 0xcd5, CRC(f11474bd) )
- * ROM_LOAD( "c57-11.48", 0x00000, 0xada, CRC(b33be19f) )
- * ROM_LOAD( "c57-12.61", 0x00000, 0xcd5, CRC(f1847096) )
- * ROM_LOAD( "c57-13.72", 0x00000, 0xada, CRC(795f0a85) )
- * ROM_LOAD( "c57-14.96", 0x00000, 0xada, CRC(5b3c40b7) )
- */
 ROM_END
 
 ROM_START( dblaxle )

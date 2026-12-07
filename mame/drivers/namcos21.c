@@ -460,7 +460,7 @@ InitDSP( void )
 	pMem = master_dsp_rom;
 	pc = 0;
 	pMem[pc++] = 0xff80; /* b */
-	pMem[pc++] = 0; /* 0x0100; */
+	pMem[pc++] = 0;
 	pc = 2; /* IRQ0 */
 	pMem[pc++] = 0xCE26; /* ret */
 	pc = 4; /* IRQ1 */
@@ -490,7 +490,7 @@ InitDSP( void )
 	pMem[pc++] = 0xff80; /* b */
 	pMem[pc++] = 0;
 	pMem[pc++] = 0xff80; /* b */
-	pMem[pc++] = 0; /* 0x0100; */
+	pMem[pc++] = 0;
 	pc = 2; /* IRQ0 */
 	pMem[pc++] = 0xCE26; /* ret */
 	pc = 4; /* IRQ1 */
@@ -1057,7 +1057,6 @@ static ADDRESS_MAP_START( namcos21_68k_common, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x280000, 0x280001) AM_WRITE(MWA16_NOP) /* written once on startup */
 	AM_RANGE(0x400000, 0x400001) AM_READ(namcos21_dsp_control_r) AM_WRITE(namcos21_dsp_control_w)
 	AM_RANGE(0x440000, 0x440001) AM_READ(namcos21_dsp_data_r) AM_WRITE(namcos21_dsp_data_w)
-/* AM_RANGE(0x480000, 0x4807ff) AM_WRITE(unk_48000X_w) */
 	AM_RANGE(0x700000, 0x71ffff) AM_READ(namco_obj16_r) AM_WRITE(namco_obj16_w)
 	AM_RANGE(0x720000, 0x720007) AM_READ(namco_spritepos16_r) AM_WRITE(namco_spritepos16_w)
 	AM_RANGE(0x740000, 0x75ffff) AM_READ(paletteram16_r ) AM_WRITE(paletteram16_w) AM_BASE(&paletteram16)

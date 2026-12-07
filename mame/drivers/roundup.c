@@ -577,10 +577,6 @@ IN0_REAL
 	PORT_DIPNAME( 0x18, 0x00, DEF_STR( Lives ) )  /* The game reads these together */
 	PORT_DIPSETTING(    0x00, "3" )
 	PORT_DIPSETTING(    0x08, "5" )
-  /*
-   * PORT_DIPSETTING(    0x10, "5" )
-   * PORT_DIPSETTING(    0x18, "5" )
-   */
 	PORT_DIPNAME( 0x20, 0x00, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x10, "5000" )
 	PORT_DIPSETTING(    0x00, "10000" )

@@ -191,7 +191,7 @@ static void mlc_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 								for( x=sx; x<ex; x++ )
 								{
 									int c = source[x_index>>16];
-									if( c != transparent_color ) dest[x] = alpha_blend32(dest[x], 0); /* pal[c]); */
+									if( c != transparent_color ) dest[x] = alpha_blend32(dest[x], 0);
 									x_index += dx;
 								}
 

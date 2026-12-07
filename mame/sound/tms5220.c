@@ -447,10 +447,6 @@ void tms5220_process(void *chip, INT16 *buffer, unsigned int size)
 tryagain:
 
     /* if we're not speaking, parse commands */
-	/*
-	 * while (!tms->speak_external && tms->fifo_count > 0)
-	 *   process_command(tms);
-	 */
 
     /* if we're empty and still not speaking, fill with nothingness */
 	if ((!tms->tms5220_speaking) && (!tms->last_frame))
@@ -818,7 +814,6 @@ static int parse_frame(struct tms5220 *tms, int the_first_frame)
 
     /* if the previous frame was a stop frame, don't do anything */
 	if ((! the_first_frame) && (tms->old_energy == (energytable[15] >> 6)))
-		/* return 1; */
 	{
 		tms->buffer_empty = 1;
 		return 1;

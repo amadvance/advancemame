@@ -60,12 +60,6 @@ ADDRESS_MAP_END
 	PORT_DIPNAME   ( 0x80, 0x80, "Sid Chip Type")\
 	PORT_DIPSETTING(  0, "MOS6581" )\
 	PORT_DIPSETTING(0x80, "MOS8580" )\
-	 /*PORT_DIPNAME (0x1c, 0x00, "Cartridge Type")*/\
-	 /*PORT_DIPSETTING (0, "Automatic")*/\
-	 /*PORT_DIPSETTING (4, "Ultimax (GAME)")*/\
-	 /*PORT_DIPSETTING (8, "C64 (EXROM)")*/\
-	 /*PORT_DIPSETTING (0x10, "CBM Supergames")*/\
-	 /*PORT_DIPSETTING (0x14, "Ocean Robocop2")*/\
 	 PORT_DIPNAME (0x02, 0x02, "Serial Bus/Device 10")\
 	 PORT_DIPSETTING (0, DEF_STR( None ))\
 	 PORT_DIPSETTING (2, "Floppy Drive Simulation")\

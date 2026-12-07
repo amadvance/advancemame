@@ -445,7 +445,6 @@ static WRITE8_HANDLER( mpf1_porta_w )
 
 static WRITE8_HANDLER( mpf1_portb_w )
 {
-    /* int i; */
 	/*
 	 * A   0x08
 	 * B   0x10

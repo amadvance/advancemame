@@ -9,7 +9,6 @@
 UINT16 *legionna_back_data,*legionna_fore_data,*legionna_mid_data,*legionna_scrollram16,*legionna_textram;
 
 static tilemap *background_layer,*foreground_layer,*midground_layer,*text_layer;
-/* static int legionna_enable; */
 
 static UINT16 gfx_bank = 0;
 

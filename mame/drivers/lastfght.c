@@ -180,7 +180,6 @@ static INTERRUPT_GEN( unknown_interrupt )
 static MACHINE_DRIVER_START( lastfght )
 	MDRV_CPU_ADD(H83002, 16000000)
 	MDRV_CPU_PROGRAM_MAP( lastfght_map, 0 )
-/* MDRV_CPU_VBLANK_INT(unknown_interrupt,6) */
 
 	MDRV_FRAMES_PER_SECOND( 60 )
 	MDRV_VBLANK_DURATION( 0 )

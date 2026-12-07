@@ -252,7 +252,6 @@ static MACHINE_DRIVER_START( mbee )
 	MDRV_CPU_ADD_TAG("main", Z80, 3375000)         /* 3.37500 Mhz */
 	MDRV_CPU_PROGRAM_MAP(mbee_mem, 0)
 	MDRV_CPU_IO_MAP(mbee_ports, 0)
-	/* MDRV_CPU_CONFIG(mbee_daisy_chain) */
 	MDRV_CPU_VBLANK_INT(mbee_interrupt,1)
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(2500)

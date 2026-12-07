@@ -84,7 +84,6 @@ VIDEO_UPDATE( monzagp )
 { /* WRONG */
 	unsigned char *source = videoram;
 	int sy;
-/* return; */
 	for( sy=0; sy<256; sy++ )
 	{
 		UINT16 *dest = bitmap->line[sy];

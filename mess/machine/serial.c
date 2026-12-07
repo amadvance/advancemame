@@ -295,9 +295,6 @@ void	receive_register_update_bit(struct serial_receive_register *receive, int bi
 {
 	int previous_bit;
 
-/* #ifdef VERBOSE */
-	/* logerror("receive register receive bit: %1x\n",bit); */
-/* #endif */
 	previous_bit = receive->register_data & 1;
 
 	/* shift previous bit 7 out */

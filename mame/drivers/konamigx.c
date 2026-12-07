@@ -3605,7 +3605,6 @@ static DRIVER_INIT(konamigx)
 #define BPP6  2
 #define BPP66 3
 
-/* int i; */
 	int readback = 0;
 
 	adc083x_init( 0, ADC0834, adc0834_callback );

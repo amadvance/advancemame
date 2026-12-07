@@ -388,11 +388,9 @@ static MACHINE_DRIVER_START(ti99_8_60hz)
 	MDRV_CPU_PROGRAM_MAP(ti99_8_memmap, 0)
 	MDRV_CPU_IO_MAP(ti99_8_readcru, ti99_8_writecru)
 	MDRV_CPU_VBLANK_INT(ti99_vblank_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
@@ -419,11 +417,9 @@ static MACHINE_DRIVER_START(ti99_8_50hz)
 	MDRV_CPU_PROGRAM_MAP(ti99_8_memmap, 0)
 	MDRV_CPU_IO_MAP(ti99_8_readcru, ti99_8_writecru)
 	MDRV_CPU_VBLANK_INT(ti99_vblank_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(50)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti99 )
 
@@ -622,7 +618,6 @@ SYSTEM_CONFIG_START(ti99_8)
 	CONFIG_DEVICE(ti99_ide_harddisk_getinfo)
 	CONFIG_DEVICE(ti99_8_parallel_getinfo)
 	CONFIG_DEVICE(ti99_8_serial_getinfo)
-	/* CONFIG_DEVICE(ti99_8_quickload_getinfo) */
 	CONFIG_DEVICE(ti99_8_memcard_getinfo)
 #endif
 

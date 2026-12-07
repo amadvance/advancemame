@@ -163,7 +163,6 @@ void filterTableInit(void)
 	/* by purpose. */
 	const float filterRefFreq = 44100.0;
 
-/* extern float filterTable[0x800]; */
 	float yMax = 1.0;
 	float yMin = 0.01;
 	float yAdd;
@@ -185,7 +184,6 @@ void filterTableInit(void)
 		uk++;
 	}
 
-	/* extern float bandPassParam[0x800]; */
 	yMax = 0.22;
 	yMin = 0.05;  /* less for some R1/R4 chips */
 	yAdd = (yMax-yMin)/2048.0;
@@ -199,7 +197,6 @@ void filterTableInit(void)
 		uk++;
 	}
 
-	/* extern float filterResTable[16]; */
 	resDyMax = 1.0;
 	resDyMin = 2.0;
 	resDy = resDyMin;

@@ -531,10 +531,6 @@ ROM_START(bbcb)
 
 
 	ROM_LOAD("basic2.rom",  0x00000, 0x4000, CRC(79434781) SHA1(4a7393f3a45ea309f744441c16723e2ef447a281)) /* rom page 15 3c000 */
-	/*
-	 * ROM_LOAD("speech-1.0.rom",  0x08000, 0x2000, CRC(e63f7fb7) )
-	 * ROM_RELOAD(                 0x0a000, 0x2000                )
-	 */
 	                                                      /* rom page 0  00000 */
 	                                                      /* rom page 1  04000 */
 	                                                      /* rom page 2  08000 */
@@ -700,7 +696,6 @@ static MACHINE_DRIVER_START( bbca )
 	MDRV_SPEAKER_STANDARD_MONO("mono")
 	MDRV_SOUND_ADD(SN76496, 4000000)	/* 4 MHz */
 	MDRV_SOUND_ROUTE(ALL_OUTPUTS, "mono", 1.00)
-/* MDRV_SOUND_ADD(TMS5220, tms5220_interface) */
 MACHINE_DRIVER_END
 
 

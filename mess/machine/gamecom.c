@@ -58,7 +58,6 @@ static mame_timer *gamecom_clock_timer = NULL;
 GAMECOM_DMA gamecom_dma;
 GAMECOM_TIMER gamecom_timer[2];
 
-/* int gamecom_timer_limit[8] = { 2/2, 1024/2, 2048/2, 4096/2, 8192/2, 16384/2, 32768/2, 65536/2 }; */
 int gamecom_timer_limit[8] = { 2, 1024, 2048, 4096, 8192, 16384, 32768, 65536 };
 
 void gamecom_dma_init(void);
@@ -284,7 +283,6 @@ READ8_HANDLER( gamecom_internal_r )
 	case SM8521_P3C:	return cpunum_get_reg( 0, SM8500_P3C );
 	case SM8521_TM0D:	return gamecom_timer[0].counter;
 	case SM8521_TM1D:	return gamecom_timer[1].counter;
-/* return ( internal_registers[offset] & 0xC0 ) | ( clock_timer_val & 0x3F ); */
 
 	/* Reserved addresses */
 	case SM8521_18: case SM8521_1B:

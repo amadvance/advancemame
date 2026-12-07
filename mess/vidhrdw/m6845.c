@@ -409,7 +409,7 @@ void crtc6845_clock(void)
                 /* Vertical Sync Clock Pulse (In Vertical control) */
                 if (crtc.VSYNC)
                 {
-                        crtc.Vertical_Sync_Width_Counter=(crtc.Vertical_Sync_Width_Counter+1);	/* & 0x0f; */
+                        crtc.Vertical_Sync_Width_Counter=(crtc.Vertical_Sync_Width_Counter+1);
                 }
 
 		if (crtc.Scan_Line_Counter_Reset)

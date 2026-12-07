@@ -42,7 +42,6 @@
 
 #include "driver.h"
 #include <stdio.h>
-/* #include "machine/ds1215.h" */
 #include "includes/micro3d.h"
 #include "cpu/tms34010/tms34010.h"
 #include "cpu/tms34010/34010ops.h"
@@ -1012,11 +1011,9 @@ switch(offset)
                       break;
 
         case 0x10:    logerror("Timer B Data:%4x\n",value);                                                           /* Timer B Data Register */
-/* timer_set(TIME_IN_SEC(value * 200/M68901_CLK),0,timerb_int); */
                       break;
 
         case 0x11:    logerror("Timer C Data:%4x\n",value);                                                        /* Timer C Data Register */
-/* timer_set(TIME_IN_SEC(value * 200/M68901_CLK),0,timerc_int); */
                       break;
 
         case 0x12:    logerror("Timer D Data:%4x\n",value);

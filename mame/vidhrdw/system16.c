@@ -1049,12 +1049,10 @@ VIDEO_UPDATE( system16 ){
 	if(sys16_bg_priority_mode) tilemap_draw( bitmap,cliprect, background, TILEMAP_IGNORE_TRANSPARENCY | 1, 0x00 );
 /* sprite_draw(sprite_list,3); // needed for Aurail */
 	if( sys16_bg_priority_mode==2 ) tilemap_draw( bitmap,cliprect, background, 1, 0x01 ); /* body slam (& wrestwar??) */
-/* sprite_draw(sprite_list,2); */
 	else if( sys16_bg_priority_mode==1 ) tilemap_draw( bitmap,cliprect, background, 1, 0x03 ); /* alien syndrome / aurail */
 	tilemap_draw( bitmap,cliprect, foreground, 0, 0x03 );
 	tilemap_draw( bitmap,cliprect, foreground, 1, 0x07 );
 	if( sys16_textlayer_lo_max!=0 ) tilemap_draw( bitmap,cliprect, text_layer, 1, 7 ); /* needed for Body Slam */
-/* sprite_draw(sprite_list,0); */
 	tilemap_draw( bitmap,cliprect, text_layer, 0, 0xf );
 
 	draw_sprites( bitmap,cliprect,0 );

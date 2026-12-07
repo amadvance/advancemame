@@ -910,7 +910,6 @@ INPUT_PORTS_START( ponchin )
 	PORT_DIPNAME( 0x30, 0x30, "Player Score" )
 	PORT_DIPSETTING(    0x30, "1000" )
 	PORT_DIPSETTING(    0x20, "2000" )
-/* PORT_DIPSETTING(    0x10, "1000" ) */
 	PORT_DIPSETTING(    0x00, "3000" )
 	PORT_DIPNAME( 0x40, 0x40, "Debug Mode (Cheat)")
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
