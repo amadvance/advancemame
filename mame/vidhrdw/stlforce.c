@@ -25,7 +25,7 @@ static void get_stlforce_bg_tile_info(int tile_index)
 	tileno = stlforce_bg_videoram[tile_index] & (mortalr_video ? 0x1fff : 0x0fff);
 	colour = stlforce_bg_videoram[tile_index] & 0xe000;
 	colour = colour >> 13;
-	SET_TILE_INFO(0,tileno,colour,0)
+	SET_TILE_INFO(0,tileno,colour,0);
 }
 
 WRITE16_HANDLER( stlforce_bg_videoram_w )
@@ -49,7 +49,7 @@ static void get_stlforce_mlow_tile_info(int tile_index)
 	colour += 8;
 	tileno += mortalr_video ? 0x2000 : 0x1000;
 
-	SET_TILE_INFO(0,tileno,colour,0)
+	SET_TILE_INFO(0,tileno,colour,0);
 }
 
 WRITE16_HANDLER( stlforce_mlow_videoram_w )
@@ -73,7 +73,7 @@ static void get_stlforce_mhigh_tile_info(int tile_index)
 	colour += 16;
 	tileno += mortalr_video ? 0x4000 : 0x2000;
 
-	SET_TILE_INFO(0,tileno,colour,0)
+	SET_TILE_INFO(0,tileno,colour,0);
 }
 
 WRITE16_HANDLER( stlforce_mhigh_videoram_w )
@@ -98,7 +98,7 @@ static void get_stlforce_tx_tile_info(int tile_index)
 	tileno += mortalr_video ? 0x18000 : 0xc000;
 
 	colour += 24;
-	SET_TILE_INFO(1,tileno,colour,0)
+	SET_TILE_INFO(1,tileno,colour,0);
 }
 
 WRITE16_HANDLER( stlforce_tx_videoram_w )

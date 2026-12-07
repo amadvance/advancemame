@@ -790,7 +790,7 @@ void mw_dss_op_amp_osc_reset(node_description *node)
 	r_info_ptr = &info->r1;
 	r_context_ptr = &context->r1;
 	for (loop = 0; loop < 8; loop++) {
-		if IS_VALUE_A_NODE(*r_info_ptr) {
+		if (IS_VALUE_A_NODE(*r_info_ptr)) {
 			r_node = discrete_find_node(NULL, *r_info_ptr);
 			*r_context_ptr = &(r_node->output);
 		} else

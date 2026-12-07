@@ -53,7 +53,7 @@ static void get_tile_info_thoop2_screen0(int tile_index)
 
 	tile_info.priority = (data2 >> 6) & 0x03;
 
-	SET_TILE_INFO(1, code, data2 & 0x3f, TILE_FLIPYX((data2 >> 14) & 0x03))
+	SET_TILE_INFO(1, code, data2 & 0x3f, TILE_FLIPYX((data2 >> 14) & 0x03));
 }
 
 
@@ -65,7 +65,7 @@ static void get_tile_info_thoop2_screen1(int tile_index)
 
 	tile_info.priority = (data2 >> 6) & 0x03;
 
-	SET_TILE_INFO(1, code, data2 & 0x3f, TILE_FLIPYX((data2 >> 14) & 0x03))
+	SET_TILE_INFO(1, code, data2 & 0x3f, TILE_FLIPYX((data2 >> 14) & 0x03));
 }
 
 /***************************************************************************

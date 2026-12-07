@@ -23,7 +23,7 @@ static void get_gumbo_bg_tile_info(int tile_index)
 {
 	int tileno;
 	tileno = gumbo_bg_videoram[tile_index];
-	SET_TILE_INFO(0,tileno,0,0)
+	SET_TILE_INFO(0,tileno,0,0);
 }
 
 
@@ -40,7 +40,7 @@ static void get_gumbo_fg_tile_info(int tile_index)
 {
 	int tileno;
 	tileno = gumbo_fg_videoram[tile_index];
-	SET_TILE_INFO(1,tileno,1,0)
+	SET_TILE_INFO(1,tileno,1,0);
 }
 
 

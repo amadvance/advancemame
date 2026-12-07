@@ -147,7 +147,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = (attr & 0x3c) >> 2;
 	int flags = TILE_FLIPYX((attr & 0xc0) >> 6);
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -156,7 +156,7 @@ static void get_fg_tile_info(int tile_index)
 	int code = videoram[tile_index] + ((attr & 0xe0) << 2);
 	int color = attr & 0x1f;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( gunsmoke )

@@ -254,7 +254,7 @@ static void get_tile_info(int tile_index)
 {
 	int code = videoram[tile_index] + char_bank[tile_index] * 0x100;
 
-	SET_TILE_INFO( 0, code, 0, 0)
+	SET_TILE_INFO( 0, code, 0, 0);
 }
 
 VIDEO_START( supdrapo )

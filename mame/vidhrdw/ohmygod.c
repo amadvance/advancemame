@@ -24,7 +24,7 @@ static void get_tile_info(int tile_index)
 			0,
 			code,
 			(attr & 0x0f00) >> 8,
-			0)
+			0);
 }
 
 

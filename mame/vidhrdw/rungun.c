@@ -72,7 +72,7 @@ INLINE void get_rng_936_tile_info(int tile_index)
 
 	colour = 0x10 + (rng_936_videoram[tile_index*2] & 0x000f);
 
-	SET_TILE_INFO(0, tileno, colour, TILE_FLIPYX(flipx))
+	SET_TILE_INFO(0, tileno, colour, TILE_FLIPYX(flipx));
 }
 
 

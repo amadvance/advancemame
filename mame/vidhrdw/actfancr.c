@@ -38,7 +38,7 @@ static void get_tile_info(int tile_index)
 			2,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static UINT32 triothep_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
@@ -59,7 +59,7 @@ static void get_trio_tile_info(int tile_index)
 			2,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_pf2_tile_info(int tile_index)
@@ -75,7 +75,7 @@ static void get_pf2_tile_info(int tile_index)
 				0,
 				tile,
 				color,
-				0)
+				0);
 }
 
 /******************************************************************************/

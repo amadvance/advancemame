@@ -146,7 +146,7 @@ static void get_bg_tile_info(int tile_index)
 	int sx = tile_index % 32;
 	int color = (sx >= 26) ? 0 : 1;
 
-	SET_TILE_INFO(2, code, color, 0)
+	SET_TILE_INFO(2, code, color, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -159,7 +159,7 @@ static void get_fg_tile_info(int tile_index)
 	code |= rougien_gfxbank1 * 0x2800;
 	code |= rougien_gfxbank2 * 0x2400;
 
-	SET_TILE_INFO(0, code, color, flags)
+	SET_TILE_INFO(0, code, color, flags);
 }
 
 VIDEO_START( mermaid )

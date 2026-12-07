@@ -30,7 +30,7 @@ static void get_tile_info(int tile_index)
 			0,
 			(code & 0x1fff) + (charbank << 13),
 			((code & 0xe000) >> 13) + charpalette * 16,
-			0)
+			0);
 }
 
 

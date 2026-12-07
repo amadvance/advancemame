@@ -51,7 +51,7 @@ static void terminal_gettileinfo(int memory_offset)
 		gfxfont,	/* gfx */
 		code,		/* character */
 		color,		/* color */
-		0)			/* flags */
+		0);			/* flags */
 }
 
 struct terminal *terminal_create(

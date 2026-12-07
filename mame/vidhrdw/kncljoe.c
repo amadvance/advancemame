@@ -103,7 +103,7 @@ static void get_bg_tile_info(int tile_index)
 			0,
 			code,
 			attr & 0xf,
-			TILE_FLIPXY((attr & 0x30) >> 4))
+			TILE_FLIPXY((attr & 0x30) >> 4));
 }
 
 

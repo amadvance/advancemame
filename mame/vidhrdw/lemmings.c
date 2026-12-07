@@ -90,7 +90,7 @@ static void get_tile_info(int tile_index)
 			2,
 			tile&0x7ff,
 			(tile>>12)&0xf,
-			0)
+			0);
 }
 
 VIDEO_START( lemmings )

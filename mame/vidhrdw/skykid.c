@@ -103,7 +103,7 @@ static void tx_get_tile_info(int tile_index)
 			0,
 			skykid_textram[tile_index] | (flip_screen ? 0x100 : 0),
 			skykid_textram[tile_index + 0x400] & 0x3f,
-			flip_screen ? (TILE_FLIPY | TILE_FLIPX) : 0)
+			flip_screen ? (TILE_FLIPY | TILE_FLIPX) : 0);
 }
 
 
@@ -116,7 +116,7 @@ static void bg_get_tile_info(int tile_index)
 			1,
 			code + ((attr & 0x01) << 8),
 			((attr & 0x7e) >> 1) | ((attr & 0x01) << 6),
-			0)
+			0);
 }
 
 

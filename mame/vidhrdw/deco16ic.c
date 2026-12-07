@@ -264,7 +264,7 @@ static void get_pf4_tile_info(int tile_index)
 			deco16_pf34_16x16_gfx_bank,
 			(tile&0xfff)|deco16_pf4_bank,
 			(colour&deco16_pf4_colourmask)+deco16_pf4_colour_bank,
-			flags)
+			flags);
 }
 
 static void get_pf3_tile_info(int tile_index)
@@ -288,7 +288,7 @@ static void get_pf3_tile_info(int tile_index)
 			deco16_pf34_16x16_gfx_bank,
 			(tile&0xfff)|deco16_pf3_bank,
 			(colour&deco16_pf3_colourmask)+deco16_pf3_colour_bank,
-			flags)
+			flags);
 }
 
 static void get_pf2_tile_info(int tile_index)
@@ -312,7 +312,7 @@ static void get_pf2_tile_info(int tile_index)
 			deco16_pf12_16x16_gfx_bank,
 			(tile&0xfff)|deco16_pf2_bank,
 			(colour&deco16_pf2_colourmask)+deco16_pf2_colour_bank,
-			flags)
+			flags);
 }
 
 static void get_pf1_tile_info(int tile_index)
@@ -336,7 +336,7 @@ static void get_pf1_tile_info(int tile_index)
 			deco16_pf12_16x16_gfx_bank,
 			(tile&0xfff)|deco16_pf1_bank,
 			(colour&deco16_pf1_colourmask)+deco16_pf1_colour_bank,
-			flags)
+			flags);
 }
 
 static void get_pf2_tile_info_b(int tile_index)
@@ -360,7 +360,7 @@ static void get_pf2_tile_info_b(int tile_index)
 			deco16_pf12_8x8_gfx_bank,
 			(tile&0xfff)|deco16_pf2_bank,
 			(colour&deco16_pf2_colourmask)+deco16_pf2_colour_bank,
-			flags)
+			flags);
 }
 
 static void get_pf1_tile_info_b(int tile_index)
@@ -384,7 +384,7 @@ static void get_pf1_tile_info_b(int tile_index)
 			deco16_pf12_8x8_gfx_bank,
 			(tile&0xfff)|deco16_pf1_bank,
 			(colour&deco16_pf1_colourmask)+deco16_pf1_colour_bank,
-			flags)
+			flags);
 }
 
 /******************************************************************************/

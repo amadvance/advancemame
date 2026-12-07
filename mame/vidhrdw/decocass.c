@@ -122,7 +122,7 @@ static void get_bg_l_tile_info(int tile_index)
 			2,
 			(0x80 == (tile_index & 0x80)) ? 16 : decocass_bgvideoram[tile_index] >> 4,
 			color,
-			0)
+			0);
 }
 
 static void get_bg_r_tile_info(int tile_index)
@@ -132,7 +132,7 @@ static void get_bg_r_tile_info(int tile_index)
 			2,
 			(0x00 == (tile_index & 0x80)) ? 16 : decocass_bgvideoram[tile_index] >> 4,
 			color,
-			TILE_FLIPY)
+			TILE_FLIPY);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -143,7 +143,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			256 * (attr & 3) + code,
 			color_center_bot & 1,
-			0)
+			0);
 }
 
 /********************************************

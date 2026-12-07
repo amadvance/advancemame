@@ -104,7 +104,7 @@ static void get_statriv2_tile_info(int tile_index)
 	int code = statriv2_videoram[0x400+tile_index];
 	int attr = statriv2_videoram[tile_index] & 0x3f;
 
-	SET_TILE_INFO(0, code, attr, 0)
+	SET_TILE_INFO(0, code, attr, 0);
 }
 
 

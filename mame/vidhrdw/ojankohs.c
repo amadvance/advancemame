@@ -202,7 +202,7 @@ INLINE void ojankohs_get_tile_info(int tile_index)
 		color |= (ojankohs_gfxreg & 0xe0) >> 2;
 	}
 
-	SET_TILE_INFO(0, tile, color, 0)
+	SET_TILE_INFO(0, tile, color, 0);
 }
 
 INLINE void ojankoy_get_tile_info(int tile_index)
@@ -214,7 +214,7 @@ INLINE void ojankoy_get_tile_info(int tile_index)
 	flipx = ((ojankohs_colorram[tile_index] & 0x40) >> 6) ? TILEMAP_FLIPX : 0;
 	flipy = ((ojankohs_colorram[tile_index] & 0x80) >> 7) ? TILEMAP_FLIPY : 0;
 
-	SET_TILE_INFO(0, tile, color, (flipx | flipy))
+	SET_TILE_INFO(0, tile, color, (flipx | flipy));
 }
 
 

@@ -76,7 +76,7 @@ static void get_bg_tile_info(int tile_index)
 
 	tile_info.priority = ((attr & 0x80) ? 1 : 0);
 
-	SET_TILE_INFO(bank, code, color, flags)
+	SET_TILE_INFO(bank, code, color, flags);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -85,7 +85,7 @@ static void get_fg_tile_info(int tile_index)
 	int code = videoram[tile_index] + ((attr & 0x07) << 8);
 	int color = (attr & 0x10) >> 4;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( exprraid )

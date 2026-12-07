@@ -53,7 +53,7 @@ static void get_bg1_tile_info(int tile_index)
 	flags = ((col & 0x20) ? TILEMAP_FLIPY : 0) | ((col & 0x10) ? TILEMAP_FLIPX : 0);
 	col &= 0x0f;
 
-	SET_TILE_INFO( 0, code, col, flags)
+	SET_TILE_INFO( 0, code, col, flags);
 }
 
 static void get_bg2_tile_info(int tile_index)
@@ -67,7 +67,7 @@ static void get_bg2_tile_info(int tile_index)
 	flags = ((col & 0x20) ? TILEMAP_FLIPY : 0) | ((col & 0x10) ? TILEMAP_FLIPX : 0);
 	col &= 0x0f;
 
-	SET_TILE_INFO( 1, code, col, flags)
+	SET_TILE_INFO( 1, code, col, flags);
 }
 
 /****************************************************************************/

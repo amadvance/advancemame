@@ -32,7 +32,7 @@ static void get_bg_tile_info(int tile_index)
 			0,
 			gundealr_bg_videoram[2*tile_index] + ((attr & 0x07) << 8),
 			(attr & 0xf0) >> 4,
-			0)
+			0);
 }
 
 static UINT32 gundealr_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
@@ -48,7 +48,7 @@ static void get_fg_tile_info(int tile_index)
 			1,
 			gundealr_fg_videoram[2*tile_index] + ((attr & 0x03) << 8),
 			(attr & 0xf0) >> 4,
-			0)
+			0);
 }
 
 

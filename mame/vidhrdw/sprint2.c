@@ -21,7 +21,7 @@ static void get_tile_info(int tile_index)
 {
 	UINT8 code = sprint2_video_ram[tile_index];
 
-	SET_TILE_INFO(0, code & 0x3f, code >> 7, 0)
+	SET_TILE_INFO(0, code & 0x3f, code >> 7, 0);
 }
 
 

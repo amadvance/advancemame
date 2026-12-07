@@ -34,7 +34,7 @@ static void get_mcatadv_tile_info1(int tile_index)
 	colour = (mcatadv_videoram1[tile_index*2] & 0x3f00)>>8;
 	pri = (mcatadv_videoram1[tile_index*2] & 0xc000)>>14;
 
-	SET_TILE_INFO(0,tileno,colour + palette_bank1*0x40,0)
+	SET_TILE_INFO(0,tileno,colour + palette_bank1*0x40,0);
 	tile_info.priority = pri;
 }
 
@@ -55,7 +55,7 @@ static void get_mcatadv_tile_info2(int tile_index)
 	colour = (mcatadv_videoram2[tile_index*2] & 0x3f00)>>8;
 	pri = (mcatadv_videoram2[tile_index*2] & 0xc000)>>14;
 
-	SET_TILE_INFO(1,tileno,colour + palette_bank2*0x40,0)
+	SET_TILE_INFO(1,tileno,colour + palette_bank2*0x40,0);
 	tile_info.priority = pri;
 }
 

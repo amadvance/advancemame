@@ -65,7 +65,7 @@ static void get_tile_info(int tile_index)
 			0,
 			videoram[tile_index*2] + ((videoram[tile_index*2+1] & 0xc0) << 2) +0x400 * char_bank,
 			pal,flags;
-			)
+			);
 }
 
 

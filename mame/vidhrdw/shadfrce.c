@@ -18,7 +18,7 @@ static void get_shadfrce_fgtile_info(int tile_index)
 	tileno = (shadfrce_fgvideoram[tile_index *2] & 0x00ff) | ((shadfrce_fgvideoram[tile_index *2+1] & 0x000f) << 8);
 	colour = (shadfrce_fgvideoram[tile_index *2+1] & 0x00f0) >>4;
 
-	SET_TILE_INFO(0,tileno,colour*4,0)
+	SET_TILE_INFO(0,tileno,colour*4,0);
 }
 
 WRITE16_HANDLER( shadfrce_fgvideoram_w )
@@ -41,7 +41,7 @@ static void get_shadfrce_bg0tile_info(int tile_index)
 	if (colour & 0x10) colour ^= 0x30;	/* skip hole */
 	fyx = (shadfrce_bg0videoram[tile_index *2] & 0x00c0) >>6;
 
-	SET_TILE_INFO(2,tileno,colour,TILE_FLIPYX(fyx))
+	SET_TILE_INFO(2,tileno,colour,TILE_FLIPYX(fyx));
 }
 
 WRITE16_HANDLER( shadfrce_bg0videoram_w )
@@ -60,7 +60,7 @@ static void get_shadfrce_bg1tile_info(int tile_index)
 	tileno = (shadfrce_bg1videoram[tile_index] & 0x0fff);
 	colour = (shadfrce_bg1videoram[tile_index] & 0xf000) >> 12;
 
-	SET_TILE_INFO(2,tileno,colour+64,0)
+	SET_TILE_INFO(2,tileno,colour+64,0);
 }
 
 WRITE16_HANDLER( shadfrce_bg1videoram_w )

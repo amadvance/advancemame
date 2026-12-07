@@ -37,7 +37,7 @@ static void fg_get_tile_info(int tile_index)
 			1,
 			tile,
 			color | (tile_info.priority ? 0x70 : 0x00),
-			0)
+			0);
 }
 
 static void bg_get_tile_info(int tile_index)
@@ -49,7 +49,7 @@ static void bg_get_tile_info(int tile_index)
 			1,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void tx_get_tile_info(int tile_index)
@@ -59,7 +59,7 @@ static void tx_get_tile_info(int tile_index)
 			0,
 			tile & 0x0fff,
 			tile >> 12,
-			0)
+			0);
 }
 
 /******************************************************************************/

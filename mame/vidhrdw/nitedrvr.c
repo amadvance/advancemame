@@ -34,7 +34,7 @@ static void get_bg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index] & 0x3f;
 
-	SET_TILE_INFO(0, code, 0, 0)
+	SET_TILE_INFO(0, code, 0, 0);
 }
 
 

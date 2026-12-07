@@ -187,7 +187,7 @@ static void taotaido_bg_tile_info(int tile_index)
 			1,
 			code,
 			col,
-			0)
+			0);
 }
 
 UINT32 taotaido_tilemap_scan_rows( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )

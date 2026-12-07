@@ -129,7 +129,7 @@ static void get_bg_tilemap_info(int tile_index)
 			2,
 			spriteram_3[tile_index],
 			0,
-			0)
+			0);
 }
 
 static void get_fg_tilemap_info(int tile_index)
@@ -138,7 +138,7 @@ static void get_fg_tilemap_info(int tile_index)
 			1,
 			spriteram_2[tile_index],
 			0,
-			0)
+			0);
 }
 
 static void get_tx_tilemap_info(int tile_index)
@@ -148,7 +148,7 @@ static void get_tx_tilemap_info(int tile_index)
 			0,
 			tile_number,
 			(tile_number>>5),
-			0)
+			0);
 }
 
 /***************************************************************************

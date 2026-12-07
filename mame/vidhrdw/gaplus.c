@@ -111,7 +111,7 @@ static void get_tile_info(int tile_index)
 			0,
 			gaplus_videoram[tile_index] + ((attr & 0x80) << 1),
 			attr & 0x3f,
-			0)
+			0);
 }
 
 

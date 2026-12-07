@@ -112,7 +112,7 @@ static void get_tile_info_bg(int tile_index)
 	int gfxn = (attr & 0x01) + 1;
 	int color = (attr >> 1) & 0x03;
 
-	SET_TILE_INFO(gfxn, code, color, 0)
+	SET_TILE_INFO(gfxn, code, color, 0);
 }
 
 static UINT32 battlane_tilemap_scan_rows_2x2( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )

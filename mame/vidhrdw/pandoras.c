@@ -80,7 +80,7 @@ static void get_tile_info0(int tile_index)
 			0,
 			videoram[tile_index] + ((attr & 0x10) << 4),
 			attr & 0x0f,
-			TILE_FLIPYX((attr & 0xc0) >> 6))
+			TILE_FLIPYX((attr & 0xc0) >> 6));
 	tile_info.priority = (attr & 0x20) >> 5;
 }
 

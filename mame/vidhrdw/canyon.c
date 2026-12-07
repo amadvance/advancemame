@@ -29,7 +29,7 @@ static void get_bg_tile_info(int tile_index)
 {
 	UINT8 code = canyon_videoram[tile_index];
 
-	SET_TILE_INFO(0, code & 0x3f, code >> 7, 0)
+	SET_TILE_INFO(0, code & 0x3f, code >> 7, 0);
 }
 
 

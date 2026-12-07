@@ -166,7 +166,7 @@ static void get_normal_tile_info(int tile_index)
 		}
 	}
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static void get_double_tile_info(int tile_index)
@@ -188,7 +188,7 @@ static void get_double_tile_info(int tile_index)
 		}
 	}
 
-	SET_TILE_INFO(1, code, color, 0)
+	SET_TILE_INFO(1, code, color, 0);
 }
 
 VIDEO_START( cdp1869 )

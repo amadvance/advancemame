@@ -28,7 +28,7 @@ static void get_back_tile_info( int tile_index )
 			2,
 			(tile&0xff)|((tile&0x4000)>>6),
 			(tile>>8)&0xf,
-			(tile&0x2000)?TILE_FLIPX:0)
+			(tile&0x2000)?TILE_FLIPX:0);
 }
 
 static void get_text_tile_info( int tile_index )
@@ -38,7 +38,7 @@ static void get_text_tile_info( int tile_index )
 			0,
 			(tile&0xff)|((tile&0xc000)>>6)|((tile&0x2000)>>3),
 			(tile>>8)&0xf,
-			(tile&0x1000)?TILE_FLIPY:0)	/* not used? from Tiger Road */
+			(tile&0x1000)?TILE_FLIPY:0);	/* not used? from Tiger Road */
 }
 
 

@@ -95,7 +95,7 @@ static void get_bg_tile_info(int tile_index)
 	int region = 1 + (code >> 7);
 	int colour = bgbasecolor + ((videoram[tile_index*2+1] & 0x04) >> 2);
 
-	SET_TILE_INFO(region, code & 0x7f,colour,0)
+	SET_TILE_INFO(region, code & 0x7f,colour,0);
 }
 
 WRITE8_HANDLER( brkthru_bgram_w )
@@ -111,7 +111,7 @@ WRITE8_HANDLER( brkthru_bgram_w )
 static void get_fg_tile_info(int tile_index)
 {
 	UINT8 code = brkthru_videoram[tile_index];
-	SET_TILE_INFO(0, code, 0, 0)
+	SET_TILE_INFO(0, code, 0, 0);
 }
 
 WRITE8_HANDLER( brkthru_fgram_w )

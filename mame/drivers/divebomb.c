@@ -60,7 +60,7 @@ static READ8_HANDLER( comm_flags_r ) { return comm_pending[3] | (comm_pending[2]
 static void get_fg_tile_info(int tile_index)
 {
 	int attr = fgram[tile_index + 0x400];
-	SET_TILE_INFO(0, fgram[tile_index] | ((attr & 3) << 8), attr >> 4, 0)
+	SET_TILE_INFO(0, fgram[tile_index] | ((attr & 3) << 8), attr >> 4, 0);
 }
 
 static WRITE8_HANDLER( fgram_w )

@@ -22,7 +22,7 @@ INLINE void get_tile_info(int tile_index,UINT8 *ram)
 			0,
 			ram[tile_index] + ((ram[tile_index+1] & 0x3f) << 8),
 			ram[tile_index+2] & 0x0f,
-			0)
+			0);
 }
 
 static void get_tile_info0(int tile_index)

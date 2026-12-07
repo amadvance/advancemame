@@ -117,7 +117,7 @@ static void get_tile_info(int tile_index)
 	UINT16 code = charbank | fastfred_videoram[tile_index];
 	UINT8 color = colorbank | (fastfred_attributesram[2 * x + 1] & 0x07);
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 
@@ -355,18 +355,18 @@ static void imago_get_tile_info_bg(int tile_index)
 	UINT16 code = charbank * 0x100 + fastfred_videoram[tile_index];
 	UINT8 color = colorbank | (fastfred_attributesram[2 * x + 1] & 0x07);
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static void imago_get_tile_info_fg(int tile_index)
 {
 	int code = imago_fg_videoram[tile_index];
-	SET_TILE_INFO(2, code, 2, 0)
+	SET_TILE_INFO(2, code, 2, 0);
 }
 
 static void imago_get_tile_info_web(int tile_index)
 {
-	SET_TILE_INFO(3, tile_index & 0x1ff, 0, 0)
+	SET_TILE_INFO(3, tile_index & 0x1ff, 0, 0);
 }
 
 WRITE8_HANDLER( imago_fg_videoram_w )

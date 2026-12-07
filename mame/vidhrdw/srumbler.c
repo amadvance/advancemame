@@ -29,7 +29,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			srumbler_foregroundram[2*tile_index + 1] + ((attr & 0x03) << 8),
 			(attr & 0x3c) >> 2,
-			(attr & 0x40) ? TILE_IGNORE_TRANSPARENCY : 0)
+			(attr & 0x40) ? TILE_IGNORE_TRANSPARENCY : 0);
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -39,7 +39,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			srumbler_backgroundram[2*tile_index + 1] + ((attr & 0x07) << 8),
 			(attr & 0xe0) >> 5,
-			TILE_SPLIT((attr & 0x10) >> 4) | ((attr & 0x08) ? TILE_FLIPY : 0))
+			TILE_SPLIT((attr & 0x10) >> 4) | ((attr & 0x08) ? TILE_FLIPY : 0));
 }
 
 

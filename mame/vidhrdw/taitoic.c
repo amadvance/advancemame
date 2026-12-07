@@ -732,7 +732,7 @@ INLINE void common_get_PC080SN_bg_tile_info(UINT16 *ram,int gfxnum,int tile_inde
 			gfxnum,
 			code,
 			(attr & 0x1ff),
-			TILE_FLIPYX((attr & 0xc000) >> 14))
+			TILE_FLIPYX((attr & 0xc000) >> 14));
 }
 
 INLINE void common_get_PC080SN_fg_tile_info(UINT16 *ram,int gfxnum,int tile_index)
@@ -754,7 +754,7 @@ INLINE void common_get_PC080SN_fg_tile_info(UINT16 *ram,int gfxnum,int tile_inde
 			gfxnum,
 			code,
 			(attr & 0x1ff),
-			TILE_FLIPYX((attr & 0xc000) >> 14))
+			TILE_FLIPYX((attr & 0xc000) >> 14));
 }
 
 static void PC080SN_get_bg_tile_info_0(int tile_index)
@@ -1399,7 +1399,7 @@ static void TC0080VCO_get_bg0_tile_info_0(int tile_index)
 			TC0080VCO_bg_gfx,
 			tile,
 			color,
-			TILE_FLIPYX((TC0080VCO_bg0_ram_1[tile_index] & 0x00c0) >> 6))
+			TILE_FLIPYX((TC0080VCO_bg0_ram_1[tile_index] & 0x00c0) >> 6));
 }
 
 static void TC0080VCO_get_bg1_tile_info_0(int tile_index)
@@ -1415,7 +1415,7 @@ static void TC0080VCO_get_bg1_tile_info_0(int tile_index)
 			TC0080VCO_bg_gfx,
 			tile,
 			color,
-			TILE_FLIPYX((TC0080VCO_bg1_ram_1[tile_index] & 0x00c0) >> 6))
+			TILE_FLIPYX((TC0080VCO_bg1_ram_1[tile_index] & 0x00c0) >> 6));
 }
 
 static void TC0080VCO_get_tx_tile_info(int tile_index)
@@ -1443,7 +1443,7 @@ static void TC0080VCO_get_tx_tile_info(int tile_index)
 			TC0080VCO_tx_gfx,
 			tile,
 			0x40,
-			0)		/* 0x20<<1 as 3bpp */
+			0);		/* 0x20<<1 as 3bpp */
 }
 
 
@@ -2046,7 +2046,7 @@ INLINE void common_get_bg0_tile_info(UINT16 *ram,int gfxnum,int tile_index,int c
 			gfxnum,
 			code,
 			(((attr * TC0100SCN_bg_col_mult) + TC0100SCN_colbank[0]) & 0xff) + colbank,
-			TILE_FLIPYX((attr & 0xc000) >> 14))
+			TILE_FLIPYX((attr & 0xc000) >> 14));
 }
 
 INLINE void common_get_bg1_tile_info(UINT16 *ram,int gfxnum,int tile_index,int colbank,int dblwidth)
@@ -2068,7 +2068,7 @@ INLINE void common_get_bg1_tile_info(UINT16 *ram,int gfxnum,int tile_index,int c
 			gfxnum,
 			code,
 			(((attr * TC0100SCN_bg_col_mult) + TC0100SCN_colbank[1]) & 0xff) + colbank,
-			TILE_FLIPYX((attr & 0xc000) >> 14))
+			TILE_FLIPYX((attr & 0xc000) >> 14));
 }
 
 INLINE void common_get_tx_tile_info(UINT16 *ram,int gfxnum,int tile_index,int colbank,int dblwidth)
@@ -2079,7 +2079,7 @@ INLINE void common_get_tx_tile_info(UINT16 *ram,int gfxnum,int tile_index,int co
 			gfxnum,
 			attr & 0xff,
 			((((attr >> 6) &0xfc) * TC0100SCN_tx_col_mult + (TC0100SCN_colbank[2] << 2)) &0x3ff) + colbank*4,
-			TILE_FLIPYX((attr & 0xc000) >> 14))
+			TILE_FLIPYX((attr & 0xc000) >> 14));
 }
 
 static void TC0100SCN_get_bg_tile_info_0(int tile_index)
@@ -2782,7 +2782,7 @@ static void TC0280GRD_get_tile_info(int tile_index)
 			TC0280GRD_gfxnum,
 			attr & 0x3fff,
 			((attr & 0xc000) >> 14) + TC0280GRD_base_color,
-			0)
+			0);
 }
 
 
@@ -2968,7 +2968,7 @@ INLINE void common_get_tc0480bg_tile_info(UINT16 *ram,int gfxnum,int tile_index)
 			gfxnum,
 			code,
 			(attr & 0xff) + TC0480SCP_tile_colbase,
-			TILE_FLIPYX((attr & 0xc000) >> 14))
+			TILE_FLIPYX((attr & 0xc000) >> 14));
 }
 
 INLINE void common_get_tc0480tx_tile_info(UINT16 *ram,int gfxnum,int tile_index)
@@ -2978,7 +2978,7 @@ INLINE void common_get_tc0480tx_tile_info(UINT16 *ram,int gfxnum,int tile_index)
 			gfxnum,
 			attr & 0xff,
 			((attr & 0x3f00) >> 8) + TC0480SCP_tile_colbase,
-			TILE_FLIPYX((attr & 0xc000) >> 14))
+			TILE_FLIPYX((attr & 0xc000) >> 14));
 }
 
 static void TC0480SCP_get_bg0_tile_info(int tile_index)

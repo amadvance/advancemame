@@ -51,7 +51,7 @@ static void get_tile_info(int tile_index)
 {
 	UINT8 code = starshp1_playfield_ram[tile_index];
 
-	SET_TILE_INFO(0, code & 0x3f, 0, 0)
+	SET_TILE_INFO(0, code & 0x3f, 0, 0);
 }
 
 

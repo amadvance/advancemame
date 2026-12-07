@@ -84,7 +84,7 @@ static void tx_get_tile_info(int tile_index)
 			0,
 			baraduke_textram[tile_index],
 			(baraduke_textram[tile_index+0x400] << 2) & 0x1ff,
-			0)
+			0);
 }
 
 static void get_tile_info0(int tile_index)
@@ -96,7 +96,7 @@ static void get_tile_info0(int tile_index)
 			1,
 			code + ((attr & 0x03) << 8),
 			attr,
-			0)
+			0);
 }
 
 static void get_tile_info1(int tile_index)
@@ -108,7 +108,7 @@ static void get_tile_info1(int tile_index)
 			2,
 			code + ((attr & 0x03) << 8),
 			attr,
-			0)
+			0);
 }
 
 

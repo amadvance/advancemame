@@ -160,7 +160,7 @@ static void c1943_get_bg2_tile_info(int tile_index)
 	int color = (attr & 0x3c) >> 2;
 	int flags = TILE_FLIPYX((attr & 0xc0) >> 6);
 
-	SET_TILE_INFO(2, code, color, flags)
+	SET_TILE_INFO(2, code, color, flags);
 }
 
 static void c1943_get_bg_tile_info(int tile_index)
@@ -173,7 +173,7 @@ static void c1943_get_bg_tile_info(int tile_index)
 	int color = (attr & 0x3c) >> 2;
 	int flags = TILE_FLIPYX((attr & 0xc0) >> 6);
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 static void c1943_get_fg_tile_info(int tile_index)
@@ -182,7 +182,7 @@ static void c1943_get_fg_tile_info(int tile_index)
 	int code = videoram[tile_index] + ((attr & 0xe0) << 3);
 	int color = attr & 0x1f;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( 1943 )

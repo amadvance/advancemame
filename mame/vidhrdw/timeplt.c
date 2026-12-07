@@ -104,7 +104,7 @@ static void get_tile_info(int tile_index)
 			0,
 			timeplt_videoram[tile_index] + ((attr & 0x20) << 3),
 			attr & 0x1f,
-			TILE_FLIPYX((attr & 0xc0) >> 6))
+			TILE_FLIPYX((attr & 0xc0) >> 6));
 }
 
 
@@ -113,7 +113,7 @@ static void bikkuric_get_tile_info(int tile_index)
 {
 	UINT8 attr = timeplt_colorram[tile_index];
 	tile_info.priority = (attr >> 7) & 1;
-	SET_TILE_INFO(0, timeplt_videoram[tile_index] + ((attr & 0x60) << 3), attr & 31, 0)
+	SET_TILE_INFO(0, timeplt_videoram[tile_index] + ((attr & 0x60) << 3), attr & 31, 0);
 }
 
 /***************************************************************************

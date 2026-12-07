@@ -88,7 +88,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] & 0x7f;
 	int color = (attr >> 1) & 0x07;
 
-	SET_TILE_INFO(gfxbank, code, color, 0)
+	SET_TILE_INFO(gfxbank, code, color, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -98,7 +98,7 @@ static void get_fg_tile_info(int tile_index)
 	int gfxbank = tile / 0x200;
 	int code = tile & 0x1ff;
 
-	SET_TILE_INFO(gfxbank, code, 0, 0)
+	SET_TILE_INFO(gfxbank, code, 0, 0);
 }
 
 VIDEO_START( bogeyman )

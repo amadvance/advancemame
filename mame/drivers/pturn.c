@@ -102,7 +102,7 @@ static void get_pturn_tile_info(int tile_index)
 
 	tileno=tile_lookup[tileno>>4]|(tileno&0xf)|(fgbank<<8);
 
-	SET_TILE_INFO(0,tileno,fgpalette,0)
+	SET_TILE_INFO(0,tileno,fgpalette,0);
 }
 
 
@@ -116,7 +116,7 @@ static void get_pturn_bg_tile_info(int tile_index)
 	{
 		palno=25;
 	}
-	SET_TILE_INFO(1,tileno+bgbank*256,palno,0)
+	SET_TILE_INFO(1,tileno+bgbank*256,palno,0);
 }
 
 VIDEO_START(pturn)

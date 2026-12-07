@@ -139,7 +139,7 @@ static void get_tile_info_0( int tile_index )
 			0,
 			code,
 			color,
-			0)
+			0);
 }
 
 /* Text Plane */
@@ -155,7 +155,7 @@ static void get_tile_info_1( int tile_index )
 			1,
 			code,
 			color,
-			0)
+			0);
 }
 
 

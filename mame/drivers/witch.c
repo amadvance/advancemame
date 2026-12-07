@@ -281,7 +281,7 @@ static void get_gfx0_tile_info(int tile_index)
 			1,
 			code | ((color & 0xe0) << 3),//tiles beyond 0x7ff only for sprites?
 			(color>>0) & 0x0f,
-			0)
+			0);
 }
 
 static void get_gfx1_tile_info(int tile_index)
@@ -293,7 +293,7 @@ static void get_gfx1_tile_info(int tile_index)
 			0,
 			code | ((color & 0xf0) << 4),
 			(color>>0) & 0x0f,
-			0)
+			0);
 }
 
 static WRITE8_HANDLER( gfx0_vram_w )

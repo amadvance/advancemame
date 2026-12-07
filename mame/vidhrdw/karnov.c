@@ -216,7 +216,7 @@ static void get_fix_tile_info(int tile_index)
 			0,
 			tile&0xfff,
 			tile>>14,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( karnov_videoram_w )

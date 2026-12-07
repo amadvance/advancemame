@@ -63,7 +63,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[offs] + ((videoram[offs + 1] & 0x0f) << 8) + (gfxbank << 12);
 	int color = (videoram[offs + 1] & 0xf0) >> 4;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( sichuan2 )

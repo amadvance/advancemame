@@ -147,7 +147,7 @@ static void get_sc0_tile_info(int tile_index)
 			3,
 			(code & 0xfff) + ((sc0bank & 3) << 12),
 			code >> 12,
-			0)
+			0);
 }
 
 static void get_sc3_tile_info(int tile_index)
@@ -157,7 +157,7 @@ static void get_sc3_tile_info(int tile_index)
 			0,
 			code & 0xfff,
 			code >> 12,
-			0)
+			0);
 }
 
 static void get_sc2_tile_info(int tile_index)
@@ -167,7 +167,7 @@ static void get_sc2_tile_info(int tile_index)
 			1,
 			code & 0xfff,
 			code >> 12,
-			0)
+			0);
 }
 
 static void get_sc1_tile_info(int tile_index)
@@ -177,7 +177,7 @@ static void get_sc1_tile_info(int tile_index)
 			2,
 			code & 0xfff,
 			code >> 12,
-			0)
+			0);
 }
 
 VIDEO_START( jalmah )

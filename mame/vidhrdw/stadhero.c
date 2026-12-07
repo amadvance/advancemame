@@ -147,7 +147,7 @@ static void get_pf2_tile_info(int tile_index)
 			1,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_pf1_tile_info(int tile_index)
@@ -160,7 +160,7 @@ static void get_pf1_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 VIDEO_START( stadhero )

@@ -1096,7 +1096,7 @@ static void r2play_get_back_tile_info(int tile_index)
 	int v = r2play_back_data[offs] | (r2play_back_data[offs + 1] << 8);
 	int color = (v >> 12) & 0x0f;
 	int tile = (v & 0x0fff) | (r2play_bg_bank << 12);
-	SET_TILE_INFO(1, tile, color, 0)
+	SET_TILE_INFO(1, tile, color, 0);
 }
 
 static void r2play_get_mid_tile_info(int tile_index)
@@ -1105,7 +1105,7 @@ static void r2play_get_mid_tile_info(int tile_index)
 	int v = r2play_mid_data[offs] | (r2play_mid_data[offs + 1] << 8);
 	int color = ((v >> 12) & 0x0f) + 0x20;
 	int tile = (v & 0x0fff) | (r2play_mid_bank << 12);
-	SET_TILE_INFO(1, tile, color, 0)
+	SET_TILE_INFO(1, tile, color, 0);
 }
 
 static void r2play_get_fore_tile_info(int tile_index)
@@ -1114,7 +1114,7 @@ static void r2play_get_fore_tile_info(int tile_index)
 	int v = r2play_fore_data[offs] | (r2play_fore_data[offs + 1] << 8);
 	int color = ((v >> 12) & 0x0f) + 0x10;
 	int tile = (v & 0x0fff) | (r2play_fg_bank << 12);
-	SET_TILE_INFO(1, tile, color, 0)
+	SET_TILE_INFO(1, tile, color, 0);
 }
 
 static void r2play_get_text_tile_info(int tile_index)
@@ -1123,7 +1123,7 @@ static void r2play_get_text_tile_info(int tile_index)
 	int v = videoram[offs] | (videoram[offs + 1] << 8);
 	int color = (v >> 12) & 0x0f;
 	int tile = (v & 0x0fff) | (r2play_tx_bank << 12);
-	SET_TILE_INFO(0, tile, color, 0)
+	SET_TILE_INFO(0, tile, color, 0);
 }
 
 VIDEO_START(r2play)

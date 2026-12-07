@@ -42,7 +42,7 @@ static void get_pf1_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 /* 512 by 512 playfield, 16 by 16 tiles */
@@ -64,7 +64,7 @@ static void get_pf2_tile_info(int tile_index)
 			1,
 			tile,
 			color,
-			0)
+			0);
 }
 
 /* 512 by 1024 playfield, 16 by 16 tiles */
@@ -86,7 +86,7 @@ static void get_pf3_tile_info(int tile_index)
 			2,
 			tile,
 			color,
-			0)
+			0);
 }
 
 /* 2048 by 256 playfield, 16 by 16 tiles */
@@ -108,7 +108,7 @@ static void get_pf3a_tile_info(int tile_index)
 			2,
 			tile,
 			color,
-			0)
+			0);
 }
 
 /******************************************************************************/

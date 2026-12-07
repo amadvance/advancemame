@@ -97,7 +97,7 @@ static void bg_get_tile_info(int tile_index)
 			1,
 			retofinv_bg_videoram[tile_index] + 256 * bg_bank,
 			retofinv_bg_videoram[0x400 + tile_index] & 0x3f,
-			0)
+			0);
 }
 
 static void fg_get_tile_info(int tile_index)
@@ -107,7 +107,7 @@ static void fg_get_tile_info(int tile_index)
 			0,
 			retofinv_fg_videoram[tile_index] + 256 * fg_bank,
 			retofinv_fg_videoram[0x400 + tile_index],
-			(tile_index < 0x40 || tile_index >= 0x3c0) ? TILE_IGNORE_TRANSPARENCY : 0)
+			(tile_index < 0x40 || tile_index >= 0x3c0) ? TILE_IGNORE_TRANSPARENCY : 0);
 }
 
 

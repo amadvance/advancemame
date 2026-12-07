@@ -51,7 +51,7 @@ INLINE void fromanc2_get_tile_info(int tile_index, int vram, int layer)
 	tile  = (fromanc2_videoram[vram][layer][tile_index] & 0x3fff) | (fromanc2_gfxbank[vram][layer] << 14);
 	color = ((fromanc2_videoram[vram][layer][tile_index] & 0xc000) >> 14) | (0x10 * vram);
 
-	SET_TILE_INFO(layer, tile, color, 0)
+	SET_TILE_INFO(layer, tile, color, 0);
 }
 
 static void fromanc2_get_v0_l0_tile_info(int tile_index) { fromanc2_get_tile_info(tile_index, 0, 0); }
@@ -71,7 +71,7 @@ INLINE void fromancr_get_tile_info(int tile_index, int vram, int layer)
 	tile  = fromanc2_videoram[vram][layer][tile_index] | (fromanc2_gfxbank[vram][layer] << 16);
 	color = vram;
 
-	SET_TILE_INFO(layer, tile, color, 0)
+	SET_TILE_INFO(layer, tile, color, 0);
 }
 
 static void fromancr_get_v0_l0_tile_info(int tile_index) { fromancr_get_tile_info(tile_index, 0, 0); }

@@ -166,7 +166,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = ((code & 0x3c0) >> 6) + 16 * charpalbank;
 	int flags = flipscreen ? (TILE_FLIPX | TILE_FLIPY) : 0;
 
-	SET_TILE_INFO(0, code, color, flags)
+	SET_TILE_INFO(0, code, color, flags);
 }
 
 VIDEO_START( gsword )

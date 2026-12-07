@@ -28,7 +28,7 @@ static void get_tx_tile_info(int tile_index)
 
 	tileno = angelkds_txvideoram[tile_index] + (angelkds_txbank * 0x100);
 
-	SET_TILE_INFO(0,tileno,0,0)
+	SET_TILE_INFO(0,tileno,0,0);
 }
 
 WRITE8_HANDLER( angelkds_txvideoram_w )
@@ -65,7 +65,7 @@ static void get_bgtop_tile_info(int tile_index)
 	tileno = angelkds_bgtopvideoram[tile_index];
 
 	tileno += angelkds_bgtopbank*0x100 ;
-	SET_TILE_INFO(1,tileno,0,0)
+	SET_TILE_INFO(1,tileno,0,0);
 }
 
 WRITE8_HANDLER( angelkds_bgtopvideoram_w )
@@ -106,7 +106,7 @@ static void get_bgbot_tile_info(int tile_index)
 	tileno = angelkds_bgbotvideoram[tile_index];
 
 	tileno += angelkds_bgbotbank * 0x100 ;
-	SET_TILE_INFO(2,tileno,1,0)
+	SET_TILE_INFO(2,tileno,1,0);
 }
 
 WRITE8_HANDLER( angelkds_bgbotvideoram_w )

@@ -36,7 +36,7 @@ static void get_bg_tile_info(int tile_index)
 	int gfxn = microtan_chunky_buffer[tile_index];
 	int code = videoram[tile_index];
 
-	SET_TILE_INFO(gfxn, code, 0, 0)
+	SET_TILE_INFO(gfxn, code, 0, 0);
 }
 
 VIDEO_START( microtan )

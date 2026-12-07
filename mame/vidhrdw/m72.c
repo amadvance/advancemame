@@ -86,7 +86,7 @@ INLINE void m72_get_tile_info(int tile_index,unsigned char *vram,int gfxnum)
 			gfxnum,
 			code + ((attr & 0x3f) << 8),
 			color & 0x0f,
-			TILE_FLIPYX((attr & 0xc0) >> 6) | TILE_SPLIT(pri))
+			TILE_FLIPYX((attr & 0xc0) >> 6) | TILE_SPLIT(pri));
 }
 
 INLINE void rtype2_get_tile_info(int tile_index,unsigned char *vram,int gfxnum)
@@ -110,7 +110,7 @@ INLINE void rtype2_get_tile_info(int tile_index,unsigned char *vram,int gfxnum)
 			gfxnum,
 			code,
 			color & 0x0f,
-			TILE_FLIPYX((color & 0x60) >> 5) | TILE_SPLIT(pri))
+			TILE_FLIPYX((color & 0x60) >> 5) | TILE_SPLIT(pri));
 }
 
 

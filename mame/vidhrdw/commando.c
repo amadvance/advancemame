@@ -86,7 +86,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = attr & 0x0f;
 	int flags = TILE_FLIPYX((attr & 0x30) >> 4);
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -96,7 +96,7 @@ static void get_fg_tile_info(int tile_index)
 	int color = attr & 0x0f;
 	int flags = TILE_FLIPYX((attr & 0x30) >> 4);
 
-	SET_TILE_INFO(0, code, color, flags)
+	SET_TILE_INFO(0, code, color, flags);
 }
 
 VIDEO_START( commando )

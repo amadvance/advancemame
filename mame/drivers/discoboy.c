@@ -25,7 +25,7 @@ static void get_bg_tile_info(int tile_index)
 		code = (code & 0x1fff) + ((gfx_bank & 0xc0) << 7);
 		gfx_index = 2;
 	}
-	SET_TILE_INFO(gfx_index, code, attribute_ram[tile_index] & 0x7f, 0)
+	SET_TILE_INFO(gfx_index, code, attribute_ram[tile_index] & 0x7f, 0);
 }
 static VIDEO_START( discoboy )
 {

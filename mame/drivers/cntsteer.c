@@ -70,7 +70,7 @@ static void get_bg_tile_info(int tile_index)
 {
 	int code = videoram2[tile_index];
 
-	SET_TILE_INFO(2, code + bg_bank, 0/*colo*/, 0)
+	SET_TILE_INFO(2, code + bg_bank, 0/*colo*/, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -78,7 +78,7 @@ static void get_fg_tile_info(int tile_index)
 	int code = videoram[tile_index];
 	int attr = videoram[tile_index + 0x400];
 
-	SET_TILE_INFO(0, code + ((attr & 0x0f) << 8), ((attr & 0x70) >> 4)+colo, 0)
+	SET_TILE_INFO(0, code + ((attr & 0x0f) << 8), ((attr & 0x70) >> 4)+colo, 0);
 }
 
 VIDEO_START( zerotrgt )

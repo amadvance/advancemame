@@ -62,7 +62,7 @@ static void get_tile_info_0( int tile_index )
 			1,
 			code + (color << 8),
 			(color & 0xf0) >> 4,
-			TILE_FLIPX	)	// why?
+			TILE_FLIPX	);	// why?
 }
 
 static void get_tile_info_1( int tile_index )
@@ -73,7 +73,7 @@ static void get_tile_info_1( int tile_index )
 			2,
 			code + (color << 8),
 			(color & 0xf0) >> 4,
-			0)
+			0);
 }
 
 WRITE8_HANDLER( thedeep_vram_0_w )

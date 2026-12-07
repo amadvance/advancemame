@@ -239,10 +239,7 @@ static int sm8500_execute( int cycles )
 		sm8500_process_interrupts();
 		if ( !regs.halted ) {
 			op = sm85cpu_mem_readbyte( regs.PC++ );
-			switch( op )
-			{
 #include "sm85ops.h"
-			}
 		} else {
 			mycycles = 4;
 			if ( regs.config.handle_dma ) {

@@ -86,7 +86,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] + ((colorram[tile_index] & 0x80) << 1);
 	int color = colorram[tile_index] & 0x03;
 
-	SET_TILE_INFO(gfx_bank, code, color, 0)
+	SET_TILE_INFO(gfx_bank, code, color, 0);
 }
 
 static UINT32 funkybee_tilemap_scan( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )

@@ -45,7 +45,7 @@ static void bg_tile_info(int index, int base)
 	int attr = video_ram[base + index * 2 + 1];
 	int code = video_ram[base + index * 2] | ((attr & 3) << 8)
 		| (video_regs[(attr >> 2) & 3] << 10);
-	SET_TILE_INFO(0, code, attr >> 4, 0)
+	SET_TILE_INFO(0, code, attr >> 4, 0);
 }
 static void get_bg0_tile_info(int tile_index) { bg_tile_info(tile_index, 0x8000); }
 static void get_bg1_tile_info(int tile_index) { bg_tile_info(tile_index, 0x9000); }
@@ -53,7 +53,7 @@ static void get_tx_tile_info(int tile_index)
 {
 	int attr = video_ram[0xa000 + tile_index * 2 + 1];
 	int code = video_ram[0xa000 + tile_index * 2] | ((attr & 7) << 8);
-	SET_TILE_INFO(2, code, attr >> 4, 0)
+	SET_TILE_INFO(2, code, attr >> 4, 0);
 }
 
 static void restore_video(void)

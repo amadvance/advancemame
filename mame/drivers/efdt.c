@@ -29,11 +29,11 @@ static PALETTE_INIT( efdt )
 static void get_fg_tile_info(int tile_index)
 {
 	int color = video_ram[0x800 + (tile_index & 31) * 2 + 1] & 31;
-	SET_TILE_INFO(0, video_ram[tile_index] + tile_bank(), color, 0)
+	SET_TILE_INFO(0, video_ram[tile_index] + tile_bank(), color, 0);
 }
 static void get_bg_tile_info(int tile_index)
 {
-	SET_TILE_INFO(1, video_ram[0xc00 + tile_index], 0x1c, 0)
+	SET_TILE_INFO(1, video_ram[0xc00 + tile_index], 0x1c, 0);
 }
 static WRITE8_HANDLER( video_ram_w )
 {

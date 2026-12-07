@@ -44,7 +44,7 @@ static void get_tile_info(int tile_index,int layer,int page_mask)
 			0,
 			tile,
 			color&0xf,
-			TILE_FLIPYX((color & 0xc0) >> 6))
+			TILE_FLIPYX((color & 0xc0) >> 6));
 	tile_info.priority = (color & 0x30) ? 1 : 0;
 }
 
@@ -61,7 +61,7 @@ static void get_bootleg_tile_info(int tile_index,int base)
 			0,
 			tile,
 			color&0xf,
-			TILE_FLIPYX((color & 0xc0) >> 6))
+			TILE_FLIPYX((color & 0xc0) >> 6));
 	tile_info.priority = (color & 0x30) ? 1 : 0;
 }
 

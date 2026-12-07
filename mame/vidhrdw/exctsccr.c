@@ -144,7 +144,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index];
 	int color = colorram[tile_index] & 0x1f;
 
-	SET_TILE_INFO(gfx_bank, code, color, 0)
+	SET_TILE_INFO(gfx_bank, code, color, 0);
 }
 
 VIDEO_START( exctsccr )

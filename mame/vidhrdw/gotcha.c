@@ -25,7 +25,7 @@ INLINE void get_tile_info(int tile_index,UINT16 *vram,int color_offs)
 	UINT16 data = vram[tile_index];
 	int code = (data & 0x3ff) | (gfxbank[(data & 0x0c00) >> 10] << 10);
 
-	SET_TILE_INFO(0,code,(data >> 12) + color_offs,0)
+	SET_TILE_INFO(0,code,(data >> 12) + color_offs,0);
 }
 
 static void fg_get_tile_info(int tile_index) { get_tile_info(tile_index,gotcha_fgvideoram, 0); }

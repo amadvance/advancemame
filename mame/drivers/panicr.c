@@ -112,7 +112,7 @@ static void get_bgtile_info(int tile_index)
 		1,
         code,
 		(attr & 0xf0) >> 4,
-        0)
+        0);
 }
 
 static void get_txttile_info(int tile_index)
@@ -125,7 +125,7 @@ static void get_txttile_info(int tile_index)
 		0,
 		code + ((attr & 8) << 5),
 		attr&7,
-		0)
+		0);
 }
 
 static ADDRESS_MAP_START( panicr_map, ADDRESS_SPACE_PROGRAM, 8 )

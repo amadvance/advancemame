@@ -238,7 +238,7 @@ static void get_inufuku_bg_tile_info(int tile_index)
 			0,
 			inufuku_bg_videoram[tile_index],
 			inufuku_bg_palettebank,
-			0)
+			0);
 }
 
 static void get_inufuku_text_tile_info(int tile_index)
@@ -247,7 +247,7 @@ static void get_inufuku_text_tile_info(int tile_index)
 			1,
 			inufuku_text_videoram[tile_index],
 			inufuku_text_palettebank,
-			0)
+			0);
 }
 
 READ16_HANDLER( inufuku_bg_videoram_r )

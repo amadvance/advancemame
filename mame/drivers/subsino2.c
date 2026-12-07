@@ -91,7 +91,7 @@ static void get_tile_info(int layer, int tile_index)
 		offs = 0;
 	}
 
-	SET_TILE_INFO(0, layer_videoram[layer][addr] + offs, 0, 0)
+	SET_TILE_INFO(0, layer_videoram[layer][addr] + offs, 0, 0);
 }
 
 static void get_tile_info_0(int tile_index)

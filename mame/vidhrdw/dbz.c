@@ -50,7 +50,7 @@ static void get_dbz_bg2_tile_info(int tile_index)
 	colour = (dbz_bg2_videoram[tile_index*2] & 0x000f);
 	flag = (dbz_bg2_videoram[tile_index*2] & 0x0080) ? TILE_FLIPX : 0;
 
-	SET_TILE_INFO(0,tileno,colour + (layer_colorbase[5] << 1),flag)
+	SET_TILE_INFO(0,tileno,colour + (layer_colorbase[5] << 1),flag);
 }
 
 WRITE16_HANDLER( dbz_bg1_videoram_w )
@@ -67,7 +67,7 @@ static void get_dbz_bg1_tile_info(int tile_index)
 	colour = (dbz_bg1_videoram[tile_index*2] & 0x000f);
 	flag = (dbz_bg1_videoram[tile_index*2] & 0x0080) ? TILE_FLIPX : 0;
 
-	SET_TILE_INFO(1,tileno,colour + (layer_colorbase[4] << 1),flag)
+	SET_TILE_INFO(1,tileno,colour + (layer_colorbase[4] << 1),flag);
 }
 
 /* useful function to sort the four tile layers by priority order */

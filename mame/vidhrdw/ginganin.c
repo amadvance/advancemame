@@ -91,7 +91,7 @@ static void get_bg_tile_info(int tile_index)
 			BG_GFX,
 			code,
 			code >> 12,
-			0)
+			0);
 }
 
 
@@ -108,7 +108,7 @@ static void get_fg_tile_info(int tile_index)
 			FG_GFX,
 			code,
 			code >> 12,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( ginganin_fgram16_w )
@@ -133,7 +133,7 @@ static void get_txt_tile_info(int tile_index)
 			TXT_GFX,
 			code,
 			code >> 12,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( ginganin_txtram16_w )

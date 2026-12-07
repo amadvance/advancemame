@@ -169,7 +169,7 @@ static void get_bg_tile_info(int tile_index)
 	if( bg_bank )
 		code |= 0x400;
 
-	SET_TILE_INFO(0, code, color, flags)
+	SET_TILE_INFO(0, code, color, flags);
 }
 
 VIDEO_START( trackfld )

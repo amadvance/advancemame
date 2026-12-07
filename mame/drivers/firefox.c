@@ -231,7 +231,7 @@ ADDRESS_MAP_END
 
 static void get_tile_info(int index)
 {
-	SET_TILE_INFO(0, tiles[index], 0, 0)
+	SET_TILE_INFO(0, tiles[index], 0, 0);
 }
 
 static PALETTE_INIT( firefox )

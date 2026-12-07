@@ -68,7 +68,7 @@ static void get_bg_tile_info(int tile_index)
 			2,
 			tile_number,
 			color,
-			0)
+			0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -82,7 +82,7 @@ static void get_fg_tile_info(int tile_index)
 			1,
 			tile_number,
 			color,
-			0)
+			0);
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -96,7 +96,7 @@ static void get_tx_tile_info(int tile_index)
 			0,
 			tile_number,
 			color,
-			0)
+			0);
 }
 
 /***************************************************************************

@@ -79,17 +79,17 @@ static WRITE32_HANDLER( bg_videoram_w )
 static void get_fg_tile_info(int tile_index)
 {
 	UINT32 data = fg_videoram[tile_index];
-	SET_TILE_INFO(0, data & 0x7ffff, data >> 28, 0)
+	SET_TILE_INFO(0, data & 0x7ffff, data >> 28, 0);
 }
 static void get_md_tile_info(int tile_index)
 {
 	UINT32 data = md_videoram[tile_index];
-	SET_TILE_INFO(0, data & 0x7ffff, data >> 28, 0)
+	SET_TILE_INFO(0, data & 0x7ffff, data >> 28, 0);
 }
 static void get_bg_tile_info(int tile_index)
 {
 	UINT32 data = bg_videoram[tile_index];
-	SET_TILE_INFO(0, data & 0x7ffff, data >> 28, 0)
+	SET_TILE_INFO(0, data & 0x7ffff, data >> 28, 0);
 }
 
 static void draw_single_sprite(int sx, int sy, int width, int height,

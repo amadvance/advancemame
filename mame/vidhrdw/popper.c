@@ -63,7 +63,7 @@ static void layer0_tile_info(int tile_index)
 	int code = (popper_vram_page << 8) | popper_videoram[tile_index];
 	int attr = popper_attribram[tile_index];
 	int color = (((~popper_back_color & 1) << 3) | ((attr >> 4) & 7)) << 1;
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 	tile_info.priority = ((attr & 0x80) != 0) && (attr & 0x70);
 }
 
@@ -71,7 +71,7 @@ static void layer1_tile_info(int tile_index)
 {
 	int code = (popper_vram_page << 8) | popper_videoram[tile_index];
 	int attr = popper_attribram[tile_index];
-	SET_TILE_INFO(1, code, attr & 0x0f, 0)
+	SET_TILE_INFO(1, code, attr & 0x0f, 0);
 	tile_info.priority = (attr >> 7) & 1;
 }
 

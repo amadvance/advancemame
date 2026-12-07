@@ -76,7 +76,7 @@ static void get_fg_tile_info(int tile_index)
 	int color = attr >> 6;
 	int flags = color ? TILE_IGNORE_TRANSPARENCY : 0;
 
-	SET_TILE_INFO(0, code, color, flags)
+	SET_TILE_INFO(0, code, color, flags);
 }
 
 VIDEO_START( tunhunt )

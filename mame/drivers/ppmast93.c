@@ -318,7 +318,7 @@ static void get_ppmast93_bg_tile_info(int tile_index)
 			0,
 			code & 0x0fff,
 			(code & 0xf000) >> 12,
-			0)
+			0);
 }
 
 static void get_ppmast93_fg_tile_info(int tile_index)
@@ -328,7 +328,7 @@ static void get_ppmast93_fg_tile_info(int tile_index)
 			0,
 			(code & 0x0fff)+0x1000,
 			(code & 0xf000) >> 12,
-			0)
+			0);
 }
 
 VIDEO_START( ppmast93 )

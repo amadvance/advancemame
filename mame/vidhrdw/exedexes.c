@@ -150,14 +150,14 @@ static void get_bg_tile_info(int tile_index)
 	int color = tilerom[tile_index + (8 * 8)];
 	int flags = ((attr & 0x40) ? TILE_FLIPX : 0) | ((attr & 0x80) ? TILE_FLIPY : 0);
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 static void get_fg_tile_info(int tile_index)
 {
 	int code = memory_region(REGION_GFX5)[tile_index];
 
-	SET_TILE_INFO(2, code, 0, 0)
+	SET_TILE_INFO(2, code, 0, 0);
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -165,7 +165,7 @@ static void get_tx_tile_info(int tile_index)
 	int code = videoram[tile_index] + 2 * (colorram[tile_index] & 0x80);
 	int color = colorram[tile_index] & 0x3f;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static UINT32 exedexes_bg_tilemap_scan( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )

@@ -19,7 +19,7 @@ static void get_tile_info(int tile_index)
 	int code = mayumi_videoram[tile_index] + (mayumi_videoram[tile_index+0x800] & 0x1f)*0x100 ;
 	int col = (mayumi_videoram[tile_index+0x1000] >> 3) & 0x1f;
 
-	SET_TILE_INFO(0, code, col, 0)
+	SET_TILE_INFO(0, code, col, 0);
 }
 
 VIDEO_START( mayumi )

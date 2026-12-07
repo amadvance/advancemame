@@ -50,7 +50,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			scroll_ram[2*tile_index] + ((attr & 0x07) << 8),
 			color,
-			TILE_SPLIT(split_table[color]) | ((attr & 0x80) ? TILE_FLIPX : 0))
+			TILE_SPLIT(split_table[color]) | ((attr & 0x80) ? TILE_FLIPX : 0));
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -60,7 +60,7 @@ static void get_tx_tile_info(int tile_index)
 			0,
 			blktiger_txvideoram[tile_index] + ((attr & 0xe0) << 3),
 			attr & 0x1f,
-			0)
+			0);
 }
 
 

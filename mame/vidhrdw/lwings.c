@@ -39,7 +39,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			code + ((color & 0xc0) << 2),
 			color & 0x0f,
-			TILE_FLIPYX((color & 0x30) >> 4))
+			TILE_FLIPYX((color & 0x30) >> 4));
 }
 
 static void lwings_get_bg1_tile_info(int tile_index)
@@ -52,7 +52,7 @@ static void lwings_get_bg1_tile_info(int tile_index)
 			1,
 			code + ((color & 0xe0) << 3),
 			color & 0x07,
-			TILE_FLIPYX((color & 0x18) >> 3))
+			TILE_FLIPYX((color & 0x18) >> 3));
 }
 
 static void trojan_get_bg1_tile_info(int tile_index)
@@ -66,7 +66,7 @@ static void trojan_get_bg1_tile_info(int tile_index)
 			1,
 			code,
 			bAvengersHardware ? ((color & 7) ^ 6) : (color & 7),
-			TILE_SPLIT((color & 0x08) >> 3) | ((color & 0x10) ? TILE_FLIPX : 0))
+			TILE_SPLIT((color & 0x08) >> 3) | ((color & 0x10) ? TILE_FLIPX : 0));
 }
 
 static void get_bg2_tile_info(int tile_index)
@@ -82,7 +82,7 @@ static void get_bg2_tile_info(int tile_index)
 			3,
 			code + ((color & 0x80) << 1),
 			color & 0x07,
-			TILE_FLIPYX((color & 0x30) >> 4))
+			TILE_FLIPYX((color & 0x30) >> 4));
 }
 
 /***************************************************************************

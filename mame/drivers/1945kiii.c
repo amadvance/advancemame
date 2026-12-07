@@ -63,7 +63,7 @@ static void get_k3_bg_tile_info(int tile_index)
 {
 	int tileno;
 	tileno = k3_bgram[tile_index];
-	SET_TILE_INFO(1,tileno,0,0)
+	SET_TILE_INFO(1,tileno,0,0);
 }
 
 VIDEO_START(k3)

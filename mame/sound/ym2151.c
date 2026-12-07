@@ -689,7 +689,7 @@ static void init_chip_tables(YM2151 *chip)
 	}
 }
 
-#define KEY_ON(op, key_set){									\
+#define KEY_ON(op, key_set) do {									\
 		if (!(op)->key)											\
 		{														\
 			(op)->phase = 0;			/* clear phase */		\
@@ -704,9 +704,9 @@ static void init_chip_tables(YM2151 *chip)
 			}													\
 		}														\
 		(op)->key |= key_set;									\
-}
+} while (0)
 
-#define KEY_OFF(op, key_clr){									\
+#define KEY_OFF(op, key_clr) do {									\
 		if ((op)->key)											\
 		{														\
 			(op)->key &= key_clr;								\
@@ -716,29 +716,29 @@ static void init_chip_tables(YM2151 *chip)
 					(op)->state = EG_REL;/* KEY OFF = release */\
 			}													\
 		}														\
-}
+} while (0)
 
 INLINE void envelope_KONKOFF(YM2151Operator * op, int v)
 {
 	if (v&0x08)	/* M1 */
-		KEY_ON (op+0, 1)
+		KEY_ON (op+0, 1);
 	else
-		KEY_OFF(op+0,~1)
+		KEY_OFF(op+0,~1);
 
 	if (v&0x20)	/* M2 */
-		KEY_ON (op+1, 1)
+		KEY_ON (op+1, 1);
 	else
-		KEY_OFF(op+1,~1)
+		KEY_OFF(op+1,~1);
 
 	if (v&0x10)	/* C1 */
-		KEY_ON (op+2, 1)
+		KEY_ON (op+2, 1);
 	else
-		KEY_OFF(op+2,~1)
+		KEY_OFF(op+2,~1);
 
 	if (v&0x40)	/* C2 */
-		KEY_ON (op+3, 1)
+		KEY_ON (op+3, 1);
 	else
-		KEY_OFF(op+3,~1)
+		KEY_OFF(op+3,~1);
 }
 
 

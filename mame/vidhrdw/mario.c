@@ -124,7 +124,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] + 256 * gfx_bank;
 	int color = (videoram[tile_index] >> 5) + 8 * palette_bank;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( mario )

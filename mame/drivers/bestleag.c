@@ -35,7 +35,7 @@ static void get_tx_tile_info(int tile_index)
 			0,
 			(code & 0x0fff)|0x8000,
 			(code & 0xf000) >> 12,
-			0)
+			0);
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -46,7 +46,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			(code & 0x0fff),
 			(code & 0xf000) >> 12,
-			0)
+			0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -57,7 +57,7 @@ static void get_fg_tile_info(int tile_index)
 			1,
 			(code & 0x0fff)|0x1000,
 			((code & 0xf000) >> 12)|0x10,
-			0)
+			0);
 }
 
 static UINT32 bsb_bg_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)

@@ -53,7 +53,7 @@ WRITE8_HANDLER( compgolf_back_w )
 static void get_text_info(int cgindex)
 {
 	cgindex<<=1;
-	SET_TILE_INFO(2, videoram[cgindex+1]|(videoram[cgindex]<<8), videoram[cgindex]>>2, 0)
+	SET_TILE_INFO(2, videoram[cgindex+1]|(videoram[cgindex]<<8), videoram[cgindex]>>2, 0);
 }
 
 static UINT32 back_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
@@ -68,7 +68,7 @@ static void get_back_info(int cgindex)
 	int code = compgolf_bg_ram[cgindex*2+1] + ((attr & 1) << 8);
 	int color = (attr & 0x3e) >> 1;
 
-	SET_TILE_INFO(1,code,color,0)
+	SET_TILE_INFO(1,code,color,0);
 }
 
 VIDEO_START( compgolf )

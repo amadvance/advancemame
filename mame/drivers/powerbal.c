@@ -334,7 +334,7 @@ static void powerbal_get_bg_tile_info(int tile_index)
 
 	if (magicstk_videoram[tile_index] & 0x800) code |= 0x8000;
 
-	SET_TILE_INFO(1,code,colr >> 12,0)
+	SET_TILE_INFO(1,code,colr >> 12,0);
 }
 
 static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)

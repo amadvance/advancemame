@@ -159,7 +159,7 @@ static void get_tile_info_bg(int tile_index)
 	int code = videoram[tile_index];
 	int color = colorram[tile_index] & 0x1f;
 
-	SET_TILE_INFO(0, code, color + 0x20, 0)
+	SET_TILE_INFO(0, code, color + 0x20, 0);
 }
 
 VIDEO_START( talbot )

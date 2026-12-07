@@ -18,7 +18,7 @@ static void get_fg_tile_info(int tile_index)
 {
 	int attr = smotor_videoram[tile_index * 2 + 1];
 	int code = smotor_videoram[tile_index * 2] | ((attr & 0x0f) << 8);
-	SET_TILE_INFO(0, code, attr >> 4, 0)
+	SET_TILE_INFO(0, code, attr >> 4, 0);
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -26,7 +26,7 @@ static void get_bg_tile_info(int tile_index)
 	const UINT8 *rom = memory_region(REGION_USER1);
 	int attr = rom[tile_index * 2 + 1];
 	int code = (rom[tile_index * 2] | ((attr & 7) << 8)) + 0x800;
-	SET_TILE_INFO(0, code, attr >> 4, 0)
+	SET_TILE_INFO(0, code, attr >> 4, 0);
 }
 
 static WRITE8_HANDLER( smotor_videoram_w )

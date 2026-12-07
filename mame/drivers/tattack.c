@@ -119,7 +119,7 @@ static void get_tile_info(int tile_index)
 		0,
 		code,
 		color,
-		0)
+		0);
 }
 
 VIDEO_UPDATE( tattack )

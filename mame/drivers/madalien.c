@@ -173,7 +173,7 @@ static void get_fg_tile_info(int tile_index)
 	code = madalien_videoram[tile_index];
 	color = 2 * madalien_select_color_1;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 static void get_bg_tile_info_l(int tile_index)
@@ -194,7 +194,7 @@ static void get_bg_tile_info_l(int tile_index)
 
 	color = madalien_swap_colors * 4;
 
-	SET_TILE_INFO(1, code, color, 0)
+	SET_TILE_INFO(1, code, color, 0);
 }
 
 static void get_bg_tile_info_r(int tile_index)
@@ -215,7 +215,7 @@ static void get_bg_tile_info_r(int tile_index)
 
 	color = madalien_swap_colors * 4;
 
-	SET_TILE_INFO(1, code, color, 0)
+	SET_TILE_INFO(1, code, color, 0);
 }
 
 

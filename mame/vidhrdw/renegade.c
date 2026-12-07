@@ -56,7 +56,7 @@ static void get_bg_tilemap_info(int tile_index)
 		1 + (attributes & 0x7),
 		source[0],
 		attributes >> 5,
-		0)
+		0);
 }
 
 static void get_fg_tilemap_info(int tile_index)
@@ -67,7 +67,7 @@ static void get_fg_tilemap_info(int tile_index)
 		0,
 		(attributes & 3) * 256 + source[0],
 		attributes >> 6,
-		0)
+		0);
 }
 
 static void all_tiles_dirty(void)

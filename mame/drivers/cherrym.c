@@ -76,7 +76,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] + ((attr & 0x0f) << 8);
 	int color = (attr & 0xf0) >> 4;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 

@@ -119,7 +119,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index];
 	int color = (colorram[tile_index] & 0x1f) + 32;
 
-	SET_TILE_INFO(gfxbank, code, color, 0)
+	SET_TILE_INFO(gfxbank, code, color, 0);
 }
 
 VIDEO_START( champbas )

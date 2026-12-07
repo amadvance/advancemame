@@ -163,14 +163,14 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] | ((attr & 0x30) << 4);
 	int color = (attr & 0x0f) + (pal_bank << 4);
 
-	SET_TILE_INFO(1, code, color, 0)
+	SET_TILE_INFO(1, code, color, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
 {
 	int code = wilytowr_videoram2[tile_index];
 
-	SET_TILE_INFO(0, code, 0, fg_flag)
+	SET_TILE_INFO(0, code, 0, fg_flag);
 }
 
 VIDEO_START( wilytowr )

@@ -30,7 +30,7 @@ static void get_bg_tile_info(int tile_index)
 
 	tileno = memory_region(REGION_USER1)[tile_index];
 	palno=((tileno>>2)&3)|((tileno>>4)&0x0c);
-	SET_TILE_INFO(2,tileno,palno,0)
+	SET_TILE_INFO(2,tileno,palno,0);
 }
 
 UINT8 fcombat_cocktail_flip;

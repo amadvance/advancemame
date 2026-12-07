@@ -157,7 +157,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = videoram[tile_index] + 256 * gfx_bank;
 	int color = (color_codes[tile_index % 32 + 32 * (tile_index / 32 / 4)] & 0x0f) + 0x10 * palette_bank;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( dkong )

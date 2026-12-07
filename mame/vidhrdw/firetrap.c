@@ -103,7 +103,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			code | ((color & 0x01) << 8),
 			color >> 4,
-			0)
+			0);
 }
 
 INLINE void get_bg_tile_info(int tile_index, unsigned char *bgvideoram, int gfx_region)
@@ -116,7 +116,7 @@ INLINE void get_bg_tile_info(int tile_index, unsigned char *bgvideoram, int gfx_
 			gfx_region,
 			code + ((color & 0x03) << 8),
 			(color & 0x30) >> 4,
-			TILE_FLIPXY((color & 0x0c) >> 2))
+			TILE_FLIPXY((color & 0x0c) >> 2));
 }
 
 static void get_bg1_tile_info(int tile_index)

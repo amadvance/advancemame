@@ -432,7 +432,7 @@ static void get_bg_tile_info(int tile_index)
 	tile |= (attr_ram1[tile_index + crtc6845_start_addr] & 0x80) << 1;
 	tile |= (attr_ram2[tile_index + crtc6845_start_addr] & 0x80) << 2;
 
-	SET_TILE_INFO(0,tile,color,0)
+	SET_TILE_INFO(0,tile,color,0);
 }
 
 VIDEO_START( coinmstr )

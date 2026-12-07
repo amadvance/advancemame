@@ -33,7 +33,7 @@ static void bg_get_tile_info(int tile_index)
 			1,
 			gladiatr_videoram[tile_index] + ((attr & 0x07) << 8) + (bg_tile_bank << 11),
 			(attr >> 3) ^ 0x1f,
-			0)
+			0);
 }
 
 static void fg_get_tile_info(int tile_index)
@@ -42,7 +42,7 @@ static void fg_get_tile_info(int tile_index)
 			0,
 			gladiatr_textram[tile_index] + (fg_tile_bank << 8),
 			0,
-			0)
+			0);
 }
 
 

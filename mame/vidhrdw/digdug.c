@@ -109,7 +109,7 @@ static void bg_get_tile_info(int tile_index)
 			2,
 			code,
 			color | bg_color_bank,
-			0)
+			0);
 }
 
 static void tx_get_tile_info(int tile_index)
@@ -136,7 +136,7 @@ static void tx_get_tile_info(int tile_index)
 			0,
 			(code & 0x7f) | (flip_screen ? 0x80 : 0),
 			color,
-			flip_screen ? TILE_FLIPX : 0)
+			flip_screen ? TILE_FLIPX : 0);
 }
 
 

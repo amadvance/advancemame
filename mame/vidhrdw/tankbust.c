@@ -51,7 +51,7 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(	1,
 			code,
 			(color&4) | ((color&2)>>1) | ((color&1)<<1),
-			0)
+			0);
 }
 
 static void get_txt_tile_info(int tile_index)
@@ -62,7 +62,7 @@ static void get_txt_tile_info(int tile_index)
 	SET_TILE_INFO(	2,
 			code & 0x3f,
 			((color&2)>>1) | ((color&1)<<1),
-			0)
+			0);
 }
 
 

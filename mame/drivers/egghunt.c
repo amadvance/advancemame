@@ -107,7 +107,7 @@ static void get_bg_tile_info(int tile_index)
 //          code += 0;
 	}
 
-	SET_TILE_INFO(0, code, colour, 0)
+	SET_TILE_INFO(0, code, colour, 0);
 }
 
 READ8_HANDLER( egghunt_bgram_r )

@@ -90,7 +90,7 @@ static void get_tile_info_0( int tile_index )
 			1,
 			(code & 0x1fff) + 0x2000*tilemap_0_bank,
 			(code >> 13) & 7,
-			0)
+			0);
 }
 
 static void get_tile_info_1( int tile_index )
@@ -100,7 +100,7 @@ static void get_tile_info_1( int tile_index )
 			1,
 			(code & 0x1fff) + 0x2000*tilemap_1_bank,
 			((code >> 13) & 7) + 0x40, // So we only have to decode the gfx once.
-			0)
+			0);
 }
 
 

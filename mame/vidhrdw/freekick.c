@@ -14,7 +14,7 @@ static void get_freek_tile_info(int tile_index)
 
 	tileno = freek_videoram[tile_index]+((freek_videoram[tile_index+0x400]&0xe0)<<3);
 	palno=freek_videoram[tile_index+0x400]&0x1f;
-	SET_TILE_INFO(0,tileno,palno,0)
+	SET_TILE_INFO(0,tileno,palno,0);
 }
 
 

@@ -20,7 +20,7 @@ static void get_pass_bg_tile_info(int tile_index)
 
 	tileno = pass_bg_videoram[tile_index] & 0x1fff;
 	fx = (pass_bg_videoram[tile_index] & 0xc000) >> 14;
-	SET_TILE_INFO(1,tileno,0,TILE_FLIPYX(fx))
+	SET_TILE_INFO(1,tileno,0,TILE_FLIPYX(fx));
 
 }
 

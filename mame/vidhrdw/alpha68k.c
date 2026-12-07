@@ -59,7 +59,7 @@ static void get_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 WRITE16_HANDLER( alpha68k_videoram_w )

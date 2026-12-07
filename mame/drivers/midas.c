@@ -64,7 +64,7 @@ static int midas_has_gun;
 static void get_tile_info(int tile_index)
 {
 	UINT16 code = midas_gfxram[tile_index + 0x7000];
-	SET_TILE_INFO(1, code & 0xfff, (code >> 12) & 0xf, 0)
+	SET_TILE_INFO(1, code & 0xfff, (code >> 12) & 0xf, 0);
 }
 
 static VIDEO_START( midas )

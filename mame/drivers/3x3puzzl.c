@@ -60,17 +60,17 @@ static UINT16 gfx_control;
 
 static void get_tile1_info(int tile_index)
 {
-	SET_TILE_INFO(0, videoram_buffer1[tile_index], 0, 0)
+	SET_TILE_INFO(0, videoram_buffer1[tile_index], 0, 0);
 }
 
 static void get_tile2_info(int tile_index)
 {
-	SET_TILE_INFO(1, videoram_buffer2[tile_index], 0, 0)
+	SET_TILE_INFO(1, videoram_buffer2[tile_index], 0, 0);
 }
 
 static void get_tile3_info(int tile_index)
 {
-	SET_TILE_INFO(2, videoram_buffer3[tile_index], 0, 0)
+	SET_TILE_INFO(2, videoram_buffer3[tile_index], 0, 0);
 }
 
 static WRITE16_HANDLER( gfx_ctrl_w )

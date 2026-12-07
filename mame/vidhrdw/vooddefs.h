@@ -3311,7 +3311,7 @@ do 																				\
 	PIXEL_PIPELINE_DEPTH_TEST(VV, XX, FBZMODE)
 
 
-#define PIXEL_PIPELINE_END(VV, XX, YY, dest, depth, FBZMODE, FBZCOLORPATH, ALPHAMODE, FOGMODE, ITERZ, ITERW, ITERAXXX) \
+#define PIXEL_PIPELINE_FINISH(VV, XX, YY, dest, depth, FBZMODE, FBZCOLORPATH, ALPHAMODE, FOGMODE, ITERZ, ITERW, ITERAXXX) \
 																				\
 	/* perform fogging */														\
 	prefogr = r;																\
@@ -3781,7 +3781,7 @@ static void raster_##name(void *destbase, INT32 y, const poly_extent *extent, co
 							texel, iterz, iterw, iterargb);						\
 																				\
 		/* pixel pipeline part 2 handles fog, alpha, and final output */		\
-		PIXEL_PIPELINE_END(extra, x, y, dest, depth, FBZMODE,		\
+		PIXEL_PIPELINE_FINISH(extra, x, y, dest, depth, FBZMODE,		\
 							FBZCOLORPATH, ALPHAMODE, FOGMODE, iterz, iterw,		\
 							iterargb);											\
 																				\

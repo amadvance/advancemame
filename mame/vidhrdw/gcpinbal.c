@@ -29,7 +29,7 @@ static void get_bg0_tile_info(int tile_index)
 			1,
 			(tilenum & 0xfff) + bg0_gfxset,
 			(attr & 0x1f),
-			TILE_FLIPYX( (attr & 0x300) >> 8))
+			TILE_FLIPYX( (attr & 0x300) >> 8));
 }
 
 static void get_bg1_tile_info(int tile_index)
@@ -41,7 +41,7 @@ static void get_bg1_tile_info(int tile_index)
 			1,
 			(tilenum & 0xfff) + 0x2000 + bg1_gfxset,
 			(attr & 0x1f) + 0x30,
-			TILE_FLIPYX( (attr & 0x300) >> 8))
+			TILE_FLIPYX( (attr & 0x300) >> 8));
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -52,7 +52,7 @@ static void get_fg_tile_info(int tile_index)
 			2,
 			(tilenum & 0xfff),
 			(tilenum >> 12) | 0x70,
-			0)
+			0);
 }
 
 

@@ -60,7 +60,7 @@ WRITE16_HANDLER( namcos2_gfx_ctrl_w )
 static void get_tile_info_roz(int tile_index)
 {
 	int tile = namcos2_68k_roz_ram[tile_index];
-	SET_TILE_INFO(3,tile,0/*color*/,0)
+	SET_TILE_INFO(3,tile,0/*color*/,0);
 } /* get_tile_info_roz */
 
 struct RozParam

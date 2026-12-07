@@ -42,7 +42,7 @@ INLINE void get_tile_info(int tile_index,UINT16 *vram)
 	int tile, mask;
 	mTilemapInfo.cb( vram[tile_index], &tile, &mask );
 	tile_info.mask_data = mTilemapInfo.maskBaseAddr+mask*8;
-	SET_TILE_INFO(mTilemapInfo.gfxbank,tile,0,0)
+	SET_TILE_INFO(mTilemapInfo.gfxbank,tile,0,0);
 } /* get_tile_info */
 
 static void get_tile_info0(int tile_index) { get_tile_info(tile_index,&mTilemapInfo.videoram[0x0000]); }
@@ -1526,7 +1526,7 @@ void get_road_info( int tile_index )
 	int tile = (data&0x3ff);
 	int color = (data>>10);
 
-	SET_TILE_INFO( mRoadGfxBank, tile, color , 0 )
+	SET_TILE_INFO( mRoadGfxBank, tile, color , 0 );
 } /* get_road_info */
 
 READ16_HANDLER( namco_road16_r )

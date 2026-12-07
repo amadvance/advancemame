@@ -3464,7 +3464,7 @@ static INT32 lfb_w(voodoo_state *v, offs_t offset, UINT32 data, UINT32 mem_mask,
 				APPLY_ALPHATEST(&extra, extra.alphamode, a);
 
 				/* pixel pipeline part 2 handles color combine, fog, alpha, and final output */
-				PIXEL_PIPELINE_END(&extra, x, y, dest, depth, extra.fbzmode, extra.fbzcp, extra.alphamode, extra.fogmode, iterz, iterw, extra.zacolor);
+				PIXEL_PIPELINE_FINISH(&extra, x, y, dest, depth, extra.fbzmode, extra.fbzcp, extra.alphamode, extra.fogmode, iterz, iterw, extra.zacolor);
 			}
 
 			/* advance our pointers */

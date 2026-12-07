@@ -22,7 +22,7 @@ static void get_fg_tile_info(int tile_index){
 			0,
 			tile_number,
 			(attr&0xf),
-			0)
+			0);
 }
 
 static void get_bg_tile_info(int tile_index){
@@ -33,7 +33,7 @@ static void get_bg_tile_info(int tile_index){
 			1,
 			tile_number,
 			(attr&0xf),
-			0)
+			0);
 }
 
 WRITE8_HANDLER( ninjakid_fg_videoram_w ){

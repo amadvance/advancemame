@@ -78,7 +78,7 @@ static void get_back_tile_info(int tile_index)
 	tile &= 0xfff;
 	tile |= gfx_bank;		/* Heatbrl uses banking */
 
-	SET_TILE_INFO(1,tile,color,0)
+	SET_TILE_INFO(1,tile,color,0);
 }
 
 static void get_mid_tile_info(int tile_index)
@@ -88,7 +88,7 @@ static void get_mid_tile_info(int tile_index)
 
 	tile &= 0xfff;
 
-	SET_TILE_INFO(4,tile,color,0)
+	SET_TILE_INFO(4,tile,color,0);
 }
 
 static void get_mid_tile_info_cupsoc(int tile_index)
@@ -100,7 +100,7 @@ static void get_mid_tile_info_cupsoc(int tile_index)
 
 	tile |= 0x1000;
 
-	SET_TILE_INFO(1,tile,color,0)
+	SET_TILE_INFO(1,tile,color,0);
 }
 
 static void get_fore_tile_info(int tile_index)	/* this is giving bad tiles... */
@@ -111,7 +111,7 @@ static void get_fore_tile_info(int tile_index)	/* this is giving bad tiles... */
 	// legionnaire tile numbers / gfx set wrong, see screen after coin insertion
 	tile &= 0xfff;
 
-	SET_TILE_INFO(4,tile,color,0)
+	SET_TILE_INFO(4,tile,color,0);
 }
 
 static void get_text_tile_info(int tile_index)
@@ -121,7 +121,7 @@ static void get_text_tile_info(int tile_index)
 
 	tile &= 0xfff;
 
-	SET_TILE_INFO(0,tile,color,0)
+	SET_TILE_INFO(0,tile,color,0);
 }
 
 VIDEO_START( cupsoc )
@@ -275,13 +275,13 @@ WRITE16_HANDLER( legionna_dma_palette_w )
 static void cop_get_mid_tile_info(int tile_index)
 {
 	int val = legionna_mid_data[tile_index];
-	SET_TILE_INFO(1, (val & 0xfff) | 0x1000, ((val >> 12) & 15) | 16, 0)
+	SET_TILE_INFO(1, (val & 0xfff) | 0x1000, ((val >> 12) & 15) | 16, 0);
 }
 
 static void cop_get_fore_tile_info(int tile_index)
 {
 	int val = legionna_fore_data[tile_index];
-	SET_TILE_INFO(2, val & 0xfff, (val >> 12) & 15, 0)
+	SET_TILE_INFO(2, val & 0xfff, (val >> 12) & 15, 0);
 }
 
 static int cop_video_start(void (*mid_tile_info)(int))

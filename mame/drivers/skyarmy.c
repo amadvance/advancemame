@@ -33,7 +33,7 @@ static void get_skyarmy_tile_info(int tile_index)
         int code = skyarmy_videoram[tile_index];
         int attr = BITSWAP8(skyarmy_colorram[tile_index], 7, 6, 5, 4, 3, 0, 1, 2) & 7;
 
-	SET_TILE_INFO( 0, code, attr, 0)
+	SET_TILE_INFO( 0, code, attr, 0);
 }
 
 WRITE8_HANDLER( skyarmy_videoram_w )

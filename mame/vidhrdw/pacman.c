@@ -147,7 +147,7 @@ static void pacman_get_tile_info(int tile_index)
 	int code = videoram[tile_index] | (charbank << 8);
 	int attr = (colorram[tile_index] & 0x1f) | (colortablebank << 5) | (palettebank << 6 );
 
-	SET_TILE_INFO(0,code,attr,0)
+	SET_TILE_INFO(0,code,attr,0);
 }
 
 /***************************************************************************
@@ -423,7 +423,7 @@ static void s2650_get_tile_info(int tile_index)
 	code = videoram[tile_index] + (colbank << 8);
 	attr = colorram[tile_index & 0x1f];
 
-	SET_TILE_INFO(0,code,attr & 0x1f,0)
+	SET_TILE_INFO(0,code,attr & 0x1f,0);
 }
 
 VIDEO_START( s2650games )
@@ -567,7 +567,7 @@ static void jrpacman_get_tile_info(int tile_index)
 	code = videoram[tile_index] | (charbank << 8);
 	attr = (videoram[color_index] & 0x1f) | (colortablebank << 5) | (palettebank << 6 );
 
-	SET_TILE_INFO(0,code,attr,0)
+	SET_TILE_INFO(0,code,attr,0);
 }
 
 static void jrpacman_mark_tile_dirty( int offset )

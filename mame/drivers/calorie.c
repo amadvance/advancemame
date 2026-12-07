@@ -97,7 +97,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = src[bg_base + tile_index + 0x100] & 0x0f;
 	int flag  = src[bg_base + tile_index + 0x100] & 0x40 ? TILE_FLIPX : 0;
 
-	SET_TILE_INFO(1, code, color, flag)
+	SET_TILE_INFO(1, code, color, flag);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -105,7 +105,7 @@ static void get_fg_tile_info(int tile_index)
 	int code  = ((calorie_fg[tile_index + 0x400] & 0x30) << 4) | calorie_fg[tile_index];
 	int color = calorie_fg[tile_index + 0x400] & 0x0f;
 
-	SET_TILE_INFO(0, code, color, TILE_FLIPYX((calorie_fg[tile_index + 0x400] & 0xc0) >> 6))
+	SET_TILE_INFO(0, code, color, TILE_FLIPYX((calorie_fg[tile_index + 0x400] & 0xc0) >> 6));
 }
 
 

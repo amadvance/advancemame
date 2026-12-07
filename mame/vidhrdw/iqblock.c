@@ -26,7 +26,7 @@ static void get_bg_tile_info(int tile_index)
 			0,
 			code &(iqblock_vidhrdw_type ? 0x1fff : 0x3fff),
 			iqblock_vidhrdw_type? (2*(code >> 13)+1) : (4*(code >> 14)+3),
-			0)
+			0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -36,7 +36,7 @@ static void get_fg_tile_info(int tile_index)
 			1,
 			code & 0x7f,
 			(code & 0x80) ? 3 : 0,
-			0)
+			0);
 }
 
 

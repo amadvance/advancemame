@@ -39,7 +39,7 @@ static void get_bg_tile_info(int tile_index)
 
 	code &= 0xfff;
 
-	SET_TILE_INFO(0, code, col, 0)
+	SET_TILE_INFO(0, code, col, 0);
 }
 
 static VIDEO_START( himesiki )

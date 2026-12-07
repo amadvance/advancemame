@@ -33,7 +33,7 @@ static void get_bg_tile_info(int tile_index)
 	if (code>0x7fff)
 		code &= 0x83ff;
 
-	SET_TILE_INFO(1, code, col, 0)
+	SET_TILE_INFO(1, code, col, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -52,7 +52,7 @@ static void get_fg_tile_info(int tile_index)
 	col >>= 5;
 	col = (col & 3) | ((col & 4) << 1);
 
-	SET_TILE_INFO(0, code, col, 0)
+	SET_TILE_INFO(0, code, col, 0);
 }
 
 

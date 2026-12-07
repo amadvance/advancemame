@@ -71,7 +71,7 @@ static void get_tile_info(int tile_index)
 			0,
 			dogfgt_bgvideoram[tile_index],
 			dogfgt_bgvideoram[tile_index + 0x400] & 0x03,
-			0)
+			0);
 }
 
 

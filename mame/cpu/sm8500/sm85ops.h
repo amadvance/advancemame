@@ -502,6 +502,8 @@
 				regs.SP = regs.SP & 0xFF; \
 			}
 
+switch( op )
+{
 case 0x00:	/* CLR R - 4 cycles - Flags affected: -------- */
 	ARG_R;
 	sm85cpu_mem_writebyte( r1, 0 );
@@ -1681,4 +1683,4 @@ case 0xFF:	/* NOP - 2 cycles - Flags affected: -------- */
 default:
 	mycycles += 2;
 	break;
-
+}

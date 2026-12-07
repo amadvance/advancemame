@@ -185,7 +185,7 @@ static void get_text_tile_info(int tile_index)
 			1,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_tile_info_bigfight_0(int tile_index)

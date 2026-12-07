@@ -63,7 +63,7 @@ static void get_bg_tile_info(int tile_index)
 	int tile = videoram[offs + 1] + ((videoram[offs] & 0x07) << 8) + (charbank << 11);
 	int color = (videoram[offs] & 0xf8) >> 3;
 
-	SET_TILE_INFO(0, tile, color, 0)
+	SET_TILE_INFO(0, tile, color, 0);
 }
 
 VIDEO_START( hexa )

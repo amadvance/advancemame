@@ -31,7 +31,7 @@ static void ld_get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(
 			2,
 			tile,color & 0xf,
-			TILE_FLIPYX((color & 0x60) >> 5))
+			TILE_FLIPYX((color & 0x60) >> 5));
 }
 
 static void ld_get_fg_tile_info(int tile_index)
@@ -42,7 +42,7 @@ static void ld_get_fg_tile_info(int tile_index)
 			3,
 			tile,
 			color & 0xf,
-			TILE_FLIPYX((color & 0x60) >> 5) | TILE_SPLIT((color & 0x80) >> 7))
+			TILE_FLIPYX((color & 0x60) >> 5) | TILE_SPLIT((color & 0x80) >> 7));
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -53,7 +53,7 @@ static void get_bg_tile_info(int tile_index)
 			2,
 			tile,
 			color & 0xf,
-			TILE_FLIPYX((color & 0x60) >> 5))
+			TILE_FLIPYX((color & 0x60) >> 5));
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -64,7 +64,7 @@ static void get_fg_tile_info(int tile_index)
 			3,
 			tile,
 			color & 0xf,
-			TILE_FLIPYX((color & 0x60) >> 5) | TILE_SPLIT((color & 0x10) >> 4))
+			TILE_FLIPYX((color & 0x60) >> 5) | TILE_SPLIT((color & 0x10) >> 4));
 }
 
 static void get_fix_info(int tile_index)
@@ -74,7 +74,7 @@ static void get_fix_info(int tile_index)
 			1,
 			tile & 0x7ff,
 			tile>>12,
-			(tile & 0x800) ? TILE_FLIPY : 0)
+			(tile & 0x800) ? TILE_FLIPY : 0);
 }
 
 

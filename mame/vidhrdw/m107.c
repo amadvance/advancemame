@@ -67,7 +67,7 @@ static void get_pf1_tile_info(int tile_index)
 			0,
 			tile,
 			color&0x7f,
-			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2))
+			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2));
 
 	/* Priority 1 = tile appears above sprites */
 	tile_info.priority = ((m107_vram_data[tile_index+3]&2)>>1);
@@ -86,7 +86,7 @@ static void get_pf2_tile_info(int tile_index)
 			0,
 			tile,
 			color&0x7f,
-			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2))
+			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2));
 
 	tile_info.priority = ((m107_vram_data[tile_index+3]&2)>>1);
 }
@@ -104,7 +104,7 @@ static void get_pf3_tile_info(int tile_index)
 			0,
 			tile,
 			color&0x7f,
-			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2))
+			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2));
 }
 
 static void get_pf4_tile_info(int tile_index)
@@ -120,7 +120,7 @@ static void get_pf4_tile_info(int tile_index)
 			0,
 			tile,
 			color&0x7f,
-			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2))
+			TILE_FLIPYX((m107_vram_data[tile_index+3] & 0xc)>>2));
 }
 
 /*****************************************************************************/

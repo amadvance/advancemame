@@ -56,7 +56,7 @@ static void get_fof_bak_tile_info(int tile_index)
 	int xflip = (fof_bak_tileram[tile_index*2] & 0x0020)>>5;
 	xflip ^= 1;
 
-	SET_TILE_INFO(2,code,colr,TILE_FLIPYX(xflip))
+	SET_TILE_INFO(2,code,colr,TILE_FLIPYX(xflip));
 }
 
 WRITE16_HANDLER(  fof_bak_tileram_w )
@@ -73,7 +73,7 @@ static void get_fof_mid_tile_info(int tile_index)
 	int xflip = (fof_mid_tileram[tile_index*2] & 0x0020)>>5;
 	xflip ^= 1;
 
-	SET_TILE_INFO(1,code,colr,TILE_FLIPYX(xflip))
+	SET_TILE_INFO(1,code,colr,TILE_FLIPYX(xflip));
 }
 
 WRITE16_HANDLER( fof_mid_tileram_w )
@@ -90,7 +90,7 @@ static void get_fof_txt_tile_info(int tile_index)
 	int xflip = (fof_txt_tileram[tile_index*2] & 0x0020)>>5;
 	xflip ^= 1;
 
-	SET_TILE_INFO(0,code,colr,TILE_FLIPYX(xflip))
+	SET_TILE_INFO(0,code,colr,TILE_FLIPYX(xflip));
 }
 
 WRITE16_HANDLER( fof_txt_tileram_w )

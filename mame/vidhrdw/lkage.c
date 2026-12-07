@@ -67,19 +67,19 @@ WRITE8_HANDLER( lkage_videoram_w )
 static void get_bg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index + 0x800] + 256 * (bg_tile_bank?5:1);
-	SET_TILE_INFO( 0/*gfx*/, code, 0/*color*/, 0/*flags*/ )
+	SET_TILE_INFO( 0/*gfx*/, code, 0/*color*/, 0/*flags*/ );
 }
 
 static void get_fg_tile_info(int tile_index)
 {
 	int code = videoram[tile_index + 0x400] + 256 * (fg_tile_bank?1:0);
-	SET_TILE_INFO( 0/*gfx*/, code, 0/*color*/, 0/*flags*/)
+	SET_TILE_INFO( 0/*gfx*/, code, 0/*color*/, 0/*flags*/);
 }
 
 static void get_tx_tile_info(int tile_index)
 {
 	int code = videoram[tile_index] + 256 * (tx_tile_bank ? 4 : 0);
-	SET_TILE_INFO( 0/*gfx*/, code, 0/*color*/, 0/*flags*/)
+	SET_TILE_INFO( 0/*gfx*/, code, 0/*color*/, 0/*flags*/);
 }
 
 VIDEO_START( lkage )

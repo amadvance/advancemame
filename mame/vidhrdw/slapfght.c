@@ -37,7 +37,7 @@ static void get_pf_tile_info(int tile_index)	/* For Performan only */
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_pf1_tile_info(int tile_index)
@@ -51,7 +51,7 @@ static void get_pf1_tile_info(int tile_index)
 			1,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_fix_tile_info(int tile_index)
@@ -65,7 +65,7 @@ static void get_fix_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 

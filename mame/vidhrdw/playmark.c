@@ -29,7 +29,7 @@ static void bigtwin_get_tx_tile_info(int tile_index)
 			2,
 			code,
 			color,
-			0)
+			0);
 }
 
 static void bigtwin_get_fg_tile_info(int tile_index)
@@ -40,7 +40,7 @@ static void bigtwin_get_fg_tile_info(int tile_index)
 			1,
 			code,
 			color,
-			0)
+			0);
 }
 
 static void wbeachvl_get_tx_tile_info(int tile_index)
@@ -52,7 +52,7 @@ static void wbeachvl_get_tx_tile_info(int tile_index)
 			2,
 			code,
 			color / 4,
-			0)
+			0);
 }
 
 static void wbeachvl_get_fg_tile_info(int tile_index)
@@ -64,7 +64,7 @@ static void wbeachvl_get_fg_tile_info(int tile_index)
 			1,
 			code & 0x7fff,
 			color / 4 + 8,
-			(code & 0x8000) ? TILE_FLIPX : 0)
+			(code & 0x8000) ? TILE_FLIPX : 0);
 }
 
 static void wbeachvl_get_bg_tile_info(int tile_index)
@@ -76,7 +76,7 @@ static void wbeachvl_get_bg_tile_info(int tile_index)
 			1,
 			code & 0x7fff,
 			color / 4,
-			(code & 0x8000) ? TILE_FLIPX : 0)
+			(code & 0x8000) ? TILE_FLIPX : 0);
 }
 
 /***************************************************************************
@@ -382,19 +382,19 @@ static UINT16 hrdtimes_scroll[7];
 static void hrdtimes_get_tx_tile_info(int tile_index)
 {
 	int data = wbeachvl_videoram1[tile_index];
-	SET_TILE_INFO(3,data & 0x0fff,data >> 13,0)
+	SET_TILE_INFO(3,data & 0x0fff,data >> 13,0);
 }
 
 static void hrdtimes_get_fg_tile_info(int tile_index)
 {
 	int data = wbeachvl_videoram2[tile_index];
-	SET_TILE_INFO(2,data & 0x1fff,(data >> 13) + 8,0)
+	SET_TILE_INFO(2,data & 0x1fff,(data >> 13) + 8,0);
 }
 
 static void hrdtimes_get_bg_tile_info(int tile_index)
 {
 	int data = wbeachvl_videoram3[tile_index];
-	SET_TILE_INFO(1,data & 0x1fff,data >> 13,0)
+	SET_TILE_INFO(1,data & 0x1fff,data >> 13,0);
 }
 
 static UINT32 hrdtimes_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)

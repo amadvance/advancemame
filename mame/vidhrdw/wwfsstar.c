@@ -67,7 +67,7 @@ static void get_fg0_tile_info(int tile_index)
 			0,
 			tileno,
 			colbank,
-			0)
+			0);
 }
 
 static UINT32 bg0_scan(UINT32 col,UINT32 row,UINT32 num_cols,UINT32 num_rows)
@@ -103,7 +103,7 @@ static void get_bg0_tile_info(int tile_index)
 			2,
 			tileno,
 			colbank,
-			flipx ? TILE_FLIPX : 0)
+			flipx ? TILE_FLIPX : 0);
 }
 
 /*******************************************************************************

@@ -71,7 +71,7 @@ typedef struct _tile_data tile_data;
 
 extern tile_data tile_info;
 
-#define SET_TILE_INFO(GFX,CODE,COLOR,FLAGS) { \
+#define SET_TILE_INFO(GFX,CODE,COLOR,FLAGS) do { \
 	const gfx_element *gfx = Machine->gfx[(GFX)]; \
 	int _code = (CODE) % gfx->total_elements; \
 	tile_info.tile_number = _code; \
@@ -80,7 +80,7 @@ extern tile_data tile_info;
 	tile_info.pen_usage = gfx->pen_usage?gfx->pen_usage[_code]:0; \
 	tile_info.flags = FLAGS; \
 	if (gfx->flags & GFX_PACKED) tile_info.flags |= TILE_4BPP; \
-}
+} while (0)
 
 /* tile flags, set by get_tile_info callback */
 /* TILE_IGNORE_TRANSPARENCY is used if you need an opaque tile in a transparent layer. */

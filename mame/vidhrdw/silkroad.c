@@ -82,7 +82,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			code,
 			color,
-			TILE_FLIPYX(flipx))
+			TILE_FLIPYX(flipx));
 }
 
 
@@ -104,7 +104,7 @@ static void get_fg2_tile_info(int tile_index)
 			0,
 			code,
 			color,
-			TILE_FLIPYX(flipx))
+			TILE_FLIPYX(flipx));
 }
 
 
@@ -125,7 +125,7 @@ static void get_fg3_tile_info(int tile_index)
 			0,
 			code,
 			color,
-			TILE_FLIPYX(flipx))
+			TILE_FLIPYX(flipx));
 }
 
 

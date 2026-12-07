@@ -190,7 +190,7 @@ static void get_fg_tile_info(int tile_index)
 			1,
 			code,
 			(code >> 5) | (palette_bank << 3),
-			(tile_index & 0x1f) ? 0 : TILE_IGNORE_TRANSPARENCY)	/* first row (column) is opaque */
+			(tile_index & 0x1f) ? 0 : TILE_IGNORE_TRANSPARENCY);	/* first row (column) is opaque */
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -202,7 +202,7 @@ static void get_bg_tile_info(int tile_index)
 			0,
 			code,
 			(code >> 5) | (palette_bank << 3),
-			0)
+			0);
 }
 
 

@@ -49,7 +49,7 @@ static void get_tile_info0(int tile_index)
 			0,
 			code+bank*256,
 			1 + 64 * (attr & 0x0f),
-			0)
+			0);
 }
 
 static void get_tile_info1(int tile_index)
@@ -74,7 +74,7 @@ static void get_tile_info1(int tile_index)
 			0,
 			code+bank*256,
 			0 + 64 * (attr & 0x0f),
-			0)
+			0);
 }
 
 /***************************************************************************

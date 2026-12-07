@@ -30,7 +30,7 @@ static void common_get_piv_tile_info(int num,int tile_index)
 			2,
 			tilenum & 0x3fff,
 			(attr & 0x3f),	/* attr &0x1 ?? */
-			TILE_FLIPYX( (attr & 0xc0) >> 6))
+			TILE_FLIPYX( (attr & 0xc0) >> 6));
 }
 
 static void get_piv0_tile_info(int tile_index)

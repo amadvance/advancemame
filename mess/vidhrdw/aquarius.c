@@ -22,7 +22,7 @@ static void aquarius_gettileinfo(int memory_offset)
 		0,									/* gfx */
 		videoram[memory_offset +    40],	/* character */
 		videoram[memory_offset + 0x400],	/* color */
-		0)									/* flags */
+		0);									/* flags */
 }
 
 VIDEO_START( aquarius )

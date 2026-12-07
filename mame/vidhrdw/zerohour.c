@@ -159,7 +159,7 @@ static void get_fg_tile_info(int tile_index)
 	if ((tile_index & 0x1f) > 0x1b)
 		color = ((((tile_index >> 5) + 12) & 0x1f) >> 3) ^ 7;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( redclash )

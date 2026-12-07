@@ -76,7 +76,7 @@ static void get_bg_tile_info(int tile_index)
 	int tilenolow = (bg_videoram[(tile_index * 2) + 1] & 0xff00) >> 8;
 	int tilenohigh = (bg_videoram[(tile_index * 2) + 0] & 0xff00) >> 8;
 
-	SET_TILE_INFO(1, tilenolow | (tilenohigh << 8), 0x1f, 0)
+	SET_TILE_INFO(1, tilenolow | (tilenohigh << 8), 0x1f, 0);
 }
 
 static VIDEO_START( goori )

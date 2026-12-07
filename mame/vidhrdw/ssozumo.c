@@ -134,7 +134,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = (colorram[tile_index] & 0x30) >> 4;
 	int flags = ((tile_index % 32) >= 16) ? TILE_FLIPY : 0;
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -142,7 +142,7 @@ static void get_fg_tile_info(int tile_index)
 	int code = ssozumo_videoram2[tile_index] + 256 * (ssozumo_colorram2[tile_index] & 0x07);
 	int color = (ssozumo_colorram2[tile_index] & 0x30) >> 4;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( ssozumo )

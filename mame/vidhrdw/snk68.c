@@ -37,7 +37,7 @@ static void get_pow_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_sar_tile_info(int tile_index)
@@ -51,7 +51,7 @@ static void get_sar_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void get_ikari3_tile_info(int tile_index)
@@ -70,7 +70,7 @@ static void get_ikari3_tile_info(int tile_index)
 			0,
 			tile,
 			color,
-			0)
+			0);
 }
 
 /***************************************************************************

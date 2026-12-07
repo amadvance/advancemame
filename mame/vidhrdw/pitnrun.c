@@ -39,7 +39,7 @@ static void get_tile_info1(int tile_index)
 		0,
 		code,
 		0,
-		0)
+		0);
 }
 
 static void get_tile_info2(int tile_index)
@@ -50,7 +50,7 @@ static void get_tile_info2(int tile_index)
 		1,
 		code + (pitnrun_char_bank<<8),
 		pitnrun_color_select&1,
-		0)
+		0);
 }
 
 WRITE8_HANDLER( pitnrun_videoram_w )

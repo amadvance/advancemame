@@ -38,7 +38,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			citycon_videoram[tile_index],
 			(tile_index & 0x03e0) >> 5,	/* color depends on scanline only */
-			0)
+			0);
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -49,7 +49,7 @@ static void get_bg_tile_info(int tile_index)
 			3 + bg_image,
 			code,
 			rom[0xc000 + 0x100 * bg_image + code],
-			0)
+			0);
 }
 
 

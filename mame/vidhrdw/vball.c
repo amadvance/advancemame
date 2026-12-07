@@ -46,7 +46,7 @@ static void get_bg_tile_info(int tile_index)
 			0,
 			code + ((attr & 0x1f) << 8) + (vball_gfxset<<8),
 			(attr >> 5) & 0x7,
-			0)
+			0);
 }
 
 

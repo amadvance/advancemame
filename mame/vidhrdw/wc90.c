@@ -34,7 +34,7 @@ static void get_bg_tile_info(int tile_index)
 			2,
 			tile,
 			attr >> 4,
-			0)
+			0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -46,7 +46,7 @@ static void get_fg_tile_info(int tile_index)
 			1,
 			tile,
 			attr >> 4,
-			0)
+			0);
 }
 
 static void get_tx_tile_info(int tile_index)
@@ -55,7 +55,7 @@ static void get_tx_tile_info(int tile_index)
 			0,
 			wc90_txvideoram[tile_index + 0x800] + ((wc90_txvideoram[tile_index] & 0x07) << 8),
 			wc90_txvideoram[tile_index] >> 4,
-			0)
+			0);
 }
 
 static void track_get_bg_tile_info(int tile_index)
@@ -67,7 +67,7 @@ static void track_get_bg_tile_info(int tile_index)
 			2,
 			tile,
 			attr >> 4,
-			0)
+			0);
 }
 
 static void track_get_fg_tile_info(int tile_index)
@@ -79,7 +79,7 @@ static void track_get_fg_tile_info(int tile_index)
 			1,
 			tile,
 			attr >> 4,
-			0)
+			0);
 }
 
 

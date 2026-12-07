@@ -31,7 +31,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			mosaic_fgvideoram[tile_index] + (mosaic_fgvideoram[tile_index+1] << 8),
 			0,
-			0)
+			0);
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -41,7 +41,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			mosaic_bgvideoram[tile_index] + (mosaic_bgvideoram[tile_index+1] << 8),
 			0,
-			0)
+			0);
 }
 
 

@@ -448,7 +448,7 @@ INLINE void get_tile_info(int tile_index, UINT32 *gfx_base)
 			1,
 			tile&0xffff,
 			(tile>>16)&0x1ff,
-			TILE_FLIPYX( tile >> 30 ))
+			TILE_FLIPYX( tile >> 30 ));
 	tile_info.priority =  abtype&1;		/* alpha blending type */
 }
 
@@ -485,7 +485,7 @@ static void get_tile_info_vram(int tile_index)
 			0,
 			vram_tile&0xff,
 			(vram_tile>>9)&0x3f,
-			0)
+			0);
 
 	tile_info.flags=0;
 	if (vram_tile&0x0100) tile_info.flags|=TILE_FLIPX;
@@ -513,7 +513,7 @@ static void get_tile_info_pixel(int tile_index)
 			3,
 			tile_index,
 			(vram_tile>>9)&0x3f,
-			0)
+			0);
 
 	tile_info.flags=0;
 	if (vram_tile&0x0100) tile_info.flags|=TILE_FLIPX;

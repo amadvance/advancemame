@@ -95,7 +95,7 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(	0,
 			code,
 			tile_attrib & 0x07,
-			0)
+			0);
 }
 
 /***************************************************************************

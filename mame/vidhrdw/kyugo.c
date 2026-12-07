@@ -39,7 +39,7 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(0,
 				  code,
 				  2*color_codes[code >> 3] + fgcolor,
-				  0)
+				  0);
 }
 
 
@@ -50,7 +50,7 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(1,
 				  code | ((attr & 0x03) << 8),
 				  (attr >> 4) | (bgpalbank << 4),
-				  TILE_FLIPYX((attr & 0x0c) >> 2))
+				  TILE_FLIPYX((attr & 0x0c) >> 2));
 }
 
 

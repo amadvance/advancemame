@@ -172,7 +172,7 @@ static void argus_get_tx_tile_info(int tile_index)
 			3,
 			((hi & 0xc0) << 2) | lo,
 			hi & 0x0f,
-			TILE_FLIPYX((hi & 0x30) >> 4))
+			TILE_FLIPYX((hi & 0x30) >> 4));
 }
 
 static void argus_get_bg0_tile_info(int tile_index)
@@ -186,7 +186,7 @@ static void argus_get_bg0_tile_info(int tile_index)
 			1,
 			((hi & 0xc0) << 2) | lo,
 			hi & 0x0f,
-			TILE_FLIPYX((hi & 0x30) >> 4))
+			TILE_FLIPYX((hi & 0x30) >> 4));
 }
 
 static void argus_get_bg1_tile_info(int tile_index)
@@ -200,7 +200,7 @@ static void argus_get_bg1_tile_info(int tile_index)
 			2,
 			lo,
 			hi & 0x0f,
-			TILE_FLIPYX((hi & 0x30) >> 4))
+			TILE_FLIPYX((hi & 0x30) >> 4));
 }
 
 static void valtric_get_tx_tile_info(int tile_index)
@@ -214,7 +214,7 @@ static void valtric_get_tx_tile_info(int tile_index)
 			2,
 			((hi & 0xc0) << 2) | lo,
 			hi & 0x0f,
-			TILE_FLIPYX((hi & 0x30) >> 4))
+			TILE_FLIPYX((hi & 0x30) >> 4));
 }
 
 static void valtric_get_bg_tile_info(int tile_index)
@@ -231,7 +231,7 @@ static void valtric_get_bg_tile_info(int tile_index)
 			1,
 			tile,
 			color,
-			0)
+			0);
 }
 
 static void butasan_get_tx_tile_info(int tile_index)
@@ -247,7 +247,7 @@ static void butasan_get_tx_tile_info(int tile_index)
 			3,
 			((hi & 0xc0) << 2) | lo,
 			hi & 0x0f,
-			TILE_FLIPYX((hi & 0x30) >> 4))
+			TILE_FLIPYX((hi & 0x30) >> 4));
 }
 
 static void butasan_get_bg0_tile_info(int tile_index)
@@ -266,7 +266,7 @@ static void butasan_get_bg0_tile_info(int tile_index)
 			1,
 			((hi & 0xc0) << 2) | lo,
 			hi & 0x0f,
-			TILE_FLIPYX((hi & 0x30) >> 4))
+			TILE_FLIPYX((hi & 0x30) >> 4));
 }
 
 static void butasan_get_bg1_tile_info(int tile_index)
@@ -285,7 +285,7 @@ static void butasan_get_bg1_tile_info(int tile_index)
 			2,
 			tile,
 			color,
-			0)
+			0);
 }
 
 

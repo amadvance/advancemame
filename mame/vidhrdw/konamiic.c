@@ -1472,7 +1472,7 @@ INLINE void K007342_get_tile_info(int tile_index,int layer,UINT8 *cram,UINT8 *vr
 			K007342_gfxnum,
 			code,
 			color,
-			tile_info.flags)
+			tile_info.flags);
 }
 
 static void K007342_get_tile_info0(int tile_index) { K007342_get_tile_info(tile_index,0,K007342_colorram_0,K007342_videoram_0); }
@@ -4443,7 +4443,7 @@ INLINE void K051316_get_tile_info(int tile_index,int chip)
 			K051316_gfxnum[chip],
 			code,
 			color,
-			tile_info.flags)
+			tile_info.flags);
 }
 
 static void K051316_get_tile_info0(int tile_index) { K051316_get_tile_info(tile_index,0); }
@@ -5334,7 +5334,7 @@ INLINE void K056832_get_tile_info( int tile_index, int pageIndex )
 	SET_TILE_INFO(K056832_gfxnum,
 			code,
 			attr,
-			tile_info.flags)
+			tile_info.flags);
 }
 
 static void K056832_get_tile_info0(int tile_index) { K056832_get_tile_info(tile_index,0x0); }

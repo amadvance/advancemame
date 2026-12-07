@@ -152,7 +152,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = bankp_colorram2[tile_index] >> 4;
 	int flags = (bankp_colorram2[tile_index] & 0x08) ? TILE_FLIPX : 0;
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -161,7 +161,7 @@ static void get_fg_tile_info(int tile_index)
 	int color = colorram[tile_index] >> 3;
 	int flags = (colorram[tile_index] & 0x04) ? TILE_FLIPX : 0;
 
-	SET_TILE_INFO(0, code, color, flags)
+	SET_TILE_INFO(0, code, color, flags);
 }
 
 VIDEO_START( bankp )

@@ -140,7 +140,7 @@ static void get_tile_info(int tile_index)
 			0,
 			zaccaria_videoram[tile_index] + ((attr & 0x03) << 8),
 			((attr & 0x0c) >> 2) + ((zaccaria_attributesram[2 * (tile_index % 32) + 1] & 0x07) << 2),
-			0)
+			0);
 }
 
 

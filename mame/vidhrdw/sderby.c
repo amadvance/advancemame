@@ -20,7 +20,7 @@ static void get_sderby_tile_info(int tile_index)
 	tileno = sderby_videoram[tile_index*2];
 	colour = sderby_videoram[tile_index*2+1] & 0x0f;
 
-	SET_TILE_INFO(1,tileno,colour,0)
+	SET_TILE_INFO(1,tileno,colour,0);
 }
 
 WRITE16_HANDLER( sderby_videoram_w )
@@ -40,7 +40,7 @@ static void get_sderby_md_tile_info(int tile_index)
 	tileno = sderby_md_videoram[tile_index*2];
 	colour = sderby_md_videoram[tile_index*2+1] & 0x0f;
 
-	SET_TILE_INFO(1,tileno,colour+16,0)
+	SET_TILE_INFO(1,tileno,colour+16,0);
 }
 
 WRITE16_HANDLER( sderby_md_videoram_w )
@@ -60,7 +60,7 @@ static void get_sderby_fg_tile_info(int tile_index)
 	tileno = sderby_fg_videoram[tile_index*2];
 	colour = sderby_fg_videoram[tile_index*2+1] & 0x0f;
 
-	SET_TILE_INFO(0,tileno,colour+32,0)
+	SET_TILE_INFO(0,tileno,colour+32,0);
 }
 
 WRITE16_HANDLER( sderby_fg_videoram_w )

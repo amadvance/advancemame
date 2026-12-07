@@ -29,7 +29,7 @@ static void get_fg_tile_info(int tile_index)
 	SET_TILE_INFO(	0,
 			tile_number,
 			0x10,
-			0)
+			0);
 }
 
 static void get_bg2_tile_info(int tile_index)
@@ -42,7 +42,7 @@ static void get_bg2_tile_info(int tile_index)
 	SET_TILE_INFO(	gfx_b,
 			tile_number,
 			0x20,
-			0)
+			0);
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -51,7 +51,7 @@ static void get_bg_tile_info(int tile_index)
 	SET_TILE_INFO(	1,
 			0x100+tile_number,
 			0x30,
-			0)
+			0);
 }
 
 /***************************************************************************

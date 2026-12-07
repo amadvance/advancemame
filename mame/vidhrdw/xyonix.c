@@ -44,7 +44,7 @@ static void get_xyonix_tile_info(int tile_index)
 
 	tileno = (xyonix_vidram[tile_index+1] << 0) | ((attr & 0x0f) << 8);
 
-	SET_TILE_INFO(0,tileno,attr >> 4,0)
+	SET_TILE_INFO(0,tileno,attr >> 4,0);
 }
 
 WRITE8_HANDLER( xyonix_vidram_w )

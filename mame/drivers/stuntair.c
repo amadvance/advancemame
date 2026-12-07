@@ -31,12 +31,12 @@ static PALETTE_INIT( stuntair )
 static void get_fg_tile_info(int tile_index)
 {
 	int code = fgram[tile_index];
-	SET_TILE_INFO(0, code & 0x7f, 0, TILE_SPLIT((code >> 7) & 1))
+	SET_TILE_INFO(0, code & 0x7f, 0, TILE_SPLIT((code >> 7) & 1));
 }
 
 static void get_bg_tile_info(int tile_index)
 {
-	SET_TILE_INFO(1, bgram[tile_index] | ((bgattrram[tile_index] & 8) << 5), bgattrram[tile_index] & 7, 0)
+	SET_TILE_INFO(1, bgram[tile_index] | ((bgattrram[tile_index] & 8) << 5), bgattrram[tile_index] & 7, 0);
 }
 
 static VIDEO_START( stuntair )

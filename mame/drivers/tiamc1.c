@@ -299,17 +299,17 @@ static void init_palette_rgb(void)
 
 static void get_bg1_tile_info(int tile_index)
 {
-	SET_TILE_INFO(0, tileram[tile_index], 0, 0)
+	SET_TILE_INFO(0, tileram[tile_index], 0, 0);
 }
 
 static void get_bg2_tile_info(int tile_index)
 {
-	SET_TILE_INFO(0, tileram[tile_index + 1024], 0, 0)
+	SET_TILE_INFO(0, tileram[tile_index + 1024], 0, 0);
 }
 
 static void get_kot_tile_info(int tile_index)
 {
-	SET_TILE_INFO(0, tileram[tile_index] + (layers_ctrl >> 1) * 32, 0, 0)
+	SET_TILE_INFO(0, tileram[tile_index] + (layers_ctrl >> 1) * 32, 0, 0);
 }
 
 static void init_video_state(void)

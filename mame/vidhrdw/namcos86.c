@@ -116,7 +116,7 @@ INLINE void get_tile_info(int tile_index,int layer,UINT8 *vram)
 			(layer & 2) ? 1 : 0,
 			vram[2*tile_index] + tile_offs,
 			attr,
-			0)
+			0);
 }
 
 static void get_tile_info0(int tile_index) { get_tile_info(tile_index,0,&rthunder_videoram1[0x0000]); }

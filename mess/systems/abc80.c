@@ -145,7 +145,7 @@ static void abc80_get_tile_info(int tile_index)
 	int code = attr & 0x7f;
 	int color = (attr & 0x80) ? 1 : 0;
 
-	SET_TILE_INFO(bank, code, color, 0)
+	SET_TILE_INFO(bank, code, color, 0);
 }
 
 static UINT32 abc80_tilemap_scan( UINT32 col, UINT32 row, UINT32 num_cols, UINT32 num_rows )
@@ -181,7 +181,7 @@ static void abc800c_get_tile_info(int tile_index)
 	int code = videoram[tile_index];
 	int color = 1;						// WRONG!
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( abc800c )

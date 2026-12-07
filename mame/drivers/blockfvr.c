@@ -80,7 +80,7 @@ static const struct CustomSound_interface beep_interface =
 
 static void get_tile_info(int tile_index)
 {
-	SET_TILE_INFO(0, videoram[tile_index] & 0x7f, 0, 0)
+	SET_TILE_INFO(0, videoram[tile_index] & 0x7f, 0, 0);
 }
 
 static VIDEO_START( blockfvr )

@@ -138,7 +138,7 @@ static void get_tile_info_0a( int tile_index )
 			1,
 			code,
 			0,
-			0)
+			0);
 }
 
 static void get_tile_info_0b( int tile_index )
@@ -150,7 +150,7 @@ static void get_tile_info_0b( int tile_index )
 			1,
 			code,
 			0,
-			0)
+			0);
 }
 
 WRITE8_HANDLER( clshroad_vram_0_w )
@@ -208,7 +208,7 @@ static void get_tile_info_fb1( int tile_index )
 			2,
 			code,
 			color & 0x3f,
-			0)
+			0);
 }
 
 static void get_tile_info_1( int tile_index )
@@ -219,7 +219,7 @@ static void get_tile_info_1( int tile_index )
 			2,
 			code + ((color & 0xf0)<<4),
 			color & 0x0f,
-			0)
+			0);
 }
 
 WRITE8_HANDLER( clshroad_vram_1_w )

@@ -203,7 +203,7 @@ static void get_bg_tile_info(int tile_index)
 	int code = (tile_index / 16) ? videoram[tile_index] + ((attr & 0x03) << 8) : 0;
 	int color = ((attr & 0x70) >> 4) + 8 * palette_bank;
 
-	SET_TILE_INFO(bank, code, color, 0)
+	SET_TILE_INFO(bank, code, color, 0);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -213,7 +213,7 @@ static void get_fg_tile_info(int tile_index)
 	int code = kingofb_videoram2[tile_index] + ((attr & 0x01) << 8);
 	int color = (attr & 0x38) >> 3;
 
-	SET_TILE_INFO(bank, code, color, 0)
+	SET_TILE_INFO(bank, code, color, 0);
 }
 
 VIDEO_START( kingofb )
@@ -280,7 +280,7 @@ static void ringking_get_bg_tile_info(int tile_index)
 	int code = (tile_index / 16) ? videoram[tile_index] : 0;
 	int color = ((colorram[tile_index] & 0x70) >> 4) + 8 * palette_bank;
 
-	SET_TILE_INFO(4, code, color, 0)
+	SET_TILE_INFO(4, code, color, 0);
 }
 
 VIDEO_START( ringking )

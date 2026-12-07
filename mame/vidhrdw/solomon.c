@@ -59,7 +59,7 @@ static void get_bg_tile_info(int tile_index)
 	int color = ((attr & 0x70) >> 4);
 	int flags = ((attr & 0x80) ? TILE_FLIPX : 0) | ((attr & 0x08) ? TILE_FLIPY : 0);
 
-	SET_TILE_INFO(1, code, color, flags)
+	SET_TILE_INFO(1, code, color, flags);
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -68,7 +68,7 @@ static void get_fg_tile_info(int tile_index)
 	int code = videoram[tile_index] + 256 * (attr & 0x07);
 	int color = (attr & 0x70) >> 4;
 
-	SET_TILE_INFO(0, code, color, 0)
+	SET_TILE_INFO(0, code, color, 0);
 }
 
 VIDEO_START( solomon )

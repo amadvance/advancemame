@@ -151,7 +151,7 @@ static void geebee_get_tile_info(int tile_index)
 			0,
 			code,
 			color,
-			0)
+			0);
 }
 
 static void navarone_get_tile_info(int tile_index)
@@ -162,7 +162,7 @@ static void navarone_get_tile_info(int tile_index)
 			0,
 			code,
 			color,
-			0)
+			0);
 }
 
 static void warpwarp_get_tile_info(int tile_index)
@@ -171,7 +171,7 @@ static void warpwarp_get_tile_info(int tile_index)
 			0,
 			warpwarp_videoram[tile_index],
 			warpwarp_videoram[tile_index + 0x400],
-			0)
+			0);
 }
 
 

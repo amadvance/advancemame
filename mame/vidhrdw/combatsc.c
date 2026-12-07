@@ -112,7 +112,7 @@ static void get_tile_info0(int tile_index)
 			0,
 			number,
 			color,
-			0)
+			0);
 	tile_info.priority = (attributes & 0x40) >> 6;
 }
 
@@ -137,7 +137,7 @@ static void get_tile_info1(int tile_index)
 			1,
 			number,
 			color,
-			0)
+			0);
 	tile_info.priority = (attributes & 0x40) >> 6;
 }
 
@@ -151,7 +151,7 @@ static void get_text_info(int tile_index)
 			0,
 			number,
 			color,
-			0)
+			0);
 }
 
 
@@ -176,7 +176,7 @@ static void get_tile_info0_bootleg(int tile_index)
 			0,
 			number,
 			color,
-			0)
+			0);
 }
 
 static void get_tile_info1_bootleg(int tile_index)
@@ -200,7 +200,7 @@ static void get_tile_info1_bootleg(int tile_index)
 			1,
 			number,
 			color,
-			0)
+			0);
 }
 
 static void get_text_info_bootleg(int tile_index)
@@ -212,7 +212,7 @@ static void get_text_info_bootleg(int tile_index)
 			1,
 			number,
 			color,
-			0)
+			0);
 }
 
 /***************************************************************************

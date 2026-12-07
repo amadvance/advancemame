@@ -53,7 +53,7 @@ static void get_tile_info(int tile_index)
 			0,
 			videoram[tile_index] + ((attr & 0x07) << 8),
 			((attr & 0x10) >> 3) | ((attr & 0x20) >> 5),
-			TILE_FLIPX | TILE_SPLIT((attr & 0x80) >> 7))
+			TILE_FLIPX | TILE_SPLIT((attr & 0x80) >> 7));
 }
 
 

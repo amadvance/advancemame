@@ -54,7 +54,7 @@ static void get_tile_info( const UINT8 *source, int tile_index )
 			break;
 	}
 
-	SET_TILE_INFO( 0, tilenum, color, flags )
+	SET_TILE_INFO( 0, tilenum, color, flags );
 }
 
 static void get_bg_tile_info(int tile_index)

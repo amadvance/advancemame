@@ -126,7 +126,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			xevious_fg_videoram[tile_index] | (flip_screen ? 0x100 : 0),
 			((attr & 0x03) << 4) | ((attr & 0x3c) >> 2),
-			TILE_FLIPYX((attr & 0xc0) >> 6) ^ (flip_screen ? TILE_FLIPX : 0))
+			TILE_FLIPYX((attr & 0xc0) >> 6) ^ (flip_screen ? TILE_FLIPX : 0));
 }
 
 static void get_bg_tile_info(int tile_index)
@@ -137,7 +137,7 @@ static void get_bg_tile_info(int tile_index)
 			1,
 			code + ((attr & 0x01) << 8),
 			((attr & 0x3c) >> 2) | ((code & 0x80) >> 3) | ((attr & 0x03) << 5),
-			TILE_FLIPYX((attr & 0xc0) >> 6))
+			TILE_FLIPYX((attr & 0xc0) >> 6));
 }
 
 

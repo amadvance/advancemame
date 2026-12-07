@@ -75,7 +75,7 @@ static void get_bg_tile_info(int tile_index)
 			2,
 			ddragon_bgvideoram[2*tile_index+1] + ((attr & 0x07) << 8),
 			(attr >> 3) & 0x07,
-			TILE_FLIPYX((attr & 0xc0) >> 6))
+			TILE_FLIPYX((attr & 0xc0) >> 6));
 }
 
 static void get_fg_tile_info(int tile_index)
@@ -85,7 +85,7 @@ static void get_fg_tile_info(int tile_index)
 			0,
 			ddragon_fgvideoram[2*tile_index+1] + ((attr & 0x07) << 8),
 			attr >> 5,
-			0)
+			0);
 }
 
 static void get_fg_16color_tile_info(int tile_index)
@@ -95,7 +95,7 @@ static void get_fg_16color_tile_info(int tile_index)
 			0,
 			ddragon_fgvideoram[2*tile_index+1] + ((attr & 0x0f) << 8),
 			attr >> 4,
-			0)
+			0);
 }
 
 

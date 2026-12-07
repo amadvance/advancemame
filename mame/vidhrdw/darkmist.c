@@ -31,7 +31,7 @@ static void get_bgtile_info(int tile_index)
 		1,
         code,
         pal,
-        0)
+        0);
 }
 
 static void get_fgtile_info(int tile_index)
@@ -52,7 +52,7 @@ static void get_fgtile_info(int tile_index)
 		1,
         code,
         pal,
-        0)
+        0);
 }
 
 static void get_txttile_info(int tile_index)
@@ -71,7 +71,7 @@ static void get_txttile_info(int tile_index)
 		0,
         code,
         pal,
-        0)
+        0);
 }
 
 PALETTE_INIT(darkmist)
