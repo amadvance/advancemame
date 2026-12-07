@@ -76,6 +76,11 @@ AdvanceMAME/MESS Version 6.0 (WIP)
 		the SDL gamecontrollerdb.txt mapping database, now distributed and
 		installed. It's used by both the Linux `event` and the `sdl` joystick
 		drivers, reporting the same controls for the same gamepad.
+	) The face buttons of the gamepads recognized by the internal database
+		of the Linux `event` driver are now named by position as in SDL,
+		with `a` at the bottom, `b` at the right, `x` at the left and `y` at
+		the top. Before, they followed the SNES layout, with `a` and `b`
+		swapped, and `x` and `y` swapped.
 	) Removed the obsolete `svgawin` video driver for Windows, together with
 		the `svgawin.sys` kernel driver and the `videow`, `vbew` and `svgavdd`
 		utilities. They worked only in 32 bit Windows NT/2000/XP with the video
