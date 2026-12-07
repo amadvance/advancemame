@@ -779,7 +779,7 @@ draw_spriteC355( mame_bitmap *bitmap, const rectangle *cliprect, const UINT16 *p
 
 	if( num_cols == 0 ) num_cols = 0x10;
 	flipx = (hsize&0x8000)?1:0;
-	hsize &= 0x3ff; /* 0x1ff; */
+	hsize &= 0x3ff;
 	if( hsize == 0 ) return;
 	zoomx = (hsize<<16)/(num_cols*16);
 	dx = (dx*zoomx+0x8000)>>16;

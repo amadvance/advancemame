@@ -13,7 +13,6 @@
 #include "includes/bbc.h"
 #include "vidhrdw/m6845.h"
 #include "saa505x.h"
-/* #include "vidhrdw/bbctext.h" */
 
 
 void BBC_draw_hi_res(void);

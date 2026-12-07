@@ -1966,14 +1966,12 @@ static ADDRESS_MAP_START( saturn_mem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x00200000, 0x002fffff) AM_RAM AM_MIRROR(0x100000) AM_SHARE(2) AM_BASE(&stv_workram_l)
 	AM_RANGE(0x01000000, 0x01000003) AM_WRITE(minit_w)
 	AM_RANGE(0x01406f40, 0x01406f43) AM_WRITE(minit_w) /* prikura seems to write here .. */
-/* AM_RANGE(0x01000000, 0x01000003) AM_WRITE(minit_w) AM_MIRROR(0x00080000) */
 	AM_RANGE(0x01800000, 0x01800003) AM_WRITE(sinit_w)
 	AM_RANGE(0x02000000, 0x04ffffef) AM_READNOP AM_WRITENOP	/* cartridge space */
 	AM_RANGE(0x04fffff0, 0x04ffffff) AM_READNOP AM_WRITENOP /* WRITE(a_bus_ctrl_r,a_bus_ctrl_w) */
 	AM_RANGE(0x05800000, 0x0589ffff) AM_READWRITE(stvcd_r, stvcd_w)
 	/* Sound */
 	AM_RANGE(0x05a00000, 0x05a7ffff) AM_READWRITE(stv_sh2_soundram_r, stv_sh2_soundram_w)
-	/* AM_RANGE(0x05a80000, 0x05afffff) AM_READ(stv_sh2_random_r) */
 	AM_RANGE(0x05b00000, 0x05b00fff) AM_READWRITE(stv_scsp_regs_r32, stv_scsp_regs_w32)
 	/* VDP1 */
 	/* 0x05c00000-0x05c7ffff VRAM */
@@ -2124,7 +2122,6 @@ DRIVER_INIT ( saturn )
     smpc_ram[0x2d] = DectoBCD(today->tm_min);
     smpc_ram[0x2f] = DectoBCD(today->tm_sec);
     smpc_ram[0x31] = 0x00; /* CTG1=0 CTG0=0 (correct??) */
-/* smpc_ram[0x33] = readinputport(7); */
  	smpc_ram[0x5f] = 0x10;
 }
 

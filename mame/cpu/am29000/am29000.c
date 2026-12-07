@@ -375,11 +375,11 @@ static void write_spr(UINT32 idx, UINT32 val)
 						break;
 		case SPR_LRU:   a29k.lru = val & (LRU_MASK << LRU_SHIFT);
 						break;
-		case SPR_IPC:   a29k.ipc = val; /* & IPX_MASK; */
+		case SPR_IPC:   a29k.ipc = val;
 						break;
-		case SPR_IPA:   a29k.ipa = val; /* & IPX_MASK; */
+		case SPR_IPA:   a29k.ipa = val;
 						break;
-		case SPR_IPB:   a29k.ipb = val; /* & IPX_MASK; */
+		case SPR_IPB:   a29k.ipb = val;
 						break;
 		case SPR_Q:     a29k.q = val;
 						break;

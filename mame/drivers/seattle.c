@@ -2139,10 +2139,6 @@ INPUT_PORTS_START( blitz99 )
 	PORT_DIPSETTING(      0x001a, "German 3" )
 	PORT_DIPSETTING(      0x0018, "German 4" )
 	PORT_DIPSETTING(      0x0016, "German 5" )
-/*
- * PORT_DIPSETTING(      0x0014, "German 5" )
- * PORT_DIPSETTING(      0x0012, "German 5" )
- */
 	PORT_DIPSETTING(      0x0010, "German ECA" )
 	PORT_DIPSETTING(      0x000e, "U.K. 1 ECA" )
 	PORT_DIPSETTING(      0x000c, "U.K. 2 ECA" )
@@ -2190,10 +2186,6 @@ INPUT_PORTS_START( carnevil )
 	PORT_DIPSETTING(      0x001a, "German 3" )
 	PORT_DIPSETTING(      0x0018, "German 4" )
 	PORT_DIPSETTING(      0x0016, "German 5" )
-/*
- * PORT_DIPSETTING(      0x0014, "German 5" )
- * PORT_DIPSETTING(      0x0012, "German 5" )
- */
 	PORT_DIPSETTING(      0x0010, "German ECA" )
 	PORT_DIPSETTING(      0x000e, "U.K. 1" )
 	PORT_DIPSETTING(      0x000c, "U.K. 2" )
@@ -2213,12 +2205,7 @@ INPUT_PORTS_START( carnevil )
 	PORT_DIPSETTING(      0x0100, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0x0600, 0x0400, "Resolution" )
-/*
- * PORT_DIPSETTING(      0x0600, "0" )
- * PORT_DIPSETTING(      0x0200, DEF_STR( Medium ) )
- */
 	PORT_DIPSETTING(      0x0400, DEF_STR( Low ) )
-/* PORT_DIPSETTING(      0x0000, "3" ) */
 	PORT_DIPNAME( 0x1800, 0x1800, "Graphics Speed" )
 	PORT_DIPSETTING(      0x0000, "45 MHz" )
 	PORT_DIPSETTING(      0x0800, "47 MHz" )

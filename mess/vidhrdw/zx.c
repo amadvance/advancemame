@@ -152,10 +152,6 @@ int zx_ula_r(int offs, int region)
 		for (x = 0; x < 256; x += 8)
 		{
 			chr = rom[offs & 0x7fff];
-/*
- * if (!halted)
- *     logerror("ULA %3d[%d] VID, R:$%02X, PC:$%04x, CHR:%02x\n", y, ula_scancode_count, rreg, offs & 0x7fff, chr);
- */
 			if (chr & 0x40)
 			{
 				halted = 1;

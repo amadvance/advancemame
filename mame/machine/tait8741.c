@@ -47,7 +47,6 @@ typedef struct TAITO8741_status{
 }I8741;
 
 static const struct TAITO8741interface *intf;
-/* static I8741 *taito8741; */
 static I8741 taito8741[MAX_TAITO8741];
 
 /**

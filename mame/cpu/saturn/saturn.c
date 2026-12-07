@@ -14,8 +14,6 @@
 #include "saturn.h"
 #include "sat.h"
 
-/* typedef int bool; */
-
 #define R0 0
 #define R1 1
 #define R2 2
@@ -108,7 +106,7 @@ static UINT8 saturn_win_layout[] = {
 typedef struct
 {
 	SATURN_CONFIG *config;
-	Saturn64 reg[9]; /* r0,r1,r2,r3,r4,a,b,c,d; */
+	Saturn64 reg[9];
 
 	SaturnAdr d[2], pc, oldpc, rstk[8]; /* 20 bit addresses */
 

@@ -35,7 +35,6 @@
 static struct {
 	struct {
 		UINT8 data;
-/* int fic; */
 		int dav, nrfd, ndac, atn, eoi, ren;
 		int srq;
 	} bus[2];

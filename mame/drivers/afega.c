@@ -183,7 +183,6 @@ static WRITE16_HANDLER( twinactn_flipscreen_w )
 }
 
 static ADDRESS_MAP_START( twinactn, ADDRESS_SPACE_PROGRAM, 16 )
-/* ADDRESS_MAP_FLAGS( AMEF_ABITS(20) ) */
 	AM_RANGE(0x000000, 0x03ffff) AM_ROM
 	AM_RANGE(0x080000, 0x080001) AM_READ(input_port_0_word_r)		/* Buttons */
 	AM_RANGE(0x080002, 0x080003) AM_READ(input_port_1_word_r)		/* P1 + P2 */
@@ -709,7 +708,6 @@ INPUT_PORTS_START( bubl2000 )
 	PORT_DIPSETTING(      0x0c00, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0x1400, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x0400, DEF_STR( 1C_4C ) )
-/* PORT_DIPSETTING(      0x0000, "Disabled" ) */
 	PORT_DIPNAME( 0xe000, 0xe000, DEF_STR( Coin_A ) )
 	PORT_DIPSETTING(      0x8000, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x4000, DEF_STR( 3C_1C ) )
@@ -718,7 +716,6 @@ INPUT_PORTS_START( bubl2000 )
 	PORT_DIPSETTING(      0x6000, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(      0xa000, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( 1C_4C ) )
-/* PORT_DIPSETTING(      0x0000, "Disabled" ) */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( mangchi )
@@ -836,9 +833,7 @@ INPUT_PORTS_START( firehawk )
 	PORT_DIPNAME( 0x000e, 0x000e, DEF_STR( Difficulty ) )
 	PORT_DIPSETTING(      0x0006, DEF_STR( Very_Easy) )
 	PORT_DIPSETTING(      0x0008, DEF_STR( Easy ) )
-/* PORT_DIPSETTING(      0x000a, DEF_STR( Easy ) ) */
 	PORT_DIPSETTING(      0x000e, DEF_STR( Normal ) )
-/* PORT_DIPSETTING(      0x0000, DEF_STR( Hard ) ) */
 	PORT_DIPSETTING(      0x0002, DEF_STR( Hard ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Hardest ) )
 	PORT_DIPSETTING(      0x000c, DEF_STR( Very_Hard ) )

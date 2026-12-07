@@ -595,7 +595,6 @@ INPUT_PORTS_START( wildfang )
 	PORT_DIPSETTING(      0x8000, "1" )
 	PORT_DIPSETTING(      0xc000, "2" )
 	PORT_DIPSETTING(      0x4000, "3" )
-/* PORT_DIPSETTING(      0x0000, "2" ) */
 	/* When bit 0 is On,  use bits 4 and 5 for difficulty */
 	PORT_DIPNAME( 0x3000, 0x3000, "Difficulty (Tecmo Knight)" )
 	PORT_DIPSETTING(      0x3000, DEF_STR( Easy ) )
@@ -676,7 +675,6 @@ INPUT_PORTS_START( tknight )
 	PORT_DIPSETTING(      0x8000, "1" )
 	PORT_DIPSETTING(      0xc000, "2" )
 	PORT_DIPSETTING(      0x4000, "3" )
-/* PORT_DIPSETTING(      0x0000, "2" ) */
 	PORT_DIPNAME( 0x2000, 0x2000, DEF_STR( Unused ) )
 	PORT_DIPSETTING(      0x2000, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )

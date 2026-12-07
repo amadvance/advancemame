@@ -187,16 +187,16 @@ static  READ8_HANDLER( aim65_via0_b_r)
 }
 
 static struct via6522_interface via0={
-	0, /* read8_handler in_a_func; */
-	aim65_via0_b_r, /* read8_handler in_b_func; */
-	0, /* read8_handler in_ca1_func; */
-	0, /* read8_handler in_cb1_func; */
-	0, /* read8_handler in_ca2_func; */
-	0, /* read8_handler in_cb2_func; */
-	0, /* write8_handler out_a_func; */
-	0, /* write8_handler out_b_func; */
-	0, /* write8_handler out_ca2_func; */
-	aim65_printer_on, /* write8_handler out_cb2_func; */
+	0,
+	aim65_via0_b_r,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	0,
+	aim65_printer_on,
 	0,
 };
 

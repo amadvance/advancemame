@@ -432,7 +432,7 @@ void pia_write(int which, int offset, int data)
 				LOG(("%04x: PIA%d port A write = %02X\n", activecpu_get_previouspc(), which, data));
 
 				/* update the output value */
-				p->out_a = data;/* & p->ddr_a; */	/* NS990130 - don't mask now, DDR could change later */
+				p->out_a = data;	/* NS990130 - don't mask now, DDR could change later */
 
 				/* send it to the output function */
 				if (p->intf->out_a_func && p->ddr_a) p->intf->out_a_func(0, p->out_a & p->ddr_a);	/* NS990130 */

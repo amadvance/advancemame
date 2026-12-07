@@ -3021,7 +3021,6 @@ INPUT_PORTS_START( arbalest )
 	PORT_START_TAG("IN3")	/* 2 DSWs - $600001 & 3.b */
 	PORT_DIPNAME( 0x4001, 0x0000, "Licensed To" )
 	PORT_DIPSETTING(      0x0000, "Taito" )
-/* PORT_DIPSETTING(      0x4000, "Taito" ) */
 	PORT_DIPSETTING(      0x4001, "Romstar" )
 	PORT_DIPSETTING(      0x0001, "Jordan" )
 	PORT_DIPNAME( 0x0002, 0x0002, DEF_STR( Flip_Screen ) )
@@ -4381,7 +4380,6 @@ INPUT_PORTS_START( metafox )
 	PORT_DIPSETTING(      0x0000, "2" )
 	PORT_DIPSETTING(      0x3000, "3" )
 	PORT_DIPSETTING(      0x2000, "5" )
-/* PORT_DIPNAME( 0x4000, 0x4000, "License" ) */
 	PORT_DIPNAME( 0x8000, 0x8000, "Coinage Type" )	/* not supported */
 	PORT_DIPSETTING(      0x8000, "1" )
 	PORT_DIPSETTING(      0x0000, "2" )
@@ -4475,7 +4473,6 @@ INPUT_PORTS_START( msgunda1 )
 	PORT_BIT(  0x0040, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	/* this set seems to be a japan set, english mode doesn't work correctly */
 	PORT_DIPNAME( 0x0080, 0x0000, DEF_STR( Language ) )
-/* PORT_DIPSETTING(      0x0080, DEF_STR( English ) ) */
 	PORT_DIPSETTING(      0x0000, DEF_STR( Japanese ) )
 
 	PORT_START_TAG("IN3") /* 2 DSWs - $600001 & 3.b */
@@ -5081,7 +5078,6 @@ INPUT_PORTS_START( stg )
 	PORT_BIT(  0x0002, IP_ACTIVE_LOW, IPT_UNKNOWN  )
 	PORT_BIT(  0x0004, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT(  0x0008, IP_ACTIVE_LOW, IPT_UNKNOWN  )
-/* PORT_DIPNAME( 0x00f0, 0x00f0, "Title" ) */
 	/*
 	 * This is the index in a table with pointers to the
 	 * title logo, but the table is filled with just 1 value
@@ -5157,11 +5153,6 @@ INPUT_PORTS_START( thunderl )
 	PORT_DIPSETTING(      0x00e0, "Seta (Visco License)" )
 	PORT_DIPSETTING(      0x00a0, "Visco" )
 	PORT_DIPSETTING(      0x0060, DEF_STR( None ) )
-/*
- * PORT_DIPSETTING(      0x0040, DEF_STR( None ) )
- * PORT_DIPSETTING(      0x0020, DEF_STR( None ) )
- * PORT_DIPSETTING(      0x0000, DEF_STR( None ) )
- */
 
 	PORT_START_TAG("IN3") /* 2 DSWs - $600003 & 1.b */
 	PORT_DIPNAME( 0x000f, 0x000f, DEF_STR( Coin_A ) )
@@ -6852,7 +6843,6 @@ static MACHINE_DRIVER_START( gundhara )
 	MDRV_CPU_ADD(M68000, 16000000)
 	MDRV_CPU_PROGRAM_MAP(wrofaero_readmem,wrofaero_writemem)
 #if	__uPD71054_TIMER
-/* MDRV_CPU_VBLANK_INT( wrofaero_interrupt, 1 ) */
 	MDRV_CPU_VBLANK_INT(seta_interrupt_1_and_2,SETA_INTERRUPTS_NUM)
 #else
 	MDRV_CPU_VBLANK_INT(seta_interrupt_2_and_4,SETA_INTERRUPTS_NUM)

@@ -2141,7 +2141,6 @@ static UINT32 *geo_end(geo_state *geo, UINT32 opcode, UINT32 *input)
  */
 static UINT32 *geo_dummy(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
-/* UINT32  data; */
 	(void)opcode;
 
 	/* do the dummy read cycle */
@@ -2244,7 +2243,6 @@ static UINT32 *geo_code_upload(geo_state *geo, UINT32 opcode, UINT32 *input)
  */
 static UINT32 *geo_code_jump(geo_state *geo, UINT32 opcode, UINT32 *input)
 {
-/* UINT32  address; */
 
 	/*
 	 * This command jumps to a specified address in program

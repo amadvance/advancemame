@@ -57,7 +57,6 @@ READ16_HANDLER(galpanib_calc_r) /* Simulation of the CALC1 MCU */
 			return watchdog_reset_r(0);
 
 		case 0x02/2: /* unknown (yet!), used by *MANY* games !!! */
-			/* popmessage("unknown collision reg"); */
 			break;
 
 		case 0x04/2: /* similar to the hit detection from SuperNova, but much simpler */
@@ -1743,7 +1742,6 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 				if (calc3_mode==0x06)
 				{
 					calc3_writeaddress_current = 0x202000; /* this is reasoanble for brapboys, not sure about shogun, needs emulating properly! */
-					/* calc3_writeaddress_current = 0x20c000; */
 				}
 				else if (calc3_mode==0x07)
 				{
@@ -1756,7 +1754,7 @@ static int calc3_decompress_table(int tabnum, UINT8* dstram, int dstoffset)
 				{
 
 					{
-						int length; /* , size; */
+						int length;
 						UINT8 *dat;
 
 						dat = (UINT8 *)EEPROM_get_data_pointer(&length);
@@ -2028,7 +2026,7 @@ void calc3_mcu_run(void)
 			kaneko16_mcu_ram[cakc3_checkumaddress / 2] = calc3_mcu_crc;				/* MCU Rom Checksum! */
 
 			{
-				int length; /* , size; */
+				int length;
 				UINT8 *dat;
 
 				dat = (UINT8 *)EEPROM_get_data_pointer(&length);
@@ -2055,7 +2053,7 @@ void calc3_mcu_run(void)
 				int param1 = kaneko16_mcu_ram[(calc3_mcu_command_offset>>1) + 1 + (2*i)];
 				int param2 = kaneko16_mcu_ram[(calc3_mcu_command_offset>>1) + 2 + (2*i)];
 				UINT8  commandtabl = (param1&0xff00) >> 8;
-				UINT16 commandaddr =param2; /* (param1&0x00ff) | (param2&0xff00); */
+				UINT16 commandaddr =param2;
 				UINT8  commandunk =  (param1&0x00ff); /* brap boys sets.. seems to cause further writebasck address displacement?? (when tested on hw it looked like a simple +, but that doesn't work for brapboys...) */
 				{
 					int length;

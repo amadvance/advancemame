@@ -332,10 +332,6 @@ static void z80gb_set_reg (int regnum, unsigned val)
 
 static void z80gb_set_irq_line (int irqline, int state)
 {
-	/*
-	 * if( Regs.w.irq_state == state )
-	 *     return;
-	 */
 
 	Regs.w.irq_state = state;
 	if( state == ASSERT_LINE )

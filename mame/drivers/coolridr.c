@@ -707,11 +707,6 @@ static void coolridr_draw_object(struct cool_render_object *object)
 	{
 	}
 
-/*
- * if(b1colorNumber > 0x60 || b2colorNumber)
- *     printf("%08x %08x\n",b1colorNumber,b2colorNumber);
- */
-
 
 	if (blit2_unused!=0) printf("blit1 unknown bits set %08x\n", object->spriteblit[2]);
 	if (b1mode)
@@ -1342,7 +1337,6 @@ static void coolridr_draw_object(struct cool_render_object *object)
 
 			/* DEBUG: Draw 16x16 block */
 			UINT16* line;
-			/* UINT16* zline; */
 
 
 			if (indirect_zoom_enable)

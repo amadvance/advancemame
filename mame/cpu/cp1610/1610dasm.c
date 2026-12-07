@@ -12,7 +12,6 @@ unsigned DasmCP1610(char *buffer, unsigned pc)
 	UINT16 subop;
 	UINT16 ea, ea1, ea2;
 	unsigned size = 1;
-/* const char *sym, *sym2; */
 
     switch( op )
 	{

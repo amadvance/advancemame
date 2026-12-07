@@ -300,10 +300,6 @@ static PALETTE_INIT( tx0 )
 		if (recommended_pen_crt_num_levels != pen_crt_num_levels)
 			printf("File %s line %d: recommended value for pen_crt_num_levels is %d\n", __FILE__, __LINE__, recommended_pen_crt_num_levels);
 	}
-	/*
-	 * if ((cur_level_1 > 255.*cut_level) || (cur_level_2 > 255.*cut_level))
-	 *   printf("File %s line %d: Please take higher value for pen_crt_num_levels or smaller value for decay\n", __FILE__, __LINE__);
-	 */
 #endif
 
 	palette_set_color(0, 0, 0, 0);
@@ -342,20 +338,16 @@ static MACHINE_DRIVER_START(tx0_64kw)
 	MDRV_CPU_ADD(TX0_64KW, 166667)
 	MDRV_CPU_CONFIG(tx0_reset_param)
 	MDRV_CPU_PROGRAM_MAP(tx0_64kw_map, 0)
-	/* MDRV_CPU_PORTS(readport, writeport) */
 	/* dummy interrupt: handles input */
 	MDRV_CPU_VBLANK_INT(tx0_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(refresh_rate)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_START( tx0 )
 
 	/* video hardware (includes the control panel and typewriter output) */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(virtual_width, virtual_height)
 	MDRV_VISIBLE_AREA(0, virtual_width-1, 0, virtual_height-1)
 
@@ -382,20 +374,16 @@ static MACHINE_DRIVER_START(tx0_8kw)
 	MDRV_CPU_ADD(TX0_8KW, 166667)
 	MDRV_CPU_CONFIG(tx0_reset_param)
 	MDRV_CPU_PROGRAM_MAP(tx0_8kw_map, 0)
-	/* MDRV_CPU_PORTS(readport, writeport) */
 	/* dummy interrupt: handles input */
 	MDRV_CPU_VBLANK_INT(tx0_interrupt, 1)
-	/* MDRV_CPU_PERIODIC_INT(func, rate) */
 
 	MDRV_FRAMES_PER_SECOND(refresh_rate)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_START( tx0 )
 
 	/* video hardware (includes the control panel and typewriter output) */
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/* MDRV_ASPECT_RATIO(num, den) */
 	MDRV_SCREEN_SIZE(virtual_width, virtual_height)
 	MDRV_VISIBLE_AREA(0, virtual_width-1, 0, virtual_height-1)
 

@@ -140,8 +140,6 @@ static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x41, 0x42) AM_WRITE(galivan_scrollx_w)
 	AM_RANGE(0x43, 0x44) AM_WRITE(galivan_scrolly_w)
 	AM_RANGE(0x45, 0x45) AM_WRITE(galivan_sound_command_w)
-/* AM_RANGE(0x46, 0x46) AM_WRITE(MWA8_NOP) */
-/* AM_RANGE(0x47, 0x47) AM_WRITE(MWA8_NOP) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( ninjemak_readport, ADDRESS_SPACE_IO, 8 )
@@ -236,14 +234,6 @@ ADDRESS_MAP_END
 	/* This is how the Bonus Life are defined in Service Mode */
 	/* However, to keep the way Bonus Life are defined in MAME, */
 	/* below are the same values, but using the MAME way */
-/*
- * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
- * PORT_DIPSETTING(    0x04, "20k" )
- * PORT_DIPSETTING(    0x00, "50k" )
- * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
- * PORT_DIPSETTING(    0x08, "every 60k" )
- * PORT_DIPSETTING(    0x00, "every 90k" )
- */
 #define NIHON_BONUS_LIFE \
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) ) \
 	PORT_DIPSETTING(    0x0c, "20k and every 60k" ) \

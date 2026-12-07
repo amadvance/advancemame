@@ -173,22 +173,18 @@ static READ32_HANDLER( hpc_r )
 		break;
 	case 0x0d00:
 		verboselog( 2, "HPC DUART0 Channel B Control Read\n" );
-/* return 0x00000004; */
 		return 0x7c;
 		break;
 	case 0x0d04:
 		verboselog( 2, "HPC DUART0 Channel B Data Read\n" );
-/* return 0; */
 		return scc_r(2);
 		break;
 	case 0x0d08:
 		verboselog( 2, "HPC DUART0 Channel A Control Read (%08x)\n", mem_mask	 );
-/* return 0x40; */
 		return 0x7c;
 		break;
 	case 0x0d0c:
 		verboselog( 2, "HPC DUART0 Channel A Data Read\n" );
-/* return 0; */
 		return scc_r(3);
 		break;
 	case 0x0d10:

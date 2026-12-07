@@ -2287,7 +2287,7 @@ static void memory_update(debug_view *view)
 	/* compute total displayed rows and columns */
 	view->total_rows =  (maxaddr / bytes_per_line) + 1;
 	view->total_cols =  (1 + 8 + 1) + memory_display_width;
-	view->total_cols += memdata->ascii_view ? 1 + bytes_per_line : 0 ; /* +1 ??? */ /* 77 : 59; */
+	view->total_cols += memdata->ascii_view ? 1 + bytes_per_line : 0 ; /* +1 ??? */
 
 	/* set up the dividers */
 	memdata->divider1 = 1 + 8 + 1;

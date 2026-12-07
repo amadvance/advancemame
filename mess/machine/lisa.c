@@ -409,8 +409,7 @@ static void handle_mouse(int unused)
 	int diff_x = 0, diff_y = 0;
 	int new_mx, new_my;
 
-	/*if (COPS_force_unplug)
-		return;*/	/* ???? */
+	/* ???? */
 
 	new_mx = readinputport(0);
 	new_my = readinputport(1);
@@ -833,7 +832,6 @@ static  READ8_HANDLER(parallel_via_in_b)
 	val |= 0x1;
 
 	/* keep busy high to work around a bug??? */
-	/* val |= 0x2; */
 
 	return val;
 }
@@ -1257,19 +1255,13 @@ INLINE void lisa_fdc_ttl_glue_access(offs_t offset)
 				sony_set_speed(((256-PWM_floppy_motor_speed) * 1.3) + 237);
 			}
 		}
-		/*
-		 * else
-		 *   MT1 = offset & 1;
-		 */
 		break;
 	case 4:
 	/* forbids access from the 68000 to our RAM */
 		break;
 	case 5:
 		/* head select (-> disk side) on twiggy */
-		/*if (lisa_features.floppy_hardware == twiggy)
-			twiggy_set_head_line(offset & 1);
-		else*/ if (lisa_features.floppy_hardware == sony_lisa210)
+		if (lisa_features.floppy_hardware == sony_lisa210)
 			sony_set_sel_line(offset & 1);
 		break;
 	case 6:
@@ -1323,9 +1315,7 @@ WRITE8_HANDLER ( lisa_fdc_io_w )
 
 	case 2:	/* writes the PWM register */
 		/* the written value is used to generate the motor speed control signal */
-		/*if (lisa_features.floppy_hardware == twiggy)
-			twiggy_set_speed((256-data) * ??? + ???);
-		else*/ if (lisa_features.floppy_hardware == sony_lisa210)
+		if (lisa_features.floppy_hardware == sony_lisa210)
 			sony_set_speed(((256-data) * 1.3) + 237);
 		break;
 

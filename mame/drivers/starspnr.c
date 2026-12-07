@@ -102,9 +102,6 @@ static NVRAM_HANDLER( nvram )
 
 /* vidhrdw */
 
-/**
- * Static tilemap *bg_tilemap;
- */
 PALETTE_INIT( starspnr )
 {
 }

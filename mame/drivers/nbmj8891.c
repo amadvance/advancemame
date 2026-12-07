@@ -557,7 +557,6 @@ static ADDRESS_MAP_START( writeport_gionbana, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x81, 0x81) AM_WRITE(YM3812_write_port_0_w)
 	AM_RANGE(0xa0, 0xa0) AM_WRITE(nb1413m3_inputportsel_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(nb1413m3_sndrombank1_w)
-/* AM_RANGE(0xc0, 0xc0) AM_WRITE(MWA8_NOP) */
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
 	AM_RANGE(0xe0, 0xe0) AM_WRITE(nbmj8891_vramsel_w)
 	AM_RANGE(0xf0, 0xf0) AM_WRITE(nb1413m3_outcoin_w)
@@ -574,7 +573,6 @@ static ADDRESS_MAP_START( writeport_mgion, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x81, 0x81) AM_WRITE(YM3812_write_port_0_w)
 	AM_RANGE(0xa0, 0xa0) AM_WRITE(nb1413m3_inputportsel_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(nb1413m3_sndrombank1_w)
-/* AM_RANGE(0xc0, 0xc0) AM_WRITE(MWA8_NOP) */
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
 	AM_RANGE(0xe0, 0xe0) AM_WRITE(nbmj8891_vramsel_w)
 	AM_RANGE(0xf0, 0xf0) AM_WRITE(nb1413m3_outcoin_w)
@@ -600,7 +598,6 @@ static ADDRESS_MAP_START( writeport_omotesnd, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x10, 0x10) AM_WRITE(nbmj8891_romsel_w)
 	AM_RANGE(0x20, 0x20) AM_WRITE(nbmj8891_clutsel_w)
 	AM_RANGE(0x40, 0x4f) AM_WRITE(nbmj8891_clut_w)
-/* AM_RANGE(0x50, 0x50) AM_WRITE(nb1413m3_nmi_clock_w) */
 	AM_RANGE(0x70, 0x70) AM_WRITE(nbmj8891_scrolly_w)
 	AM_RANGE(0x82, 0x82) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x83, 0x83) AM_WRITE(AY8910_control_port_0_w)
@@ -623,12 +620,7 @@ static ADDRESS_MAP_START( writeport_hanamomo, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x81, 0x81) AM_WRITE(YM3812_write_port_0_w)
 	AM_RANGE(0xa0, 0xa0) AM_WRITE(nb1413m3_inputportsel_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(nb1413m3_sndrombank1_w)
-/* AM_RANGE(0xc0, 0xc0) AM_WRITE(MWA8_NOP) */
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
-/*
- * AM_RANGE(0xe0, 0xe0) AM_WRITE(MWA8_NOP)
- * AM_RANGE(0xf0, 0xf0) AM_WRITE(MWA8_NOP)
- */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport_msjiken, ADDRESS_SPACE_IO, 8 )
@@ -642,12 +634,7 @@ static ADDRESS_MAP_START( writeport_msjiken, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x81, 0x81) AM_WRITE(YM3812_write_port_0_w)
 	AM_RANGE(0xa0, 0xa0) AM_WRITE(nb1413m3_inputportsel_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(nb1413m3_sndrombank1_w)
-/* AM_RANGE(0xc0, 0xc0) AM_WRITE(MWA8_NOP) */
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
-/*
- * AM_RANGE(0xe0, 0xe0) AM_WRITE(MWA8_NOP)
- * AM_RANGE(0xf0, 0xf0) AM_WRITE(MWA8_NOP)
- */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport_scandal, ADDRESS_SPACE_IO, 8 )
@@ -663,10 +650,6 @@ static ADDRESS_MAP_START( writeport_scandal, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(nb1413m3_sndrombank1_w)
 	AM_RANGE(0xc0, 0xc0) AM_WRITE(nb1413m3_nmi_clock_w)
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
-/*
- * AM_RANGE(0xe0, 0xe0) AM_WRITE(MWA8_NOP)
- * AM_RANGE(0xf0, 0xf0) AM_WRITE(MWA8_NOP)
- */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( readport_scandalm, ADDRESS_SPACE_IO, 8 )
@@ -694,7 +677,6 @@ static ADDRESS_MAP_START( writeport_scandalm, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(nb1413m3_sndrombank1_w)
 	AM_RANGE(0xc0, 0xc0) AM_WRITE(nb1413m3_nmi_clock_w)
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
-/* AM_RANGE(0xe0, 0xe0) AM_WRITE(MWA8_NOP) */
 	AM_RANGE(0xf0, 0xf0) AM_WRITE(nb1413m3_outcoin_w)
 ADDRESS_MAP_END
 
@@ -712,7 +694,6 @@ static ADDRESS_MAP_START( writeport_bananadr, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(nb1413m3_sndrombank1_w)
 	AM_RANGE(0xc0, 0xc0) AM_WRITE(nb1413m3_nmi_clock_w)
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
-/* AM_RANGE(0xe0, 0xe0) AM_WRITE(MWA8_NOP) */
 	AM_RANGE(0xf0, 0xf0) AM_WRITE(nb1413m3_outcoin_w)
 ADDRESS_MAP_END
 
@@ -736,7 +717,6 @@ static ADDRESS_MAP_START( writeport_lovehous, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x70, 0x70) AM_WRITE(nbmj8891_scrolly_w)
 	AM_RANGE(0x80, 0x80) AM_WRITE(YM3812_control_port_0_w)
 	AM_RANGE(0x81, 0x81) AM_WRITE(YM3812_write_port_0_w)
-/* AM_RANGE(0x90, 0x90) AM_WRITE(MWA8_NOP) */
 	AM_RANGE(0xa0, 0xa0) AM_WRITE(nb1413m3_inputportsel_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(nb1413m3_sndrombank1_w)
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
@@ -766,7 +746,6 @@ static ADDRESS_MAP_START( writeport_maiko, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x81, 0x81) AM_WRITE(YM3812_write_port_0_w)
 	AM_RANGE(0xa0, 0xa0) AM_WRITE(nb1413m3_inputportsel_w)
 	AM_RANGE(0xb0, 0xb0) AM_WRITE(nb1413m3_sndrombank1_w)
-/* AM_RANGE(0xc0, 0xc0) AM_WRITE(MWA8_NOP) */
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
 	AM_RANGE(0xe0, 0xe0) AM_WRITE(nbmj8891_vramsel_w)
 	AM_RANGE(0xf0, 0xf0) AM_WRITE(nb1413m3_outcoin_w)
@@ -3140,7 +3119,6 @@ static MACHINE_DRIVER_START( mmcamera )
 	MDRV_IMPORT_FROM(gionbana)
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_IO_MAP(readport_gionbana, writeport_hanamomo)
-/* MDRV_CPU_VBLANK_INT(nb1413m3_interrupt, 128) */
 
 	MDRV_NVRAM_HANDLER(nb1413m3)
 
@@ -3156,7 +3134,6 @@ static MACHINE_DRIVER_START( hanamomo )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(readmem_hanamomo, writemem_hanamomo)
 	MDRV_CPU_IO_MAP(readport_gionbana, writeport_hanamomo)
-/* MDRV_CPU_VBLANK_INT(nb1413m3_interrupt, 128) */
 
 	/* video hardware */
 	MDRV_VISIBLE_AREA(0, 512-1, 16, 240-1)
@@ -3194,7 +3171,6 @@ static MACHINE_DRIVER_START( mgmen89 )
 	/* basic machine hardware */
 	MDRV_IMPORT_FROM(telmahjn)
 	MDRV_CPU_MODIFY("main")
-/* MDRV_CPU_VBLANK_INT(nb1413m3_interrupt, 128) */
 MACHINE_DRIVER_END
 
 
@@ -3293,7 +3269,6 @@ static MACHINE_DRIVER_START( mjfocusm )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(readmem_scandalm, writemem_scandalm)
 	MDRV_CPU_IO_MAP(readport_scandalm, writeport_scandalm)
-/* MDRV_CPU_VBLANK_INT(nb1413m3_interrupt, 128) */
 
 	MDRV_NVRAM_HANDLER(nb1413m3)
 
@@ -3315,7 +3290,6 @@ static MACHINE_DRIVER_START( taiwanmb )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(readmem_taiwanmb, writemem_taiwanmb)
 	MDRV_CPU_IO_MAP(readport_taiwanmb, writeport_taiwanmb)
-/* MDRV_CPU_VBLANK_INT(nb1413m3_interrupt, 1) */
 
 	MDRV_NVRAM_HANDLER(nb1413m3)
 

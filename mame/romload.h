@@ -124,7 +124,6 @@ struct _bios_entry
 };
 
 
-/* In mamecore.h: typedef struct _rom_load_data rom_load_data; */
 struct _rom_load_data
 {
 	int				warnings;			/* warning count during processing */

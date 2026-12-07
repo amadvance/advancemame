@@ -150,7 +150,6 @@ WRITE8_HANDLER ( vdc_w )
              switch(vdc.vdc_register)
              {
                 case VxR: /* MSB of data to write to VRAM */
-                     /* vdc.vdc_data[MAWR].w &= 0x7FFF; */
                      vram_write(vdc.vdc_data[MAWR].w*2+0, vdc.vdc_latch);
                      vram_write(vdc.vdc_data[MAWR].w*2+1, data);
                      vdc.vdc_data[MAWR].w += vdc.inc;
@@ -458,8 +457,6 @@ void pce_refresh_sprites(int bitmap_line, int line)
 
 
 		obj_a = (vdc.sprite_ram[(i<<2)+3]);
-
-/* if ((obj_a & 0x80) == 0) continue; */
 
 		cgx   = (obj_a >> 8) & 1;   /* sprite width */ 
 		cgy   = (obj_a >> 12) & 3;  /* sprite height */ 

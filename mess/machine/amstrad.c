@@ -21,7 +21,6 @@
 #include "cpu/z80/z80.h"
 #include "vidhrdw/m6845.h"
 #include "includes/amstrad.h"
-/* #include "systems/i8255.h" */
 #include "machine/8255ppi.h"
 #include "machine/nec765.h"
 #include "devices/dsk.h"

@@ -280,7 +280,7 @@ static void drawsprites( mame_bitmap *bitmap, const rectangle *cliprect)
   	if(ISMACS1)
 	{
 	  	if (x & 0x200) x-= 0x400; /* sign */
-  		if (y & 0x200) y-= 0x2b0; /* 0x400; */
+  		if (y & 0x200) y-= 0x2b0;
 
   		if (scrollx & 0x200) scrollx-= 0x400; /* sign */
   		if (scrolly & 0x200) scrolly-= 0x400;

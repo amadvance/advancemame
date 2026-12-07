@@ -221,8 +221,6 @@ static ADDRESS_MAP_START( cannonb_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 
 	AM_RANGE(0x8800, 0x8800) AM_READ(MRA8_NOP) /* must not return what's written (game will reset after coin insert if it returns 0xff)*/
 
-/* AM_RANGE(0x8800, 0x8bff) AM_READ(MRA8_RAM) */
-
 	AM_RANGE(0x9000, 0x93ff) AM_READ(MRA8_RAM)	/* video RAM */
 	AM_RANGE(0x9800, 0x981f) AM_READ(MRA8_RAM)	/* column scroll registers */
 	AM_RANGE(0x9820, 0x9bff) AM_READ(MRA8_RAM)	/* */

@@ -349,7 +349,6 @@ INPUT_PORTS_START( mcatadv )
 	PORT_DIPSETTING(    0x40, "Upright 1 Player" )
 	PORT_DIPSETTING(    0xc0, "Upright 2 Players" )
 	PORT_DIPSETTING(    0x80, DEF_STR( Cocktail ) )
-/* PORT_DIPSETTING(    0x00, "Upright 2 Players" )     // duplicated setting (NEVER tested) */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( nost )

@@ -154,7 +154,7 @@ INPUT_PORTS_START( hcastle )
 	PORT_DIPSETTING(    0x00, DEF_STR( Upright ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Cocktail ) )
 	PORT_DIPNAME( 0x18, 0x10, DEF_STR( Difficulty ) )	/* "Difficulty 1" */
-	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )				/* DEF_STR( Easy ) */
+	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )			/* "Nomal" ! */
 	PORT_DIPSETTING(    0x08, DEF_STR( Hard ) )				/* "Difficult" */
 	PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )			/* "Very Difficult" */

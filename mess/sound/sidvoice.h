@@ -39,7 +39,7 @@ typedef struct _sidOperator
 	UINT16 curSIDfreq;
 	UINT16 curNoiseFreq;
 	
-    UINT8 output; /* , outputMask; */
+    UINT8 output;
 	
 	char filtVoiceMask;
 	bool filtEnabled;
@@ -78,7 +78,6 @@ typedef struct _sidOperator
 	bool noiseIsLocked;
 
 	UINT8 ADSRctrl;
-/* bool gateOnCtrl, gateOffCtrl; */
 	UINT16 (*ADSRproc)(struct _sidOperator *);
 	
 #ifdef SID_FPUENVE

@@ -15,7 +15,6 @@
 #define BORDER_V	32
 
 /* from machine/laser350.c */
-/* extern int laser_latch; */
 
 /* public */
 char laser_frame_message[64+1];

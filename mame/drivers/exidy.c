@@ -1234,10 +1234,6 @@ ROM_START( fax )
 	ROM_LOAD( "fxd-5a.64",  0x38000, 0x2000, CRC(67285bc6) SHA1(f929c916fb19dbc91fc3a75dfed6375b63cb2043) )
 	ROM_LOAD( "fxd-6a.64",  0x3a000, 0x2000, CRC(ba67b7b2) SHA1(12265f678b1e4dfc3b36a964f78b0103112753ee) )
 	/* The last two ROM sockets were apparently never populated */
-/*
- * ROM_LOAD( "fxd-7a.64",  0x3c000, 0x2000, NO_DUMP )
- * ROM_LOAD( "fxd-8a.64",  0x3e000, 0x2000, NO_DUMP )
- */
 
 	ROM_REGION( 0x8000, REGION_CPU2, 0 ) /* 32k for audio */
 	ROM_LOAD( "fxa2-5a.16",   0x6800, 0x0800, CRC(7c525aec) SHA1(f3afd3bfc0ba4265106e6ca217d113d23ad66016) )

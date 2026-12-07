@@ -3,7 +3,6 @@
 /*
  * from mame.c
  */
-/* extern int bitmap_dirty; */
 
 /* from machine/laser350.c */
 extern int laser_latch;

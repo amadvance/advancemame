@@ -2123,7 +2123,6 @@ static void set_irq_line(int irqline, int state)
 	if (state != CLEAR_LINE)
 	{
 		R.IFR |= (1 << irqline);
-/* R.IFR &= 0x07; */
 	}
 }
 

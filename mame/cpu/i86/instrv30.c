@@ -711,7 +711,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		 * COP (Code of Operation)   : 0FH 31H  PostByte
 		 */
 
-		/* nec_ICount-=31; */			/* 31 -117 clocks ....*/
+		/* 31 -117 clocks ....*/
 		break;
 
     case 0x33:                          /* 0F 33 [mod:reg:r/m] - EXT reg8,reg8 or EXT reg8,imm4 */
@@ -764,7 +764,7 @@ static void PREFIXV30(_0fpre) (void)	/* Opcode 0x0f */
 		 * NEC V20: 26-55
 		 */
 
-		/* NEC_ICount-=26; */			/* 26 -55 clocks ....*/
+		/* 26 -55 clocks ....*/
 		break;
 
     case 0x91:
@@ -1065,7 +1065,6 @@ static void PREFIXV30(_brkn) (void)		/* Opcode 0x63 BRKN -  Break to Native Mode
 	 *
 	 * Clocks:   56+10T [44+10T]
 	 */
-	/* nec_ICount-=56; */
 	unsigned int_vector;
 
 	int_vector = FETCH;

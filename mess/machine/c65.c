@@ -26,13 +26,8 @@ static int c65_charset_select=0;
 
 static int c64mode=0;
 
-/* UINT8 *c65_basic; */
-/* UINT8 *c65_kernal; */
 UINT8 *c65_chargen;
-/* UINT8 *c65_dos; */
-/* UINT8 *c65_monitor; */
 UINT8 *c65_interface;
-/* UINT8 *c65_graphics; */
 
 /* processor has only 1 mega address space !? */
 /* and system 8 megabyte */

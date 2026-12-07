@@ -302,13 +302,9 @@ void irobot_run_video(void)
 				ey = ROUND_TO_PIXEL(ey);
 				spnt+=2;
 
-			/* sx += word1; */
-
 				word2 = (INT16)combase16[spnt2];
 				ey2 = ROUND_TO_PIXEL(combase16[spnt2+1]);
 				spnt2+=2;
-
-			/* sx2 += word2; */
 
 				while(1)
 				{

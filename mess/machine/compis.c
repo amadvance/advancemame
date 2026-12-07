@@ -482,10 +482,6 @@ WRITE8_HANDLER ( compis_rtc_w )
 
 void compis_usart_rxready(int state)
 {
-/*
- * if (state)
- *     compis_pic_irq(COMPIS_IRQ_8251_RXRDY);
- */
 }
 
 static struct msm8251_interface compis_usart_interface=

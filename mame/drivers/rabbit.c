@@ -754,7 +754,6 @@ static WRITE32_HANDLER( tmmjprd_paletteram_dword_w )
 static ADDRESS_MAP_START( tmmjprd_writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x000000, 0x1fffff) AM_WRITE(MWA32_ROM)
 /* check these are used .. */
-/* AM_RANGE(0x200010, 0x200013) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs0 ) */
 	AM_RANGE(0x200100, 0x200117) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[0] ) /* tilemap regs1 */
 	AM_RANGE(0x200120, 0x200137) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[1] ) /* tilemap regs2 */
 	AM_RANGE(0x200140, 0x200157) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_tilemap_regs[2] ) /* tilemap regs3 */
@@ -769,7 +768,6 @@ static ADDRESS_MAP_START( tmmjprd_writemem, ADDRESS_SPACE_PROGRAM, 32 )
  * AM_RANGE(0x200900, 0x20098f) AM_WRITE(rabbit_audio_w)
  */
 	/* hmm */
-/* AM_RANGE(0x279700, 0x279713) AM_WRITE(MWA32_RAM) AM_BASE( &rabbit_viewregs10 ) */
 	/* tilemaps */
 	AM_RANGE(0x280000, 0x283fff) AM_WRITE(rabbit_tilemap0_w)
 	AM_RANGE(0x284000, 0x287fff) AM_WRITE(rabbit_tilemap1_w)
@@ -1048,10 +1046,6 @@ static MACHINE_DRIVER_START( rabbit )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
 	MDRV_SCREEN_SIZE(64*16, 64*16)
 	MDRV_VISIBLE_AREA(0*8, 40*8-1, 0*8, 28*8-1)
-/*
- * MDRV_VISIBLE_AREA(0*8, 64*16-1, 0*16, 64*16-1)
- * MDRV_VISIBLE_AREA(0*8, 20*16-1, 32*16, 48*16-1)
- */
 
 	MDRV_PALETTE_LENGTH(0x4000)
 

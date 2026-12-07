@@ -445,7 +445,7 @@ static UINT8 h8disasm_0(UINT32 address, UINT32 opcode, char *output)
 
 static UINT8 h8disasm_1(UINT32 address, UINT32 opcode, char *output)
 {
-	UINT8 size = 2; /* , mode8; */
+	UINT8 size = 2;
 	switch((opcode>>8)&0xf)
 	{
 	case 0x0:

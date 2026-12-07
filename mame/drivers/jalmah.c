@@ -1218,8 +1218,8 @@ static WRITE16_HANDLER( urashima_mcu_w )
 		jm_mcu_code[0x2004/2] = 0x33c0;
 		jm_mcu_code[0x2006/2] = 0x0008;
 		jm_mcu_code[0x2008/2] = 0x0040;
-		jm_mcu_code[0x200a/2] = 0x4e71; /* 0x6100; */
-		jm_mcu_code[0x200c/2] = 0x4e71; /* 0x000c; */
+		jm_mcu_code[0x200a/2] = 0x4e71;
+		jm_mcu_code[0x200c/2] = 0x4e71;
 		jm_mcu_code[0x200e/2] = 0x33fc;
 		jm_mcu_code[0x2010/2] = 0x0010;
 		jm_mcu_code[0x2012/2] = 0x0008;
@@ -1348,7 +1348,6 @@ static WRITE16_HANDLER( daireika_mcu_w )
 	if(ACCESSING_LSB && data)
 	{
 		/* MCU program upload complete/upload kind */
-		/* jm_regs[0x000e/2] = 0x0005; */
 
 		/* 1st M68k code uploaded by the MCU. */
 		jm_regs[0x0140/2] = 0x4e75; 	/* rts */
@@ -1606,8 +1605,8 @@ static WRITE16_HANDLER( mjzoomin_mcu_w )
 		jm_mcu_code[0x1804/2] = 0x33c0;
 		jm_mcu_code[0x1806/2] = 0x0008;
 		jm_mcu_code[0x1808/2] = 0x0040;
-		jm_mcu_code[0x180a/2] = 0x4e71; /* = 0x6100; */
-		jm_mcu_code[0x180c/2] = 0x4e71; /* = 0x000c; */
+		jm_mcu_code[0x180a/2] = 0x4e71;
+		jm_mcu_code[0x180c/2] = 0x4e71;
 		jm_mcu_code[0x180e/2] = 0x33fc;
 		jm_mcu_code[0x1810/2] = 0x0010;
 		jm_mcu_code[0x1812/2] = 0x0008;

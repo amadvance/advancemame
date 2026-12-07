@@ -23,7 +23,6 @@ static int bgcolor;
  */
 VIDEO_START( goldstar )
 {
-/* int i; */
 
 	if (video_start_generic() != 0)
 		return 1;

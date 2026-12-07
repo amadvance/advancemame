@@ -48,7 +48,7 @@ static WRITE8_HANDLER( getrivia_bitmap_w )
 
 	fg = drawctrl[0] & 7;
 	bg = 2;
-	mask = 0xff; /* drawctrl[2]; */
+	mask = 0xff;
 	bits = drawctrl[1];
 
 	sx = 8 * (offset % 64);
@@ -185,7 +185,6 @@ INPUT_PORTS_START( getrivia )
 	PORT_DIPNAME( 0x03, 0x03, "Questions" )
 	PORT_DIPSETTING(    0x00, "4" )
 	PORT_DIPSETTING(    0x01, "5" )
-/* PORT_DIPSETTING(    0x02, "5" ) */
 	PORT_DIPSETTING(    0x03, "6" )
 	PORT_DIPNAME( 0x04, 0x04, "Show Answer" )
 	PORT_DIPSETTING(    0x04, DEF_STR( No ) )

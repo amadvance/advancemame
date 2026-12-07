@@ -15,9 +15,6 @@
 
 static int sprite_colorbase;
 static int layer_colorbase[4];
-/**
- * Static int layerpri[4] ={ 1,2,4,0 };
- */
 static void lethalen_sprite_callback(int *code, int *color, int *priority_mask)
 {
 	int pri = (*color & 0xfff0);
@@ -37,7 +34,7 @@ static void lethalen_sprite_callback(int *code, int *color, int *priority_mask)
 		*priority_mask = 0;
 	}
 
-	*code = (*code & 0x3fff); /* | spritebanks[(*code >> 12) & 3]; */
+	*code = (*code & 0x3fff);
 }
 
 static void lethalen_tile_callback(int layer, int *code, int *color)

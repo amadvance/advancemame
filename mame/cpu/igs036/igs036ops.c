@@ -1101,7 +1101,7 @@ static void HandleALU(uint32_t insn)
 				else
 				{
 					uint32_t temp;
-					R15 = rd; /* (R15 & 0x03FFFFFC) | (rd & 0xFC000003); */
+					R15 = rd;
 					temp = (GET_CPSR & 0x0FFFFF20) | (rd & 0xF0000000) /* N Z C V */ | ((rd & 0x0C000000) >> (26 - 6)) /* I F */ | (rd & 0x00000003) /* M1 M0 */;
 					set_cpsr( temp);
 					SwitchMode( temp & 3);
@@ -1883,34 +1883,29 @@ static void arm7ops_0123(uint32_t insn)
 			HandleALU(insn);
 		}
 	}
-/* break; */
 }
 
 static void arm7ops_4567(uint32_t insn) /* Data Transfer - Single Data Access */
 {
 	HandleMemSingle(insn);
 	R15 += 4;
-/* break; */
 }
 
 static void arm7ops_89(uint32_t insn) /* Block Data Transfer/Access */
 {
 	HandleMemBlock(insn);
 	R15 += 4;
-/* break; */
 }
 
 static void arm7ops_ab(uint32_t insn) /* Branch or Branch & Link */
 {
 	HandleBranch(insn, false);
-/* break; */
 }
 
 static void arm7ops_cd(uint32_t insn) /* Co-Processor Data Transfer */
 {
 	HandleCoProcDT(insn);
 	R15 += 4;
-/* break; */
 }
 
 static void arm7ops_e(uint32_t insn) /* Co-Processor Data Operation or Register Transfer */
@@ -1921,7 +1916,6 @@ static void arm7ops_e(uint32_t insn) /* Co-Processor Data Operation or Register 
 	else
 		HandleCoProcDO(insn);
 	R15 += 4;
-/* break; */
 }
 
 static void arm7ops_f(uint32_t insn) /* Software Interrupt */
@@ -1930,5 +1924,4 @@ static void arm7ops_f(uint32_t insn) /* Software Interrupt */
 	update_irq_state();
 	arm7_check_irq_state();
 	/* couldn't find any cycle counts for SWI */
-/* break; */
 }

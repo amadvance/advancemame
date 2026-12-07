@@ -562,9 +562,8 @@ static READ32_HANDLER(PS7500_IO_r)
 			return PS7500_IO[offset];
 
 		/* default: */
-			/* printf("ior %i @%x\n",offset,activecpu_get_pc()); */
 	}
-	return mame_rand(); /* PS7500_IO[offset]; */
+	return mame_rand();
 }
 
 static WRITE32_HANDLER(PS7500_IO_w)

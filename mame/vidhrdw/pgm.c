@@ -282,7 +282,7 @@ static void get_pgm_tx_tilemap_tile_info(int tile_index)
  *  p = palette
  *  f = flip
  */
-	int tileno,colour,flipyx; /* ,game; */
+	int tileno,colour,flipyx;
 
 	tileno = pgm_tx_videoram[tile_index *2] & 0xffff;
 	colour = (pgm_tx_videoram[tile_index*2+1] & 0x3e) >> 1;

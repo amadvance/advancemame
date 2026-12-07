@@ -135,7 +135,7 @@ PALETTE_INIT( tunhunt )
 	 * In any event, the following pens are associated with the shell graphics:
 	 */
 	colortable[0x8] = 0;
-	colortable[0x9] = 4; /* 1; */
+	colortable[0x9] = 4;
 	colortable[0xa] = 2;
 	colortable[0xb] = 4;
 }

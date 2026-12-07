@@ -66,7 +66,6 @@ static unsigned char bios_6403;
 static unsigned char bios_6402_latch;
 static unsigned char bios_6404;
 static unsigned char* ic3_ram;
-/* static unsigned char ic36_ram[0x4000]; */
 static unsigned char ic37_ram[0x8000];
 UINT16 *ic36_ram;
 
@@ -257,12 +256,6 @@ INPUT_PORTS_START ( mp_sonic )
     PORT_DIPSETTING( 0x08, DEF_STR( Easy ) )
     PORT_DIPSETTING( 0x0c, DEF_STR( Normal ) )
     /* Who knows... */
-/*
- * PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 4") PORT_CODE(KEYCODE_G)
- * PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 5") PORT_CODE(KEYCODE_H)
- * PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 6") PORT_CODE(KEYCODE_J)
- * PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 7") PORT_CODE(KEYCODE_K)
- */
 
 INPUT_PORTS_END
 
@@ -292,12 +285,6 @@ INPUT_PORTS_START ( mp_gaxe2 )
     PORT_DIPSETTING( 0x00, DEF_STR( On ) )
 
     /* Who knows... */
-/*
- * PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 4") PORT_CODE(KEYCODE_G)
- * PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 5") PORT_CODE(KEYCODE_H)
- * PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 6") PORT_CODE(KEYCODE_J)
- * PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 7") PORT_CODE(KEYCODE_K)
- */
 
 INPUT_PORTS_END
 
@@ -325,12 +312,6 @@ INPUT_PORTS_START ( mp_col3 )
     PORT_DIPSETTING( 0x00, "Max"  )
 
     /* Who knows... */
-/*
- * PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 4") PORT_CODE(KEYCODE_G)
- * PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 5") PORT_CODE(KEYCODE_H)
- * PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 6") PORT_CODE(KEYCODE_J)
- * PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNKNOWN ) PORT_NAME("0x6201 bit 7") PORT_CODE(KEYCODE_K)
- */
 
 INPUT_PORTS_END
 
@@ -672,7 +653,7 @@ static READ8_HANDLER( megaplay_bios_6600_r )
  * function to make the BIOS check all 4 slots (3 and 4 will be "not used")
  *     return (bios_6600 & 0xfe) | (bios_bank & 0x01);
  */
-	return bios_6600; /* & 0xfe; */
+	return bios_6600;
 }
 
 static WRITE8_HANDLER( megaplay_bios_6600_w )
@@ -729,7 +710,6 @@ static ADDRESS_MAP_START( megaplay_z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_BANK1) AM_BASE(&genesis_z80_ram)
  	AM_RANGE(0x2000, 0x3fff) AM_WRITE(MWA8_BANK2)
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(genesis_z80_w)
- /* AM_RANGE(0x8000, 0xffff) AM_WRITE(genesis_z80_bank_w) */
 ADDRESS_MAP_END
 
 
@@ -780,7 +760,6 @@ ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( megaplay_bios_writeport, ADDRESS_SPACE_IO, 8 )
 	ADDRESS_MAP_FLAGS( AMEF_ABITS(8) )
-/* AM_RANGE(0x3f, 0x3f) AM_WRITE(megatech_bios_port_ctrl_w) */
 	AM_RANGE(0x7f, 0x7f) AM_WRITE(SN76496_1_w)	/* SN76489 */
 	AM_RANGE(0xbe, 0xbf) AM_WRITE(megatech_bios_port_be_bf_w)			/* VDP */
 ADDRESS_MAP_END
@@ -814,8 +793,6 @@ static MACHINE_DRIVER_START( megaplay )
 	MDRV_SOUND_ADD(YM3438, MASTER_CLOCK/7)
 	MDRV_SOUND_ROUTE(0, "mono", 0.50)
 	MDRV_SOUND_ROUTE(1, "mono", 0.50)
-
-/* MDRV_CPU_PROGRAM_MAP(megaplay_genesis_readmem, genesis_writemem) */
 
 	MDRV_VIDEO_START(megaplay)
 	MDRV_VIDEO_UPDATE(megaplay)

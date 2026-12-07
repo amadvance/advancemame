@@ -543,7 +543,6 @@ INPUT_PORTS_START( ghouls )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -627,7 +626,6 @@ INPUT_PORTS_START( ghoulsu )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -708,7 +706,6 @@ INPUT_PORTS_START( daimakai )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -789,7 +786,6 @@ INPUT_PORTS_START( strider )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -809,7 +805,6 @@ INPUT_PORTS_START( strider )
 	PORT_DIPSETTING(    0x00, "30K & 60K only" )
 	PORT_DIPNAME( 0xc0, 0x00, "Internal Diff. on Life Loss" )		/* Check code at 0x00d15a */
 	PORT_DIPSETTING(    0xc0, "-3" )
-/* PORT_DIPSETTING(    0x40, "-1" ) */
 	PORT_DIPSETTING(    0x00, "-1" )
 	PORT_DIPSETTING(    0x80, "Default" )
 
@@ -877,7 +872,6 @@ INPUT_PORTS_START( stridrua )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -897,7 +891,6 @@ INPUT_PORTS_START( stridrua )
 	PORT_DIPSETTING(    0x00, "30K & 60K only" )
 	PORT_DIPNAME( 0xc0, 0x00, "Internal Diff. on Life Loss" )		/* Check code at 0x00d15a */
 	PORT_DIPSETTING(    0xc0, "-3" )
-/* PORT_DIPSETTING(    0x40, "-1" ) */
 	PORT_DIPSETTING(    0x00, "-1" )
 	PORT_DIPSETTING(    0x80, "Default" )
 
@@ -1054,7 +1047,6 @@ INPUT_PORTS_START( willow )
 	PORT_DIPNAME( 0xc0, 0xc0, DEF_STR( Cabinet ) )
 	PORT_DIPSETTING(    0xc0, "Upright 1 Player" )
 	PORT_DIPSETTING(    0x80, "Upright 2 Players" )
-/* PORT_DIPSETTING(    0x40, DEF_STR( Cocktail ) ) */
 	PORT_DIPSETTING(    0x00, DEF_STR( Cocktail ) )
 
 	PORT_START_TAG("DSWB")
@@ -1718,7 +1710,7 @@ INPUT_PORTS_START( msword )
 	PORT_DIPSETTING(    0x07, "1 (Easiest)" )				/* "Easy 3"     (-1 every 28 frames) */
 	PORT_DIPSETTING(    0x06, "2" )						/* "Easy 2"     (-1 every 24 frames) */
 	PORT_DIPSETTING(    0x05, "3" )						/* "Easy 1"     (-1 every 20 frames) */
-	PORT_DIPSETTING(    0x04, "4 (Normal)" )				/* DEF_STR( Normal )        (-1 every 18 frames) */
+	PORT_DIPSETTING(    0x04, "4 (Normal)" )
 	PORT_DIPSETTING(    0x03, "5" )						/* "Difficult 1"    (-1 every 16 frames) */
 	PORT_DIPSETTING(    0x02, "6" )						/* "Difficult 2"    (-1 every 14 frames) */
 	PORT_DIPSETTING(    0x01, "7" )						/* "Difficult 3"    (-1 every 12 frames) */
@@ -1727,7 +1719,7 @@ INPUT_PORTS_START( msword )
 	PORT_DIPSETTING(    0x20, "1 (Easiest)" )				/* "Easy 3" */
 	PORT_DIPSETTING(    0x28, "2" )						/* "Easy 2" */
 	PORT_DIPSETTING(    0x30, "3" )						/* "Easy 1" */
-	PORT_DIPSETTING(    0x38, "4 (Normal)" )				/* DEF_STR( Normal ) */
+	PORT_DIPSETTING(    0x38, "4 (Normal)" )
 	PORT_DIPSETTING(    0x18, "5" )						/* "Difficult 1" */
 	PORT_DIPSETTING(    0x10, "6" )						/* "Difficult 2" */
 	PORT_DIPSETTING(    0x08, "7" )						/* "Difficult 3" */
@@ -1899,7 +1891,6 @@ INPUT_PORTS_START( nemo )
 	PORT_DIPNAME( 0x18, 0x18, "Life Bar" )
 	PORT_DIPSETTING(    0x00, "Minimun" )
 	PORT_DIPSETTING(    0x18, DEF_STR( Medium ) )
-/* PORT_DIPSETTING(    0x10, DEF_STR( Medium ) ) */
 	PORT_DIPSETTING(    0x08, "Maximum" )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unused ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
@@ -3183,16 +3174,11 @@ INPUT_PORTS_START( qad )
 
 	PORT_START_TAG("DSWB")
 	PORT_DIPNAME( 0x07, 0x04, DEF_STR( Difficulty ) )
-/* PORT_DIPSETTING(    0x07, DEF_STR( Easiest ) ) */
 	PORT_DIPSETTING(    0x06, DEF_STR( Easiest ) )
 	PORT_DIPSETTING(    0x05, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( Normal ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( Hard ) )
 	PORT_DIPSETTING(    0x02, DEF_STR( Hardest ) )
-/*
- * PORT_DIPSETTING(    0x01, DEF_STR( Hardest ) )
- * PORT_DIPSETTING(    0x00, DEF_STR( Hardest ) )
- */
 	PORT_DIPNAME( 0x18, 0x10, "Wisdom" )
 	PORT_DIPSETTING(    0x18, DEF_STR( Easy ) )
 	PORT_DIPSETTING(    0x10, DEF_STR( Normal ) )
@@ -3204,11 +3190,6 @@ INPUT_PORTS_START( qad )
 	PORT_DIPSETTING(    0xa0, "3" )
 	PORT_DIPSETTING(    0xc0, "4" )
 	PORT_DIPSETTING(    0xe0, "5" )
-/*
- * PORT_DIPSETTING(    0x40, "1" )
- * PORT_DIPSETTING(    0x20, "1" )
- * PORT_DIPSETTING(    0x00, "1" )
- */
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unused ) )
@@ -3292,11 +3273,6 @@ INPUT_PORTS_START( qadj )
 	PORT_DIPSETTING(    0x05, "2" )
 	PORT_DIPSETTING(    0x04, "3" )
 	PORT_DIPSETTING(    0x03, "4" )
-/*
- * PORT_DIPSETTING(    0x02, "4" )
- * PORT_DIPSETTING(    0x01, "4" )
- * PORT_DIPSETTING(    0x00, "4" )
- */
 	PORT_DIPNAME( 0x08, 0x08, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -3307,13 +3283,6 @@ INPUT_PORTS_START( qadj )
 	PORT_DIPSETTING(    0xa0, "1" )
 	PORT_DIPSETTING(    0xc0, "2" )
 	PORT_DIPSETTING(    0xe0, "3" )
-/*
- * PORT_DIPSETTING(    0x00, "1" )
- * PORT_DIPSETTING(    0x20, "1" )
- * PORT_DIPSETTING(    0x80, "1" )
- * PORT_DIPSETTING(    0x40, "2" )
- * PORT_DIPSETTING(    0x60, "3" )
- */
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
@@ -3404,11 +3373,6 @@ INPUT_PORTS_START( qtono2j )
 	PORT_DIPSETTING(    0xe0, "3" )
 	PORT_DIPSETTING(    0xa0, "4" )
 	PORT_DIPSETTING(    0xc0, "5" )
-/*
- * PORT_DIPSETTING(    0x40, "?" )
- * PORT_DIPSETTING(    0x20, "?" )
- * PORT_DIPSETTING(    0x00, "?" )
- */
 
 	PORT_START_TAG("DSWC")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Unknown ) )
@@ -3532,7 +3496,6 @@ INPUT_PORTS_START( megaman )
 	PORT_DIPSETTING(    0x0d, DEF_STR( Free_Play ) )
 	/* 0x00 to 0x0c 1 Coin/1 Credit */
 	PORT_DIPNAME( 0x60, 0x60, "Coin slots" )
-/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 	PORT_DIPSETTING(    0x40, "1, Individual" )
 	PORT_DIPSETTING(    0x20, "1, Common" )
 	PORT_DIPSETTING(    0x60, "2, Common" )
@@ -3645,7 +3608,6 @@ INPUT_PORTS_START( rockmanj )
 	PORT_DIPSETTING(    0x0d, DEF_STR( Free_Play ) )
 	/* 0x00 to 0x0c 1 Coin/1 Credit */
 	PORT_DIPNAME( 0x60, 0x60, "Coin slots" )
-/* PORT_DIPSETTING(    0x00, "Invalid" ) */
 	PORT_DIPSETTING(    0x40, "1, Individual" )
 	PORT_DIPSETTING(    0x20, "1, Common" )
 	PORT_DIPSETTING(    0x60, "2, Common" )

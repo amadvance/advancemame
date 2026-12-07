@@ -179,7 +179,6 @@ static ADDRESS_MAP_START(ti990_4_writecru, ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0xff0, 0xfff) AM_WRITE(ti990_panel_write)
 
 	/* external instruction decoding */
-/* AM_RANGE(0x2000, 0x2fff) AM_WRITE(idle_callback) */
 	AM_RANGE(0x3000, 0x3fff) AM_WRITE(rset_callback)
 	AM_RANGE(0x5000, 0x6fff) AM_WRITE(ckon_ckof_callback)
 	AM_RANGE(0x7000, 0x7fff) AM_WRITE(lrex_callback)
@@ -206,22 +205,17 @@ static MACHINE_DRIVER_START(ti990_4)
 	/* basic machine hardware */
 	/* TMS9900 CPU @ 3.0(???) MHz */
 	MDRV_CPU_ADD(TMS9900, 3000000)
-	/* MDRV_CPU_CONFIG(reset_params) */
 	MDRV_CPU_PROGRAM_MAP(ti990_4_memmap, 0)
 	MDRV_CPU_IO_MAP(ti990_4_readcru, ti990_4_writecru)
-	/* MDRV_CPU_VBLANK_INT(NULL, 0) */
 	MDRV_CPU_PERIODIC_INT(ti990_4_line_interrupt, TIME_IN_HZ(120)/*or TIME_IN_HZ(100) in Europe*/)
 
 	/* video hardware - we emulate a single 911 vdt display */
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION)
-	/* MDRV_INTERLEAVE(interleave) */
 
 	MDRV_MACHINE_RESET( ti990_4 )
-	/* MDRV_NVRAM_HANDLER( NULL ) */
 
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER)
-	/* MDRV_ASPECT_RATIO(num, den) */
 #if VIDEO_911
 	MDRV_SCREEN_SIZE(560, 280)
 	MDRV_VISIBLE_AREA(0, 560-1, 0, /*250*/280-1)
@@ -246,7 +240,6 @@ static MACHINE_DRIVER_START(ti990_4)
 	MDRV_PALETTE_INIT(asr733)
 #endif
 	MDRV_VIDEO_START(ti990_4)
-	/* MDRV_VIDEO_EOF(name) */
 	MDRV_VIDEO_UPDATE(ti990_4)
 
 #if VIDEO_911

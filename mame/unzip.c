@@ -733,7 +733,6 @@ void unzip_cache_clear()
 
 			/* reset cache entry */
 			zip_cache_map[i] = 0;
-/* return; */
 
 		}
 	}

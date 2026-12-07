@@ -2090,10 +2090,6 @@ static int ti99_R9901_1(int offset)
 		answer = ((readinputport(input_port_keyboard + (KeyCol >> 1)) >> ((KeyCol & 1) * 8)) >> 5) & 0x07;
 
 	/* we don't take CS2 into account, as CS2 is a write-only unit */
-	/*
-	 * if (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0)
-	 *   answer |= 8;
-	 */
 
 	return answer;
 }
@@ -2213,10 +2209,6 @@ static int ti99_8_R9901_1(int offset)
 		answer = (readinputport(input_port_keyboard + KeyCol) >> 2) & 0x07;
 
 	/* we don't take CS2 into account, as CS2 is a write-only unit */
-	/*
-	 * if (cassette_input(image_from_devtype_and_index(IO_CASSETTE, 0)) > 0)
-	 *   answer |= 8;
-	 */
 
 	return answer;
 }
@@ -2890,7 +2882,6 @@ static WRITE8_HANDLER(evpc_mem_w);
 static UINT8 *ti99_evpc_DSR;
 
 /* pointer to the evpc novram area */
-/* static UINT8 *ti99_evpc_novram; */
 
 static int RAMEN;
 
@@ -2979,7 +2970,6 @@ static struct
 	bool read;
 	int state;
 	struct { UINT8 red, green, blue; } color[0x100];
-	/* int dirty; */
 } evpc_palette;
 
 /**

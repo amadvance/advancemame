@@ -763,7 +763,6 @@ static MACHINE_DRIVER_START( cuoreuno )
 	MDRV_CPU_PROGRAM_MAP(cuoreuno_map, 0)
 
 	MDRV_GFXDECODE(magiccrd_gfxdecodeinfo)
-/* MDRV_VIDEO_START(jollypkr) */
 	MDRV_VIDEO_START(funworld)
 	MDRV_VIDEO_UPDATE(funworld)
 

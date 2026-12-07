@@ -611,8 +611,8 @@ VIDEO_UPDATE( taitob )
 
   if (pixel_bitmap)  /* hitice only */
   {
-    int scrollx = -2*pixel_scroll[0]; /* +320; */
-    int scrolly = -pixel_scroll[1]; /* +240; */
+    int scrollx = -2*pixel_scroll[0];
+    int scrolly = -pixel_scroll[1];
     /* bit 15 of pixel_scroll[0] is probably flip screen */
 
     copyscrollbitmap(bitmap,pixel_bitmap,1,&scrollx,1,&scrolly,cliprect,TRANSPARENCY_COLOR,b_fg_color_base * 16);

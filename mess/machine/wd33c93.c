@@ -242,10 +242,6 @@ READ8_HANDLER(wd33c93_r)
 	switch( offset )
 	{
 	case 0:
-/*
- * if (activecpu_get_pc() != 0xbfc167d8)
- *     logerror("Read WD aux status = %x (PC=%x)\n", n33C93_Registers[ SBIC_aux_status ], activecpu_get_pc());
- */
 		rv = n33C93_Registers[ SBIC_aux_status ];
 		break;
 	case 1:

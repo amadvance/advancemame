@@ -299,7 +299,7 @@ int crtc6845_port_w(struct crtc6845 *crtc, int offset, UINT8 data)
 			{
 				UINT8 char_height;
 				char_height = crtc6845_get_char_height(crtc);
-				crtc6845_set_char_lines(crtc, 200 ); /* / char_height); */
+				crtc6845_set_char_lines(crtc, 200 );
 			}
 			return TRUE;
 		}

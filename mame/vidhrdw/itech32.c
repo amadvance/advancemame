@@ -1263,7 +1263,7 @@ READ16_HANDLER( itech32_video_r )
 	}
 	else if (offset == 3)
 	{
-		return 0xef;/*cpu_getscanline() - 1;*/
+		return 0xef;
 	}
 
 	return itech32_video[offset];

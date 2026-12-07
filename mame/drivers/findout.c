@@ -299,7 +299,6 @@ INPUT_PORTS_START( quiz )
 	PORT_DIPNAME( 0x03, 0x03, "Questions" )
 	PORT_DIPSETTING(    0x00, "4" )
 	PORT_DIPSETTING(    0x01, "5" )
-/* PORT_DIPSETTING(    0x02, "5" ) */
 	PORT_DIPSETTING(    0x03, "6" )
 	PORT_DIPNAME( 0x04, 0x00, "Show Answer" )
 	PORT_DIPSETTING(    0x04, DEF_STR( No ) )

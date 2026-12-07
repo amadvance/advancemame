@@ -333,7 +333,6 @@ INPUT_PORTS_START( multchmp )
 	PORT_SERVICE( 0x0001, IP_ACTIVE_LOW )
 	PORT_DIPNAME( 0x0002, 0x0002, "Coinage Type" )	/* Not Supported */
 	PORT_DIPSETTING(      0x0002, "1" )
-/* PORT_DIPSETTING(      0x0000, "2" ) */
 	PORT_DIPNAME( 0x0004, 0x0000, DEF_STR( Demo_Sounds ) )
 	PORT_DIPSETTING(      0x0004, DEF_STR( Off ) )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )

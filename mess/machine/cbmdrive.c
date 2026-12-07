@@ -5,7 +5,6 @@
 #include <ctype.h>
 #include <string.h>
 #include "driver.h"
-/* #include "usrintrf.h" */
 
 #define VERBOSE_DBG 1				   /* general debug messages */
 #include "includes/cbm.h"
@@ -236,7 +235,6 @@ static void d64_read_directory (CBM_Drive * c1551)
 	c1551->buffer[c1551->size++] = '\"';
 	for (j = 0; j < 16; j++)
 		c1551->buffer[c1551->size++] = c1551->image[pos + 0x90 + j];
-/* memcpy(c1551->buffer+c1551->size,c1551->image+pos+0x90, 16);c1551->size+=16; */
 	c1551->buffer[c1551->size++] = '\"';
 	c1551->buffer[c1551->size++] = ' ';
 	c1551->buffer[c1551->size++] = c1551->image[pos + 162];

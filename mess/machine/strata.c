@@ -431,7 +431,6 @@ static void strataflash_w(int id, offs_t offset, int data, bus_width_t bus_width
 		case 0xe8:	/* write to buffer */
 			strata[id].mode = FM_WRBUFPART1;
 			strata[id].wrbuf_base = offset & BLOCK_ADDRESS_MASK;
-			/* strata[id].status &= 0xC5; */
 			break;
 		case 0x40:
 		case 0x10:	/* program */

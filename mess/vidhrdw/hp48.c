@@ -160,7 +160,6 @@ VIDEO_UPDATE( hp48 )
 
 	/* HJB: we cannot initialize array with values from other arrays, thus... */
     color[0] = Machine->pens[0];
-/* color[0] = Machine->pens[1]; */
 	color[1] = Machine->pens[1];
 
 

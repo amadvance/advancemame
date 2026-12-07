@@ -1123,7 +1123,6 @@
 					addr += ( insn & THUMB_BLOP_OFFS ) << 1;
 					SET_REGISTER( 14, ( R15 + 2 ) | 1 );
 					R15 = addr;
-					/* R15 += 2; */
 				}
 				else
 				{

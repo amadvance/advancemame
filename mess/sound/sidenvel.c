@@ -538,10 +538,6 @@ INLINE UINT16 enveEmuStartAttack(sidOperator* pVoice)
 /* Experimental. */
 /* */
 
-/* #include <iostream.h> */
-/**
- * #include <iomanip.h>
- */
 INLINE UINT16 enveEmuShortAttack(sidOperator* pVoice)
 {
 #ifdef SID_FPUENVE
@@ -563,7 +559,6 @@ INLINE UINT16 enveEmuShortAttack(sidOperator* pVoice)
 		pVoice->enveVol = pVoice->enveStep;
 #endif
 	    pVoice->enveShortAttackCount--;
-/* cout << hex << pVoice->enveShortAttackCount << " / " << pVoice->enveVol << endl; */
 		enveEmuEnveAdvance(pVoice);
 		return masterAmplModTable[ pVoice->sid->masterVolumeAmplIndex + pVoice->enveVol ];
 	}

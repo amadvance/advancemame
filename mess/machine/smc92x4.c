@@ -322,10 +322,6 @@ static int harddisk_read_id(int which, int disk_unit, int head)
 	hfdc[which].regs[hfdc_reg_cur_cyl] = hd[disk_unit].current_cylinder & 0xff;
 	hfdc[which].regs[hfdc_reg_cur_head] = ((hd[disk_unit].current_cylinder >> 4) & 0x70) | head;
 	hfdc[which].regs[hfdc_reg_read_6] = 0xfe;	/* ident byte */
-	/*
-	 * if ()
-	 *   hfdc[which].regs[hfdc_reg_chip_stat] |= CS_DELDATA;
-	 */
 
 	return TRUE;
 }
@@ -432,10 +428,6 @@ static UINT8 harddisk_get_disk_status(int which, int disk_unit)
 	if (hd[disk_unit].hd_handle)
 	{
 		reply |= DS_SELACK;
-		/*
-		 * if ()
-		 *   reply |= DS_INDEX;
-		 */
 		reply |= DS_SKCOM;
 		if (hd[disk_unit].current_cylinder == 0)
 			reply |= DS_TRK00;
@@ -443,10 +435,6 @@ static UINT8 harddisk_get_disk_status(int which, int disk_unit)
 			reply |= DS_WRPROT;
 		if (hd[disk_unit].hd_handle)
 			reply |= DS_READY;
-		/*
-		 * if ()
-		 *   reply |= DS_WRFAULT;
-		 */
 	}
 
 	return reply;

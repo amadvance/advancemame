@@ -338,7 +338,6 @@ static ADDRESS_MAP_START( c128_z80_io , ADDRESS_SPACE_IO, 8)
 	AM_RANGE(0xd600, 0xd7ff) AM_READWRITE(vdc8563_port_r, vdc8563_port_w)
 	AM_RANGE(0xdc00, 0xdcff) AM_READWRITE(cia_0_r, cia_0_w)
 	AM_RANGE(0xdd00, 0xddff) AM_READWRITE(cia_1_r, cia_1_w)
-/* AM_RANGE(0xdf00, 0xdfff) AM_READWRITE(dma_port_r, dma_port_w) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( c128_mem, ADDRESS_SPACE_PROGRAM, 8)
@@ -392,9 +391,6 @@ ADDRESS_MAP_END
 	 PORT_DIPSETTING (0, "Automatic")\
 	 PORT_DIPSETTING (4, "Ultimax (GAME)")\
 	 PORT_DIPSETTING (8, "C64 (EXROM)")\
-	 /*PORT_DIPSETTING (0x10, "C64 CBM Supergames")*/\
-	 /*PORT_DIPSETTING (0x14, "C64 Ocean Robocop2")*/\
-	 /*PORT_DIPSETTING (0x1c, "C128")*/\
 
 #define DIPS_KEYS_BOTH \
 	PORT_START \
@@ -1017,10 +1013,6 @@ ROM_START (c128dita)
 
     /* in a cost reduced set this should be 1 rom */
 	ROM_LOAD ("251913.01", 0x108000, 0x4000, CRC(0010ec31))
-/*
- * ROM_LOAD ("901226.01", 0x108000, 0x2000, CRC(f833d117))
- * ROM_LOAD( "kern128d.ita", 0x10a000, 0x2000, CRC(f1098d37 ))
- */
 	ROM_LOAD ("318079.01", 0x10c000, 0x4000, CRC(66673e8b))
 
     ROM_LOAD ("325167.01", 0x120000, 0x2000, CRC(bad36b88)) /* taken from funet */
@@ -1217,5 +1209,4 @@ COMP (1985, c128swe,	c128,	0,		c128pal,	c128swe,	c128pal,	c128,	"Commodore Busin
 /* please leave the following as testdriver */
 COMP (1985, c128nor,	c128,	0,		c128pal,	c128ita,	c128pal,	c128,	"Commodore Business Machines Co.","Commodore 128 Norwegian (PAL)", GAME_NOT_WORKING)
 COMP (1985, c128d,		c128,	0,		c128d,		c128,		c128,		c128d,	"Commodore Business Machines Co.","Commodore 128D NTSC", GAME_NOT_WORKING)
-/* COMP(1985,c128dita,	c128,	0,		c128d,		c128,		c128,		c128d,	"Commodore Business Machines Co.","Commodore 128D Italian (PAL)", GAME_NOT_WORKING) */
 COMP (1985, c128dita,	c128,	0,		c128pal,	c128ita,	c128pal,	c128d,	"Commodore Business Machines Co.","Commodore 128D Italian (PAL)", GAME_NOT_WORKING)

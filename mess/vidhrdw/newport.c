@@ -107,7 +107,6 @@ static UINT32 nREX3_ZPattern;
 static UINT32 nREX3_ColorBack;
 static UINT32 nREX3_ColorVRAM;
 static UINT32 nREX3_AlphaRef;
-/* static UINT32 nREX3_Stall0; */
 static UINT32 nREX3_SMask0X;
 static UINT32 nREX3_SMask0Y;
 static UINT32 nREX3_Setup;
@@ -131,7 +130,6 @@ static UINT32 nREX3_YStartF;
 static UINT32 nREX3_XEndF;
 static UINT32 nREX3_YEndF;
 static UINT32 nREX3_XStartI;
-/* static UINT32 nREX3_YEndF1; */
 static UINT32 nREX3_XYStartI;
 static UINT32 nREX3_XYEndI;
 static UINT32 nREX3_XStartEndI;
@@ -146,7 +144,6 @@ static UINT32 nREX3_SlopeBlue;
 static UINT32 nREX3_WriteMask;
 static UINT32 nREX3_ZeroFract;
 static UINT32 nREX3_ZeroOverflow;
-/* static UINT32 nREX3_ColorIndex; */
 static UINT32 nREX3_HostDataPortMSW;
 static UINT32 nREX3_HostDataPortLSW;
 static UINT32 nREX3_DCBMode;

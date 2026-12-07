@@ -1177,10 +1177,6 @@ ROM_START( deroon )
     ROM_CONTINUE(         0x010000, 0x038000 ) /* banked part */
 
 	ROM_REGION( 0x2200, REGION_CPU3, 0 ) /* MCU is a 68HC11A8 with 8k ROM, 512 bytes EEPROM */
-/*
- * ROM_LOAD( "deroon_68hc11a8.rom",    0x0000, 0x2000, NO_DUMP )
- * ROM_LOAD( "deroon_68hc11a8.eeprom", 0x2000, 0x0200, NO_DUMP )
- */
 
 	ROM_REGION( 0x2000000, REGION_GFX1, ROMREGION_ERASE00 ) /* Sprites (non-tile based) */
 	/* all these roms need verifying, they could be half size */
@@ -1229,10 +1225,6 @@ ROM_START( deroon2 )
     ROM_CONTINUE(         0x010000, 0x038000 ) /* banked part */
 
 	ROM_REGION( 0x2200, REGION_CPU3, 0 ) /* MCU is a 68HC11A8 with 8k ROM, 512 bytes EEPROM */
-/*
- * ROM_LOAD( "deroon_68hc11a8.rom",    0x0000, 0x2000, NO_DUMP )
- * ROM_LOAD( "deroon_68hc11a8.eeprom", 0x2000, 0x0200, NO_DUMP )
- */
 
 	ROM_REGION( 0x2000000, REGION_GFX1, ROMREGION_ERASE00 ) /* Sprites (non-tile based) */
 	/* all these roms need verifying, they could be half size */
@@ -1273,10 +1265,6 @@ ROM_START( tkdensho )
 	ROM_CONTINUE(            0x010000, 0x018000 ) /* banked part */
 
 	ROM_REGION( 0x2200, REGION_CPU3, 0 ) /* MCU is a 68HC11A8 with 8k ROM, 512 bytes EEPROM */
-/*
- * ROM_LOAD( "tkdensho_68hc11a8.rom",    0x0000, 0x2000, NO_DUMP )
- * ROM_LOAD( "tkdensho_68hc11a8.eeprom", 0x2000, 0x0200, NO_DUMP )
- */
 
 	ROM_REGION( 0x4000000, REGION_GFX1, ROMREGION_ERASE00 ) /* Graphics - mostly (maybe all?) not tile based */
 	ROM_LOAD16_BYTE( "ae100h.ah1",    0x0000000, 0x0400000, CRC(06be252b) SHA1(08d1bb569fd2e66e2c2f47da7780b31945232e62) )
@@ -1319,10 +1307,6 @@ ROM_START( tkdensha )
 	ROM_CONTINUE(            0x010000, 0x018000 ) /* banked part */
 
 	ROM_REGION( 0x2200, REGION_CPU3, 0 ) /* MCU is a 68HC11A8 with 8k ROM, 512 bytes EEPROM */
-/*
- * ROM_LOAD( "tkdensho_68hc11a8.rom",    0x0000, 0x2000, NO_DUMP )
- * ROM_LOAD( "tkdensho_68hc11a8.eeprom", 0x2000, 0x0200, NO_DUMP )
- */
 
 	ROM_REGION( 0x4000000, REGION_GFX1, ROMREGION_ERASE00 ) /* Graphics - mostly (maybe all?) not tile based */
 	ROM_LOAD16_BYTE( "ae100h.ah1",    0x0000000, 0x0400000, CRC(06be252b) SHA1(08d1bb569fd2e66e2c2f47da7780b31945232e62) )

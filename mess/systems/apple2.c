@@ -266,7 +266,6 @@ INPUT_PORTS_END
 
 static INPUT_PORTS_START( apple2_gameport )
 	PORT_INCLUDE( apple2_joystick )
-	/* PORT_INCLUDE( apple2_paddle ) */
 INPUT_PORTS_END
 
 INPUT_PORTS_START( apple2 )

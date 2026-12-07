@@ -133,7 +133,6 @@ static READ8_HANDLER( mjsister_keys_r )
 	int p,i,ret = 0;
 
 	p = mjsister_input_sel1 & 0x3f;
-/* p |= ((mjsister_input_sel2 & 8) << 4) | ((mjsister_input_sel2 & 0x20) << 1); */
 
 	for (i=0; i<6; i++)
 	{

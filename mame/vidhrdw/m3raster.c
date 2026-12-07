@@ -44,7 +44,6 @@ static void draw_triangle_tex1555(VERTEX v1, VERTEX v2, VERTEX v3)
 			v = scans->scanline[y - scans->sy].p[2];
 
 			for(x = x1; x <= x2; x++) {
-/* UINT16 pix; */
 				int iu, iv;
 
 				UINT32 iz = z >> 16;
@@ -168,7 +167,6 @@ static void draw_triangle_tex1555_trans(VERTEX v1, VERTEX v2, VERTEX v3)
 			v = scans->scanline[y - scans->sy].p[2];
 
 			for(x = x1; x <= x2; x++) {
-/* UINT16 pix; */
 				int iu, iv;
 
 				UINT32 iz = z >> 16;
@@ -300,7 +298,6 @@ static void draw_triangle_tex1555_alpha(VERTEX v1, VERTEX v2, VERTEX v3)
 			v = scans->scanline[y - scans->sy].p[2];
 
 			for(x = x1; x <= x2; x++) {
-	/* UINT16 pix; */
 				int iu, iv;
 
 				UINT32 iz = z >> 16;
@@ -585,7 +582,7 @@ static void draw_triangle_tex4444_alpha(VERTEX v1, VERTEX v2, VERTEX v3)
 						int iv2 = texture_v_table[((v2 >> texture_coord_shift) + 1) & texture_height_mask];
 						UINT32 sr[4], sg[4], sb[4], sa[4];
 						UINT32 ur[2], ug[2], ub[2], ua[4];
-						UINT32 pr, pg, pb; /* , br, bg, bb; */
+						UINT32 pr, pg, pb;
 						UINT32 fr, fg, fb, fa;
 						UINT16 pix0 = texture_ram[texture_page][(texture_y+iv) * 2048 + (texture_x+iu)];
 						UINT16 pix1 = texture_ram[texture_page][(texture_y+iv) * 2048 + (texture_x+iu2)];

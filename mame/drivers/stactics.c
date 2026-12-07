@@ -114,14 +114,11 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
     AM_RANGE(0x4000, 0x47ff) AM_WRITE(MWA8_RAM)
     AM_RANGE(0x6000, 0x6001) AM_WRITE(stactics_coin_lockout_w)
     AM_RANGE(0x6006, 0x6007) AM_WRITE(stactics_palette_w)
-    /* AM_RANGE(0x6010, 0x601f) AM_WRITE(stactics_sound_w) */
     AM_RANGE(0x6016, 0x6016) AM_WRITE(MWA8_RAM) AM_BASE(&stactics_motor_on)  /* Note: This overlaps rocket sound */
-    /* AM_RANGE(0x6020, 0x602f) AM_WRITE(stactics_lamp_latch_w) */
     AM_RANGE(0x6030, 0x603f) AM_WRITE(stactics_speed_latch_w)
     AM_RANGE(0x6040, 0x604f) AM_WRITE(stactics_shot_trigger_w)
     AM_RANGE(0x6050, 0x605f) AM_WRITE(stactics_shot_flag_clear_w)
     AM_RANGE(0x6060, 0x606f) AM_WRITE(MWA8_RAM) AM_BASE(&stactics_display_buffer)
-    /* AM_RANGE(0x60a0, 0x60ef) AM_WRITE(stactics_sound2_w) */
 
     AM_RANGE(0x8000, 0x8fff) AM_WRITE(stactics_scroll_ram_w) AM_BASE(&stactics_scroll_ram)
 
@@ -197,7 +194,6 @@ INPUT_PORTS_START( stactics )
     PORT_START  /* IN3 */
     /* This is accessed by stactics_port_3_r() */
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_BUTTON1 )
-    /* PORT_BIT( 0x02, IP_ACTIVE_HIGH, IPT_UNUSED ) */
     PORT_DIPNAME( 0x04, 0x04, "Number of Barriers" )
     PORT_DIPSETTING(    0x04, "4" )
     PORT_DIPSETTING(    0x00, "6" )
@@ -209,7 +205,6 @@ INPUT_PORTS_START( stactics )
     PORT_DIPSETTING(    0x00, DEF_STR( On ) )
     PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_JOYSTICK_LEFT ) PORT_8WAY
     PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_JOYSTICK_RIGHT ) PORT_8WAY
-    /* PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_UNUSED ) */
 
 	PORT_START	/* FAKE */
     PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_JOYSTICK_UP ) PORT_8WAY

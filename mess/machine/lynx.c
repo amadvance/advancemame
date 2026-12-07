@@ -744,10 +744,6 @@ WRITE8_HANDLER(suzy_write)
 		lynx_blitter();
 	    }
 	    break;
-/*
- * default:
- *     logerror("suzy write %.2x %.2x\n",offset,data);
- */
 	}
 }
 
@@ -970,7 +966,6 @@ static void lynx_uart_timer(int param)
     } else {
 	uart.sending=FALSE;
     }
-/* mikey.data[0x80]|=0x10; */
     if (uart.serctl&0x80) {
 	mikey.data[0x81]|=0x10;
 	cpunum_set_input_line(0, M65SC02_IRQ_LINE, ASSERT_LINE);

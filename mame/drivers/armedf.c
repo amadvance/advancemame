@@ -657,14 +657,6 @@ INPUT_PORTS_START( terraf )
 
 	PORT_START_TAG("DSW0")
 	NIHON_LIVES
-/*
- * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
- * PORT_DIPSETTING(    0x04, "20k" )
- * PORT_DIPSETTING(    0x00, "50k" )
- * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
- * PORT_DIPSETTING(    0x08, "60k" )
- * PORT_DIPSETTING(    0x00, "90k" )
- */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x0c, "20k then every 60k" )
 	PORT_DIPSETTING(    0x04, "20k then every 90k" )
@@ -709,14 +701,6 @@ INPUT_PORTS_START( kodure )
 
 	PORT_START_TAG("DSW0")
 	NIHON_LIVES
-/*
- * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
- * PORT_DIPSETTING(    0x04, "00k" )
- * PORT_DIPSETTING(    0x00, "50k" )
- * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
- * PORT_DIPSETTING(    0x08, "60k" )
- * PORT_DIPSETTING(    0x00, "90k" )
- */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x08, "50k then every 60k" )
 	PORT_DIPSETTING(    0x00, "50k then every 90k" )
@@ -777,14 +761,6 @@ INPUT_PORTS_START( cclimbr2 )
 
 	PORT_START_TAG("DSW0")
 	NIHON_LIVES
-/*
- * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
- * PORT_DIPSETTING(    0x04, "30k" )
- * PORT_DIPSETTING(    0x00, "60k" )
- * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
- * PORT_DIPSETTING(    0x08, "70k" )
- * PORT_DIPSETTING(    0x00, "00k" )
- */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x0c, "30K and 100k" )
 	PORT_DIPSETTING(    0x08, "60k and 130k" )
@@ -832,14 +808,6 @@ INPUT_PORTS_START( armedf )
 
 	PORT_START_TAG("DSW0")
 	NIHON_LIVES
-/*
- * PORT_DIPNAME( 0x04, 0x04, "1st Bonus Life" )
- * PORT_DIPSETTING(    0x04, "20k" )
- * PORT_DIPSETTING(    0x00, "40k" )
- * PORT_DIPNAME( 0x08, 0x08, "2nd Bonus Life" )
- * PORT_DIPSETTING(    0x08, "60k" )
- * PORT_DIPSETTING(    0x00, "80k" )
- */
 	PORT_DIPNAME( 0x0c, 0x0c, DEF_STR( Bonus_Life ) )
 	PORT_DIPSETTING(    0x0c, "20k then every 60k" )
 	PORT_DIPSETTING(    0x04, "20k then every 80k" )

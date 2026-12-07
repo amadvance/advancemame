@@ -183,7 +183,6 @@ READ8_HANDLER( daikaiju_mcu_status_r )
 	if (!mcu_sent)
 		res |= 0x02;
 	
-	/* res^=mame_rand()&3; */
 	res |=((sound_pending & 0x02)^2)<<3; /* inverted flag */
 	sound_pending &= ~0x02;
 	return res;

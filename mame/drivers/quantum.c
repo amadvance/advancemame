@@ -134,10 +134,6 @@ ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 16 )
 	AM_RANGE(0x958000, 0x958001) AM_WRITE(led_w)
 	AM_RANGE(0x960000, 0x960001) AM_WRITE(MWA16_NOP)	/* enable NVRAM? */
 	AM_RANGE(0x968000, 0x968001) AM_WRITE(avgdvg_reset_word_w)
-/*
- * AM_RANGE(0x970000, 0x970001) AM_WRITE(avgdvg_go_w)
- * AM_RANGE(0x978000, 0x978001) AM_WRITE(watchdog_reset_w)
- */
 	/* the following is wrong, but it's the only way I found to fix the service mode */
 	AM_RANGE(0x978000, 0x978001) AM_WRITE(avgdvg_go_word_w)
 ADDRESS_MAP_END

@@ -50,7 +50,6 @@
   m4510.mem[7]=0; \
   CHANGE_PC; \
 } else { \
-  /*UINT16 low, high;*/ \
  \
  \
   m4510.low=m4510.a|(m4510.x<<8); \

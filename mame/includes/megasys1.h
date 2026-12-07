@@ -123,11 +123,6 @@
 	PORT_DIPSETTING(    0x08, DEF_STR( 3C_1C ) )\
 	PORT_DIPSETTING(    0x09, DEF_STR( 2C_1C ) )\
 	PORT_DIPSETTING(    0x0f, DEF_STR( 1C_1C ) )\
-/*  PORT_DIPSETTING(    0x05, DEF_STR( 1C_1C ) )*/	\
-/*  PORT_DIPSETTING(    0x04, DEF_STR( 1C_1C ) )*/	\
-/*  PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) )*/	\
-/*  PORT_DIPSETTING(    0x02, DEF_STR( 1C_1C ) )*/	\
-/*  PORT_DIPSETTING(    0x01, DEF_STR( 1C_1C ) )*/	\
 	PORT_DIPSETTING(    0x06, DEF_STR( 2C_3C ) )\
 	PORT_DIPSETTING(    0x0e, DEF_STR( 1C_2C ) )\
 	PORT_DIPSETTING(    0x0d, DEF_STR( 1C_3C ) )\
@@ -140,11 +135,6 @@
 	PORT_DIPSETTING(    0x80, DEF_STR( 3C_1C ) )\
 	PORT_DIPSETTING(    0x90, DEF_STR( 2C_1C ) )\
 	PORT_DIPSETTING(    0xf0, DEF_STR( 1C_1C ) )\
-/*  PORT_DIPSETTING(    0x50, DEF_STR( 1C_1C ) )*/	\
-/*  PORT_DIPSETTING(    0x40, DEF_STR( 1C_1C ) )*/	\
-/*  PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) )*/	\
-/*  PORT_DIPSETTING(    0x20, DEF_STR( 1C_1C ) )*/	\
-/*  PORT_DIPSETTING(    0x10, DEF_STR( 1C_1C ) )*/	\
 	PORT_DIPSETTING(    0x60, DEF_STR( 2C_3C ) )\
 	PORT_DIPSETTING(    0xe0, DEF_STR( 1C_2C ) )\
 	PORT_DIPSETTING(    0xd0, DEF_STR( 1C_3C ) )\
@@ -162,7 +152,6 @@ extern UINT16 *megasys1_objectram, *megasys1_vregs, *megasys1_ram;
 
 extern int megasys1_scrollx[3], megasys1_scrolly[3], megasys1_pages_per_tmap_x[3], megasys1_pages_per_tmap_y[3];
 extern int megasys1_active_layers;
-/* extern int megasys1_screen_flag, megasys1_sprite_flag; */
 extern int megasys1_bits_per_color_code;
 
 

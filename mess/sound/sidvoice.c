@@ -291,9 +291,6 @@ INLINE void waveCalcCycleLen(sidOperator* pVoice)
 	/* the following check is not required. */
 /* if ( pVoice->cycleLenCount == 0 ) */
 /* { */
-/* #if defined(DIRECT_FIXPOINT) */
-/* #else */
-/* #endif */
 /* } */
 /* else */
 	{
@@ -396,7 +393,7 @@ INLINE void waveCalcFilter(sidOperator* pVoice)
 static INT8 waveCalcMute(sidOperator* pVoice)
 {
 	(*pVoice->ADSRproc)(pVoice);  /* just process envelope */
-	return pVoice->filtIO; /* &pVoice->outputMask; */
+	return pVoice->filtIO;
 }
 
 
@@ -422,7 +419,7 @@ INT8 sidWaveCalcNormal(sidOperator* pVoice)
 	pVoice->filtIO = ampMod1x8[(*pVoice->ADSRproc)(pVoice)|pVoice->output];
 /* pVoice->filtIO = pVoice->sid->masterVolume; // test for digi sound */
 	waveCalcFilter(pVoice);
-	return pVoice->filtIO; /* &pVoice->outputMask; */
+	return pVoice->filtIO;
 }
 
 
@@ -449,7 +446,7 @@ static INT8 waveCalcRangeCheck(sidOperator* pVoice)
 	}
 	pVoice->filtIO = ampMod1x8[(*pVoice->ADSRproc)(pVoice)|pVoice->output];
 	waveCalcFilter(pVoice);
-	return pVoice->filtIO; /* &pVoice->outputMask; */
+	return pVoice->filtIO;
 }
 
 void sidEmuSet(sidOperator* pVoice)
@@ -724,7 +721,7 @@ void sidInitWaveformTables(SIDTYPE type)
 	for ( i = 0; i < 4096; i++ )
 	    squareTable[k++] = 255; /* 0; my estimation; especial for digi sound */
 	for ( i = 0; i < 4096; i++ )
-	    squareTable[k++] = 0; /* 255; */
+	    squareTable[k++] = 0;
 
 	if ( type==MOS8580 )
 	{

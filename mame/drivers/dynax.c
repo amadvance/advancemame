@@ -1851,7 +1851,6 @@ INPUT_PORTS_START( mcnpshnt )
 	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) )
-/* PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
@@ -2020,7 +2019,6 @@ INPUT_PORTS_START( jantouki )
 	PORT_DIPNAME( 0x18, 0x18, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x18, DEF_STR( 1C_1C ) )
-/* PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x10, DEF_STR( 1C_2C ) )
 	PORT_DIPNAME( 0x20, 0x20, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( Off ) )
@@ -2192,10 +2190,6 @@ INPUT_PORTS_START( mjelct3 )
 	PORT_DIPSETTING(    0x04, "500" )
 	PORT_DIPSETTING(    0x03, "700" )
 	PORT_DIPSETTING(    0x02, "1000" )
-/*
- * PORT_DIPSETTING(    0x01, "1000" )
- * PORT_DIPSETTING(    0x00, "1000" )
- */
 	PORT_DIPNAME( 0x08, 0x08, "YAKU times" )
 	PORT_DIPSETTING(    0x08, "1" )
 	PORT_DIPSETTING(    0x00, "2" )
@@ -2327,10 +2321,6 @@ INPUT_PORTS_START( mjelctrn )
 	PORT_DIPSETTING(    0x04, "500" )
 	PORT_DIPSETTING(    0x03, "700" )
 	PORT_DIPSETTING(    0x02, "1000" )
-/*
- * PORT_DIPSETTING(    0x01, "1000" )
- * PORT_DIPSETTING(    0x00, "1000" )
- */
 	PORT_DIPNAME( 0x08, 0x08, "YAKU times" )
 	PORT_DIPSETTING(    0x08, "1" )
 	PORT_DIPSETTING(    0x00, "2" )
@@ -3832,7 +3822,6 @@ static DRIVER_INIT( mjelct3a )
 				case 0x3000:	j |= 0x0200;	break;
 				case 0x4000:	j |= 0x4600;	break;
 				case 0x5000:	j |= 0x4000;	break;
-/* case 0x6000:    j |= 0x0000;    break; */
 				case 0x7000:	j |= 0x0600;	break;
 			}
 			switch(i & 0x0e00)
@@ -3842,7 +3831,6 @@ static DRIVER_INIT( mjelct3a )
 				case 0x0400:	j |= 0x2800;	break;
 				case 0x0600:	j |= 0x0800;	break;
 				case 0x0800:	j |= 0x1800;	break;
-/* case 0x0a00:    j |= 0x0000;    break; */
 				case 0x0c00:	j |= 0x1000;	break;
 				case 0x0e00:	j |= 0x3000;	break;
 			}

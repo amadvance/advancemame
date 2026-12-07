@@ -24,7 +24,6 @@
 
 
 
-/* in timer.h: typedef struct _mame_timer mame_timer; */
 struct _mame_timer
 {
 	mame_timer *	next;

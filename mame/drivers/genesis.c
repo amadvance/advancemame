@@ -245,7 +245,6 @@ INPUT_PORTS_END
  */
 READ16_HANDLER(genesis_ctrl_r)
 {
-/* int returnval; */
 
 	switch (offset)
 	{
@@ -879,15 +878,12 @@ WRITE16_HANDLER ( genesis_68000_io_w )
 			printf("attempted write to version register?!\n");
 			break;
 		case 0x01: /* Port A data */
-/* printf("write to data port A with control register A %02x step1 %02x step2 %02x\n", genesis_io_ram[0x04], (genesis_io_ram[0x01] & !((genesis_io_ram[0x04]&0x7f)|0x80)),  (data & ((genesis_io_ram[0x04]&0x7f)|0x80))   ); */
 			genesis_io_ram[0x01] = (genesis_io_ram[0x01] & ((genesis_io_ram[0x04]^0xff)|0x80)) | (data & ((genesis_io_ram[0x04]&0x7f)|0x80));
 			break;
 		case 0x02: /* Port B data */
-/* printf("write to data port B with control register B %02x\n", genesis_io_ram[0x05]); */
 			genesis_io_ram[0x02] = (genesis_io_ram[0x02] & ((genesis_io_ram[0x05]^0xff)|0x80)) | (data & ((genesis_io_ram[0x05]&0x7f)|0x80));
 			break;
 		case 0x03: /* Port C data */
-/* printf("write to data port C with control register C %02x\n", genesis_io_ram[0x06]); */
 			genesis_io_ram[0x03] = (genesis_io_ram[0x03] & ((genesis_io_ram[0x06]^0xff)|0x80)) | (data & ((genesis_io_ram[0x06]&0x7f)|0x80));
 			break;
 		case 0x04: /* Port A control */
@@ -1074,7 +1070,6 @@ static ADDRESS_MAP_START( genesis_z80_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x1fff) AM_WRITE(MWA8_BANK1) AM_BASE(&genesis_z80_ram)
  	AM_RANGE(0x2000, 0x3fff) AM_WRITE(MWA8_BANK2) /* mirror */
 	AM_RANGE(0x4000, 0x7fff) AM_WRITE(genesis_z80_w)
- /* AM_RANGE(0x8000, 0xffff) AM_WRITE(genesis_z80_bank_w) */
 ADDRESS_MAP_END
 
 static MACHINE_DRIVER_START( genesis_base )

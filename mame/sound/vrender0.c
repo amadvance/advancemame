@@ -214,7 +214,7 @@ static void VR0_RenderAudio(struct _VR0Chip *VR0, int nsamples,stream_sample_t *
 			if(a>=LOOPEND(i))
 			{
 				if(Mode&1)	/* Loop */
-					CURSADDR(i)=0; /* LOOPBEGIN(i)<<10; */
+					CURSADDR(i)=0;
 				else
 				{
 					STATUS&=~(1<<(i&0x1f));

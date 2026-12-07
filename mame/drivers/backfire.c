@@ -30,7 +30,6 @@ UINT32 *backfire_mainram;
 mame_bitmap * backfire_left;
 mame_bitmap * backfire_right;
 
-/* UINT32 *backfire_180010, *backfire_188010; */
 UINT32 *backfire_left_priority, *backfire_right_priority;
 
 /**
@@ -371,11 +370,6 @@ static ADDRESS_MAP_START( backfire_map, ADDRESS_SPACE_PROGRAM, 32 )
 /* AM_RANGE(0x1b0000, 0x1b0003) AM_WRITE(MWA32_NOP) // always 1b0000 */
 
 	/* when set to pentometer in test mode */
-/*
- * AM_RANGE(0x1e4000, 0x1e4003) AM_READ(backfire_unknown_wheel_r)
- * AM_RANGE(0x1e8000, 0x1e8003) AM_READ(backfire_wheel1_r)
- * AM_RANGE(0x1e8004, 0x1e8007) AM_READ(backfire_wheel2_r)
- */
 
 	AM_RANGE(0x1c0000, 0x1c0007) AM_READ(deco156_snd_r) AM_WRITE(deco156_snd_w)
 ADDRESS_MAP_END

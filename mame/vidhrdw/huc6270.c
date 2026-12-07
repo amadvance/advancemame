@@ -150,7 +150,6 @@ WRITE8_HANDLER ( vdc_w )
              switch(vdc.vdc_register)
              {
                 case VxR: /* MSB of data to write to VRAM */
-                     /* vdc.vdc_data[MAWR].w &= 0x7FFF; */
                      vram_write(vdc.vdc_data[MAWR].w*2+0, vdc.vdc_latch);
                      vram_write(vdc.vdc_data[MAWR].w*2+1, data);
                      vdc.vdc_data[MAWR].w += vdc.inc;

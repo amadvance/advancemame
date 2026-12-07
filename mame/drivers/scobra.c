@@ -496,20 +496,17 @@ SCOBRA_IN0
 	PORT_START_TAG("IN4")      /* fake coinage DIPs.  read via IN2 and IN3 */
 	PORT_DIPNAME( 0x0f, 0x07, DEF_STR( Coinage ) )
 	PORT_DIPSETTING(    0x0a, "A 2/1  B 1/3" )
-  /* PORT_DIPSETTING(    0x02, "A 2/1  B 1/3" ) */
 	PORT_DIPSETTING(    0x09, "A 2/1  B 1/6" )
 	PORT_DIPSETTING(    0x03, "A 4/3  B 1/3" )
 	PORT_DIPSETTING(    0x0c, "A 1/1  B 2/1" )
 	PORT_DIPSETTING(    0x07, "A 1/1  B 1/2" )
 	PORT_DIPSETTING(    0x01, "A 1/1  B 1/3" )
 	PORT_DIPSETTING(    0x06, "A 1/1  B 1/5" )
-  /* PORT_DIPSETTING(    0x0b, "A 1/1  B 1/5" ) */
 	PORT_DIPSETTING(    0x05, "A 1/1  B 1/7" )
 	PORT_DIPSETTING(    0x0d, "A 1/2  B 1/1" )
 	PORT_DIPSETTING(    0x0e, "A 1/3  B 3/1" )
 	PORT_DIPSETTING(    0x0f, "A 1/4  B 4/1" )
 	PORT_DIPSETTING(    0x04, "A 1/99  B 2/1" )
-  /* PORT_DIPSETTING(    0x08, "A 1/99  B 2/1" ) */
 	PORT_DIPSETTING(    0x00, "A 1/99  B 1/3" )
 INPUT_PORTS_END
 

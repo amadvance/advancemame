@@ -137,7 +137,6 @@ static MACHINE_DRIVER_START( sgladiat )
 	/* basic machine hardware */
 	MDRV_CPU_ADD(Z80, 4000000)
 	MDRV_CPU_PROGRAM_MAP(sgladiat_cpuA_map,0)
-/* MDRV_CPU_VBLANK_INT(irq0_line_hold,1) */
 
 	MDRV_CPU_ADD(Z80, 5000000)
 	MDRV_CPU_PROGRAM_MAP(sgladiat_cpuB_map,0)

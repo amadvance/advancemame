@@ -11,7 +11,6 @@
 #include "includes/concept.h"
 #include "machine/6522via.h"
 #include "machine/mm58274c.h"	/* mm58274 seems to be compatible with mm58174 */
-/* #include "includes/6551.h" */
 #include "machine/wd17xx.h"
 #include "cpu/m68000/m68k.h"
 #include "devices/basicdsk.h"
@@ -38,7 +37,7 @@ static char clock_enable;
 static char clock_address;
 
 /* Omninet */
-/*static int ready;*/			/* ready line from monochip, role unknown */
+/* ready line from monochip, role unknown */
 
 /* Via */
 static  READ8_HANDLER(via_in_a);

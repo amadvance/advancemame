@@ -418,7 +418,6 @@ static ADDRESS_MAP_START( readport, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xa7, 0xa7) AM_READ(spunchout_prot_a_r)
 	AM_RANGE(0xb7, 0xb7) AM_READ(spunchout_prot_b_r)
 	AM_RANGE(0xc7, 0xc7) AM_READ(spunchout_prot_c_r)
-	/* AM_RANGE(0xf7, 0xf7) AM_READ(spunchout_prot_f_r) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport, ADDRESS_SPACE_IO, 8 )
@@ -518,14 +517,9 @@ INPUT_PORTS_START( punchout )
 	PORT_DIPSETTING(    0x0c, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-/* PORT_DIPSETTING(    0x03, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x08, "1 Coin/2 Credits (2 Credits/1 Play)" )
 	PORT_DIPSETTING(    0x0d, "1 Coin/3 Credits (2 Credits/1 Play)" )
 	PORT_DIPSETTING(    0x02, DEF_STR( 1C_2C ) )
-/*
- * PORT_DIPSETTING(    0x04, DEF_STR( 1C_2C ) )
- * PORT_DIPSETTING(    0x09, DEF_STR( 1C_2C ) )
- */
 	PORT_DIPSETTING(    0x05, DEF_STR( 1C_3C ) )
 	PORT_DIPSETTING(    0x06, DEF_STR( 1C_4C ) )
 	PORT_DIPSETTING(    0x0a, DEF_STR( 1C_5C ) )
@@ -589,11 +583,9 @@ INPUT_PORTS_START( spnchout )
 	PORT_DIPSETTING(    0x08, DEF_STR( 6C_1C ) )
 	PORT_DIPSETTING(    0x04, DEF_STR( 5C_1C ) )
 	PORT_DIPSETTING(    0x03, DEF_STR( 4C_1C ) )
-/* PORT_DIPSETTING(    0x09, DEF_STR( 4C_1C ) ) */
 	PORT_DIPSETTING(    0x0c, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(    0x01, DEF_STR( 2C_1C ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( 1C_1C ) )
-/* PORT_DIPSETTING(    0x0e, DEF_STR( 1C_1C ) ) */
 	PORT_DIPSETTING(    0x0d, "1 Coin/3 Credits (2 Credits/1 Play)" )
 	PORT_DIPSETTING(    0x02, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x0b, "1 Coin/2 Credits (3 Credits/1 Play)" )

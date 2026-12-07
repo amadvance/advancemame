@@ -318,10 +318,6 @@ INPUT_PORTS_START( magicstk )
 	PORT_DIPSETTING(    0xa0, "Hard 7" )
 	PORT_DIPSETTING(    0x20, "Very Hard 6" )
 	PORT_DIPSETTING(    0xc0, "Very Hard 5" )
-/*
- * PORT_DIPSETTING(    0x80, "Very Hard 4" )
- * PORT_DIPSETTING(    0x40, "Very Hard 4" )
- */
 	PORT_DIPSETTING(    0x00, "Very Hard 4" )
 	PORT_DIPSETTING(    0x60, "Normal 8" )
 	PORT_DIPSETTING(    0xe0, "Easy 9" )

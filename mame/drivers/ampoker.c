@@ -286,7 +286,6 @@ static MACHINE_DRIVER_START( ampoker2 )
 	MDRV_CPU_ADD(Z80, 6000000/2)	/* ??? */
 	MDRV_CPU_PROGRAM_MAP(ampoker2_map, 0)
 	MDRV_CPU_IO_MAP(ampoker2_io_map, 0)
-	/* MDRV_CPU_VBLANK_INT(irq0_line_hold, 1) */
 	MDRV_CPU_PERIODIC_INT(irq0_line_hold, TIME_IN_HZ(1))
 
 	MDRV_FRAMES_PER_SECOND(50)

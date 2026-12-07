@@ -4482,7 +4482,6 @@ static DRIVER_INIT( daytona2 )
 
 	memory_install_write64_handler( 0, ADDRESS_SPACE_PROGRAM, 0xc3800000, 0xc3800007, 0, 0, daytona2_rombank_w );
 
-	/* rom[(0x68468c^4)/4] = 0x60000000; */
 	rom[(0x6063c4^4)/4] = 0x60000000;
 	rom[(0x616434^4)/4] = 0x60000000;
 	rom[(0x69f4e4^4)/4] = 0x60000000;

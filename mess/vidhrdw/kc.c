@@ -250,8 +250,6 @@ static int vertical_graphics_state_lines[]=
 	KC85_NUM_RETRACE_LINES*KC85_CYCLES_PER_LINE
 };
 
-/* static int kc85_blink_state; */
-
 struct video_state
 {
 	/* current state */
@@ -305,7 +303,6 @@ static void kc85_common_process_cycles(struct video_update_state *video_update, 
 			/* border */
 			case 0:
 			{
-			/* video_update->render_x+=(cycles_to_do)*8; */
 			}
 			break;
 
@@ -345,7 +342,6 @@ static void kc85_common_process_cycles(struct video_update_state *video_update, 
 			/* border */
 			case 2:
 			{
-			/* video_update->render_x+=(cycles_to_do)*8; */
 			}
 			break;
 

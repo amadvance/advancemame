@@ -66,8 +66,7 @@ static void sortlayers(int *layer,int *pri)
 
 VIDEO_UPDATE(bishi)
 {
-	int layers[4], i;/*, old;*/
-/* int bg_colorbase, new_colorbase, plane, dirty; */
+	int layers[4], i;
 	static const int pris[4] = { K55_PRIINP_0, K55_PRIINP_3, K55_PRIINP_6, K55_PRIINP_7 };
 	static const int enables[4] = { K55_INP_VRAM_A, K55_INP_VRAM_B, K55_INP_VRAM_C, K55_INP_VRAM_D };
 

@@ -3585,7 +3585,7 @@ static void TC0480SCP_bg01_draw(mame_bitmap *bitmap,const rectangle *cliprect,in
 		int x_index,x_step;
 		int machine_flip = 0;	/* for  ROT 180 ? */
 
-		UINT16 screen_width = 512; /* cliprect->max_x - cliprect->min_x + 1; */
+		UINT16 screen_width = 512;
 		UINT16 min_y = cliprect->min_y;
 		UINT16 max_y = cliprect->max_y;
 
@@ -3718,7 +3718,7 @@ static void TC0480SCP_bg23_draw(mame_bitmap *bitmap,const rectangle *cliprect,in
 	int flipscreen = TC0480SCP_pri_reg & 0x40;
 	int machine_flip = 0;	/* for  ROT 180 ? */
 
-	UINT16 screen_width = 512; /* cliprect->max_x - cliprect->min_x + 1; */
+	UINT16 screen_width = 512;
 	UINT16 min_y = cliprect->min_y;
 	UINT16 max_y = cliprect->max_y;
 

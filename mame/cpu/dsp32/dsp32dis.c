@@ -483,11 +483,6 @@ unsigned dasm_dsp32(char *buffer, unsigned pc)
 					break;
 
 				case 7:
-/*
- * if (threeop)
- *     sprintf(buffer, "%s%s%s - %s%s", condbuf, rS2, s, rS1, s);
- * else
- */
 						sprintf(buffer, "%s%s%s - %s%s", condbuf, rD, s, rS1, s);
 					break;
 
@@ -529,11 +524,6 @@ unsigned dasm_dsp32(char *buffer, unsigned pc)
 					break;
 
 				case 15:
-/*
- * if (threeop)
- *     sprintf(buffer, "%s%s%s & %s%s", condbuf, rS1, s, rS2, s);
- * else
- */
 						sprintf(buffer, "%s%s%s & %s%s", condbuf, rD, s, rS1, s);
 					break;
 			}

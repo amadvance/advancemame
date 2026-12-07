@@ -153,7 +153,7 @@ static void draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		if (tbowl_spriteram[offs+0] & 0x80)	/* enable */
 		{
 			int code,color,sizex,sizey,flipx,flipy,xpos,ypos;
-			int x,y; /* ,priority,priority_mask; */
+			int x,y;
 
 			code = (tbowl_spriteram[offs+2])+(tbowl_spriteram[offs+1]<<8);
 			color = (tbowl_spriteram[offs+3])&0x1f;

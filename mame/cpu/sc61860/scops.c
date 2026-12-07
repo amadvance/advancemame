@@ -408,7 +408,6 @@ INLINE void sc61860_out_b(void)
 INLINE void sc61860_out_f(void)
 {
 	sc61860.q=F0;
-	/* sc61860.ram[F0]; */
 }
 
 
@@ -746,7 +745,6 @@ INLINE void sc61860_wait_x(bool level)
 
     if (sc61860.config&&sc61860.config->x) {
 	for (c=sc61860.ram[I]; c>=0; c--) {
-/* sc61860.ram[sc61860.p]=(sc61860.ram[sc61860.p]+1)%0x60; */
 	    sc61860.ram[sc61860.p]=(sc61860.ram[sc61860.p]+1)&0x7f;
 	    sc61860.zero=sc61860.config->x();
 	    sc61860_ICount-=4;

@@ -223,7 +223,6 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xf082, 0xf082) AM_READ(input_port_2_r)
 	AM_RANGE(0xf083, 0xf083) AM_READ(input_port_3_r)
 	AM_RANGE(0xf084, 0xf084) AM_READ(input_port_4_r)
-/* AM_RANGE(0xf086, 0xf086) AM_READ(input_port_5_r) */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
@@ -231,8 +230,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xe000, 0xe7ff) AM_WRITE(MWA8_RAM)
 
 	AM_RANGE(0xe800, 0xefff) AM_WRITE(paletteram_xxxxRRRRGGGGBBBB_le_w) AM_BASE(&paletteram)
-
-/* AM_RANGE(0xf400, 0xf43f) AM_WRITE(msisaac_fg_colorram_w) AM_BASE(&colorram) */
 
 	AM_RANGE(0xf0a3, 0xf0a3) AM_WRITE(ms_unknown_w)			/* ???? written in interrupt routine */
 
@@ -258,11 +255,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xfc00, 0xffff) AM_WRITE(msisaac_bg_videoram_w) AM_BASE(&msisaac_videoram)
 
 
-/*
- * AM_RANGE(0xf801, 0xf801) AM_WRITE(msisaac_bgcolor_w)
- * AM_RANGE(0xfc00, 0xfc00) AM_WRITE(flip_screen_w)
- * AM_RANGE(0xfc03, 0xfc04) AM_WRITE(msisaac_coin_counter_w)
- */
 ADDRESS_MAP_END
 
 

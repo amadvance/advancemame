@@ -28,12 +28,6 @@ MACHINE_START( namcond1 )
 
 MACHINE_RESET( namcond1 )
 {
-#ifdef MAME_DEBUG
-    /* unsigned int debug_trigger_addr; */
-    /* int             i; */
-
-#endif
-
     /* initialise MCU states */
     namcond1_h8_irq5_enabled = 0;
 

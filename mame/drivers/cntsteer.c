@@ -107,7 +107,6 @@ static void drawsprites(mame_bitmap *bitmap, int pri)
 
 		code2 = code+1;
 		sx = (241 - spriteram[offs+2]);
-	/* if (sx < -7) sx += 256; */
 
 		sy = 241 - spriteram[offs];
 		color = (spriteram[offs+1] & 0x03) + ((spriteram[offs+1] & 0x08) >> 1);
@@ -381,7 +380,6 @@ static INTERRUPT_GEN ( sound_interrupt ) { if (!nmimask) cpunum_set_input_line(2
 
 static ADDRESS_MAP_START( sound_map, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x01ff) AM_RAM
-/* AM_RANGE(0x1000, 0x1000) AM_WRITE(nmiack_w) */
 	AM_RANGE(0x2000, 0x2000) AM_WRITE(AY8910_write_port_0_w)
 	AM_RANGE(0x4000, 0x4000) AM_WRITE(AY8910_control_port_0_w)
 	AM_RANGE(0x6000, 0x6000) AM_WRITE(AY8910_write_port_1_w)
@@ -463,10 +461,6 @@ INPUT_PORTS_START( cntsteer )
 	PORT_BIT( 0x10, IP_ACTIVE_LOW, IPT_BUTTON3 )
 	PORT_BIT( 0x20, IP_ACTIVE_LOW, IPT_BUTTON4 )
 	PORT_BIT( 0x40, IP_ACTIVE_LOW, IPT_BUTTON5 )
-/*
- * PORT_BIT( 0x80, IP_ACTIVE_HIGH, IPT_VBLANK )
- * PORT_BIT( 0x80, IP_ACTIVE_LOW, IPT_BUTTON6 )
- */
 	PORT_DIPNAME( 0x80, 0x80, "vblank" )
 	PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
@@ -646,14 +640,12 @@ static MACHINE_DRIVER_START( cntsteer )
 	/* interleave 200? */
 	MDRV_GFXDECODE(cntsteer_gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(256)
-/* MDRV_PALETTE_INIT(zerotrgt) */
 
 	MDRV_VIDEO_START(zerotrgt)
 	MDRV_VIDEO_UPDATE(zerotrgt)
 
 	/* sound hardware */
 	MDRV_SPEAKER_STANDARD_MONO("mono")
-/* MDRV_SOUND_ADD(YM2203, ym2203_interface) */
 MACHINE_DRIVER_END
 
 static MACHINE_DRIVER_START( zerotrgt )

@@ -170,18 +170,6 @@ INPUT_PORTS_START( raiden )
 	PORT_DIPSETTING(    0x00, DEF_STR( Free_Play ) )
 
 	/* Coin Mode B */
-/*
- * PORT_DIPNAME( 0x06, 0x06, DEF_STR( Coin_A ) )
- * PORT_DIPSETTING(    0x00, "5C/1C or Free if Coin B too" )
- * PORT_DIPSETTING(    0x02, DEF_STR( 3C_1C ) )
- * PORT_DIPSETTING(    0x04, DEF_STR( 2C_1C ) )
- * PORT_DIPSETTING(    0x06, DEF_STR( 1C_1C ) )
- * PORT_DIPNAME( 0x18, 0x18, DEF_STR( Coin_B ) )
- * PORT_DIPSETTING(    0x18, DEF_STR( 1C_2C ) )
- * PORT_DIPSETTING(    0x10, DEF_STR( 1C_3C ) )
- * PORT_DIPSETTING(    0x08, DEF_STR( 1C_5C ) )
- * PORT_DIPSETTING(    0x00, "1C/6C or Free if Coin A too" )
- */
 
 	PORT_DIPNAME( 0x20, 0x20, "Credits to Start" )
 	PORT_DIPSETTING(    0x20, "1" )

@@ -78,7 +78,6 @@ struct _gfx_element
 	UINT32 flags;
 	gfx_layout layout;	/* references the original layout */
 };
-/* In mamecore.h: typedef struct _gfx_element gfx_element; */
 
 #define GFX_PACKED				1	/* two 4bpp pixels are packed in one byte of gfxdata */
 #define GFX_SWAPXY				2	/* characters are mirrored along the top-left/bottom-right diagonal */

@@ -120,7 +120,6 @@
 #include "includes/crtc6845.h"
 #include "includes/cbmserb.h"
 #include "includes/cbmieeeb.h"
-/* #include "includes/vc1541.h" */
 
 static ADDRESS_MAP_START(pet_mem , ADDRESS_SPACE_PROGRAM, 8)
 	AM_RANGE(0x8000, 0x83ff) AM_RAM AM_BASE(&videoram) AM_SIZE(&videoram_size )

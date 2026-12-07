@@ -196,8 +196,8 @@ static void f1gp_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int c
 		zoomy = (spram[attr_start + 0] & 0xf000) >> 12;
 		flipx = spram[attr_start + 2] & 0x0800;
 		flipy = spram[attr_start + 2] & 0x8000;
-		color = (spram[attr_start + 2] & 0x000f); /* + 16 * spritepalettebank; */
-		pri = 0; /* spram[attr_start + 2] & 0x0010; */
+		color = (spram[attr_start + 2] & 0x000f);
+		pri = 0;
 		map_start = spram[attr_start + 3];
 
 		zoomx = 16 - zoomtable[zoomx]/8;
@@ -229,7 +229,6 @@ static void f1gp_drawsprites(mame_bitmap *bitmap,const rectangle *cliprect,int c
 						sx,sy,
 						cliprect,TRANSPARENCY_PEN,15,
 						0x1000 * zoomx,0x1000 * zoomy,
-/* pri ? 0 : 0x2); */
 						primask);
 				map_start++;
 			}

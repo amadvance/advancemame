@@ -79,7 +79,7 @@ static void ym2413_reset (void *chip)
 #ifdef YM2413ISA
 WRITE8_HANDLER( YM2413_register_port_0_w ) {
 int i,a;
-	outportb(0x308,data); /* ym2413_write (0, 0, data); */
+	outportb(0x308,data);
 	/* add delay */
 	for (i=0; i<0x20; i++)
 		a = inportb(0x80);
@@ -95,7 +95,7 @@ WRITE8_HANDLER( YM2413_register_port_3_w ) { struct ym2413_info *info = sndti_to
 #ifdef YM2413ISA
 WRITE8_HANDLER( YM2413_data_port_0_w ) {
 int i,a;
-	outportb(0x309,data); /* YM2413Write (sndti_token(SOUND_YM2413, 0), 1, data); */
+	outportb(0x309,data);
 	/* add delay */
 	for (i=0; i<0x40; i++)
 		a = inportb(0x80);

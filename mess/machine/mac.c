@@ -877,12 +877,6 @@ static void rtc_incticks(void)
 			if (++rtc_seconds[2] == 0)
 				++rtc_seconds[3];
 
-	/*
-	 * if (++rtc_seconds[4] == 0)
-	 *   if (++rtc_seconds[5] == 0)
-	 *       if (++rtc_seconds[6] == 0)
-	 *           ++rtc_seconds[7];
-	 */
 }
 
 /**

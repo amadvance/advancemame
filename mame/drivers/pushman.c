@@ -362,7 +362,6 @@ INPUT_PORTS_START( bballs )
 	PORT_DIPSETTING(      0x0000, DEF_STR( On ) )
 	PORT_DIPNAME( 0xc000, 0xc000, DEF_STR( Service_Mode ) )
 	PORT_DIPSETTING(      0xc000, DEF_STR( Off ) )
-/* PORT_DIPSETTING(      0x8000, DEF_STR( Off ) ) */
 	PORT_DIPSETTING(      0x4000, "Inputs/Outputs" )
 	PORT_DIPSETTING(      0x0000, "Graphics" )
 INPUT_PORTS_END

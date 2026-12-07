@@ -142,11 +142,6 @@
 #include "sound/upd7759.h"
 
 /* fruit machines only */
-/*
- * #include "vidhrdw/bfm_dm01.h"
- * #include "vidhrdw/genfmvid.h"
- * #include "vidhrdw/dxfmvid.h"
- */
 
 #include "machine/lamps.h"
 #include "machine/steppers.h" /* stepper motor */

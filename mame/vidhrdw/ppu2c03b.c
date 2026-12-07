@@ -610,7 +610,6 @@ static void render_scanline( int num )
 {
 	UINT8	line_priority[VISIBLE_SCREEN_WIDTH];
 	int		*ppu_regs = &chips[num].regs[0];
-/* int     i; */
 	int		refresh_data = chips[num].refresh_data;
 
 	/* lets see how long it takes */
@@ -831,7 +830,6 @@ int ppu2c03b_r( int num, int offset )
 		logerror( "PPU %d(r): Attempting to read past the chip\n", num );
 
 		offset &= PPU_MAX_REG - 1;
-/* return 0; */
 	}
 
 	/* now, see wich register to read */
@@ -893,7 +891,6 @@ void ppu2c03b_w( int num, int offset, int data )
 		logerror( "PPU: Attempting to write past the chip\n" );
 
 		offset &= PPU_MAX_REG - 1;
-/* return; */
 	}
 
 	switch( offset & 7 )

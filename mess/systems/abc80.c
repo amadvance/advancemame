@@ -288,8 +288,6 @@ static READ8_HANDLER( status_r )
 {
 	int i;
 
-	/* return 0xff; */
-
 	for (i = 0; i < 64; i++)
 		if (~readinputport(i / 8) & (1 << (i & 0x07)))
 			return i + 0x80 + 64;
@@ -600,12 +598,6 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( abc80_io_map, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0x00, 0xff) AM_WRITE(abc80_io_w)
 	AM_RANGE(0x00, 0xff) AM_READ(abc80_io_r)
-/*
- * AM_RANGE(0x06, 0x06) AM_WRITE(sound_w)
- * AM_RANGE(0x07, 0x07) AM_READ(io_reset_r)
- * AM_RANGE(0x38, 0x38) AM_READ(status_r)
- * AM_RANGE(0x38, 0x3b) AM_WRITE(pio_w)
- */
 ADDRESS_MAP_END
 
 /* ABC 800 */
@@ -658,18 +650,6 @@ static ADDRESS_MAP_START( abc802_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( abc802_io_map, ADDRESS_SPACE_IO, 8 )
-/*
- * AM_RANGE(0x00, 0x02) AM_READ(in_r)
- * AM_RANGE(0x00, 0x05) AM_WRITE(out_w)
- * AM_RANGE(0x06, 0x06) AM_WRITE(hrs_w)
- * AM_RANGE(0x07, 0x07) AM_READWRITE(io_reset_r, hrc_w)
- * AM_RANGE(0x20, 0x23) AM_READWRITE(dart_r, dart_w)
- * AM_RANGE(0x31, 0x31) AM_READ(crtc_r)
- * AM_RANGE(0x32, 0x35) AM_READWRITE(sio2_r, sio2_w)
- * AM_RANGE(0x38, 0x39) AM_WRITE(crtc_w)
- * AM_RANGE(0x60, 0x63) AM_READWRITE(ctc_r, ctc_w)
- * AM_RANGE(0x80, 0xff) AM_READWRITE(strobe_r, strobe_w)
- */
 ADDRESS_MAP_END
 
 /* ABC 806 */
@@ -681,21 +661,6 @@ static ADDRESS_MAP_START( abc806_map, ADDRESS_SPACE_PROGRAM, 8 )
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( abc806_io_map, ADDRESS_SPACE_IO, 8 )
-/*
- * AM_RANGE(0x00, 0x02) AM_READ(in_r)
- * AM_RANGE(0x00, 0x05) AM_WRITE(out_w)
- * AM_RANGE(0x06, 0x06) AM_WRITE(hrs_w)
- * AM_RANGE(0x07, 0x07) AM_READWRITE(io_reset_r, hrc_w)
- * AM_RANGE(0x20, 0x23) AM_READWRITE(dart_r, dart_w)
- * AM_RANGE(0x31, 0x31) AM_READ(crtc_r)
- * AM_RANGE(0x34, 0x34) AM_READWRITE(bankswitch_r, bankswitch_w)
- * AM_RANGE(0x35, 0x35) AM_READWRITE(attribute_r, attribute_w)
- * AM_RANGE(0x37, 0x37) AM_READWRITE(sync_r, fgctlprom_w)
- * AM_RANGE(0x38, 0x39) AM_WRITE(crtc_w)
- * AM_RANGE(0x40, 0x41) AM_READWRITE(sio2_r, sio2_w)
- * AM_RANGE(0x60, 0x63) AM_READWRITE(ctc_r, ctc_w)
- * AM_RANGE(0x80, 0xff) AM_READWRITE(strobe_r, strobe_w)
- */
 ADDRESS_MAP_END
 
 /* Input Ports */
@@ -1093,7 +1058,6 @@ static MACHINE_DRIVER_START( abc800m )
 	MDRV_CPU_ADD_TAG("main", Z80, 12000000/2/2)	/* 3 MHz */
 	MDRV_CPU_PROGRAM_MAP(abc800_map, 0)
 	MDRV_CPU_IO_MAP(abc800_io_map, 0)
-	/* MDRV_CPU_VBLANK_INT(abc800_interrupt, 1) */
 
 	/*
 	 * MDRV_CPU_ADD(I8035, 4608000) // 4.608 MHz, keyboard cpu
@@ -1323,7 +1287,6 @@ SYSTEM_CONFIG_START( abc80 )
 	CONFIG_RAM_DEFAULT	( 16 * 1024)
 	CONFIG_RAM		( 32 * 1024)
 	CONFIG_DEVICE(abc80_printer_getinfo)
-/* CONFIG_DEVICE(abc80_cassette_getinfo) */
 	CONFIG_DEVICE(abc80_floppy_getinfo)
 SYSTEM_CONFIG_END
 

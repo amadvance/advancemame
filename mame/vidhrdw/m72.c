@@ -589,7 +589,7 @@ static void majtitle_draw_sprites(mame_bitmap *bitmap,const rectangle *cliprect)
 		flipx = spriteram_2[offs+5] & 0x08;
 		flipy = spriteram_2[offs+5] & 0x04;
 
-		w = 1; /* << ((spriteram_2[offs+5] & 0xc0) >> 6); */
+		w = 1;
 		h = 1 << ((spriteram_2[offs+5] & 0x30) >> 4);
 		sy -= 16 * h;
 

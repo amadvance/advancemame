@@ -599,7 +599,6 @@ static MACHINE_DRIVER_START( adam )
 	MDRV_CPU_IO_MAP(adam_io, 0)
 
     /* Master M6801 AdamNet controller */
-	/* MDRV_CPU_PROGRAM_MAP(master6801_mem, 0) */
 
 	MDRV_CPU_VBLANK_INT(adam_interrupt,1)
 	MDRV_FRAMES_PER_SECOND(60)
@@ -647,7 +646,6 @@ ROM_START (adam)
 
 	ROM_CART_LOAD(0, "rom\0col\0bin\0", 0x28000, 0x8000, ROM_NOMIRROR | ROM_OPTIONAL)
 
-	/* ROM_REGION( 0x10000, REGION_CPU2, 0) */
 ROM_END
 
 static void adam_cartslot_getinfo(const device_class *devclass, UINT32 state, union devinfo *info)

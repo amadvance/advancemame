@@ -419,7 +419,7 @@ static void update_divide(int which, int mode)
 		/* perform signed divide */
 		if (divisor == 0)
 		{
-			quotient = dividend; /* ((INT32)(dividend ^ divisor) < 0) ? 0x8000 : 0x7fff; */
+			quotient = dividend;
 			divide[which].regs[6] |= 0x4000;
 		}
 		else
@@ -453,7 +453,7 @@ static void update_divide(int which, int mode)
 		/* perform unsigned divide */
 		if (divisor == 0)
 		{
-			quotient = dividend; /* 0x7fffffff; */
+			quotient = dividend;
 			divide[which].regs[6] |= 0x4000;
 		}
 		else

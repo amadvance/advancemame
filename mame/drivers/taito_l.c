@@ -124,8 +124,6 @@ static void palette_notifier(int addr)
 	unsigned int g = ((byte0 & 0xf0)>>4) * 0x11;
 	unsigned int r = (byte0 & 0xf) * 0x11;
 
-	/* addr &= 0x1ff; */
-
 	if(addr > 0x200)
 	{
 logerror("Large palette ? %03x (%04x)\n", addr, activecpu_get_pc());
@@ -1504,7 +1502,6 @@ INPUT_PORTS_START( puzznic )
 	PORT_DIPSETTING(    0x40, "Stage one step back/Timer continuous" )
 	PORT_DIPSETTING(    0xc0, "Stage reset to start/Timer continuous" )
 	PORT_DIPSETTING(    0x80, "Stage reset to start/Timer reset to start" )
-/* PORT_DIPSETTING(    0x00, "No Use" ) */
 
 	PORT_START_TAG("IN0")
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_SERVICE1 )
@@ -1858,7 +1855,6 @@ INPUT_PORTS_START( plgirls )
 	PORT_DIPSETTING(    0x08, DEF_STR( 2C_3C ) )
 	PORT_DIPSETTING(    0x28, DEF_STR( 1C_2C ) )
 	PORT_DIPSETTING(    0x20, DEF_STR( 1C_4C ) )
-/* PORT_DIPSETTING(    0x30, DEF_STR( 1C_1C ) ) */
 	PORT_DIPNAME( 0x40, 0x40, DEF_STR( Unknown ) )
 	PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )

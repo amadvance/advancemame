@@ -119,7 +119,7 @@ static READ32_HANDLER( avengrs_control_r )
 
 static READ32_HANDLER(test2_r)
 {
-	return mame_rand(); /* 0xffffffff; */
+	return mame_rand();
 }
 
 static READ32_HANDLER(test3_r)
@@ -312,7 +312,6 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 32 )
 	AM_RANGE(0x044001c, 0x044001f) AM_WRITE(MWA32_NOP)
 	AM_RANGE(0x0500000, 0x0500003) AM_WRITE(avengrs_eprom_w)
 	AM_RANGE(0x0600000, 0x0600007) AM_WRITE(avengrs_sound_w)
-/* AM_RANGE(0x070f000, 0x070ffff) AM_READ(stadhr96_prot_146_w) AM_BASE(&deco32_prot_ram) */
 ADDRESS_MAP_END
 
 INPUT_PORTS_START( mlc )

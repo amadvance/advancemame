@@ -65,7 +65,6 @@ static int cbmb_tpi0_port_a_r(void)
 	if (cbm_ieee_eoi_r()) data|=0x20;
 	if (cbm_ieee_dav_r()) data|=0x10;
 	if (cbm_ieee_atn_r()) data|=8;
-/* if (cbm_ieee_ren_r()) data|=4; */
 	return data;
 }
 

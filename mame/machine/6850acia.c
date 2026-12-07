@@ -545,7 +545,6 @@ if (vid_uart_status & 0x01)
   aciadata = read_from_norm();
 }
 vid_uart_status = vid_uart_status & 0x7e; /* Clear the IRQ and the RDR Full */
-/* return aciadata; */
   return (aciadata << 8) | 0x00ff;
 
 #ifdef LOG_SERIAL

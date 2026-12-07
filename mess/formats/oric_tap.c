@@ -321,10 +321,8 @@ static int oric_cassette_calculate_size_in_samples(const UINT8 *bytes, int lengt
 					
 					end = (((header[4] & 0x0ff)<<8) | (header[5] & 0x0ff));
 					start = (((header[6] & 0x0ff)<<8) | (header[7] & 0x0ff));
-/* #ifdef ORIC_WAV_DEBUG */
 					logerror("start (from header): %02x\n",start);
 					logerror("end (from header): %02x\n",end);
-/* #endif */
                                         oric_data_length =end - start + 1;
 				}
 			}
@@ -466,10 +464,8 @@ static int oric_cassette_fill_wave(INT16 *buffer, int length, UINT8 *bytes)
 					
 					end = (((header[4] & 0x0ff)<<8) | (header[5] & 0x0ff));
 					start = (((header[6] & 0x0ff)<<8) | (header[7] & 0x0ff));
-/* #ifdef ORIC_WAV_DEBUG */
 					logerror("start (from header): %02x\n",start);
 					logerror("end (from header): %02x\n",end);
-/* #endif */
                                         oric_data_length = end - start + 1;
 				}
 			}

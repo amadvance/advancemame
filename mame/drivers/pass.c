@@ -205,7 +205,6 @@ INPUT_PORTS_START( pass )
 	PORT_DIPSETTING(      0x0800, DEF_STR( Hard ) )			/* Time = 77 */
 	PORT_DIPSETTING(      0x1000, DEF_STR( Hardest ) )			/* Time = 66 */
 	PORT_DIPNAME( 0xe000, 0xe000, DEF_STR( Coinage ) )
-/* PORT_DIPSETTING(      0x0000, DEF_STR( 4C_1C ) ) */
 	PORT_DIPSETTING(      0x8000, DEF_STR( 4C_1C ) )
 	PORT_DIPSETTING(      0x4000, DEF_STR( 3C_1C ) )
 	PORT_DIPSETTING(      0xc000, DEF_STR( 2C_1C ) )

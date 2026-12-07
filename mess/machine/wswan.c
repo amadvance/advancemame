@@ -530,14 +530,11 @@ WRITE8_HANDLER( wswan_port_w )
 		case 0xb2:		/* Interrupt enable */
 			break;
 		case 0xb3:		/* serial communication */
-/* data |= 0x02; */
 			ws_portram[0xb1] = 0xFF;
 			if ( data & 0x80 ) {
-/* ws_portram[0xb1] = 0x00; */
 				data |= 0x04;
 			}
 			if (data & 0x20 ) {
-/* data |= 0x01; */
 			}
 			break;
 		case 0xb5:		/* Read controls */

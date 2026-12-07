@@ -98,7 +98,6 @@ typedef struct nec765
 
 	unsigned int	ncn;
 
-/* unsigned int    nec765_id_index; */
 	char *execution_phase_data;
 	unsigned int	nec765_flags;
 

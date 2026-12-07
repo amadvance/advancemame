@@ -611,7 +611,7 @@ static READ8_HANDLER(vga_crtc_r)
 		break;
 	case 0xa:
 		vga.attribute.state = 0;
-		data = 0;/*4; */
+		data = 0;
 		if (vga.monitor.retrace) {
 			data|=9;
 			if (timer_get_time()-vga.monitor.start_time>300e-6) vga.monitor.retrace=0;

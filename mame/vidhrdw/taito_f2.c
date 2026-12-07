@@ -45,7 +45,6 @@ UINT16 *f2_sprite_extension;
 size_t f2_spriteext_size;
 
 static UINT16 spritebank[8];
-/* static UINT16 spritebank_eof[8]; */
 static UINT16 spritebank_buffered[8];
 static UINT16 koshien_spritebank;
 

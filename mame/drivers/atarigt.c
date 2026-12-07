@@ -277,7 +277,7 @@ static void tmek_protection_r(offs_t offset, UINT16 *data)
 		case 0xdb8700:
 		case 0xdb87c0:
 			{
-				*data = -1; /* 0x8000; */
+				*data = -1;
 			}
 			break;
 	}

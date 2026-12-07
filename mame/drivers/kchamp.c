@@ -203,10 +203,6 @@ static READ8_HANDLER( sound_reset_r ) {
 static WRITE8_HANDLER( kc_sound_control_w ) {
 	if ( offset == 0 )
 		sound_nmi_enable = ( ( data >> 7 ) & 1 );
-/*
- * else
- *     DAC_set_volume(0,( data == 1 ) ? 255 : 0,0);
- */
 }
 
 static ADDRESS_MAP_START( kc_readport, ADDRESS_SPACE_IO, 8 )

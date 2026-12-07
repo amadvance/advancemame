@@ -93,10 +93,6 @@ static MACHINE_DRIVER_START( vertigo )
 	MDRV_CPU_PROGRAM_MAP(vertigo_sound,0)
 
 	/* motor controller */
-	/*
-	 * MDRV_CPU_ADD(M6805, 1000000)
-	 * MDRV_CPU_PROGRAM_MAP(vertigo_motor,0)
-	 */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_MACHINE_RESET(vertigo)

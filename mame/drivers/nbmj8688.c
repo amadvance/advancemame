@@ -430,10 +430,6 @@ static ADDRESS_MAP_START( readport_secolove, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xa0, 0xa0) AM_READ(nb1413m3_inputport1_r)
 	AM_RANGE(0xb0, 0xb0) AM_READ(nb1413m3_inputport2_r)
 	AM_RANGE(0xd0, 0xd0) AM_READ(ff_r)	/* irq ack? watchdog? */
-/*
- * AM_RANGE(0xf0, 0xf0) AM_READ(nb1413m3_dipsw1_r)
- * AM_RANGE(0xf1, 0xf1) AM_READ(nb1413m3_dipsw2_r)
- */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport_secolove, ADDRESS_SPACE_IO, 8 )
@@ -461,7 +457,6 @@ static ADDRESS_MAP_START( writeport_crystalg, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xc0, 0xcf) AM_WRITE(nbmj8688_clut_w)
 	AM_RANGE(0xd0, 0xd0) AM_WRITE(DAC_0_WRITE)
 	AM_RANGE(0xe0, 0xe0) AM_WRITE(crystalg_romsel_w)
-/* AM_RANGE(0xf0, 0xf0) AM_WRITE(MWA8_NOP) */
 ADDRESS_MAP_END
 
 
@@ -634,10 +629,6 @@ static ADDRESS_MAP_START( readport_mmsikaku, ADDRESS_SPACE_IO, 8 )
 	AM_RANGE(0xa0, 0xa0) AM_READ(nb1413m3_inputport1_r)
 	AM_RANGE(0xb0, 0xb0) AM_READ(nb1413m3_inputport2_r)
 	AM_RANGE(0xd0, 0xd0) AM_READ(ff_r)	/* irq ack? watchdog? */
-/*
- * AM_RANGE(0xf0, 0xf0) AM_READ(nb1413m3_dipsw1_r)
- * AM_RANGE(0xf1, 0xf1) AM_READ(nb1413m3_dipsw2_r)
- */
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( writeport_mmsikaku, ADDRESS_SPACE_IO, 8 )
@@ -1130,7 +1121,6 @@ INPUT_PORTS_START( kaguya2 )
 
 	PORT_START	/* (2) PORT 0 */
 	PORT_BIT( 0x01, IP_ACTIVE_LOW, IPT_UNUSED )			/* DRAW BUSY */
-/* PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_UNUSED ) */
 	PORT_BIT( 0x02, IP_ACTIVE_LOW, IPT_SERVICE1 )
 	PORT_BIT( 0x04, IP_ACTIVE_LOW, IPT_SERVICE3 )		/* MEMORY RESET */
 	PORT_BIT( 0x08, IP_ACTIVE_LOW, IPT_SERVICE2 )		/* ANALYZER */
@@ -2298,10 +2288,6 @@ INPUT_PORTS_START( housemn2 )
 	PORT_DIPSETTING(    0x00, "separate" )
 	PORT_DIPNAME( 0xc0, 0xc0, "Character Display Test (manual)" )
 	PORT_DIPSETTING(    0xc0, DEF_STR( Off ) )
-/*
- * PORT_DIPSETTING(    0x80, DEF_STR( Off ) )
- * PORT_DIPSETTING(    0x40, DEF_STR( Off ) )
- */
 	PORT_DIPSETTING(    0x00, DEF_STR( On ) )
 
 	PORT_START	/* (2) PORT 0 */
@@ -3530,7 +3516,6 @@ static MACHINE_DRIVER_START( mbmj_p12bit )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(readmem_mjsikaku, writemem_mjsikaku)
 	MDRV_CPU_IO_MAP(readport_kaguya, writeport_kaguya)
-/* MDRV_CPU_VBLANK_INT(nb1413m3_interrupt, 128) */
 MACHINE_DRIVER_END
 
 
@@ -3556,7 +3541,6 @@ static MACHINE_DRIVER_START( mmsikaku )
 	MDRV_CPU_MODIFY("main")
 	MDRV_CPU_PROGRAM_MAP(readmem_secolove, writemem_secolove)
 	MDRV_CPU_IO_MAP(readport_mmsikaku, writeport_mmsikaku)
-/* MDRV_CPU_VBLANK_INT(nb1413m3_interrupt, 128) */
 MACHINE_DRIVER_END
 
 

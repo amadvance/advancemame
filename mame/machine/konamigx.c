@@ -1139,7 +1139,7 @@ int K055555GX_decode_osmixcolor(int layer, int *color) /* (see p.63, p.49-50 and
 	else
 	{
 		/* layer 0 is the sprite layer with different attributes decode; detail on p.49 (missing) */
-		emx   = 0; /* K053247_read_register(??)>>? & 3; */
+		emx   = 0;
 		osmx &= oson;
 		emx  &=~oson;
 		emx  |= osmx;

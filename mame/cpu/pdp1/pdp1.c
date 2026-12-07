@@ -396,7 +396,7 @@ typedef struct
 	unsigned int irq_state : 16;	/* mirrors the state of the interrupt pins */
 	unsigned int b1 : 16;			/* interrupt enable */
 	unsigned int b2 : 16;			/* interrupt pulse request pending - asynchronous with computer operation (set by pulses on irq_state, cleared when interrupt is taken) */
-	/*unsigned int b3 : 16;*/			/* interrupt request pending - synchronous with computer operation (logical or of irq_state and b2???) */
+	/* interrupt request pending - synchronous with computer operation (logical or of irq_state and b2???) */
 	unsigned int b4 : 16;			/* interrupt in progress */
 
 	/* additional emulator state variables */

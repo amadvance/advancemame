@@ -485,7 +485,6 @@ INLINE void saturn_call(int adr)
 {
 	saturn_push(saturn.pc);
 	saturn.pc=adr;
-/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 }
 
@@ -493,7 +492,6 @@ INLINE void saturn_return(int yes)
 {
 	if (yes) {
 		saturn.pc=saturn_pop();
-/* saturn_ICount-=10; */
 		change_pc(saturn.pc);
 	}
 }
@@ -501,7 +499,6 @@ INLINE void saturn_return(int yes)
 INLINE void saturn_return_carry_set(void)
 {
 	saturn.pc=saturn_pop();
-/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 	saturn.carry=1;
 }
@@ -509,7 +506,6 @@ INLINE void saturn_return_carry_set(void)
 INLINE void saturn_return_carry_clear(void)
 {
 	saturn.pc=saturn_pop();
-/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 	saturn.carry=0;
 }
@@ -517,7 +513,6 @@ INLINE void saturn_return_carry_clear(void)
 INLINE void saturn_return_interrupt(void)
 {
 	saturn.pc=saturn_pop();
-/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 }
 
@@ -525,7 +520,6 @@ INLINE void saturn_return_xm_set(void)
 {
 	saturn.pc=saturn_pop();
 	saturn.hst|=XM;
-/* saturn_ICount-=10; */
 	change_pc(saturn.pc);
 }
 

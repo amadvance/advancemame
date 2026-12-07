@@ -384,8 +384,6 @@ INLINE void cps3_drawgfxzoom( mame_bitmap *dest_bmp,const gfx_element *gfx,
 {
 	rectangle myclip;
 
-/* UINT8 al; */
-
 
 	if (!scalex || !scaley) return;
 
@@ -1142,7 +1140,6 @@ void cps3_draw_tilemapsprite_line(int tmnum, int drawline, mame_bitmap *bitmap, 
 VIDEO_UPDATE(cps3)
 {
 	int x, count;
-/* int offset; */
 
 	int bg_drawn[4] = { 0, 0, 0, 0 };
 
@@ -1233,7 +1230,7 @@ VIDEO_UPDATE(cps3)
 				if (xsize2==0) /* xsize of 0 tiles seems to be a special command to draw tilemaps */
 				{
 					int tilemapnum = ((value3 & 0x00000030)>>4);
-					int startline; /* = value2 & 0x3ff; */
+					int startline;
 					int endline;
 					int height = (value3 & 0x7f000000)>>24;
 					int uu;
@@ -1296,7 +1293,6 @@ VIDEO_UPDATE(cps3)
 
 							if (!flipx) current_xpos = (xpos+xpos2+((xx*16*xinc)>>16)  );
 							else current_xpos = (xpos+xpos2-((xx*16*xinc)>>16));
-							/* current_xpos +=  mame_rand()&0x3ff; */
 							current_xpos += gscrollx;
 							current_xpos += 1;
 							current_xpos &=0x3ff;
@@ -1991,7 +1987,6 @@ void cps3_do_char_dma( UINT32 real_source, UINT32 real_destination, UINT32 real_
 			if (length_remaining<=0) return;  /* if we've expired, exit */
 		}
 
-/* length_remaining--; */
 	}
 }
 
@@ -2448,7 +2443,6 @@ static MACHINE_DRIVER_START( cps3 )
 	MDRV_CPU_ADD_TAG("main", SH2, 6250000*4) /* external clock is 6.25 Mhz, it sets the intenral multiplier to 4x (this should probably be handled in the core..) */
 	MDRV_CPU_PROGRAM_MAP(cps3_map,0)
 	MDRV_CPU_VBLANK_INT(cps3_interrupt,16)
-/* MDRV_CPU_CONFIG(sh2cp_conf_slave) */
 
 	MDRV_FRAMES_PER_SECOND(60)
 	MDRV_VBLANK_DURATION(0)

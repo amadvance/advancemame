@@ -856,7 +856,6 @@ void sys24_sprite_draw(mame_bitmap *bitmap, const rectangle *cliprect, const int
 		int flipx, flipy;
 		int zoomx, zoomy;
 		UINT8 pm[16];
-		/* int dump; */
 		int xmod, ymod;
 		int min_x, min_y, max_x, max_y;
 

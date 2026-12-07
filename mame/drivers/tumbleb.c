@@ -707,10 +707,6 @@ static ADDRESS_MAP_START( jumppop_writemem, ADDRESS_SPACE_PROGRAM, 16 )
 
 	AM_RANGE(0x300000, 0x303fff) AM_WRITE(tumblepb_pf2_data_w) AM_BASE(&tumblepb_pf2_data)
 	AM_RANGE(0x320000, 0x323fff) AM_WRITE(tumblepb_pf1_data_w) AM_BASE(&tumblepb_pf1_data)
-/*
- * AM_RANGE(0x300000, 0x303fff) AM_WRITE(MWA16_RAM)
- * AM_RANGE(0x320000, 0x323fff) AM_WRITE(MWA16_RAM)
- */
 	AM_RANGE(0x380000, 0x38000f) AM_WRITE(MWA16_RAM) AM_BASE(&jumppop_control)
 
 ADDRESS_MAP_END
@@ -810,7 +806,6 @@ WRITE16_HANDLER( semicom_soundcmd_w )
 	{
 		soundlatch_w(0,data & 0xff);
 		/* needed for Super Trio which reads the sound with polling */
-/* cpu_spinuntil_time(TIME_IN_USEC(100)); */
 		cpu_boost_interleave(0, TIME_IN_USEC(20));
 
 	}

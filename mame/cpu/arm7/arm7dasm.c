@@ -609,9 +609,8 @@ void thumb_disasm( char *pBuf, UINT32 pc, UINT16 opcode )
 {
 	const char *pBuf0;
 
-/* UINT32 readword; */
 		UINT32 addr;
-		UINT32 rm, rn, rs, rd, op2, imm; /* , rrs; */
+		UINT32 rm, rn, rs, rd, op2, imm;
 		INT32 offs;
 
 	pBuf0 = pBuf;

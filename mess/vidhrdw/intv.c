@@ -9,7 +9,6 @@
 
 VIDEO_START( intv )
 {
-	/* int i,j,k; */
 
 	if (video_start_generic_bitmapped())
 		return 1;
@@ -646,7 +645,6 @@ VIDEO_UPDATE( intvkbd )
 {
 	int x,y,offs;
 	int current_row;
-/* char c; */
 
 	/* Draw the underlying INTV screen first */
 	video_update_intv(screen, bitmap, cliprect, do_skip);

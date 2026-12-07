@@ -205,12 +205,7 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0fff) AM_WRITE(MWA8_RAM)
 	AM_RANGE(0x1000, 0x10ff) AM_WRITE(MWA8_RAM) AM_BASE(&spriteram) AM_SIZE(&spriteram_size)
 	AM_RANGE(0x2000, 0x2fff) AM_WRITE(spdodgeb_videoram_w) AM_BASE(&spdodgeb_videoram)
-/*
- * AM_RANGE(0x3000, 0x3000) AM_WRITE(MWA8_RAM)
- * AM_RANGE(0x3001, 0x3001) AM_WRITE(MWA8_RAM)
- */
 	AM_RANGE(0x3002, 0x3002) AM_WRITE(sound_command_w)
-/* AM_RANGE(0x3003, 0x3003) AM_WRITE(MWA8_RAM) */
 	AM_RANGE(0x3004, 0x3004) AM_WRITE(spdodgeb_scrollx_lo_w)
 	AM_RANGE(0x3006, 0x3006) AM_WRITE(spdodgeb_ctrl_w)	/* scroll hi, flip screen, bank switch, palette select */
 	AM_RANGE(0x3800, 0x3800) AM_WRITE(mcu63701_w)

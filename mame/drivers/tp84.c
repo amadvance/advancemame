@@ -211,7 +211,6 @@ ADDRESS_MAP_END
 
 /* CPU 2 read addresses */
 static ADDRESS_MAP_START( readmem_cpu2, ADDRESS_SPACE_PROGRAM, 8 )
-/* AM_RANGE(0x0000, 0x0000) AM_READ(MRA8_RAM) */
 	AM_RANGE(0x2000, 0x2000) AM_READ(tp84_scanline_r) /* beam position */
 	AM_RANGE(0x6000, 0x67ff) AM_READ(MRA8_RAM)
 	AM_RANGE(0x8000, 0x87ff) AM_READ(sharedram_r)

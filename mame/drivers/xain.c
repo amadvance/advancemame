@@ -467,8 +467,6 @@ static MACHINE_DRIVER_START( xsleena )
 	/* audio CPU */
 	MDRV_CPU_PROGRAM_MAP(sound_readmem,sound_writemem)
 
-/* MDRV_CPU_PROGRAM_MAP(mcu_readmem,mcu_writemem) */
-
 	MDRV_FRAMES_PER_SECOND(57)
 	MDRV_INTERLEAVE(100)
 
@@ -514,11 +512,6 @@ ROM_START( xsleena )
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )	/* 64k for code */
 	ROM_LOAD( "s-3.4s",       0x8000, 0x8000, CRC(a5318cb8) SHA1(35fb28c5598e39f22552bb036ae356b78422f080) )
-
-/*
- * ROM_REGION( 0x800, REGION_CPU4, 0 )
- * ROM_LOAD( "pz-0.113",       0x000, 0x800, CRC(0) SHA1(0) )
- */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "s-12.8b",      0x00000, 0x8000, CRC(83c00dd8) SHA1(8e9b19281039b63072270c7a63d9fb30cda570fd) ) /* chars */
@@ -621,11 +614,6 @@ ROM_START( solarwar )
 
 	ROM_REGION( 0x10000, REGION_CPU3, 0 )	/* 64k for code */
 	ROM_LOAD( "s-3.4s",       0x8000, 0x8000, CRC(a5318cb8) SHA1(35fb28c5598e39f22552bb036ae356b78422f080) )
-
-/*
- * ROM_REGION( 0x800, REGION_CPU4, 0 )
- * ROM_LOAD( "pz-0.113",       0x000, 0x800, CRC(0) SHA1(0) )
- */
 
 	ROM_REGION( 0x08000, REGION_GFX1, ROMREGION_DISPOSE )
 	ROM_LOAD( "s-12.8b",      0x00000, 0x8000, CRC(83c00dd8) SHA1(8e9b19281039b63072270c7a63d9fb30cda570fd) ) /* chars */

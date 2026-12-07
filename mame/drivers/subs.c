@@ -51,7 +51,6 @@ ADDRESS_MAP_END
 static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0x0000, 0x0000) AM_WRITE(subs_noise_reset_w)
 	AM_RANGE(0x0020, 0x0020) AM_WRITE(subs_steer_reset_w)
-/* AM_RANGE(0x0040, 0x0040) AM_WRITE(subs_timer_reset_w) */
 	AM_RANGE(0x0060, 0x0061) AM_WRITE(subs_lamp1_w)
 	AM_RANGE(0x0062, 0x0063) AM_WRITE(subs_lamp2_w)
 	AM_RANGE(0x0064, 0x0065) AM_WRITE(subs_sonar2_w)

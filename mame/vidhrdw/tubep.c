@@ -475,8 +475,6 @@ static void sprite_timer_callback(int n)
 	cpunum_set_input_line(3,0,ASSERT_LINE);
 }
 
-/* static UINT8 graph_ctrl[10]; */
-
 static UINT32	romD_addr =0;
 static UINT32	romEF_addr =0;
 static UINT32	E16_add_b = 0;
@@ -568,7 +566,6 @@ WRITE8_HANDLER( tubep_sprite_control_w )
 {
 	if (offset < 10)
 	{
-		/* graph_ctrl[offset] = data; */
 		switch(offset)
 		{
 		case 0:	/*a*/

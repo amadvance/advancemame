@@ -81,7 +81,7 @@ static void pbillrd_draw_sprites( mame_bitmap *bitmap, const rectangle *cliprect
 		int code = spriteram[offs + 0];
 
 		int flipx = 0; /* spriteram[offs + 0] & 0x80; //?? unused ? */
-		int flipy = 0; /* spriteram[offs + 0] & 0x40; */
+		int flipy = 0;
 		int color = spriteram[offs + 1] & 0x0f;
 
 		if (flip_screen_x)

@@ -31,7 +31,6 @@ struct _xml_attribute_node
 };
 
 
-/* In mamecore.h: typedef struct _xml_data_node xml_data_node; */
 struct _xml_data_node
 {
 	xml_data_node *next;					/* pointer to next sibling node */

@@ -134,7 +134,6 @@ static ADDRESS_MAP_START( main_map, ADDRESS_SPACE_PROGRAM, 8 )
 
 	/* has MCU pcb only */
 	AM_RANGE(0x6000, 0x63ff) AM_RAM AM_SHARE(1)
-/* AM_RANGE(0xa006, 0xa006) AM_WRITE(champbas_mcu_halt_w) */
 	AM_RANGE(0xa007, 0xa007) AM_NOP /* MCU shared RAM switch , but no-hawdrare */
 
 	/* champbja only */
@@ -313,7 +312,6 @@ static MACHINE_DRIVER_START( champbb2 )
 	/* to MCU timeout champbbj */
 	MDRV_INTERLEAVE(50)
 
-/* MDRV_MACHINE_RESET(champbb2) */
 MACHINE_DRIVER_END
 
 /**

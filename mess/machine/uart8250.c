@@ -403,7 +403,6 @@ void uart8250_handshake_in(int n, int new_msr)
 	uart8250_trigger_int(n, COM_INT_PENDING_MODEM_STATUS_REGISTER);
 
 /* set up interrupt information register */
-  /* COM_iir[n] &= ~(0x06 | 0x01); */
 
 }
 

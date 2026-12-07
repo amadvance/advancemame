@@ -268,7 +268,6 @@ static MACHINE_DRIVER_START( portrait )
 
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x800)
-/* MDRV_PALETTE_INIT(portrait) */
 
 	MDRV_VIDEO_START(portrait)
 	MDRV_VIDEO_UPDATE(portrait)

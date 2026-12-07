@@ -360,12 +360,6 @@ INPUT_PORTS_START( kikcubic )
 	PORT_DIPSETTING(	0x40, DEF_STR( 1C_5C ) )
 	PORT_DIPSETTING(	0x30, DEF_STR( 1C_6C ) )
 	PORT_DIPSETTING(	0x00, DEF_STR( Free_Play ) )
-/*
- * PORT_DIPSETTING(    0x10, "Undefined" )
- * PORT_DIPSETTING(    0x20, "Undefined" )
- * PORT_DIPSETTING(    0x80, "Undefined" )
- * PORT_DIPSETTING(    0x90, "Undefined" )
- */
 
 	PORT_START_TAG("DSW1")
 	PORT_DIPNAME( 0x01, 0x01, DEF_STR( Flip_Screen ) )

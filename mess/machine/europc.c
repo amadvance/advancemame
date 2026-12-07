@@ -327,7 +327,6 @@ NVRAM_HANDLER( europc_rtc )
 {
 	if (file==NULL) {
 		/* init only */
-/* europc_rtc_set_time(); */
 	} else if (read_or_write) {
 		europc_rtc_save_stream(file);
 	} else {

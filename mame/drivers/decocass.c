@@ -1588,7 +1588,7 @@ ROM_END
 ROM_START( cbdash )
 	DECOCASS_COMMON_ROMS
 
-/*  ROM_REGION( 0x01000, REGION_USER1, 0 ) */ /* (max) 4k for dongle data */
+/* (max) 4k for dongle data */
 	/* no proms */
 
 	ROM_REGION( 0x10000, REGION_USER2, 0 )	  /* (max) 64k for cassette image */

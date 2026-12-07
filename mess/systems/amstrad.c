@@ -880,7 +880,6 @@ void	multiface_stop(void)
 	if ((multiface_flags & MULTIFACE_STOP_BUTTON_PRESSED)==0)
 	{
 		/* initialise 0065 toggle */
-				/* multiface_flags &= ~MULTIFACE_0065_TOGGLE; */
 
 		multiface_flags |= MULTIFACE_RAM_ROM_ENABLED;
 
@@ -1798,7 +1797,6 @@ ROM_START(kccomp)
 	ROM_LOAD("farben.rom", 0x018000, 0x0800, CRC(a50fa3cf) SHA1(2f229ac9f62d56973139dad9992c208421bc0f51))
 
 	/* fake region - required by graphics decode structure */
-	/* ROM_REGION(0x0c00, REGION_GFX1) */
 ROM_END
 
 

@@ -355,7 +355,6 @@ WRITE8_HANDLER(ES5503_reg_0_w)
 				break;
 
 			case 0xa0:	/* oscillator control */
-/* printf("5503: %02x to control for voice %02d\n", data, osc); */
 				/* if a fresh key-on, reset the accumulator */
 				if ((chip->oscillators[osc].control & 1) && (!(data&1)))
 				{

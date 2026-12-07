@@ -10,9 +10,6 @@
  */
 
 #include "driver.h"
-/**
- * #include "random.h"
- */
 READ16_HANDLER( unknown_read_0xc00000 )
 {
 	return mame_rand();

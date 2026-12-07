@@ -258,11 +258,6 @@ static UINT8 cop_calculate_collsion_detection(void)
 
 
 
-	/*
-	 * if(res == 0)
-	 * popmessage("0:%08x %08x %08x 1:%08x %08x %08x\n",cop_collision_info[0].x,cop_collision_info[0].y,cop_collision_info[0].hitbox,cop_collision_info[1].x,cop_collision_info[1].y,cop_collision_info[1].hitbox);
-	 */
-
 	return res;
 }
 
@@ -448,7 +443,6 @@ static WRITE16_HANDLER( generic_cop_w )
 		case (0x078/2): /* DMA source address */
 		{
 			cop_dma_src[cop_dma_trigger] = data; /* << 6 to get actual address */
-			/* seibu_cop_log("%06x: COPX set layer clear address to %04x (actual %08x)\n", cpu_get_pc(space->cpu), data, data<<6); */
 			break;
 		}
 
@@ -814,11 +808,6 @@ static WRITE16_HANDLER( generic_cop_w )
 				abs_y = program_read_word(cop_register[0] + 4) - cop_sprite_dma_abs_y;
 				rel_xy = program_read_word(cop_sprite_dma_src + 4 + offs);
 
-				/*
-				 * if(rel_xy & 0x0706)
-				 *   printf("sprite rel_xy = %04x\n",rel_xy);
-				 */
-
 				if(rel_xy & 1)
 					program_write_word(cop_register[4] + offs + 4,0xc0 + abs_x - (rel_xy & 0xf8));
 				else
@@ -847,7 +836,6 @@ static WRITE16_HANDLER( generic_cop_w )
 			{
 				UINT8 offs;
 				int div;
-/* INT16 offs_val; */
 
 				/* TODO: [4-7] could be mirrors of [0-3] (this is the only command so far that uses 4-7 actually) */
 				/* 0 + [4] */
@@ -859,7 +847,6 @@ static WRITE16_HANDLER( generic_cop_w )
 				offs = (offset & 3) * 4;
 
 				div = program_read_word(cop_register[4] + offs) + 1;
-/* offs_val = program_read_word(cop_register[3] + offs); */
 				/* 420 / 180 = 500 : 400 = 30 / 50 = 98 / 18 */
 
 				if(div == 0) { div = 1; }
@@ -962,11 +949,6 @@ static WRITE16_HANDLER( generic_cop_w )
 				 * - Denjin Makai mode 4 is totally guessworked.
 				 * - SD Gundam doesn't fade colors correctly, it should have the text layer / sprites with normal gradient and the rest dimmed in most cases,
 				 *   presumably bad RAM table or bad algorithm
-				 */
-
-				/*
-				 * if(dma_trigger != 0x87)
-				 * printf("SRC: %08x %08x DST:%08x SIZE:%08x TRIGGER: %08x %02x %02x\n",cop_dma_src[cop_dma_trigger] << 6,cop_dma_fade_table * 0x400,cop_dma_dst[cop_dma_trigger] << 6,cop_dma_size[cop_dma_trigger] << 5,cop_dma_trigger,pal_brightness_val,pal_brightness_mode);
 				 */
 
 				src = (cop_dma_src[cop_dma_trigger] << 6);

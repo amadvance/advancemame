@@ -494,11 +494,6 @@ static void pdp1_cylinder_getinfo(const device_class *devclass, UINT32 state, un
 }
 
 SYSTEM_CONFIG_START(pdp1)
-	/*
-	 * CONFIG_RAM_DEFAULT(4 * 1024)
-	 * CONFIG_RAM(32 * 1024)
-	 * CONFIG_RAM(64 * 1024)
-	 */
 	CONFIG_DEVICE(pdp1_punchtape_getinfo)
 	CONFIG_DEVICE(pdp1_printer_getinfo)
 	CONFIG_DEVICE(pdp1_cylinder_getinfo)

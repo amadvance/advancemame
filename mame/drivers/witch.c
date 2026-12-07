@@ -386,11 +386,6 @@ static WRITE8_HANDLER(write_a00x)
 		{
 			int newbank;
 
-	    /*
-	     * if(cpu_getactivecpu()!=0)
-	     * return;
-	     */
-
 		  reg_a002=data;
 
 		  newbank=(data>>6)&3;
@@ -411,7 +406,6 @@ static WRITE8_HANDLER(write_a00x)
 			break;
 
     case 0x08: /* A008 */
-/* if(cpu_getactivecpu()==0) cpunum_set_input_line(1,0,HOLD_LINE); */
     	cpunum_set_input_line(cpu_getactivecpu(),0,CLEAR_LINE);
       break;
 
@@ -498,7 +492,7 @@ static ADDRESS_MAP_START( readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xeb00, 0xefff) AM_READ(MRA8_NOP)
 
 	AM_RANGE(0xf000, 0xf0ff) AM_READ(MRA8_RAM) AM_SHARE(1)
-	AM_RANGE(0xf100, 0xf17f) AM_READ(MRA8_RAM) /*AM_SHARE(2)*/ /* AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size) */
+	AM_RANGE(0xf100, 0xf17f) AM_READ(MRA8_RAM)
 	AM_RANGE(0xf180, 0xffff) AM_READ(MRA8_RAM) AM_SHARE(2)
 ADDRESS_MAP_END
 
@@ -529,12 +523,11 @@ static ADDRESS_MAP_START( writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xeb00, 0xefff) AM_WRITE(MWA8_NOP)
 
 	AM_RANGE(0xf000, 0xf0ff) AM_WRITE(MWA8_RAM) AM_SHARE(1)
-	AM_RANGE(0xf100, 0xf17f) AM_WRITE(MWA8_RAM) /*AM_SHARE(2)*/ AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
+	AM_RANGE(0xf100, 0xf17f) AM_WRITE(MWA8_RAM) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size)
 	AM_RANGE(0xf180, 0xffff) AM_WRITE(MWA8_RAM) AM_SHARE(2)
 ADDRESS_MAP_END
 
 static ADDRESS_MAP_START( cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
-/* AM_RANGE(0x0000, 0x7fff) AM_READ(MRA8_ROM) */
 
 	AM_RANGE(0x0000, 0x6fff) AM_READ(MRA8_ROM)
 	AM_RANGE(0x7000, 0x700f) AM_READ(read_700x)
@@ -547,7 +540,6 @@ static ADDRESS_MAP_START( cpu2_readmem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa00f) AM_READ(read_a00x)
 
   AM_RANGE(0xf000, 0xf0ff) AM_READ(MRA8_RAM) AM_SHARE(1)
-	/* AM_RANGE(0xf100, 0xf17f) AM_READ(MRA8_RAM) AM_SHARE(2) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size) */
 	AM_RANGE(0xf180, 0xffff) AM_READ(MRA8_RAM) AM_SHARE(2)
 
 ADDRESS_MAP_END
@@ -564,7 +556,6 @@ static ADDRESS_MAP_START( cpu2_writemem, ADDRESS_SPACE_PROGRAM, 8 )
 	AM_RANGE(0xa000, 0xa00f) AM_WRITE(write_a00x)
 
 	AM_RANGE(0xf000, 0xf0ff) AM_WRITE(MWA8_RAM) AM_SHARE(1)
-	/* AM_RANGE(0xf100, 0xf17f) AM_WRITE(MWA8_RAM) AM_SHARE(2) AM_BASE(&generic_nvram) AM_SIZE(&generic_nvram_size) */
 	AM_RANGE(0xf180, 0xffff) AM_WRITE(MWA8_RAM) AM_SHARE(2)
 ADDRESS_MAP_END
 
@@ -885,7 +876,6 @@ static MACHINE_DRIVER_START( witch )
 	MDRV_CPU_PROGRAM_MAP(cpu2_readmem,cpu2_writemem)
 
 	MDRV_FRAMES_PER_SECOND(60)
-/* MDRV_VBLANK_DURATION(DEFAULT_REAL_60HZ_VBLANK_DURATION) */
 	MDRV_VBLANK_DURATION(DEFAULT_60HZ_VBLANK_DURATION)
 
 	MDRV_NVRAM_HANDLER(generic_0fill)
@@ -894,7 +884,6 @@ static MACHINE_DRIVER_START( witch )
 	MDRV_VIDEO_ATTRIBUTES(VIDEO_TYPE_RASTER )
 	MDRV_SCREEN_SIZE(256, 256)
 	MDRV_VISIBLE_AREA(8, 256-1-8, 8*2, 256-8*2)
-/* MDRV_VISIBLE_AREA(0, 256-1, 0, 256-1) */
 	MDRV_GFXDECODE(gfxdecodeinfo)
 	MDRV_PALETTE_LENGTH(0x300)
 
