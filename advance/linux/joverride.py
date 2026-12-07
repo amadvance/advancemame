@@ -33,11 +33,36 @@
 #
 # https://github.com/libretro/retroarch-joypad-autoconfig/tree/master/udev
 #
+# Usage:
+#
+#   python3 joverride.py ../../resource/retroarch-joypad-autoconfig/udev/*.cfg > joverride.dat
+#
+# The face buttons are named by position, as in SDL, in the SDL
+# gamecontrollerdb.txt and in the Xbox pad layout:
+#
+#   bottom  "a"  (Xbox A, PlayStation Cross,    Nintendo B)
+#   right   "b"  (Xbox B, PlayStation Circle,   Nintendo A)
+#   left    "x"  (Xbox X, PlayStation Square,   Nintendo Y)
+#   top     "y"  (Xbox Y, PlayStation Triangle, Nintendo X)
+#
+# The same game action is on the same physical button with any pad,
+# and the names match the ones reported by the "sdl" driver and by the
+# "event" driver when using the gamecontrollerdb.txt database.
+#
+# Instead libretro uses the RetroPad, that names the face buttons as
+# the SNES pad, with "b" at the bottom, "a" at the right, "y" at the left
+# and "x" at the top. For example, for an Xbox pad libretro has
+# input_b_btn_label = "A" and input_a_btn_label = "B".
+# So the RetroPad names are converted, swapping "a" with "b" and "x" with "y".
+#
 
 import sys
 
+# keep the bytes of the files unchanged, also if they are not valid UTF-8
+sys.stdout.reconfigure(encoding="utf-8", errors="surrogateescape")
+
 def entry(amap, desc, vendor, product, key, v0, v1):
-	if not amap.has_key(key):
+	if key not in amap:
 		return
 
 	value = amap[key]
@@ -50,11 +75,12 @@ def entry(amap, desc, vendor, product, key, v0, v1):
 		sys.stderr.write("Skip not numeric value " + key + "=" + value + " for " + desc + "\n")
 		return
 
-	print "\t\t{ 0x" + format(vendor, '04x') + ", 0x" + format(product, '04x') + ", \"" + desc + "\", " + str(value) + ", \"" + v0 + "\", " + v1 + " },"
+	print("\t\t{ 0x" + format(vendor, '04x') + ", 0x" + format(product, '04x') + ", \"" + desc + "\", " + str(value) + ", \"" + v0 + "\", " + v1 + " },")
 
 def process(file):
-	with open(file) as f:
-		lines = f.readlines()
+	# split only at '\n' and not at a single '\r', as the files are read in Unix
+	with open(file, encoding="utf-8", errors="surrogateescape", newline="") as f:
+		lines = f.read().split("\n")
 
 	amap = dict()
 
@@ -82,11 +108,11 @@ def process(file):
 
 		amap[t0] = t1
 
-	if not amap.has_key("input_vendor_id"):
+	if "input_vendor_id" not in amap:
 		return
-	if not amap.has_key("input_product_id"):
+	if "input_product_id" not in amap:
 		return
-	if not amap.has_key("input_device"):
+	if "input_device" not in amap:
 		return
 
 	vendor = amap["input_vendor_id"]
@@ -100,13 +126,19 @@ def process(file):
 		ivendor = int(vendor, 16)
 		iproduct = int(product, 16)
 
-	print "\t\t/* " + desc.strip() + " (" + format(ivendor, '04x')  + ":" + format(iproduct, '04x') + ") */"
+	print("\t\t/* " + desc.strip() + " (" + format(ivendor, '04x') + ":" + format(iproduct, '04x') + ") */")
 
-	entry(amap, desc, ivendor, iproduct, "input_a_btn", "a", "JOYB_A")
-	entry(amap, desc, ivendor, iproduct, "input_b_btn", "b", "JOYB_B")
+	# the order of the entries is the order of the buttons reported, and the
+	# first one is the default game button 1, so "a" (bottom) is kept first
+	# RetroPad "b" (bottom) -> "a"
+	entry(amap, desc, ivendor, iproduct, "input_b_btn", "a", "JOYB_A")
+	# RetroPad "a" (right) -> "b"
+	entry(amap, desc, ivendor, iproduct, "input_a_btn", "b", "JOYB_B")
 	entry(amap, desc, ivendor, iproduct, "input_c_btn", "c", "JOYB_C")
-	entry(amap, desc, ivendor, iproduct, "input_x_btn", "x", "JOYB_X")
-	entry(amap, desc, ivendor, iproduct, "input_y_btn", "y", "JOYB_Y")
+	# RetroPad "y" (left) -> "x"
+	entry(amap, desc, ivendor, iproduct, "input_y_btn", "x", "JOYB_X")
+	# RetroPad "x" (top) -> "y"
+	entry(amap, desc, ivendor, iproduct, "input_x_btn", "y", "JOYB_Y")
 	entry(amap, desc, ivendor, iproduct, "input_z_btn", "z", "JOYB_Z")
 	entry(amap, desc, ivendor, iproduct, "input_l_btn", "tl", "JOYB_TL")
 	entry(amap, desc, ivendor, iproduct, "input_r_btn", "tr", "JOYB_TR")

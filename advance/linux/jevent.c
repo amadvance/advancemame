@@ -1458,6 +1458,13 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f, cons
 #endif
 	};
 
+	/*
+	 * The face buttons are named by position, as in SDL and in joverride.py,
+	 * with "a" at the bottom, "b" at the right, "x" at the left and "y" at the top,
+	 * and not with the labels of the pad. For example, in a SNES pad, "a" is the
+	 * button labeled B. The entries are in the order of the buttons reported,
+	 * and the first one is the default game button 1.
+	 */
 	struct override_entry {
 		unsigned vendor;
 		unsigned product;
@@ -1467,37 +1474,37 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f, cons
 		int bind;
 	} override_map[] = {
 		/* QMOX SNES */
-		{ 0x0810, 0xe501, "usb gamepad           ", 1, "a", JOYB_A },
-		{ 0x0810, 0xe501, "usb gamepad           ", 2, "b", JOYB_B },
-		{ 0x0810, 0xe501, "usb gamepad           ", 0, "x", JOYB_X },
-		{ 0x0810, 0xe501, "usb gamepad           ", 3, "y", JOYB_Y },
+		{ 0x0810, 0xe501, "usb gamepad           ", 2, "a", JOYB_A },
+		{ 0x0810, 0xe501, "usb gamepad           ", 1, "b", JOYB_B },
+		{ 0x0810, 0xe501, "usb gamepad           ", 3, "x", JOYB_X },
+		{ 0x0810, 0xe501, "usb gamepad           ", 0, "y", JOYB_Y },
 		{ 0x0810, 0xe501, "usb gamepad           ", 4, "tl", JOYB_TL },
 		{ 0x0810, 0xe501, "usb gamepad           ", 6, "tr", JOYB_TR },
 		{ 0x0810, 0xe501, "usb gamepad           ", 8, "select", JOYB_SELECT },
 		{ 0x0810, 0xe501, "usb gamepad           ", 9, "start", JOYB_START },
 		/* iNNEXT SNES */
-		{ 0x0079, 0x0011, "USB Gamepad ", 1, "a", JOYB_A },
-		{ 0x0079, 0x0011, "USB Gamepad ", 2, "b", JOYB_B },
-		{ 0x0079, 0x0011, "USB Gamepad ", 0, "x", JOYB_X },
-		{ 0x0079, 0x0011, "USB Gamepad ", 3, "y", JOYB_Y },
+		{ 0x0079, 0x0011, "USB Gamepad ", 2, "a", JOYB_A },
+		{ 0x0079, 0x0011, "USB Gamepad ", 1, "b", JOYB_B },
+		{ 0x0079, 0x0011, "USB Gamepad ", 3, "x", JOYB_X },
+		{ 0x0079, 0x0011, "USB Gamepad ", 0, "y", JOYB_Y },
 		{ 0x0079, 0x0011, "USB Gamepad ", 4, "tl", JOYB_TL },
 		{ 0x0079, 0x0011, "USB Gamepad ", 5, "tr", JOYB_TR },
 		{ 0x0079, 0x0011, "USB Gamepad ", 8, "select", JOYB_SELECT },
 		{ 0x0079, 0x0011, "USB Gamepad ", 9, "start", JOYB_START },
 		/* 8BITDO SF30 - ANDROID mode (START) */
-		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 0, "a", JOYB_A },
-		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 1, "b", JOYB_B },
-		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 3, "x", JOYB_X },
-		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 4, "y", JOYB_Y },
+		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 1, "a", JOYB_A },
+		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 0, "b", JOYB_B },
+		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 4, "x", JOYB_X },
+		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 3, "y", JOYB_Y },
 		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 6, "tl", JOYB_TL },
 		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 7, "tr", JOYB_TR },
 		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 10, "select", JOYB_SELECT },
 		{ 0x2dc8, 0x2830, "8Bitdo SFC30 GamePad", 11, "start", JOYB_START },
 		/* 8BITDO SF30 - PC mode (START+X) */
-		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 1, "a", JOYB_A },
-		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 0, "b", JOYB_B },
-		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 3, "x", JOYB_X },
-		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 2, "y", JOYB_Y },
+		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 0, "a", JOYB_A },
+		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 1, "b", JOYB_B },
+		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 2, "x", JOYB_X },
+		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 3, "y", JOYB_Y },
 		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 4, "tl", JOYB_TL },
 		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 5, "tr", JOYB_TR },
 		{ 0x045e, 0x02e0, "8Bitdo SFC30 GamePad(x)", 6, "select", JOYB_SELECT },
@@ -1507,10 +1514,10 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f, cons
 		/* 8BITDO SF30 - SWITCH mode (START+Y) */
 		/* 0x57e, 0x2007, ""Pro Controller" - No input is working (need firmare update ?) */
 		/* 8Bitdo SF30 Pro - SWITCH mode (START+Y), 8Bitdo N30 Pro - SWITCH mode (POWER+Y) */
-		{ 0x057e, 0x2009, "Pro Controller", 1, "a", JOYB_A },
-		{ 0x057e, 0x2009, "Pro Controller", 0, "b", JOYB_B },
-		{ 0x057e, 0x2009, "Pro Controller", 3, "x", JOYB_X },
-		{ 0x057e, 0x2009, "Pro Controller", 2, "y", JOYB_Y },
+		{ 0x057e, 0x2009, "Pro Controller", 0, "a", JOYB_A },
+		{ 0x057e, 0x2009, "Pro Controller", 1, "b", JOYB_B },
+		{ 0x057e, 0x2009, "Pro Controller", 2, "x", JOYB_X },
+		{ 0x057e, 0x2009, "Pro Controller", 3, "y", JOYB_Y },
 		{ 0x057e, 0x2009, "Pro Controller", 4, "tl", JOYB_TL },
 		{ 0x057e, 0x2009, "Pro Controller", 5, "tr", JOYB_TR },
 		{ 0x057e, 0x2009, "Pro Controller", 6, "tl2", JOYB_TL2 },
@@ -1518,10 +1525,10 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f, cons
 		{ 0x057e, 0x2009, "Pro Controller", 8, "select", JOYB_SELECT },
 		{ 0x057e, 0x2009, "Pro Controller", 9, "start", JOYB_START },
 		/* 8Bitdo SF30 Pro - ANDROID (START+B) */
-		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 0, "a", JOYB_A },
-		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 1, "b", JOYB_B },
-		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 3, "x", JOYB_X },
-		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 4, "y", JOYB_Y },
+		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 1, "a", JOYB_A },
+		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 0, "b", JOYB_B },
+		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 4, "x", JOYB_X },
+		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 3, "y", JOYB_Y },
 		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 6, "tl", JOYB_TL },
 		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 7, "tr", JOYB_TR },
 		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 8, "tl2", JOYB_TL2 },
@@ -1532,10 +1539,10 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f, cons
 		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 13, "thumbl", JOYB_THUMBL },
 		{ 0x2dc8, 0x6100, "8Bitdo SF30 Pro", 14, "thumbr", JOYB_THUMBR },
 		/* 8Bitdo SF30 Pro - PC mode (START+Y) */
-		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 1, "a", JOYB_A },
-		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 0, "b", JOYB_B },
-		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 3, "x", JOYB_X },
-		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 2, "y", JOYB_Y },
+		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 0, "a", JOYB_A },
+		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 1, "b", JOYB_B },
+		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 2, "x", JOYB_X },
+		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 3, "y", JOYB_Y },
 		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 4, "tl", JOYB_TL },
 		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 5, "tr", JOYB_TR },
 		{ 0x045e, 0x02e0, "8Bitdo SF30 Pro", 6, "select", JOYB_SELECT },
@@ -1545,10 +1552,10 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f, cons
 		/* 8Bitdo SF30 Pro - MAC mode (START+A) */
 		/* ... listed as "Wireless Controller" as "input-gaming", but do not show in joystick */
 		/* 8Bitdo N30 Pro - ANDROID mode (POWER) */
-		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 0, "a", JOYB_A },
-		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 1, "b", JOYB_B },
-		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 3, "x", JOYB_X },
-		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 4, "y", JOYB_Y },
+		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 1, "a", JOYB_A },
+		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 0, "b", JOYB_B },
+		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 4, "x", JOYB_X },
+		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 3, "y", JOYB_Y },
 		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 6, "tl", JOYB_TL },
 		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 7, "tr", JOYB_TR },
 		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 8, "tl2", JOYB_TL2 },
@@ -1557,10 +1564,10 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f, cons
 		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 11, "start", JOYB_START },
 		{ 0x2dc8, 0x3820, "8Bitdo NES30 Pro", 2, "mode", JOYB_MODE },
 		/* 8Bitdo N30 Pro - PC mode (POWER+X) */
-		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 1, "a", JOYB_A },
-		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 0, "b", JOYB_B },
-		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 3, "x", JOYB_X },
-		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 2, "y", JOYB_Y },
+		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 0, "a", JOYB_A },
+		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 1, "b", JOYB_B },
+		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 2, "x", JOYB_X },
+		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 3, "y", JOYB_Y },
 		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 4, "tl", JOYB_TL },
 		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 5, "tr", JOYB_TR },
 		{ 0x045e, 0x02e0, "8Bitdo NES30 Pro(x)", 6, "select", JOYB_SELECT },
@@ -1575,6 +1582,10 @@ static adv_error joystickb_setup(struct joystick_item_context* item, int f, cons
  * Include libretro definitions from:
  * https://github.com/libretro/retroarch-joypad-autoconfig/udev
  * and converted with joverride.py.
+ *
+ * The converted face buttons are named by position, as in SDL, with "a"
+ * at the bottom, "b" at the right, "x" at the left and "y" at the top,
+ * and not with the SNES names of the libretro RetroPad.
  */
 #include "joverride.dat"
 	};
